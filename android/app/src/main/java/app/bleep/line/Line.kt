@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -72,14 +73,14 @@ class Line(
     @Volatile
     private var skew = 0L
 
-    suspend fun ask(method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap()): Answer {
+    suspend fun ask(method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap()): Answer = withContext(Dispatchers.IO) {
         var status = 0
         var told = emptyMap<String, String>()
         val out = java.io.ByteArrayOutputStream()
         exchange(method, path, body, headers, stream = false, { s, h -> status = s; told = h }) { out.write(it) }
         val answer = Answer(status, told, out.toByteArray())
         if (status !in 200..299 && status != 304) throw refusal(status, answer.text)
-        return answer
+        answer
     }
 
     /** The lines of a live answer as they arrive. It ends with an exception when the line is cut. */

@@ -221,6 +221,10 @@ class Remote(
     override suspend fun takeBack(thread: String, item: String): Turn =
         ask("DELETE", "/api/linked/threads/${thread.inPath()}/queue/${item.inPath()}")
 
+    /** A new chat that begins like this one, up to [message]. */
+    suspend fun fork(thread: String, message: String): Forked =
+        ask("POST", "/api/linked/threads/${thread.inPath()}/fork", body { put("messageId", message); put("newThreadId", java.util.UUID.randomUUID().toString()) })
+
     suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
     suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }
 
@@ -243,7 +247,13 @@ class Remote(
     }
 
     suspend inline fun <reified T> ask(method: String, path: String, body: String = ""): T =
-        Line.json.decodeFromString<T>(call(method, path, body).text)
+        try {
+            Line.json.decodeFromString<T>(call(method, path, body).text)
+        } catch (odd: kotlinx.serialization.SerializationException) {
+            // Never shown with what was in it: it may be somebody's chat.
+            if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "$path is not what was expected", odd)
+            throw Refused(0, "odd", "Your computer answered something this app doesn't know. Is one of the two older?")
+        }
 
     suspend fun call(method: String, path: String, body: String = ""): Answer = call(method, path, body.toByteArray(), emptyMap())
 
@@ -255,6 +265,9 @@ class Remote(
     } catch (gone: NotLinked) {
         shownReach.value = Reach.UNLINKED
         throw gone
+    } catch (other: Exception) {
+        if (app.bleep.BuildConfig.DEBUG && other !is CancellationException) android.util.Log.w("bleep", "$method $path", other)
+        throw other
     }
 
     private companion object {
@@ -271,6 +284,9 @@ private data class Older(val messages: List<Message> = emptyList(), val more: Bo
 data class WholeStep(val args: JsonObject = NO_ARGS, val out: String? = null)
 
 @kotlinx.serialization.Serializable
+data class Forked(val threadId: String, val title: String = "")
+
+@kotlinx.serialization.Serializable
 data class Found(val id: String, val title: String = "", val at: Long = 0, val line: String = "", val messageId: String? = null)
 
 @kotlinx.serialization.Serializable
@@ -282,11 +298,9 @@ private data class SavedTalk(val head: ThreadHead?, val messages: List<Message>,
     constructor(talk: Talk) : this(talk.head, talk.messages.takeLast(KEPT), talk.more || talk.messages.size > KEPT)
 
     fun talk() = Talk(head, messages.map { if (it.running) it.copy(running = false, run = null) else it }, more)
-
-    private companion object {
-        const val KEPT = 40
-    }
 }
+
+private const val KEPT = 40
 
 fun body(fill: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit): String = buildJsonObject(fill).toString()
 

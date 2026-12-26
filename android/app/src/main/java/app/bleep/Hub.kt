@@ -4,6 +4,7 @@
 package app.bleep
 
 import android.app.Application
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -16,6 +17,8 @@ import app.bleep.data.Draft
 import app.bleep.data.DraftFile
 import app.bleep.data.DraftPicture
 import app.bleep.data.Files
+import app.bleep.data.Home
+import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
 import app.bleep.data.Row
@@ -82,6 +85,10 @@ data class Outgoing(
     val problem: String? = null,
     /** The computer could not be reached: it goes by itself when it is back. */
     val waiting: Boolean = false,
+    /** Stop the answer going on and let this go first. */
+    val atOnce: Boolean = false,
+    /** The computer has it; it only has to show up in the chat. */
+    val sent: Boolean = false,
 )
 
 /** An answered question stays on screen a moment longer than the computer needs to hear it. */
@@ -112,13 +119,31 @@ class Hub(val app: Application) {
 
     val drafts = MutableStateFlow(files.read<Map<String, Draft>>("drafts") ?: emptyMap())
 
+    /** Counts up when the app itself puts text into a message box, so the box takes it over. */
+    val written = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+    /** The model picked for an open chat's next message, until that message went. */
+    val picks = MutableStateFlow<Map<String, String>>(emptyMap())
+
     private val sending = MutableStateFlow(files.read<List<Outgoing>>("outgoing")?.map { it.copy(waiting = it.problem == null) } ?: emptyList())
     val outgoing = sending.asStateFlow()
 
     /** True while the app is on screen. */
     val inFront = MutableStateFlow(false)
 
+    val notes by lazy { Notes(this) }
+
+    /** Something in the background wants to keep hearing from the computer. */
+    val listening = MutableStateFlow(false)
+
     init {
+        scope.launch {
+            combine(remote, inFront, listening) { source, front, behind -> source.takeIf { front || behind } }
+                .distinctUntilChanged { a, b -> a === b }.collectLatest { it?.watchHome() }
+        }
+        scope.launch {
+            remote.flatMapLatest { it?.home ?: flowOf(Home()) }.collect { notes.look(it, inFront.value) }
+        }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
         scope.launch { walked.drop(1).debounce(400).collect { write("places", it) } }
         scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filterValues { draft -> !draft.empty }) } }
@@ -250,9 +275,14 @@ class Hub(val app: Application) {
     fun draftKey(place: Place) = if (place.kind == Place.CHAT) place.id else place.tab
     fun draft(key: String) = drafts.value[key] ?: Draft()
 
-    fun draft(key: String, change: (Draft) -> Draft) = drafts.update { all ->
-        val next = change(all[key] ?: Draft())
-        if (next.empty && next.text.isEmpty()) all - key else all + (key to next)
+    /** [typed]: the text came from the box itself. */
+    fun draft(key: String, typed: Boolean = false, change: (Draft) -> Draft) {
+        val before = draft(key).text
+        drafts.update { all ->
+            val next = change(all[key] ?: Draft())
+            if (next.empty && next.text.isEmpty()) all - key else all + (key to next)
+        }
+        if (!typed && draft(key).text != before) written.update { it + (key to (it[key] ?: 0) + 1) }
     }
 
     /** A picture ready to send: turned upright, made small enough and free of where it was taken. */
@@ -291,7 +321,7 @@ class Hub(val app: Application) {
     // --- Sending -------------------------------------------------------------------------------------
 
     /** Sends what is in the box at [place] and returns the chat it went to. */
-    fun send(place: Place, more: (Turn) -> Turn = { it }): String {
+    fun send(place: Place, atOnce: Boolean = false, more: (Turn) -> Turn = { it }): String {
         val key = draftKey(place)
         val draft = draft(key)
         val message = freshId()
@@ -303,16 +333,58 @@ class Hub(val app: Application) {
                 messageId = message, runId = freshId(), text = draft.text.trim(), threadId = if (fresh) null else thread,
                 quotes = draft.quotes, wait = true,
                 projectId = if (fresh && place.tab == Tabs.CODE) set.project else null,
-                model = if (fresh) set.model else null, effort = if (fresh) set.effort else null,
+                model = if (fresh) set.model else picks.value[thread], effort = if (fresh) set.effort else null,
                 mode = if (fresh) set.mode else null, search = if (fresh) set.search else null,
             ),
         )
-        val out = Outgoing(turn, thread, draft, System.currentTimeMillis())
+        val out = Outgoing(turn, thread, draft, System.currentTimeMillis(), atOnce = atOnce)
         sending.update { it + out }
         draft(key) { Draft() }
         if (fresh) go(Place(place.tab, Place.CHAT, thread, draft.text.trim().lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
         scope.launch { deliver(out) }
         return thread
+    }
+
+    /** Sends what was in an open chat's box, although the box already holds something else. */
+    fun sendDraft(thread: String, draft: Draft) {
+        val out = Outgoing(
+            Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread]),
+            thread, draft, System.currentTimeMillis(),
+        )
+        sending.update { it + out }
+        scope.launch { deliver(out) }
+    }
+
+    /** A message taken back from the computer, as a draft again. */
+    fun draftOf(turn: Turn): Draft {
+        val pictures = turn.attachments.filter { it.data != null }.map {
+            val id = UUID.randomUUID().toString()
+            val file = File(files.pictures, "$id.${if (it.type == "image/png") "png" else "jpg"}")
+            file.writeBytes(Base64.getDecoder().decode(it.data))
+            DraftPicture(id, it.name, file.path, it.type)
+        }
+        val texts = turn.attachments.filter { it.text != null }.map { DraftFile(UUID.randomUUID().toString(), it.name, it.text.orEmpty(), it.type) }
+        return Draft(turn.text, pictures, texts, turn.quotes)
+    }
+
+    // --- Models --------------------------------------------------------------------------------------
+
+    /** The model that is starting on the computer now, or null. */
+    val starting = MutableStateFlow<Model?>(null)
+
+    fun startModel(model: Model, then: () -> Unit = {}) {
+        val computer = remote.value ?: return
+        if (starting.value != null) return stage.say("Another model is still starting.")
+        starting.value = model
+        act {
+            try {
+                computer.load(model.id)
+                then()
+            } finally {
+                starting.value = null
+                runCatching { computer.refreshModels() }
+            }
+        }
     }
 
     private val delivering = HashMap<String, Job>()
@@ -328,7 +400,10 @@ class Hub(val app: Application) {
                     out.draft.pictures.map { Attached(it.name, it.type, data = Base64.getEncoder().encodeToString(File(it.file).readBytes())) } +
                         out.draft.files.map { Attached(it.name, it.type, text = it.text) }
                 }
-                source.send(out.turn.copy(attachments = attached))
+                val began = source.send(out.turn.copy(attachments = attached))
+                change(id) { it.copy(sent = true) }
+                if (began.waiting && out.atOnce) source.sendNow(out.thread, listOf(id))
+                out.turn.model?.let { model -> picks.update { all -> if (all[out.thread] == model) all - out.thread else all } }
                 // The chat itself shows it from here on.
                 val told = kotlinx.coroutines.withTimeoutOrNull(8_000) {
                     source.talk(out.thread).first { talk -> talk.messages.any { it.id == id } || talk.queue.any { it.id == id } }
@@ -372,6 +447,55 @@ class Hub(val app: Application) {
         listOf(first.text, then.text).filter { it.isNotBlank() }.joinToString("\n\n"),
         first.pictures + then.pictures, first.files + then.files, first.quotes + then.quotes,
     )
+
+    // --- Coming and going ----------------------------------------------------------------------------
+
+    /** A chat opened from a notification: back goes to its list, not to wherever the app was. */
+    fun openFrom(chat: String, code: Boolean) {
+        stage.closeAll()
+        val tab = if (code) Tabs.CODE else Tabs.CHAT
+        go(Place(tab))
+        val row = remote.value?.home?.value?.threads?.firstOrNull { it.id == chat }
+        go(Place(tab, Place.CHAT, chat, row?.title.orEmpty()))
+    }
+
+    fun newOn(tab: String) {
+        stage.closeAll()
+        if (tab in Tabs.ALL) go(Place(tab))
+    }
+
+    /** What another app shared goes into the box of a new chat, to be looked at before it is sent. */
+    fun takeShared(text: String?, from: List<Uri>) {
+        stage.closeAll()
+        go(Place(Tabs.CHAT))
+        if (!text.isNullOrBlank()) draft(Tabs.CHAT) { it.copy(text = listOf(it.text, text).filter(String::isNotBlank).joinToString("\n\n")) }
+        if (from.isNotEmpty()) act {
+            from.take(10).forEach { uri ->
+                if (app.contentResolver.getType(uri)?.startsWith("image/") == true) {
+                    val picture = takePicture(uri)
+                    draft(Tabs.CHAT) { it.copy(pictures = it.pictures + picture) }
+                } else {
+                    val file = takeFile(uri)
+                    draft(Tabs.CHAT) { it.copy(files = it.files + file) }
+                }
+            }
+        }
+    }
+
+    /** The app goes out of sight: what is written now survives whatever comes. */
+    fun leaving() {
+        val source = remote.value ?: return
+        scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
+        val busy = source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting }
+        val set = settings.value
+        if ((busy && (set.tellAsk || set.tellDone)) || set.stayConnected) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
+    }
+
+    suspend fun clearCopies() = withContext(Dispatchers.IO) {
+        synchronized(remotes) { remotes.values.toList() }.forEach { it.forget() }
+        File(app.cacheDir, "seen").deleteRecursively()
+        stage.say("Deleted")
+    }
 
     // --- Doing things --------------------------------------------------------------------------------
 

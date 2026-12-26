@@ -23,6 +23,8 @@ data class Settings(
     val codeSize: Int = 13,
     val tellDone: Boolean = true,
     val tellAsk: Boolean = true,
+    /** Who writes down what is said: phone or computer. */
+    val ears: String = "computer",
     /** Stay connected in the background even when nothing runs. */
     val stayConnected: Boolean = false,
     // What a new chat starts with.

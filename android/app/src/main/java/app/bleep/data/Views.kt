@@ -14,7 +14,16 @@ import kotlinx.serialization.json.contentOrNull
 
 @Immutable
 @Serializable
-data class Ask(val id: String, val tool: String = "", val args: JsonObject = NO_ARGS)
+data class Ask(
+    val id: String,
+    val tool: String = "",
+    val args: JsonObject = NO_ARGS,
+    /** Where the whole question is, when it was too long to send along. */
+    val message: String = "",
+    val step: String = "",
+    val cut: Boolean = false,
+    val paths: JsonObject? = null,
+)
 
 @Immutable
 @Serializable
@@ -127,7 +136,8 @@ data class Info(
     val thought: Double? = null,
     val incomplete: String? = null,
     val error: String? = null,
-    val context: JsonObject? = null,
+    /** How many tokens of the model's memory this chat fills after it. */
+    val used: Long? = null,
 )
 
 @Immutable
@@ -159,6 +169,10 @@ data class Model(
     val context: Long? = null,
     val from: String? = null,
     val kind: String? = null,
+    /** It can look at pictures. */
+    val sees: Boolean = false,
+    /** The stops of its effort bar, lowest first. Empty when there is nothing to choose. */
+    val efforts: List<String> = emptyList(),
 )
 
 @Immutable
@@ -168,6 +182,7 @@ data class Running(
     val name: String? = null,
     val vision: Boolean = false,
     val context: Long? = null,
+    val efforts: List<String> = emptyList(),
 )
 
 @Serializable

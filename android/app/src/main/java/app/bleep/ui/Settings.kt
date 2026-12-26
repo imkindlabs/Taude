@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings as Phone
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricManager
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.bleep.BuildConfig
+import app.bleep.Hub
+import app.bleep.data.Settings
+import app.bleep.data.Tabs
+import app.bleep.nav.Place
+
+private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "safe" to "Privacy", "about" to "About Bleep")
+
+fun settingsTitle(page: String): String? = PAGES[page]
+
+@Composable
+fun SettingsPage(app: Hub, page: String) {
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val remote by app.remote.collectAsStateWithLifecycle()
+    fun open(to: String) = app.go(Place(app.places.value.now.tab, Place.SETTINGS, to))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 640.dp).padding(12.dp, 16.dp), Arrangement.spacedBy(20.dp)) {
+            when (page) {
+                "look" -> LookPage(app, settings)
+                "tabs" -> TabsPage(app, settings)
+                "chats" -> ChatsPage(app, settings)
+                "tell" -> TellPage(app, settings)
+                "safe" -> SafePage(app, settings)
+                "about" -> AboutPage(app)
+                else -> {
+                    val computer = remote?.computer?.collectAsStateWithLifecycle()?.value
+                    Group {
+                        Line(computer?.name ?: "Link your computer", detail = if (computer != null) levelWords(computer.level) else "Nothing is linked yet", icon = Icons.Computer, onClick = {
+                            app.stage.open { if (computer != null) ComputersSheet(app, it) else LinkSheet(app, it) }
+                        })
+                    }
+                    Group {
+                        Line(PAGES.getValue("look"), detail = "Light or dark, vibration, letters in code", icon = Icons.Palette, onClick = { open("look") })
+                        Line(PAGES.getValue("tabs"), detail = "Which ones, and in what order", icon = Icons.Tabs, onClick = { open("tabs") })
+                        Line(PAGES.getValue("chats"), detail = "Sending while the model works, speaking", icon = Icons.Text, onClick = { open("chats") })
+                    }
+                    Group {
+                        Line(PAGES.getValue("tell"), detail = "When something is done or needs you", icon = Icons.Bell, onClick = { open("tell") })
+                        Line(PAGES.getValue("safe"), detail = "Lock the app, delete what is kept here", icon = Icons.Finger, onClick = { open("safe") })
+                    }
+                    Group { Line(PAGES.getValue("about"), icon = Icons.Info, onClick = { open("about") }) }
+                }
+            }
+            Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars).height(8.dp))
+        }
+    }
+}
+
+/** One of a few, all in sight. */
+@Composable
+fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: String? = null, onPick: (T) -> Unit) = Column(Modifier.fillMaxWidth().background(look.card).padding(16.dp, 12.dp)) {
+    val feel = touch
+    Words(title, style = Type.row)
+    if (detail != null) Words(detail, style = Type.note, color = look.soft)
+    Row(Modifier.padding(top = 10.dp).fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
+        all.forEach { (value, name) ->
+            val on = value == now
+            Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised).clickable(role = Role.RadioButton) { if (!on) { feel.tick(); onPick(value) } }.padding(6.dp), Alignment.Center) {
+                Words(name, style = Type.button.copy(fontSize = Type.small.fontSize), color = if (on) look.blue else look.ink, align = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LookPage(app: Hub, settings: Settings) {
+    Group {
+        Several("Colours", listOf("system" to "Like the phone", "dark" to "Dark", "light" to "Light"), settings.look) { value -> app.set { it.copy(look = value) } }
+        SwitchLine("Vibration", settings.haptics, { on -> app.set { it.copy(haptics = on) } }, "Small ticks when something moves or is sent", Icons.Vibrate)
+    }
+    Group(title = "Code") {
+        SwitchLine("Wrap long lines", settings.wrapCode, { on -> app.set { it.copy(wrapCode = on) } }, "Otherwise they move sideways", Icons.Wrap)
+        Several("Size of letters", listOf(11 to "Small", 13 to "Normal", 15 to "Large", 18 to "Larger"), settings.codeSize) { value -> app.set { it.copy(codeSize = value) } }
+    }
+    Box(Modifier.fillMaxWidth()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalReading provides Reading(settings.wrapCode, settings.codeSize)) {
+            CodeBox("fun hello(name: String) {\n    // It looks like this.\n    println(\"Hello, \$name! There are \${name.length} letters in your name.\")\n}", "kotlin")
+        }
+    }
+}
+
+@Composable
+private fun TabsPage(app: Hub, settings: Settings) {
+    val chosen = Tabs.usable(settings.tabs)
+    val rest = Tabs.ALL.filter { it !in chosen }
+    val feel = touch
+    fun keep(tabs: List<String>) = app.set { it.copy(tabs = tabs) }
+    Group(title = "In the bar", note = "At least two stay. Slide along the bar to go through them.", modifier = Modifier.animateContentSize()) {
+        chosen.forEachIndexed { i, tab ->
+            Line(tabName(tab), icon = tabIcon(tab), end = {
+                IconButton(Icons.ArrowUp, "Move ${tabName(tab)} forward", { feel.tick(); keep(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0, color = look.soft)
+                IconButton(Icons.ArrowDown, "Move ${tabName(tab)} back", { feel.tick(); keep(chosen.toMutableList().apply { add(i + 1, removeAt(i)) }) }, enabled = i < chosen.lastIndex, color = look.soft)
+                IconButton(Icons.Cross, "Take ${tabName(tab)} away", { feel.tick(); keep(chosen - tab) }, enabled = chosen.size > Tabs.FEWEST, color = look.soft)
+            })
+        }
+    }
+    if (rest.isNotEmpty()) Group(title = "Not in the bar") {
+        rest.forEach { tab -> Line(tabName(tab), icon = tabIcon(tab), value = "", onClick = { feel.tick(); keep(chosen + tab) }, end = { Sign(Icons.Plus, color = look.blue) }) }
+    }
+    Group { SwitchLine("Hide the bar in a chat", settings.roomyChats, { on -> app.set { it.copy(roomyChats = on) } }, "More room to read. Back and the menu still work.", Icons.Expand) }
+}
+
+@Composable
+private fun ChatsPage(app: Hub, settings: Settings) {
+    val context = LocalContext.current
+    Group(title = "A message while the model works") {
+        Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
+    }
+    val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
+    Group(title = "Speaking", note = if (phoneCan) null else "This phone can't write down speech without the internet, so your computer does it.") {
+        Several("Who listens", listOf("computer" to "Your computer", "phone" to "This phone"), if (phoneCan) settings.ears else "computer", "Either way nothing leaves your own devices.") { value -> if (phoneCan || value == "computer") app.set { it.copy(ears = value) } }
+    }
+}
+
+@Composable
+private fun TellPage(app: Hub, settings: Settings) {
+    val context = LocalContext.current
+    var may by remember { mutableStateOf(Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        may = it
+        if (!it) context.startActivity(Intent(Phone.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Phone.EXTRA_APP_PACKAGE, context.packageName))
+    }
+    if (!may) Column(Modifier.boxed(look.card, look.line).padding(14.dp)) {
+        Words("Your phone doesn't let Bleep notify you yet.", style = Type.small)
+        WideButton("Allow", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.padding(top = 12.dp), Look3.MAIN, height = 44.dp)
+    }
+    Group(note = "Bleep stays connected while something runs, and lets go when it is done. Nothing goes through a company's servers.") {
+        SwitchLine("When something needs you", settings.tellAsk, { on -> app.set { it.copy(tellAsk = on) } }, "A question before a risky step", Icons.Shield, may)
+        SwitchLine("When an answer is done", settings.tellDone, { on -> app.set { it.copy(tellDone = on) } }, "Only when Bleep is not open", Icons.Tick, may)
+        SwitchLine("Stay connected all the time", settings.stayConnected, { on -> app.set { it.copy(stayConnected = on) } }, "Also hears of work you started on the computer. Uses more battery.", Icons.Wifi, may)
+    }
+}
+
+@Composable
+private fun SafePage(app: Hub, settings: Settings) {
+    val context = LocalContext.current
+    val can = remember { BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS }
+    Group(note = if (can) null else "Set a screen lock on your phone first.") {
+        SwitchLine("Lock Bleep", settings.lock, { on -> app.set { it.copy(lock = on) } }, "Asks for your finger, face or code when you come back", Icons.Finger, can)
+    }
+    Group(note = "Your chats stay on the computer. This only clears the copies on this phone.") {
+        Line("Delete copies on this phone", icon = Icons.Eraser, value = "", onClick = {
+            app.stage.open { Question(it, "Delete the copies?", "Chats and pictures you looked at load again the next time.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
+        })
+    }
+    Words("Everything between this phone and your computer is sealed with a key only the two of them have. Keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
+}
+
+@Composable
+private fun AboutPage(app: Hub) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Mascot("idle", 85.dp, restAfterMs = 30_000)
+        Words("Bleep", Modifier.padding(top = 14.dp), Type.big)
+        Words("Version ${BuildConfig.VERSION_NAME}", style = Type.small, color = look.soft)
+    }
+    Group {
+        Line("Free and open", detail = "Anyone may read, change and share the code, under the AGPL 3.0 licence.", icon = Icons.Code)
+        Line("Built on Unsloth", detail = "The app on your computer began as Unsloth Desktop, by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
+    }
+    Group(title = "Also in here") {
+        Line("Letters", detail = "Space Grotesk and Fira Code, under the SIL Open Font Licence 1.1")
+        Line("Signs", detail = "Hugeicons, under the MIT licence")
+        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0")
+    }
+}
