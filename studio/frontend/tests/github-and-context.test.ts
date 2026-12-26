@@ -33,6 +33,15 @@ test("nothing in a GitHub call is approved unseen", () => {
   assert.deepEqual(pull.map(({ value }) => value), ["Totals", "Why", "fix", "main"]);
 });
 
+test("arguments of the wrong type are ignored, not drawn or thrown on", () => {
+  for (const wrong of [null, 7, {}, ["x"], true]) {
+    const call = { action: "push", repository: wrong, branch: wrong, title: wrong, text: wrong, paths: wrong, base: wrong };
+    assert.equal(githubCallLabel(call), "Push this branch to GitHub");
+    assert.ok(githubCallDetails(call).every(({ value }) => typeof value === "string"));
+    assert.equal(githubCallLabel({ action: wrong }), "GitHub");
+  }
+});
+
 test("the parts of a prompt always add up to what the server reported", () => {
   const parts = { system: 80, memory: 20, tools: 400, mcp: 0 };
   for (const used of [42_100, 500, 300, 0]) {

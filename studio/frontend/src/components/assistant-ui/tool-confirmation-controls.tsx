@@ -85,6 +85,7 @@ export function ToolConfirmationControls({
     (s) =>
       !disclosure &&
       !computer &&
+      toolName !== GITHUB_TOOL_NAME &&
       s.alwaysAllowToolsBySession.get(autoAllowKey)?.get(toolName) === (confirmation?.mcpConnection ?? ""),
   );
   const t = useT();

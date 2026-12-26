@@ -91,6 +91,7 @@ function harness({ owner = true, disclosure = false, grantedThread = "", scopedF
         COMPOSER_INPUT_SELECTOR: "textarea", isSurfaceBackgrounded: () => false, useShortcut: () => {},
       },
       "@/features/chat/side-chat-focus": { useChatShortcutClaims: () => () => true },
+      "@/features/github/call-label": { GITHUB_TOOL_NAME: "github" },
       "@/features/chat": {
         useChatActive: () => true,
         useChatNavigationStore: (selector: (s: unknown) => unknown) => selector({ selectionActive: false }),
@@ -222,6 +223,16 @@ test("a computer call offers Allow and Deny but never Always allow", async () =>
   assert.deepEqual(h.requests, []);
   assert.equal(controls(nodes), "Allow|More ways to allow|Full Access|Deny");
   assert.ok(nodes.some((node) => node.type === "p" && node.props.children === "computerUse.approval.note"));
+});
+
+test("GitHub asks every time: one yes to a push is not a yes to every later merge", async () => {
+  const h = harness();
+  h.state.alwaysAllowToolsBySession.set("project-shared:chat-a", new Map([["github", ""]]));
+  const nodes = h.render("github");
+  h.runEffects();
+  await settle();
+  assert.deepEqual(h.requests, []);
+  assert.equal(controls(nodes), "Allow|More ways to allow|Full Access|Deny");
 });
 
 test("Always allow is its own button, with Full Access behind its chevron", async () => {

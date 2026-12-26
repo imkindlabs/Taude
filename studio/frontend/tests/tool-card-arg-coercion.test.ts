@@ -182,6 +182,9 @@ const TYPEOF_GUARDED: ReadonlyArray<readonly [string, string]> = [
   ["tool-ui-render-html.tsx", "RenderHtmlToolUIImpl"],
 ];
 
+// Reads its arguments only through features/github/call-label.ts: see github-and-context.test.ts.
+const GUARDED_ELSEWHERE = ["tool-ui-github.tsx"];
+
 // Adding a new card must fail here until its argument handling is decided.
 test("no tool card escapes the coercion policy", () => {
   const present = readdirSync(
@@ -192,6 +195,7 @@ test("no tool card escapes the coercion policy", () => {
   const accounted = [
     ...COERCED.map(([file]) => file),
     ...TYPEOF_GUARDED.map(([file]) => file),
+    ...GUARDED_ELSEWHERE,
   ]
     // COERCED also covers tool-fallback.tsx, the card for every unknown tool.
     .filter((file) => file.startsWith("tool-ui-"))

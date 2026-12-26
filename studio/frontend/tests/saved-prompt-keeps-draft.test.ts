@@ -49,13 +49,14 @@ test("a saved prompt keeps the typed draft", async () => {
   assert.deepEqual(await pick("a\n\n\nb", "P", 2), ["a\n\nP\n\nb"]);
 });
 
-for (const [file, writes] of [
-  ["components/assistant-ui/thread.tsx", ["composer().setText(p.text)", "composer().setText(text)"]],
-  ["features/chat/shared-composer.tsx", ["setCurrentText(p.text)", "setCurrentText(t)"]],
+// The third in thread.tsx is GitHub's ready-made requests.
+for (const [file, writes, inserts] of [
+  ["components/assistant-ui/thread.tsx", ["composer().setText(p.text)", "composer().setText(text)"], 3],
+  ["features/chat/shared-composer.tsx", ["setCurrentText(p.text)", "setCurrentText(t)"], 2],
 ] as const) {
   test(`${file}: saved prompts go through the caret insert`, () => {
     const source = readSrc(file);
     for (const write of writes) assert.ok(!source.includes(write), write);
-    assert.equal(source.match(/insertSavedPrompt\(/g)?.length, 2);
+    assert.equal(source.match(/insertSavedPrompt\(/g)?.length, inserts);
   });
 }
