@@ -510,7 +510,7 @@ function FileList({
     <aside
       data-edits-list=""
       aria-label={t("chatExtras.edits.fileList")}
-      className="flex w-full shrink-0 flex-col border-border/70 @min-[640px]:w-[38%] @min-[640px]:max-w-80 @min-[640px]:border-s"
+      className="flex w-full shrink-0 flex-col border-border/70 @min-[640px]:w-[38%] @min-[640px]:max-w-80 @min-[640px]:border-e"
     >
       <div className="m-2 flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-full bg-muted ps-3 pe-2">
         <HugeiconsIcon
@@ -983,6 +983,9 @@ export function EditsPanel() {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">
+          {prefs.fileList && files.length > 1 ? (
+            <FileList files={files} onPick={jumpTo} />
+          ) : null}
           <ul
             ref={listRef}
             className={cn(
@@ -1048,9 +1051,6 @@ export function EditsPanel() {
               </li>
             ) : null}
           </ul>
-          {prefs.fileList && files.length > 1 ? (
-            <FileList files={files} onPick={jumpTo} />
-          ) : null}
         </div>
       )}
       {git && projectId ? (
