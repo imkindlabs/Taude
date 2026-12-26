@@ -30,31 +30,9 @@ import { SurfaceLaunchers } from "./surface-tab";
 
 type Site = { title: string; url: string; icon?: string };
 
-// Unsloth's sites have no /favicon.ico, so they use Studio's own sticker.
-const UNSLOTH_SITES: Site[] = [
-  { title: "Unsloth", url: "https://unsloth.ai", icon: "/sticker.png" },
-  {
-    title: "Unsloth Docs",
-    url: "https://unsloth.ai/docs",
-    icon: "/sticker.png",
-  },
-];
-
-const OTHER_SITES: Site[] = [
-  {
-    title: "Unsloth on GitHub",
-    url: "https://github.com/unslothai/unsloth",
-    icon: "https://github.com/fluidicon.png",
-  },
-  { title: "Hugging Face", url: "https://huggingface.co/unsloth" },
-];
-
-const KNOWN_SITES = [...UNSLOTH_SITES, ...OTHER_SITES];
-
-// The proxied view keeps the docs; the unsloth.ai home page stays blocked.
-const PROXIED_SITES: Site[] = [
-  { title: "Unsloth Docs", url: "https://unsloth.ai/docs", icon: "/sticker.png" },
-  ...OTHER_SITES,
+const KNOWN_SITES: Site[] = [
+  { title: "GitHub", url: "https://github.com", icon: "https://github.com/fluidicon.png" },
+  { title: "Hugging Face", url: "https://huggingface.co" },
 ];
 
 /** One suggestion per host, except the docs, which share unsloth.ai with the home page. */
@@ -290,7 +268,7 @@ export function NewTabPage({ tabId, web = false }: { tabId: string; web?: boolea
   // Cloudflare blocks the Unsloth home page in the proxied view, so only native views suggest it.
   const native = useNativeBrowser((state) => state.enabled);
   const sites = useMemo(
-    () => suggestedSites(history, hidden, native ? KNOWN_SITES : PROXIED_SITES),
+    () => suggestedSites(history, hidden, KNOWN_SITES),
     [history, hidden, native],
   );
   const recents = useMemo(() => recentPages(history), [history]);

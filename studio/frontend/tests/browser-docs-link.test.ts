@@ -13,15 +13,10 @@ test("Settings > Browser > Browser use links to its docs page in a new tab", () 
   assert.match(tab, /href=\{BROWSER_USE_DOCS_URL\}\s+target="_blank"\s+rel="noopener noreferrer"/);
 });
 
-test("the browser suggests the docs at unsloth.ai/docs, separate from the home page", () => {
+test("the browser suggests neutral sites, and each can be hidden", () => {
   const page = readSrc("features/browser/new-tab-page.tsx");
-  assert.doesNotMatch(page, /url: "https:\/\/docs\.unsloth\.ai"/);
-  assert.equal(page.match(/url: "https:\/\/unsloth\.ai\/docs"/g)?.length, 2);
-  // Both live on unsloth.ai, so suggestions are keyed per site, not per host.
-  assert.match(
-    page,
-    /if \(host === "docs\.unsloth\.ai"\) return "unsloth\.ai\/docs";/,
-  );
+  assert.doesNotMatch(page, /url: "https:\/\/(docs\.)?unsloth\.ai/);
+  assert.match(page, /url: "https:\/\/huggingface\.co"/);
   assert.doesNotMatch(page, /hosts\.has\(hostOf\(/);
   assert.match(page, /hideSuggestion\(siteKey\(site\.url\)\)/);
 });

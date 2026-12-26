@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { BRAND_SOURCE_URL } from "@/config/brand";
 import {
   type SettingsTab,
   useSettingsDialogStore,
@@ -49,6 +50,8 @@ const HELP_SETTINGS_TABS: Partial<Record<HelpAction, SettingsTab>> = {
 
 /** False when the action's Settings page is owner-only and this account cannot open it. */
 export function helpActionAvailable(action: HelpAction, isOwner: boolean): boolean {
+  // This app's own pages, once it has any; never the project it was built from.
+  if (!BRAND_SOURCE_URL && (action === "help-whats-new" || action === "help-send-feedback")) return false;
   const tab = HELP_SETTINGS_TABS[action];
   return !tab || settingsTabVisible(tab, isOwner);
 }
@@ -64,10 +67,10 @@ export function runHelpAction(action: HelpAction): void {
       openLink("https://unsloth.ai/docs");
       return;
     case "help-whats-new":
-      openLink("https://unsloth.ai/docs/new/changelog");
+      if (BRAND_SOURCE_URL) openLink(`${BRAND_SOURCE_URL}/releases`);
       return;
     case "help-send-feedback":
-      openLink("https://github.com/unslothai/unsloth/issues");
+      if (BRAND_SOURCE_URL) openLink(`${BRAND_SOURCE_URL}/issues`);
       return;
   }
 }

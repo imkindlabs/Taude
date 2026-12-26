@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { BRAND_SOURCE_URL, UPSTREAM_NAME, UPSTREAM_SOURCE_URL } from "@/config/brand";
 import { ShutdownDialog } from "@/components/shutdown-dialog";
 import { Button } from "@/components/ui/button";
-import { usePlatformStore } from "@/config/env";
-import { getAuthToken } from "@/features/auth";
 import { useNpuStatus } from "@/features/npu";
 import { openOnboarding } from "@/features/onboarding/store";
 import { removeTrainingUnloadGuard } from "@/features/training";
@@ -14,7 +13,7 @@ import { type HardwareInfo, useHardwareInfo } from "@/hooks/use-hardware-info";
 import type { LlamaUpdateStatus } from "@/hooks/use-llama-update-check";
 import { useSystemInfo } from "@/hooks/use-system";
 import { type TranslationKey, useT } from "@/i18n";
-import { apiUrl, isTauri } from "@/lib/api-base";
+import { isTauri } from "@/lib/api-base";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { toast } from "@/lib/toast";
@@ -27,7 +26,7 @@ import {
   NewReleasesIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { InferenceEnginesSection } from "@/features/model-picker/components/inference-engines";
 import { EngineVersionsSection } from "../components/engine-versions-section";
 import { StandaloneEnvironmentSection } from "./resources-tab";
@@ -39,80 +38,8 @@ import {
   StudioVersionSection,
 } from "../components/studio-version-section";
 import { formatAboutDiagnostics } from "../lib/about-diagnostics";
-import {
-  type DockerInstall,
-  type UpdateInstallSource,
-  UpdateStudioInstructions,
-} from "../components/update-studio-instructions";
 import { useDesktopAppVersion } from "../use-desktop-app-version";
 import { useSettingsDialogStore } from "../stores/settings-dialog-store";
-
-type ApiObject = Record<string, unknown>;
-
-const INSTALL_SOURCE_KEY = "install_source";
-const DOCKER_IMAGE_KEY = "docker_image";
-const DOCKER_UPDATER_KEY = "docker_updater";
-
-const UPDATE_INSTALL_SOURCES = new Set<UpdateInstallSource>([
-  "pypi",
-  "editable",
-  "local_path",
-  "vcs",
-  "local_repo",
-  "docker",
-  "unknown",
-]);
-
-function isUpdateInstallSource(value: unknown): value is UpdateInstallSource {
-  return (
-    typeof value === "string" &&
-    UPDATE_INSTALL_SOURCES.has(value as UpdateInstallSource)
-  );
-}
-
-type InstallSourceInfo = {
-  installSource: UpdateInstallSource;
-  docker: DockerInstall | null;
-};
-
-const UNKNOWN_INSTALL: InstallSourceInfo = {
-  installSource: "unknown",
-  docker: null,
-};
-
-async function fetchInstallSource(): Promise<InstallSourceInfo> {
-  if (isTauri) {
-    return UNKNOWN_INSTALL;
-  }
-
-  const token = getAuthToken();
-  if (!token) {
-    return UNKNOWN_INSTALL;
-  }
-
-  try {
-    const headers = new Headers();
-    headers.set("Authorization", `Bearer ${token}`);
-    const res = await fetch(apiUrl("/api/studio/install-source"), { headers });
-    if (!res.ok) {
-      return UNKNOWN_INSTALL;
-    }
-    const data = (await res.json()) as ApiObject;
-    const installSource = data[INSTALL_SOURCE_KEY];
-    const dockerImage = data[DOCKER_IMAGE_KEY];
-    return {
-      installSource: isUpdateInstallSource(installSource)
-        ? installSource
-        : "unknown",
-      docker:
-        typeof dockerImage === "string"
-          ? { image: dockerImage, updater: data[DOCKER_UPDATER_KEY] === true }
-          : null,
-    };
-  } catch {
-    return UNKNOWN_INSTALL;
-  }
-}
 
 // Every reported runtime: a dual CUDA+XPU build reports both. Module scope keeps AboutTab under
 // the complexity limit.
@@ -145,10 +72,23 @@ function aboutGpuMemoryText(
     : ` · ${gpuMemoryGb} GiB`;
 }
 
+function AboutLink({ href, icon, children }: { href: string; icon?: typeof Book03Icon; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+    >
+      {icon ? <HugeiconsIcon icon={icon} className="size-3.5" /> : null}
+      {children}
+      <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
+    </a>
+  );
+}
+
 export function AboutTab() {
   const t = useT();
-  const deviceType = usePlatformStore((s) => s.deviceType);
-  const defaultShell = deviceType === "windows" ? "windows" : "unix";
   const hw = useHardwareInfo();
   const systemInfo = useSystemInfo();
   const [llamaStatus, setLlamaStatus] = useState<LlamaUpdateStatus | null>(
@@ -156,18 +96,7 @@ export function AboutTab() {
   );
   const [npuStatus] = useNpuStatus();
   const runtimes = acceleratorRuntimes(hw);
-  const updateSectionRef = useRef<HTMLDivElement | null>(null);
-  const scrollTarget = useSettingsDialogStore((s) => s.scrollTarget);
-  const consumeScrollTarget = useSettingsDialogStore(
-    (s) => s.consumeScrollTarget,
-  );
   const [shutdownOpen, setShutdownOpen] = useState(false);
-  const [installSource, setInstallSource] = useState<
-    UpdateInstallSource | "loading"
-  >("loading");
-  const [dockerInstall, setDockerInstall] = useState<DockerInstall | null>(
-    null,
-  );
   const desktopAppVersion = useDesktopAppVersion();
   const [studioVersions, setStudioVersions] = useState<StudioVersions>({
     packageVersion: null,
@@ -183,31 +112,10 @@ export function AboutTab() {
         setStudioVersions(versions);
       }
     });
-    fetchInstallSource().then((next) => {
-      if (!canceled) {
-        setInstallSource(next.installSource);
-        setDockerInstall(next.docker);
-      }
-    });
-
     return () => {
       canceled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (scrollTarget !== "about-updates") {
-      return;
-    }
-    const frame = window.requestAnimationFrame(() => {
-      updateSectionRef.current?.scrollIntoView({
-        block: "start",
-        behavior: "smooth",
-      });
-      consumeScrollTarget("about-updates");
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [consumeScrollTarget, scrollTarget]);
 
   function handleCopyDiagnostics() {
     const text = formatAboutDiagnostics({
@@ -262,19 +170,6 @@ export function AboutTab() {
 
       <StandaloneEnvironmentSection />
 
-      <div ref={updateSectionRef} className="scroll-mt-5">
-        <SettingsSection title={t("settings.about.updates")}>
-          <div className="py-2">
-            <UpdateStudioInstructions
-              defaultShell={defaultShell}
-              installSource={isTauri ? null : installSource}
-              docker={dockerInstall}
-              showTitle={false}
-            />
-          </div>
-        </SettingsSection>
-      </div>
-
       {hw.gpus.length > 0 || runtimes.length > 0 ? (
         <SettingsSection title={t("settings.about.hardware")}>
           {hw.gpus.map((gpu, i) => (
@@ -320,75 +215,51 @@ export function AboutTab() {
             {t("onboarding.settingsOpen")}
           </button>
         </SettingsRow>
-        <SettingsRow label={t("settings.about.documentation")}>
-          <a
-            href="https://unsloth.ai/docs"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <HugeiconsIcon icon={Book03Icon} className="size-3.5" />
+        <SettingsRow
+          label={t("settings.about.documentation")}
+          description={`Written for ${UPSTREAM_NAME}, so some names and pages differ.`}
+        >
+          <AboutLink href="https://unsloth.ai/docs" icon={Book03Icon}>
             unsloth.ai/docs
-            <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
-          </a>
+          </AboutLink>
         </SettingsRow>
-        <SettingsRow label={t("settings.about.releaseNotes")}>
-          <a
-            href="https://unsloth.ai/docs/new/changelog"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <HugeiconsIcon icon={NewReleasesIcon} className="size-3.5" />
-            {t("settings.about.whatsNew")}
-            <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
-          </a>
-        </SettingsRow>
-        <SettingsRow label={t("settings.about.feedback")}>
-          <a
-            href="https://github.com/unslothai/unsloth/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <HugeiconsIcon
-              icon={MessageNotification01Icon}
-              className="size-3.5"
-            />
-            {t("settings.about.reportIssue")}
-            <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
-          </a>
-        </SettingsRow>
+        {BRAND_SOURCE_URL ? (
+          <>
+            <SettingsRow label={t("settings.about.releaseNotes")}>
+              <AboutLink href={`${BRAND_SOURCE_URL}/releases`} icon={NewReleasesIcon}>
+                {t("settings.about.whatsNew")}
+              </AboutLink>
+            </SettingsRow>
+            <SettingsRow label={t("settings.about.feedback")}>
+              <AboutLink href={`${BRAND_SOURCE_URL}/issues`} icon={MessageNotification01Icon}>
+                {t("settings.about.reportIssue")}
+              </AboutLink>
+            </SettingsRow>
+          </>
+        ) : null}
       </SettingsSection>
 
       <SettingsSection title={t("settings.about.license.sectionTitle")}>
         <SettingsRow
-          label={t("settings.about.license.studioLabel")}
-          description={t("settings.about.license.studioDescription")}
+          label="Source code"
+          description="Free to use, change and share under AGPL-3.0. Changed versions must share their source too."
         >
-          <a
-            href="https://github.com/unslothai/unsloth/blob/main/studio/LICENSE.AGPL-3.0"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {t("settings.about.license.studioLicense")}
-            <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
-          </a>
+          {BRAND_SOURCE_URL ? (
+            <AboutLink href={BRAND_SOURCE_URL}>{BRAND_SOURCE_URL.replace(/^https:\/\//, "")}</AboutLink>
+          ) : (
+            <span className="text-xs text-muted-foreground">Linked here once published</span>
+          )}
         </SettingsRow>
         <SettingsRow
-          label={t("settings.about.license.libraryLabel")}
-          description={t("settings.about.license.libraryDescription")}
+          label={`Built on ${UPSTREAM_NAME}`}
+          description={`A changed version of ${UPSTREAM_NAME} Desktop. Not made or endorsed by the ${UPSTREAM_NAME} team.`}
         >
-          <a
-            href="https://github.com/unslothai/unsloth/blob/main/LICENSE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {t("settings.about.license.libraryLicense")}
-            <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
-          </a>
+          <AboutLink href={UPSTREAM_SOURCE_URL}>{UPSTREAM_SOURCE_URL.replace("https://", "")}</AboutLink>
+        </SettingsRow>
+        <SettingsRow label="License">
+          <AboutLink href="https://www.gnu.org/licenses/agpl-3.0.html">
+            {t("settings.about.license.studioLicense")}
+          </AboutLink>
         </SettingsRow>
       </SettingsSection>
 
