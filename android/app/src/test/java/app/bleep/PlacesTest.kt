@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep
+
+import app.bleep.nav.Place
+import app.bleep.nav.Places
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private fun chat(id: String, title: String = id) = Place("chat", Place.CHAT, id, title)
+
+class PlacesTest {
+    @Test
+    fun backAndForwardWalkTheSamePath() {
+        val walked = Places.start("chat").go(chat("a")).go(Place("code")).go(chat("b"))
+        assertEquals("b", walked.now.id)
+        assertEquals("a", walked.back(2).now.id)
+        assertEquals("b", walked.back(2).forward(2).now.id)
+        assertTrue(walked.back(9).now.kind == Place.START)
+        assertFalse(walked.back(9).canGoBack)
+        assertFalse(walked.canGoForward)
+        assertEquals(listOf("", "a", ""), walked.behind.map { it.id })
+    }
+
+    @Test
+    fun goingSomewhereNewForgetsWhatLayAhead() {
+        val turned = Places.start("chat").go(chat("a")).go(chat("b")).back().go(chat("c"))
+        assertEquals(listOf("", "a", "c"), turned.list.map { it.id })
+        assertFalse(turned.canGoForward)
+    }
+
+    @Test
+    fun goingWhereOneIsKeepsTheWayForward() {
+        val here = Places.start("chat").go(chat("a")).go(chat("b")).back().go(chat("a", "New name"))
+        assertTrue(here.canGoForward)
+        assertEquals("New name", here.now.title)
+    }
+
+    @Test
+    fun aDeletedChatIsNeverFoundAgain() {
+        val walked = Places.start("chat").go(chat("a")).go(chat("b")).go(chat("a")).go(chat("c")).back()
+        val left = walked.forget("a")
+        assertEquals(listOf("", "b", "c"), left.list.map { it.id })
+        assertEquals("b", left.now.id)
+        assertEquals("", Places.start("chat").go(chat("a")).forget("a").now.id)
+        // The two starts around it become one stop.
+        val round = Places.start("chat").go(chat("a")).go(Place("chat")).forget("a")
+        assertEquals(1, round.list.size)
+    }
+
+    @Test
+    fun theOldestStopsAreForgotten() {
+        var walked = Places.start("chat")
+        repeat(200) { walked = walked.go(chat("c$it")) }
+        assertEquals(Places.MOST, walked.list.size)
+        assertEquals("c199", walked.now.id)
+        assertEquals("c5", Places.start("chat").go(chat("x")).replace(chat("c5")).now.id)
+    }
+}

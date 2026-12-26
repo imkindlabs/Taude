@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.data
+
+import app.bleep.line.Answer
+import app.bleep.line.DeviceKey
+import app.bleep.line.Line
+import app.bleep.line.NotLinked
+import app.bleep.line.NotReached
+import app.bleep.line.Refused
+import java.net.URLEncoder
+import java.util.Base64
+import kotlin.math.min
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/** Whether the computer answers. */
+enum class Reach { LOOKING, HERE, AWAY, UNLINKED }
+
+/**
+ * One linked computer: its chats, live, and everything the phone can ask of it. What was seen last stays
+ * readable when the computer is off.
+ */
+class Remote(
+    computer: Computer,
+    private val files: Files,
+    private val scope: CoroutineScope,
+    /** Counts up when the phone's network changes or the app comes to the front: a good moment to try again. */
+    private val nudges: StateFlow<Int>,
+    private val onChanged: (Computer) -> Unit,
+) {
+    val id = computer.id
+    private val saved = MutableStateFlow(computer)
+    val computer = saved.asStateFlow()
+
+    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses)
+
+    private val shownHome = MutableStateFlow(files.read<Home>("home-$id") ?: Home())
+    val home = shownHome.asStateFlow()
+
+    private val shownReach = MutableStateFlow(Reach.LOOKING)
+    val reach = shownReach.asStateFlow()
+
+    private val shownMe = MutableStateFlow<Me?>(null)
+    val me = shownMe.asStateFlow()
+
+    private val shownModels = MutableStateFlow(files.read<Models>("models-$id") ?: Models())
+    val models = shownModels.asStateFlow()
+
+    private val talks = object : LinkedHashMap<String, MutableStateFlow<Talk>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, MutableStateFlow<Talk>>) =
+            size > 24 && eldest.value.subscriptionCount.value == 0
+    }
+
+    val mayWrite get() = saved.value.level != "watch"
+    val mayAll get() = saved.value.level == "full"
+
+    // --- Watching ------------------------------------------------------------------------------------
+
+    /** Follows the list for as long as the caller wants it, through every loss of connection. */
+    suspend fun watchHome() = keepAsking { heard ->
+        refreshMe()
+        var kept = System.currentTimeMillis()
+        line.follow("/api/linked/live").collect { text ->
+            heard()
+            shownHome.update { it.take(text) }
+            if (System.currentTimeMillis() - kept > KEEP_EVERY_MS) {
+                kept = System.currentTimeMillis()
+                keepHome()
+            }
+        }
+    }
+
+    fun keepHome() = files.write("home-$id", shownHome.value)
+
+    fun talk(thread: String): StateFlow<Talk> = talkState(thread).asStateFlow()
+
+    private fun talkState(thread: String): MutableStateFlow<Talk> = synchronized(talks) {
+        talks.getOrPut(thread) { MutableStateFlow(files.read<SavedTalk>("talk-$id-$thread")?.talk() ?: Talk()) }
+    }
+
+    suspend fun watchTalk(thread: String) {
+        val talk = talkState(thread)
+        try {
+            keepAsking(until = { talk.value.deleted }) { heard ->
+                line.follow("/api/linked/threads/${thread.inPath()}/live").collect { text ->
+                    heard()
+                    talk.value = talk.value.take(text)
+                }
+            }
+        } catch (gone: Refused) {
+            if (gone.status == 404) talk.update { it.copy(deleted = true, run = null) } else throw gone
+        } finally {
+            val now = talk.value
+            if (now.deleted) files.delete("talk-$id-$thread")
+            else if (now.head != null) runCatching { files.write("talk-$id-$thread", SavedTalk(now)) }
+        }
+    }
+
+    private suspend fun keepAsking(until: () -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit) = withContext(Dispatchers.Default) {
+        var wait = FIRST_WAIT_MS
+        while (!until()) {
+            val nudge = nudges.value
+            try {
+                follow {
+                    wait = FIRST_WAIT_MS
+                    if (shownReach.value != Reach.HERE) here()
+                }
+            } catch (gone: CancellationException) {
+                throw gone
+            } catch (_: NotLinked) {
+                shownReach.value = Reach.UNLINKED
+                return@withContext
+            } catch (_: OutOfStep) {
+                continue
+            } catch (_: NotReached) {
+                shownReach.value = Reach.AWAY
+            }
+            if (until()) return@withContext
+            withTimeoutOrNull(wait) { nudges.first { it != nudge } }
+            wait = min(wait * 2, LONGEST_WAIT_MS)
+        }
+    }
+
+    private fun here() {
+        shownReach.value = Reach.HERE
+        change { it.copy(seenAt = System.currentTimeMillis()) }
+    }
+
+    private fun change(to: (Computer) -> Computer) {
+        val next = saved.updateAndGetChanged(to) ?: return
+        line.addresses = next.addresses
+        onChanged(next)
+    }
+
+    suspend fun refreshMe(): Me {
+        val me = ask<Me>("GET", "/api/linked/me")
+        shownMe.value = me
+        change {
+            it.copy(
+                name = me.computer.ifBlank { it.name },
+                addresses = me.addresses.ifEmpty { it.addresses },
+                level = me.device.level,
+                seenAt = System.currentTimeMillis(),
+            )
+        }
+        return me
+    }
+
+    suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").also {
+        shownModels.value = it
+        shownMe.update { me -> me?.copy(model = it.now) }
+        files.write("models-$id", it)
+    }
+
+    // --- Asking --------------------------------------------------------------------------------------
+
+    suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn))
+
+    suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started =
+        ask("POST", "/api/linked/threads/${thread.inPath()}/retry", body {
+            put("messageId", question)
+            put("runId", run)
+            model?.let { put("model", it) }
+            effort?.let { put("effort", it) }
+        })
+
+    suspend fun stop(run: String) {
+        call("POST", "/api/linked/stop", body { put("runId", run) })
+    }
+
+    suspend fun answer(ask: String, allow: Boolean) {
+        call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") })
+    }
+
+    suspend fun change(thread: String, to: JsonObject) {
+        call("PATCH", "/api/linked/threads/${thread.inPath()}", to.toString())
+    }
+
+    suspend fun delete(thread: String) {
+        call("DELETE", "/api/linked/threads/${thread.inPath()}")
+        shownHome.update { home -> home.copy(threads = home.threads.filter { it.id != thread }) }
+    }
+
+    suspend fun older(thread: String) {
+        val talk = talkState(thread)
+        val first = talk.value.messages.firstOrNull() ?: return
+        val page = ask<Older>("GET", "/api/linked/threads/${thread.inPath()}/older?before=${first.id.inQuery()}")
+        talk.update { now ->
+            val known = now.messages.mapTo(HashSet()) { it.id }
+            now.copy(messages = page.messages.filter { it.id !in known } + now.messages, more = page.more)
+        }
+    }
+
+    suspend fun whole(thread: String, message: String, step: String): WholeStep =
+        ask("GET", "/api/linked/threads/${thread.inPath()}/messages/${message.inPath()}/whole?step=${step.inQuery()}")
+
+    suspend fun search(words: String): List<Found> = ask<FoundList>("GET", "/api/linked/search?q=${words.inQuery()}").found
+
+    suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
+    suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }
+
+    suspend fun hear(sound: ByteArray, type: String): String =
+        call("POST", "/api/linked/voice", sound, mapOf("content-type" to type)).let {
+            Line.json.decodeFromString<JsonObject>(it.text)["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        }
+
+    suspend fun bytes(path: String): Answer = call("GET", path)
+
+    suspend fun unlink() {
+        runCatching { call("DELETE", "/api/linked/me") }
+        forget()
+    }
+
+    fun forget() {
+        files.delete("home-$id")
+        files.delete("models-$id")
+        files.deleteAll("talk-$id-")
+    }
+
+    suspend inline fun <reified T> ask(method: String, path: String, body: String = ""): T =
+        Line.json.decodeFromString<T>(call(method, path, body).text)
+
+    suspend fun call(method: String, path: String, body: String = ""): Answer = call(method, path, body.toByteArray(), emptyMap())
+
+    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>): Answer = try {
+        line.ask(method, path, body, headers).also { if (shownReach.value != Reach.HERE) here() }
+    } catch (gone: NotReached) {
+        shownReach.value = Reach.AWAY
+        throw gone
+    } catch (gone: NotLinked) {
+        shownReach.value = Reach.UNLINKED
+        throw gone
+    }
+
+    private companion object {
+        const val FIRST_WAIT_MS = 700L
+        const val LONGEST_WAIT_MS = 20_000L
+        const val KEEP_EVERY_MS = 30_000L
+    }
+}
+
+@kotlinx.serialization.Serializable
+private data class Older(val messages: List<Message> = emptyList(), val more: Boolean = false)
+
+@kotlinx.serialization.Serializable
+data class WholeStep(val args: JsonObject = NO_ARGS, val out: String? = null)
+
+@kotlinx.serialization.Serializable
+data class Found(val id: String, val title: String = "", val at: Long = 0, val line: String = "", val messageId: String? = null)
+
+@kotlinx.serialization.Serializable
+private data class FoundList(val found: List<Found> = emptyList())
+
+/** The end of a chat, for reading while the computer is off. */
+@kotlinx.serialization.Serializable
+private data class SavedTalk(val head: ThreadHead?, val messages: List<Message>, val more: Boolean) {
+    constructor(talk: Talk) : this(talk.head, talk.messages.takeLast(KEPT), talk.more || talk.messages.size > KEPT)
+
+    fun talk() = Talk(head, messages.map { if (it.running) it.copy(running = false, run = null) else it }, more)
+
+    private companion object {
+        const val KEPT = 40
+    }
+}
+
+fun body(fill: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit): String = buildJsonObject(fill).toString()
+
+fun String.inPath(): String = URLEncoder.encode(this, "UTF-8").replace("+", "%20")
+fun String.inQuery(): String = inPath()
+
+fun String.hexBytes(): ByteArray = chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+private inline fun <T> MutableStateFlow<T>.updateAndGetChanged(change: (T) -> T): T? {
+    while (true) {
+        val before = value
+        val after = change(before)
+        if (after == before) return null
+        if (compareAndSet(before, after)) return after
+    }
+}

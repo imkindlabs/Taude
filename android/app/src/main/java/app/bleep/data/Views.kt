@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.data
+
+import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
+/** What a computer sends, as it sends it (`studio/backend/core/linked_devices/overview.py` and `view.py`). */
+
+@Immutable
+@Serializable
+data class Ask(val id: String, val tool: String = "", val args: JsonObject = NO_ARGS)
+
+@Immutable
+@Serializable
+data class Row(
+    val id: String,
+    val title: String = "",
+    val at: Long = 0,
+    val model: String = "",
+    val state: String = IDLE,
+    val line: String = "",
+    val project: String? = null,
+    val code: Boolean = false,
+    val pinned: Boolean = false,
+    val task: Boolean = false,
+    val run: String? = null,
+    val ask: Ask? = null,
+) {
+    companion object {
+        const val IDLE = "idle"
+        const val FAILED = "failed"
+        const val WORK = "work"
+        const val ASK = "ask"
+    }
+}
+
+@Immutable
+@Serializable
+data class Project(
+    val id: String,
+    val name: String = "",
+    val code: Boolean = false,
+    val folder: String? = null,
+    val branch: String? = null,
+    val at: Long = 0,
+)
+
+@Immutable
+@Serializable
+data class Home(val threads: List<Row> = emptyList(), val projects: List<Project> = emptyList())
+
+@Immutable
+@Serializable
+data class ThreadProject(val id: String, val name: String = "", val code: Boolean = false, val branch: String? = null)
+
+@Immutable
+@Serializable
+data class ThreadHead(
+    val id: String,
+    val title: String = "",
+    val model: String = "",
+    val at: Long = 0,
+    val archived: Boolean = false,
+    val effort: String? = null,
+    val thinking: Boolean? = null,
+    val mode: String? = null,
+    val full: Boolean = false,
+    val search: Boolean? = null,
+    val project: ThreadProject? = null,
+)
+
+@Immutable
+@Serializable
+data class Picture(val src: String, val title: String = "")
+
+/** One piece of a message. [t] says which: text, think, tool, image, file or source. */
+@Immutable
+@Serializable
+data class Part(
+    val t: String,
+    val x: String = "",
+    val open: Boolean = false,
+    val id: String = "",
+    val name: String = "",
+    val args: JsonObject = NO_ARGS,
+    val out: String? = null,
+    val live: Boolean = false,
+    val cut: Boolean = false,
+    val state: String = "",
+    val ask: String? = null,
+    val paths: JsonObject? = null,
+    val pictures: List<Picture> = emptyList(),
+    val src: String = "",
+    val kind: String = "",
+    val size: Long? = null,
+    val url: String = "",
+    val title: String = "",
+) {
+    fun arg(name: String): String? = (args[name] as? JsonPrimitive)?.contentOrNull
+
+    companion object {
+        const val TEXT = "text"
+        const val THINK = "think"
+        const val TOOL = "tool"
+        const val IMAGE = "image"
+        const val FILE = "file"
+        const val SOURCE = "source"
+    }
+}
+
+@Immutable
+@Serializable
+data class Info(
+    val model: String? = null,
+    val provider: String? = null,
+    val ms: Double? = null,
+    val tps: Double? = null,
+    val tokens: Double? = null,
+    val thought: Double? = null,
+    val incomplete: String? = null,
+    val error: String? = null,
+    val context: JsonObject? = null,
+)
+
+@Immutable
+@Serializable
+data class Message(
+    val id: String,
+    val role: String = "",
+    val at: Long = 0,
+    val parts: List<Part> = emptyList(),
+    val info: Info? = null,
+    val quotes: List<JsonElement> = emptyList(),
+    val running: Boolean = false,
+    /** The run that is writing it, to stop it by. */
+    val run: String? = null,
+    val status: String? = null,
+    val failed: Boolean = false,
+) {
+    val mine get() = role == "user"
+    val text get() = parts.filter { it.t == Part.TEXT }.joinToString("\n\n") { it.x }
+}
+
+@Immutable
+@Serializable
+data class Model(
+    val id: String,
+    val name: String = "",
+    val loaded: Boolean = false,
+    val quant: String? = null,
+    val context: Long? = null,
+    val from: String? = null,
+    val kind: String? = null,
+)
+
+@Immutable
+@Serializable
+data class Running(
+    val id: String? = null,
+    val name: String? = null,
+    val vision: Boolean = false,
+    val context: Long? = null,
+)
+
+@Serializable
+data class Models(val models: List<Model> = emptyList(), val now: Running? = null)
+
+@Serializable
+data class DeviceSelf(val id: String = "", val name: String = "", val level: String = "watch")
+
+@Serializable
+data class Me(
+    val device: DeviceSelf = DeviceSelf(),
+    val computer: String = "",
+    val addresses: List<String> = emptyList(),
+    val model: Running? = null,
+)
+
+@Serializable
+data class Attached(val name: String, val type: String, val data: String? = null, val text: String? = null)
+
+@Serializable
+data class Quoted(val text: String, val note: String = "")
+
+@Serializable
+data class Turn(
+    val messageId: String,
+    val runId: String,
+    val text: String = "",
+    val threadId: String? = null,
+    val projectId: String? = null,
+    val attachments: List<Attached> = emptyList(),
+    val quotes: List<Quoted> = emptyList(),
+    val model: String? = null,
+    val effort: String? = null,
+    val mode: String? = null,
+    val search: Boolean? = null,
+    val parentId: String? = null,
+)
+
+@Serializable
+data class Started(val threadId: String, val messageId: String, val runId: String, val answerId: String)
+
+val NO_ARGS = JsonObject(emptyMap())

@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.data
+
+import app.bleep.line.Line
+import kotlinx.serialization.Serializable
+
+/** One open chat as the phone knows it. */
+data class Talk(
+    val head: ThreadHead? = null,
+    val messages: List<Message> = emptyList(),
+    /** Older messages wait on the computer. */
+    val more: Boolean = false,
+    val run: String? = null,
+    val deleted: Boolean = false,
+)
+
+@Serializable
+private data class Op(
+    val op: String,
+    // Lists.
+    val threads: List<Row> = emptyList(),
+    val projects: List<Project> = emptyList(),
+    val row: Row? = null,
+    // A chat.
+    val thread: ThreadHead? = null,
+    val messages: List<Message> = emptyList(),
+    val more: Boolean = false,
+    val run: String? = null,
+    val message: Message? = null,
+    val id: String = "",
+    val i: Int = 0,
+    val part: Part? = null,
+    val x: String = "",
+    val ids: List<String> = emptyList(),
+)
+
+/** The line and this phone no longer agree on what is shown. The chat is asked for whole again. */
+class OutOfStep : IllegalStateException("The change does not fit what is shown")
+
+/** The computer sends a list or a chat once and then only what changed; these put the changes in. */
+fun Home.take(line: String): Home {
+    val op = Line.json.decodeFromString<Op>(line)
+    return when (op.op) {
+        "home" -> Home(op.threads, op.projects)
+        "projects" -> copy(projects = op.projects)
+        "gone" -> copy(threads = threads.filter { it.id != op.id })
+        "row" -> {
+            val row = op.row ?: return this
+            // New and changed chats go where the computer's own order would put them.
+            copy(threads = (threads.filter { it.id != row.id } + row).sortedByDescending { it.at })
+        }
+        else -> this
+    }
+}
+
+fun Talk.take(line: String): Talk {
+    val op = Line.json.decodeFromString<Op>(line)
+    return when (op.op) {
+        "thread" -> Talk(op.thread, op.messages, op.more, op.run)
+        "head" -> copy(head = op.thread ?: head)
+        "deleted" -> copy(deleted = true, run = null)
+        "message" -> {
+            val message = op.message ?: return this
+            val known = messages.indexOfFirst { it.id == message.id }
+            val next = if (known < 0) messages + message else messages.replaced(known, message)
+            copy(messages = next, run = next.lastOrNull { it.running }?.let { it.run ?: run })
+        }
+        "part" -> changed(op.id) { message ->
+            val part = op.part ?: return@changed message
+            when (op.i) {
+                in message.parts.indices -> message.copy(parts = message.parts.replaced(op.i, part))
+                message.parts.size -> message.copy(parts = message.parts + part)
+                else -> throw OutOfStep()
+            }
+        }
+        "add" -> changed(op.id) { message ->
+            val part = message.parts.getOrNull(op.i) ?: throw OutOfStep()
+            message.copy(parts = message.parts.replaced(op.i, part.copy(x = part.x + op.x)))
+        }
+        "order" -> {
+            val known = messages.associateBy { it.id }
+            copy(messages = op.ids.map { known[it] ?: throw OutOfStep() })
+        }
+        else -> this
+    }
+}
+
+private fun Talk.changed(id: String, change: (Message) -> Message): Talk {
+    val at = messages.indexOfLast { it.id == id }
+    if (at < 0) throw OutOfStep()
+    return copy(messages = messages.replaced(at, change(messages[at])))
+}
+
+private fun <T> List<T>.replaced(at: Int, item: T): List<T> = toMutableList().also { it[at] = item }

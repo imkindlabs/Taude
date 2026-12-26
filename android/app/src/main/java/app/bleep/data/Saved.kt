@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.data
+
+import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
+
+@Immutable
+@Serializable
+data class Settings(
+    /** system, dark or light. */
+    val look: String = "system",
+    val tabs: List<String> = Tabs.DEFAULT,
+    val haptics: Boolean = true,
+    /** Hides the bar in an open chat, for more room. */
+    val roomyChats: Boolean = false,
+    val lock: Boolean = false,
+    /** A message written while the model works: wait for the end, or stop it and go first. */
+    val sendAtOnce: Boolean = false,
+    val showThinking: Boolean = false,
+    val wrapCode: Boolean = false,
+    val codeSize: Int = 13,
+    val tellDone: Boolean = true,
+    val tellAsk: Boolean = true,
+    /** Stay connected in the background even when nothing runs. */
+    val stayConnected: Boolean = false,
+    // What a new chat starts with.
+    val model: String? = null,
+    val effort: String? = null,
+    val mode: String = "auto",
+    val search: Boolean = false,
+    val project: String? = null,
+    val groupByProject: Boolean = false,
+    /** The computer in use, or [Direct.KEY] for chats on this phone. */
+    val source: String? = null,
+)
+
+object Tabs {
+    const val CHAT = "chat"
+    const val CODE = "code"
+    const val IMAGES = "images"
+    const val FILES = "files"
+    const val COMPUTER = "computer"
+
+    val ALL = listOf(CHAT, CODE, IMAGES, FILES, COMPUTER)
+    val DEFAULT = listOf(CHAT, CODE, IMAGES, COMPUTER)
+    const val FEWEST = 2
+
+    /** What was saved may name a tab this version does not have, or have too few. */
+    fun usable(saved: List<String>): List<String> {
+        val known = saved.filter { it in ALL }.distinct()
+        return if (known.size >= FEWEST) known else DEFAULT
+    }
+}
+
+/** A linked computer, with the key only it and this phone have. */
+@Serializable
+data class Computer(
+    val id: String,
+    /** The 32-byte key in base64. The file that holds this is sealed. */
+    val key: String,
+    val name: String,
+    val addresses: List<String>,
+    val level: String = "chat",
+    val seenAt: Long = 0,
+)
+
+@Immutable
+@Serializable
+data class DraftPicture(val id: String, val name: String, val file: String, val type: String = "image/jpeg")
+
+@Immutable
+@Serializable
+data class DraftFile(val id: String, val name: String, val text: String, val type: String = "text/plain")
+
+/** What was written and not sent. It survives everything, the app being closed included. */
+@Immutable
+@Serializable
+data class Draft(
+    val text: String = "",
+    val pictures: List<DraftPicture> = emptyList(),
+    val files: List<DraftFile> = emptyList(),
+    val quotes: List<Quoted> = emptyList(),
+) {
+    val empty get() = text.isBlank() && pictures.isEmpty() && files.isEmpty() && quotes.isEmpty()
+}
