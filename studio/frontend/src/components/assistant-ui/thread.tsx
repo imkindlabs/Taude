@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { SandboxNeededNotice } from "@/features/chat/components/sandbox-needed-notice";
+import { StartingModelNotice } from "@/features/chat/components/starting-model-notice";
 import { CodeStart } from "@/features/chat/components/code-start";
 import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import { ComposerFooter } from "@/features/chat/components/composer-footer";
@@ -3557,6 +3558,7 @@ const ComposerAnimated: FC<{
     <div className="unsloth-composer-shell relative mx-auto min-w-0 w-full max-w-[var(--custom-chat-shell-max-width,var(--thread-content-max-width,46rem))]">
       <ToolCallsPausedNotice />
       <SandboxNeededNotice />
+      <StartingModelNotice />
       <div className="relative z-10 w-full">
         <Composer
           disabled={disabled}
