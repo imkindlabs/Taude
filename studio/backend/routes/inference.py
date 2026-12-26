@@ -52099,6 +52099,16 @@ def _count_chat_context_tokens(
     return total, parts, rendered.get("prompt")
 
 
+@router.get("/chat/prompt_parts")
+async def chat_prompt_parts(
+    thread_id: str = Query(min_length = 1, max_length = 200),
+    current_subject: str = Depends(get_current_subject),
+):
+    """How much of a connected model's last prompt was instructions, tools and memory. Null before one was sent."""
+    from core.inference import prompt_parts
+    return {"parts": await prompt_parts.parts(thread_id)}
+
+
 @router.post("/chat/count_tokens", dependencies = [Depends(_refuse_ignored_alias_load_settings)])
 async def chat_count_tokens(
     payload: ChatCountTokensRequest,

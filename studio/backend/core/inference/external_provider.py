@@ -2322,6 +2322,8 @@ class ExternalProviderClient:
     ) -> AsyncGenerator[str, None]:
         """tool_choice none disables all tools so they cannot bill or leak; top_k and penalties are opt-in; prompt_progress asks a llama.cpp-compatible server for prompt_progress chunks."""
         self.set_header_context(thread_id, model)
+        from core.inference import prompt_parts
+        prompt_parts.note(self, thread_id, model, messages, tools)
 
         if self.provider_type == "github_copilot":
             from core.inference.github_copilot import stream_chat
