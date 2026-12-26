@@ -8,6 +8,7 @@ import { Folder01Icon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useFolderLock } from "@/features/auth/folder-lock";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -569,6 +570,7 @@ export function TaskDialog({
     });
   }
   const runsCode = tools.code || tools.computer;
+  const locked = useFolderLock();
   const composingRef = useRef(false);
   const mentions = useTextareaSkillMentions({
     text: prompt,
@@ -1191,12 +1193,12 @@ export function TaskDialog({
                   <SelectItem value="sandboxed" disabled={tools.computer}>
                     {t("scheduledTasks.form.accessSandboxed")}
                   </SelectItem>
-                  <SelectItem value="full">{t("scheduledTasks.form.accessFull")}</SelectItem>
+                  <SelectItem value="full" disabled={locked}>{t("scheduledTasks.form.accessFull")}</SelectItem>
                 </SelectContent>
               </Select>
             </Row>
           )}
-          {tools.code && tools.access === "sandboxed" && (
+          {tools.code && tools.access === "sandboxed" && !locked && (
             <Row id={`${ids}-sandbox`} label={t("scheduledTasks.form.sandbox")} hint={t("scheduledTasks.form.sandboxHint")}>
               <Select
                 value={tools.sandboxLevel}

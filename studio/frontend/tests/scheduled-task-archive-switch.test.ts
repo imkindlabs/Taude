@@ -60,6 +60,7 @@ const { TaskDialog } = loadWithStubs<typeof TaskDialogModule>(
       useTextareaSkillMentions: () => ({ update: none, onKeyDown: () => false, popover: null, close: none, inputProps: {} }),
     },
     "@/components/ui/tooltip": { Tooltip: box, TooltipContent: none, TooltipTrigger: box },
+    "@/features/auth/folder-lock": { useFolderLock: () => false },
     "@/features/chat": {
       buildExternalModelId: (provider: string, model: string) => `${provider}::${model}`,
       externalReasoningTakesEffort: () => false,

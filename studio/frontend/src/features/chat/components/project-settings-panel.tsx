@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useFolderLock } from "@/features/auth/folder-lock";
 import { FOLDER_CARD_CLASS } from "@/features/rag/components/linked-folders-manager";
 import { useT } from "@/i18n";
 import { TrashIcon } from "@/lib/hugeicons-derived";
@@ -105,6 +106,7 @@ export function ProjectSettingsPanel({ project, showFolder = false, onDelete, cl
   className?: string;
 }) {
   const t = useT();
+  const locked = useFolderLock();
   const { draft, change, adopt } = useProjectDraft(project);
   const folder = projectFolderState(draft);
   const folderRef = useRef<HTMLDivElement>(null);
@@ -164,7 +166,7 @@ export function ProjectSettingsPanel({ project, showFolder = false, onDelete, cl
       />
       <div ref={folderRef} className="flex flex-col gap-2.5">
         <WorkingFolderPicker value={folder.chosen ? folder.label : null} detail={folder} onChange={chooseFolder} />
-        {folder.chosen && (
+        {folder.chosen && !locked && (
           <div className={FOLDER_CARD_CLASS}>
             <ProjectSettingsRow label={t("projectDialog.edit.sandboxLabel")} detail={t("projectDialog.edit.sandboxHint")}>
               <Switch
