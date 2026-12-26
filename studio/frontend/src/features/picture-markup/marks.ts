@@ -3,6 +3,9 @@
 
 export type MarkTool = "pen" | "line" | "arrow" | "rectangle" | "ellipse" | "number" | "redact" | "text";
 
+/** How a redaction looks. The brush paints over any shape; the others cover a box. */
+export type CoverStyle = "solid" | "pixels" | "blur" | "brush";
+
 /** In the picture's own pixels, so a mark lands in the same place at any zoom. */
 export type Point = { x: number; y: number };
 
@@ -13,7 +16,14 @@ export interface Mark {
   width: number;
   points: Point[];
   text?: string;
+  /** Redactions only. */
+  cover?: CoverStyle;
+  /** The two colours pixels and blur are mixed from. */
+  tones?: [Tone, Tone];
+  seed?: number;
 }
+
+export type Tone = [number, number, number];
 
 /** Every step can be undone, clearing included. */
 export interface History {
@@ -75,9 +85,10 @@ export function coveredBox(from: Point, to: Point): { x: number; y: number; widt
 }
 
 /** A click without a drag draws nothing, except for the tools that are placed with one. */
-export function isDrawn({ tool, points, text, width }: Mark): boolean {
+export function isDrawn({ tool, points, text, width, cover }: Mark): boolean {
   if (tool === "text") return Boolean(text?.trim());
   if (tool === "number" || tool === "pen") return points.length > 0;
+  if (cover === "brush") return points.length > 0;
   const [from, to] = points;
   return Boolean(from && to) && Math.hypot(to.x - from.x, to.y - from.y) > width;
 }
@@ -96,9 +107,88 @@ export function inkOn(color: string): string {
 
 export const textSize = (width: number) => width * 7;
 
+export const brushSize = (width: number) => width * 8;
+
+const luma = ([r, g, b]: Tone) => r * 0.299 + g * 0.587 + b * 0.114;
+
+/** The colour just around a box and the average inside it, far enough apart that the cover shows on a plain page. */
+export function tonesOf(
+  { data, width, height }: { data: ArrayLike<number>; width: number; height: number },
+  box: { x: number; y: number; width: number; height: number },
+): [Tone, Tone] {
+  const sums = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  const [left, top] = [Math.max(0, Math.floor(box.x)), Math.max(0, Math.floor(box.y))];
+  const [right, bottom] = [Math.min(width, Math.ceil(box.x + box.width)), Math.min(height, Math.ceil(box.y + box.height))];
+  for (let y = Math.max(0, top - 2); y < Math.min(height, bottom + 2); y++) {
+    for (let x = Math.max(0, left - 2); x < Math.min(width, right + 2); x++) {
+      const sum = sums[x >= left && x < right && y >= top && y < bottom ? 1 : 0];
+      const at = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) sum[c] += data[at + c];
+      sum[3] += 1;
+    }
+  }
+  const [around, inside] = sums.map((sum) => sum.slice(0, 3).map((each) => Math.round(each / (sum[3] || 1))) as Tone);
+  const base = sums[0][3] ? around : inside;
+  if (Math.abs(luma(base) - luma(inside)) >= 60) return [base, inside];
+  const shift = luma(base) > 127 ? -80 : 80;
+  return [base, base.map((each) => Math.min(255, Math.max(0, each + shift))) as Tone];
+}
+
+/** One colour per cell, by chance. Nothing of what is covered goes in but the two tones, so unlike a real blur or
+ *  mosaic there is no text in it to work back to. */
+export function coverCells(
+  box: { width: number; height: number },
+  [a, b]: [Tone, Tone],
+  seed: number,
+): { columns: number; rows: number; colors: Tone[] } {
+  const size = Math.max(4, Math.min(box.width, box.height) / 4, Math.max(box.width, box.height) / 80);
+  const columns = Math.max(1, Math.round(box.width / size));
+  const rows = Math.max(1, Math.round(box.height / size));
+  let state = seed >>> 0 || 1;
+  const chance = () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 2 ** 32;
+  };
+  const colors = Array.from({ length: columns * rows }, () => {
+    const mix = chance();
+    return a.map((each, c) => Math.round(each + (b[c] - each) * mix)) as Tone;
+  });
+  return { columns, rows, colors };
+}
+
+function drawCover(ctx: Pencil, { color, cover = "solid", tones, seed = 1 }: Mark, from: Point, to: Point): void {
+  const box = coveredBox(from, to);
+  // First in one solid colour: whatever comes on top, nothing shows through.
+  ctx.fillStyle = tones && cover !== "solid" ? `rgb(${tones[0].join(" ")})` : color;
+  ctx.fillRect(box.x, box.y, box.width, box.height);
+  if (!tones || (cover !== "pixels" && cover !== "blur") || box.width < 1 || box.height < 1) return;
+  const { columns, rows, colors } = coverCells(box, tones, seed);
+  const soft = cover === "blur" && typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(columns, rows) : null;
+  const small = soft?.getContext("2d");
+  const edge = (index: number, count: number, start: number, length: number) => start + Math.round((index * length) / count);
+  colors.forEach((tone, index) => {
+    const [column, row] = [index % columns, Math.floor(index / columns)];
+    if (small) {
+      small.fillStyle = `rgb(${tone.join(" ")})`;
+      small.fillRect(column, row, 1, 1);
+      return;
+    }
+    const [x, y] = [edge(column, columns, box.x, box.width), edge(row, rows, box.y, box.height)];
+    ctx.fillStyle = `rgb(${tone.join(" ")})`;
+    ctx.fillRect(x, y, edge(column + 1, columns, box.x, box.width) - x, edge(row + 1, rows, box.y, box.height) - y);
+  });
+  if (soft && small) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(soft, box.x, box.y, box.width, box.height);
+  }
+}
+
 type Pencil = Pick<
   CanvasRenderingContext2D,
-  | "arc" | "beginPath" | "closePath" | "ellipse" | "fill" | "fillRect" | "fillText" | "lineTo" | "moveTo"
+  | "arc" | "beginPath" | "closePath" | "drawImage" | "ellipse" | "fill" | "fillRect" | "fillText" | "lineTo" | "moveTo"
   | "quadraticCurveTo" | "restore" | "save" | "stroke" | "strokeRect" | "strokeText"
 > & {
   fillStyle: unknown;
@@ -109,9 +199,14 @@ type Pencil = Pick<
   font: string;
   textAlign: string;
   textBaseline: string;
+  imageSmoothingEnabled: boolean;
+  imageSmoothingQuality: string;
 };
 
-export function drawMark(ctx: Pencil, { tool, color, width, points, text = "" }: Mark): void {
+export function drawMark(ctx: Pencil, mark: Mark): void {
+  const { tool, color, points, text = "" } = mark;
+  const brush = tool === "redact" && mark.cover === "brush";
+  const width = brush ? brushSize(mark.width) : mark.width;
   const [from, to = from] = points;
   if (!from) return;
   ctx.save();
@@ -120,11 +215,8 @@ export function drawMark(ctx: Pencil, { tool, color, width, points, text = "" }:
   ctx.lineWidth = width;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  if (tool === "redact") {
-    // Always solid black, whatever colour is chosen: a see-through cover can be read.
-    const box = coveredBox(from, to);
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(box.x, box.y, box.width, box.height);
+  if (tool === "redact" && !brush) {
+    drawCover(ctx, mark, from, to);
   } else if (tool === "rectangle") {
     const box = coveredBox(from, to);
     ctx.strokeRect(box.x, box.y, box.width, box.height);
@@ -154,7 +246,7 @@ export function drawMark(ctx: Pencil, { tool, color, width, points, text = "" }:
       }
     }
     ctx.stroke();
-  } else if (tool === "pen") {
+  } else if (tool === "pen" || brush) {
     ctx.beginPath();
     if (points.length === 1) {
       ctx.arc(from.x, from.y, width / 2, 0, Math.PI * 2);

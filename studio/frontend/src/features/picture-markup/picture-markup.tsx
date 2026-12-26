@@ -31,7 +31,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import {
+  type CoverStyle,
   change,
+  coveredBox,
   drawMark,
   EMPTY,
   flatten,
@@ -45,11 +47,12 @@ import {
   straightened,
   textSize,
   THICKNESS,
+  tonesOf,
   undo,
 } from "./marks";
 
 const TOOLS: { tool: MarkTool; label: string; key: string; icon: typeof PencilIcon }[] = [
-  { tool: "redact", label: "Redact: cover with solid black", key: "X", icon: ViewOffSlashIcon },
+  { tool: "redact", label: "Redact: hide for good", key: "X", icon: ViewOffSlashIcon },
   { tool: "pen", label: "Pen", key: "P", icon: PencilIcon },
   { tool: "arrow", label: "Arrow", key: "A", icon: ArrowUpRight01Icon },
   { tool: "line", label: "Line", key: "L", icon: SlashIcon },
@@ -65,8 +68,18 @@ const COLORS = [
   { value: "#32d74b", label: "Green" },
   { value: "#3b8cff", label: "Blue" },
   { value: "#ffffff", label: "White" },
-  { value: "#111111", label: "Black" },
+  { value: "#000000", label: "Black" },
 ];
+
+const COVERS: { cover: CoverStyle; label: string }[] = [
+  { cover: "solid", label: "Solid" },
+  { cover: "pixels", label: "Pixels" },
+  { cover: "blur", label: "Blur" },
+  { cover: "brush", label: "Brush" },
+];
+
+/** A small copy to read colours from while a cover is dragged. */
+const SAMPLE = 300;
 
 function BarButton({
   label,
@@ -123,7 +136,13 @@ export function PictureMarkup({
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const [history, setHistory] = useState(EMPTY);
   const [tool, setTool] = useState<MarkTool>("redact");
-  const [color, setColor] = useState(COLORS[0].value);
+  const [cover, setCover] = useState<CoverStyle>("solid");
+  // Kept apart: black is right for hiding, red for pointing.
+  const [colors, setColors] = useState({ draw: COLORS[0].value, redact: "#000000" });
+  const kind = tool === "redact" ? "redact" : "draw";
+  const color = colors[kind];
+  const plain = tool === "redact" && (cover === "pixels" || cover === "blur");
+  const sample = useRef<ImageData | null>(null);
   const [level, setLevel] = useState<number>(THICKNESS[1]);
   const [draft, setDraft] = useState<Mark | null>(null);
   const [typing, setTyping] = useState<Point | null>(null);
@@ -190,17 +209,25 @@ export function PictureMarkup({
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDraft({ tool, color, width, points: [at] });
+    const hiding = tool === "redact" ? { cover, seed: Math.floor(Math.random() * 2 ** 31) } : {};
+    setDraft({ tool, color, width, points: [at], ...hiding });
   };
   const move = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!draft) return;
     const at = pointAt(event);
     const [from] = draft.points;
     const points =
-      draft.tool === "pen"
+      draft.tool === "pen" || draft.cover === "brush"
         ? [...draft.points, at]
         : [from, event.shiftKey && draft.tool !== "redact" ? straightened(draft.tool, from, at) : at];
-    setDraft({ ...draft, points });
+    const picture = sample.current;
+    if (!picture || !natural || (draft.cover !== "pixels" && draft.cover !== "blur")) {
+      setDraft({ ...draft, points });
+      return;
+    }
+    const small = picture.width / natural.width;
+    const [a, b] = points.map(({ x, y }) => ({ x: x * small, y: y * small }));
+    setDraft({ ...draft, points, tones: tonesOf(picture, coveredBox(a, b)) });
   };
   const up = () => {
     if (draft) add(draft);
@@ -265,9 +292,15 @@ export function PictureMarkup({
                 src={url}
                 alt={name}
                 draggable={false}
-                onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
-                  setNatural({ width: naturalWidth, height: naturalHeight })
-                }
+                onLoad={({ currentTarget }) => {
+                  const { naturalWidth, naturalHeight } = currentTarget;
+                  setNatural({ width: naturalWidth, height: naturalHeight });
+                  const shrink = Math.min(1, SAMPLE / Math.max(naturalWidth, naturalHeight));
+                  const [w, h] = [naturalWidth, naturalHeight].map((side) => Math.max(1, Math.round(side * shrink)));
+                  const ctx = new OffscreenCanvas(w, h).getContext("2d");
+                  ctx?.drawImage(currentTarget, 0, 0, w, h);
+                  sample.current = ctx?.getImageData(0, 0, w, h) ?? null;
+                }}
                 className={cn("size-full select-none", !shown && "invisible absolute")}
               />
             ) : null}
@@ -329,6 +362,27 @@ export function PictureMarkup({
                 </BarButton>
               ))}
               <Separator />
+              {tool === "redact" ? (
+                <>
+                  <div role="group" aria-label="How to hide it" className="flex items-center gap-0.5">
+                    {COVERS.map(({ cover: each, label }) => (
+                      <button
+                        key={each}
+                        type="button"
+                        aria-pressed={cover === each}
+                        onClick={() => setCover(each)}
+                        className={cn(
+                          "h-8 cursor-pointer rounded-[10px] px-2.5 text-ui-13 outline-none transition-colors hover:bg-wash-10 focus-visible:ring-2 focus-visible:ring-ring",
+                          cover === each && "font-medium text-switched-on",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <Separator />
+                </>
+              ) : null}
               {COLORS.map(({ value, label }) => (
                 <button
                   key={value}
@@ -336,11 +390,11 @@ export function PictureMarkup({
                   aria-label={label}
                   aria-pressed={color === value}
                   title={label}
-                  disabled={tool === "redact"}
-                  onClick={() => setColor(value)}
+                  disabled={plain}
+                  onClick={() => setColors((current) => ({ ...current, [kind]: value }))}
                   className={cn(
                     "mx-0.5 size-5 shrink-0 cursor-pointer rounded-full border border-wash-30 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30",
-                    color === value && tool !== "redact" && "ring-2 ring-switched-on-fill ring-offset-2 ring-offset-card",
+                    color === value && !plain && "ring-2 ring-switched-on-fill ring-offset-2 ring-offset-card",
                   )}
                   style={{ backgroundColor: value }}
                 />
@@ -350,8 +404,8 @@ export function PictureMarkup({
                 <BarButton
                   key={each}
                   label={["Thin", "Medium", "Thick"][index]}
-                  active={level === each && tool !== "redact"}
-                  disabled={tool === "redact"}
+                  active={level === each && (tool !== "redact" || cover === "brush")}
+                  disabled={tool === "redact" && cover !== "brush"}
                   onClick={() => setLevel(each)}
                 >
                   <span aria-hidden="true" className="w-4 rounded-full bg-current" style={{ height: each * 1.5 }} />

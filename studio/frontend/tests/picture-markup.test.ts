@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   change,
+  coverCells,
   coveredBox,
   drawMark,
   EMPTY,
@@ -16,6 +17,7 @@ import {
   nextNumber,
   redo,
   straightened,
+  tonesOf,
   undo,
 } from "../src/features/picture-markup/marks.ts";
 
@@ -44,15 +46,50 @@ function paper() {
   return { calls, draw: (each: Mark) => drawMark(ctx as never, each) };
 }
 
-test("a redaction is solid black in any colour, and covers every pixel it touches", () => {
+test("a solid redaction covers every pixel it touches", () => {
   const { calls, draw } = paper();
-  draw(mark("redact", [{ x: 30.7, y: 20.2 }, { x: 10.4, y: 5.9 }]));
+  draw(mark("redact", [{ x: 30.7, y: 20.2 }, { x: 10.4, y: 5.9 }], { color: "#000000" }));
   const [cover, ...rest] = calls.filter(({ name }) => /fill|stroke/.test(name));
   assert.deepEqual(rest, []);
   assert.equal(cover.name, "fillRect");
   assert.equal(cover.fill, "#000000");
   assert.deepEqual(cover.args, [10, 5, 21, 16]);
   assert.deepEqual(coveredBox({ x: 1, y: 1 }, { x: 3, y: 3 }), { x: 1, y: 1, width: 2, height: 2 });
+});
+
+test("pixels and blur hold nothing of what they cover but two average colours", () => {
+  const box = { x: 20, y: 20, width: 160, height: 24 };
+  const page = (ink: (x: number, y: number) => boolean) => {
+    const data = new Uint8ClampedArray(200 * 60 * 4).fill(255);
+    for (let y = 20; y < 44; y++) for (let x = 20; x < 180; x++) if (ink(x, y)) data.fill(0, (y * 200 + x) * 4, (y * 200 + x) * 4 + 3);
+    return { data, width: 200, height: 60 };
+  };
+  // Two different "texts" with as much ink give the same cover, cell for cell.
+  const [one, two] = [page((x) => x % 2 === 0), page((x, y) => (x + y) % 2 === 0)].map((each) => tonesOf(each, box));
+  assert.deepEqual(one, two);
+  assert.deepEqual(coverCells(box, one, 7), coverCells(box, two, 7));
+  // A plain page still shows that something is hidden.
+  const [base, other] = tonesOf(page(() => false), box);
+  assert.ok(Math.abs(base[0] - other[0]) >= 60);
+
+  for (const cover of ["pixels", "blur"] as const) {
+    const { calls, draw } = paper();
+    draw(mark("redact", [{ x: 20, y: 20 }, { x: 180, y: 44 }], { cover, tones: one, seed: 7 }));
+    const fills = calls.filter(({ name }) => name === "fillRect");
+    assert.deepEqual(fills[0].args, [20, 20, 160, 24], "the whole box is filled first");
+    const area = fills.slice(1).reduce((sum, { args }) => sum + (args[2] as number) * (args[3] as number), 0);
+    assert.equal(area, 160 * 24, "the cells leave no gap");
+    assert.ok(fills.every(({ fill }) => !String(fill).includes("/")), "nothing see-through");
+  }
+});
+
+test("the brush hides any shape, a single dab included", () => {
+  const { calls, draw } = paper();
+  const dab = mark("redact", [{ x: 5, y: 5 }], { cover: "brush", color: "#000000" });
+  assert.equal(isDrawn(dab), true);
+  draw(dab);
+  draw({ ...dab, points: [{ x: 5, y: 5 }, { x: 50, y: 9 }, { x: 80, y: 40 }] });
+  assert.deepEqual(calls.filter(({ name }) => /^(fill|stroke)/.test(name)).map(({ name }) => name), ["fill", "stroke"]);
 });
 
 test("every step can be undone and redone, clearing included", () => {
