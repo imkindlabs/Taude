@@ -24,8 +24,8 @@ _STUDIO = "/api/inference"
 
 _RULES: tuple[tuple[str, str, str], ...] = (
     # The phone's own addresses. Each one that changes something checks its level again by path.
-    (WATCH, "GET", r"/api/linked/(me|home|live|models|usage)"),
-    (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older|changes))?"),
+    (WATCH, "GET", r"/api/linked/(me|home|live|models|machine)"),
+    (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older))?"),
     (WATCH, "GET", rf"/api/linked/threads/{_ID}/messages/{_ID}(/(whole|pictures/{_ID}))?"),
     (WATCH, "GET", r"/api/linked/search"),
     (WATCH, "PUT", r"/api/linked/me"),

@@ -18,7 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
-from core.linked_devices import access, efforts, link, overview, pairing, queue, turns, view
+from core.linked_devices import access, efforts, link, machine, overview, pairing, queue, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -200,6 +200,11 @@ def unlink_me(device: dict = Depends(_this_device)) -> Response:
 @device_router.get("/home")
 def home(archived: bool = False, _device: dict = Depends(_this_device)) -> dict:
     return overview.home(overview.RunWatch(), archived = archived)
+
+
+@device_router.get("/machine")
+def machine_now(_device: dict = Depends(_this_device)) -> dict:
+    return machine.reading()
 
 
 @device_router.get("/live")
