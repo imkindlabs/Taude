@@ -29,6 +29,7 @@ export function EffortSlider({
   accessory,
   hint,
   disabled = false,
+  variant = "default",
 }: {
   levels: readonly SliderLevel[];
   value: string;
@@ -37,6 +38,8 @@ export function EffortSlider({
   accessory?: ReactNode;
   hint?: ReactNode;
   disabled?: boolean;
+  /** Words at both ends and a square knob. */
+  variant?: "default" | "faster-smarter";
 }) {
   const [hintOpen, setHintOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -127,9 +130,21 @@ export function EffortSlider({
     </span>
   );
 
+  const words = variant === "faster-smarter";
   const body = (
-    <div className="flex w-full flex-col gap-2">
-      {accessory ? (
+    <div className={cn("flex w-full flex-col", words ? "gap-2.5" : "gap-2")} data-variant={variant}>
+      {words ? (
+        <>
+          <div className="flex items-baseline gap-1.5 text-ui-14">
+            <span className="text-muted-foreground">{title}</span>
+            <span className="font-medium text-foreground">{levels[index]?.label}</span>
+          </div>
+          <div className="-mb-1 flex justify-between text-ui-12p5 text-muted-foreground">
+            <span>Faster</span>
+            <span>Smarter</span>
+          </div>
+        </>
+      ) : accessory ? (
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {titleLabel}
@@ -161,7 +176,8 @@ export function EffortSlider({
         aria-valuetext={levels[index]?.label}
         aria-disabled={disabled || undefined}
         className={cn(
-          "composer-effort-slider relative w-full shrink-0 cursor-pointer touch-none rounded-full outline-none",
+          "composer-effort-slider relative w-full shrink-0 cursor-pointer touch-none outline-none",
+          words ? "rounded-[8px]" : "rounded-full",
           disabled && "cursor-not-allowed opacity-50",
         )}
         style={{ height: KNOB }}
@@ -189,13 +205,15 @@ export function EffortSlider({
         {measured ? (
           <div className="pointer-events-none absolute inset-0">
             <div
-              className="composer-effort-track absolute inset-x-0 rounded-full"
+              className={cn("composer-effort-track absolute inset-x-0", words ? "rounded-[7px]" : "rounded-full")}
               style={{ top: (KNOB - H) / 2, height: H }}
             />
-            <div
-              className="composer-effort-fill absolute left-0 rounded-full transition-[width] duration-150 ease-out"
-              style={{ top: (KNOB - H) / 2, height: H, width: pos + H / 2 }}
-            />
+            {words ? null : (
+              <div
+                className="composer-effort-fill absolute left-0 rounded-full transition-[width] duration-150 ease-out"
+                style={{ top: (KNOB - H) / 2, height: H, width: pos + H / 2 }}
+              />
+            )}
             {levels.map((level, i) => {
               const filled = spot(frac(i)) <= pos;
               const isHover = hover === i && i !== index;
@@ -205,7 +223,7 @@ export function EffortSlider({
                   key={level.value}
                   className={cn(
                     "absolute rounded-full transition-[width,height,top,left,opacity] duration-150",
-                    filled
+                    filled && !words
                       ? "composer-effort-dot-on"
                       : "composer-effort-dot-off",
                     i === index && "opacity-0",
@@ -220,7 +238,10 @@ export function EffortSlider({
               );
             })}
             <div
-              className="composer-effort-thumb absolute rounded-full transition-transform duration-150 ease-out"
+              className={cn(
+                "composer-effort-thumb absolute transition-transform duration-150 ease-out",
+                words ? "rounded-[7px]" : "rounded-full",
+              )}
               style={{
                 transform: `translateX(${pos - KNOB / 2}px)`,
                 top: 0,

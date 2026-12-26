@@ -105,9 +105,8 @@ const folderGone = (project: ProjectRecord): boolean =>
 const matches = (text: string, query: string) =>
   text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
 
-export function ComposerWorkspaceRow() {
-  const t = useT();
-  const projectId = useChatProjectScope();
+/** Whether the message box belongs to a chat that has not started. */
+export function useIsNewChat(): boolean {
   // The address names a chat before its messages arrive.
   const openingChat = useRouterState({
     select: (state) =>
@@ -117,7 +116,13 @@ export function ComposerWorkspaceRow() {
     ({ thread, threadListItem }) =>
       thread.isEmpty && !thread.isLoading && !threadListItem.remoteId,
   );
-  const isNew = emptyThread && !openingChat;
+  return emptyThread && !openingChat;
+}
+
+export function ComposerWorkspaceRow() {
+  const t = useT();
+  const projectId = useChatProjectScope();
+  const isNew = useIsNewChat();
   const detached = useInDetachedChat();
   const incognito = useChatRuntimeStore((state) => state.incognito);
   const { projects } = useChatProjects();

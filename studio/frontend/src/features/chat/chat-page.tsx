@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useContextMeterHost } from "./components/composer-footer";
 import "@/i18n/en/surfaces";
 import { editorPreviewScope } from "./editor-preview/chat-scope";
 import { isWebKitGTK } from "@/components/ui/theme-view-transition";
@@ -3101,7 +3102,7 @@ export function ChatPage({
   active,
 }: { search: ChatSearch; active: boolean }): ReactElement {
   const t = useT();
-  const [contextMeterHost, setContextMeterHost] = useState<HTMLDivElement | null>(null);
+  const contextMeterHost = useContextMeterHost((state) => state.host);
   const showContextWindowUsage = useChatPreferencesStore(
     (s) => s.showContextWindowUsage,
   );
@@ -5695,7 +5696,7 @@ export function ChatPage({
     showContextWindowUsage &&
     (view.mode === "single" ||
       (view.mode === "project" && activeThreadId != null)) &&
-    Boolean(contextUsage || contextWindowKnown);
+    Boolean(contextUsage || contextWindowKnown || (isExternalModel && cloudContextWindow));
   const actionsInSettings = runSettingsOpen && !isCompactLayout && !settingsDockTaken;
   const panelOnRight = useBrowserPrefsStore((state) => state.chatSide !== "right");
   const panelDocked = useBrowserStore((state) => state.open && !state.floating);
@@ -5923,9 +5924,6 @@ export function ChatPage({
             ) : null}
           </div>
           <div data-wallpaper-chrome-controls="" data-chat-header-actions="" className="pointer-events-auto ml-auto flex min-w-min max-w-max grow basis-0 items-center gap-1 *:shrink-0">
-            {showContextMeter && !activityDocked ? (
-              <div ref={setContextMeterHost} className="contents" />
-            ) : null}
             {actionsInSettings ? null : headerActions}
             {settingsOpen && !isCompactLayout && !settingsDockTaken ? null : (
             <Tooltip>
@@ -5989,9 +5987,6 @@ export function ChatPage({
             <div className="relative flex min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
             {activityDocked ? (
               <div className="absolute inset-x-0 top-[var(--studio-content-top-inset,0px)] z-20 flex h-[var(--studio-chat-header-height,48px)] items-start justify-end bg-background pe-4 pt-[var(--studio-chat-header-padding-top,11px)]">
-                {showContextMeter ? (
-                  <div ref={setContextMeterHost} className="contents" />
-                ) : null}
               </div>
             ) : null}
             <BrowserOverlaidContext.Provider value={baseBackgrounded}>
@@ -6025,7 +6020,7 @@ export function ChatPage({
                     <NativeAttachmentOwnerScopeContext.Provider
                       value={baseAttachmentOwnerScope}
                     >
-                      {contextMeterHost && active && !baseBackgrounded && createPortal(
+                      {contextMeterHost && showContextMeter && active && !baseBackgrounded && createPortal(
                         <LiveContextUsageBar
                           // Keyed like the adapter's run (resolvedThreadId || "__default"), local ids included.
                           liveThreadKey={activeThreadId ?? "__default"}
@@ -6090,9 +6085,8 @@ export function ChatPage({
                               ? contextBreakdown
                               : null
                           }
-                          // The 30px of the header's icon buttons: the 33px control height centred them
-                          // on a half pixel, which WebKit snaps a pixel low.
-                          className="h-[calc(30px*var(--ui-space-scale,1))]"
+                          ringOnly={true}
+                          className="h-[calc(24px*var(--ui-space-scale,1))]"
                         />,
                         contextMeterHost,
                       )}

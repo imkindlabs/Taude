@@ -199,7 +199,7 @@ test("thinking without effort levels is a switch, as Preserve thinking is", () =
   );
   assert.match(
     picker,
-    /const showThinkingSwitch =\s*ownsReasoning && reasoning\.supportsReasoning && !showEffort;/,
+    /const showThinkingSwitch =\s*ownsReasoning && !effortElsewhere && reasoning\.supportsReasoning && !showEffort;/,
   );
   assert.match(picker, /<SwitchRow\s+label=\{t\("composerModelPicker\.chip\.thinking"\)\}/);
   assert.match(
@@ -356,7 +356,7 @@ test("On Device groups rows like the header picker, NPU and custom folders inclu
 
 test("the composer renders the model chip where the Thinking pill was", () => {
   const thread = readSrc("components/assistant-ui/thread.tsx");
-  assert.match(thread, /<ComposerModelPicker side=\{menuSide\} \/>/);
+  assert.match(thread, /<ComposerModelPicker side=\{menuSide\} effortElsewhere=\{!inDetachedChat\} \/>/);
   assert.doesNotMatch(thread, /const ReasoningToggle\b/);
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(
@@ -1140,7 +1140,7 @@ test("Compare panes pick through the composer picker, each with its own thinking
   );
   assert.match(
     picker,
-    /const ownsReasoning = !pane \|\| pane\.reasoningPane !== undefined;[\s\S]*const reasoningChip = ownsReasoning \? reasoning\.chipLabel : null;/,
+    /const ownsReasoning = !pane \|\| pane\.reasoningPane !== undefined;[\s\S]*const reasoningChip = ownsReasoning && !effortElsewhere \? reasoning\.chipLabel : null;/,
   );
   assert.match(picker, /const chosenLoaded = pane\s*\? pane\.loaded === true/);
   // Reopened Run settings start from the pane's own config, not the saved one.

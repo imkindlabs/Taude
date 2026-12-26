@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { CodeStart } from "@/features/chat/components/code-start";
 import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
+import { ComposerFooter } from "@/features/chat/components/composer-footer";
 import { BleepMascot } from "@/components/bleep-mascot";
 import "@/i18n/en/surfaces";
 import { MemoryToolUI } from "./tool-ui-memory";
@@ -82,7 +83,6 @@ import {
 import { ComposerDraftPreview } from "@/components/assistant-ui/composer-draft-preview";
 import { PromptQueueList } from "@/components/assistant-ui/lazy-prompt-queue-list";
 import { TaskListToolUI } from "@/features/chat/components/task-list";
-import { ComposerWorkspaceRow } from "@/features/chat/components/composer-workspace-row";
 import {
   keepDraftForProject,
   useStartInProject,
@@ -3563,7 +3563,7 @@ const ComposerAnimated: FC<{
           disableQueue={disableQueue}
         />
       </div>
-      <ComposerWorkspaceRow />
+      <ComposerFooter />
     </div>
   );
 };
@@ -8269,6 +8269,7 @@ const ComposerRightControls: FC<{
     stopRecoveredRun(threadRemoteId);
   };
   const aui = useAui();
+  const inDetachedChat = useInDetachedChat();
   const chatActive = useChatActive();
   const threadRunning = useAuiState(({ thread }) => thread.isRunning);
   const controlsRef = useRef<HTMLDivElement>(null);
@@ -8296,7 +8297,7 @@ const ComposerRightControls: FC<{
       ref={controlsRef}
       className="aui-composer-action-wrapper flex shrink-0 items-center gap-1.5"
     >
-      <ComposerModelPicker side={menuSide} />
+      <ComposerModelPicker side={menuSide} effortElsewhere={!inDetachedChat} />
       <ComposerPrimitive.If dictation={false}>
         {audioUploadBusy ? (
           <Button

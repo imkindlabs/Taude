@@ -205,6 +205,8 @@ export const ContextUsageBar: FC<
     ringFirst?: boolean;
     /** Text width, never compacting: the ch widths assume the mono face. */
     fitContent?: boolean;
+    /** Just the circle, opening upward: under the message box. */
+    ringOnly?: boolean;
     breakdown?: ContextView | null;
     onOpen?: () => void;
     onClose?: () => void;
@@ -218,6 +220,7 @@ export const ContextUsageBar: FC<
   padX = 2.5,
   ringFirst = false,
   fitContent = false,
+  ringOnly = false,
   breakdown = null,
   onOpen,
   onClose,
@@ -298,7 +301,7 @@ export const ContextUsageBar: FC<
         : {})}
       aria-label={state.label}
       style={
-        fitContent
+        fitContent || ringOnly
           ? undefined
           : {
               width:
@@ -310,7 +313,12 @@ export const ContextUsageBar: FC<
         "[--track:rgb(0_0_0_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:[--track:rgb(255_255_255_/_calc(0.2*var(--contrast-wash-gain,1)))]",
       )}
     >
-      {fitContent ? null : (
+      {ringOnly ? (
+        <span className={cn("flex size-[calc(24px*var(--ui-space-scale,1))] items-center justify-center", hover)}>
+          <UsageRing percent={percent} stroke={severity.stroke} />
+        </span>
+      ) : null}
+      {fitContent || ringOnly ? null : (
       <span
         className="col-start-1 row-start-1 flex h-full items-center justify-center overflow-hidden"
         style={{ width: "clamp(0px, (var(--full) - 100% - 1px) * 999, 100%)" }}
@@ -324,6 +332,7 @@ export const ContextUsageBar: FC<
         )}
       </span>
       )}
+      {ringOnly ? null : (
       <span
         className="col-start-1 row-start-1 h-full overflow-hidden"
         style={fitContent ? undefined : { width: "clamp(0px, (100% - var(--full) + 1px) * 999, var(--full))" }}
@@ -337,13 +346,14 @@ export const ContextUsageBar: FC<
           {showRing && !ringFirst ? <UsageRing percent={percent} stroke={severity.stroke} /> : null}
         </span>
       </span>
+      )}
     </button>
   );
 
   const trigger = (
     <div
       style={
-        fitContent
+        fitContent || ringOnly
           ? undefined
           : ({
               "--full": fullWidth,
@@ -352,7 +362,7 @@ export const ContextUsageBar: FC<
             } as CSSProperties)
       }
       className={cn(
-        fitContent ? "flex items-center" : "grid shrink! items-center",
+        fitContent || ringOnly ? "flex items-center" : "grid shrink! items-center",
         "font-mono text-ui-13",
         className,
       )}
@@ -530,7 +540,7 @@ export const ContextUsageBar: FC<
     >
       {control}
       <PopoverContent
-        side="bottom"
+        side={ringOnly ? "top" : "bottom"}
         align="end"
         sideOffset={8}
         aria-label={t("context.title")}

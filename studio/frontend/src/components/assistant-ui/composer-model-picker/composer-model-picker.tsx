@@ -1970,7 +1970,13 @@ function SearchField({
 export function ComposerModelPicker({
   side = "top",
   align = "end",
-}: { side?: "top" | "bottom"; align?: "start" | "end" }) {
+  effortElsewhere = false,
+}: {
+  side?: "top" | "bottom";
+  align?: "start" | "end";
+  /** The message box already has its own effort control below it. */
+  effortElsewhere?: boolean;
+}) {
   const t = useT();
   const rawSource = useComposerModelPickerSource();
   // Chat cannot load an audio model, so its pick opens the page that runs it; a ref, as routing
@@ -4437,12 +4443,12 @@ export function ComposerModelPicker({
   };
 
   const showEffort =
-    ownsReasoning && reasoning.isEffort && reasoning.levels.length > 1;
+    ownsReasoning && !effortElsewhere && reasoning.isEffort && reasoning.levels.length > 1;
   const showThinkingSwitch =
-    ownsReasoning && reasoning.supportsReasoning && !showEffort;
+    ownsReasoning && !effortElsewhere && reasoning.supportsReasoning && !showEffort;
   const showFastSwitch = !pane && reasoning.supportsFast && !showEffort;
   const showPreserve = !pane && reasoning.supportsPreserve;
-  const reasoningChip = ownsReasoning ? reasoning.chipLabel : null;
+  const reasoningChip = ownsReasoning && !effortElsewhere ? reasoning.chipLabel : null;
   const hasFoot =
     showThinkingSwitch || showPreserve || showEffort || showFastSwitch;
 

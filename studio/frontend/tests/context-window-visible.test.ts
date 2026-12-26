@@ -134,10 +134,10 @@ test("the header renders the bar for single chats and active project threads", (
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(
     page,
-    /const showContextMeter =\s*showContextWindowUsage &&\s*\(view\.mode === "single" \|\|\s*\(view\.mode === "project" && activeThreadId != null\)\) &&\s*Boolean\(contextUsage \|\| contextWindowKnown\);/,
+    /const showContextMeter =\s*showContextWindowUsage &&\s*\(view\.mode === "single" \|\|\s*\(view\.mode === "project" && activeThreadId != null\)\) &&\s*Boolean\(contextUsage \|\| contextWindowKnown \|\| \(isExternalModel && cloudContextWindow\)\);/,
   );
-  assert.equal(page.match(/<div ref=\{setContextMeterHost\}/g)?.length, 2);
-  assert.match(page, /showContextMeter && !activityDocked \? \(/);
+  // Under the message box, where the composer footer holds a place for it.
+  assert.match(page, /contextMeterHost && showContextMeter && active && !baseBackgrounded && createPortal\(/);
   assert.match(
     page,
     /used=\{contextUsage\?\.recountedTokens \?\? contextUsage\?\.contextTokens \?\? contextUsage\?\.totalTokens \?\? null\}/,

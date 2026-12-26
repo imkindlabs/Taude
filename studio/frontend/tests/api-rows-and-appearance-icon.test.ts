@@ -46,7 +46,7 @@ test("served-model facts hug their content with one gap, icons sized from their 
   const chip = readSrc("features/chat/components/context-usage-bar.tsx");
   assert.match(
     chip,
-    /fitContent \? "flex items-center" : "grid shrink! items-center"/,
+    /fitContent \|\| ringOnly \? "flex items-center" : "grid shrink! items-center"/,
   );
   assert.match(chip, /fitContent \? "gap-1\.5" : "w-\(--full\) gap-2"/);
 });
