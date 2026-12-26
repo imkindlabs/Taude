@@ -22,11 +22,11 @@ _VERTICAL_MARGIN_PT = 58
 
 # MuPDF's HTML engine takes a CSS subset; unknown families fall back to its bundled Noto/Droid fonts.
 _PDF_CSS = """
-@font-face { font-family: Hellix; src: url(Hellix-Regular.ttf); }
-@font-face { font-family: Hellix; src: url(Hellix-SemiBold.ttf); font-weight: bold; }
+@font-face { font-family: SpaceGrotesk; src: url(SpaceGrotesk-Regular.ttf); }
+@font-face { font-family: SpaceGrotesk; src: url(SpaceGrotesk-SemiBold.ttf); font-weight: bold; }
 @font-face { font-family: FiraCode; src: url(FiraCode-Regular.ttf); }
 body { margin: 0; font-family: sans-serif; font-size: 10.5pt; line-height: 1.48; color: #28292c; overflow-wrap: break-word; }
-h1, h2, h3, h4, .masthead { font-family: Hellix, sans-serif; }
+h1, h2, h3, h4, .masthead { font-family: SpaceGrotesk, sans-serif; }
 h1 { font-size: 24pt; line-height: 1.16; margin: 15pt 0 19pt 0; color: #18191b; }
 .masthead { width: 100%; border-collapse: collapse; }
 .masthead td { border: 0; border-bottom: 1pt solid #d4d5d6; padding: 0 0 12pt 0; vertical-align: middle; }
@@ -132,7 +132,7 @@ def render_chat_pdf(
     )
     archive = pymupdf.Archive()
     font_dir = Path(__file__).resolve().parents[1] / "assets/pdf"
-    for name in ("Hellix-Regular.ttf", "Hellix-SemiBold.ttf", "FiraCode-Regular.ttf"):
+    for name in ("SpaceGrotesk-Regular.ttf", "SpaceGrotesk-SemiBold.ttf", "FiraCode-Regular.ttf"):
         archive.add((_without_code_ligatures(font_dir.joinpath(name).read_bytes()), name))
     story = pymupdf.Story(html = document, user_css = _PDF_CSS, archive = archive)
     # Backgrounds are painted beneath the text after layout: Story has no inline backgrounds and repeats

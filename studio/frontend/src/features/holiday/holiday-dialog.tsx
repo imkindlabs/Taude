@@ -42,8 +42,8 @@ import type { HolidayPhase } from "./season";
 import type { SnowGlobe } from "./snow-globe";
 
 const GLOBE_SCENE: Record<HolidayPhase, string> = {
-  christmas: publicAssetUrl("Sloth emojis/holiday globe scene.webp"),
-  winter: publicAssetUrl("Sloth emojis/large sloth drink.png"),
+  christmas: publicAssetUrl("bleep/dance.webp"),
+  winter: publicAssetUrl("bleep/munch.webp"),
 };
 
 type Icon = typeof GiftIcon;

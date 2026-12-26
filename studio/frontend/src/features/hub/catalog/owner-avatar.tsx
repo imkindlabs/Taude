@@ -22,20 +22,6 @@ const SIZES: Record<AvatarSize, string> = {
   lg: "size-12 rounded-lg text-ui-16",
 };
 
-const UNSLOTH_OWNER_LOGO: ProviderLogo = {
-  id: "unsloth",
-  name: "Unsloth",
-  logoPath: "/rounded.png",
-  treatment: "original",
-  background: "transparent",
-  fit: "cover",
-  prefixes: [],
-};
-
-function isUnslothOwner(owner: string): boolean {
-  return owner.trim().toLowerCase() === "unsloth";
-}
-
 const AVATAR_IMAGE_RETRY_BASE_MS = 60_000;
 const AVATAR_IMAGE_RETRY_MAX_MS = 30 * 60_000;
 
@@ -120,15 +106,6 @@ export function OwnerAvatar({
     );
   }
 
-  if (isUnslothOwner(owner)) {
-    return (
-      <ProviderLogoTile
-        provider={UNSLOTH_OWNER_LOGO}
-        size={size}
-        className={className}
-      />
-    );
-  }
   return (
     <DefaultAvatar
       owner={owner}
@@ -145,15 +122,14 @@ export function useAvatarImageUrl(
   remote = true,
 ): string | null {
   const provider = resolveOwnerProviderLogo(owner, repoName);
-  const isUnsloth = isUnslothOwner(owner);
   const remoteUrl = useHfOwnerAvatar(
     owner.trim() || "?",
-    remote && provider == null && !isUnsloth,
+    remote && provider == null,
   );
   if (provider) {
     return provider.treatment === "original" ? provider.logoPath : null;
   }
-  return isUnsloth ? UNSLOTH_OWNER_LOGO.logoPath : remoteUrl;
+  return remoteUrl;
 }
 
 function ProviderLogoTile({

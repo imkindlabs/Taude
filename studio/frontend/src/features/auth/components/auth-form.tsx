@@ -366,7 +366,7 @@ export function AuthForm({ mode }: AuthFormProps): ReactElement | null {
     <div className="w-full max-w-sm space-y-6">
       <div className="space-y-1.5 text-center">
         <MascotImg
-          src={loginSloth ? `Sloth emojis/${loginSloth.sloth}` : "Sloth emojis/large sloth wave.png"}
+          src={loginSloth ? `bleep/${loginSloth.sloth}.webp` : "bleep/idle.webp"}
           className="mx-auto mb-2 h-20 w-20 object-contain"
           style={loginSloth?.enlarge ? { scale: "1.15" } : undefined}
         />

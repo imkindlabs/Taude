@@ -92,7 +92,7 @@ def test_desktop_package_transitions_preserve_legacy_installs() -> None:
     assert 'Rename "$DESKTOP\\${INSTALLIDENTITY}.lnk"' in installer
 
 
-def test_desktop_artwork_uses_plain_unsloth_lockups() -> None:
+def test_desktop_artwork_is_bleeps_own() -> None:
     config = json.loads(read(TAURI / "tauri.conf.json"))
     nsis = config["bundle"]["windows"]["nsis"]
     assert nsis["headerImage"] == "./windows/branding/nsis-header.bmp"
@@ -100,14 +100,14 @@ def test_desktop_artwork_uses_plain_unsloth_lockups() -> None:
 
     for component in ("startup-screen.tsx", "update-screen.tsx"):
         source = read(FRONTEND / "src/components/tauri" / component)
-        assert "/sticker.png" in source
-        assert "fontFamily: '\"Hellix\", sans-serif'" in source
-        assert "unsloth" in source
+        assert "<BleepMascot" in source
+        # Hellix is licensed to Unsloth and their stickers are their artwork.
+        assert "Hellix" not in source
+        assert "/sticker.png" not in source
         assert "/studio.png" not in source
 
     sidebar = read(FRONTEND / "src/components/app-sidebar.tsx")
-    assert "/circle-logo-small.png" in sidebar
-    assert "unsloth" in sidebar
+    assert "/circle-logo-small.png" not in sidebar
 
     assert 'chatDisabled && "pointer-events-none opacity-50"' not in sidebar
     assert not (FRONTEND / "public/studio.png").exists()

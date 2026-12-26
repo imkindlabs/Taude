@@ -148,14 +148,13 @@ const DEFAULT_SANS_NAME =
 
 const DEFAULT_FONT_NAMES = {
   ui: DEFAULT_SANS_NAME,
-  heading: "Hellix",
+  heading: "Space Grotesk Variable",
   chat: DEFAULT_SANS_NAME,
   code: "JetBrains Mono",
 } as const;
 
 const BUNDLED_FONTS = [
   "Inter Variable",
-  "Hellix",
   "Space Grotesk Variable",
   "Figtree Variable",
   "JetBrains Mono",

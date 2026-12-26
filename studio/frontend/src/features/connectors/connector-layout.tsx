@@ -252,7 +252,6 @@ function connectorLogoSrc(connectorId: string | null | undefined): string | unde
   if (!connectorId) return undefined;
   if (connectorId === "huggingface") return `${base}hub/profile/logo/hf.svg`;
   if (connectorId === UNSLOTH_APP_ID) return `${base}rounded.png`;
-  if (connectorId === "unsloth-docs") return `${base}sticker.png`;
   if (PNG_LOGO_IDS.has(connectorId)) return `${base}connector-logos/${connectorId}.png?v=${LOGO_VERSION}`;
   return SVG_LOGO_IDS.has(connectorId) ? `${base}connector-logos/${connectorId}.svg?v=${LOGO_VERSION}` : undefined;
 }

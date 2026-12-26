@@ -672,7 +672,7 @@ if (typeof window !== "undefined") {
 // Platform default from index.css: Inter, or the system font on macOS.
 const DEFAULT_SANS_STACK = "var(--font-sans-default)";
 const DEFAULT_HEADING_STACK =
-  '"Hellix", "Space Grotesk Variable", var(--font-sans)';
+  '"Space Grotesk Variable", var(--font-sans)';
 const DEFAULT_MONO_STACK = "JetBrains Mono, monospace";
 
 function hexLuminance(hex: string): number {

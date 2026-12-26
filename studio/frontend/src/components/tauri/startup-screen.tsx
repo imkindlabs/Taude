@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { BleepMascot } from "@/components/bleep-mascot";
+import { BRAND_WORDMARK } from "@/config/brand";
 import { DiagnosticsCopyActions } from "@/components/tauri/diagnostics-copy-actions";
 import InstallLocation from "@/components/tauri/install-location";
 import { LogDetails } from "@/components/tauri/log-details";
@@ -52,17 +54,16 @@ const EASE_OUT_QUART: [number, number, number, number] = [0.165, 0.84, 0.44, 1];
 function Logo() {
   return (
     <div className="flex items-center justify-center gap-3">
-      <img
-        src="/sticker.png"
-        alt=""
-        aria-hidden="true"
-        className="h-[calc(60px*var(--ui-space-scale,1))] w-[calc(60px*var(--ui-space-scale,1))] object-contain"
+      <BleepMascot
+        state="work"
+        loop
+        className="size-[calc(84px*var(--ui-space-scale,1))]"
       />
       <span
         className="text-ui-50 font-semibold leading-none tracking-[-0.02em] text-foreground"
-        style={{ fontFamily: '"Hellix", sans-serif' }}
+        style={{ fontFamily: '"Space Grotesk Variable", sans-serif' }}
       >
-        unsloth
+        {BRAND_WORDMARK}
       </span>
     </div>
   );
@@ -152,7 +153,7 @@ function NotInstalledContent({
       <div className="mb-10 flex flex-col items-center gap-3">
         <p
           className="text-ui-13 font-semibold tracking-[-0.01em] text-muted-foreground"
-          style={{ fontFamily: '"Hellix", sans-serif' }}
+          style={{ fontFamily: '"Space Grotesk Variable", sans-serif' }}
         >
           {t("desktopStartup.installPrompt")}
         </p>

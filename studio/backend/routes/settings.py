@@ -5406,10 +5406,10 @@ def _is_bundled_avatar_url(value: str) -> bool:
     path = unquote(parsed.path).lstrip("/")
     if ".." in path.split("/"):
         return False
-    marker = "Sloth emojis/"
+    marker = "bleep/"
     if marker not in path:
         return False
-    return path[path.index(marker) :].lower().endswith(".png")
+    return path[path.index(marker) :].lower().endswith(".webp")
 
 
 _GREETING_DATA_URL_PATTERN = r"^data:image/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$"

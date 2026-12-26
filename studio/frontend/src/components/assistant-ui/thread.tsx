@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { BleepMascot } from "@/components/bleep-mascot";
 import "@/i18n/en/surfaces";
 import { MemoryToolUI } from "./tool-ui-memory";
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
@@ -3323,7 +3324,7 @@ type Welcome = {
 };
 const DEFAULT_WELCOME: Welcome = {
   key: "welcome.onYourMind",
-  sloth: "sloth magnify final.png",
+  sloth: "search",
 };
 
 function buildWelcome(hour: number, name: string): Welcome {
@@ -3336,28 +3337,28 @@ function buildWelcome(hour: number, name: string): Welcome {
   // Use the name on ~a third of lines (only direct salutations where it reads
   // naturally); the rest stay name-free so greetings don't feel repetitive.
   const base: Welcome[] = [
-    named("welcome.goodToSeeYou", "welcome.goodToSeeYouName", "large sloth wave.png"),
-    g("welcome.readyWhenYouAre", "large sloth thumbs.png"),
+    named("welcome.goodToSeeYou", "welcome.goodToSeeYouName", "idle"),
+    g("welcome.readyWhenYouAre", "approve"),
     DEFAULT_WELCOME,
-    g("welcome.howCanIHelp", "sloth sir large.png"),
+    g("welcome.howCanIHelp", "approve"),
   ];
   if (hour >= 4 && hour < 9) {
-    const morning = named("welcome.goodMorning", "welcome.goodMorningName", "large sloth drink.png");
+    const morning = named("welcome.goodMorning", "welcome.goodMorningName", "munch");
     return pickRandom([...base, morning]);
   }
   if (hour >= 17 && hour < 23) {
     const evening: Welcome[] = [
-      named("welcome.goodEvening", "welcome.goodEveningName", "sloth shy large.png"),
-      g("welcome.tonight", "large sloth glasses.png"),
+      named("welcome.goodEvening", "welcome.goodEveningName", "poke"),
+      g("welcome.tonight", "talk"),
     ];
     return pickRandom(Math.random() < 0.75 ? evening : base);
   }
   if (hour >= 23 || hour < 4) {
     return pickRandom([
-      g("welcome.nightOwl", "large sloth glasses.png"),
-      g("welcome.lateNightIdeas", "large sloth yay.png"),
-      g("welcome.upLate", "large sloth heart.png"),
-      named("welcome.nightShift", "welcome.nightShiftName", "large sloth drink.png"),
+      g("welcome.nightOwl", "talk"),
+      g("welcome.lateNightIdeas", "dance"),
+      g("welcome.upLate", "done"),
+      named("welcome.nightShift", "welcome.nightShiftName", "munch"),
     ]);
   }
   return pickRandom(base);
@@ -3407,7 +3408,6 @@ const ThreadWelcome: FC<{
     );
   }, [displayName, nickname, holiday]);
 
-  const currentEmojiSrc = `Sloth emojis/${welcome.sloth}`;
 
   const greetingRow = (
     <>
@@ -3434,10 +3434,10 @@ const ThreadWelcome: FC<{
           )}
         >
           {!incognito && greeting.kind === "text" && greeting.icon.kind === "sloth" && (
-            <MascotImg
-              src={currentEmojiSrc}
+            <BleepMascot
+              state={welcome.sloth}
               className={cn(
-                "unsloth-welcome-sloth size-[calc(40px*var(--ui-space-scale,1))] -translate-y-[2px]",
+                "unsloth-welcome-sloth size-[calc(56px*var(--ui-space-scale,1))] -translate-y-[calc(4px*var(--ui-space-scale,1))]",
                 welcome.enlarge && "scale-[1.15]",
               )}
             />

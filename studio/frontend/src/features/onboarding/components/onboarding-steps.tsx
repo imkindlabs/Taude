@@ -30,18 +30,18 @@ import { ConnectAccounts } from "./connect-accounts";
 import { Mascot, Row, Tile } from "./onboarding-ui";
 
 const AVATARS = [
-  "Sloth emojis/large sloth wave.png",
-  "Sloth emojis/large sloth yay.png",
-  "Sloth emojis/large sloth glasses.png",
-  "Sloth emojis/sloth magnify final.png",
-  "Sloth emojis/Large sloth Question mark.png",
-  "Sloth emojis/large sloth thumbs.png",
-  "Sloth emojis/large sloth sad.png",
-  "Sloth emojis/UnSloth Sparkling large.png",
-  "Sloth emojis/sloth shy large.png",
-  "Sloth emojis/sloth sir large.png",
-  "Sloth emojis/large sloth drink.png",
-  "Sloth emojis/sloth huglove large.png",
+  "bleep/idle.webp",
+  "bleep/talk.webp",
+  "bleep/rude.webp",
+  "bleep/think.webp",
+  "bleep/work.webp",
+  "bleep/search.webp",
+  "bleep/done.webp",
+  "bleep/approve.webp",
+  "bleep/munch.webp",
+  "bleep/poke.webp",
+  "bleep/yell.webp",
+  "bleep/sleep.webp",
 ];
 
 function AvatarChoice({
@@ -108,7 +108,7 @@ export function WelcomeStep({ onSubmit }: { onSubmit: () => void }) {
         >
           {avatar === null && !displayName.trim() ? (
             <Mascot
-              src="Sloth emojis/large sloth wave.png"
+              src="bleep/idle.webp"
               className="size-24"
             />
           ) : (

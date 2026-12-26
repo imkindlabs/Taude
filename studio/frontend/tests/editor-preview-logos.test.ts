@@ -34,7 +34,7 @@ test("the MCP menu rows and setup dialogs show the same editor logos", () => {
 
 test("the Hugging Face and Context7 MCP rows show their logos", () => {
   const mcp = readSrc("features/chat/mcp-composer-button.tsx");
-  assert.match(mcp, /"unsloth-docs": "sticker\.png",\s*context7: "connector-logos\/context7\.svg",\s*huggingface: "hub\/profile\/logo\/hf\.svg",/);
+  assert.match(mcp, /context7: "connector-logos\/context7\.svg",\s*huggingface: "hub\/profile\/logo\/hf\.svg",/);
   assert.match(mcp, /icon: PRESET_LOGOS\[preset\.id\] \?/);
 });
 

@@ -14,11 +14,11 @@ export type HolidayWelcome = {
 
 const HOLLY_CHANCE = 0.4;
 
-const SANTA = "sloth christmas.webp";
-const GIFT = "sloth christmas gift.webp";
-const TREE = "sloth christmas tree.webp";
-const DRINK = "large sloth drink.png";
-const HEART = "large sloth heart.png";
+const SANTA = "dance";
+const GIFT = "done";
+const TREE = "approve";
+const DRINK = "munch";
+const HEART = "done";
 const ENLARGED = new Set([TREE]);
 
 type Line = [TranslationKey, TranslationKey | null, string[]];

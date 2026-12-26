@@ -52,7 +52,7 @@ const MODE_PATCH = {
   image: { showGreetingSloth: true, greetingStyle: "image" },
   off: { showGreetingSloth: false },
 } as const;
-const SLOTH_PREVIEW = "Sloth emojis/large sloth wave.png";
+const SLOTH_PREVIEW = "bleep/idle.webp";
 const SAMPLE_TEXT = "Aa";
 
 function persistedValue(field: UploadField): unknown {

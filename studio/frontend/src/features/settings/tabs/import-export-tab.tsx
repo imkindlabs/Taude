@@ -746,11 +746,7 @@ export function ImportExportTab() {
             }
             icon={
               <AppTile>
-                <img
-                  src={`${import.meta.env.BASE_URL}circle-logo-small.png`}
-                  alt=""
-                  aria-hidden={true}
-                />
+                <HugeiconsIcon icon={Folder01Icon} strokeWidth={1.75} className="size-icon" />
               </AppTile>
             }
           >

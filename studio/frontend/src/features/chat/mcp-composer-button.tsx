@@ -99,7 +99,6 @@ const UNSLOTH_APP_DESCRIPTION = "Ask it to load models, make images, train and e
 
 const PRESET_LOGOS: Partial<Record<string, string>> = {
   "unsloth-studio": "rounded.png",
-  "unsloth-docs": "sticker.png",
   context7: "connector-logos/context7.svg",
   huggingface: "hub/profile/logo/hf.svg",
 };
