@@ -112,6 +112,7 @@ import { listSkills, useSkillsCatalog } from "@/features/chat/api/skills-api";
 import { DIVIDED_ROWS } from "@/lib/divided-rows";
 import { cn } from "@/lib/utils";
 import { useIsAccountOwner } from "@/features/auth";
+import { openGitHubDialog } from "@/features/github/github-store";
 import { StudioMcpToolsDialog } from "@/features/settings/components/studio-mcp-tools-dialog";
 import { type AppsPageTab, useConnectorsDeepLink } from ".";
 import { GoogleWorkspace } from "./google-workspace";
@@ -905,6 +906,8 @@ export function ConnectorsPage() {
 
   function pickEntry(entry: ConnectorEntry, signInNow = true) {
     if (entry.category === "google") return navigate({ kind: "google" });
+    // One sign-in for the whole app: it also pushes, which GitHub's own server can't do for a local folder.
+    if (entry.id === "github") return openGitHubDialog();
     const next: View = { kind: "connect", entryId: entry.id };
     navigate(next);
     if (signInNow && (entry.id === "dropbox" || entry.id === "slack") && !entry.needs_client) {

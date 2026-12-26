@@ -242,6 +242,7 @@ const SEARCH_LABELS: Record<string, string> = {
   characters: "Chat with a character",
   assistants: "Assistant chat",
   permissions: "Tool permissions",
+  github: "GitHub",
   addConnectors: "Connect apps",
   addSkill: "Add skill",
 };
@@ -268,6 +269,7 @@ const SEARCH_KEYWORDS: Record<string, string> = {
   characters: "persona roleplay character",
   assistants: "assistant helper template task",
   permissions: "sandbox approve access",
+  github: "connect git push pull request repository commit merge",
   addConnectors: "mcp plugins integrations apps",
   addSkill: "new create skill",
 };

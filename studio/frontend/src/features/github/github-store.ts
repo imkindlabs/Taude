@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { authFetch } from "@/features/auth";
+import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { GITHUB_TOOL_NAME } from "./call-label";
+
+export interface GitHubStatus {
+  connected: boolean;
+  login: string | null;
+  name: string | null;
+  source: "cli" | "code" | "token" | null;
+  /** GitHub CLI is installed on the computer Bleep runs on. */
+  cli: boolean;
+  /** This build can sign in with a code. */
+  code: boolean;
+  tokenUrl: string;
+}
+
+export interface GitHubRepository {
+  name: string;
+  description: string;
+  private: boolean;
+  branch: string;
+}
+
+export type CodePoll = { pending: true; wait: number } | ({ pending: false } & GitHubStatus);
+
+async function call<T>(path: string, method = "GET", body?: object): Promise<T> {
+  const response = await authFetch(`/api/github${path}`, {
+    method,
+    ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(formatApiErrorBody(payload) ?? `Request failed (${response.status})`);
+  return payload as T;
+}
+
+interface GitHubState {
+  status: GitHubStatus | null;
+  dialogOpen: boolean;
+  /** Whether models may use the connected account. Kept on this device. */
+  modelsMayUse: boolean;
+}
+
+export const useGitHub = create<GitHubState>()(
+  persist((): GitHubState => ({ status: null, dialogOpen: false, modelsMayUse: true }), {
+    name: "bleep_github",
+    version: 1,
+    partialize: ({ modelsMayUse }) => ({ modelsMayUse }) as GitHubState,
+  }),
+);
+
+export const openGitHubDialog = () => useGitHub.setState({ dialogOpen: true });
+export const setModelsMayUse = (modelsMayUse: boolean) => useGitHub.setState({ modelsMayUse });
+
+async function keep(work: Promise<GitHubStatus>): Promise<GitHubStatus> {
+  const status = await work;
+  useGitHub.setState({ status });
+  return status;
+}
+
+export const refreshGitHub = () => keep(call<GitHubStatus>("")).catch(() => null);
+export const connectWithCli = () => keep(call<GitHubStatus>("/cli", "POST"));
+export const connectWithToken = (token: string) => keep(call<GitHubStatus>("/token", "POST", { token }));
+export const disconnectGitHub = () => keep(call<GitHubStatus>("", "DELETE"));
+export const startCode = () => call<{ id: string; code: string; url: string; wait: number }>("/code", "POST");
+export async function pollCode(id: string): Promise<CodePoll> {
+  const found = await call<CodePoll>(`/code/${encodeURIComponent(id)}`, "POST");
+  if (!found.pending) useGitHub.setState({ status: found });
+  return found;
+}
+export const listRepositories = (query: string) =>
+  call<{ repositories: GitHubRepository[] }>(`/repositories?q=${encodeURIComponent(query)}`).then(
+    (found) => found.repositories,
+  );
+export const cloneRepository = (repository: string) =>
+  call<{ path: string; projectId: string }>("/clone", "POST", { repository });
+
+/** The tool to offer with this message. The server checks again: a folder must be open and the account connected. */
+export function githubTool(codeToolsOn: boolean): string[] {
+  const { status, modelsMayUse } = useGitHub.getState();
+  return codeToolsOn && modelsMayUse && status?.connected ? [GITHUB_TOOL_NAME] : [];
+}

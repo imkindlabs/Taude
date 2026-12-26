@@ -227,9 +227,12 @@ function ToolFallbackTrigger({
   autoMatched,
   detail,
   suffix,
+  title,
   className,
   ...props
-}: ComponentProps<typeof CollapsibleTrigger> & {
+}: Omit<ComponentProps<typeof CollapsibleTrigger>, "title"> & {
+  /** The whole line, in place of "Used tool: name". */
+  title?: string;
   detail?: string;
   autoMatched?: string | null;
   /** Muted text after the name, e.g. a background task's state. */
@@ -302,8 +305,11 @@ function ToolFallbackTrigger({
               "group-data-[state=open]/trigger:overflow-visible group-data-[state=open]/trigger:whitespace-normal group-data-[state=open]/trigger:break-words",
           )}
         >
-          {label}:{" "}
-          <span className="font-medium">{displayName}</span>
+          {title ?? (
+            <>
+              {label}: <span className="font-medium">{displayName}</span>
+            </>
+          )}
           {suffix ? (
             <span
               data-slot="tool-fallback-trigger-suffix"
@@ -324,8 +330,11 @@ function ToolFallbackTrigger({
               "group-data-[state=open]/trigger:overflow-visible group-data-[state=open]/trigger:whitespace-normal group-data-[state=open]/trigger:break-words",
             )}
           >
-            {label}:{" "}
-            <span className="font-medium">{displayName}</span>
+            {title ?? (
+              <>
+                {label}: <span className="font-medium">{displayName}</span>
+              </>
+            )}
           </span>
         )}
       </span>

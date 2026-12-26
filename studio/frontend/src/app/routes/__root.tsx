@@ -47,6 +47,7 @@ import { usePinnedChatsSync } from "@/features/chat/hooks/use-pinned-chats-sync"
 import { useExportRuntimeLifecycle } from "@/features/export";
 import { FIND_SCOPE_ATTRIBUTE, FindInPage } from "@/features/find-in-page";
 import { OnboardingMount } from "@/features/onboarding";
+import { GitHubDialog } from "@/features/github/github-dialog";
 import { HfTokenWarningDialog } from "@/features/hf-auth";
 import { InterfaceZoom, zoomInterfaceFromMenu } from "@/features/interface-zoom";
 import {
@@ -378,6 +379,7 @@ function CredentialBootstrapGate({
   return (
     <>
       <SettingsDialogMount active={active && ready} />
+      {active && ready ? <GitHubDialog /> : null}
       {active && !ready ? <RouteFallback /> : children}
     </>
   );

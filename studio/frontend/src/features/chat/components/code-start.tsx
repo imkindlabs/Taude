@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement } from "react";
 import { BleepMascot } from "@/components/bleep-mascot";
 import { Button } from "@/components/ui/button";
+import { CloneRepository } from "@/features/github/clone-repository";
 import { ProjectIcon } from "@/lib/project-icon";
 import { sortProjectsByActivity, useChatProjects } from "../hooks/use-chat-projects";
 import { isCodeProject } from "../stores/workspace-mode-store";
@@ -39,10 +40,13 @@ export function CodeStart(): ReactElement {
         The model reads, edits and runs things inside that one folder and nowhere else.
       </p>
       {canChoose ? (
-        <Button type="button" className="mt-5 rounded-full px-5" disabled={picking} onClick={() => void change(true)}>
-          <HugeiconsIcon icon={FolderSearchIcon} strokeWidth={1.9} className="size-4" />
-          Open folder
-        </Button>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Button type="button" className="rounded-full px-5" disabled={picking} onClick={() => void change(true)}>
+            <HugeiconsIcon icon={FolderSearchIcon} strokeWidth={1.9} className="size-4" />
+            Open folder
+          </Button>
+          <CloneRepository onOpen={start} />
+        </div>
       ) : (
         <p className="mt-5 text-muted-foreground text-sm">
           Folders can only be opened by this app's owner.

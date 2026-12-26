@@ -41,6 +41,7 @@ import type {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChatActive, useChatNavigationStore } from "@/features/chat";
 import { useChatShortcutClaims } from "@/features/chat/side-chat-focus";
+import { GITHUB_TOOL_NAME } from "@/features/github/call-label";
 
 export function ToolConfirmationControls({
   toolCallId,
@@ -211,7 +212,8 @@ export function ToolConfirmationControls({
       ]
     : [];
 
-  const offerAlways = !disclosure && (!computer || !!alwaysApp);
+  // "Always" would cover every later push and merge, not just this kind.
+  const offerAlways = !disclosure && toolName !== GITHUB_TOOL_NAME && (!computer || !!alwaysApp);
   const offerFullAccess = !disclosure && fullAccessAllowed && permissionMode !== "full" &&
     !!confirmation?.sessionId && !!confirmation?.runId;
 

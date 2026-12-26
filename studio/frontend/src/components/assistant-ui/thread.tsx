@@ -6,6 +6,7 @@ import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-sto
 import { ComposerFooter } from "@/features/chat/components/composer-footer";
 import { BleepMascot } from "@/components/bleep-mascot";
 import "@/i18n/en/surfaces";
+import { GitHubToolUI } from "./tool-ui-github";
 import { MemoryToolUI } from "./tool-ui-memory";
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
@@ -33,7 +34,7 @@ import {
   snapshotQueuedTextPrompt,
   type QueuedPrompt,
 } from "@/features/chat/utils/queued-text-attachments";
-import { getAuthSessionEpoch } from "@/features/auth";
+import { getAuthSessionEpoch, useIsAccountOwner } from "@/features/auth";
 import {
   useChatWelcomeShown,
   useMarkChatWelcome,
@@ -382,6 +383,7 @@ import { kimiSearchExcludesThinking } from "@/features/chat/provider-capabilitie
 import { useRagToolDisabled } from "@/features/chat/hooks/use-rag-tool-disabled";
 import { BypassPermissionsMenuItem } from "@/features/chat/bypass-permissions-menu-item";
 import { MemoryMenuItem } from "@/features/chat/memory-menu-item";
+import { GitHubMenuItem } from "@/features/github/github-menu-item";
 import { PermissionModeComposerPill } from "@/features/chat/permission-mode-select";
 import {
   chatOwnedSamplingKeys,
@@ -7758,8 +7760,14 @@ const ComposerToolsMenu: FC<{
   const shows = (key: string) =>
     !query || matchesPlusQuery(key, query, searchLabel(key));
   const headingLabels = plusHeadingLabels;
+  const isOwner = useIsAccountOwner();
+  const codeSide = useWorkspaceModeStore((s) => s.mode === "code");
   const contextualRows: Record<string, { on: boolean; node: ReactNode }> = {
     permissions: { on: isDictating, node: <BypassPermissionsMenuItem /> },
+    github: {
+      on: isOwner && codeSide,
+      node: <GitHubMenuItem ask={(text) => insertSavedPrompt(inputRef.current, text, setPlusText)} />,
+    },
   };
   const panelNodes: Partial<Record<PlusMenuItemId, ReactNode>> = {
     ...plusMenuNodes,
@@ -8972,6 +8980,7 @@ const ASSISTANT_PART_COMPONENTS = {
       render_html: RenderHtmlToolUIConfirmable,
       ask_user: AskUserToolUI,
       connect_app: ConnectAppToolUI,
+      github: withToolConfirmation(GitHubToolUI),
     },
     Fallback: ToolFallbackConfirmable,
   },
