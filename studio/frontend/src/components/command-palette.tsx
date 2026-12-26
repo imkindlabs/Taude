@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED, TRAINING_SHORTCUT_IDS } from "@/config/features";
 import { useAnimatedThemeToggle } from "@/components/ui/animated-theme-toggler";
 import {
   Command,
@@ -342,7 +343,9 @@ const PaletteResults = memo(function PaletteResults({
           heading={t("shell.commandPalette.navigation")}
           className="p-0"
         >
-          {WORKSPACES.map((workspace) => (
+          {WORKSPACES.filter(
+            ({ id }) => TRAINING_ENABLED || !TRAINING_SHORTCUT_IDS.includes(id),
+          ).map((workspace) => (
             <WorkspaceItem
               key={workspace.id}
               workspace={workspace}

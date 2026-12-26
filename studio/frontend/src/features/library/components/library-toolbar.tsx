@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -318,7 +319,9 @@ const NEW_OPTIONS: MenuOption<NewAction>[] = [
   { value: "image", label: "library.create.image", icon: ImageIcon },
   { value: "video", label: "library.create.video", icon: FlimSlateIcon },
   { value: "audio", label: "library.create.audio", icon: AiSpeechIcon },
-  { value: "model", label: "library.create.model", icon: TestTubeOutlineIcon },
+  ...(TRAINING_ENABLED
+    ? [{ value: "model" as const, label: "library.create.model" as const, icon: TestTubeOutlineIcon }]
+    : []),
   { value: "folder", label: "library.create.folder", icon: FolderClosedIcon },
 ];
 

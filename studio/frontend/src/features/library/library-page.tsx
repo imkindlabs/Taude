@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -275,6 +276,7 @@ function LibraryView({
   const loaded = status === "ready";
   // "auto" tabs count as shown until the listing lands, so the start tab is not swapped mid-load.
   const tabVisible = (entry: LibraryTab) => {
+    if (entry === "models" && !TRAINING_ENABLED) return false;
     const visibility = settings.tabs[entry] ?? "always";
     if (visibility === "hidden" || (entry === "models" && !settings.showFineTunes)) return false;
     return visibility === "always" || !loaded || items.some(KIND_TABS[entry] ?? (() => true));

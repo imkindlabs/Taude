@@ -42,6 +42,7 @@ function loadLifecycle(
           cleanup = effect();
         },
       },
+      "@/config/features": { TRAINING_ENABLED: true },
       "@/features/auth": { hasAuthToken: () => true },
       "../api/export-api": {
         fetchExportLogs: async () => ({ entries: [] }),

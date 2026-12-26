@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED, TRAINING_SHORTCUT_IDS } from "@/config/features";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -645,7 +646,9 @@ export function KeyboardShortcutsTab() {
         .map((id) => SHORTCUT_DEF_BY_ID[id])
         .filter(
           (def) =>
-            (!matches || matches.has(def.id)) && !(isTauri && def.webOnly),
+            (!matches || matches.has(def.id)) &&
+            !(isTauri && def.webOnly) &&
+            (TRAINING_ENABLED || !TRAINING_SHORTCUT_IDS.includes(def.id)),
         ),
     }))
     .filter(({ defs }) => defs.length > 0);

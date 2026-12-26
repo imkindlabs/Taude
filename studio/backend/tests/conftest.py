@@ -82,6 +82,8 @@ if os.environ.get("UNSLOTH_BACKEND_READS"):
 # Let the diffusion patch backend lazily import unsloth_zoo on a CPU-only test host: unsloth_zoo runs accelerator
 # detection at import and raises without a GPU unless this is set. setdefault so an explicit override wins.
 os.environ.setdefault("UNSLOTH_ALLOW_CPU", "1")
+# Upstream's training tests still run, though the app does not serve those routes.
+os.environ.setdefault("BLEEP_TRAINING", "1")
 # unsloth_zoo refuses to import without this; mirrors run.py and main.py.
 os.environ.setdefault("UNSLOTH_IS_PRESENT", "1")
 # Tests fake a CUDA card in this process: the load-time Triton check would find no driver and switch Triton off for

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { BRAND_NAME } from "@/config/brand";
 import { shouldUseCustomWindowTitlebar } from "@/components/tauri/window-titlebar";
 import {
@@ -695,12 +696,12 @@ function RootLayout() {
     "go-projects": goAction(routeShortcutEnabled, goTo("/projects")),
     "go-library": goAction(routeShortcutEnabled, goTo("/library")),
     "go-hub": goAction(routeShortcutEnabled, goTo("/hub")),
-    "go-train": goAction(routeShortcutEnabled && !trainBlocked, goTo("/studio")),
-    "go-recipes": goAction(routeShortcutEnabled, goTo("/data-recipes")),
+    "go-train": goAction(TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked, goTo("/studio")),
+    "go-recipes": goAction(TRAINING_ENABLED && routeShortcutEnabled, goTo("/data-recipes")),
     "go-images": goAction(routeShortcutEnabled, goTo("/images")),
     "go-video": goAction(routeShortcutEnabled && !videoDisabled, goTo("/video")),
     "go-audio": goAction(routeShortcutEnabled, goTo("/audio")),
-    "go-export": goAction(routeShortcutEnabled, goTo("/export")),
+    "go-export": goAction(TRAINING_ENABLED && routeShortcutEnabled, goTo("/export")),
     ...settingsActions,
   }, desktopShellReady);
 
@@ -716,10 +717,10 @@ function RootLayout() {
     enabled: routeShortcutEnabled,
   });
   useShortcut("switchToTrain", goTo("/studio"), {
-    enabled: routeShortcutEnabled && !trainBlocked,
+    enabled: TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked,
   });
   useShortcut("switchToRecipes", goTo("/data-recipes"), {
-    enabled: routeShortcutEnabled,
+    enabled: TRAINING_ENABLED && routeShortcutEnabled,
   });
   useShortcut("switchToImages", goTo("/images"), {
     enabled: routeShortcutEnabled,
@@ -731,7 +732,7 @@ function RootLayout() {
     enabled: routeShortcutEnabled,
   });
   useShortcut("switchToExport", goTo("/export"), {
-    enabled: routeShortcutEnabled,
+    enabled: TRAINING_ENABLED && routeShortcutEnabled,
   });
 
   useEffect(() => {

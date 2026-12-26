@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import "@/i18n/en/surfaces";
 import { ModelMemoryBarFor } from "@/components/model-memory-bar";
 import { Button } from "@/components/ui/button";
@@ -3501,7 +3502,7 @@ export function ComposerModelPicker({
   const listSections = useMemo<ListSection[]>(() => {
     if (viewed === DEVICE_TAB) {
       const present = new Set(foundRows.map((row) => row.section));
-      present.add("fineTuned");
+      if (TRAINING_ENABLED) present.add("fineTuned");
       present.add("custom");
       return orderBySection(
         [...present]

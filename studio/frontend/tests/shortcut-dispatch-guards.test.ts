@@ -196,16 +196,17 @@ test("route shortcuts stay idle while Settings is open", async () => {
     "switchToChat",
     "switchToProjects",
     "switchToHub",
-    "switchToRecipes",
     "switchToImages",
     "switchToAudio",
-    "switchToExport",
   ]) {
     assert.equal(enabledById.get(id), "routeShortcutEnabled", id);
   }
+  for (const id of ["switchToRecipes", "switchToExport"]) {
+    assert.equal(enabledById.get(id), "TRAINING_ENABLED && routeShortcutEnabled", id);
+  }
   assert.equal(
     enabledById.get("switchToTrain"),
-    "routeShortcutEnabled && !trainBlocked",
+    "TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked",
   );
   assert.equal(
     enabledById.get("switchToVideo"),
@@ -464,7 +465,7 @@ test("selection and clipboard chords stop at a covered sidebar", async () => {
 
 // resolveNavRowState leaves pending rows enabled, so chords must match their rows.
 test("the workspace chords wait on the same verdict their rows do", async () => {
-  assert.match(SRC__ROOT, /enabled: routeShortcutEnabled && !trainBlocked,/);
+  assert.match(SRC__ROOT, /enabled: TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked,/);
   assert.match(SRC__ROOT, /enabled: routeShortcutEnabled && !videoDisabled,/);
   const rowState = await readSrcAsync("components/nav-row-state.ts");
   assert.match(

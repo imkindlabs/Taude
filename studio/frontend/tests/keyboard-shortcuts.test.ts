@@ -338,7 +338,7 @@ test("the workspace chords land where the guard lets them", async () => {
   );
   assert.match(
     SRC__ROOT,
-    /useShortcut\("switchToTrain", goTo\("\/studio"\), \{\n\s*enabled: routeShortcutEnabled && !trainBlocked,/,
+    /useShortcut\("switchToTrain", goTo\("\/studio"\), \{\n\s*enabled: TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked,/,
   );
   // /video checks only auth, so the chord would land on the unsupported-hardware gate.
   assert.match(

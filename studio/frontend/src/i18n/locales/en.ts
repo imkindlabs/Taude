@@ -7537,7 +7537,7 @@ export const en = {
     welcome: {
       title: "Welcome to Unsloth",
       titleName: "Welcome, {name}",
-      body: "Run and train open models, right on your computer.",
+      body: "Chat and code with open models, right on your computer.",
     },
     profile: {
       label: "Your name",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { Link, createRouter, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MascotImg } from "@/components/mascot-img";
@@ -32,13 +33,19 @@ import { Route as changePasswordRoute } from "./routes/change-password";
 import { Route as settingsRoute } from "./routes/settings";
 import { Route as studioRoute } from "./routes/studio";
 
+// Typed as present either way, so links in upstream's shared code still compile.
+const allTrainingRoutes = [studioRoute, exportRoute, dataRecipesRoute, dataRecipeRoute] as const;
+const trainingRoutes = TRAINING_ENABLED
+  ? allTrainingRoutes
+  : ([] as unknown as typeof allTrainingRoutes);
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   changePasswordRoute,
   hubRoute,
   settingsRoute,
-  studioRoute,
+  ...trainingRoutes,
   chatRoute,
   projectsRoute,
   libraryRoute,
@@ -49,12 +56,9 @@ const routeTree = rootRoute.addChildren([
   characterRoute,
   characterEditRoute,
   assistantSettingsRoute,
-  exportRoute,
   imagesRoute,
   videoRoute,
   audioRoute,
-  dataRecipesRoute,
-  dataRecipeRoute,
   apiMonitorRoute,
   monitorRoute,
 ]);

@@ -503,6 +503,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.staticfiles import NotModifiedResponse
+from fastapi.routing import APIRoute
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.middleware.gzip import GZipMiddleware
 from pathlib import Path
@@ -618,6 +619,7 @@ from hub.modelscope.router import (
     build_router as _build_modelscope_router,
 )
 from utils.hub_settings import active_source as _active_hub_source
+from utils.app_features import TRAINING_ENABLED
 from utils.update_status import (
     get_studio_install_source_status,
     get_studio_update_status,
@@ -2408,7 +2410,16 @@ app.include_router(
     prefix = "/api/accounts",
     tags = ["accounts"],
 )
-app.include_router(training_router, prefix = "/api/train", tags = ["training"])
+if TRAINING_ENABLED:
+    app.include_router(training_router, prefix = "/api/train", tags = ["training"])
+else:
+    # The graphics-card readout in chat and Monitor reads these two; the rest of the router is training.
+    for _path in ("/hardware", "/hardware/visible"):
+        app.router.routes.extend(
+            APIRoute(f"/api/train{_path}", route.endpoint, methods = ["GET"], tags = ["system"])
+            for route in training_router.routes
+            if getattr(route, "path", None) == _path
+        )
 app.include_router(models_router, prefix = "/api/models", tags = ["models"])
 app.include_router(chat_history_router, prefix = "/api/chat", tags = ["chat"])
 app.include_router(chat_export_router, prefix = "/api/chat-export", tags = ["chat"])
@@ -2434,7 +2445,8 @@ app.include_router(video_restyle_router, prefix = "/api/inference", tags = ["inf
 app.include_router(video_openai_router, prefix = "/v1", tags = ["openai-compat"])
 
 app.include_router(inference_router, prefix = "/v1", tags = ["openai-compat"])
-app.include_router(openai_fine_tuning_router, prefix = "/v1", tags = ["openai-compat"])
+if TRAINING_ENABLED:
+    app.include_router(openai_fine_tuning_router, prefix = "/v1", tags = ["openai-compat"])
 app.include_router(systemone_router, prefix = "/v1", tags = ["systemone"])
 # Must register before the SPA catch-all or /props and /version return index.html.
 app.include_router(llama_compat_router, tags = ["openai-compat"])
@@ -2461,17 +2473,21 @@ app.include_router(character_chats_router, prefix = "/api/characters/chats", tag
 app.include_router(characters_router, prefix = "/api/characters", tags = ["characters"])
 app.include_router(library_router, prefix = "/api/library", tags = ["library"])
 app.include_router(profile_stats_router, prefix = "/api/profile", tags = ["profile"])
-app.include_router(datasets_router, prefix = "/api/datasets", tags = ["datasets"])
-app.include_router(data_recipe_router, prefix = "/api/data-recipe", tags = ["data-recipe"])
+if TRAINING_ENABLED:
+    app.include_router(datasets_router, prefix = "/api/datasets", tags = ["datasets"])
+if TRAINING_ENABLED:
+    app.include_router(data_recipe_router, prefix = "/api/data-recipe", tags = ["data-recipe"])
 app.include_router(llama_router, prefix = "/api/llama", tags = ["llama"])
 app.include_router(engines_router, prefix = "/api/engines", tags = ["engines"])
 app.include_router(whisper_router, prefix = "/api/whisper", tags = ["whisper"])
 app.include_router(npu_router, prefix = "/api/npu", tags = ["npu"])
 app.include_router(system_live_router, prefix = "/api/system", tags = ["system"])
-app.include_router(export_router, prefix = "/api/export", tags = ["export"])
+if TRAINING_ENABLED:
+    app.include_router(export_router, prefix = "/api/export", tags = ["export"])
 app.include_router(external_import_router, prefix = "/api/import", tags = ["import"])
 app.include_router(rag_router, prefix = "/api/rag", tags = ["rag"])
-app.include_router(training_history_router, prefix = "/api/train", tags = ["training-history"])
+if TRAINING_ENABLED:
+    app.include_router(training_history_router, prefix = "/api/train", tags = ["training-history"])
 app.include_router(hub_inventory_router, prefix = "/api/hub", tags = ["hub"])
 app.include_router(hub_datasets_router, prefix = "/api/hub/datasets", tags = ["hub"])
 app.include_router(picker_templates_router, prefix = "/api/picker", tags = ["picker"])

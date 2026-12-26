@@ -129,6 +129,7 @@ const { LibraryToolbar } = loadWithStubs<
   ),
   {
     "react/jsx-runtime": stubJsxRuntime(),
+    "@/config/features": { TRAINING_ENABLED: true },
     "@/components/ui/dropdown-menu": components,
     "@/components/ui/tooltip": components,
     "@hugeicons/core-free-icons": components,

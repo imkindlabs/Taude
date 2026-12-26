@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { BrushCleaningIcon } from "@/lib/brush-cleaning-icon";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import {
@@ -1753,7 +1754,7 @@ export function AppSidebar() {
     hasMore: runsHaveMore,
     loadMore: loadMoreRuns,
   } = useTrainingHistorySidebarItems(
-    !trainUnavailable && trainingRecentsRoute,
+    TRAINING_ENABLED && !trainUnavailable && trainingRecentsRoute,
   );
   const showTrainingRecents =
     !trainUnavailable && trainingRecentsRoute && runItems.length > 0;

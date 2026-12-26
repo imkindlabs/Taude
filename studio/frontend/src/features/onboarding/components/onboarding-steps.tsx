@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { publicAssetUrl } from "@/components/mascot-img";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -328,7 +329,7 @@ const CAPABILITIES: {
   label: TranslationKey;
 }[] = [
   { key: "chat", label: "onboarding.device.chat" },
-  { key: "train", label: "onboarding.device.train" },
+  ...(TRAINING_ENABLED ? [{ key: "train" as const, label: "onboarding.device.train" as const }] : []),
   { key: "image", label: "onboarding.device.image" },
   { key: "video", label: "onboarding.device.video" },
 ];
