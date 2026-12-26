@@ -2880,7 +2880,7 @@ async def delete_finetuned_model(
     if source not in {"training", "exported"}:
         raise HTTPException(
             status_code = 400,
-            detail = "Only trained or exported Unsloth models can be deleted",
+            detail = "Only models trained or exported here can be deleted",
         )
 
     if not model_path or not model_path.strip():

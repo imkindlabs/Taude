@@ -20,6 +20,9 @@ prune unsloth/kernels/moe/tests
 # two artifacts agree and neither carries a tree nothing installs.
 prune studio/frontend/public
 prune studio/frontend/src
+# The build reads these two, and a wheel can be built from the sdist.
+include scripts/brand_server.py
+include studio/frontend/src/config/brand.ts
 exclude studio/frontend/package-lock.json
 
 # Desktop crate. `tauri build` reads these from a git checkout in

@@ -56,6 +56,10 @@ version = {attr = "unsloth._version.__version__"}
 [tool.setuptools]
 include-package-data = true
 
+# Puts this app's name into the server's messages while the package is built.
+[tool.setuptools.cmdclass]
+build_py = "scripts.brand_server.BuildPy"
+
 [tool.setuptools.package-data]
 "unsloth._vendor.clef" = ["LICENSE", "README.md", "clef_manifest.json"]
 unsloth_cli = ["codex_fallback_prompt.md", "codex_lean_prompt.md", "pi_subagent.ts"]

@@ -2029,8 +2029,8 @@ async def list_unsloth_models_response() -> LocalModelListResponse:
     try:
         models = await asyncio.to_thread(_scan_unsloth_models)
     except Exception as e:
-        logger.error("Error listing Unsloth models: %s", scrub_paths(e), exc_info = True)
-        raise _http_error(status_code = 500, detail = f"Failed to list Unsloth models: {str(e)}")
+        logger.error("Error listing this app's models: %s", scrub_paths(e), exc_info = True)
+        raise _http_error(status_code = 500, detail = f"Failed to list this app's models: {str(e)}")
     response = LocalModelListResponse(models_dir = str(outputs_root()), models = models)
     return await _account_local_response(response)
 
