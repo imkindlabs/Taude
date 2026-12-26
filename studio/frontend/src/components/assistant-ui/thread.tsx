@@ -3670,15 +3670,14 @@ const Composer: FC<{
       useChatRuntimeStore.getState().setDeepResearchEnabled(false, { remember: false });
     }
   }, [deepResearchEnabled, hasResearchMessage, researchThreadId, researchUsed]);
-  // More than 4 pills: collapse to icons only. Search, Tools, and permissions
-  // always show; Create image, RAG, MCP and Deep Research are conditional.
+  // More than 4 pills: collapse to icons only. Permissions can always show;
+  // Create image, RAG and Deep Research are conditional.
   // Narrow viewports collapse too: the labelled row is wider than a phone composer.
   const isMobile = useIsMobile();
   const pillCount =
-    3 +
+    1 +
     (ragEnabled ? 1 : 0) +
     createImagePills +
-    (mcpEnabledForChat ? 1 : 0) +
     (effectiveDeepResearchEnabled ? 1 : 0);
   // Long labels can still overflow under the count threshold; measuring collapses just enough.
   const { pillRowRef, pillCompact } = useComposerPillFit(
