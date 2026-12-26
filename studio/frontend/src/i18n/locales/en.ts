@@ -7583,7 +7583,7 @@ export const en = {
     done: {
       title: "You’re all set",
       titleName: "You’re all set, {name}",
-      startChat: "Next, pick a model to download and start chatting.",
+      startChat: "Next, pick a model and start chatting.",
       more: "More to explore",
       moreBody: "A few places to start. There's lots more to try.",
       tour: "Show me around",
@@ -7593,6 +7593,8 @@ export const en = {
       pickModel: "Run a model on this computer",
       pickModelBody: "Download one and start chatting, fully offline.",
       pickModelAction: "Choose a model",
+      ownServer: "Use a model you already run",
+      ownServerBody: "Connect to llama.cpp, Ollama, vLLM or another server.",
       open: "Start chatting",
     },
     connect: {

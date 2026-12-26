@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { OWN_SERVER_TYPES, onlyOwnServerModel } from "./lib/own-server-types";
 import { useContextMeterHost } from "./components/composer-footer";
 import "@/i18n/en/surfaces";
 import { editorPreviewScope } from "./editor-preview/chat-scope";
@@ -205,6 +206,7 @@ import {
 import { createPortal } from "react-dom";
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import {
+  getInferenceStatus,
   CHAT_HISTORY_UPDATED_EVENT,
   batchCountChatMessages,
   notifyChatHistoryUpdated,
@@ -3689,9 +3691,11 @@ export function ChatPage({
     // Web search on by default only for Anthropic and OpenAI, both with structured citations.
     // OpenRouter and Kimi work on opt-in but are less reliable.
     const searchOnByDefault =
-      supportsBuiltinWebSearch &&
-      (provider?.providerType === "anthropic" ||
-        provider?.providerType === "openai");
+      (supportsBuiltinWebSearch &&
+        (provider?.providerType === "anthropic" ||
+          provider?.providerType === "openai")) ||
+      // The user's own server: this app does the searching, as it does for a model it runs itself.
+      OWN_SERVER_TYPES.has(provider?.providerType ?? "");
     // Open chat's pills, then New chat's remembered ones; else a model switch reverts to global.
     const storedToolsEnabled =
       threadScopedOverride("toolsEnabled") ??
@@ -4782,9 +4786,10 @@ export function ChatPage({
           : store.reasoningEnabled;
         // Mirror of sibling useEffect: Anthropic/OpenAI get Search on by default; others stay off.
         const searchOnByDefault =
-          supportsBuiltinWebSearch &&
-          (selectedProvider?.providerType === "anthropic" ||
-            selectedProvider?.providerType === "openai");
+          (supportsBuiltinWebSearch &&
+            (selectedProvider?.providerType === "anthropic" ||
+              selectedProvider?.providerType === "openai")) ||
+          OWN_SERVER_TYPES.has(selectedProvider?.providerType ?? "");
         const storedToolsEnabled =
           threadScopedOverride("toolsEnabled") ??
           loadOptionalBool(CHAT_TOOLS_ENABLED_KEY);
@@ -5508,6 +5513,40 @@ export function ChatPage({
       open = false;
     };
   }, [noticeOpenKey, modelOperationInProgress]);
+
+  // Nothing picked yet and nothing loaded here: start on the model the user already runs. Offered
+  // once, so clearing the model leaves it cleared.
+  const ownServerModel = useMemo(() => onlyOwnServerModel(externalModels), [externalModels]);
+  const offeredOwnServerModelRef = useRef<string | null>(null);
+  const noModelChosen = useChatRuntimeStore(
+    (s) => s.params.checkpoint === "" && s.newChatModel.modelId === "",
+  );
+  useEffect(() => {
+    if (!active || !settingsHydrated || !noModelChosen) return;
+    if (chatOwnsModel || modelOperationInProgress || !ownServerModel) return;
+    if (offeredOwnServerModelRef.current === ownServerModel) return;
+    let wanted = true;
+    // A model loaded in this app comes first, and is about to be shown.
+    void getInferenceStatus()
+      .then((status) => {
+        if (!wanted || status.active_model || (status.loading?.length ?? 0) > 0) return;
+        if (useChatRuntimeStore.getState().params.checkpoint) return;
+        offeredOwnServerModelRef.current = ownServerModel;
+        handleCheckpointChange(ownServerModel, { source: "external", adoptOnly: true });
+      })
+      .catch(() => undefined);
+    return () => {
+      wanted = false;
+    };
+  }, [
+    active,
+    chatOwnsModel,
+    handleCheckpointChange,
+    modelOperationInProgress,
+    noModelChosen,
+    ownServerModel,
+    settingsHydrated,
+  ]);
 
   const inventoryRefreshStartedRef = useRef(false);
   const refreshDeferredModelInventories = useCallback(() => {

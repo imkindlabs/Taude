@@ -28,6 +28,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { greetingName } from "../lib/pages";
 import type { DeviceSummary } from "../use-device-summary";
 import { ConnectAccounts } from "./connect-accounts";
+import { OwnServer } from "./own-server";
 import { Mascot, Row, Tile } from "./onboarding-ui";
 
 const AVATARS = [
@@ -428,6 +429,7 @@ export function DoneStep({
           {t("onboarding.done.pickModelAction")}
         </Button>
       </div>
+      <OwnServer />
       <ConnectAccounts>
         <div className="bg-muted/40 flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5">
           <HugeiconsIcon
