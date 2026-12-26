@@ -75,6 +75,7 @@ const SETTINGS_ROWS: &[Row] = &[
     Row::Action("settings-sandbox", "Sandbox", ""),
     Row::Action("settings-connectors", "Apps, MCP & Skills", ""),
     Row::Action("settings-api-keys", "API", ""),
+    Row::Action("settings-linked-devices", "Linked devices", ""),
     Row::Action("settings-remote-lan", "Remote & LAN", ""),
     Row::Action("settings-connections", "Model providers", ""),
     Row::Action("settings-accounts", "Accounts", ""),

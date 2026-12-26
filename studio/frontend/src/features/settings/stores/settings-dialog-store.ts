@@ -24,6 +24,7 @@ export const SETTINGS_TABS = [
   "data",
   "import-export",
   "api-keys",
+  "linked-devices",
   "remote-lan",
   "agents",
   "keyboard-shortcuts",

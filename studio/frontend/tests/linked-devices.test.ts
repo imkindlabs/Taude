@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LEVELS, seenText, timeLeft } from "../src/features/linked-devices/words.ts";
+
+test("a device's last visit reads like a sentence", () => {
+  const now = 1_800_000_000_000;
+  const seen = (minutes: number, lastRoute: "wifi" | "away" = "wifi") =>
+    seenText({ lastSeenAt: now - minutes * 60_000, lastRoute }, now);
+  assert.equal(seenText({ lastSeenAt: null, lastRoute: null }, now), "Not used yet");
+  assert.equal(seen(0), "Here now, on this Wi-Fi");
+  assert.equal(seen(-3), "Here now, on this Wi-Fi");
+  assert.equal(seen(5, "away"), "5 minutes ago, from away");
+  assert.equal(seen(60), "1 hour ago, on this Wi-Fi");
+  assert.equal(seen(60 * 49), "2 days ago, on this Wi-Fi");
+});
+
+test("a code's time runs down to zero and stops there", () => {
+  assert.equal(timeLeft(300), "5:00");
+  assert.equal(timeLeft(59.2), "1:00");
+  assert.equal(timeLeft(9), "0:09");
+  assert.equal(timeLeft(-4), "0:00");
+});
+
+test("the levels go from least to most", () => {
+  assert.deepEqual(
+    LEVELS.map((level) => level.id),
+    ["watch", "chat", "full"],
+  );
+});

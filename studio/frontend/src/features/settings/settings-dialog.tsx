@@ -39,6 +39,7 @@ import {
   HomeWifiIcon,
   LibrariesIcon,
   Search01Icon,
+  SmartPhone01Icon,
   UserCircleIcon,
   MaskTheater02Icon,
 } from "@hugeicons/core-free-icons";
@@ -140,6 +141,10 @@ const TAB_LOADERS = {
     })),
   "api-keys": () =>
     import("./tabs/api-keys-tab").then((m) => ({ default: m.ApiKeysTab })),
+  "linked-devices": () =>
+    import("@/features/linked-devices/linked-devices-tab").then((m) => ({
+      default: m.LinkedDevicesTab,
+    })),
   "remote-lan": () =>
     import("./tabs/remote-lan-tab").then((m) => ({ default: m.RemoteLanTab })),
   agents: () =>
@@ -277,11 +282,16 @@ class SettingsPanelBoundary extends Component<
 
 interface TabDef {
   id: SettingsTab;
-  labelKey: TranslationKey;
+  /** Plain words for a page that is not translated yet. */
+  label?: string;
+  labelKey?: TranslationKey;
   icon?: typeof Settings01Icon;
   iconComponent?: FC<{ className?: string }>;
   badgeKey?: TranslationKey;
 }
+
+const tabName = (tab: TabDef, t: (key: TranslationKey) => string): string =>
+  tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id);
 
 const TABS: TabDef[] = [
   { id: "general", labelKey: "settings.tabs.general", icon: Settings01Icon },
@@ -335,6 +345,11 @@ const TABS: TabDef[] = [
     id: "api-keys",
     labelKey: "settings.tabs.apiKeys",
     icon: ApiIcon,
+  },
+  {
+    id: "linked-devices",
+    label: "Linked devices",
+    icon: SmartPhone01Icon,
   },
   {
     id: "remote-lan",
@@ -431,7 +446,7 @@ export const SETTINGS_NAV_GROUPS: {
   },
   {
     headingKey: "settings.navGroups.connections",
-    ids: ["connectors", "api-keys", "remote-lan", "connections", "agents"],
+    ids: ["linked-devices", "connectors", "api-keys", "remote-lan", "connections", "agents"],
   },
   {
     headingKey: "settings.navGroups.assistants",
@@ -688,7 +703,7 @@ export function SettingsDialog() {
     () =>
       searching
         ? visibleTabs.map((tab) => {
-            const tabLabel = t(tab.labelKey);
+            const tabLabel = tabName(tab, t);
             return {
               tab,
               tabLabel,
@@ -788,6 +803,7 @@ export function SettingsDialog() {
     "import-export": null,
     knowledge: null,
     "api-keys": null,
+    "linked-devices": null,
     "remote-lan": null,
     agents: null,
     debugging: null,
@@ -872,7 +888,7 @@ export function SettingsDialog() {
           />
         ) : null}
         <span className="relative z-10 min-w-0 truncate">
-          {t(tab.labelKey)}
+          {tabName(tab, t)}
         </span>
         {tab.badgeKey ? (
           // Visual only, so the tab's accessible name stays its label.

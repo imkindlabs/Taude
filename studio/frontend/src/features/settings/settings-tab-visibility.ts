@@ -9,6 +9,7 @@ export const OWNER_ONLY_SETTINGS_TABS: ReadonlySet<SettingsTab> = new Set<Settin
   "accounts",
   "resources",
   "web-search",
+  "linked-devices",
   "remote-lan",
   "agents",
   "computer-use",

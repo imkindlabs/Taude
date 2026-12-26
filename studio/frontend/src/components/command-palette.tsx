@@ -158,7 +158,9 @@ const WORKSPACES: {
   },
 ];
 
-const SETTINGS_TAB_LABELS: Record<SettingsTab, TranslationKey> = {
+// Pages that are not translated yet are named in plain words.
+const SETTINGS_TAB_NAMES: Partial<Record<SettingsTab, string>> = { "linked-devices": "Linked devices" };
+const SETTINGS_TAB_LABELS: Partial<Record<SettingsTab, TranslationKey>> = {
   general: "settings.tabs.general",
   profile: "settings.tabs.profile",
   accounts: "settings.tabs.accounts",
@@ -186,6 +188,11 @@ const SETTINGS_TAB_LABELS: Record<SettingsTab, TranslationKey> = {
   debugging: "settings.tabs.debugging",
   about: "settings.tabs.about",
 };
+
+function settingsTabName(tab: SettingsTab, t: (key: TranslationKey) => string): string {
+  const key = SETTINGS_TAB_LABELS[tab];
+  return SETTINGS_TAB_NAMES[tab] ?? (key ? t(key) : tab);
+}
 
 export function CommandPalette() {
   const isOpen = useCommandPaletteStore((s) => s.isOpen);
@@ -536,7 +543,7 @@ const PaletteResults = memo(function PaletteResults({
                     {t("shell.navigation.settings")}
                   </span>
                   <span className="text-muted-foreground">→</span>
-                  <span>{t(SETTINGS_TAB_LABELS[tab])}</span>
+                  <span>{settingsTabName(tab, t)}</span>
                 </PaletteItem>
               ))}
             </CommandGroup>
