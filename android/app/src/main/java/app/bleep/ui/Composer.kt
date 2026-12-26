@@ -1,0 +1,629 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.ui
+
+import androidx.compose.foundation.content.hasMediaType
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.content.MediaType
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.bleep.Hub
+import app.bleep.data.Ask
+import app.bleep.data.Draft
+import app.bleep.data.DraftPicture
+import app.bleep.data.Home
+import app.bleep.data.Model
+import app.bleep.data.Part
+import app.bleep.data.Quoted
+import app.bleep.data.Reach
+import app.bleep.data.Remote
+import app.bleep.data.Tabs
+import app.bleep.data.Talk
+import app.bleep.data.ThreadHead
+import app.bleep.data.Waiting
+import app.bleep.data.body
+import app.bleep.nav.Place
+import java.io.File
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+private val NO_TALK = MutableStateFlow(Talk())
+
+@Composable
+fun talkOf(remote: Remote?, thread: String): Talk {
+    val flow = remember(remote, thread) { if (remote == null || thread.isEmpty()) NO_TALK else remote.talk(thread) }
+    return flow.collectAsStateWithLifecycle().value
+}
+
+/** The step of a chat that waits for a yes or no. */
+fun Talk.asking(): Ask? {
+    for (message in messages.asReversed()) for (part in message.parts) {
+        if (part.t == Part.TOOL && part.state == "ask" && part.ask != null) return Ask(part.ask, part.name, part.args, message.id, part.id, part.cut, part.paths)
+    }
+    return null
+}
+
+/** Everything over the bar in a chat or a new one: the question, what waits, and the box to write in. */
+@Composable
+fun ChatBox(app: Hub, place: Place, home: Home) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val open = place.kind == Place.CHAT
+    val talk = talkOf(remote, if (open) place.id else "")
+    val ask = talk.asking()
+    val waiting = talk.queue
+    var last by remember(place.id) { mutableStateOf<Ask?>(null) }
+    if (ask != null) last = ask
+    Column {
+        AnimatedVisibility(ask == null && open && !LocalFrame.current.reading && waiting.isNotEmpty() || (open && waiting.size > 0), enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
+            QueueBox(app, place.id, waiting, folded = ask != null || LocalFrame.current.reading)
+        }
+        AnimatedVisibility(ask != null, enter = expandVertically(spring(0.85f, 500f), Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
+            last?.let { AskCard(app, it, place.id, talk.head?.project?.name, null, Modifier.padding(bottom = 8.dp)) }
+        }
+        if (!open && place.tab == Tabs.CODE || place.kind == Place.PROJECT) ProjectChips(app, place, home)
+        Composer(app, place, talk, ask)
+    }
+}
+
+// --- What waits --------------------------------------------------------------------------------------
+
+@Composable
+private fun QueueBox(app: Hub, thread: String, waiting: List<Waiting>, folded: Boolean) {
+    var opened by remember { mutableStateOf(false) }
+    // What was there stays while it folds away.
+    var shown by remember { mutableStateOf(waiting) }
+    if (waiting.isNotEmpty()) shown = waiting
+    val held = shown.any { it.held }
+    val colors = look
+    fun send(ids: List<String>?) = app.act { app.sourceOf(thread)?.sendNow(thread, ids) }
+    Column(Modifier.padding(bottom = 6.dp).fillMaxWidth().boxed(colors.queue, colors.line).animateContentSize(spring(0.9f, 600f))) {
+        if (shown.size == 1 && !folded) QueueRow(app, thread, shown[0], Modifier.height(48.dp), true) else {
+            Row(Modifier.fillMaxWidth().height(40.dp).clickable { opened = !opened }.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                val next = shown.firstOrNull()?.let(::waitingWords).orEmpty()
+                Words(if (held) "${shown.size} paused · next: $next" else "${shown.size} waiting · next: $next", Modifier.weight(1f), Type.note, colors.soft, 1)
+                Box(Modifier.clip(SmallBox).clickable { send(null) }.padding(10.dp)) { Words(if (shown.size == 1) "Send now" else "Send all", style = Type.button.copy(fontSize = Type.small.fontSize), color = colors.blue) }
+                val turn by animateFloatAsState(if (opened) 180f else 0f, label = "arrow")
+                IconButton(Icons.ChevronUp, if (opened) "Fold" else "Show all", { opened = !opened }, Modifier.graphicsLayer { rotationZ = turn }, color = colors.soft, iconSize = 18.dp)
+            }
+            if (opened && !folded) LazyColumn(Modifier.heightIn(max = 216.dp)) {
+                items(shown, key = { it.id }) { QueueRow(app, thread, it, Modifier.height(48.dp).animateItem(), true) }
+            }
+        }
+        val problem = shown.firstNotNullOfOrNull { it.problem }
+        if (problem != null) Words(problem, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Type.note, colors.warn)
+        else if (held && shown.size == 1) Words("Paused, because the answer before it was stopped.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Type.note, colors.soft)
+    }
+}
+
+private fun waitingWords(item: Waiting): String = item.text.trim().lineSequence().firstOrNull().orEmpty().ifBlank {
+    when {
+        item.pictures > 0 -> if (item.pictures == 1) "A picture" else "${item.pictures} pictures"
+        item.files > 0 -> if (item.files == 1) "A file" else "${item.files} files"
+        else -> "A quote"
+    }
+}
+
+@Composable
+private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier, buttons: Boolean) = Row(modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    if (item.pictures > 0) Sign(Icons.Images, Modifier.padding(end = 8.dp), look.soft, 16.dp)
+    if (item.files > 0) Sign(Icons.File, Modifier.padding(end = 8.dp), look.soft, 16.dp)
+    Words(waitingWords(item), Modifier.weight(1f), Type.small, lines = 1)
+    if (!buttons) return@Row
+    fun back(edit: Boolean) = app.act {
+        val source = app.sourceOf(thread) ?: return@act
+        val turn = source.takeBack(thread, item.id)
+        if (!edit) {
+            app.stage.say("Taken away", "Put back") { app.act { source.send(turn.copy(wait = true)) } }
+            return@act
+        }
+        val mine = withContext(Dispatchers.IO) { app.draftOf(turn) }
+        // What was in the box goes to wait in its place, so nothing is lost.
+        val inBox = app.draft(thread)
+        app.draft(thread) { mine }
+        if (!inBox.empty) app.sendDraft(thread, inBox)
+    }
+    IconButton(Icons.Pencil, "Change it", { back(true) }, color = look.soft, iconSize = 17.dp)
+    IconButton(Icons.Cross, "Take it away", { back(false) }, color = look.soft, iconSize = 17.dp)
+    Box(Modifier.clip(SmallBox).clickable(role = Role.Button) { app.act { app.sourceOf(thread)?.sendNow(thread, listOf(item.id)) } }.padding(horizontal = 8.dp, vertical = 10.dp)) {
+        Words("Send now", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue)
+    }
+}
+
+// --- The box -----------------------------------------------------------------------------------------
+
+/** What will answer the next message, and how hard it will think. */
+class Choice(val id: String?, val name: String, val levels: List<String>, val effort: String?, val sees: Boolean, val connection: Boolean)
+
+@Composable
+fun choiceFor(app: Hub, place: Place, head: ThreadHead?): Choice {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val picks by app.picks.collectAsStateWithLifecycle()
+    val models = remote?.models?.collectAsStateWithLifecycle()?.value
+    val running = remote?.me?.collectAsStateWithLifecycle()?.value?.model ?: models?.now
+    val open = place.kind == Place.CHAT
+    val wanted = if (open) picks[place.id] ?: head?.model?.takeIf(::isConnection) else settings.model
+    val model = models?.models?.firstOrNull { it.id == wanted } ?: wanted?.takeIf(::isConnection)?.let { Model(it, modelName(it)) }
+        // With only one to choose from there is nothing to ask.
+        ?: models?.models?.singleOrNull { it.loaded }?.takeIf { running?.id == null }
+    val levels = model?.efforts ?: running?.efforts ?: emptyList()
+    val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
+    return Choice(
+        model?.id ?: running?.id, modelName(model?.let { it.name.ifBlank { it.id } } ?: running?.name ?: running?.id ?: ""), levels,
+        effort?.takeIf { it in levels } ?: if (levels.isEmpty()) null else "medium".takeIf { it in levels } ?: levels.last(),
+        model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id),
+    ).let { if (model == null && running?.id == null) Choice(null, "Choose a model", emptyList(), null, false, false) else it }
+}
+
+fun isConnection(id: String) = id.startsWith("external::")
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
+    val colors = look
+    val feel = touch
+    val frame = LocalFrame.current
+    val density = LocalDensity.current
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val key = app.draftKey(place)
+    val drafts by app.drafts.collectAsStateWithLifecycle()
+    val written by app.written.collectAsStateWithLifecycle()
+    val draft = drafts[key] ?: Draft()
+    val text = remember(key, written[key] ?: 0) { TextFieldState(app.draft(key).text) }
+    LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { now -> app.draft(key, typed = true) { if (it.text == now) it else it.copy(text = now) } } }
+    val focus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(frame.write) { if (frame.write > 0) runCatching { focus.requestFocus() } }
+
+    val open = place.kind == Place.CHAT
+    val outgoing by app.outgoing.collectAsStateWithLifecycle()
+    val run = talk.run
+    val working = open && (run != null || outgoing.any { it.thread == place.id && it.problem == null && !it.waiting })
+    val choice = choiceFor(app, place, talk.head)
+    val mayWrite = remote?.mayWrite != false
+    val ears = rememberEars(app)
+    val folded = frame.reading && draft.empty && ask == null && !focused && !ears.on
+    val fold by animateFloatAsState(if (folded) 1f else 0f, spring(0.92f, 520f), label = "fold")
+    val context = LocalContext.current
+
+    fun send(other: Boolean = false) {
+        if (app.draft(key).empty) return
+        feel.catch()
+        frame.reading = false
+        val now = settings.sendAtOnce != other
+        if (ask != null) {
+            // Saying what to do instead is a no to what was asked.
+            app.act { app.sourceOf(place.id)?.answer(ask.id, false) }
+            app.send(place, atOnce = true)
+        } else app.send(place, atOnce = now)
+    }
+
+    val box = rememberAnchor()
+    Column(
+        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line)
+            .contentReceiver { content ->
+                if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
+                content.consume { item ->
+                    val uri = item.uri ?: return@consume false
+                    app.act { val picture = app.takePicture(uri); app.draft(key) { it.copy(pictures = it.pictures + picture) } }
+                    true
+                }
+            }
+            .padding(4.dp),
+    ) {
+        // Everything over the row of buttons: it folds away while the person reads.
+        Column(
+            Modifier.fillMaxWidth().clipToBounds().layout { item, room ->
+                val placed = item.measure(room)
+                val tall = (placed.height * (1f - fold)).roundToInt()
+                layout(placed.width, tall) { placed.place(0, tall - placed.height) }
+            }.graphicsLayer { alpha = 1f - fold },
+        ) {
+            Attachments(app, key, draft)
+            if (choice.connection.not() && !choice.sees && draft.pictures.isNotEmpty()) {
+                Words("${choice.name} can't see pictures. Choose a model that can.", Modifier.padding(horizontal = 12.dp, vertical = 4.dp), Type.note, colors.warn)
+            }
+            val hint = when {
+                !mayWrite -> "This phone may only look"
+                ears.on -> "Listening"
+                ask != null -> "Or say what to do instead"
+                working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
+                open -> "Reply"
+                place.tab == Tabs.CODE -> "Start a session"
+                else -> "Ask anything"
+            }
+            BasicTextField(
+                text,
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp).focusRequester(focus)
+                    .onFocusChanged { focused = it.isFocused; if (it.isFocused) frame.reading = false }
+                    .onPreviewKeyEvent {
+                        // Only a real keyboard sends with Enter; on the screen it makes a new line.
+                        val real = it.nativeKeyEvent.device?.isVirtual == false
+                        if (real && it.key == Key.Enter && !it.isShiftPressed) { if (it.type == KeyEventType.KeyDown) send(); true } else false
+                    }
+                    .semantics { contentDescription = hint },
+                enabled = mayWrite, textStyle = Type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.blue),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                lineLimits = TextFieldLineLimits.MultiLine(1, 7),
+                decorator = TextFieldDecorator { inner ->
+                    Box {
+                        if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink)
+                        inner()
+                    }
+                },
+            )
+        }
+        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (ears.on) {
+                Slot { IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }) }
+                Wave(ears, Modifier.weight(1f).height(28.dp).padding(horizontal = 8.dp))
+                Slot { IconButton(Icons.Tick, "Keep the text", { feel.tick(); ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) } } }) }
+            } else {
+                Slot { IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, enabled = mayWrite, iconSize = 22.dp) }
+                val name = rememberAnchor()
+                Row(
+                    Modifier.weight(1f).height(40.dp).anchor(name).clip(SmallBox).clickable(role = Role.Button) {
+                        app.stage.open { ModelWindow(app, it, box, place) }
+                    }.padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lines = 1)
+                    if (choice.effort != null) {
+                        val highest = choice.levels.size > 2 && choice.effort == choice.levels.last()
+                        Words(effortName(choice.effort, choice.levels), Modifier.padding(start = 6.dp), Type.small, if (highest) colors.logo else colors.soft, 1)
+                    }
+                }
+                Slot { IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, enabled = mayWrite) }
+            }
+            AnimatedVisibility(working, enter = fadeIn() + scaleIn(initialScale = 0.7f), exit = fadeOut() + scaleOut(targetScale = 0.7f)) {
+                Slot {
+                    Box(
+                        Modifier.size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
+                            feel.catch()
+                            app.act { run?.let { app.sourceOf(place.id)?.stop(place.id, it) } }
+                        }.semantics { contentDescription = "Stop" },
+                        Alignment.Center,
+                    ) { Box(Modifier.size(12.dp).clip(RoundedCornerShape(2.dp)).background(if (run != null) colors.ink else colors.faint)) }
+                }
+            }
+            // While reading there is nothing to send, so its place goes to the name.
+            val sendWidth = 48.dp * (1f - fold)
+            if (sendWidth > 2.dp) Box(Modifier.width(sendWidth).height(48.dp).graphicsLayer { alpha = 1f - fold }, Alignment.Center) {
+                val ready = (!draft.empty || ears.on) && mayWrite
+                Box(
+                    Modifier.size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.send.copy(alpha = 0.35f)).combinedClickable(
+                        enabled = ready, role = Role.Button,
+                        onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
+                        onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
+                    ) {
+                        if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()
+                    }.semantics { contentDescription = "Send" },
+                    Alignment.Center,
+                ) { Sign(Icons.ArrowUp, color = Color.White.copy(alpha = if (ready) 1f else 0.7f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Slot(content: @Composable () -> Unit) = Box(Modifier.size(48.dp), Alignment.Center) { content() }
+
+@Composable
+fun loaded(file: String): ImageBitmap? = produceState<ImageBitmap?>(null, file) {
+    value = withContext(Dispatchers.IO) {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file, size)
+        val fit = generateSequence(1) { it * 2 }.first { maxOf(size.outWidth, size.outHeight) / it <= 400 }
+        BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = fit })?.asImageBitmap()
+    }
+}.value
+
+@Composable
+private fun Attachments(app: Hub, key: String, draft: Draft) {
+    if (draft.pictures.isEmpty() && draft.files.isEmpty() && draft.quotes.isEmpty()) return
+    Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp), Arrangement.spacedBy(6.dp)) {
+        draft.quotes.forEachIndexed { i, quote -> QuoteChip(app, key, i, quote) }
+        if (draft.pictures.isNotEmpty() || draft.files.isNotEmpty()) Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
+            draft.pictures.forEach { picture -> PictureChip(app, key, picture) }
+            draft.files.forEach { file ->
+                Row(Modifier.height(64.dp).boxed(look.raised, look.line, SmallBox).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Sign(Icons.File, color = look.soft)
+                    Column(Modifier.padding(start = 10.dp).width(120.dp)) {
+                        Words(file.name, style = Type.small, lines = 1)
+                        Words(bytes(file.text.length.toLong()), style = Type.tiny, color = look.soft)
+                    }
+                    IconButton(Icons.Cross, "Take away ${file.name}", { app.draft(key) { d -> d.copy(files = d.files.filter { it.id != file.id }) } }, color = look.soft, iconSize = 16.dp)
+                }
+            }
+        }
+    }
+}
+
+/** A picture on its way. A tap opens it to draw on or to hide things; the pencil says so. */
+@Composable
+private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modifier.size(64.dp).boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Draw on it") {
+    app.stage.open { PictureEditor(app, it, key, picture) }
+}) {
+    loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(64.dp), contentScale = ContentScale.Crop) }
+    Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
+    Box(
+        Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.draft(key) { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) }; File(picture.file).delete() }
+            .semantics { contentDescription = "Take the picture away" },
+        Alignment.Center,
+    ) { Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
+}
+
+@Composable
+private fun QuoteChip(app: Hub, key: String, at: Int, quote: Quoted) = Row(
+    Modifier.fillMaxWidth().boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Write a note") { app.stage.open { QuoteNote(app, it, key, at, quote) } }.padding(start = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Sign(Icons.Quote, color = look.blue, size = 17.dp)
+    Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Words(quote.text.replace('\n', ' '), style = Type.note, color = look.soft, lines = 1)
+        Words(quote.note.ifBlank { "Add a note" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
+    }
+    IconButton(Icons.Cross, "Take the quote away", { app.draft(key) { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
+}
+
+@Composable
+fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
+    val note = remember { TextFieldState(quote.note) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Question(layer, "About this part", quote.text.take(400), "Keep", {
+        val words = note.text.toString().trim()
+        app.draft(key) { it.copy(quotes = it.quotes.mapIndexed { i, q -> if (i == at) q.copy(note = words) else q }) }
+    }) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
+}
+
+// --- The + window ------------------------------------------------------------------------------------
+
+@Composable
+private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: String, head: ThreadHead?) {
+    val context = LocalContext.current
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val open = place.kind == Place.CHAT
+    val search = if (open) head?.search == true else settings.search
+    val mode = (if (open) head?.mode else settings.mode) ?: "auto"
+    var modes by remember { mutableStateOf(false) }
+    layer.onBack = { if (modes) { modes = false; true } else false }
+    fun add(uris: List<Uri>) {
+        layer.close()
+        app.act { uris.take(10).forEach { uri -> val picture = app.takePicture(uri); app.draft(key) { it.copy(pictures = it.pictures + picture) } } }
+    }
+    val shot = remember { File(app.files.pictures, "camera.jpg") }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { if (it) add(listOf(Uri.fromFile(shot))) else layer.close() }
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { if (it.isNotEmpty()) add(it) else layer.close() }
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        layer.close()
+        if (uris.isNotEmpty()) app.act {
+            uris.take(10).forEach { uri ->
+                if (context.contentResolver.getType(uri)?.startsWith("image/") == true) {
+                    val picture = app.takePicture(uri)
+                    app.draft(key) { it.copy(pictures = it.pictures + picture) }
+                } else {
+                    val file = app.takeFile(uri)
+                    app.draft(key) { it.copy(files = it.files + file) }
+                }
+            }
+        }
+    }
+    fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
+    Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Add") {
+        if (modes) {
+            WindowRow("Permission", { modes = false }, Icons.ChevronLeft)
+            WindowLine()
+            MODES.forEach { (value, name, note) ->
+                WindowRow(name, {
+                    if (open) change(buildJsonObject { put("mode", value) }) else app.set { it.copy(mode = value) }
+                    layer.close()
+                }, detail = note, chosen = mode == value)
+            }
+            if (head?.full == true) Words("This chat has full access, given on your computer.", Modifier.padding(16.dp, 8.dp), Type.note, look.warn)
+        } else {
+            WindowRow("Camera", {
+                runCatching { camera.launch(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", shot.also { it.parentFile?.mkdirs() })) }
+                    .onFailure { layer.close(); app.stage.say("There is no camera app.") }
+            }, Icons.Camera)
+            WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
+            WindowRow("Files", { files.launch(arrayOf("*/*")) }, Icons.Files)
+            WindowLine()
+            WindowRow("Search the web", {
+                if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
+            }, Icons.Globe, end = { Switch(search) })
+            WindowRow("Permission", { modes = true }, Icons.Shield, end = {
+                Words(MODES.firstOrNull { it.first == mode }?.second.orEmpty(), style = Type.small, color = look.soft)
+                Sign(Icons.ChevronRight, Modifier.padding(start = 4.dp), look.faint, 16.dp)
+            })
+        }
+    }
+}
+
+val MODES = listOf(
+    Triple("ask", "Ask", "Asks before every change and command"),
+    Triple("auto", "Auto", "Asks only when a step is risky"),
+    Triple("plan", "Plan", "Only looks around and makes a plan"),
+)
+
+// --- Model and effort --------------------------------------------------------------------------------
+
+@Composable
+private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val open = place.kind == Place.CHAT
+    val head = talkOf(remote, if (open) place.id else "").head
+    val choice = choiceFor(app, place, head)
+    val models = remote?.models?.collectAsStateWithLifecycle()?.value?.models ?: emptyList()
+    var starting by remember { mutableStateOf<Model?>(null) }
+    LaunchedEffect(remote) { runCatching { remote?.refreshModels() } }
+    fun pick(model: Model) {
+        if (open) app.picks.value += place.id to model.id else app.set { it.copy(model = model.id) }
+        // It stays open only when there is an effort to choose too.
+        if (model.efforts.size < 2) layer.close()
+    }
+    Window(layer, box.bounds, with(LocalDensity.current) { minOf(box.bounds.width.toDp(), 360.dp) }, "Model and effort") {
+        val here = models.filter { it.from == null }.sortedByDescending { it.loaded }
+        val far = models.filter { it.from != null }
+        Column(Modifier.heightIn(max = 268.dp).verticalScroll(rememberScrollState())) {
+            if (here.isNotEmpty()) WindowTitle("On your computer")
+            here.forEach { model ->
+                WindowRow(modelName(model.name.ifBlank { model.id }), {
+                    if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
+                    else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
+                }, detail = listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id)
+            }
+            if (far.isNotEmpty()) WindowTitle("With an API key")
+            far.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id) }
+            if (models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
+        }
+        if (choice.levels.size > 1) {
+            WindowLine()
+            EffortBar(choice.levels, choice.effort, { level ->
+                app.set { it.copy(effort = level) }
+                if (open) app.act { app.sourceOf(place.id)?.change(place.id, buildJsonObject { put("effort", level) }) }
+            }, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp))
+        }
+    }
+}
+
+@Composable
+fun StartModel(app: Hub, layer: Layer, model: Model, then: () -> Unit = {}) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val now = remote?.me?.collectAsStateWithLifecycle()?.value?.model
+    Question(
+        layer, "Start ${modelName(model.name.ifBlank { model.id })}?",
+        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on your computer." else "It loads on your computer. That can take a minute.",
+        "Start", { app.startModel(model, then) },
+    )
+}
+
+// --- Project chips -----------------------------------------------------------------------------------
+
+/** Which folder a new session works in. */
+@Composable
+private fun ProjectChips(app: Hub, place: Place, home: Home) {
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val projects = home.projects.filter { it.code }.sortedByDescending { it.at }
+    val inside = place.kind == Place.PROJECT
+    val chosen = projects.firstOrNull { it.id == if (inside) place.id else settings.project } ?: projects.firstOrNull()
+    LaunchedEffect(chosen?.id) { if (chosen != null && chosen.id != settings.project) app.set { it.copy(project = chosen.id) } }
+    val at = rememberAnchor()
+    Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
+        if (chosen == null) Chip(Icons.Folder, "Open a folder on your computer first", null)
+        else {
+            Chip(Icons.Folder, chosen.name, if (!inside && projects.size > 1) ({ app.stage.open { ProjectWindow(app, it, at, projects) } }) else null, Modifier.anchor(at))
+            if (!chosen.branch.isNullOrBlank()) Chip(Icons.Branch, chosen.branch, null)
+        }
+    }
+}
+
+@Composable
+private fun ProjectWindow(app: Hub, layer: Layer, at: Anchor, projects: List<app.bleep.data.Project>) {
+    val settings by app.settings.collectAsStateWithLifecycle()
+    Window(layer, at.bounds, 300.dp, "Project") {
+        projects.forEach { project ->
+            WindowRow(project.name, { app.set { it.copy(project = project.id) }; layer.close() }, Icons.Folder, project.folder, project.id == settings.project)
+        }
+    }
+}
+
+@Composable
+fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector?, text: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, on: Boolean = false) = Row(
+    modifier.height(36.dp).boxed(if (on) look.blueWash else look.card, if (on) look.blueWash else look.line, SmallBox)
+        .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(horizontal = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    if (icon != null) {
+        Sign(icon, color = if (on) look.blue else look.soft, size = 16.dp)
+        Spacer(Modifier.width(7.dp))
+    }
+    Words(text, Modifier.weight(1f, fill = false), Type.note, if (on) look.blue else look.ink, 1)
+    if (onClick != null) Sign(Icons.ChevronDown, Modifier.padding(start = 4.dp), look.faint, 14.dp)
+}
