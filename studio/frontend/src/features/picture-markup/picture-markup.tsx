@@ -295,7 +295,7 @@ export function PictureMarkup({
                     event.currentTarget.blur();
                   }
                 }}
-                className="absolute resize-none overflow-hidden rounded-sm border border-dashed border-foreground/60 bg-black/40 p-0 font-semibold leading-[1.25] outline-none [field-sizing:content]"
+                className="absolute resize-none overflow-hidden rounded-sm border border-dashed border-wash-60 bg-black/40 p-0 font-semibold leading-[1.25] outline-none [field-sizing:content]"
                 style={{ left: typing.x * scale, top: typing.y * scale, color, fontSize: textSize(width) * scale, minWidth: "4ch" }}
               />
             ) : null}
@@ -339,7 +339,7 @@ export function PictureMarkup({
                   disabled={tool === "redact"}
                   onClick={() => setColor(value)}
                   className={cn(
-                    "mx-0.5 size-5 shrink-0 cursor-pointer rounded-full border border-foreground/30 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30",
+                    "mx-0.5 size-5 shrink-0 cursor-pointer rounded-full border border-wash-30 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30",
                     color === value && tool !== "redact" && "ring-2 ring-switched-on-fill ring-offset-2 ring-offset-card",
                   )}
                   style={{ backgroundColor: value }}
