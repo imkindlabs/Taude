@@ -35,7 +35,7 @@ import {
 import { useChatProjects } from "@/features/chat";
 import { useSidebarOrganizationStore } from "@/features/chat";
 
-const ITEM_META: Record<
+export const NAV_ITEM_META: Record<
   SidebarNavItemPref["id"],
   { icon: IconSvgElement; labelKey: TranslationKey }
 > = {
@@ -67,25 +67,49 @@ function FixedRow({ icon, label }: { icon: IconSvgElement; label: string }) {
   );
 }
 
+/** The pages the sidebar can hold, and the two choices about each: shown or behind More, and where. */
+export function useSidebarNavChoices() {
+  const savedNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
+  const sidebarNavAuto = useAppearanceCustomStore((s) => s.customization.sidebarNavAuto);
+  const patch = useAppearanceCustomStore((s) => s.patch);
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
+  // Without the route: this describes the sidebar in general.
+  const organizeBy = useSidebarOrganizationStore((s) => s.organizeBy);
+  const { projects } = useChatProjects();
+  const projectsSectionShowing = organizeBy === "project" && projects.length > 0;
+  const items = savedNav.filter((item) => navItemOffered(item.id, rolePlay));
+  return {
+    items,
+    // For a row on its rule the sidebar state differs from `pinned`; flipping drops the rule.
+    isShown: (item: SidebarNavItemPref) => sidebarNavRowPinned(item, sidebarNavAuto, { projectsSectionShowing }),
+    setShown: (id: SidebarNavItemPref["id"], shown: boolean) =>
+      patch({
+        sidebarNav: savedNav.map((entry) => (entry.id === id ? { ...entry, pinned: shown } : entry)),
+        sidebarNavAuto: sidebarNavAutoAfterChoice(sidebarNavAuto, id),
+      }),
+    reorder: (ids: SidebarNavItemPref["id"][]) =>
+      patch({
+        // Rows not offered here keep their place at the end instead of being forgotten.
+        sidebarNav: [
+          ...ids.flatMap((id) => items.find((entry) => entry.id === id) ?? []),
+          ...savedNav.filter((item) => !ids.includes(item.id)),
+        ],
+      }),
+  };
+}
+
 function MovableRow({
   item,
-  projectsSectionShowing,
+  pinned,
+  onPinned,
 }: {
   item: SidebarNavItemPref;
-  projectsSectionShowing: boolean;
+  pinned: boolean;
+  onPinned: (next: boolean) => void;
 }) {
   const t = useT();
   const controls = useDragControls();
-  const patch = useAppearanceCustomStore((s) => s.patch);
-  const sidebarNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
-  const sidebarNavAuto = useAppearanceCustomStore(
-    (s) => s.customization.sidebarNavAuto,
-  );
-  const meta = ITEM_META[item.id];
-  // For a row on its rule the sidebar state differs from `pinned`; flipping drops the rule.
-  const pinned = sidebarNavRowPinned(item, sidebarNavAuto, {
-    projectsSectionShowing,
-  });
+  const meta = NAV_ITEM_META[item.id];
   return (
     <Reorder.Item
       value={item.id}
@@ -126,14 +150,7 @@ function MovableRow({
           name: t(meta.labelKey),
         })}
         checked={pinned}
-        onCheckedChange={(next) =>
-          patch({
-            sidebarNav: sidebarNav.map((entry) =>
-              entry.id === item.id ? { ...entry, pinned: next } : entry,
-            ),
-            sidebarNavAuto: sidebarNavAutoAfterChoice(sidebarNavAuto, item.id),
-          })
-        }
+        onCheckedChange={onPinned}
       />
     </Reorder.Item>
   );
@@ -142,44 +159,23 @@ function MovableRow({
 /** A single unpinned row is hidden rather than given a More menu of one. */
 export function SidebarNavCustomizer() {
   const t = useT();
-  const savedNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
-  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
-  const sidebarNav = savedNav.filter((item) => navItemOffered(item.id, rolePlay));
-  const sidebarNavAuto = useAppearanceCustomStore(
-    (s) => s.customization.sidebarNavAuto,
-  );
-  const patch = useAppearanceCustomStore((s) => s.patch);
-  // Without the route: this panel describes the sidebar in general.
-  const organizeBy = useSidebarOrganizationStore((s) => s.organizeBy);
-  const { projects } = useChatProjects();
-  const projectsSectionShowing =
-    organizeBy === "project" && projects.length > 0;
-  const unpinnedCount = sidebarNav.filter(
-    (item) =>
-      !sidebarNavRowPinned(item, sidebarNavAuto, { projectsSectionShowing }),
-  ).length;
+  const { items, isShown, setShown, reorder } = useSidebarNavChoices();
+  const unpinnedCount = items.filter((item) => !isShown(item)).length;
   return (
     <div className="flex flex-col rounded-[22px] border border-border/70 p-2.5">
       <FixedRow icon={PencilEdit02Icon} label={t("shell.navigation.newChat")} />
       <Reorder.Group
         axis="y"
-        values={sidebarNav.map((item) => item.id)}
-        onReorder={(ids: SidebarNavItemPref["id"][]) =>
-          patch({
-            // Rows not offered here keep their place at the end instead of being forgotten.
-            sidebarNav: [
-              ...ids.flatMap((id) => sidebarNav.find((entry) => entry.id === id) ?? []),
-              ...savedNav.filter((item) => !ids.includes(item.id)),
-            ],
-          })
-        }
+        values={items.map((item) => item.id)}
+        onReorder={reorder}
         className="flex flex-col"
       >
-        {sidebarNav.map((item) => (
+        {items.map((item) => (
           <MovableRow
             key={item.id}
             item={item}
-            projectsSectionShowing={projectsSectionShowing}
+            pinned={isShown(item)}
+            onPinned={(next) => setShown(item.id, next)}
           />
         ))}
       </Reorder.Group>

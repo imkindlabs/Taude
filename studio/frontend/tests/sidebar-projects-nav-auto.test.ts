@@ -144,10 +144,10 @@ test("the sidebar and the customizer resolve the row the same way", async () => 
     sidebar,
     /placeNavRows\(\s*sidebarNav\s*\.filter\(\(item\) => navItemOffered\(item\.id, rolePlay\)\)\s*\.map\(\(item\) => \(\{ id: item\.id, pinned: workspaceMode === "chat" && navRowPinned\(item\) \}\)\),/,
   );
-  assert.match(customizer, /checked=\{pinned\}/);
+  assert.match(customizer, /isShown: \(item: SidebarNavItemPref\) => sidebarNavRowPinned\(item, sidebarNavAuto, \{ projectsSectionShowing \}\)/);
   assert.match(
     customizer,
-    /sidebarNavAuto: sidebarNavAutoAfterChoice\(sidebarNavAuto, item\.id\)/,
+    /sidebarNavAuto: sidebarNavAutoAfterChoice\(sidebarNavAuto, id\)/,
   );
 });
 
@@ -179,6 +179,12 @@ test("the customizer reads the setting the same way", async () => {
   );
   assert.match(
     customizer,
-    /const projectsSectionShowing =\n\s*organizeBy === "project" && projects\.length > 0;/,
+    /const projectsSectionShowing = organizeBy === "project" && projects\.length > 0;/,
   );
+});
+
+test("Edit sidebar changes the same choices as Settings", async () => {
+  const dialog = await readSrcAsync("features/settings/components/edit-sidebar-dialog.tsx");
+  assert.match(dialog, /const \{ items, isShown, setShown, reorder \} = useSidebarNavChoices\(\);/);
+  assert.match(await readSrcAsync("components/app-sidebar.tsx"), /useEditSidebarDialog\.getState\(\)\.setOpen\(true\)/);
 });

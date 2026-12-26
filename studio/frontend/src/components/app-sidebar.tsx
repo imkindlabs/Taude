@@ -11,6 +11,7 @@ import {
 } from "@/features/chat/stores/workspace-mode-store";
 import { TRAINING_ENABLED } from "@/config/features";
 import { navItemOffered, useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
+import { useEditSidebarDialog } from "@/features/settings/stores/edit-sidebar-store";
 import { BrushCleaningIcon } from "@/lib/brush-cleaning-icon";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import {
@@ -415,6 +416,9 @@ import { translate, useLocale, useT, type TranslationKey } from "@/i18n";
 import { Tick02Icon } from "@/lib/tick-icon";
 
 // Lazy: the scheduled tasks module loads with /tasks.
+const EditSidebarDialog = lazy(() =>
+  import("@/features/settings/components/edit-sidebar-dialog").then((module) => ({ default: module.EditSidebarDialog })),
+);
 const TaskDialog = lazy(() =>
   import("@/features/scheduled-tasks/task-dialog").then((m) => ({ default: m.TaskDialog })),
 );
@@ -1429,6 +1433,7 @@ export function AppSidebar() {
     (s) => s.customization.sidebarMenu,
   );
   const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
+  const editSidebarOpened = useEditSidebarDialog((s) => s.opened);
   const sidebarNav = useAppearanceCustomStore(
     (s) => s.customization.sidebarNav,
   );
@@ -7007,18 +7012,10 @@ export function AppSidebar() {
                           of the rule equals the one under the last row. */}
                       <DropdownMenuSeparator className="mx-1! my-1! h-0! border-t border-border/70 bg-transparent! dark:border-[rgb(255_255_255_/_calc(0.15*var(--contrast-edge-gain,1)))]" />
                       <DropdownMenuItem
-                        onSelect={() =>
-                          useSettingsDialogStore
-                            .getState()
-                            .openDialog("appearance", {
-                              scrollTarget: "appearance-sidebar-nav",
-                            })
-                        }
+                        onSelect={() => useEditSidebarDialog.getState().setOpen(true)}
                       >
                         <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
-                        <span className="min-w-0 flex-1 truncate">
-                          {t("shell.navigation.customizeSidebar")}
-                        </span>
+                        <span className="min-w-0 flex-1 truncate">Edit sidebar…</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -7210,6 +7207,11 @@ export function AppSidebar() {
           </Suspense>
         )}
 
+        {editSidebarOpened && (
+          <Suspense fallback={null}>
+            <EditSidebarDialog />
+          </Suspense>
+        )}
         {taskChat && (
           <Suspense fallback={null}>
             <TaskDialog
