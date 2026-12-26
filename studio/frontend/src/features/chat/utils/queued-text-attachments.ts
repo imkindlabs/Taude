@@ -9,6 +9,7 @@ import type {
 import { cachedTextAttachment } from "../text-attachment-accept.ts";
 import { attachmentContentText, isPastedTextFile } from "./pasted-text.ts";
 
+import { canQueuePicture, completePicture } from "./queued-pictures.ts";
 import { annotationsContentText, annotationsOfFile } from "./document-annotations.ts";
 
 export type QueuedPrompt = {
@@ -85,17 +86,24 @@ export function canQueueTextAttachment(attachment: Attachment): boolean {
   );
 }
 
+/** Text files and pictures the composer has finished reading; anything else waits in the message box. */
+export function canQueueAttachment(attachment: Attachment): boolean {
+  return canQueueTextAttachment(attachment) || canQueuePicture(attachment);
+}
+
 /** snapshots decoded content without File objects or reads that later submits could overtake. */
 export function snapshotQueuedTextAttachments(
   attachments: readonly Attachment[],
 ): CompleteAttachment[] | null {
-  if (!attachments.length || !attachments.every(canQueueTextAttachment))
+  if (!attachments.length || !attachments.every(canQueueAttachment))
     return null;
-  return attachments.map((attachment) =>
-    completeTextAttachment(
-      attachment as PendingAttachment,
-      cachedTextAttachment(attachment.file!)!,
-    ),
+  return attachments.map(
+    (attachment) =>
+      completePicture(attachment) ??
+      completeTextAttachment(
+        attachment as PendingAttachment,
+        cachedTextAttachment(attachment.file!)!,
+      ),
   );
 }
 
@@ -129,6 +137,20 @@ export function normalizeQueuedPrompt(
 
 export function queuedPromptHasContent(item: QueuedPrompt): boolean {
   return item.prompt.trim().length > 0 || Boolean(item.attachments?.length);
+}
+
+/** Several waiting messages as one, or null when only some still have their files to prepare. */
+export function joinQueuedPrompts(items: readonly QueuedPrompt[]): QueuedPrompt | null {
+  const withFiles = items.filter((item) => item.attachments?.length);
+  const unprepared = withFiles.filter((item) => item.attachmentFiles?.length);
+  if (unprepared.length > 0 && unprepared.length < withFiles.length) return null;
+  const lostFiles = items.flatMap((item) => item.lostFiles ?? []);
+  return {
+    prompt: items.map((item) => item.prompt.trim()).filter(Boolean).join("\n\n"),
+    attachments: withFiles.length ? withFiles.flatMap((item) => item.attachments ?? []) : undefined,
+    attachmentFiles: unprepared.length ? unprepared.flatMap((item) => item.attachmentFiles ?? []) : undefined,
+    ...(lostFiles.length > 0 && { lostFiles }),
+  };
 }
 
 export function queuedPromptMessage(item: QueuedPrompt) {

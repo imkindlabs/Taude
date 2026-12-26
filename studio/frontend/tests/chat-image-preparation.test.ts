@@ -7,6 +7,7 @@ import type { AttachmentAdapter, PendingAttachment } from "@assistant-ui/react";
 import ts from "./helpers/typescript.mjs";
 import * as images from "../src/features/chat/image-normalize.ts";
 import { ImageInputUnavailableError } from "../src/features/chat/utils/image-input-support.ts";
+import { rememberPicture } from "../src/features/chat/utils/queued-pictures.ts";
 import { readSrc } from "./helpers/kit.ts";
 
 // Exercise the shipped adapter without mounting the app or a model.
@@ -31,6 +32,7 @@ function adapter(overrides: Record<string, unknown> = {}) {
     characterModelAnswers: () => false,
     mcpToolOnlyEnabled: async () => false,
     isMcpToolOnly: () => false,
+    rememberPicture,
     toast: {
       error: (message: string, options?: { id: string }) => {
         errors.push(message);

@@ -3,6 +3,7 @@
 
 import "@/i18n/en/surfaces";
 import { readGenerationProgress } from "./lib/generation-progress";
+import { rememberPicture } from "./utils/queued-pictures";
 import { NewChatNonceContext } from "./query-draft";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { authFetch, getAuthSessionEpoch } from "@/features/auth";
@@ -586,7 +587,9 @@ class VisionImageAdapter implements AttachmentAdapter {
       if (mcpToolOnly && file.size > 10 * 1024 * 1024) {
         throw new Error("The converted image is over the 10 MB limit for MCP tools.");
       }
-      return { file, image: await readChatImageDataURL(file) };
+      const image = await readChatImageDataURL(file);
+      rememberPicture(file, image);
+      return { file, image };
     });
     // A draft switch can close the generator at the first yield, before the await below.
     this.prepared.set(attachment.id, prepared.catch(() => null));

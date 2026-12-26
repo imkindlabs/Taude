@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
+import type { QueuedPicture } from "../utils/queued-pictures";
 
 export type PromptQueueUIEntry = {
   runId: string;
@@ -28,6 +29,9 @@ export type PromptQueueUIItem = {
   runId: string;
   prompt: string;
   attachmentNames?: string[];
+  /** Pictures to show; `fileNames` are the files that have none. */
+  pictures: QueuedPicture[];
+  fileNames: string[];
   position: number;
   total: number;
   status: PromptQueueUIItemStatus;

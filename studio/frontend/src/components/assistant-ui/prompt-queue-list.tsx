@@ -3,11 +3,7 @@
 
 import "@/i18n/en/surfaces";
 import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
-import {
-  ArrowUpIcon,
-  CornerDownRightIcon,
-  ListEndIcon,
-} from "lucide-react";
+import { ArrowUpIcon, ListEndIcon, PaperclipIcon } from "lucide-react";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   DragDropVerticalIcon,
@@ -29,6 +25,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePromptQueueReorder } from "./use-prompt-queue-reorder";
+import { QueuedPictures } from "@/components/assistant-ui/queued-pictures";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import { QueueResumeIcon } from "@/components/assistant-ui/queue-resume-icon";
 import {
@@ -54,6 +51,8 @@ type PromptQueueListProps = {
   onRemove: (id: string) => boolean;
   onMove: (id: string, targetId: string) => boolean;
   onSteer: (id: string) => boolean;
+  /** Everything waiting, now, as one message. */
+  onSendAll: () => boolean;
   onResume: () => void;
   onClear: () => void;
 };
@@ -84,9 +83,10 @@ function focusComposerAfterKey(event: { detail: number }) {
 function PromptQueueHeader({
   entry,
   items,
+  onSendAll,
   onResume,
   onClear,
-}: Pick<PromptQueueListProps, "entry" | "items" | "onResume" | "onClear">) {
+}: Pick<PromptQueueListProps, "entry" | "items" | "onSendAll" | "onResume" | "onClear">) {
   const t = useT();
   const itemsKey = items.map((item) => item.id).join();
   const [confirmingKey, setConfirmingKey] = useState<string | null>(null);
@@ -145,6 +145,20 @@ function PromptQueueHeader({
           {t("promptQueue.cancel")}
         </HeaderButton>
       )}
+      {!confirming && items.length > 1 && (
+        <HeaderButton
+          key="send-all"
+          className="gap-1.5 text-foreground"
+          title="Send everything waiting now, as one message"
+          onClick={(event) => {
+            onSendAll();
+            focusComposerAfterKey(event);
+          }}
+        >
+          <ArrowUpIcon className="size-3.5" />
+          Send all
+        </HeaderButton>
+      )}
     </div>
   );
 }
@@ -161,6 +175,7 @@ export function PromptQueueList({
   onRemove,
   onMove,
   onSteer,
+  onSendAll,
   onResume,
   onClear,
 }: PromptQueueListProps) {
@@ -274,6 +289,7 @@ export function PromptQueueList({
         <PromptQueueHeader
           entry={entry}
           items={items}
+          onSendAll={onSendAll}
           onResume={onResume}
           onClear={onClear}
         />
@@ -437,18 +453,24 @@ export function PromptQueueList({
                     >
                       <HugeiconsIcon icon={DragDropVerticalIcon} strokeWidth={1.75} className="size-4" />
                     </TooltipIconButton>
-                    <ListEndIcon
-                      className="hidden size-4 shrink-0 text-muted-foreground/60 sm:block"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1 truncate px-1.5 text-sm text-foreground/80">
-                      {item.prompt}
-                      {item.attachmentNames?.length ? (
-                        <span title={item.attachmentNames.join(", ")}>
-                          {item.prompt ? " · " : ""}
-                          {item.attachmentNames.join(", ")}
+                    <QueuedPictures pictures={item.pictures} />
+                    {item.fileNames.length > 0 && (
+                      <span
+                        className="flex max-w-[40%] shrink-0 items-center gap-1 rounded-md bg-wash-5 px-1.5 py-0.5 text-muted-foreground text-xs"
+                        title={item.fileNames.join(", ")}
+                      >
+                        <PaperclipIcon className="size-3 shrink-0" />
+                        <span className="truncate">
+                          {item.fileNames.length === 1 ? item.fileNames[0] : `${item.fileNames.length} files`}
                         </span>
-                      ) : null}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1 truncate px-1.5 text-sm text-foreground/80">
+                      {item.prompt || (
+                        <span className="text-muted-foreground">
+                          {item.pictures.map((picture) => picture.name).join(", ")}
+                        </span>
+                      )}
                     </span>
                     {item.id === firstPausedId && (
                       <span className="hidden shrink-0 px-1 text-xs text-muted-foreground sm:inline">
@@ -477,11 +499,7 @@ export function PromptQueueList({
                         );
                       }}
                     >
-                      {sendsNow ? (
-                        <ArrowUpIcon className="size-4" />
-                      ) : (
-                        <CornerDownRightIcon className="size-4" />
-                      )}
+                      <ArrowUpIcon className="size-4" />
                       <span>{t(sendsNow ? "promptQueue.sendNow" : "promptQueue.steer")}</span>
                     </TooltipIconButton>
                     <TooltipIconButton

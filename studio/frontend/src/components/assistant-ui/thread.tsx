@@ -26,11 +26,12 @@ import { addressName } from "@/features/profile";
 import { AiSpeechIcon, AssistantIcon, BookmarkIcon, FileSearchIcon, FilterHorizontalCircleIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { createPortal } from "react-dom";
 import {
-  canQueueTextAttachment,
+  canQueueAttachment,
   normalizeQueuedPrompt,
   prepareQueuedPromptFiles,
   queuedPromptHasContent,
   queuedPromptMessage,
+  joinQueuedPrompts,
   snapshotQueuedTextPrompt,
   type QueuedPrompt,
 } from "@/features/chat/utils/queued-text-attachments";
@@ -612,6 +613,8 @@ import {
   usePlusCloseOnNoResults,
   usePlusSearchLabel,
 } from "@/components/assistant-ui/plus-menu-parts";
+import { useWorkingPlaceholder } from "@/features/chat/hooks/use-working-placeholder";
+import { queuedFiles } from "@/features/chat/utils/queued-pictures";
 import { PlusMenuRows, plusPanelStyle } from "@/components/assistant-ui/plus-menu-rows";
 import { useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
 import { PlusMcpSubmenu, PlusSkillsSubmenu } from "@/features/chat/plus-menu-submenus";
@@ -1352,6 +1355,7 @@ function getPromptQueueUIItemsForRun(run: PromptQueueRun) {
       runId: run.id,
       prompt: item.prompt,
       attachmentNames: item.attachments?.map((attachment) => attachment.name),
+      ...queuedFiles(item.attachments),
       position: index + 1,
       total,
       status: getPromptQueueItemStatus(run, index, activeItemIndex),
@@ -1774,6 +1778,21 @@ function steerPromptQueueItem(itemId: string, recaptured = false) {
   run.items.splice(steeringInsertionIndex(run.items, run.index), 0, item);
   steerPromptQueueTarget(item.target);
   return true;
+}
+
+/** Everything still waiting goes out now, as one message in the order it was queued. */
+function sendWholePromptQueue(runId: string) {
+  const run = promptQueueRuns.get(runId);
+  const waiting = run?.items.slice(Math.max(run.index, 0)).filter((item) => !item.dispatched) ?? [];
+  // The newest has the settings chosen last.
+  const last = waiting.at(-1);
+  if (!last) return false;
+  const joined = joinQueuedPrompts(waiting);
+  const sendable = joined && getPromptQueueTargetIds(last.target).length > 0 && !last.target.researchStarted();
+  if (!sendable) return steerPromptQueueItem((joined ? last : waiting[0]).id);
+  Object.assign(last, joined);
+  for (const item of waiting.slice(0, -1).reverse()) removePromptQueueItem(item.id);
+  return steerPromptQueueItem(last.id);
 }
 
 function holdPausedPromptQueueItems(run: PromptQueueRun) {
@@ -3978,7 +3997,7 @@ const Composer: FC<{
     ({ composer }) =>
       composer.attachments.length > 0 &&
       composer.attachments.every((attachment) =>
-        canQueueTextAttachment(attachment) ||
+        canQueueAttachment(attachment) ||
         isPastedTextFile((attachment as { file?: File }).file),
       ),
   );
@@ -4202,6 +4221,7 @@ const Composer: FC<{
   const hasQuotes = quoteCount > 0 && !overlay;
   const hasSendableContent =
     composerText.trim().length > 0 || hasAttachments || hasPendingAudio || hasQuotes;
+  const workingPlaceholder = useWorkingPlaceholder(threadIsRunning && !disableQueue);
   const slim =
     !hasSendableContent && composerText.length === 0 && !isDictating && !isWritingExpanded && !overlay;
   const composerAcceptsQueueing =
@@ -6677,7 +6697,7 @@ const Composer: FC<{
                 placeholder={
                   overlay
                     ? t("chatComposer.imageEditPlaceholder")
-                    : (characterPlaceholder ?? t("chatComposer.placeholder"))
+                    : (workingPlaceholder ?? characterPlaceholder ?? t("chatComposer.placeholder"))
                 }
                 ref={composerSurfaceRef}
                 data-type-to-activate="composer"
@@ -8013,6 +8033,7 @@ const PromptQueueStack: FC<{ queueThreadIds: string[] }> = ({
       onRemove={removePromptQueueItem}
       onMove={movePromptQueueItem}
       onSteer={steerPromptQueueItem}
+      onSendAll={() => sendWholePromptQueue(queueEntry.runId)}
       onResume={() => resumePromptQueueRun(queueThreadIds)}
       onClear={() => clearPromptQueue(queueEntry.runId)}
     />

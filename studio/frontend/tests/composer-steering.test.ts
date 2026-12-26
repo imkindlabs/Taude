@@ -19,6 +19,7 @@ import {
   snapshotQueuedChatRunSettings,
 } from "../src/features/chat/utils/queued-chat-run-settings.ts";
 import { reorderPromptQueueItems } from "../src/features/chat/utils/prompt-queue-reorder.ts";
+import { joinQueuedPrompts } from "../src/features/chat/utils/queued-text-attachments.ts";
 import { steeringInsertionIndex } from "../src/features/chat/utils/composer-preferences.ts";
 import { chatModelLifecycleGate } from "../src/features/chat/utils/model-lifecycle-gate.ts";
 import { parseExternalModelId } from "../src/features/chat/external-providers.ts";
@@ -39,6 +40,7 @@ const names = [
   "startPromptQueue",
   "steerPromptQueueTarget",
   "steerPromptQueueItem",
+  "sendWholePromptQueue",
   "findPromptQueueRunByItemId",
   "pausePromptQueueRun",
   "resumePromptQueueRun",
@@ -150,6 +152,7 @@ function world() {
     planUserPromptQueueStop,
     userStopTargetCancelMode,
     steeringInsertionIndex,
+    joinQueuedPrompts,
     cancelPreStreamRunForThreadIds: (ids: string[]) => scopedCancels.push(ids),
     useChatRuntimeStore: {
       getState: () => ({ runningByThreadId: {}, modelLoading }),
@@ -183,7 +186,7 @@ function world() {
   };
   const engine = new Function(
     ...Object.keys(deps),
-    `${js}\nreturn {startPromptQueue, steerPromptQueueItem, dispatchQueuedPrompt, isPromptQueueRunReadyToDispatch, handlePromptQueueRunState, handlePromptQueueRunFailed, resumePromptQueueRun, pausePromptQueueRun, restorePromptQueue, promptQueueRunIsHeld, setPromptQueueItemEditDraft, handleQueuedPromptAppendFailure, clearPromptQueue};`,
+    `${js}\nreturn {startPromptQueue, steerPromptQueueItem, sendWholePromptQueue, dispatchQueuedPrompt, isPromptQueueRunReadyToDispatch, handlePromptQueueRunState, handlePromptQueueRunFailed, resumePromptQueueRun, pausePromptQueueRun, restorePromptQueue, promptQueueRunIsHeld, setPromptQueueItemEditDraft, handleQueuedPromptAppendFailure, clearPromptQueue};`,
   )(...Object.values(deps)) as {
     handlePromptQueueRunFailed: (
       threadId?: string,
@@ -211,6 +214,7 @@ function world() {
       behavior?: "queue" | "steer",
     ) => void;
     steerPromptQueueItem: (id: string) => boolean;
+    sendWholePromptQueue: (runId: string) => boolean;
     dispatchQueuedPrompt: (
       run: Run,
       item: Item,
@@ -1519,4 +1523,35 @@ test("Send now on a restored prompt recaptures, and still sends if that fails", 
     w.handlePromptQueueRunState(run, {});
   }
   assert.deepEqual(w.appended, ["B", "A"]);
+});
+
+test("Send all sends everything waiting now, as one message in its order", async () => {
+  const w = world();
+  const target = makeTarget("chat");
+  w.startPromptQueue(["first", "second"], target, true);
+  w.startPromptQueue(["third"], target, true);
+  const cancels = target.cancels;
+  assert.equal(w.sendWholePromptQueue(w.run().id), true);
+  assert.deepEqual(w.run().items.map((item) => item.prompt), ["first\n\nsecond\n\nthird"]);
+  assert.equal(target.cancels, cancels + 1);
+  target.running = false;
+  await w.dispatchQueuedPrompt(w.run(), w.run().items[0]);
+  assert.deepEqual(w.appended, ["first\n\nsecond\n\nthird"]);
+  assert.equal(w.sendWholePromptQueue("gone"), false);
+});
+
+test("Send all never sends again what the chat already has, and keeps the queue when nothing can go", () => {
+  const w = world();
+  const target = makeTarget("chat", false);
+  w.startPromptQueue(["on its way", "a", "b"], target);
+  Object.assign(w.run().items[0], { dispatched: true, accepted: true });
+  assert.equal(w.sendWholePromptQueue(w.run().id), true);
+  assert.deepEqual(w.run().items.map((item) => item.prompt), ["a\n\nb"]);
+
+  const busy = world();
+  const researching = makeTarget("chat");
+  researching.researchStarted = () => true;
+  busy.startPromptQueue(["a", "b"], researching, true);
+  assert.equal(busy.sendWholePromptQueue(busy.run().id), false);
+  assert.deepEqual(busy.run().items.map((item) => item.prompt), ["a", "b"]);
 });
