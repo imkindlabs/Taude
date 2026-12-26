@@ -15,6 +15,8 @@ import {
   useChatRuntimeStore,
   useContextReportStore,
 } from "@/features/chat";
+import { type PromptParts, readPromptParts } from "@/features/chat/api/chat-api";
+import { connectedSegments } from "@/features/chat/lib/connected-context";
 import type { ComponentProps } from "react";
 import { ContextMemory } from "./context-memory";
 import { ChatAutoCompact } from "@/features/chat/components/auto-compact-control";
@@ -67,9 +69,14 @@ export function ContextPanel({
   memoryConnection,
   autoCompact,
   compactAt,
+  used,
+  capacity,
 }: {
   cloud: boolean;
   renderUsage: RenderContextUsage;
+  /** What the connected model's server reported. */
+  used?: number | null;
+  capacity?: number | null;
   memoryContextLength: number | null;
   memoryConnection?: ComponentProps<typeof ContextMemory>["connection"];
   autoCompact?: ComponentProps<typeof ChatAutoCompact> | null;
@@ -85,6 +92,9 @@ export function ContextPanel({
       <PanelUsage
         key={memoryRevision}
         cloud={cloud}
+        threadId={remoteId}
+        used={used}
+        capacity={capacity}
         renderUsage={renderUsage}
         compactAt={compactAt}
         autoCompact={
@@ -118,9 +128,12 @@ export function ContextPanel({
 const PanelUsage: FC<{
   cloud: boolean;
   renderUsage: RenderContextUsage;
+  threadId?: string;
+  used?: number | null;
+  capacity?: number | null;
   compactAt?: number | null;
   autoCompact?: ReactNode;
-}> = ({ cloud, renderUsage, compactAt, autoCompact }) => {
+}> = ({ cloud, renderUsage, threadId, used, capacity, compactAt, autoCompact }) => {
   const t = useT();
   const running = useChatRuntimeStore((s) =>
     Object.values(s.runningByThreadId).some(Boolean),
@@ -133,6 +146,20 @@ const PanelUsage: FC<{
   const settled = useAuiState(({ thread }) =>
     thread.isLoading || thread.isRunning ? null : thread.messages,
   );
+  if (cloud && threadId && used && capacity) {
+    return (
+      <ConnectedContextCard
+        // A finished reply may have sent other tools or instructions.
+        key={`${threadId}:${running}`}
+        threadId={threadId}
+        used={used}
+        capacity={capacity}
+        renderUsage={renderUsage}
+        compactAt={compactAt}
+        autoCompact={autoCompact}
+      />
+    );
+  }
   if (cloud || !loaded || running || !settled) {
     return (
       <ContextSummary>
@@ -152,6 +179,83 @@ const PanelUsage: FC<{
       renderUsage={renderUsage}
       compactAt={compactAt}
       autoCompact={autoCompact}
+    />
+  );
+};
+
+const COLORS = {
+  system: "var(--color-violet-400)",
+  tools: "var(--color-amber-400)",
+  mcp: "var(--color-teal-400)",
+  skills: "var(--color-indigo-400)",
+  memory: "var(--color-orange-400)",
+  messages: "var(--color-sky-400)",
+};
+
+const nameList = (names: readonly string[]) =>
+  names.length ? <ul>{names.map((name) => <li key={name}>{name}</li>)}</ul> : undefined;
+
+/** The same breakdown for a model on a connected server, whose total is what that server reported. */
+const ConnectedContextCard: FC<{
+  threadId: string;
+  used: number;
+  capacity: number;
+  renderUsage: RenderContextUsage;
+  compactAt?: number | null;
+  autoCompact?: ReactNode;
+}> = ({ threadId, used, capacity, renderUsage, compactAt, autoCompact }) => {
+  const t = useT();
+  const [parts, setParts] = useState<PromptParts | null>(null);
+  useEffect(() => {
+    let current = true;
+    readPromptParts(threadId).then(
+      (found) => {
+        if (current) setParts(found);
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [threadId]);
+  if (!parts) {
+    return (
+      <ContextSummary>
+        {renderUsage()}
+        {autoCompact}
+      </ContextSummary>
+    );
+  }
+  const segments = connectedSegments(parts, used).map(({ key, tokens }) => ({
+    key,
+    tokens,
+    color: COLORS[key],
+    label:
+      key === "mcp"
+        ? t("context.mcpTools", { count: parts.mcpNames.length })
+        : key === "tools"
+          ? t(parts.mcp > 0 ? "context.otherTools" : "context.tools", { count: parts.toolNames.length })
+          : t(key === "system" ? "context.systemPrompt" : key === "memory" ? "context.memoryFacts" : "context.messages"),
+    detail: key === "mcp" ? nameList(parts.mcpNames) : key === "tools" ? nameList(parts.toolNames) : undefined,
+  }));
+  return (
+    <ContextSummary
+      technicalDetails={renderUsage(false)}
+      beforeDetails={autoCompact}
+      data={{
+        used,
+        capacity,
+        compactAt,
+        reserve:
+          compactAt && compactAt < capacity
+            ? {
+                tokens: capacity - compactAt,
+                label: t("context.replySpace"),
+                freeLabel: t("context.availableBeforeCompaction"),
+              }
+            : undefined,
+        segments,
+      }}
     />
   );
 };
@@ -241,14 +345,6 @@ const ContextCard: FC<{
     skills: t("context.skillCatalog"),
     messages: t("context.messages"),
   };
-  const colors = {
-    system: "var(--color-violet-400)",
-    tools: "var(--color-amber-400)",
-    mcp: "var(--color-teal-400)",
-    skills: "var(--color-indigo-400)",
-    memory: "var(--color-orange-400)",
-    messages: "var(--color-sky-400)",
-  };
   return (
     <ContextSummary
       ref={ref}
@@ -283,7 +379,7 @@ const ContextCard: FC<{
                   : key === "tools"
                     ? t(view.segments.some((s) => s.key === "mcp") ? "context.otherTools" : "context.tools", { count: names?.length ?? 0 })
                     : labels[key],
-                color: colors[key],
+                color: COLORS[key],
                 detail: names?.length ? (
                   <ul>{names.map((name) => <li key={name}>{name}</li>)}</ul>
                 ) : undefined,

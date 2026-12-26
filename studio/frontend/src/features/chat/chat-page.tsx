@@ -6071,6 +6071,8 @@ export function ChatPage({
                             <Suspense fallback={renderUsage()}>
                               <ContextPanel
                                 cloud={isExternalModel}
+                                used={contextUsage?.recountedTokens ?? contextUsage?.contextTokens ?? contextUsage?.totalTokens ?? null}
+                                capacity={cloudContextWindow}
                                 renderUsage={renderUsage}
                                 memoryContextLength={isExternalModel ? cloudCompactionThreshold : (loadedContextLength ?? 4096)}
                                 memoryConnection={isExternalModel ? memoryConnection : null}

@@ -250,6 +250,14 @@ export const compactionToolCallDividers = (
 ): ReadonlyMap<string, ToolDividers> =>
   compactionDividers(messages).afterToolCalls;
 
+/** The message the newest compaction shows at, or null. Later replies repeat its record, so theirs don't count. */
+export const lastCompactedMessageId = (messages: readonly MessageLike[]): string | null => {
+  const { rows, afterToolCalls } = compactionDividers(messages);
+  let last: string | null = null;
+  for (const { id } of messages) if (rows.has(id) || afterToolCalls.has(id)) last = id;
+  return last;
+};
+
 export const compactionDividerCount = (
   messages: readonly MessageLike[],
 ): number => {

@@ -539,6 +539,22 @@ export async function countChatInputTokens(payload: {
   return parseJsonOrThrow<ChatCountTokensResponse>(response);
 }
 
+export interface PromptParts {
+  /** Counted by the server that ran the prompt, not estimated. */
+  exact: boolean;
+  system: number;
+  memory: number;
+  tools: number;
+  mcp: number;
+  toolNames: string[];
+  mcpNames: string[];
+}
+
+export async function readPromptParts(threadId: string): Promise<PromptParts | null> {
+  const response = await authFetch(`/api/inference/chat/prompt_parts?thread_id=${encodeURIComponent(threadId)}`);
+  return (await parseJsonOrThrow<{ parts: PromptParts | null }>(response)).parts;
+}
+
 export interface ChatCountTokensResponse {
   input_tokens: number;
   model?: string;

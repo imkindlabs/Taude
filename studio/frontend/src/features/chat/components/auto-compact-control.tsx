@@ -18,7 +18,9 @@ import {
 import "@/i18n/en/surfaces";
 import { resumesThought } from "@/features/model-picker";
 import { isNpuModelId } from "@/features/npu";
-import { translate, useT } from "@/i18n";
+import { translate, useLocale, useT } from "@/i18n";
+import { lastCompactedMessageId } from "@/components/assistant-ui/message-derived";
+import { timeAgo } from "../lib/time-ago";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
@@ -230,6 +232,11 @@ export const ChatAutoCompact: FC<{
   const threadId = useChatRuntimeStore((s) => s.activeThreadId);
   const hasMessages = useAuiState(({ thread }) => thread.messages.length > 0);
   const running = useAuiState(({ thread }) => thread.isRunning);
+  const locale = useLocale();
+  const compactedAt = useAuiState(({ thread }) => {
+    const id = lastCompactedMessageId(thread.messages);
+    return id === null ? null : (thread.messages.find((message) => message.id === id)?.createdAt?.getTime() ?? null);
+  });
   const compactPending = useCompactRequestStore((s) =>
     threadId === null ? false : s.requested[threadId] === true,
   );
@@ -301,6 +308,12 @@ export const ChatAutoCompact: FC<{
         }
       }}
       footer={
+        <>
+          {compactedAt ? (
+            <p className="text-muted-foreground text-xs">
+              Compacted {timeAgo(locale, compactedAt) || "just now"}
+            </p>
+          ) : null}
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>{t("context.autoCompact.appliesTo")}</span>
           <Select
@@ -335,6 +348,7 @@ export const ChatAutoCompact: FC<{
             </SelectContent>
           </Select>
         </div>
+        </>
       }
     />
   );
