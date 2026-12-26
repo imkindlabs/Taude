@@ -7522,7 +7522,10 @@ export function AppSidebar() {
                       pr on the button reserves room for the settings cog */}
                   <div className="flex min-w-0 flex-1 flex-col gap-px leading-tight group-data-[collapsible=icon]:hidden">
                     <span className="truncate font-heading text-ui-13p5 tracking-[0.025em] dark:tracking-[0.04em] font-semibold text-nav-fg">{displayTitle}</span>
-                    <span className="truncate text-ui-11p5 tracking-nav text-muted-foreground">Unsloth</span>
+                    {/* Until a name is set the title is the app's own name, which needs saying once. */}
+                    {displayTitle === "Unsloth" ? null : (
+                      <span className="truncate text-ui-11p5 tracking-nav text-muted-foreground">Unsloth</span>
+                    )}
                   </div>
                 </SidebarMenuButton>
               )}

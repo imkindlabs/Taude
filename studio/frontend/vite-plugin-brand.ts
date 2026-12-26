@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import type { Plugin } from "vite";
+import { BRAND_NAME } from "./src/config/brand.ts";
+import { TRAINING_ENABLED } from "./src/config/features.ts";
+
+// Upstream writes its product name into a few hundred sentences and 25 languages. Editing each one
+// would make every upstream merge a conflict, so the build renames them instead. Only the product is
+// renamed: identifiers, HTTP headers, lower-case commands, repo names and true credits stay as they are.
+
+/** Names of upstream's own work, or of the company, which would be false under this app's name. */
+const CREDITS = [
+  "optimized",
+  "optimised",
+  "AI",
+  "Dynamic",
+  "GGUFs?",
+  "Docs",
+  "on GitHub",
+  "team",
+  "MTP",
+  "quants?",
+  "BNB",
+  "bnb",
+  "models",
+];
+
+const PRODUCT = new RegExp(
+  // Not inside an identifier, header, path, URL, property or template expression.
+  `(?<![\\w$\\-./@\\\\#])Unsloth(?![\\w$/\\\\]|-(?![a-z])|\\.\\w|:\\/\\/|\\s*=|\\(|[\'’]s own quants|\\s+(?:${CREDITS.join("|")})\\b)`,
+  "g",
+);
+/** Messages about upstream's own app, such as importing chats from it. The text may be on the next line. */
+const ABOUT_UPSTREAM = /^\s*(?:importFromUnsloth|adamw4bitUnsloth)\w*:/;
+const LEGAL_LINE = /Copyright|SPDX|All rights reserved/;
+
+export function brandText(text: string, name: string = BRAND_NAME): string {
+  if (!text.includes("Unsloth")) return text;
+  let held = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      const about = held || ABOUT_UPSTREAM.test(line);
+      held = ABOUT_UPSTREAM.test(line) && line.trimEnd().endsWith(":");
+      if (about || !line.includes("Unsloth") || LEGAL_LINE.test(line)) return line;
+      const article = /^[aeiou]/i.test(name) ? "an" : "a";
+      return line
+        .replace(PRODUCT, name)
+        .replace(new RegExp(`\\b([Aa])n (?=${name}\\b)`, "g"), (_, first) => first + article.slice(1) + " ");
+    })
+    .join("\n");
+}
+
+const SOURCE_FILE = /\/src\/.*\.tsx?$/;
+// startup-messages.ts compares lines the server prints, which keep upstream's wording.
+const EXEMPT = /\/src\/(?:config\/brand|components\/tauri\/startup-messages)\.ts$/;
+
+export function brand(): Plugin[] {
+  const rename = (code: string, id: string) => {
+    const file = id.split("?")[0]?.replaceAll("\\", "/") ?? "";
+    if (!SOURCE_FILE.test(file) || EXEMPT.test(file) || file.includes("/node_modules/")) return null;
+    // Written out here because the bundler makes a file for every import() it can see, dead or not.
+    const next = brandText(code).replace(/\bTRAINING_ENABLED(?=\s*\?)/g, String(TRAINING_ENABLED));
+    return next === code ? null : { code: next, map: null };
+  };
+  return [
+    {
+      name: "bleep:brand",
+      enforce: "pre",
+      transform: rename,
+      transformIndexHtml: (html) => brandText(html),
+    },
+  ];
+}
