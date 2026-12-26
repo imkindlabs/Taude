@@ -65,7 +65,7 @@ from core.inference.external_provider import (
     reported_listing_window,
 )
 
-from core.inference import openai_codex_auth, openai_codex_client
+from core.inference import openai_codex_auth, openai_codex_client, start_file
 from core.inference.claude_agent import claude_agent_status
 from routes import github_copilot_auth
 from core.inference.model_catalog_snapshot import MODEL_CATALOG_CONTEXTS
@@ -912,6 +912,7 @@ async def delete_provider_config(
                 with closing(credential_secrets.get_connection()) as conn, conn:
                     github_copilot_auth.delete_credentials(provider_id, connection = conn)
                     providers_db.delete_provider(provider_id, connection = conn)
+        await start_file.forget(provider_id)
         return
 
     await openai_codex_auth.cancel_provider_flows(provider_id)
@@ -960,6 +961,7 @@ async def delete_provider_config(
                 raise
             # Release the per-process catalog only after the delete commits; a rollback still needs it.
             openai_codex_client.forget_subscription_models(provider_id)
+    await start_file.forget(provider_id)
 
 
 def _is_shared_saved_target(payload) -> bool:

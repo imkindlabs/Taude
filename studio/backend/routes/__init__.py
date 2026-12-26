@@ -18,6 +18,7 @@ from routes.chat_history import router as chat_history_router
 from routes.chat_export import router as chat_export_router
 from routes.external_import import router as external_import_router
 from routes.providers import router as providers_router
+from routes.start_files import router as start_files_router
 
 from routes.openai_codex_auth import router as openai_codex_auth_router
 from routes.mcp_servers import router as mcp_servers_router
@@ -46,6 +47,7 @@ __all__ = [
     "chat_export_router",
     "external_import_router",
     "providers_router",
+    "start_files_router",
     "openai_codex_auth_router",
     "mcp_servers_router",
     "mcp_servers_public_router",

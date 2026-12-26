@@ -526,6 +526,7 @@ from routes import (
     computer_use_router,
     models_router,
     providers_router,
+    start_files_router,
     openai_codex_auth_router,
     rag_router,
     research_runs_router,
@@ -1185,6 +1186,10 @@ async def lifespan(app: FastAPI):
 
     app.state.external_import_sync_task = asyncio.create_task(external_import_sync_loop())
 
+    from core.inference.start_file import start_on_open
+
+    app.state.start_file_task = asyncio.create_task(start_on_open())
+
     # Initialize RSA key pair for API key encryption (external providers).
     _install_key_pair()
 
@@ -1299,7 +1304,9 @@ async def lifespan(app: FastAPI):
     except Exception as exc:
         _lifespan_log.warning("linked-folder auto-sync failed at shutdown: %s", exc)
 
-    for _task_name in ("idle_unload_task", "external_import_sync_task"):
+    from core.inference.start_file import stop_all as _stop_start_files
+
+    for _task_name in ("idle_unload_task", "external_import_sync_task", "start_file_task"):
         _idle_task = getattr(app.state, _task_name, None)
         if _idle_task is not None:
             _idle_task.cancel()
@@ -1311,6 +1318,7 @@ async def lifespan(app: FastAPI):
     from state import unattended_runs as _unattended_runs
 
     await _unattended_runs.stop()
+    await _stop_start_files()
 
     _research_supervisor = getattr(app.state, "research_supervisor", None)
     if _research_supervisor is not None:
@@ -2454,6 +2462,7 @@ app.include_router(llama_compat_router, tags = ["openai-compat"])
 app.include_router(unsloth_instance_router, prefix = "/v1/unsloth", tags = ["openai-compat"])
 app.include_router(preview_router, prefix = "/p", tags = ["preview"])
 app.include_router(providers_router, prefix = "/api/providers", tags = ["providers"])
+app.include_router(start_files_router, prefix = "/api/start-files", tags = ["providers"])
 
 app.include_router(openai_codex_auth_router, prefix = "/api/providers", tags = ["providers"])
 

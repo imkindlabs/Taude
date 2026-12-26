@@ -35117,6 +35117,21 @@ def _first_token_override(saved: Optional[dict], provider_type: str) -> dict:
     return {} if minutes is None else {"first_token_timeout_minutes": minutes}
 
 
+async def _start_connection_server(provider_id: Optional[str], base_url: Optional[str]) -> None:
+    """Bring up the server behind a connection that has a start file, before anything is sent to it."""
+    from core.inference import start_file
+
+    if not provider_id or not start_file.on_this_computer(base_url):
+        return
+    config = await asyncio.to_thread(providers_db.get_provider, provider_id)
+    if config is None or not config["is_enabled"] or config["base_url"] != base_url:
+        return
+    try:
+        await start_file.ensure_running(config)
+    except start_file.StartFileError as exc:
+        raise HTTPException(status_code = 503, detail = str(exc)) from exc
+
+
 async def _proxy_to_external_provider(
     payload: ChatCompletionRequest,
     request: Request,
@@ -35301,6 +35316,7 @@ async def _proxy_to_external_provider(
                 pin_public_egress()
         except ValueError as exc:
             raise HTTPException(status_code = 400, detail = str(exc)) from None
+        await _start_connection_server(payload.provider_id, base_url)
 
     if provider_type == "openai_codex":
         from core.inference.openai_codex_auth import (
