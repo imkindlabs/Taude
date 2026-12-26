@@ -159,6 +159,8 @@ import {
 import { clearDeletedProviderSelection } from "./stores/chat-runtime-store";
 import { useConnectionChecksStore } from "./stores/connection-checks-store";
 import { learnServedWindows } from "./served-windows";
+import { StartFileSetting } from "./components/start-file-setting";
+import { OWN_SERVER_TYPES } from "./lib/own-server-types";
 import {
   providerSavesInFlight,
   useExternalProvidersStore,
@@ -3184,6 +3186,9 @@ export function ChatProvidersSettings({
               onCancel={closeForm}
             />
           ) : (<>
+          {editingProviderId && OWN_SERVER_TYPES.has(providerType) ? (
+            <StartFileSetting key={editingProviderId} providerId={editingProviderId} />
+          ) : null}
           {supportsAutoCompactTokens ? (
             <div className="grid grid-cols-[minmax(140px,1fr)_minmax(0,calc(320px*var(--ui-space-scale,1)))] items-start gap-4 py-3 @max-[520px]:grid-cols-1">
               <div className="flex min-w-0 flex-col gap-0.5">
