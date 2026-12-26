@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { OWN_SERVER_TYPES } from "@/features/chat/lib/own-server-types";
 import { TRAINING_ENABLED } from "@/config/features";
+import { modelFileName } from "@/features/chat/model-display-names";
 import "@/i18n/en/surfaces";
 import { ModelMemoryBarFor } from "@/components/model-memory-bar";
 import { Button } from "@/components/ui/button";
@@ -73,6 +75,7 @@ import {
   listGgufVariants,
   listLocalGgufVariants,
   matchesRecommendedBrowse,
+  matchProviderLogo,
   resolveOwnerProviderLogo,
   revealLocalModel,
   useDeviceInventoryStore,
@@ -880,6 +883,7 @@ function providerLogo(
   );
 }
 
+
 function MakerMark({
   provider,
   className,
@@ -1024,6 +1028,11 @@ function RowMark({ row }: { row?: RowMarkRow }) {
     return <OwnerImageMark owner={npuOwner} name={rowMarkName(row)} />;
   }
   if (row?.kind === "external" && row.providerType) {
+    // A server on this PC runs anyone's model, so show who made the model.
+    const maker = OWN_SERVER_TYPES.has(row.providerType)
+      ? matchProviderLogo(modelFileName(parseExternalModelId(row.id)?.modelId ?? "").split("/").pop() ?? "")
+      : null;
+    if (maker) return <MakerMark provider={maker} className={size} />;
     return (
       <span className="flex shrink-0" style={opticalStyle(row.providerType)}>
         <ApiProviderLogo

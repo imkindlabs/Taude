@@ -510,6 +510,7 @@ class ProviderModelCapabilityInfo(BaseModel):
     input_modalities: Optional[list[str]] = None
     reasoning: Optional[ProviderModelReasoningInfo] = None
     max_output_tokens: Optional[int] = None
+    context_length: Optional[int] = None
     supported_parameters: Optional[list[str]] = None
 
 

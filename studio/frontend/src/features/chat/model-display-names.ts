@@ -83,6 +83,13 @@ export function learnModelDisplayNames(
   }
 }
 
+/** llama-server names a model after the file it was started with; show the file, not the way to it. */
+export function modelFileName(modelId: string): string {
+  if (!/\.gguf$/i.test(modelId)) return modelId;
+  const file = modelId.split(/[\\/]/).pop() ?? modelId;
+  return file.replace(/(-\d{5}-of-\d{5})?\.gguf$/i, "") || modelId;
+}
+
 export function providerModelDisplayName(
   providerType: string | null | undefined,
   modelId: string,
@@ -90,5 +97,5 @@ export function providerModelDisplayName(
   if (!providerType) return modelId;
   if (providerType === "github_copilot" && modelId === "auto") return "Copilot Auto";
   hydrate();
-  return NAMES.get(providerType)?.[modelId] ?? modelId;
+  return NAMES.get(providerType)?.[modelId] ?? modelFileName(modelId);
 }

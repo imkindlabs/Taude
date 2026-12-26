@@ -3521,10 +3521,13 @@ export function ChatPage({
     if (!selection || !activeExternalProviderType) return null;
     return (
       reportedExternalWindow?.window ||
-      (resolveModelCatalogEntry(activeExternalProviderType, selection.modelId)
-        ?.contextLength ?? null)
+      (resolveModelCatalogEntry(
+        activeExternalProviderType,
+        selection.modelId,
+        activeExternalProvider ?? undefined,
+      )?.contextLength ?? null)
     );
-  }, [activeExternalProviderType, inferenceCheckpoint, reportedExternalWindow]);
+  }, [activeExternalProvider, activeExternalProviderType, inferenceCheckpoint, reportedExternalWindow]);
   const connectionAutoCompactPercent = isExternalModel
     ? autoCompactPercentForModel(
         activeExternalProvider,

@@ -8616,7 +8616,14 @@ class ExternalProviderClient:
         for model in _resident_model_ids(await self.list_models()):
             template = await self.served_chat_template(model, autoload = False)
             if template:
-                capabilities.append({"id": model, "reasoning": _served_reasoning(template, model)})
+                capabilities.append(
+                    {
+                        "id": model,
+                        "reasoning": _served_reasoning(template, model),
+                        # Known up front, so the context ring shows before the first reply.
+                        "context_length": await self.served_context_window(model),
+                    }
+                )
         return capabilities
 
     async def serves_ollama(self) -> bool:

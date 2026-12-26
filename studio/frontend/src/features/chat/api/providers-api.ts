@@ -99,6 +99,8 @@ export interface ProviderModelCapabilityInfo {
   input_modalities?: string[] | null;
   reasoning?: ProviderModelReasoningInfo | null;
   max_output_tokens?: number | null;
+  /** Only a llama.cpp server on the user's side reports the window it was started with. */
+  context_length?: number | null;
   supported_parameters?: string[] | null;
 }
 

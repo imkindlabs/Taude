@@ -217,7 +217,10 @@ function fromLiveModel(model: ProviderModelCapabilityInfo): ModelCatalogEntry {
       typeof model.max_output_tokens === "number" && model.max_output_tokens > 0
         ? model.max_output_tokens
         : null,
-    contextLength: null,
+    contextLength:
+      typeof model.context_length === "number" && model.context_length > 0
+        ? model.context_length
+        : null,
   };
 }
 
