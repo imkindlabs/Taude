@@ -16,6 +16,7 @@ from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.linked_devices import efforts
 from core.linked_devices.folding import with_folded
 
 PICTURE_BYTES = 20 * 1024 * 1024
@@ -394,13 +395,15 @@ def loaded_model() -> Optional[dict]:
         return None
     llama = get_llama_cpp_backend()
     gguf = bool(getattr(llama, "is_loaded", False))
+    thinking = _serving_reasoning_flags() or {}
     return {
         "id": name,
         "gguf": gguf,
         "tools": bool(getattr(llama, "supports_tools", False)) if gguf else True,
         "vision": bool(getattr(llama, "is_vision", False)) if gguf else False,
         "context": getattr(llama, "context_length", None) if gguf else None,
-        "thinking": _serving_reasoning_flags() or {},
+        "thinking": thinking,
+        "efforts": efforts.stops(thinking),
     }
 
 

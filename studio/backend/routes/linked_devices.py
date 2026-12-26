@@ -18,7 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
-from core.linked_devices import access, link, overview, pairing, queue, turns, view
+from core.linked_devices import access, efforts, link, overview, pairing, queue, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -219,7 +219,8 @@ async def models(_device: dict = Depends(_this_device)) -> dict:
             "loaded": bool(entry.get("loaded")),
             "quant": entry.get("quant"),
             "context": entry.get("context_length") or entry.get("max_context_length"),
-            "can": entry.get("capabilities"),
+            "sees": bool((entry.get("capabilities") or {}).get("vision")),
+            "efforts": efforts.stops(entry.get("capabilities")),
         }
         for entry in await _openai_catalog_with_aliases(quant_pins = True)
         if not entry.get("task")
@@ -243,8 +244,10 @@ def _connection_models() -> list[dict]:
             "id": f"{_CONNECTION_MODEL_PREFIX}{provider['id']}::{quote(name, safe = _URI_SAFE)}",
             "name": name.rsplit("/", 1)[-1],
             "loaded": True,
+            "sees": True,
             "from": provider["display_name"],
             "kind": provider["provider_type"],
+            "efforts": efforts.connection_stops(provider["provider_type"], name),
         }
         for provider in providers_db.list_providers()
         if provider["is_enabled"]

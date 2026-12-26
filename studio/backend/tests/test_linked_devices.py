@@ -660,3 +660,26 @@ def test_a_refused_message_stays_and_says_why(waiting_chat, monkeypatch):
 
     asyncio.run(go())
     assert queue.waiting("t1")[0]["problem"] == "No model is running on the computer."
+
+
+def test_the_effort_bar_shows_only_levels_the_model_has(monkeypatch):
+    from core.linked_devices import efforts
+    from routes import providers
+
+    toggle = {"supports_reasoning": True, "reasoning_style": "enable_thinking"}
+    levels = {**toggle, "reasoning_style": "enable_thinking_effort", "reasoning_effort_levels": ["max", "low", "high"]}
+    always = {**levels, "reasoning_always_on": True}
+    by_effort = {"reasoning": True, "reasoning_style": "reasoning_effort"}
+    assert efforts.stops(None) == efforts.stops({"supports_reasoning": False}) == []
+    assert efforts.stops(toggle) == ["off", "high"]
+    assert efforts.stops({**toggle, "reasoning_always_on": True}) == []
+    assert efforts.stops(levels) == ["off", "low", "high", "max"]
+    assert efforts.stops(always) == ["low", "high", "max"]
+    assert efforts.stops(by_effort) == ["low", "medium", "high"]
+    assert efforts.stops({**by_effort, "reasoning_effort_levels": ["none", "low"]}) == ["off", "low"]
+
+    known = {"big": {"reasoning": True, "efforts": ["low", "high", "xhigh"]}, "small": {"input": ["text"]}}
+    monkeypatch.setattr(providers, "_model_catalog_cache", {"providers": {"openai": known}})
+    assert efforts.connection_stops("openai", "Big") == ["low", "high", "xhigh"]
+    assert efforts.connection_stops("openai", "small") == []
+    assert efforts.connection_stops("openai", "never heard of it") == []
