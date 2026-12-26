@@ -28,9 +28,11 @@ const CREDITS = [
 
 const PRODUCT = new RegExp(
   // Not inside an identifier, header, path, URL, property or template expression.
-  `(?<![\\w$\\-./@\\\\#])Unsloth(?![\\w$/\\\\]|-(?![a-z])|\\.\\w|:\\/\\/|\\s*=|\\(|[\'’]s own quants|\\s+(?:${CREDITS.join("|")})\\b)`,
+  `(?<![\\w$\\-./@\\\\#])Unsloth(?: (?:Studio|Desktop)\\b)?(?![\\w$/\\\\]|-(?![a-z])|\\.\\w|:\\/\\/|\\s*=|\\(|[\'’]s own quants|\\s+(?:${CREDITS.join("|")})\\b)`,
   "g",
 );
+/** True only of upstream: the hub's filters and badge for what the Unsloth account uploads. */
+const ABOUT_UPLOADS = /Verified Unsloth|Latest Unsloth|\["unsloth", "Unsloth"\]|Unsloth['’]s own uploads/;
 /** Messages about upstream's own app, such as importing chats from it. The text may be on the next line. */
 const ABOUT_UPSTREAM = /^\s*(?:importFromUnsloth|adamw4bitUnsloth)\w*:/;
 const LEGAL_LINE = /Copyright|SPDX|All rights reserved/;
@@ -43,7 +45,7 @@ export function brandText(text: string, name: string = BRAND_NAME): string {
     .map((line) => {
       const about = held || ABOUT_UPSTREAM.test(line);
       held = ABOUT_UPSTREAM.test(line) && line.trimEnd().endsWith(":");
-      if (about || !line.includes("Unsloth") || LEGAL_LINE.test(line)) return line;
+      if (about || ABOUT_UPLOADS.test(line) || !line.includes("Unsloth") || LEGAL_LINE.test(line)) return line;
       const article = /^[aeiou]/i.test(name) ? "an" : "a";
       return line
         .replace(PRODUCT, name)

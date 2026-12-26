@@ -24,6 +24,10 @@ const cases: [string, string][] = [
   ['    importFromUnslothHint:\n      "Chats from Unsloth",\n    b: "Unsloth",', '    importFromUnslothHint:\n      "Chats from Unsloth",\n    b: "Bleep",'],
   ["Unsloth's own quants rank first", "Unsloth's own quants rank first"],
   ["https://github.com/Unsloth/x", "https://github.com/Unsloth/x"],
+  ["in the Unsloth Desktop app", "in the Bleep app"],
+  ['aria-label="Verified Unsloth"', 'aria-label="Verified Unsloth"'],
+  ['latest: "Latest Unsloth Models",', 'latest: "Latest Unsloth Models",'],
+  ['["unsloth", "Unsloth"],', '["unsloth", "Unsloth"],'],
   ["// Copyright 2026-present the Unsloth AI Inc. team.", "// Copyright 2026-present the Unsloth AI Inc. team."],
 ];
 
@@ -32,7 +36,7 @@ test("only the product name changes", () => {
 });
 
 test("a rename never changes code around the text", () => {
-  const strip = (text: string) => text.replace(/\b(a)n? (?=Unsloth|Bleep)/gi, "$1 ").replaceAll("Unsloth", "").replaceAll("Bleep", "");
+  const strip = (text: string) => text.replace(/\b(a)n? (?=Unsloth|Bleep)/gi, "$1 ").replace(/Unsloth(?: (?:Studio|Desktop)\b(?!-[^a-z]))?|Bleep/g, "");
   const dir = path.resolve(import.meta.dirname, "../src/i18n/locales");
   for (const file of readdirSync(dir)) {
     const source = readFileSync(path.join(dir, file), "utf8");
