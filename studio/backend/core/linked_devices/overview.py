@@ -1,0 +1,395 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""What a phone shows live: the list of chats with where each one stands, and one open chat."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from functools import partial
+from typing import Any, AsyncIterator, Optional
+
+from core.linked_devices import view
+from core.linked_devices.folding import RunFold, fold_run, is_unsaved
+from state import run_subscribers
+
+HOME_ROWS = 300
+SNIPPET_CHARS = 160
+PAGE_MESSAGES = 60
+_HOME_EVERY_SECONDS = 1.5
+_THREAD_EVERY_SECONDS = 0.8
+_ALIVE_EVERY_SECONDS = 15.0
+_ACTIVE = "('queued','running','cancelling')"
+
+
+def line(op: dict) -> bytes:
+    return json.dumps(op, ensure_ascii = False, separators = (",", ":"), default = str).encode() + b"\n"
+
+
+# --- Where a running chat stands ---------------------------------------------------------------
+
+
+class RunWatch:
+    """The folds of the runs that are going on, kept so each look only reads new events."""
+
+    def __init__(self) -> None:
+        self._folds: dict[str, RunFold] = {}
+
+    def read(self, run_id: str) -> RunFold:
+        from storage import chat_generation_runs_db as runs
+
+        fold = self._folds.setdefault(run_id, RunFold())
+        while events := runs.list_events(run_id, fold.seq):
+            for event in events:
+                fold.feed(event)
+        return fold
+
+    def seen(self, run_id: str) -> int:
+        fold = self._folds.get(run_id)
+        return fold.seq if fold is not None else 0
+
+    def keep(self, run_ids: set[str]) -> None:
+        for gone in set(self._folds) - run_ids:
+            del self._folds[gone]
+
+
+def _pending_ask(fold: RunFold) -> Optional[dict]:
+    from state.tool_approvals import tool_decision_is_pending
+
+    for part in reversed(fold.parts):
+        approval = part.get("toolApprovalId") if part.get("type") == "tool-call" else None
+        if approval and part.get("result") is None and tool_decision_is_pending(approval):
+            return part
+    return None
+
+
+def _doing(fold: RunFold) -> str:
+    """One line for the list: the step going on, or the last words written."""
+    for part in reversed(fold.parts):
+        if part.get("type") == "tool-call":
+            if part.get("result") is None:
+                return step_line(part)
+            break
+    words = (fold.text or fold.reasoning).strip().splitlines()
+    return words[-1][-SNIPPET_CHARS:] if words else fold.status
+
+
+def step_line(part: dict) -> str:
+    args = part.get("args") if isinstance(part.get("args"), dict) else {}
+    for key in ("description", "command", "path", "file_path", "query", "url", "code"):
+        if isinstance(args.get(key), str) and args[key].strip():
+            return f"{part.get('toolName')}: {args[key].strip().splitlines()[0][:SNIPPET_CHARS]}"
+    return str(part.get("toolName") or "")
+
+
+def active_runs() -> list[dict]:
+    from storage import chat_generation_runs_db as runs
+
+    conn = runs._connect()
+    try:
+        rows = conn.execute(
+            "SELECT id, thread_id, assistant_message_id, status FROM chat_generation_runs "
+            f"WHERE status IN {_ACTIVE} ORDER BY created_at, id"
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+# --- The list ----------------------------------------------------------------------------------
+
+
+def _last_words(thread_ids: list[str]) -> dict[str, dict]:
+    """The newest message of each chat, read in one query."""
+    from storage import studio_db
+
+    out: dict[str, dict] = {}
+    if not thread_ids:
+        return out
+    conn = studio_db.get_connection()
+    try:
+        for start in range(0, len(thread_ids), 400):
+            ids = thread_ids[start : start + 400]
+            marks = ",".join("?" for _ in ids)
+            rows = conn.execute(
+                "SELECT thread_id, role, content_json, metadata_json, max(created_at) AS at "
+                f"FROM chat_messages WHERE thread_id IN ({marks}) GROUP BY thread_id",
+                ids,
+            ).fetchall()
+            for row in rows:
+                out[row["thread_id"]] = {
+                    "role": row["role"],
+                    "text": _plain(row["content_json"]),
+                    "failed": '"generationStatus": "failed"' in (row["metadata_json"] or ""),
+                }
+    finally:
+        conn.close()
+    return out
+
+
+def _plain(content_json: Optional[str]) -> str:
+    try:
+        content = json.loads(content_json or "[]")
+    except ValueError:
+        return ""
+    if isinstance(content, str):
+        return content.strip()[:SNIPPET_CHARS]
+    texts = [
+        str(part.get("text") or "")
+        for part in content
+        if isinstance(part, dict) and part.get("type") == "text"
+    ]
+    last = next((t.strip() for t in reversed(texts) if t.strip()), "")
+    return " ".join(last.split())[:SNIPPET_CHARS]
+
+
+def home(watch: RunWatch, *, archived: bool = False) -> dict:
+    from storage import studio_db
+
+    threads = [t for t in studio_db.list_chat_threads() if bool(t.get("archived")) == archived]
+    threads = threads[:HOME_ROWS]
+    projects = studio_db.list_chat_projects()
+    code = {p["id"] for p in projects if p.get("workingFolder")}
+    pinned = set(studio_db.get_chat_pins() or [])
+    words = _last_words([t["id"] for t in threads])
+    running = {run["thread_id"]: run for run in active_runs()}
+    watch.keep({run["id"] for run in running.values()})
+    rows = []
+    for thread in threads:
+        last = words.get(thread["id"], {})
+        row = {
+            "id": thread["id"],
+            "title": thread.get("title") or "New chat",
+            "at": int(thread.get("updatedAt") or thread.get("createdAt") or 0),
+            "model": thread.get("modelId") or "",
+            "state": "failed" if last.get("failed") else "idle",
+            "line": last.get("text") or "",
+        }
+        if thread.get("projectId"):
+            row["project"] = thread["projectId"]
+            row["code"] = thread["projectId"] in code
+        if thread["id"] in pinned:
+            row["pinned"] = True
+        if thread.get("scheduledTaskId"):
+            row["task"] = True
+        run = running.get(thread["id"])
+        if run is not None:
+            fold = watch.read(run["id"])
+            ask = _pending_ask(fold)
+            row["run"] = run["id"]
+            row["state"] = "ask" if ask else "work"
+            row["line"] = step_line(ask) if ask else _doing(fold)
+            if ask:
+                row["ask"] = {
+                    "id": ask["toolApprovalId"],
+                    "tool": ask.get("toolName"),
+                    "args": view._args(ask)[0],
+                }
+        rows.append(row)
+    return {
+        "threads": rows,
+        "projects": [
+            {
+                "id": p["id"],
+                "name": p["name"],
+                "code": p["id"] in code,
+                "folder": p.get("workingFolderDisplay") or p.get("workingFolder"),
+                "branch": p.get("workingFolderBranch"),
+                "at": int(p.get("lastActivityAt") or p.get("updatedAt") or 0),
+            }
+            for p in projects
+        ],
+    }
+
+
+def _home_ops(before: Optional[dict], after: dict) -> list[dict]:
+    if before is None:
+        return [{"op": "home", **after}]
+    ops: list[dict] = []
+    if before["projects"] != after["projects"]:
+        ops.append({"op": "projects", "projects": after["projects"]})
+    old = {row["id"]: row for row in before["threads"]}
+    new = {row["id"]: row for row in after["threads"]}
+    ops += [{"op": "row", "row": row} for key, row in new.items() if old.get(key) != row]
+    ops += [{"op": "gone", "id": key} for key in old if key not in new]
+    return ops
+
+
+async def _off_loop(work: Any, *args: Any) -> Any:
+    return await asyncio.to_thread(work, *args)
+
+
+async def follow_home(device_id: str) -> AsyncIterator[bytes]:
+    """The list, then only what changes. A phone that listens here counts as someone watching the
+    runs, so a question waits for its owner's answer instead of running out of time."""
+    from storage import studio_db
+
+    watch = RunWatch()
+    follower = f"device:{device_id}:{run_subscribers.new_follower_token()}"
+    before: Optional[dict] = None
+    seen: Any = None
+    spoke = time.monotonic()
+    followed: set[str] = set()
+    try:
+        while True:
+            revision = (await _off_loop(studio_db.get_chat_history_revisions, []))[0]
+            runs = await _off_loop(active_runs)
+            for run in runs:
+                run_subscribers.mark_subscriber_seen(run["id"], follower, "owner")
+                followed.add(run["id"])
+            now = (revision, tuple((run["id"], run["status"]) for run in runs))
+            if before is None or runs or now != seen:
+                after = await _off_loop(home, watch)
+                ops = _home_ops(before, after)
+                before, seen = after, now
+                for op in ops:
+                    spoke = time.monotonic()
+                    yield line(op)
+            if time.monotonic() - spoke >= _ALIVE_EVERY_SECONDS:
+                spoke = time.monotonic()
+                yield line({"op": "alive"})
+            await asyncio.sleep(_HOME_EVERY_SECONDS)
+    finally:
+        for run_id in followed:
+            run_subscribers.subscriber_departed(run_id, follower, "owner")
+
+
+# --- One chat ----------------------------------------------------------------------------------
+
+
+def thread_head(thread: dict, project: Optional[dict]) -> dict:
+    settings = thread.get("settings") if isinstance(thread.get("settings"), dict) else {}
+    head = {
+        "id": thread["id"],
+        "title": thread.get("title") or "New chat",
+        "model": thread.get("modelId") or "",
+        "at": int(thread.get("updatedAt") or thread.get("createdAt") or 0),
+        "archived": bool(thread.get("archived")),
+        "effort": settings.get("reasoningEffort"),
+        "thinking": settings.get("reasoningEnabled"),
+        "mode": settings.get("permissionMode"),
+        "full": settings.get("fullAccess") is True,
+        "search": settings.get("toolsEnabled"),
+    }
+    if project:
+        head["project"] = {
+            "id": project["id"],
+            "name": project["name"],
+            "code": bool(project.get("workingFolder")),
+            "branch": project.get("workingFolderBranch"),
+        }
+    return {key: value for key, value in head.items() if value is not None}
+
+
+def thread_views(thread_id: str, watch: RunWatch) -> tuple[list[dict], Optional[dict]]:
+    """The branch on screen, oldest first, and the run still writing to it."""
+    from core.scheduled_tasks.scheduler import _shown_branch
+    from storage import chat_generation_runs_db as runs
+    from storage import studio_db
+
+    branch = _shown_branch(studio_db.list_chat_messages(thread_id))
+    active = next(iter(runs.list_active(thread_id)), None)
+    watch.keep({active["id"]} if active else set())
+    out = []
+    for message in branch:
+        run_id = is_unsaved(message)
+        running = active is not None and message["id"] == active["assistantMessageId"]
+        if running:
+            fold: Optional[RunFold] = watch.read(active["id"])
+        else:
+            fold = fold_run(run_id) if run_id else None
+        if fold is not None:
+            message = {**message, "content": fold.content() or message.get("content")}
+        out.append(view.message_view(message, fold = fold, running = running))
+    return out, active
+
+
+def page(messages: list[dict], before_id: Optional[str]) -> tuple[list[dict], bool]:
+    """The newest page, or the one that ends just before ``before_id``; and whether more is above."""
+    end = len(messages)
+    if before_id is not None:
+        end = next((i for i, m in enumerate(messages) if m["id"] == before_id), 0)
+    start = max(0, end - PAGE_MESSAGES)
+    return messages[start:end], start > 0
+
+
+async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
+    """The chat as it stands, then the smallest changes to it, whichever screen makes them."""
+    from storage import chat_generation_runs_db as runs
+    from storage import studio_db
+
+    loop = asyncio.get_running_loop()
+    follower = f"device:{device_id}:{run_subscribers.new_follower_token()}"
+    watch = RunWatch()
+    shown: dict[str, dict] = {}
+    order: list[str] = []
+    head: Optional[dict] = None
+    seen: Any = None
+    spoke = time.monotonic()
+    run: Optional[dict] = None
+    first = True
+    try:
+        while True:
+            revision = (await _off_loop(studio_db.get_chat_history_revisions, [thread_id]))[1]
+            running = await _off_loop(runs.list_active, thread_id)
+            now = (revision.get(thread_id), tuple((r["id"], r["status"]) for r in running))
+            if first or running or now != seen:
+                thread = await _off_loop(studio_db.get_chat_thread, thread_id)
+                if thread is None:
+                    yield line({"op": "deleted"})
+                    return
+                project = (
+                    await _off_loop(studio_db.get_chat_project, thread["projectId"])
+                    if thread.get("projectId")
+                    else None
+                )
+                messages, run = await _off_loop(thread_views, thread_id, watch)
+                new_head = thread_head(thread, project)
+                if first:
+                    messages, more = page(messages, None)
+                    yield line(
+                        {"op": "thread", "thread": new_head, "messages": messages, "more": more,
+                         "run": run["id"] if run else None}
+                    )
+                else:
+                    known_from = order[0] if order else None
+                    ids = [m["id"] for m in messages]
+                    if known_from in ids:
+                        messages = messages[ids.index(known_from) :]
+                    ids = [m["id"] for m in messages]
+                    if new_head != head:
+                        yield line({"op": "head", "thread": new_head})
+                    for message in messages:
+                        old = shown.get(message["id"])
+                        ops = (
+                            [{"op": "message", "message": message}]
+                            if old is None
+                            else view.changes(old, message)
+                        )
+                        for op in ops:
+                            spoke = time.monotonic()
+                            yield line(op)
+                    if ids != order:
+                        yield line({"op": "order", "ids": ids})
+                shown = {m["id"]: m for m in messages}
+                order = [m["id"] for m in messages]
+                head, seen, first = new_head, now, False
+            if run is not None:
+                run_subscribers.mark_subscriber_seen(run["id"], follower, "owner")
+                # Wakes on the next event, so words arrive as they are written.
+                cursor = watch.seen(run["id"])
+                await loop.run_in_executor(
+                    None, partial(runs.wait_for_events, run["id"], cursor, _THREAD_EVERY_SECONDS)
+                )
+                # A little apart, so a fast model does not become a message per word.
+                await asyncio.sleep(0.05)
+            else:
+                await asyncio.sleep(_THREAD_EVERY_SECONDS)
+            if time.monotonic() - spoke >= _ALIVE_EVERY_SECONDS:
+                spoke = time.monotonic()
+                yield line({"op": "alive"})
+    finally:
+        if run is not None:
+            run_subscribers.subscriber_departed(run["id"], follower, "owner")
