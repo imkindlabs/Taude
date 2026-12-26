@@ -1,21 +1,14 @@
 ---
-name: Feature Request
-about: New features, model support, ideas
-title: "[Feature]"
+name: Idea
+about: Something Bleep should do
+title: "[Idea] "
 labels: feature request
 assignees: ''
 
 ---
 
-For new models, have you tried:
-```python
-from unsloth import FastModel
-model, tokenizer = FastModel.from_pretrained(
-    "microsoft/Phi-4-multimodal-instruct",
-    trust_remote_code = True,
-)
-from transformers import AutoModelForSequenceClassification
-model, tokenizer = FastModel.from_pretrained(
-    auto_model = AutoModelForSequenceClassification,
-)
-```
+**What would you like to do?**
+
+**How do you do it today?**
+
+**Does another app do this well? Which one?**
