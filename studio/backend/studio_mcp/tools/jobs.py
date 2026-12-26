@@ -58,7 +58,7 @@ async def get_job(
     kind "recipe": a data recipe job's status and progress (without ``id``, the current one), and with ``rows`` that many generated rows from ``offset``.
     Unsloth Studio runs one recipe at a time; a recipe job id is not tied to an account.
     kind "export": an <<export_model: export_model | export>> job by its id (without ``id``, this key's export jobs), with its output named relative to Unsloth Studio's exports folder.
-    kind "training" or "diffusion_training": the current run<<start_training:  started by start_training>> (``id`` is its job id), and once completed its run folder and checkpoint names; ``loss_history`` names the list_training_runs call with the full loss curve.
+    kind "training" or "diffusion_training": the current run<<start_training:  started by start_training>> (``id`` is its job id), and once completed its run folder and checkpoint names<<list_training_runs: ; ``loss_history`` names the list_training_runs call with the full loss curve>>.
     kind "load": a <<load_model: load_model call | load>> that returned ``status`` "loading", by its ``job_id``; once completed, ``load`` is the load's result with what it unloaded.
     kind "download": a download_model download by the id it returned."""
     return await jobs.follow(

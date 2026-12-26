@@ -38,7 +38,7 @@ async def cancel(
     "training" stops the LLM training run ``id`` (or the current one) at its next safe point, saving a checkpoint unless ``save`` is false.
     "training_start" withdraws a start request that has not begun.
     "diffusion_training" stops image LoRA training, saving the partial adapter unless ``save`` is false.
-    "export" stops the running export and unloads its checkpoint; with ``id`` (an export_model job) only that job's own step, never someone else's export.
+    "export" stops the running export and unloads its checkpoint; with ``id`` (an <<export_model: export_model | export>> job) only that job's own step, never someone else's export.
     "recipe" stops recipe job ``id``.
     "image" stops the generation in progress; "video" stops the render in progress, or with ``id`` only that video, refusing if it is not the one rendering.
     "chat" stops the reply with cancel_id ``id``.

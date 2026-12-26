@@ -26,19 +26,29 @@ from studio_mcp.tools import (
     training,
     video,
 )
+from utils.app_features import TRAINING_ENABLED
 
 INSTRUCTIONS = " ".join(
     (
-        "Unsloth Studio runs local AI models for chat, embed, images, audio, transcribe, video, datasets, fine-tune and export.",
+        "Unsloth Studio runs local AI models for chat, embed, images, audio, transcribe, video, datasets, fine-tune and export."
+        if TRAINING_ENABLED
+        else "Unsloth Studio runs local AI models for chat, embed, images, audio, transcribe and video.",
         "Call studio_status first to see what is loaded and running, and list_models to find models.",
         "Load a model with load_model before chat, generate_image, generate_audio or generate_video; embed and transcribe fall back to Unsloth Studio's own embedding and speech-to-text models.",
         "Unsloth Studio may unload one model to fit another on the GPU, so load a model, generate, then unload_model before you switch kinds; speech-to-text models stay loaded beside them.",
         "load_model lists what it unloaded in evicted, so check studio_status before reusing a model you loaded earlier.",
         "generate_audio can speak, clone a voice, edit or convert speech, make music (a song or sfx) and separate stems, with a tts or audio model loaded.",
         "chat, generate_audio and transcribe wait for their result and report progress every 2 s.",
-        "Video, recipe, export and training jobs return at once, and so does a slow load: follow each with one waiting get_job call at a time instead of polling.",
+        ("Video, recipe, export and training jobs return" if TRAINING_ENABLED else "Video jobs return")
+        + " at once, and so does a slow load: follow each with one waiting get_job call at a time instead of polling.",
         "Stop work with cancel: a chat by the cancel_id you passed when starting it, a video or a load by its id.",
-        "To fine-tune, find a dataset with datasets, check the config with start_training(validate_only=true), start it, then export_model the finished run.",
+        *(
+            (
+                "To fine-tune, find a dataset with datasets, check the config with start_training(validate_only=true), start it, then export_model the finished run.",
+            )
+            if TRAINING_ENABLED
+            else ()
+        ),
         "Errors start with a tag such as [gpu_busy retry_after=12] or [not_loaded kind=image]; the hint after the message says what to do.",
         "File paths in inputs work only when you run on the Unsloth Studio computer; otherwise send data or an Unsloth Studio id.",
         "Generated images, audio and videos are saved to the Unsloth Studio galleries and returned with their id and URL.",
@@ -54,9 +64,8 @@ TOOL_MODULES = (
     audio,
     video,
     jobs,
-    data,
-    training,
-    export,
+    # With training off their routes aren't served, so an agent isn't offered tools that can only fail.
+    *((data, training, export) if TRAINING_ENABLED else ()),
     library,
     cancel,
 )
@@ -128,6 +137,7 @@ def create_studio_mcp(profile: CallerProfile = AGENT, exclude: frozenset = froze
 
     if profile.prompts:
         for prompt, title in prompts.PROMPTS:
-            mcp.prompt(prompt, title = title)
+            if TRAINING_ENABLED or prompt is not prompts.build_dataset_and_train:
+                mcp.prompt(prompt, title = title)
 
     return mcp
