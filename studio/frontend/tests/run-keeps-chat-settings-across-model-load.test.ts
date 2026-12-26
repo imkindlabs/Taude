@@ -290,7 +290,7 @@ test("chat A's tools follow its choice, not the clamp the outgoing model left", 
   const store = useChatRuntimeStore;
   const call = (name: string, value: unknown) =>
     (store.getState()[name] as (value: unknown) => void)(value);
-  store.setState({ params: { ...store.getState().params, checkpoint: "tools-model" }, supportsTools: true });
+  store.setState({ params: { ...store.getState().params, checkpoint: "tools-model" }, supportsTools: true, codeWorkspace: undefined });
   call("setPermissionMode", "ask");
   call("setToolsEnabled", true);
   call("setCodeToolsEnabled", true);

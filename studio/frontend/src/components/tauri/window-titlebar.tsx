@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useShortcutLabel } from "@/features/settings/hooks/use-shortcut";
 import {
   getViewportBackdropOpen,
   getViewportBackdropTone,
   subscribeViewportBackdrop,
 } from "@/components/tauri/viewport-backdrop";
+import { useChatSearchStore } from "@/features/chat/stores/chat-search-store";
 import { useIsMobileShell } from "@/hooks/use-mobile";
 import { useSidebarPin } from "@/hooks/use-sidebar-pin";
 import { useSidebarWidth } from "@/hooks/use-sidebar-width";
@@ -14,7 +16,7 @@ import { isTauri } from "@/lib/api-base";
 import { setDesktopFullscreen } from "@/lib/desktop-fullscreen";
 import { cn } from "@/lib/utils";
 import { Z_LAYER } from "@/lib/z-layers";
-import { LayoutAlignLeftIcon, PanelLeftIcon } from "@hugeicons/core-free-icons";
+import { LayoutAlignLeftIcon, PanelLeftIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -212,6 +214,7 @@ export function DesktopTitlebarNavigation({
   showSidebarToggle?: boolean;
 }): ReactElement {
   const t = useT();
+  const searchShortcut = useShortcutLabel("searchChats");
   const stopTitlebarDrag = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
   };
@@ -256,6 +259,20 @@ export function DesktopTitlebarNavigation({
         // Holds the navbar trigger's slot at the button's fixed, unscaled size.
         <div aria-hidden="true" className="size-[30px] shrink-0" />
       )}
+      <button
+        type="button"
+        title={[t("shell.navigation.search"), searchShortcut].filter(Boolean).join("  ")}
+        aria-label={t("shell.navigation.search")}
+        onMouseDown={stopTitlebarDrag}
+        onDoubleClick={stopTitlebarDrag}
+        onClick={(event) => {
+          event.stopPropagation();
+          useChatSearchStore.getState().open();
+        }}
+        className={buttonClass}
+      >
+        <HugeiconsIcon icon={Search01Icon} strokeWidth={1.75} className={iconClass} />
+      </button>
       <button
         type="button"
         title={t("desktopShell.goBack")}
@@ -371,7 +388,7 @@ export function WindowTitlebar({
   // The slot's padding and gaps scale while its buttons do not; the drag region starts at its end.
   const titlebarNavigationWidth =
     showSidebarSurface && !pinned
-      ? "max(7rem, calc(7rem * var(--ui-space-scale, 1)))"
+      ? "max(9.25rem, calc(9.25rem * var(--ui-space-scale, 1)))"
       : sidebarWidth;
   const cornerLeft = `calc(${sidebarWidth} - 1px)`;
 

@@ -38,31 +38,21 @@ test("a nav row paints the same pill when active and when hovered", async () => 
   assert.match(rule[1], /\.sidebar-nav-btn\[data-active="true"\]/);
 });
 
-test("desktop branding clears the titlebar actions", async () => {
-  const source = APP_SIDEBAR;
+test("the sidebar opens straight under the titlebar actions", async () => {
+  const header = APP_SIDEBAR.split("<SidebarHeader")[1].split("</SidebarHeader>")[0];
+  assert.match(header, /shrink-0 p-0 pt-\[calc\(var\(--studio-desktop-titlebar-height,34px\)\+4px\)\]/);
   assert.match(
-    source,
-    /shrink-0 p-0 pt-\[calc\(var\(--studio-desktop-titlebar-height,34px\)\+17px\)\]/,
+    header,
+    /usesCustomTitlebar\s*\?\s*"shrink-0 p-0 pt-\[calc\(var\(--studio-content-top-inset,0px\)\+2px\)\]"/,
   );
 });
 
-test("custom titlebar branding centers on the chat header's model picker", async () => {
-  const header = APP_SIDEBAR.split("<SidebarHeader")[1].split("</SidebarHeader>")[0];
-  assert.match(
-    header,
-    /usesCustomTitlebar\s*\?\s*"shrink-0 p-0 pt-\[calc\(var\(--studio-content-top-inset,0px\)\+var\(--studio-chat-header-padding-top,11px\)\)\]"/,
-  );
-  assert.match(
-    header,
-    /usesCustomTitlebar && "h-\[var\(--studio-chat-control-height,34px\)\]"/,
-  );
-});
-
-test("the smaller logo and shared-size Search are web Studio only; desktop keeps its header", async () => {
-  const header = APP_SIDEBAR.split("<SidebarHeader")[1].split("</SidebarHeader>")[0];
-  assert.match(header, /usesDesktopTitlebar\s*\?\s*"h-\[calc\(22px\+0\.5rem\*var\(--ui-font-scale,1\)\)\] w-\[calc\(22px\+0\.5rem\*var\(--ui-font-scale,1\)\)\]"\s*:\s*"h-\[calc\(20\.5px/);
-  assert.match(header, /usesNativeMacTitlebar && "relative top-px"/);
-  assert.match(header, /className=\{usesDesktopTitlebar \? "size-4" : "size-icon"\}/);
+test("the top of the sidebar is only the icon row, with the Chat and Code switch under it", async () => {
+  const [, rest] = APP_SIDEBAR.split("<SidebarHeader");
+  const [header, below] = rest.split("</SidebarHeader>");
+  assert.doesNotMatch(header, /circle-logo|shell\.beta|BRAND_WORDMARK/);
+  assert.match(header, /\(isMobile \|\| !usesDesktopTitlebar\) && \(\s*<DesktopTitlebarNavigation/);
+  assert.match(below.trimStart(), /^<div\n[\s\S]{0,300}<WorkspaceModeSwitch mode=\{workspaceMode\}/);
 });
 
 test("New chat sits 11px below desktop branding and 5px below web branding", async () => {

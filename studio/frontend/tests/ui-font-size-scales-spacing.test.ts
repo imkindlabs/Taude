@@ -156,7 +156,7 @@ test("the titlebar reserves room for its controls, which stay in the band", () =
   // max(): the slot may grow with scaled padding but never below the fixed buttons' width.
   assert.match(
     titlebar,
-    /max\(7rem, calc\(7rem \* var\(--ui-space-scale, 1\)\)\)/,
+    /max\(9\.25rem, calc\(9\.25rem \* var\(--ui-space-scale, 1\)\)\)/,
   );
 });
 

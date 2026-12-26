@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -1446,9 +1447,10 @@ test("the sidebar hints render the bound chord, not the shipped default", async 
       `app-sidebar still hard-codes ${literal}`,
     );
   }
-  assert.ok(APP_SIDEBAR.includes('useShortcutLabel("searchChats")'));
+  // Search sits in the icon row above the sidebar.
+  const titlebar = readFileSync(new URL("../src/components/tauri/window-titlebar.tsx", import.meta.url), "utf8");
+  assert.ok(titlebar.includes('useShortcutLabel("searchChats")'));
   assert.ok(APP_SIDEBAR.includes('useShortcutLabel("openSettings")'));
-  assert.ok(APP_SIDEBAR.includes("{searchShortcutLabel && ("));
   assert.ok(APP_SIDEBAR.includes("{settingsShortcutLabel && ("));
 });
 

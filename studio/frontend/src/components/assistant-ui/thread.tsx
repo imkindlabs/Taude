@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { CodeStart } from "@/features/chat/components/code-start";
+import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import { BleepMascot } from "@/components/bleep-mascot";
 import "@/i18n/en/surfaces";
 import { MemoryToolUI } from "./tool-ui-memory";
@@ -381,6 +383,7 @@ import { MemoryMenuItem } from "@/features/chat/memory-menu-item";
 import { PermissionModeComposerPill } from "@/features/chat/permission-mode-select";
 import {
   chatOwnedSamplingKeys,
+  codeToolsAlwaysOn,
   codeToolsOn,
   settleThreadScopedSettingsForCopy,
   useChatRuntimeStore,
@@ -3392,6 +3395,9 @@ const ThreadWelcome: FC<{
     (s) => s.newChatComposerPosition,
   );
   const composerAtBottom = useNewChatComposerDocked();
+  const projectScope = useChatProjectScope();
+  const needsFolder =
+    useWorkspaceModeStore((s) => s.mode === "code") && !projectScope && !hideComposer;
   useMarkChatWelcome();
   const holiday = useHolidayGreetings();
   const [welcome, setWelcome] = useState<Welcome>(DEFAULT_WELCOME);
@@ -3473,6 +3479,14 @@ const ThreadWelcome: FC<{
       )}
     </>
   );
+
+  if (needsFolder) {
+    return (
+      <div className="aui-thread-welcome-root mx-auto my-auto flex w-full max-w-(--thread-max-width) grow flex-col justify-center pb-[8vh]">
+        <CodeStart />
+      </div>
+    );
+  }
 
   return (
     <div className="aui-thread-welcome-root mx-auto my-auto flex w-full max-w-(--thread-max-width) grow flex-col">
@@ -6499,17 +6513,21 @@ const Composer: FC<{
     ),
     [effectiveMenuSide, researchOff, audioUpload.busy],
   );
+  const codeWorkspace = useChatRuntimeStore((s) => s.codeWorkspace);
+  const toolsAreAChoice = useChatRuntimeStore(codeToolsAreAChoice);
   const pills = useMemo(
     () => (
       <>
-        <PermissionModeComposerPill side={effectiveMenuSide} />
+        {codeWorkspace || mcpEnabledForChat ? (
+          <PermissionModeComposerPill side={effectiveMenuSide} />
+        ) : null}
         {effectiveDeepResearchEnabled ? (
           <DeepResearchComposerButton
             onConfigure={() => setResearchWebsiteAccessOpen(true)}
           />
         ) : null}
         <WebSearchToggle />
-        <CodeToolsToggle />
+        {toolsAreAChoice ? <CodeToolsToggle /> : null}
         <CreateImagePill />
         <BrowserAgentPill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
         <ComputerUsePill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
@@ -6518,7 +6536,7 @@ const Composer: FC<{
         <SkillsComposerButton side={effectiveMenuSide} />
       </>
     ),
-    [effectiveMenuSide, effectiveDeepResearchEnabled],
+    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, toolsAreAChoice, mcpEnabledForChat],
   );
   const attachments = useMemo(
     () => (
@@ -7137,6 +7155,10 @@ const WebSearchToggle: FC = () => {
   );
 };
 
+/** Chat never runs commands and Code always may, so the button is only for a provider that bills for it. */
+const codeToolsAreAChoice = (state: ReturnType<typeof useChatRuntimeStore.getState>): boolean =>
+  state.codeWorkspace && Boolean(state.params.checkpoint) && !codeToolsAlwaysOn(state);
+
 const CodeToolsToggle: FC = () => {
   const t = useT();
   const modelLoaded = useChatRuntimeStore(
@@ -7333,6 +7355,7 @@ const ComposerToolsMenu: FC<{
   const navigate = useNavigate();
   const toolsEnabled = useChatRuntimeStore((s) => s.toolsEnabled);
   const setToolsEnabled = useChatRuntimeStore((s) => s.setToolsEnabled);
+  const toolsAreAChoice = useChatRuntimeStore(codeToolsAreAChoice);
   const codeToolsEnabled = useChatRuntimeStore(codeToolsOn);
   const setCodeToolsEnabled = useChatRuntimeStore((s) => s.setCodeToolsEnabled);
   const mcpEnabledForChat = useChatRuntimeStore((s) => s.mcpEnabledForChat);
@@ -7921,6 +7944,7 @@ const ComposerToolsMenu: FC<{
     (!!query || plusPins[key as PlusMenuItemId] !== false) &&
     (key === "connectedApps" ? connectors != null : skillMatches.length > 0 || addSkillShown);
   const rowShown = (key: string) =>
+    key === "tools" && !toolsAreAChoice ? false :
     PLUS_MENU_SECTIONS.has(key) ? sectionShown(key) :
     key in contextualRows
       ? contextualRows[key].on && shows(key)

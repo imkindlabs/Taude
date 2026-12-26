@@ -2,6 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // eslint-disable-next-line no-restricted-imports -- The characters barrel reaches back into @/features/chat (an import cycle).
+import { listChatProjects } from "./chat-api";
+import { isCodeProject } from "../stores/workspace-mode-store";
 import {
   characterOutbound,
   prepareCharacterCountRun,
@@ -2639,7 +2641,6 @@ export async function buildLocalTokenCountExtras(
     ragAutoInjectMinScore,
     residentCheckpoint,
   } = state;
-  const codeToolsEnabled = codeToolsOn(state);
   // Explicit false, as the completion sends: omitting it lets the launcher default tools on.
   // The completion always sends thread_id; the server dates a thread's prompt from it.
   const threadField = {
@@ -2657,6 +2658,10 @@ export async function buildLocalTokenCountExtras(
   }
 
   const ragProjectId = await resolveProjectId(threadId);
+  const codeToolsEnabled = codeToolsOn({
+    ...state,
+    codeWorkspace: await projectRunsCommands(ragProjectId),
+  });
   const projectRagEnabled = ragProjectId
     ? await projectHasSources(ragProjectId)
     : false;
@@ -2925,6 +2930,16 @@ function rememberComposerProjectForRun(
   if (isThreadIncognito(threadId)) return;
   if (!composerProjectByPendingThread.has(threadId)) {
     composerProjectByPendingThread.set(threadId, projectId);
+  }
+}
+
+/** Commands and file edits need a folder of the user's own to stay inside. */
+async function projectRunsCommands(projectId: string | null): Promise<boolean> {
+  if (!projectId) return false;
+  try {
+    return isCodeProject((await listChatProjects()).find((project) => project.id === projectId));
+  } catch {
+    return false;
   }
 }
 
@@ -5736,7 +5751,6 @@ export function createOpenAIStreamAdapter(
         ragAutoInject,
         ragAutoInjectMinScore,
       } = runtime;
-      const codeToolsEnabled = codeToolsOn(runtime);
       if (
         deepResearchArmed &&
         !supportsTools &&
@@ -5754,6 +5768,10 @@ export function createOpenAIStreamAdapter(
         resolvedThreadId,
         readThreadRecord,
       );
+      const codeToolsEnabled = codeToolsOn({
+        ...runtime,
+        codeWorkspace: await projectRunsCommands(ragProjectId),
+      });
       const projectRagEnabled = ragProjectId
         ? await projectHasSources(ragProjectId)
         : false;

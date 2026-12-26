@@ -286,9 +286,9 @@ test("the open chat is left out of the waiting marks: its card is on screen", ()
   assert.equal(readers.length, 4, "a reader skips the open-chat exclusion");
 });
 
-test("the top row is New chat on every route", () => {
+test("the top row is New chat, or New session in Code, on every route", () => {
   const row = /<NavItem\s+icon=\{PencilEdit02Icon\}[\s\S]*?\n {12}\/>/.exec(readSrc("components/app-sidebar.tsx"))?.[0] ?? "";
-  assert.match(row, /label=\{t\("shell\.navigation\.newChat"\)\}/);
+  assert.match(row, /label=\{workspaceMode === "code" \? "New session" : t\("shell\.navigation\.newChat"\)\}/);
   assert.match(row, /onClick=\{\(\) => openNewChat\(null\)\}/);
   assert.doesNotMatch(row, /spinner|isChatRoute/);
 });

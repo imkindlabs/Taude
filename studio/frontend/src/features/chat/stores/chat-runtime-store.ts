@@ -2795,14 +2795,31 @@ export function codeToolsOn(
     | "codeToolsDeclinedUnderFullAccess"
     | "permissionMode"
     | "supportsTools"
-  > & { params: { checkpoint: string } },
+  > & { params: { checkpoint: string }; codeWorkspace?: boolean },
 ): boolean {
+  if (state.codeWorkspace === false) return false;
+  if (codeToolsAlwaysOn(state)) return true;
   return (
     state.codeToolsEnabled ||
     (!state.codeToolsDeclinedUnderFullAccess &&
       state.permissionMode === "full" &&
       state.supportsTools &&
       !connectionOwnsCodeSandbox(state.params.checkpoint))
+  );
+}
+
+/** A coding session works on its folder, so the tools for that are not something to remember to switch
+ * on. The exception is a provider that would run them in its own billed sandbox: that stays a choice. */
+export function codeToolsAlwaysOn(
+  state: Pick<ChatRuntimeStore, "supportsTools"> & {
+    params: { checkpoint: string };
+    codeWorkspace?: boolean;
+  },
+): boolean {
+  return (
+    state.codeWorkspace === true &&
+    state.supportsTools &&
+    !connectionOwnsCodeSandbox(state.params.checkpoint)
   );
 }
 
@@ -3475,6 +3492,8 @@ type ChatRuntimeStore = {
   activeThreadEpoch: number;
   queuedSettingsEpoch: number;
   activeProjectId: string | null;
+  /** The open chat belongs to a coding folder. False keeps commands and file edits out of plain chats. */
+  codeWorkspace: boolean;
   /** Lives only in memory, never studio.db, so a refresh always exits incognito. */
   incognito: boolean;
   settingsPanelOpen: boolean;
@@ -5635,6 +5654,7 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   mcpChatEpoch: 0,
   queuedSettingsEpoch: 0,
   activeProjectId: null,
+  codeWorkspace: false,
   incognito: false,
   settingsPanelOpen: false,
   editingMessageId: null,

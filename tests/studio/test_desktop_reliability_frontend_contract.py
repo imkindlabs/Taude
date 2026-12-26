@@ -629,14 +629,14 @@ def test_first_app_layout_survives_a_stale_setup_window_size():
 def test_expanded_titlebar_button_and_corner_match_sidebar_edge():
     source = _ui_source(TITLEBAR)
 
-    # Read raw: the slot must stay `max(7rem, calc(7rem * scale))`; a bare 7rem is overrun
+    # Read raw: the slot must stay `max(9.25rem, calc(9.25rem * scale))`; a bare 9.25rem is overrun
     # by the scaling buttons at larger settings.
     assert re.search(
         r"showSidebarSurface && !pinned\s*\?\s*"
-        r'"max\(\s*7rem\s*,\s*calc\(\s*7rem\s*\*\s*var\(\s*--ui-space-scale\s*,\s*1\s*\)\s*\)\s*\)"'
+        r'"max\(\s*9\.25rem\s*,\s*calc\(\s*9\.25rem\s*\*\s*var\(\s*--ui-space-scale\s*,\s*1\s*\)\s*\)\s*\)"'
         r"\s*:\s*sidebarWidth",
         TITLEBAR.read_text(encoding = "utf-8"),
-    ), "the unpinned sidebar surface no longer sizes the titlebar navigation slot from 7rem"
+    ), "the unpinned sidebar surface no longer sizes the titlebar navigation slot from 9.25rem"
     assert "style={{ width: titlebarNavigationWidth }}" in source
     assert "left: titlebarNavigationWidth" in source
     assert "<DesktopTitlebarNavigation" in source
@@ -684,8 +684,9 @@ def test_desktop_titlebar_separates_navigation_from_sidebar_brand():
     assert "<ArrowRight" in titlebar
     assert "window.history.back()" in titlebar
     assert "window.history.forward()" in titlebar
-    assert 'src="/circle-logo-small.png"' in header
-    assert header.index("<DesktopTitlebarNavigation") < header.index('src="/circle-logo-small.png"')
+    # Bleep keeps this row for the buttons: no logo or name beside them.
+    assert "<DesktopTitlebarNavigation" in header
+    assert "<img" not in header
 
 
 def _new_chat_button_class_tokens(chat_page: str) -> list[str]:
@@ -892,10 +893,12 @@ def test_fixed_sheets_start_below_the_custom_titlebar():
 def test_visible_mac_sidebar_header_is_a_drag_region():
     source = _ui_source(APP_SIDEBAR)
     header = source.split("<SidebarHeader", 1)[1].split("</SidebarHeader>", 1)[0]
-    drag_region = "data-tauri-drag-region={usesNativeMacTitlebar || undefined}"
+    mac_row = header.split("{usesNativeMacTitlebar && !isMobile && (", 1)[1].split(">", 1)[0]
 
-    assert drag_region in header
-    assert header.index(drag_region) < header.index('"relative z-10 flex items-center')
+    # The whole strip beside the window buttons moves the window.
+    assert "data-tauri-drag-region" in mac_row
+    assert "absolute inset-x-0 top-0" in mac_row
+    assert "h-[var(--studio-desktop-titlebar-height,34px)]" in mac_row
 
 
 def test_mac_chat_header_controls_share_the_titlebar_row():

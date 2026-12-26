@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { WorkspaceModeSwitch } from "@/components/workspace-mode-switch";
+import { useWorkspaceModeSync } from "@/features/chat/hooks/use-workspace-mode-sync";
+import {
+  isCodeProject,
+  placeSide,
+  useWorkspaceModeStore,
+  type WorkspaceMode,
+} from "@/features/chat/stores/workspace-mode-store";
 import { TRAINING_ENABLED } from "@/config/features";
 import { navItemOffered, useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
 import { BrushCleaningIcon } from "@/lib/brush-cleaning-icon";
@@ -1430,7 +1438,6 @@ export function AppSidebar() {
   const [usesCustomTitlebar] = useState(shouldUseCustomWindowTitlebar);
   const [usesNativeMacTitlebar] = useState(shouldUseNativeMacWindowTitlebar);
   // From the shortcuts store, not the default, so a rebound action never shows a dead chord.
-  const searchShortcutLabel = useShortcutLabel("searchChats");
   const settingsShortcutLabel = useShortcutLabel("openSettings");
   const keyboardShortcutsLabel = useShortcutLabel("openKeyboardShortcuts");
   const isOwner = useIsAccountOwner();
@@ -1755,6 +1762,18 @@ export function AppSidebar() {
   const activeProjectId = isChatRoute
     ? ((search.project as string | undefined) ?? null)
     : null;
+  // Chat and Code each list their own: folders and their sessions on one side, the rest on the other.
+  useWorkspaceModeSync();
+  const workspaceMode = useWorkspaceModeStore((s) => s.mode);
+  const codeProjectIds = useMemo(
+    () => new Set(projects.filter(isCodeProject).map((project) => project.id)),
+    [projects],
+  );
+  const onThisSide = useCallback(
+    (projectId: string | null | undefined) =>
+      Boolean(projectId && codeProjectIds.has(projectId)) === (workspaceMode === "code"),
+    [codeProjectIds, workspaceMode],
+  );
   const pinnedIds = usePinnedChatsStore((s) => s.pinnedIds);
   const togglePinnedChat = usePinnedChatsStore((s) => s.togglePin);
   const setPinnedChats = usePinnedChatsStore((s) => s.setPinned);
@@ -2039,11 +2058,12 @@ export function AppSidebar() {
     () =>
       listedChatItems.filter(
         (item) =>
+          onThisSide(item.projectId) &&
           !pinnedIdSet.has(item.id) &&
           !sectionByChatId[item.id] &&
           showsInRecents(item.projectId, organizeBy),
       ),
-    [listedChatItems, pinnedIdSet, sectionByChatId, organizeBy],
+    [listedChatItems, pinnedIdSet, sectionByChatId, organizeBy, onThisSide],
   );
   const pinnedOpen = !collapsedKeys.includes("pinned");
   const setPinnedOpen = (open: boolean) => setSidebarOpen("pinned", open);
@@ -2061,8 +2081,8 @@ export function AppSidebar() {
     const byId = new Map(listedChatItems.map((item) => [item.id, item]));
     return pinnedIds
       .map((id) => byId.get(id))
-      .filter((item): item is SidebarItem => Boolean(item));
-  }, [listedChatItems, pinnedIds]);
+      .filter((item): item is SidebarItem => Boolean(item) && onThisSide(item?.projectId));
+  }, [listedChatItems, pinnedIds, onThisSide]);
   // Chats per project, newest first. Pinned ones included, as they still count as activity.
   const chatsByProjectId = useMemo(() => groupChatsByProject(allChatItems), [allChatItems]);
   const listedChatsByProjectId = useMemo(
@@ -2111,7 +2131,7 @@ export function AppSidebar() {
     const byId = new Map(projects.map((p) => [p.id, p]));
     const pinned = pinnedProjectIds
       .map((id) => byId.get(id))
-      .filter((p): p is ProjectRecord => Boolean(p));
+      .filter((p): p is ProjectRecord => Boolean(p) && onThisSide(p?.id));
     return applyManualOrder(
       pinned,
       manualOrder[PINNED_PROJECT_ORDER_SCOPE]?.length
@@ -2119,11 +2139,13 @@ export function AppSidebar() {
         : manualOrder[PROJECT_ORDER_SCOPE],
       (project) => project.id,
     );
-  }, [projects, pinnedProjectIds, manualOrder]);
+  }, [projects, pinnedProjectIds, manualOrder, onThisSide]);
   const sidebarProjectRecords = useMemo(() => {
     const lastActivityAt = (project: ProjectRecord) => projectActivityAt.get(project.id) ?? 0;
     const rest = projects
-      .filter((p) => !pinnedProjectIdSet.has(p.id) && !sectionByProjectId[p.id])
+      .filter(
+        (p) => onThisSide(p.id) && !pinnedProjectIdSet.has(p.id) && !sectionByProjectId[p.id],
+      )
       .sort((a, b) =>
         projectSort === "name"
           ? a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
@@ -2141,6 +2163,7 @@ export function AppSidebar() {
     manualOrder,
     projectActivityAt,
     projectSort,
+    onThisSide,
   ]);
   // Memoised for identity, not the slice: it feeds the selection guard's rendered-row set, and that
   // effect sets state, so a rebuilt array would re-trigger it without end.
@@ -2410,12 +2433,12 @@ export function AppSidebar() {
     }
     for (const project of projects) {
       const sectionId = sectionByProjectId[project.id];
-      if (!sectionId || pinnedProjectIdSet.has(project.id)) continue;
+      if (!sectionId || pinnedProjectIdSet.has(project.id) || !onThisSide(project.id)) continue;
       folders.get(sectionId)?.push({ kind: "project", id: project.id, project });
     }
     for (const item of listedChatItems) {
       const sectionId = sectionByChatId[item.id];
-      if (!sectionId || pinnedIdSet.has(item.id)) continue;
+      if (!sectionId || pinnedIdSet.has(item.id) || !onThisSide(item.projectId)) continue;
       chats.get(sectionId)?.push(item);
     }
     for (const page of pinnedPages) {
@@ -2458,6 +2481,7 @@ export function AppSidebar() {
     pinnedIdSet,
     sortChatItems,
     displayManualOrder,
+    onThisSide,
   ]);
   const visibleCustomSections = useMemo(
     () => customSections.filter((section) => !hiddenSectionSet.has(section.id)),
@@ -3863,7 +3887,9 @@ export function AppSidebar() {
     sidebarNavRowPinned(item, sidebarNavAuto, { projectsSectionShowing });
   // audio and images are temporarily pinned while active without saving the preference.
   const { inline: inlineNavIds, overflow: overflowNavIds } = placeNavRows(
-    sidebarNav.map((item) => ({ id: item.id, pinned: navRowPinned(item) })),
+    sidebarNav
+      .filter((item) => navItemOffered(item.id, rolePlay))
+      .map((item) => ({ id: item.id, pinned: workspaceMode === "chat" && navRowPinned(item) })),
     navRows.audio.active ? "audio" : navRows.images.active ? "images" : null,
   );
   const sidebarRowsLabelled = isMobile || sidebarState !== "collapsed";
@@ -3884,7 +3910,7 @@ export function AppSidebar() {
     closeMobileIfOpen();
   };
 
-  const showSidebarBrand = true;
+  const showSidebarHeader = true;
 
   function chatSearchForProject(projectId: string | null) {
     if (projectId) {
@@ -3895,7 +3921,50 @@ export function AppSidebar() {
     };
   }
 
+  function switchWorkspace(next: WorkspaceMode) {
+    const modes = useWorkspaceModeStore.getState();
+    // Only the address changes, so a reply still being written on the other side carries on.
+    const sideOf = (place: Record<string, unknown>) =>
+      placeSide(
+        place,
+        (id) => codeProjectIds.has(id),
+        (id) => allChatItems.find((item) => item.id === id)?.projectId,
+      );
+    if (isChatRoute) modes.leave(sideOf(search) ?? modes.mode, search);
+    modes.setMode(next);
+    const place = useWorkspaceModeStore.getState().places[next];
+    // A blank chat is started afresh: its old address reopens the last chat, whichever side that was on.
+    const blank = !place || Object.keys(place).every((key) => key === "new" || key === "project");
+    if (place && !blank && (sideOf(place) ?? next) === next) {
+      void navigate({ to: "/chat", search: place });
+      return;
+    }
+    if (next === "code") openCodeSession();
+    else openNewChat(null);
+  }
+
+  /** A blank session in the last folder used, or the folder chooser when there is none yet. */
+  function openCodeSession() {
+    const last = useWorkspaceModeStore.getState().lastCodeProjectId;
+    const projectId =
+      (activeProjectId && codeProjectIds.has(activeProjectId) && activeProjectId) ||
+      (last && codeProjectIds.has(last) && last) ||
+      null;
+    setActiveThreadId(null);
+    useChatRuntimeStore.getState().setIncognito(false);
+    useChatRuntimeStore.getState().setActiveProjectId(projectId);
+    void navigate({
+      to: "/chat",
+      search: { new: createNavigationNonce(), ...(projectId ? { project: projectId } : {}) },
+    });
+    closeMobileIfOpen();
+  }
+
   function openNewChat(projectId = activeProjectId) {
+    if (!projectId && useWorkspaceModeStore.getState().mode === "code") {
+      openCodeSession();
+      return;
+    }
     setActiveThreadId(null);
     useChatRuntimeStore.getState().setActiveProjectId(projectId);
     const incognito = !projectId && newChatsStartTemporary();
@@ -5473,7 +5542,9 @@ export function AppSidebar() {
   }
 
   function renderProjectsSection(): ReactNode {
+    // No projects yet: the heading would say nothing. With some pinned it stays, as the place to drop one back.
     if (!projectsSectionRendered) return null;
+    if (workspaceMode === "chat" && projects.length === codeProjectIds.size) return null;
     return (
       <Collapsible
         open={projectsOpen}
@@ -5508,7 +5579,7 @@ export function AppSidebar() {
             )}
           >
             <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">
-              {t("shell.navigation.projects")}
+              {workspaceMode === "code" ? "Folders" : t("shell.navigation.projects")}
               <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
             <button
@@ -5567,13 +5638,13 @@ export function AppSidebar() {
                 ) : visibleProjectRecords.length === 0 && (
                   <SidebarMenuItem>
                     <p className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center pl-3 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
-                      {t(
-                        projects.length === 0
-                          ? "shell.navigation.noProjects"
-                          : projects.some((project) => sectionByProjectId[project.id])
-                            ? "shell.navigation.allProjectsFiled"
-                            : "shell.navigation.allProjectsPinned",
-                      )}
+                      {workspaceMode === "code" && codeProjectIds.size === 0
+                        ? "No folders yet"
+                        : t(
+                            projects.some((project) => onThisSide(project.id) && sectionByProjectId[project.id])
+                              ? "shell.navigation.allProjectsFiled"
+                              : "shell.navigation.allProjectsPinned",
+                          )}
                     </p>
                   </SidebarMenuItem>
                 )}
@@ -6552,14 +6623,14 @@ export function AppSidebar() {
         className={cn(
           "relative",
           usesCustomTitlebar
-            ? "shrink-0 p-0 pt-[calc(var(--studio-content-top-inset,0px)+var(--studio-chat-header-padding-top,11px))]"
+            ? "shrink-0 p-0 pt-[calc(var(--studio-content-top-inset,0px)+2px)]"
             : usesNativeMacTitlebar
-              ? "shrink-0 p-0 pt-[calc(var(--studio-desktop-titlebar-height,34px)+calc(17px*var(--ui-space-scale,1)))]"
+              ? "shrink-0 p-0 pt-[calc(var(--studio-desktop-titlebar-height,34px)+calc(4px*var(--ui-space-scale,1)))]"
               : // The chat header's top padding, so the two rows line up.
                 "pl-3 pr-3 pt-[var(--studio-chat-header-padding-top,11px)] pb-[calc(8px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:px-0",
         )}
       >
-        {showSidebarBrand && (
+        {showSidebarHeader && (
           <>
             {usesNativeMacTitlebar && !isMobile && (
               <div
@@ -6572,114 +6643,14 @@ export function AppSidebar() {
                 />
               </div>
             )}
-            <div
-              data-tauri-drag-region={usesNativeMacTitlebar || undefined}
-              className={cn(
-                "relative z-10 flex items-center gap-[calc(8.5px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:hidden",
-                usesDesktopTitlebar
-                  ? "justify-between pl-4 pr-3"
-                  : "justify-between",
-                usesCustomTitlebar && "h-[var(--studio-chat-control-height,34px)]",
-              )}
-            >
-                <Link
-                  to="/chat"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    if (chatDisabled) return;
-                    openNewChat(null);
-                  }}
-                  onPointerEnter={prefetchChatPage}
-                  onFocus={prefetchChatPage}
-                  className={cn(
-                    "relative flex min-w-0 items-center gap-[calc(6px*var(--ui-space-scale,1))] select-none transition-opacity",
-                    chatDisabled && "pointer-events-none",
-                  )}
-                  aria-label={t("shell.aria.home")}
-                  aria-disabled={chatDisabled}
-                  tabIndex={chatDisabled ? -1 : undefined}
-                >
-                  {/* Logo lockup follows the UI font size at half rate:
-                      base + (root scale - 1) * 8px. Exact base sizes at 16px. */}
-                  <img
-                    src="/circle-logo-small.png"
-                    alt="Unsloth"
-                    className={cn(
-                      "relative top-px -left-px shrink-0 rounded-full object-cover",
-                      // Web Studio only; the desktop header keeps its own sizes.
-                      usesDesktopTitlebar
-                        ? "h-[calc(22px+0.5rem*var(--ui-font-scale,1))] w-[calc(22px+0.5rem*var(--ui-font-scale,1))]"
-                        : "h-[calc(20.5px+0.5rem*var(--ui-font-scale,1))] w-[calc(20.5px+0.5rem*var(--ui-font-scale,1))]",
-                    )}
-                  />
-                  <span className="relative -top-px truncate font-heading text-[calc(13px+0.5rem*var(--ui-font-scale,1))] font-semibold tracking-[0em] leading-tight text-black dark:text-foreground dark:tracking-[0.02em]">
-                    unsloth
-                  </span>
-                  <span className="nav-badge ml-0.5 inline-flex shrink-0 items-center justify-center rounded-full border border-nav-beta-border px-[calc(5px*var(--ui-space-scale,1))] pt-[calc(3px*var(--ui-space-scale,1))] pb-[calc(2px*var(--ui-space-scale,1))] text-[calc(0.5rem*var(--ui-font-scale,1))] font-medium leading-none tracking-[0.04em] text-nav-fg-muted antialiased subpixel-antialiased shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_var(--background)]">
-                    {t("shell.beta")}
-                  </span>
-                  {holidayLights && <HolidayLights />}
-                </Link>
-              <div className="flex shrink-0 items-center gap-1">
-                <Tooltip>
-                  <TooltipPrimitive.Trigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        useChatSearchStore.getState().open();
-                        closeMobileIfOpen();
-                      }}
-                      className={cn(
-                        "inline-flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                        usesNativeMacTitlebar && "relative top-px",
-                      )}
-                      aria-label={t("shell.navigation.search")}
-                    >
-                      <HugeiconsIcon
-                        icon={Search01Icon}
-                        strokeWidth={1.75}
-                        className={usesDesktopTitlebar ? "size-4" : "size-icon"}
-                      />
-                    </button>
-                  </TooltipPrimitive.Trigger>
-                  <TooltipContent
-                    side="bottom"
-                    sideOffset={6}
-                    className="tooltip-compact flex items-center gap-1.5"
-                    hidden={isMobile}
-                  >
-                    {t("shell.navigation.search")}
-                    {searchShortcutLabel && (
-                      <ShortcutKbd>
-                        {searchShortcutLabel}
-                      </ShortcutKbd>
-                    )}
-                  </TooltipContent>
-                </Tooltip>
-                {(isMobile || !usesDesktopTitlebar) && (
-                  <Tooltip>
-                    <TooltipPrimitive.Trigger asChild>
-                      <button
-                        type="button"
-                        onClick={isMobile ? () => setOpenMobile(false) : togglePinned}
-                        className="inline-flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full text-nav-icon-idle dark:text-nav-fg-muted transition-colors hover:bg-nav-surface-hover hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                        aria-label={t("shell.aria.closeSidebar")}
-                      >
-                        <HugeiconsIcon icon={PanelLeftIcon} strokeWidth={1.75} className="size-icon" />
-                      </button>
-                    </TooltipPrimitive.Trigger>
-                    <TooltipContent
-                      side="bottom"
-                      sideOffset={6}
-                      className="tooltip-compact"
-                      hidden={isMobile}
-                    >
-                      {t("shell.aria.closeSidebar")}
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-              </div>
-            </div>
+            {/* The Windows and Linux title bar carries these buttons itself. */}
+            {(isMobile || !usesDesktopTitlebar) && (
+              <DesktopTitlebarNavigation
+                className="relative z-10 group-data-[collapsible=icon]:hidden"
+                expanded={true}
+                onToggleSidebar={isMobile ? () => setOpenMobile(false) : togglePinned}
+              />
+            )}
             {!isMobile && (!usesDesktopTitlebar || usesNativeMacTitlebar) && (
               <div className="relative z-10 hidden group-data-[collapsible=icon]:flex h-[calc(33px*var(--ui-space-scale,1))] items-start justify-center w-full pt-[calc(1px*var(--ui-space-scale,1))]">
                 <Tooltip>
@@ -6707,6 +6678,14 @@ export function AppSidebar() {
         )}
       </SidebarHeader>
 
+      <div
+        className={cn(
+          "shrink-0 px-2.5 group-data-[collapsible=icon]:px-1",
+          usesDesktopTitlebar ? "pt-[calc(10px*var(--ui-space-scale,1))]" : "pt-[calc(4px*var(--ui-space-scale,1))]",
+        )}
+      >
+        <WorkspaceModeSwitch mode={workspaceMode} onChange={switchWorkspace} disabled={chatDisabled} />
+      </div>
       <SidebarGroup
         className={cn(
           "group-data-[collapsible=icon]:px-0 shrink-0 transition-[padding]",
@@ -6719,7 +6698,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <NavItem
               icon={PencilEdit02Icon}
-              label={t("shell.navigation.newChat")}
+              label={workspaceMode === "code" ? "New session" : t("shell.navigation.newChat")}
               trailing={
                 <ChatRecordingBadge
                   chatId=""
@@ -6746,7 +6725,7 @@ export function AppSidebar() {
               label={t("shell.navigation.search")}
               active={false}
               className={
-                showSidebarBrand
+                showSidebarHeader
                   ? "hidden group-data-[collapsible=icon]:block"
                   : undefined
               }
@@ -7054,7 +7033,7 @@ export function AppSidebar() {
           <Fragment key={key}>{renderOrderedSection(key)}</Fragment>
         ))}
 
-        {!isStudioRoute && !showTrainingRecents && (
+        {!isStudioRoute && !showTrainingRecents && !(workspaceMode === "code" && organizeBy === "project") && (
           <Collapsible open={chatOpen} onOpenChange={setChatOpen} asChild>
             <SidebarGroup className="group/sb-section group-data-[collapsible=icon]:hidden px-0 py-0">
               <SidebarGroupLabel

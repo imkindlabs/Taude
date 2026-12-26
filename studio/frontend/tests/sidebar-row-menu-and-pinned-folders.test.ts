@@ -140,7 +140,7 @@ test("a pinned folder is a row of Pinned, not of Projects", () => {
     APP_SIDEBAR.indexOf("const sidebarProjectRecords = useMemo("),
     APP_SIDEBAR.indexOf("const visibleProjectRecords"),
   );
-  assert.match(records, /\.filter\(\(p\) => !pinnedProjectIdSet\.has\(p\.id\) && !sectionByProjectId\[p\.id\]\)/);
+  assert.match(records, /\.filter\(\s*\(p\) => onThisSide\(p\.id\) && !pinnedProjectIdSet\.has\(p\.id\) && !sectionByProjectId\[p\.id\],\s*\)/);
   assert.ok(
     !records.includes("pinnedProjectIds"),
     "the Projects list still folds the pinned folders in",

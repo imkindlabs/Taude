@@ -63,6 +63,8 @@ async function freshStore(codeOn: boolean, checkpoint = LOCAL) {
   store.setState({
     params: { ...store.getState().params, checkpoint },
     supportsTools: true,
+    // Neither side: Chat never runs code and Code always can, so this toggle is for the rest.
+    codeWorkspace: undefined,
   });
   const on = () => mod.codeToolsOn(store.getState());
   return { mod, store, on, state: () => store.getState() };
