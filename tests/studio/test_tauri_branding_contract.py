@@ -50,24 +50,24 @@ def tiff_first_image_size(path: Path) -> tuple[int, int]:
     return sizes[256], sizes[257]
 
 
-def test_desktop_display_name_and_compatibility_ids() -> None:
+def test_desktop_display_name_and_ids_are_its_own() -> None:
+    """Bleep and Unsloth must be able to sit on one PC, so nothing that identifies the app is shared."""
     config = json.loads(read(TAURI / "tauri.conf.json"))
-    assert config["productName"] == "Unsloth"
-    assert config["app"]["windows"][0]["title"] == "Unsloth"
+    assert config["productName"] == "Bleep"
+    assert config["app"]["windows"][0]["title"] == "Bleep"
 
-    assert config["identifier"] == "ai.unsloth.studio"
-    assert config["plugins"]["deep-link"]["desktop"]["schemes"] == ["unsloth"]
-    assert config["plugins"]["updater"]["endpoints"] == [
-        "https://github.com/unslothai/unsloth/releases/latest/download/latest.json"
-    ]
-    assert 'name = "unsloth-studio"' in read(TAURI / "Cargo.toml")
+    assert config["identifier"] == "app.bleep.desktop"
+    assert config["plugins"]["deep-link"]["desktop"]["schemes"] == ["bleep"]
+    # Upstream's update feed would replace the app with Unsloth.
+    assert config["plugins"]["updater"]["endpoints"] == []
+    assert 'name = "bleep"' in read(TAURI / "Cargo.toml")
 
 
-def test_desktop_package_transitions_preserve_legacy_installs() -> None:
+def test_desktop_packages_leave_an_unsloth_install_alone() -> None:
     config = json.loads(read(TAURI / "tauri.conf.json"))
     deb = config["bundle"]["linux"]["deb"]
     for field in ("provides", "conflicts", "replaces"):
-        assert deb[field] == ["unsloth-studio-desktop"]
+        assert field not in deb
     # Recommends, not Depends: Ubuntu ships them in universe, so a Depends blocks install where that is off.
     # WebKitGTK plays a generated mp4 through the system GStreamer: qtdemux is in plugins-good and the H.264 / AAC
     # decoders (avdec_h264, avdec_aac) in libav. plugins-bad stays for what it already covered.
@@ -79,17 +79,11 @@ def test_desktop_package_transitions_preserve_legacy_installs() -> None:
     assert "depends" not in deb
 
     installer = read(TAURI / "windows/installer.nsi")
-    assert '!define INSTALLIDENTITY "Unsloth Studio (Desktop)"' in installer
+    assert '!define INSTALLIDENTITY "Bleep"' in installer
     assert "Uninstall\\${INSTALLIDENTITY}" in installer
     assert "${MANUKEY}\\${INSTALLIDENTITY}" in installer
     assert "$LOCALAPPDATA\\${INSTALLIDENTITY}" in installer
-
-    assert 'StrCmp "$R0" "${PRODUCTNAME}" wix_name_match' in installer
-    assert 'StrCmp "$R0" "${INSTALLIDENTITY}" 0 wix_loop' in installer
-    assert '"$SMPROGRAMS\\${INSTALLIDENTITY}.lnk" "$INSTDIR\\$OldMainBinaryName"' in installer
-    assert '"$DESKTOP\\${INSTALLIDENTITY}.lnk" "$INSTDIR\\$OldMainBinaryName"' in installer
-    assert 'Rename "$SMPROGRAMS\\${INSTALLIDENTITY}.lnk"' in installer
-    assert 'Rename "$DESKTOP\\${INSTALLIDENTITY}.lnk"' in installer
+    assert "Unsloth Studio (Desktop)" not in installer
 
 
 def test_desktop_artwork_is_bleeps_own() -> None:
@@ -227,12 +221,8 @@ LOCALE_KEY = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:")
 
 RUST_SOURCES = TAURI / "src"
 
-# Transcribed AMSI output, not copy: rewriting it would stop the fixture reproducing the error.
-RUST_VERBATIM_LINES = frozenset(
-    {
-        '"+ # Unsloth Studio Installer for Windows PowerShell",',
-    }
-)
+# For transcribed output, where rewriting would stop a fixture reproducing an error. None needed today.
+RUST_VERBATIM_LINES: frozenset[str] = frozenset()
 
 
 def locale_entries(text: str) -> list[tuple[str, str]]:

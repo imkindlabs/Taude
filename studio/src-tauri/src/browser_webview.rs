@@ -1128,7 +1128,7 @@ pub(crate) fn mark_downloaded(path: &Path, url: &Url) -> Option<bool> {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        let value = format!("0081;{now:08x};Unsloth;");
+        let value = format!("0081;{now:08x};Bleep;");
         let (Ok(path), Ok(name)) = (
             CString::new(path.as_os_str().as_bytes()),
             CString::new("com.apple.quarantine"),

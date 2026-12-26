@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-//! Where the desktop keeps its Studio install: `~/.unsloth/studio`, or the folder picked on the
-//! Windows first-run screen, recorded in `~/.unsloth/desktop_studio_home` and passed to managed
+//! Where the desktop keeps its Studio install: `~/.bleep/studio`, or the folder picked on the
+//! Windows first-run screen, recorded in `~/.bleep/desktop_studio_home` and passed to managed
 //! children as UNSLOTH_STUDIO_HOME. No pointer file means the default root.
+//! The server and installer treat both as a custom root, since their own default is `~/.unsloth/studio`.
 
+use crate::brand::HOME_FOLDER;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -16,15 +18,15 @@ pub(crate) const STUDIO_HOME_ENV: &str = "UNSLOTH_STUDIO_HOME";
 pub(crate) const DESKTOP_CHOSEN_HOME_ENV: &str = "UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME";
 
 pub(crate) fn default_root_for_home(home: &Path) -> PathBuf {
-    home.join(".unsloth").join("studio")
+    home.join(HOME_FOLDER).join("studio")
 }
 
 fn pointer_path(home: &Path) -> PathBuf {
-    home.join(".unsloth").join(POINTER_FILE)
+    home.join(HOME_FOLDER).join(POINTER_FILE)
 }
 
-/// A missing, empty or relative pointer falls back to the default root.
-pub(crate) fn chosen_root_for_home(home: &Path) -> Option<PathBuf> {
+/// The folder picked on the first-run screen; a missing, empty or relative pointer means none.
+fn picked_root_for_home(home: &Path) -> Option<PathBuf> {
     let text = fs::read_to_string(pointer_path(home)).ok()?;
     let root = PathBuf::from(text.trim());
     if root.as_os_str().is_empty() || !root.is_absolute() {
@@ -36,8 +38,13 @@ pub(crate) fn chosen_root_for_home(home: &Path) -> Option<PathBuf> {
     Some(root)
 }
 
+/// The root to hand to the server and installer, which always need to be told.
+pub(crate) fn chosen_root_for_home(home: &Path) -> Option<PathBuf> {
+    Some(studio_root_for_home(home))
+}
+
 pub(crate) fn studio_root_for_home(home: &Path) -> PathBuf {
-    chosen_root_for_home(home).unwrap_or_else(|| default_root_for_home(home))
+    picked_root_for_home(home).unwrap_or_else(|| default_root_for_home(home))
 }
 
 pub(crate) fn studio_root() -> Option<PathBuf> {
@@ -63,17 +70,17 @@ fn same_path(left: &Path, right: &Path) -> bool {
 
 /// `<picked>\studio` for a folder already named Unsloth, else `<picked>\Unsloth\studio`.
 pub(crate) fn root_for_picked_folder(picked: &Path) -> PathBuf {
-    let named_unsloth = picked
+    let named_bleep = picked
         .file_name()
         .map(|name| {
             let name = name.to_string_lossy();
-            name.eq_ignore_ascii_case("unsloth") || name.eq_ignore_ascii_case(".unsloth")
+            name.eq_ignore_ascii_case("bleep") || name.eq_ignore_ascii_case(HOME_FOLDER)
         })
         .unwrap_or(false);
-    if named_unsloth {
+    if named_bleep {
         picked.join("studio")
     } else {
-        picked.join("Unsloth").join("studio")
+        picked.join("Bleep").join("studio")
     }
 }
 
@@ -95,7 +102,7 @@ pub(crate) fn validate_picked_folder(picked: &Path) -> Result<(), String> {
         .write(true)
         .create_new(true)
         .open(&probe)
-        .map_err(|_| "Unsloth cannot write to this folder. Choose another folder.".to_string())?;
+        .map_err(|_| "Bleep cannot write to this folder. Choose another folder.".to_string())?;
     let _ = fs::remove_file(&probe);
     Ok(())
 }
@@ -131,7 +138,7 @@ pub(crate) fn write_choice_for_home(home: &Path, root: &Path) -> Result<(), Stri
     }
     let parent = pointer
         .parent()
-        .ok_or("Could not resolve the Unsloth folder.")?;
+        .ok_or("Could not resolve the Bleep folder.")?;
     fs::create_dir_all(parent)
         .map_err(|error| format!("Could not save the install location: {error}"))?;
     let temp = parent.join(format!("{POINTER_FILE}.tmp-{}", std::process::id()));
@@ -151,7 +158,7 @@ pub struct StudioInstallLocation {
 }
 
 fn location_for_home(home: &Path) -> StudioInstallLocation {
-    let chosen = chosen_root_for_home(home);
+    let chosen = picked_root_for_home(home);
     StudioInstallLocation {
         is_default: chosen.is_none(),
         path: chosen
@@ -174,7 +181,7 @@ fn ensure_changeable(install: &crate::install::InstallState) -> Result<(), Strin
         return Err("Installation is already running.".to_string());
     }
     if crate::process::find_unsloth_binary().is_some() {
-        return Err("Unsloth is already installed in this location.".to_string());
+        return Err("Bleep is already installed in this location.".to_string());
     }
     Ok(())
 }
@@ -187,7 +194,7 @@ fn commit_choice(
 ) -> Result<(), String> {
     crate::install::while_install_idle(install, || {
         if crate::process::find_unsloth_binary().is_some() {
-            return Err("Unsloth is already installed in this location.".to_string());
+            return Err("Bleep is already installed in this location.".to_string());
         }
         write_choice_for_home(home, root)
     })
@@ -212,7 +219,7 @@ pub async fn choose_studio_install_location(
     let (tx, rx) = tokio::sync::oneshot::channel();
     app.dialog()
         .file()
-        .set_title("Choose where to install Unsloth")
+        .set_title("Choose where to install Bleep")
         .pick_folder(move |path| {
             let _ = tx.send(path);
         });
@@ -264,9 +271,10 @@ mod tests {
         let home = temp_home("default");
         assert_eq!(
             studio_root_for_home(&home),
-            home.join(".unsloth").join("studio")
+            home.join(HOME_FOLDER).join("studio")
         );
-        assert_eq!(chosen_root_for_home(&home), None);
+        assert_eq!(picked_root_for_home(&home), None);
+        assert_eq!(chosen_root_for_home(&home), Some(default_root_for_home(&home)));
         let location = location_for_home(&home);
         assert!(location.is_default);
         fs::remove_dir_all(&home).unwrap();
@@ -275,7 +283,7 @@ mod tests {
     #[test]
     fn a_written_choice_is_read_back_and_reset_removes_it() {
         let home = temp_home("choice");
-        let custom = home.join("other-drive").join("Unsloth").join("studio");
+        let custom = home.join("other-drive").join("Bleep").join("studio");
         write_choice_for_home(&home, &custom).unwrap();
         assert_eq!(studio_root_for_home(&home), custom);
         assert_eq!(chosen_root_for_home(&home), Some(custom.clone()));
@@ -284,7 +292,7 @@ mod tests {
 
         write_choice_for_home(&home, &default_root_for_home(&home)).unwrap();
         assert!(!pointer_path(&home).exists());
-        assert_eq!(chosen_root_for_home(&home), None);
+        assert_eq!(picked_root_for_home(&home), None);
         write_choice_for_home(&home, &default_root_for_home(&home)).unwrap();
         fs::remove_dir_all(&home).unwrap();
     }
@@ -292,15 +300,15 @@ mod tests {
     #[test]
     fn damaged_pointers_fall_back_to_the_default_root() {
         let home = temp_home("damaged");
-        fs::create_dir_all(home.join(".unsloth")).unwrap();
+        fs::create_dir_all(home.join(HOME_FOLDER)).unwrap();
         for text in ["", "   \n", "relative\\studio"] {
             fs::write(pointer_path(&home), text).unwrap();
-            assert_eq!(chosen_root_for_home(&home), None, "{text:?}");
+            assert_eq!(picked_root_for_home(&home), None, "{text:?}");
             assert_eq!(studio_root_for_home(&home), default_root_for_home(&home));
         }
         let default_text = default_root_for_home(&home).to_string_lossy().into_owned();
         fs::write(pointer_path(&home), format!("{default_text}\n")).unwrap();
-        assert_eq!(chosen_root_for_home(&home), None);
+        assert_eq!(picked_root_for_home(&home), None);
         fs::remove_dir_all(&home).unwrap();
     }
 
@@ -313,15 +321,15 @@ mod tests {
         });
         assert_eq!(
             root_for_picked_folder(&base),
-            base.join("Unsloth").join("studio")
+            base.join("Bleep").join("studio")
         );
         assert_eq!(
-            root_for_picked_folder(&base.join("Unsloth")),
-            base.join("Unsloth").join("studio")
+            root_for_picked_folder(&base.join("Bleep")),
+            base.join("Bleep").join("studio")
         );
         assert_eq!(
-            root_for_picked_folder(&base.join("unsloth")),
-            base.join("unsloth").join("studio")
+            root_for_picked_folder(&base.join("bleep")),
+            base.join("bleep").join("studio")
         );
     }
 
@@ -337,7 +345,7 @@ mod tests {
     #[test]
     fn a_root_holding_foreign_files_is_refused() {
         let home = temp_home("root");
-        let root = home.join("Unsloth").join("studio");
+        let root = home.join("Bleep").join("studio");
         assert!(validate_root(&root).is_ok());
         fs::create_dir_all(&root).unwrap();
         assert!(validate_root(&root).is_ok());

@@ -8,8 +8,8 @@ use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
 const INSTALL_ARGUMENT: &str = "--install-debian-update";
-const INSTALLED_BINARY: &str = "/usr/bin/unsloth-studio";
-const PACKAGE_NAME: &str = "unsloth";
+const INSTALLED_BINARY: &str = "/usr/bin/bleep";
+const PACKAGE_NAME: &str = "bleep";
 const MAX_PACKAGE_BYTES: u64 = 512 * 1024 * 1024;
 
 pub(crate) fn is_debian_bundle() -> bool {
@@ -141,7 +141,7 @@ fn install_verified_package(bytes: Vec<u8>, signature: &str, version: &str) -> R
         ]
     {
         return Err(
-            "The package manager did not finish installing the requested Unsloth version.".into(),
+            "The package manager did not finish installing the requested Bleep version.".into(),
         );
     }
     Ok(())
@@ -221,11 +221,11 @@ fn validate_identity(
         || installed.len() != 3
         || architecture != installed[2]
     {
-        return Err("The signed update does not match the installed Unsloth package, version, or architecture.".into());
+        return Err("The signed update does not match the installed Bleep package, version, or architecture.".into());
     }
     if installed[0] != "install ok installed" {
         return Err(
-            "Repair the existing Unsloth package with the system package manager before updating."
+            "Repair the existing Bleep package with the system package manager before updating."
                 .into(),
         );
     }
@@ -250,7 +250,7 @@ fn installed_version_guard(installed_version: &str) -> String {
     // The version passed semver parsing, which excludes shell metacharacters.
     format!(
         "test \"$(/usr/bin/dpkg-query --show --showformat='${{Version}}' unsloth)\" = '{installed_version}' || \
-         {{ echo 'Installed Unsloth changed during the update. Retry the update.' >&2; exit 1; }}"
+         {{ echo 'Installed Bleep changed during the update. Retry the update.' >&2; exit 1; }}"
     )
 }
 
@@ -258,7 +258,7 @@ fn needs_debian_version_override(version: &str, installed: &str) -> Result<bool,
     let next = semver::Version::parse(version).map_err(|error| error.to_string())?;
     let current = semver::Version::parse(installed).map_err(|error| error.to_string())?;
     if !next.cmp_precedence(&current).is_gt() {
-        return Err("The Debian update must be newer than the installed Unsloth package.".into());
+        return Err("The Debian update must be newer than the installed Bleep package.".into());
     }
     let status = system_command("/usr/bin/dpkg")
         .args(["--compare-versions", version, "lt", installed])
@@ -304,7 +304,7 @@ mod tests {
             assert_eq!(output.status.success(), accepted);
             if !accepted {
                 assert!(String::from_utf8_lossy(&output.stderr)
-                    .contains("Installed Unsloth changed during the update"));
+                    .contains("Installed Bleep changed during the update"));
             }
         }
     }

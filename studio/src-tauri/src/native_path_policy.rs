@@ -1075,7 +1075,7 @@ fn reject_sensitive_artifact(path: &Path) -> Result<(), String> {
             || segment.starts_with("studio.db")
     });
     if has_sensitive_segment {
-        return Err("Sensitive Unsloth state cannot be registered as an artifact.".to_string());
+        return Err("Sensitive Bleep state cannot be registered as an artifact.".to_string());
     }
     if let Some(ext) = path.extension().and_then(|ext| ext.to_str()) {
         if matches!(
@@ -1147,7 +1147,7 @@ pub(crate) fn reject_sensitive_document_folder(path: &Path) -> Result<(), String
                 "The entire home folder cannot be linked as a document source.".to_string(),
             );
         }
-        for relative in [".unsloth"] {
+        for relative in [".unsloth", crate::brand::HOME_FOLDER] {
             sensitive_roots.push(home.join(relative));
         }
         // Canonical as well: callers pass canonical paths, which carry \\?\ on Windows.

@@ -1,6 +1,6 @@
 {
-  "productName": "Unsloth",
-  "identifier": "ai.unsloth.studio",
+  "productName": "Bleep",
+  "identifier": "app.bleep.desktop",
   "build": {
     "beforeDevCommand": {
       "cwd": "../frontend",
@@ -21,7 +21,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Unsloth",
+        "title": "Bleep",
         "width": 760,
         "height": 560,
         "center": true,
@@ -37,14 +37,12 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["unsloth"]
+        "schemes": ["bleep"]
       }
     },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFBQzA4RjczODM0RjE1QjcKUldTM0ZVK0RjNC9BR2t4R0RVaFR5cTkyUlRVQ1FwaGV0Nk04eWNwWXBhZnlzalJydllmZm1QTS8K",
-      "endpoints": [
-        "https://github.com/unslothai/unsloth/releases/latest/download/latest.json"
-      ],
+      "endpoints": [],
       "windows": {
         "installMode": "passive"
       }
@@ -52,10 +50,9 @@
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
-    "publisher": "Unsloth AI",
-    "homepage": "https://unsloth.ai/",
-    "copyright": "© 2026 Unsloth AI. All rights reserved.",
+    "createUpdaterArtifacts": false,
+    "publisher": "Bleep",
+    "copyright": "© 2026 Bleep contributors. Built on Unsloth, © 2026 Unsloth AI.",
     "license": "AGPL-3.0-only",
     "targets": ["app", "appimage", "deb", "dmg", "nsis"],
     "icon": [
@@ -95,13 +92,10 @@
           "gstreamer1.0-plugins-good",
           "gstreamer1.0-libav"
         ],
-        "desktopTemplate": "./linux/unsloth.desktop",
+        "desktopTemplate": "./linux/bleep.desktop",
         "files": {
-          "/usr/share/polkit-1/actions/ai.unsloth.studio.update.policy": "./linux/ai.unsloth.studio.update.policy"
+          "/usr/share/polkit-1/actions/app.bleep.desktop.update.policy": "./linux/app.bleep.desktop.update.policy"
         },
-        "provides": ["unsloth-studio-desktop"],
-        "conflicts": ["unsloth-studio-desktop"],
-        "replaces": ["unsloth-studio-desktop"],
         "postRemoveScript": "./linux/postremove.sh"
       }
     }

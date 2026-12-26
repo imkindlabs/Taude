@@ -69,7 +69,7 @@ fn reconcile_before_update_with(home: &Path, in_use: bool) -> Result<(), String>
     // Restarting is the fix: an idle launch finishes the rollback itself.
     const RESTART: &str =
         "An unfinished background update from an earlier release is still waiting on a \
-         running backend. Quit Unsloth, reopen it, and update again.";
+         running backend. Quit Bleep, reopen it, and update again.";
     if in_use {
         return Err(RESTART.to_string());
     }
@@ -709,7 +709,7 @@ mod tests {
 
         let error = reconcile_before_update_with(&home, true).unwrap_err();
 
-        assert!(error.contains("Quit Unsloth"), "{error}");
+        assert!(error.contains("Quit Bleep"), "{error}");
         assert_eq!(tag(&home, "unsloth_studio"), "new");
         assert!(home.join(PREV_DIR).join(PENDING_MARKER).is_file());
         cleanup(home);

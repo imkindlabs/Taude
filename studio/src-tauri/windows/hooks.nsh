@@ -208,11 +208,11 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  ; Desktop uninstall must not remove $PROFILE\.unsloth. The CLI/web
+  ; Desktop uninstall must not remove $PROFILE\.bleep. The CLI/web
   ; installers also use that tree for environments, models, outputs, and
   ; configuration, and there has been no prior public desktop release whose
   ; private state needs cleanup here.
-  DetailPrint "Preserved shared Unsloth data at $PROFILE\.unsloth"
+  DetailPrint "Kept your Bleep chats and settings at $PROFILE\.bleep"
   ; An update runs this uninstaller too; it must never touch models.
   ${If} $UpdateMode <> 1
     !insertmacro UNSLOTH_RESOLVE_HF_CACHE
@@ -223,6 +223,6 @@ FunctionEnd
     ${Else}
       DetailPrint "Kept downloaded models (Hugging Face cache)."
     ${EndIf}
-    DetailPrint "A custom Models folder chosen in Unsloth Studio Settings is never removed."
+    DetailPrint "A custom Models folder chosen in Bleep Settings is never removed."
   ${EndIf}
 !macroend

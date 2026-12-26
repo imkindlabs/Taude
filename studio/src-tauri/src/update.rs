@@ -296,7 +296,7 @@ fn run_update(
     let bin = match crate::process::find_unsloth_binary() {
         Some(bin) => bin,
         None => {
-            let msg = "Unsloth binary not found. Cannot run update.".to_string();
+            let msg = "Bleep binary not found. Cannot run update.".to_string();
             diagnostics::finish_attempt(&diagnostics, &attempt, None, false, Some(msg.clone()));
             clear_current_attempt(&state);
             return Err(msg);
@@ -583,11 +583,14 @@ mod tests {
         let mut cmd = Command::new("unused");
         configure_tauri_update_environment(&mut cmd);
 
-        for name in ["UNSLOTH_STUDIO_HOME", "STUDIO_HOME"] {
-            assert!(cmd
-                .get_envs()
-                .any(|(key, value)| key == OsStr::new(name) && value.is_none()));
-        }
+        // An inherited root is dropped; ours is always passed (see studio_home.rs).
+        assert!(cmd
+            .get_envs()
+            .any(|(key, value)| key == OsStr::new("STUDIO_HOME") && value.is_none()));
+        let root = crate::studio_home::studio_root().unwrap();
+        assert!(cmd.get_envs().any(|(key, value)| {
+            key == OsStr::new("UNSLOTH_STUDIO_HOME") && value == Some(root.as_os_str())
+        }));
         for (name, expected) in [
             ("UNSLOTH_TAURI_UPDATE", "1"),
             ("UNSLOTH_PROGRESS_PERCENT_STEP", "5"),

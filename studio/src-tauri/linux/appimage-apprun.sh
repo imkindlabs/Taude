@@ -70,7 +70,7 @@ unsloth_host_env() {
 # UNSLOTH_APPIMAGE_WEBKIT=auto (default) uses a host WebKitGTK >= 2.54 when the probe proves the
 # host stack loads and its GStreamer has autoaudiosink; host forces it;
 # bundled, or anything else, keeps the bundle.
-unsloth_host_exe="$APPDIR/usr/bin/host/unsloth-studio"
+unsloth_host_exe="$APPDIR/usr/bin/host/bleep"
 unsloth_webkit_request="${UNSLOTH_APPIMAGE_WEBKIT:-auto}"
 unsloth_webkit_mode=bundled
 unsloth_webkit_detail=
@@ -183,7 +183,7 @@ fi
 UNSLOTH_APPIMAGE_WEBKIT_MODE="$unsloth_webkit_mode"
 UNSLOTH_APPIMAGE_WEBKIT_REASON="$unsloth_webkit_reason"
 export UNSLOTH_APPIMAGE_WEBKIT_MODE UNSLOTH_APPIMAGE_WEBKIT_REASON
-printf 'unsloth-studio: AppImage WebKitGTK runtime=%s (%s)\n' \
+printf 'bleep: AppImage WebKitGTK runtime=%s (%s)\n' \
   "$unsloth_webkit_mode" "$unsloth_webkit_detail" >&2
 
 # A relaunch inherits this launch's atk-bridge default; drop it so the new launch re-decides.
@@ -199,7 +199,7 @@ if [ "$unsloth_webkit_mode" = bundled ]; then
       NO_AT_BRIDGE=1
       UNSLOTH_APPIMAGE_NO_AT_BRIDGE=1
       export NO_AT_BRIDGE UNSLOTH_APPIMAGE_NO_AT_BRIDGE
-      printf 'unsloth-studio: atk-bridge off on KDE (#15260); set NO_AT_BRIDGE=0 to keep it\n' >&2
+      printf 'bleep: atk-bridge off on KDE (#15260); set NO_AT_BRIDGE=0 to keep it\n' >&2
     fi
     ;;
   esac
@@ -212,8 +212,8 @@ if [ "$unsloth_webkit_mode" = host ]; then
   unsloth_host_env
   unset unsloth_hook_appdir unsloth_host_exe unsloth_webkit_request unsloth_webkit_mode \
     unsloth_webkit_detail unsloth_webkit_reason
-  exec "$APPDIR/usr/bin/host/unsloth-studio" "$@"
+  exec "$APPDIR/usr/bin/host/bleep" "$@"
 fi
 unset unsloth_hook_appdir unsloth_host_exe unsloth_webkit_request unsloth_webkit_mode \
   unsloth_webkit_detail unsloth_webkit_reason
-exec "$APPDIR/usr/bin/unsloth-studio" "$@"
+exec "$APPDIR/usr/bin/bleep" "$@"

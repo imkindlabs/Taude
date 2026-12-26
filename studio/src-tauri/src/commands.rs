@@ -105,7 +105,7 @@ async fn managed_install_not_ready_after_repair() -> Option<String> {
 }
 
 fn repair_not_ready_message(reason: &str) -> String {
-    format!("Repair finished, but Unsloth install is still not desktop-ready ({reason}).")
+    format!("Repair finished, but Bleep install is still not desktop-ready ({reason}).")
 }
 
 fn should_emit_repair_failed(msg: &str) -> bool {
@@ -115,16 +115,16 @@ fn should_emit_repair_failed(msg: &str) -> bool {
 fn external_conflict_message(conflict: &crate::preflight::ExternalBackendConflict) -> String {
     match conflict.reason.as_str() {
         "desktop_owned_backend_active" => format!(
-            "A desktop-owned Unsloth server for this install is already running on port {}. Quit the other desktop app instance, then try again.",
+            "A desktop-owned Bleep server for this install is already running on port {}. Quit the other desktop app instance, then try again.",
             conflict.port
         ),
         // Do not describe a backend from an unknown install as terminal-started.
         "ambiguous_root_external_backend_active" => format!(
-            "An Unsloth server is already running on port {}, and this app cannot confirm which install it belongs to. Stop that server, then try again.",
+            "A Bleep server is already running on port {}, and this app cannot confirm which install it belongs to. Stop that server, then try again.",
             conflict.port
         ),
         _ => format!(
-            "An Unsloth server for this install is already running from a terminal on port {}. Stop that server, or run `unsloth studio update` from that terminal before using desktop repair/update.",
+            "A Bleep server for this install is already running from a terminal on port {}. Stop that server, or run `unsloth studio update` from that terminal before using desktop repair/update.",
             conflict.port
         ),
     }
@@ -724,7 +724,7 @@ pub async fn start_install(
 ) -> Result<(), String> {
     if has_owned_backend(&backend_state)? {
         return Err(
-            "The Unsloth backend is still running. Stop it before starting installation."
+            "The Bleep backend is still running. Stop it before starting installation."
                 .to_string(),
         );
     }
@@ -823,7 +823,7 @@ pub async fn attached_update_blocker(port: u16) -> Option<String> {
     }
     (!crate::preflight::attachable_backend_on(port).await).then(|| {
         format!(
-            "Port {port} no longer serves the Unsloth server this app was connected to, so nothing was stopped. Quit and reopen the app, then try again."
+            "Port {port} no longer serves the Bleep server this app was connected to, so nothing was stopped. Quit and reopen the app, then try again."
         )
     })
 }
@@ -854,6 +854,10 @@ pub async fn start_backend_update(
     diagnostics: tauri::State<'_, DiagnosticsState>,
 ) -> Result<(), String> {
     info!("start_backend_update command called");
+
+    if crate::brand::BUNDLED_SERVER {
+        return Err("The server is updated together with the app.".to_string());
+    }
 
     if install_state
         .lock()
@@ -956,11 +960,13 @@ pub async fn start_managed_repair(
     let repair_group_id = install::take_pending_repair_group_for_resume(&install_state)
         .unwrap_or_else(|| diagnostics::begin_repair_group(&diagnostics_state));
 
-    let update_result = if force_installer {
+    // Upstream's update would replace the server this app ships with.
+    let installer_only = force_installer || crate::brand::BUNDLED_SERVER;
+    let update_result = if installer_only {
         let _ = app.emit("repair-progress", "Running bundled installer...");
         Ok(())
     } else {
-        let _ = app.emit("repair-progress", "Updating existing Unsloth install...");
+        let _ = app.emit("repair-progress", "Updating existing Bleep install...");
         let update_app = app.clone();
         let update_state = update_state.inner().clone();
         let update_diagnostics = diagnostics_state.clone();
@@ -978,7 +984,7 @@ pub async fn start_managed_repair(
     };
 
     match update_result {
-        Ok(()) if force_installer => {}
+        Ok(()) if installer_only => {}
         Ok(()) => match managed_install_not_ready_after_repair().await {
             None => {
                 info!("Managed repair complete after update");
@@ -998,7 +1004,7 @@ pub async fn start_managed_repair(
                 );
                 let _ = app.emit(
                     "repair-progress",
-                    "Update finished, but Unsloth is still not ready. Running bundled installer...",
+                    "Update finished, but Bleep is still not ready. Running bundled installer...",
                 );
             }
         },
@@ -1210,7 +1216,7 @@ mod tests {
     fn a_repair_that_ends_not_ready_names_the_reason() {
         assert_eq!(
             super::repair_not_ready_message("studio_install_incomplete"),
-            "Repair finished, but Unsloth install is still not desktop-ready (studio_install_incomplete)."
+            "Repair finished, but Bleep install is still not desktop-ready (studio_install_incomplete)."
         );
     }
 

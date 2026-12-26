@@ -59,7 +59,7 @@ ${StrLoc}
 !define PRODUCTNAME "{{product_name}}"
 
 ; Stable across display-name changes.
-!define INSTALLIDENTITY "Unsloth Studio (Desktop)"
+!define INSTALLIDENTITY "Bleep"
 !define VERSION "{{version}}"
 !define VERSIONWITHBUILD "{{version_with_build}}"
 !define HOMEPAGE "{{homepage}}"
@@ -550,7 +550,7 @@ Function .onInit
       ${AndIf} $UpdateMode != 1
     !endif
       ${If} $PassiveMode != 1
-        MessageBox MB_OK|MB_ICONINFORMATION 'This installer is for a different processor. To install Unsloth on this PC, download Unsloth-Desktop-Windows.exe.$\r$\n$\r$\nhttps://unsloth.ai/download/windows' /SD IDOK
+        MessageBox MB_OK|MB_ICONINFORMATION 'This installer is for a different processor. To install Bleep on this PC, download the Windows x64 installer.$\r$\n$\r$\nhttps://unsloth.ai/download/windows' /SD IDOK
       ${EndIf}
       SetErrorLevel 1633 ; ERROR_INSTALL_PLATFORM_UNSUPPORTED
       Quit

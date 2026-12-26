@@ -14,8 +14,8 @@ use tauri::Manager;
 
 /// Holds `off`; missing means on.
 const SETTING_FILE: &str = "release-video-memory-v1";
-const RULE_FILE: &str = ".nv/nvidia-application-profiles-rc.d/unsloth-studio";
-const RULE: &str = r#"# Written by Unsloth. Turn it off in Settings > Appearance > Rendering.
+const RULE_FILE: &str = ".nv/nvidia-application-profiles-rc.d/bleep";
+const RULE: &str = r#"# Written by Bleep. Turn it off in Settings > Appearance > Rendering.
 {
     "rules": [
         {
