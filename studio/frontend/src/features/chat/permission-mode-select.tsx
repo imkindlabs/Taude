@@ -6,7 +6,7 @@ import "@/i18n/en/surfaces";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type { ComponentType } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useFullAccessAllowed } from "@/features/auth/account-session";
+import { useFullAccessAllowed, useIsAccountOwner } from "@/features/auth/account-session";
 import { useSettingsDialogStore } from "@/features/settings";
 import { type TranslationKey, useT } from "@/i18n";
 
@@ -389,7 +389,8 @@ export function PermissionModeMenuItems({
   onRequestFullAccess: () => void;
 }) {
   const t = useT();
-  const { permissionMode, options } = useAccountPermissionMode();
+  const { permissionMode, options, locked } = useAccountPermissionMode();
+  const owner = useIsAccountOwner();
   const setPermissionMode = useChatRuntimeStore((s) => s.setPermissionMode);
 
   return (
@@ -436,6 +437,21 @@ export function PermissionModeMenuItems({
           ) : null}
         </DropdownMenuItem>
       ))}
+      {locked && owner ? (
+        <DropdownMenuItem
+          data-more-access=""
+          onSelect={() => useSettingsDialogStore.getState().openDialog("sandbox")}
+          className="items-start gap-2 py-2"
+        >
+          <ShieldAlertGlyph className="mt-[calc(0.14rem*var(--ui-font-scale,1))] size-[calc(var(--ui-icon-size)*1.15)] shrink-0 text-muted-foreground" />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-ui-13 leading-tight">{t("settings.general.permissions.names.full")}…</span>
+            <span className="text-xs font-normal leading-snug text-muted-foreground">
+              Needs the folder lock turned off in Settings
+            </span>
+          </span>
+        </DropdownMenuItem>
+      ) : null}
     </>
   );
 }
