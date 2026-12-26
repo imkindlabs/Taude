@@ -243,7 +243,7 @@ def test_a_renamed_model_reports_the_level_its_template_uses_when_none_is_sent(t
 
 def test_a_template_without_thinking_reports_none_and_a_missing_one_reports_nothing():
     assert _capabilities([{"id": "m"}], {"m": "{{ messages[0].content }}"})[0] == [
-        {"id": "m", "reasoning": None}
+        {"id": "m", "reasoning": None, "context_length": None}
     ]
     assert _capabilities([{"id": "m"}], {})[0] == []
 

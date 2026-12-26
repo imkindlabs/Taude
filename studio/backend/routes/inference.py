@@ -35131,7 +35131,7 @@ async def _start_connection_server(provider_id: Optional[str], base_url: Optiona
     """Bring up the server behind a connection that has a start file, before anything is sent to it."""
     from core.inference import start_file
 
-    if not provider_id or not start_file.on_this_computer(base_url):
+    if not provider_id or not start_file.on_this_computer(base_url) or start_file.saved_for(provider_id) is None:
         return
     config = await asyncio.to_thread(providers_db.get_provider, provider_id)
     if config is None or not config["is_enabled"] or config["base_url"] != base_url:
