@@ -119,7 +119,6 @@ import {
 } from "@/components/assistant-ui/thread-message-slot";
 import { ComposerModelPicker } from "@/components/assistant-ui/composer-model-picker/composer-model-picker";
 import { useComposerModelPickerSource } from "@/components/assistant-ui/composer-model-picker/context";
-import { SidePanelAnnouncement } from "@/components/assistant-ui/side-panel-announcement";
 import {
   PlusMenuHint,
   finishPlusMenuHint,
@@ -3487,9 +3486,6 @@ const ThreadWelcome: FC<{
         {composerAtBottom ? (
           <div className="aui-thread-welcome-message flex w-full flex-col justify-center">
             {greetingRow}
-            {!hideComposer && !incognito && (
-              <SidePanelAnnouncement className="mt-[calc(28px*var(--ui-space-scale,1))]" />
-            )}
           </div>
         ) : (
           <>
@@ -3503,10 +3499,6 @@ const ThreadWelcome: FC<{
             </div>
             <div className="aui-thread-welcome-message relative flex w-full flex-col">
               {!hideComposer && <ComposerAnimated threadId={threadId} />}
-              {/* Out of flow, so the composer stays centred by its own box. */}
-              {!hideComposer && !incognito && (
-                <SidePanelAnnouncement className="absolute inset-x-0 top-full mt-[calc(28px*var(--ui-space-scale,1))]" />
-              )}
             </div>
             <div
               aria-hidden="true"

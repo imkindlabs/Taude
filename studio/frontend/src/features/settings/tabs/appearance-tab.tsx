@@ -3,7 +3,6 @@
 
 // Keep the background settings UI in this lazy tab, outside the chat startup barrel.
 // eslint-disable-next-line no-restricted-imports
-import { HolidaySettingsRow } from "@/features/holiday";
 import {
   ChatBackgroundControls,
   GlassControls,
@@ -221,7 +220,6 @@ export function AppearanceTab() {
             <ColorThemeSelect />
           </div>
         </SettingsRow>
-        <HolidaySettingsRow />
         <SettingsRow label={t("settings.appearance.custom.colors.accent")}>
           <ActiveColorControl
             colorKey="accent"
