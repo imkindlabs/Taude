@@ -157,6 +157,12 @@ function permissionUi(
   return { component, changes, levels, popups, opened, links };
 }
 
+/** The levels on offer, and the row that leads to Full access while the folder lock hides it. */
+const menuOf = (menu: StubElement) => {
+  const [levels, more] = menu.props.children as [StubElement[], StubElement | null];
+  return { levels, more };
+};
+
 for (const loginMode of ["single", "multi"]) {
   for (const owner of [true, false]) {
     test(`${loginMode} permission menu allows full access only for the owner (${owner})`, () => {
@@ -164,8 +170,7 @@ for (const loginMode of ["single", "multi"]) {
       const menu = ui.component.PermissionModeMenuItems({
         onRequestFullAccess() {},
       });
-      const rows = menu.props.children as StubElement[];
-      assert.equal(rows.length, owner ? 4 : 3);
+      assert.equal(menuOf(menu).levels.length, owner ? 4 : 3);
       assert.deepEqual(ui.changes, owner ? [] : ["auto"]);
       const dialog = ui.component.FullAccessConfirmDialog({
         open: true,
@@ -210,7 +215,7 @@ test("the folder lock leaves the three everyday levels, and Plan only is for a f
   const offered = (mode: string, options: { locked?: boolean; codeWorkspace?: boolean }) => {
     const ui = permissionUi(true, mode, "single", null, "high", options);
     const menu = ui.component.PermissionModeMenuItems({ onRequestFullAccess() {} });
-    return [(menu.props.children as StubElement[]).length, ui.changes];
+    return [menuOf(menu).levels.length, ui.changes];
   };
   assert.deepEqual(offered("ask", { locked: true, codeWorkspace: true }), [3, []]);
   assert.deepEqual(offered("ask", { locked: true }), [2, []]);
@@ -218,6 +223,16 @@ test("the folder lock leaves the three everyday levels, and Plan only is for a f
   // A looser level saved before the lock came on falls back; a tighter one is kept.
   assert.deepEqual(offered("off", { locked: true })[1], ["auto"]);
   assert.deepEqual(offered("plan", { locked: true })[1], []);
+});
+
+test("the locked menu says where Full access went, to the owner only", () => {
+  const more = (owner: boolean, locked: boolean) => {
+    const ui = permissionUi(owner, "auto", "single", null, "high", { locked });
+    return menuOf(ui.component.PermissionModeMenuItems({ onRequestFullAccess() {} })).more;
+  };
+  assert.ok(more(true, true));
+  assert.equal(more(true, false), null);
+  assert.equal(more(false, true), null);
 });
 
 test("the folder lock hides the sandbox level: there is only one", () => {
@@ -246,12 +261,14 @@ for (const [name, capability] of [
 ] as const) {
   test(`picking Run automatically with ${name} applies it, with no popup and no row hint`, () => {
     const ui = permissionUi(true, "auto", "single", capability);
-    const rows = ui.component.PermissionModeMenuItems({
-      onRequestFullAccess() {
-        assert.fail("not Full access");
-      },
-    }).props.children as StubElement[];
-    const off = rows[2];
+    const { levels } = menuOf(
+      ui.component.PermissionModeMenuItems({
+        onRequestFullAccess() {
+          assert.fail("not Full access");
+        },
+      }),
+    );
+    const off = levels[2];
     (off.props.onSelect as () => void)();
     assert.deepEqual(ui.changes, ["off"]);
     assert.deepEqual(ui.popups, []);
