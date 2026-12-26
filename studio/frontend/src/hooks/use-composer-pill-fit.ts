@@ -86,6 +86,8 @@ export function useComposerPillFit(forceCompact: boolean) {
 
   const measure = useCallback(
     (el: HTMLElement) => {
+      // Read by the message box: a pill needs the second row an empty box otherwise folds away.
+      el.parentElement?.toggleAttribute("data-pills", el.querySelector(".composer-pill-btn") !== null);
       const next = measurePillCompact(el, forceCompact);
       setCompact((prev) => (prev === next ? prev : next));
     },

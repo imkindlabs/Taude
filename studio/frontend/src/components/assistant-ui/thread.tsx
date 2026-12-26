@@ -36,7 +36,6 @@ import {
 } from "@/features/chat/utils/queued-text-attachments";
 import { getAuthSessionEpoch, useIsAccountOwner } from "@/features/auth";
 import {
-  useChatWelcomeShown,
   useMarkChatWelcome,
   useThreadGlassCover,
 } from "@/features/chat-background";
@@ -671,7 +670,6 @@ import { extractTaggedText, updateThreadMessage } from "@/features/chat/utils/up
 import { useComposerPillFit } from "@/hooks/use-composer-pill-fit";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
-  COMPOSER_MIN_ROWS,
   useComposerMaxRows,
 } from "@/hooks/use-composer-rows";
 import { useUiSpaceScale } from "@/hooks/use-ui-space-scale";
@@ -3874,13 +3872,8 @@ const Composer: FC<{
       !thread.isLoading &&
       (threadId == null || threads.mainThreadId === threadId),
   );
-  // Empty saved chats and the floating chat have no welcome.
-  const welcomeShown = useChatWelcomeShown();
-  const newChatPage = threadEmpty && welcomeShown;
-  const minEditorHeight = Math.round(
-    (16 + 24 * (threadEmpty ? COMPOSER_MIN_ROWS : 1) - (newChatPage ? 8 : 0)) *
-      uiSpaceScale,
-  );
+  // One row everywhere: an empty box is a slim line, and it grows with what is typed.
+  const minEditorHeight = Math.round(40 * uiSpaceScale);
   const maxRows = useComposerMaxRows(24 * uiSpaceScale);
   const [editorHeight, setEditorHeight] = useState(40);
   const [isWritingExpanded, setIsWritingExpanded] = useState(false);
@@ -4209,6 +4202,8 @@ const Composer: FC<{
   const hasQuotes = quoteCount > 0 && !overlay;
   const hasSendableContent =
     composerText.trim().length > 0 || hasAttachments || hasPendingAudio || hasQuotes;
+  const slim =
+    !hasSendableContent && composerText.length === 0 && !isDictating && !isWritingExpanded && !overlay;
   const composerAcceptsQueueing =
     !hasPendingAudio &&
     !isComposing &&
@@ -6644,8 +6639,9 @@ const Composer: FC<{
       {!isDictating ? <ComposerDraftPreview text={composerText} /> : null}
       <div
         className="unsloth-composer-line"
-        // The permission pill is always visible, so stay two-row unless dictating.
         data-expanded={!isDictating ? "true" : "false"}
+        // Nothing typed or added: the buttons share the text's line. Pills still open the second row (index.css).
+        data-slim={slim ? "true" : undefined}
         data-dictating={isDictating ? "true" : undefined}
       >
         <div
@@ -6669,7 +6665,6 @@ const Composer: FC<{
             <div
               ref={editorRef}
               className="unsloth-composer-editor"
-              data-new-chat={newChatPage || undefined}
               style={
                 {
                   "--composer-editor-height": `${composerText.length === 0 ? minEditorHeight : Math.max(minEditorHeight, editorHeight)}px`,

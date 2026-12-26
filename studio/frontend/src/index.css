@@ -3654,6 +3654,11 @@ html[data-chat-font] .aui-root {
 		transition-property: none !important;
 	}
 
+	/* Except the row of buttons, which slides between the text's own line and a line below it. */
+	.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
+		transition: margin-top 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+	}
+
 	/* One line when empty, two rows when filled, so the textarea never remounts. */
 	.unsloth-composer-line {
 		@apply flex w-full flex-wrap items-center gap-0.5 px-1;
@@ -3691,8 +3696,63 @@ html[data-chat-font] .aui-root {
 		padding-bottom: calc(0.5rem * var(--ui-space-scale, 1));
 	}
 
+	/* A margin, not a row gap: an empty box pulls this row up over the text's line. */
 	.unsloth-composer-line[data-expanded="true"] {
-		row-gap: calc(0.375rem * var(--ui-space-scale, 1));
+		row-gap: 0;
+	}
+
+	.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
+		margin-top: calc(0.375rem * var(--ui-space-scale, 1));
+	}
+
+	/* Empty: one slim line, plus on the left and the mic on the right. A pill needs its own row. */
+	.unsloth-composer-line[data-slim]:not([data-pills]) {
+		& :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
+			margin-top: calc(-2.5rem * var(--ui-space-scale, 1));
+			z-index: 1;
+		}
+
+		& .unsloth-composer-editor .unsloth-composer-input {
+			padding-inline: calc(2.5rem * var(--ui-space-scale, 1)) calc(5.5rem * var(--ui-space-scale, 1));
+		}
+
+		/* Nothing to send yet. */
+		& .aui-composer-action-wrapper > .aui-composer-send:disabled {
+			display: none;
+		}
+	}
+
+	.unsloth-composer-line .aui-composer-action-wrapper > .aui-composer-send {
+		animation: composer-send-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes composer-send-in {
+		from {
+			opacity: 0;
+			transform: scale(0.7);
+		}
+	}
+
+	/* The first letter glides over from beside the plus. A transform, so nothing is measured mid-way. */
+	.unsloth-composer-line[data-expanded="true"]:not([data-slim]) .unsloth-composer-input:not(:placeholder-shown) {
+		animation: composer-first-letter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes composer-first-letter {
+		from {
+			transform: translateX(calc(2.1rem * var(--ui-space-scale, 1)));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
+			transition: none !important;
+		}
+
+		.unsloth-composer-line[data-expanded="true"] .unsloth-composer-input,
+		.unsloth-composer-line .aui-composer-action-wrapper > .aui-composer-send {
+			animation: none !important;
+		}
 	}
 
 	.unsloth-composer-line[data-expanded="true"] .unsloth-composer-left {
@@ -3717,7 +3777,7 @@ html[data-chat-font] .aui-root {
 		width: 100%;
 		height: var(
 			--composer-editor-height,
-			calc(64px * var(--ui-space-scale, 1))
+			calc(40px * var(--ui-space-scale, 1))
 		);
 		transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
@@ -3728,11 +3788,6 @@ html[data-chat-font] .aui-root {
 		max-height: 100% !important;
 		/* Reserved before typing, or the toggle appearing would reflow the text. */
 		padding-right: calc(2.625rem * var(--ui-space-scale, 1));
-	}
-
-	/* Pairs with minEditorHeight's 8px new chat trim. */
-	.unsloth-composer-line .unsloth-composer-editor[data-new-chat] .unsloth-composer-input {
-		padding-bottom: calc(0.5rem * var(--ui-space-scale, 1) - 8px);
 	}
 
 	/* Not while the frame eases to a new height (markComposerScrollEdges). */
@@ -3772,7 +3827,7 @@ html[data-chat-font] .aui-root {
 	/* --composer-fill-height: useExpandedComposerFill; the clamp is the first-frame fallback. */
 	[data-writing-expanded="true"] .unsloth-composer-editor {
 		height: max(
-			var(--composer-editor-height, calc(64px * var(--ui-space-scale, 1))),
+			var(--composer-editor-height, calc(40px * var(--ui-space-scale, 1))),
 			var(--composer-fill-height, clamp(8rem, calc(80svh - 12rem), 42rem))
 		);
 		/* Instant: easing in read as the bottom edge creeping. */

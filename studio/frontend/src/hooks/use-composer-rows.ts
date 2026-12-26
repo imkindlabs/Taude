@@ -3,7 +3,6 @@
 
 import { useSyncExternalStore } from "react";
 
-export const COMPOSER_MIN_ROWS = 2;
 const COMPOSER_MAX_ROWS = 10;
 const COMPOSER_FLOOR_ROWS = 3;
 const COMPOSER_VIEWPORT_SHARE = 0.3;

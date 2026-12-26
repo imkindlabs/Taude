@@ -160,23 +160,11 @@ test("the titlebar reserves room for its controls, which stay in the band", () =
   );
 });
 
-test("the composer's two-row floor is two rows at any size", () => {
+test("the composer's one-row floor is one row at any size", () => {
   // The editor box wins over the input's min-height, so the clamps and the JS floor move together.
   const clamps = CSS.match(/calc\(40px \* var\(--ui-space-scale, 1\)\)/g) ?? [];
-  assert.equal(clamps.length, 1, "a 40px composer clamp is still fixed");
-  const frames = CSS.match(/calc\(64px \* var\(--ui-space-scale, 1\)\)/g) ?? [];
-  assert.equal(frames.length, 2, "the editor frame fallback is not two rows");
-  assert.match(
-    readSrc("components/assistant-ui/thread.tsx"),
-    /\(16 \+ 24 \* \(threadEmpty \? COMPOSER_MIN_ROWS : 1\) - \(newChatPage \? 8 : 0\)\) \*\s+uiSpaceScale/,
-    "a conversation's composer is not one row",
-  );
-  assert.match(readSrc("components/assistant-ui/thread.tsx"), /const newChatPage = threadEmpty && welcomeShown;/);
-  assert.match(readSrc("components/assistant-ui/thread.tsx"), /data-new-chat=\{newChatPage \|\| undefined\}/);
-  assert.match(
-    readSrc("index.css"),
-    /\.unsloth-composer-editor\[data-new-chat\] \.unsloth-composer-input \{\s+padding-bottom: calc\(0\.5rem \* var\(--ui-space-scale, 1\) - 8px\);/,
-  );
+  assert.equal(clamps.length, 3, "a 40px composer clamp is still fixed");
+  assert.match(readSrc("components/assistant-ui/thread.tsx"), /const minEditorHeight = Math\.round\(40 \* uiSpaceScale\);/);
   assert.match(
     readSrc("features/chat/shared-composer.tsx"),
     /Math\.round\(\(16 \+ 24\) \* uiSpaceScale\)/,
