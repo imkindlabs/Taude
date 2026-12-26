@@ -31,6 +31,10 @@ Run a model on your own computer, or bring an API key.
   access, once you turn the folder lock off.
 - **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
   opens and stops it when it closes. [How](#connect-a-model).
+- **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
+  pull request from the folder you are working in. Bleep asks before each change, and keeps a pasted sign-in encrypted.
+- **Hide things before you send them.** Draw on a picture you attached, point at a detail, or cover private parts with a
+  solid box, pixels, blur or a brush. What you cover is gone from the picture that is sent.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **See what's going on.** Tokens per second on every answer, a small circle that shows how full the context is, and a
   Faster to Smarter slider for models that can think longer.
@@ -115,7 +119,7 @@ commands yet. Commands can still use the internet, so the lock protects your oth
 1. **Now:** chat, code, folder lock and web search on Windows
 2. **Remote control:** follow a task and approve changes from your phone
 3. **Android app** with notifications
-4. **GitHub:** pull requests, checks and GitHub Actions
+4. **More GitHub:** watch the checks, fix failing ones, and GitHub Actions
 5. **Stronger coding tools**, then many sessions at once
 6. **Mac and Linux**
 
