@@ -219,10 +219,14 @@ async def _run(thread_id: str, request: Any, subject: str) -> None:
     last: Optional[str] = None
     try:
         while True:
+            seen = revision(thread_id)
+            # Looked at first: whoever stops an answer to send now writes that down before stopping it.
+            active = await asyncio.to_thread(runs.list_active, thread_id)
             rows = [r for r in await asyncio.to_thread(_rows, thread_id) if not r["held"]]
             if not rows:
+                if revision(thread_id) != seen:
+                    continue
                 return
-            active = await asyncio.to_thread(runs.list_active, thread_id)
             if active:
                 last = active[-1]["id"]
                 await asyncio.sleep(_LOOK_SECONDS)
@@ -232,7 +236,8 @@ async def _run(thread_id: str, request: Any, subject: str) -> None:
                 ended = await asyncio.to_thread(runs.get_run_state, last)
                 if ended is not None and ended["status"] in ("cancelled", "failed"):
                     await asyncio.to_thread(_hold, thread_id)
-                    return
+                    last = None
+                    continue
             await _send(thread_id, first, request, subject)
             last = json.loads(first["body_json"])["runId"]
     except Exception:  # noqa: BLE001 - nothing may be lost: what is left stays, held

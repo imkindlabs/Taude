@@ -503,9 +503,10 @@ class _Runs:
     """Answers going on, as the store tells them."""
 
     def __init__(self):
-        self.active, self.ended = [], {}
+        self.active, self.ended, self.looks = [], {}, 0
 
     def list_active(self, _thread_id):
+        self.looks += 1
         return [{"id": run} for run in self.active]
 
     def get_run_state(self, run_id):
@@ -540,7 +541,7 @@ def waiting_chat(monkeypatch, linked):
 
 
 async def _until(done):
-    for _ in range(300):
+    for _ in range(1000):
         if done():
             return
         await asyncio.sleep(0.01)
@@ -584,7 +585,7 @@ def test_after_a_stop_the_rest_waits_for_a_word(waiting_chat, ending):
 
     async def go():
         queue.pump("t1", None, "unsloth")
-        await asyncio.sleep(0.03)
+        await _until(lambda: runs.looks > 1)
         runs.end(ending)
         await _until(lambda: all(held for _text, held in _texts()))
         assert sent == []
@@ -607,13 +608,35 @@ def test_send_now_goes_after_the_stop_it_caused(waiting_chat):
 
     async def go():
         queue.pump("t1", None, "unsloth")
-        await asyncio.sleep(0.03)
+        await _until(lambda: runs.looks > 1)
         queue.send_now("t1", None)
         runs.end("cancelled")
-        await _until(lambda: len(sent) == 1)
+        await _until(lambda: len(sent) == 1 and not queue.waiting("t1"))
 
     asyncio.run(go())
     assert not queue.send_now("t1", None)
+
+
+def test_send_now_while_the_queue_is_being_read(waiting_chat, monkeypatch):
+    runs, sent, add, _device = waiting_chat
+    runs.active.append("first")
+    add("One", 1)
+    read, raced = queue._rows, []
+
+    def rows(thread_id):
+        found = read(thread_id)
+        if runs.looks > 2 and not raced:
+            raced.append(True)
+            queue.send_now("t1", None)
+            runs.end("cancelled")
+        return found
+
+    async def go():
+        monkeypatch.setattr(queue, "_rows", rows)
+        queue.pump("t1", None, "unsloth")
+        await _until(lambda: len(sent) == 1 and not queue.waiting("t1"))
+
+    asyncio.run(go())
 
 
 def test_a_phone_that_was_turned_down_sends_nothing_more(waiting_chat):
