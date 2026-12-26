@@ -193,6 +193,8 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
         "tps": timing.get("tokensPerSecond") or server.get("predicted_per_second"),
         "tokens": timing.get("tokenCount") or usage.get("completionTokens"),
         "thought": metadata.get("reasoningDuration"),
+        # How much of the model's memory for this chat is in use after it.
+        "used": usage.get("contextTokens") or usage.get("totalTokens"),
     }
     incomplete = metadata.get("incomplete")
     if isinstance(incomplete, dict) and incomplete.get("reason"):
@@ -209,7 +211,7 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
         if fold.error:
             out["error"] = fold.error[:600]
         if fold.context:
-            out["context"] = fold.context
+            out["used"] = fold.context.get("context_tokens") or out["used"]
     return {key: value for key, value in out.items() if value not in (None, "")}
 
 

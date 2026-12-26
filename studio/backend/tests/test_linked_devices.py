@@ -222,6 +222,7 @@ def test_a_wrong_clock_is_told_the_time(linked):
     ("level", "method", "path", "allowed"),
     [
         ("watch", "GET", "/api/linked/home", True),
+        ("watch", "GET", "/api/linked/machine", True),
         ("watch", "POST", "/api/linked/turn", False),
         ("watch", "POST", "/api/linked/approve", False),
         ("chat", "POST", "/api/linked/approve", True),
@@ -706,3 +707,43 @@ def test_the_effort_bar_shows_only_levels_the_model_has(monkeypatch):
     assert efforts.connection_stops("openai", "Big") == ["low", "high", "xhigh"]
     assert efforts.connection_stops("openai", "small") == []
     assert efforts.connection_stops("openai", "never heard of it") == []
+
+
+@pytest.mark.parametrize("worktree", [False, True])
+def test_the_branch_is_read_without_starting_git(tmp_path, worktree):
+    from core.linked_devices.overview import branch_of
+
+    folder = tmp_path / "shop"
+    folder.mkdir()
+    state = folder / ".git"
+    if worktree:
+        state = tmp_path / "main" / ".git" / "worktrees" / "shop"
+        (folder / ".git").write_text(f"gitdir: {state}\n", encoding = "utf-8")
+    assert branch_of(str(folder)) is None
+    state.mkdir(parents = True)
+    (state / "HEAD").write_text("ref: refs/heads/fix/cart\n", encoding = "utf-8")
+    assert branch_of(str(folder)) == "fix/cart"
+    (state / "HEAD").write_text("0123456789abcdef0123456789abcdef01234567\n", encoding = "utf-8")
+    assert branch_of(str(folder)) is None
+    assert branch_of(None) is None
+
+
+def test_a_question_in_the_list_says_when_it_was_shortened(monkeypatch):
+    """A phone only allows what it could show whole, so it has to know that there is more."""
+    from core.linked_devices import overview, view
+
+    long = {"toolApprovalId": "a1", "toolCallId": "c1", "toolName": "terminal", "args": {"command": "x" * 200_000}}
+    args, cut = view._args(long)
+    assert cut and len(args["command"]) < 200_000
+    args, cut = view._args({**long, "args": {"command": "ls"}})
+    assert args == {"command": "ls"} and not cut
+
+
+def test_how_the_computer_is_doing():
+    from core.linked_devices import machine
+
+    now = machine.reading()
+    assert 0 < now["memory"]["used"] <= now["memory"]["total"]
+    assert now["disk"]["free"] <= now["disk"]["total"]
+    # Nothing in it names the person, the folders or what is open.
+    assert set(now) == {"memory", "app", "busy", "cards", "disk"}

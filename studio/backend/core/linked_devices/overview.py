@@ -9,6 +9,7 @@ import asyncio
 import json
 import time
 from functools import partial
+from pathlib import Path
 from typing import Any, AsyncIterator, Optional
 
 from core.linked_devices import queue, view
@@ -145,6 +146,22 @@ def _plain(content_json: Optional[str]) -> str:
     return " ".join(last.split())[:SNIPPET_CHARS]
 
 
+def branch_of(folder: Optional[str]) -> Optional[str]:
+    """The branch a folder is on, from git's own small file: this is asked often, so git is not started."""
+    if not folder:
+        return None
+    try:
+        place = Path(folder) / ".git"
+        if place.is_file():
+            # A worktree's folder only says where its state is kept.
+            place = (place.parent / place.read_text(encoding = "utf-8").partition("gitdir:")[2].strip()).resolve()
+        head = (place / "HEAD").read_text(encoding = "utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        return None
+    name = head.partition("ref: refs/heads/")[2]
+    return name or None
+
+
 def home(watch: RunWatch, *, archived: bool = False) -> dict:
     from storage import studio_db
 
@@ -185,11 +202,19 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
             row["state"] = "ask" if ask else "work"
             row["line"] = step_line(ask) if ask else _doing(fold)
             if ask:
+                args, cut = view._args(ask)
                 row["ask"] = {
                     "id": ask["toolApprovalId"],
                     "tool": ask.get("toolName"),
-                    "args": view._args(ask)[0],
+                    "args": args,
+                    # Where the whole of it is, for a question too long for the list.
+                    "message": run["assistant_message_id"],
+                    "step": str(ask.get("toolCallId") or ""),
                 }
+                if cut:
+                    row["ask"]["cut"] = True
+                if isinstance(ask.get("sandboxPaths"), dict):
+                    row["ask"]["paths"] = ask["sandboxPaths"]
         rows.append(row)
     return {
         "threads": rows,
@@ -199,7 +224,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
                 "name": p["name"],
                 "code": p["id"] in code,
                 "folder": p.get("workingFolderDisplay") or p.get("workingFolder"),
-                "branch": p.get("workingFolderBranch"),
+                "branch": branch_of(p.get("workingFolder")),
                 "at": int(p.get("lastActivityAt") or p.get("updatedAt") or 0),
             }
             for p in projects
@@ -281,7 +306,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
             "id": project["id"],
             "name": project["name"],
             "code": bool(project.get("workingFolder")),
-            "branch": project.get("workingFolderBranch"),
+            "branch": branch_of(project.get("workingFolder")),
         }
     return {key: value for key, value in head.items() if value is not None}
 
