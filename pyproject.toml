@@ -20,8 +20,7 @@ authors = [
     {name = "Unsloth AI team"},
 ]
 maintainers = [
-    {name = "Daniel Han", email = "daniel@unsloth.ai"},
-    {name = "Michael Han", email = "info@unsloth.ai"},
+    {name = "Bleep contributors"},
 ]
 classifiers = [
     "Programming Language :: Python",
