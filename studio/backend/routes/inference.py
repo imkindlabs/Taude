@@ -52100,7 +52100,7 @@ def _count_chat_context_tokens(
     return total, parts, rendered.get("prompt")
 
 
-@router.get("/chat/prompt_parts")
+@studio_router.get("/chat/prompt_parts")
 async def chat_prompt_parts(
     thread_id: str = Query(min_length = 1, max_length = 200),
     current_subject: str = Depends(get_current_subject),
