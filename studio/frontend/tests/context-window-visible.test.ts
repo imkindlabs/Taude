@@ -130,11 +130,11 @@ test("an uncounted chat reports no per-turn rows", () => {
   );
 });
 
-test("the header renders the bar for single chats and active project threads", () => {
+test("the circle stands under the message box in chats and folders, new ones too", () => {
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(
     page,
-    /const showContextMeter =\s*showContextWindowUsage &&\s*\(view\.mode === "single" \|\|\s*\(view\.mode === "project" && activeThreadId != null\)\) &&\s*Boolean\(contextUsage \|\| contextWindowKnown \|\| \(isExternalModel && cloudContextWindow\)\);/,
+    /const showContextMeter =\s*showContextWindowUsage &&\s*\(view\.mode === "single" \|\| view\.mode === "project"\) &&\s*Boolean\(contextUsage \|\| contextWindowKnown \|\| \(isExternalModel && cloudContextWindow\)\);/,
   );
   // Under the message box, where the composer footer holds a place for it.
   assert.match(page, /contextMeterHost && showContextMeter && active && !baseBackgrounded && createPortal\(/);

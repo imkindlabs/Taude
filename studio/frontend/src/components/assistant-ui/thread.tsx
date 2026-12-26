@@ -3567,7 +3567,7 @@ const ComposerAnimated: FC<{
           disableQueue={disableQueue}
         />
       </div>
-      <ComposerFooter />
+      <ComposerFooter side={menuSide ?? "bottom"} />
     </div>
   );
 };
@@ -6521,7 +6521,7 @@ const Composer: FC<{
   const pills = useMemo(
     () => (
       <>
-        {codeWorkspace || mcpEnabledForChat ? (
+        {detached && (codeWorkspace || mcpEnabledForChat) ? (
           <PermissionModeComposerPill side={effectiveMenuSide} />
         ) : null}
         {effectiveDeepResearchEnabled ? (
@@ -6535,7 +6535,7 @@ const Composer: FC<{
         <KnowledgeBaseComposerButton side={effectiveMenuSide} />
       </>
     ),
-    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, mcpEnabledForChat],
+    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, mcpEnabledForChat, detached],
   );
   const attachments = useMemo(
     () => (
@@ -8182,7 +8182,8 @@ const ComposerRightControls: FC<{
       ref={controlsRef}
       className="aui-composer-action-wrapper flex shrink-0 items-center gap-1.5"
     >
-      <ComposerModelPicker side={menuSide} effortElsewhere={!inDetachedChat} />
+      {/* Everywhere else the model sits under the box, in ComposerFooter. */}
+      {inDetachedChat ? <ComposerModelPicker side={menuSide} /> : null}
       <ComposerPrimitive.If dictation={false}>
         {audioUploadBusy ? (
           <Button

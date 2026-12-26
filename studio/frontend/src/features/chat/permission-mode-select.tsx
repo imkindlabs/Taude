@@ -48,6 +48,7 @@ import {
   loadSandboxCapability,
   onSandboxCapabilityChange,
 } from "./api/sandbox-capability";
+import { PILL, ROW_ICON } from "./components/workspace-picker";
 import { SANDBOX_DOCS_URL, sandboxSwitchState } from "./sandbox-level";
 import {
   pickSandboxLevel,
@@ -665,8 +666,11 @@ export function PermissionModeDropdown({
 /** Full access routes through a confirm dialog at the chat-page root so it survives unmount. */
 export function PermissionModeComposerPill({
   side = "bottom",
+  underBox = false,
 }: {
   side?: "top" | "bottom";
+  /** Drawn like the folder and computer beside it, not like a pill in the box. */
+  underBox?: boolean;
 } = {}) {
   const t = useT();
   const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
@@ -681,20 +685,26 @@ export function PermissionModeComposerPill({
       <DropdownMenuTrigger asChild={true}>
         <button
           type="button"
-          className="composer-pill-btn composer-pill-permissions"
+          className={underBox ? PILL : "composer-pill-btn composer-pill-permissions"}
           data-pill-label={t(active.labelKey)}
           aria-label={t("permissionMenu.triggerLabel")}
           title={t("permissionMenu.change")}
         >
-          <span className="composer-pill-glyph">
-            <ActiveIcon className="size-[calc(15px*var(--ui-space-scale,1))]" strokeWidth={2} />
-          </span>
-          <span>{t(active.labelKey)}</span>
-          <HugeiconsIcon
-            icon={ChevronDownStandardIcon}
-            strokeWidth={1.5}
-            className="composer-pill-caret size-[calc(15px*var(--ui-space-scale,1))]"
-          />
+          {underBox ? (
+            <ActiveIcon className={ROW_ICON} strokeWidth={1.75} />
+          ) : (
+            <span className="composer-pill-glyph">
+              <ActiveIcon className="size-[calc(15px*var(--ui-space-scale,1))]" strokeWidth={2} />
+            </span>
+          )}
+          <span className="truncate">{t(active.labelKey)}</span>
+          {underBox ? null : (
+            <HugeiconsIcon
+              icon={ChevronDownStandardIcon}
+              strokeWidth={1.5}
+              className="composer-pill-caret size-[calc(15px*var(--ui-space-scale,1))]"
+            />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

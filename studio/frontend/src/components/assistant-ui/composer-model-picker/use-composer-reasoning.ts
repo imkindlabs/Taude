@@ -40,6 +40,8 @@ export interface ComposerReasoning {
   lockedOn: boolean;
   levels: SliderLevel[];
   value: string;
+  /** The level the model starts at, when it names one. */
+  usual: string | null;
   setValue: (value: string) => void;
   enabled: boolean;
   setEnabled: (next: boolean) => void;
@@ -214,6 +216,9 @@ export function useComposerReasoning(
       )
     : [];
   const value = sliderValue(enabled, effort, offStop);
+  const usual = isEffort
+    ? ((caps ? caps.fallbackEffort : localCaps ? localCaps.reasoningEffortDefault : reasoningEffortDefault) ?? null)
+    : null;
 
   const turnOn = (nextEffort?: ReasoningEffort) => {
     if (pane) {
@@ -303,6 +308,7 @@ export function useComposerReasoning(
     lockedOn,
     levels,
     value,
+    usual,
     setValue,
     enabled,
     setEnabled,

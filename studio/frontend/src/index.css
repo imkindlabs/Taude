@@ -4154,6 +4154,115 @@ html[data-chat-font] .aui-root {
 			0 0 0 0.5px rgb(0 0 0 / 0.08);
 	}
 
+	/* The Faster/Smarter bar under the message box: boxy, like the rest of the app. */
+	.effort-bar {
+		--bar-red: #ff1420;
+		position: relative;
+		height: 26px;
+		cursor: pointer;
+		touch-action: none;
+		overflow: hidden;
+		border-radius: 8px;
+		outline: none;
+		background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+	}
+
+	.effort-bar:focus-visible {
+		box-shadow: 0 0 0 2px var(--ring-soft);
+	}
+
+	.effort-bar-fill {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
+		transition:
+			width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 260ms ease;
+	}
+
+	.effort-bar-stream {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.effort-bar-stop {
+		position: absolute;
+		top: 50%;
+		width: 4px;
+		height: 4px;
+		border-radius: 1px;
+		translate: -50% -50%;
+		background-color: color-mix(in oklab, var(--foreground) 34%, transparent);
+		transition: opacity 160ms ease;
+	}
+
+	.effort-bar-usual {
+		height: 10px;
+	}
+
+	.effort-bar-stop[data-under],
+	[data-effort-top] .effort-bar-stop {
+		opacity: 0;
+	}
+
+	.effort-bar-knob {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		width: 24px;
+		border-radius: 7px;
+		background-color: #fff;
+		box-shadow:
+			0 1px 3px rgb(0 0 0 / 0.28),
+			0 0 0 0.5px rgb(0 0 0 / 0.1);
+		transition:
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 320ms ease,
+			background-color 320ms ease;
+	}
+
+	/* In the hand it follows the pointer exactly. */
+	.effort-bar[data-held] :is(.effort-bar-knob, .effort-bar-fill) {
+		transition-property: opacity, box-shadow, background-color;
+	}
+
+	[data-effort-top] .effort-bar-knob {
+		background-color: #fff1ee;
+		box-shadow:
+			0 0 0 0.5px rgb(255 20 32 / 0.5),
+			-6px 0 18px 2px rgb(255 20 32 / 0.75);
+	}
+
+	.effort-bar-word {
+		animation: composer-effort-roll 160ms var(--ease-out-cubic, ease-out);
+		transition: color 260ms ease;
+	}
+
+	[data-effort-top] .effort-bar-word {
+		color: #ff1420;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.effort-bar-knob,
+		.effort-bar-fill,
+		.effort-bar-stop,
+		.effort-bar-word {
+			transition: none;
+			animation: none;
+		}
+	}
+
+	/* The model under the message box, at the folder row's size. */
+	.composer-footer .composer-model-chip {
+		@apply rounded-[7px] px-2 py-0 text-ui-13;
+		height: calc(24px * var(--ui-space-scale, 1));
+		min-height: 0;
+		max-width: calc(15rem * var(--ui-space-scale, 1));
+	}
+
 	.composer-effort-label {
 		animation: composer-effort-roll 160ms var(--ease-out-cubic, ease-out);
 	}

@@ -112,6 +112,7 @@ function permissionUi(
       "@/features/auth/account-session": accountSession,
       "@/features/auth/folder-lock": { useFolderLock: () => locked },
       "./api/sandbox-capability": capabilityStub,
+      "./components/workspace-picker": { PILL: "", ROW_ICON: "" },
       "./sandbox-pick": loadWithStubs(
         new URL("../src/features/chat/sandbox-pick.ts", import.meta.url),
         { "./api/sandbox-capability": capabilityStub },

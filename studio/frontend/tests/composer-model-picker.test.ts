@@ -354,10 +354,11 @@ test("On Device groups rows like the header picker, NPU and custom folders inclu
   assert.match(folders, /<FolderBrowser/);
 });
 
-test("the composer renders the model chip where the Thinking pill was", () => {
+test("the model stands under the message box, and in the box only for side chats", () => {
   const thread = readSrc("components/assistant-ui/thread.tsx");
-  assert.match(thread, /<ComposerModelPicker side=\{menuSide\} effortElsewhere=\{!inDetachedChat\} \/>/);
+  assert.match(thread, /\{inDetachedChat \? <ComposerModelPicker side=\{menuSide\} \/> : null\}/);
   assert.doesNotMatch(thread, /const ReasoningToggle\b/);
+  assert.match(readSrc("features/chat/components/composer-footer.tsx"), /<ComposerModelPicker side=\{side\} effortElsewhere=\{true\} \/>\s*<EffortButton \/>\s*<ContextMeterSlot \/>/);
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(
     page,

@@ -5736,8 +5736,7 @@ export function ChatPage({
   const activityDocked = useActivityDocked() && active && hasConversationLayout;
   const showContextMeter =
     showContextWindowUsage &&
-    (view.mode === "single" ||
-      (view.mode === "project" && activeThreadId != null)) &&
+    (view.mode === "single" || view.mode === "project") &&
     Boolean(contextUsage || contextWindowKnown || (isExternalModel && cloudContextWindow));
   const actionsInSettings = runSettingsOpen && !isCompactLayout && !settingsDockTaken;
   const panelOnRight = useBrowserPrefsStore((state) => state.chatSide !== "right");
