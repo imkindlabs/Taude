@@ -2033,6 +2033,7 @@ export const he = {
     },
     tabs: {
       sandbox: "אבטחה",
+      webSearch: "חיפוש באינטרנט",
       accounts: "חשבונות",
       general: "כללי",
       profile: "חשבון",

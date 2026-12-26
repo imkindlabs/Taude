@@ -1994,6 +1994,7 @@ export const hi = {
     },
     tabs: {
       sandbox: "सुरक्षा",
+      webSearch: "वेब खोज",
       accounts: "खाते",
       general: "सामान्य",
       profile: "खाता",

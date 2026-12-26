@@ -112,6 +112,8 @@ const TAB_LOADERS = {
     })),
   sandbox: () =>
     import("./tabs/sandbox-tab").then((m) => ({ default: m.SandboxTab })),
+  "web-search": () =>
+    import("./tabs/web-search-tab").then((m) => ({ default: m.WebSearchTab })),
   browser: () =>
     import("./tabs/browser-tab").then((m) => ({ default: m.BrowserTab })),
   "computer-use": () =>
@@ -360,6 +362,11 @@ const TABS: TabDef[] = [
     iconComponent: MicIcon,
   },
   {
+    id: "web-search",
+    labelKey: "settings.tabs.webSearch",
+    icon: Search01Icon,
+  },
+  {
     id: "browser",
     labelKey: "browser.settingsTitle",
     icon: InternetIcon,
@@ -417,6 +424,7 @@ export const SETTINGS_NAV_GROUPS: {
       "chat",
       "personalization",
       "voice",
+      "web-search",
       "browser",
       "keyboard-shortcuts",
     ],
@@ -768,6 +776,7 @@ export function SettingsDialog() {
     assistants: null,
     personalization: null,
     sandbox: null,
+    "web-search": null,
     browser: null,
     "computer-use": null,
     voice: null,

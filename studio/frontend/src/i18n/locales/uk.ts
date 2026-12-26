@@ -2129,6 +2129,7 @@ export const uk = {
     },
     tabs: {
       sandbox: "Безпека",
+      webSearch: "Пошук в інтернеті",
       accounts: "Облікові записи",
       general: "Загальні",
       profile: "Обліковий запис",

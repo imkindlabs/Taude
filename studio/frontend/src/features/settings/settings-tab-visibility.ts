@@ -8,6 +8,7 @@ import type { SettingsTab } from "./stores/settings-dialog-store";
 export const OWNER_ONLY_SETTINGS_TABS: ReadonlySet<SettingsTab> = new Set<SettingsTab>([
   "accounts",
   "resources",
+  "web-search",
   "remote-lan",
   "agents",
   "computer-use",

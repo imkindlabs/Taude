@@ -1976,6 +1976,7 @@ export const zhCN = {
     },
     tabs: {
       sandbox: "安全",
+      webSearch: "网页搜索",
       accounts: "账户",
       general: "通用",
       profile: "账户",

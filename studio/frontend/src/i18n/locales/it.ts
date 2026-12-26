@@ -1743,6 +1743,7 @@ export const it = {
     },
     tabs: {
       sandbox: "Sicurezza",
+      webSearch: "Ricerca web",
       accounts: "Account",
       general: "Generali",
       profile: "Account",

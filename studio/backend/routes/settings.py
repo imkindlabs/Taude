@@ -6802,6 +6802,160 @@ def update_folder_lock(
     return get_folder_lock(current_subject)
 
 
+class WebSearchService(BaseModel):
+    id: str
+    name: str
+    needs_key: bool
+    key_saved: bool
+
+
+class WebSearchSettingsResponse(BaseModel):
+    service: str
+    fallback: bool
+    searxng_url: str
+    services: list[WebSearchService]
+
+
+class WebSearchSettingsPayload(BaseModel):
+    model_config = ConfigDict(extra = "forbid")
+
+    service: Optional[Literal["free", "tavily", "exa", "brave", "searxng"]] = None
+    fallback: Optional[StrictBool] = None
+    searxng_url: Optional[str] = Field(None, max_length = 500)
+
+
+class WebSearchKeyPayload(BaseModel):
+    model_config = ConfigDict(extra = "forbid")
+
+    key: str = Field(..., min_length = 1, max_length = 500, repr = False)
+
+
+class WebSearchTestPayload(BaseModel):
+    """The unsaved key or address in the form, else the saved ones."""
+
+    model_config = ConfigDict(extra = "forbid")
+
+    service: Literal["free", "tavily", "exa", "brave", "searxng"]
+    key: Optional[str] = Field(None, max_length = 500, repr = False)
+    searxng_url: Optional[str] = Field(None, max_length = 500)
+
+
+class WebSearchTestResponse(BaseModel):
+    ok: bool
+    message: str
+    milliseconds: int
+
+
+def _web_search_key(value: str) -> str:
+    key = value.strip()
+    # Sent as a header, where anything else would be an error that quotes the key.
+    if not key or not key.isascii() or not key.isprintable() or " " in key:
+        raise HTTPException(status_code = 422, detail = "That does not look like a key.")
+    return key
+
+
+def _searxng_url(value: str) -> str:
+    from core.inference import search_services
+
+    try:
+        return search_services.clean_searxng_url(value) if value.strip() else ""
+    except ValueError as exc:
+        raise HTTPException(status_code = 422, detail = str(exc)) from None
+
+
+@_owner_settings_router.get("/web-search", response_model = WebSearchSettingsResponse)
+def get_web_search_settings(
+    current_subject: str = Depends(get_current_subject),
+) -> WebSearchSettingsResponse:
+    from core.inference import search_services
+
+    return WebSearchSettingsResponse(
+        **search_services.settings(),
+        services = [
+            WebSearchService(
+                id = service,
+                name = search_services.NAMES[service],
+                needs_key = service in search_services.KEYED,
+                key_saved = service in search_services.KEYED and search_services.key_saved(service),
+            )
+            for service in search_services.SERVICES
+        ],
+    )
+
+
+@_owner_settings_router.put("/web-search", response_model = WebSearchSettingsResponse)
+def update_web_search_settings(
+    payload: WebSearchSettingsPayload,
+    current_subject: str = Depends(get_current_subject),
+    # Decides where searches go, so never an API key's to change.
+    _ui_session: None = Depends(_require_ui_session),
+) -> WebSearchSettingsResponse:
+    from core.inference import search_services
+
+    changes = payload.model_dump(exclude_none = True)
+    if "searxng_url" in changes:
+        changes["searxng_url"] = _searxng_url(changes["searxng_url"])
+    if changes:
+        search_services.save_settings(**changes)
+    return get_web_search_settings(current_subject)
+
+
+@_owner_settings_router.put("/web-search/keys/{service}", response_model = WebSearchSettingsResponse)
+def save_web_search_key(
+    service: Literal["tavily", "exa", "brave"],
+    payload: WebSearchKeyPayload,
+    current_subject: str = Depends(get_current_subject),
+    _ui_session: None = Depends(_require_ui_session),
+) -> WebSearchSettingsResponse:
+    from core.inference import search_services
+
+    search_services.save_key(service, _web_search_key(payload.key))
+    logger.info("settings.web_search_key_saved subject=%s service=%s", current_subject, service)
+    return get_web_search_settings(current_subject)
+
+
+@_owner_settings_router.delete("/web-search/keys/{service}", response_model = WebSearchSettingsResponse)
+def delete_web_search_key(
+    service: Literal["tavily", "exa", "brave"],
+    current_subject: str = Depends(get_current_subject),
+    _ui_session: None = Depends(_require_ui_session),
+) -> WebSearchSettingsResponse:
+    from core.inference import search_services
+
+    search_services.delete_key(service)
+    logger.info("settings.web_search_key_deleted subject=%s service=%s", current_subject, service)
+    return get_web_search_settings(current_subject)
+
+
+@_owner_settings_router.post("/web-search/test", response_model = WebSearchTestResponse)
+def try_web_search(
+    payload: WebSearchTestPayload,
+    current_subject: str = Depends(get_current_subject),
+    _ui_session: None = Depends(_require_ui_session),
+) -> WebSearchTestResponse:
+    """One real search with a fixed, harmless question."""
+    from core.inference import search_services
+
+    key = _web_search_key(payload.key) if payload.key and payload.key.strip() else None
+    address = _searxng_url(payload.searxng_url) if payload.searxng_url else None
+    started = time.monotonic()
+    try:
+        if payload.service == search_services.FREE:
+            from core.inference.tools import free_search
+            found = free_search("open source software", 3, 20)
+        else:
+            found = search_services.search(
+                payload.service, "open source software", 3, 20, key = key, searxng_url = address
+            )
+        ok = bool(found)
+        message = "Working." if ok else "It answered, but found nothing."
+    except search_services.SearchServiceError as exc:
+        ok, message = False, str(exc)
+    return WebSearchTestResponse(
+        ok = ok, message = message, milliseconds = int((time.monotonic() - started) * 1000)
+    )
+
+
 @_owner_settings_router.get("/sandbox", response_model = SandboxStatusResponse)
 async def get_sandbox_status(
     request: Request,

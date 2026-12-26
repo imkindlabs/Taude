@@ -2135,6 +2135,7 @@ export const nl = {
     },
     tabs: {
       sandbox: "Beveiliging",
+      webSearch: "Zoeken op het web",
       accounts: "Accounts",
       general: "Algemeen",
       profile: "Account",

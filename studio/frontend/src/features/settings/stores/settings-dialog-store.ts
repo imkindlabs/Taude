@@ -15,6 +15,7 @@ export const SETTINGS_TABS = [
   "assistants",
   "personalization",
   "sandbox",
+  "web-search",
   "voice",
   "connections",
   "connectors",

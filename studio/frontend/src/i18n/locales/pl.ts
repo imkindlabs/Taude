@@ -2133,6 +2133,7 @@ export const pl = {
     },
     tabs: {
       sandbox: "Bezpieczeństwo",
+      webSearch: "Wyszukiwanie w sieci",
       accounts: "Konta",
       general: "Ogólne",
       profile: "Konto",

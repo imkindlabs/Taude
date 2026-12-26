@@ -2121,6 +2121,7 @@ export const vi = {
     },
     tabs: {
       sandbox: "Bảo mật",
+      webSearch: "Tìm kiếm trên web",
       accounts: "Tài khoản",
       general: "Chung",
       profile: "Tài khoản",

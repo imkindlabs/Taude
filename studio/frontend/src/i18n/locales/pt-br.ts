@@ -1995,6 +1995,7 @@ export const ptBR = {
     },
     tabs: {
       sandbox: "Segurança",
+      webSearch: "Pesquisa na web",
       accounts: "Contas",
       general: "Geral",
       profile: "Conta",

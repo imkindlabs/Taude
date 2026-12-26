@@ -1998,6 +1998,7 @@ export const en = {
     },
     tabs: {
       sandbox: "Security",
+      webSearch: "Web search",
       accounts: "Accounts",
       general: "General",
       profile: "Account",

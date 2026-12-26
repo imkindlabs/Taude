@@ -2038,6 +2038,7 @@ export const zhTW = {
     },
     tabs: {
       sandbox: "安全性",
+      webSearch: "網頁搜尋",
       accounts: "帳號",
       general: "一般",
       profile: "帳戶",

@@ -2001,6 +2001,7 @@ export const de = {
     },
     tabs: {
       sandbox: "Sicherheit",
+      webSearch: "Websuche",
       accounts: "Konten",
       general: "Allgemein",
       profile: "Konto",

@@ -1995,6 +1995,7 @@ export const ru = {
     },
     tabs: {
       sandbox: "Безопасность",
+      webSearch: "Поиск в интернете",
       accounts: "Учётные записи",
       general: "Общие",
       profile: "Аккаунт",

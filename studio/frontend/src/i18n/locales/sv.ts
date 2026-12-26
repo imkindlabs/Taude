@@ -2068,6 +2068,7 @@ export const sv = {
     },
     tabs: {
       sandbox: "Säkerhet",
+      webSearch: "Webbsökning",
       accounts: "Konton",
       general: "Allmänt",
       profile: "Konto",

@@ -2124,6 +2124,7 @@ export const cs = {
     },
     tabs: {
       sandbox: "Zabezpečení",
+      webSearch: "Vyhledávání na webu",
       accounts: "Účty",
       general: "Obecné",
       profile: "Účet",

@@ -2053,6 +2053,7 @@ export const th = {
     },
     tabs: {
       sandbox: "ความปลอดภัย",
+      webSearch: "ค้นหาเว็บ",
       accounts: "บัญชี",
       general: "ทั่วไป",
       profile: "บัญชี",

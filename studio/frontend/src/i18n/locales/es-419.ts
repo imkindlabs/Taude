@@ -2131,6 +2131,7 @@ export const es419 = {
     },
     tabs: {
       sandbox: "Seguridad",
+      webSearch: "Búsqueda web",
       accounts: "Cuentas",
       general: "General",
       profile: "Cuenta",

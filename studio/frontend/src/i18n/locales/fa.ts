@@ -2110,6 +2110,7 @@ export const fa = {
     },
     tabs: {
       sandbox: "امنیت",
+      webSearch: "جستجوی وب",
       accounts: "حساب‌ها",
       general: "عمومی",
       profile: "حساب",

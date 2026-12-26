@@ -2118,6 +2118,7 @@ export const tr = {
     },
     tabs: {
       sandbox: "Güvenlik",
+      webSearch: "Web araması",
       accounts: "Hesaplar",
       general: "Genel",
       profile: "Hesap",

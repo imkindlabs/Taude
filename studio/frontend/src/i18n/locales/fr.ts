@@ -2002,6 +2002,7 @@ export const fr = {
     },
     tabs: {
       sandbox: "Sécurité",
+      webSearch: "Recherche web",
       accounts: "Comptes",
       general: "Général",
       profile: "Compte",

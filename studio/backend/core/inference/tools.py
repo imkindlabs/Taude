@@ -20853,6 +20853,45 @@ def _search_snippets(parts, footer):
     return separator.join(header + body for header, body in parts) + footer
 
 
+def free_search(query: str, max_results: int, timeout: float) -> list:
+    """The free search's raw rows, for the Test button in Settings > Web search."""
+    from .search_services import SearchServiceError
+
+    try:
+        from ddgs import DDGS
+        from ddgs.engines import ENGINES
+        engines = ENGINES.get("text") or {}
+        _install_yahoo_layout_parser(engines)
+        _install_ddgs_http1_retry()
+        _install_ddgs_connect_timeout()
+        deadline = time.monotonic() + timeout
+        for backend in _resolve_engine_tiers(engines):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            try:
+                found = _ddgs_text(DDGS(timeout = remaining), query, max_results, backend)
+            except Exception:  # noqa: BLE001 - the next tier may still answer
+                continue
+            if found:
+                return found
+    except Exception:  # noqa: BLE001 - said plainly below
+        logger.debug("Free search is unavailable", exc_info = True)
+    raise SearchServiceError("The free search did not answer. It can be busy: try again in a moment.")
+
+
+class _AlreadySearched(Exception):
+    """The service picked in Settings answered, so the free search is skipped."""
+
+
+def _picture_client(timeout):
+    try:
+        from ddgs import DDGS
+        return DDGS(timeout = timeout)
+    except Exception:  # noqa: BLE001 - pictures are an extra
+        return None
+
+
 def _web_search(
     query: str,
     max_results: int = 5,
@@ -20913,7 +20952,31 @@ def _web_search(
         client, results, last_error = None, [], None
         rejected_results = False
         wikipedia_fallback = False
+        service_note = ""
+        from . import search_services
+
+        chosen = search_services.settings()
+        if chosen["service"] != search_services.FREE:
+            try:
+                candidates = search_services.search(
+                    chosen["service"], query, wanted, timeout, website_policy
+                )
+                results = _usable_search_results(candidates, website_policy)
+                rejected_results = bool(candidates and not results)
+            except search_services.SearchServiceError as exc:
+                if not chosen["fallback"]:
+                    return f"Search failed: {exc}"
+                service_note = f"{exc} The free search was used instead.\n\n"
+            if cancel_event is not None and cancel_event.is_set():
+                return "Search cancelled."
+            if not chosen["fallback"]:
+                # Only the chosen service may see what is searched for, and pictures come from others.
+                include_images = False
+                if not results:
+                    return EMPTY_SEARCH_RESULTS[1 if rejected_results and restricted else 0]
         try:
+            if results:
+                raise _AlreadySearched
             from ddgs import DDGS
             from ddgs.engines import ENGINES
 
@@ -20954,6 +21017,8 @@ def _web_search(
                 results += [r for r in found if r.get("href") not in seen]
                 if not all(_is_wikipedia_result(r) for r in results):
                     break
+        except _AlreadySearched:
+            client = _picture_client(timeout) if include_images else None
         except Exception as exc:
             last_error = exc
         _note_text_search_outcome(bool(results) or rejected_results, last_error, timeout)
@@ -21032,6 +21097,7 @@ def _web_search(
                 "These are Wikipedia-only encyclopedia results, not current web coverage.\n\n"
                 + text
             )
+        text = service_note + text
         if include_images and subjects:
             # named subjects require one image each rather than a generic image batch.
             found = _image_search_or_none(subjects, timeout, cancel_event, website_policy, sweep)

@@ -1979,6 +1979,7 @@ export const ko = {
     },
     tabs: {
       sandbox: "보안",
+      webSearch: "웹 검색",
       accounts: "계정",
       general: "일반",
       profile: "계정",

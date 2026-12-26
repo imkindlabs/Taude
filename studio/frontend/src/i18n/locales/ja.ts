@@ -1980,6 +1980,7 @@ export const ja = {
     },
     tabs: {
       sandbox: "セキュリティ",
+      webSearch: "ウェブ検索",
       accounts: "アカウント",
       general: "一般",
       profile: "アカウント",

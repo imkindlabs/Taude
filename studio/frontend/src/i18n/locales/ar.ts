@@ -1991,6 +1991,7 @@ export const ar = {
     },
     tabs: {
       sandbox: "الأمان",
+      webSearch: "البحث على الويب",
       accounts: "الحسابات",
       general: "عام",
       profile: "الحساب",

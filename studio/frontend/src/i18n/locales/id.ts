@@ -2119,6 +2119,7 @@ export const id = {
     },
     tabs: {
       sandbox: "Keamanan",
+      webSearch: "Pencarian web",
       accounts: "Akun",
       general: "Umum",
       profile: "Akun",
