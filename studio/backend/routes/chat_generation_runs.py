@@ -238,8 +238,13 @@ def _admit_saved_connection(raw: dict[str, Any], request: Request | None) -> Non
 
 
 def _sanitize_request(
-    payload: CreateChatGenerationRun, http_request: Request | None = None
+    payload: CreateChatGenerationRun,
+    http_request: Request | None = None,
+    *,
+    pictures: bool = False,
 ) -> dict[str, Any]:
+    """``pictures`` lets the newest message carry pictures: they stay in memory for the run, and a
+    caller that sets it has no live stream to fall back to."""
     raw = dict(payload.requestPayload)
     unknown = set(raw) - set(ChatCompletionRequest.model_fields)
     if unknown:
@@ -299,7 +304,7 @@ def _sanitize_request(
             _messages_have_input_audio(request.messages)
             and (external or not _studio_audio_replay_parts(request))
         )
-        or _messages_have_embedded_image(request.messages[latest_user:])
+        or (not pictures and _messages_have_embedded_image(request.messages[latest_user:]))
         or _message_video_urls(request.messages[latest_user:])
     ):
         raise HTTPException(
@@ -466,14 +471,25 @@ async def create_chat_generation_run(
     request: Request,
     current_subject: str = Depends(get_current_subject),
 ):
-    sanitized = _sanitize_request(payload, request)
+    return await start_chat_generation_run(payload, request, current_subject)
+
+
+async def start_chat_generation_run(
+    payload: CreateChatGenerationRun,
+    request: Request,
+    current_subject: str,
+    *,
+    pictures: bool = False,
+    chat_model: bool = False,
+) -> dict[str, Any]:
+    sanitized = _sanitize_request(payload, request, pictures = pictures)
     # Large attachments can stall other requests if hashed on the event loop.
     media = await asyncio.to_thread(detach_embedded_media, sanitized)
     from routes.inference import CHAT_MODEL_HEADER, _request_has_api_key, _request_used_api_key
 
     sanitized[db.API_MONITOR_ORIGIN_FIELD] = _request_used_api_key(request)
     if (
-        request.headers.get(CHAT_MODEL_HEADER) == "1"
+        (chat_model or request.headers.get(CHAT_MODEL_HEADER) == "1")
         and not sanitized.get("provider_id")
         and not current_account().via_api_key
         and not _request_has_api_key(request)
