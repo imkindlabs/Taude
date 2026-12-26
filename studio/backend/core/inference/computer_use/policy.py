@@ -12,6 +12,8 @@ import sys
 import time
 from typing import Any, Iterator, Optional
 
+from utils import brand
+
 from .actions import INPUT_OPS
 from .backends import Backend, FrontWindow, get_backend
 from .keys import Chord, chord_text
@@ -68,8 +70,10 @@ _BROWSERS = frozenset(
         "company.thebrowser.browser", "com.operasoftware.opera", "com.vivaldi.vivaldi",
     }
 )  # fmt: skip
-_OWN_TITLE_RE = re.compile(r"(?:^|[-–—|] )Unsloth(?: [-–—|]|$)")
-_OWN_APP_IDS = ("ai.unsloth.studio",)
+# This app, and the one it is built on when both are open.
+_OWN_NAMES = (brand.BRAND_NAME, brand.UPSTREAM_NAME)
+_OWN_TITLE_RE = re.compile(rf"(?:^|[-–—|] )(?:{'|'.join(_OWN_NAMES)})(?: [-–—|]|$)")
+_OWN_APP_IDS = (brand.APP_ID, brand.UPSTREAM_APP_ID)
 
 # Nothing a task needs, and each takes the screen away from the user.
 _BLOCKED = {
@@ -350,7 +354,9 @@ def is_own_window(window: FrontWindow) -> bool:
     names = (window.app.casefold(), window.app_id.casefold())
     stems = [name.removesuffix(".exe") for name in names]
     if names[1] in _OWN_APP_IDS or any(
-        stem == "unsloth" or stem.startswith("unsloth ") for stem in stems
+        stem == name or stem.startswith(f"{name} ")
+        for stem in stems
+        for name in map(str.casefold, _OWN_NAMES)
     ):
         return True
     if not window.title:
