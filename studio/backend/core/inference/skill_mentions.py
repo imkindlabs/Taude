@@ -238,7 +238,7 @@ def load_mentioned_skills(
             mode, bypass = request_permissions
             if is_latest and permission_upgrade is not None:
                 mode, bypass = permission_upgrade.apply(mode, bypass)
-            asks = confirm_tool_calls and not bypass and mode not in ("auto", "off")
+            asks = confirm_tool_calls and not bypass and mode not in ("auto", "off", "plan")
             # An earlier @mention is no proof its Ask approval was granted, so it is not rebuilt.
             if asks and not is_latest:
                 continue

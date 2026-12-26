@@ -22,11 +22,13 @@ function permissionUi(
   loginMode = "multi",
   capability: Capability = null,
   sandboxLevel = "high",
+  { locked = false, codeWorkspace = false } = {},
 ) {
   const accountSession = loadWithStubs<{
     useFullAccessAllowed: () => boolean;
   }>(new URL("../src/features/auth/account-session.ts", import.meta.url), {
     react: { useSyncExternalStore: (_subscribe: unknown, snapshot: () => boolean) => snapshot() },
+    "./folder-lock": { useFolderLock: () => locked },
     "./login-client": {
       getFullAccessAllowed: () => loginMode !== "multi",
     },
@@ -51,6 +53,7 @@ function permissionUi(
     capabilityPending: () => false,
   };
   const state = {
+    codeWorkspace,
     permissionMode,
     sandboxLevel,
     setSandboxLevel: (value: string) => {
@@ -107,6 +110,7 @@ function permissionUi(
       },
       "@/i18n": { useT: () => (key: string) => key },
       "@/features/auth/account-session": accountSession,
+      "@/features/auth/folder-lock": { useFolderLock: () => locked },
       "./api/sandbox-capability": capabilityStub,
       "./sandbox-pick": loadWithStubs(
         new URL("../src/features/chat/sandbox-pick.ts", import.meta.url),
@@ -192,13 +196,34 @@ test("the stored values keep their order and their names", () => {
       enText(option.labelKey),
     ]),
     [
-      ["ask", "Ask for approval"],
-      ["auto", "Approve for me"],
+      ["ask", "Ask every time"],
+      ["auto", "Allow file edits"],
+      ["plan", "Plan only"],
       ["off", "Run automatically"],
       ["full", "Full access"],
     ],
   );
   assert.equal(ui.component.permissionModeOption("bogus").value, "auto");
+});
+
+test("the folder lock leaves the three everyday levels, and Plan only is for a folder", () => {
+  const offered = (mode: string, options: { locked?: boolean; codeWorkspace?: boolean }) => {
+    const ui = permissionUi(true, mode, "single", null, "high", options);
+    const menu = ui.component.PermissionModeMenuItems({ onRequestFullAccess() {} });
+    return [(menu.props.children as StubElement[]).length, ui.changes];
+  };
+  assert.deepEqual(offered("ask", { locked: true, codeWorkspace: true }), [3, []]);
+  assert.deepEqual(offered("ask", { locked: true }), [2, []]);
+  assert.deepEqual(offered("ask", { codeWorkspace: true }), [5, []]);
+  // A looser level saved before the lock came on falls back; a tighter one is kept.
+  assert.deepEqual(offered("off", { locked: true })[1], ["auto"]);
+  assert.deepEqual(offered("plan", { locked: true })[1], []);
+});
+
+test("the folder lock hides the sandbox level: there is only one", () => {
+  const ui = permissionUi(true, "auto", "single", null, "high", { locked: true });
+  const label = ui.component.PermissionMenuLabel({ sandboxControls: true });
+  assert.equal((label.props.children as unknown[])[1], null);
 });
 
 const NO_OS_SANDBOX = { pythonOsIsolated: false, terminalOsIsolated: false, backend: "bubblewrap" };

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useFolderLock } from "@/features/auth/folder-lock";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -72,6 +73,7 @@ function SandboxSetupContent({
 }) {
   const t = useT();
   const setSandboxLevel = useChatRuntimeStore((s) => s.setSandboxLevel);
+  const locked = useFolderLock();
   const openSettings = useSettingsDialogStore((s) => s.openDialog);
   const [capability, setCapability] = useState<SandboxCapability | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -359,16 +361,18 @@ function SandboxSetupContent({
         >
           {t("settings.sandbox.learnMore")}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setSandboxLevel("low");
-            onOpenChange(false);
-          }}
-        >
-          {t("sandboxSetup.useLow")}
-        </Button>
+        {locked ? null : (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setSandboxLevel("low");
+              onOpenChange(false);
+            }}
+          >
+            {t("sandboxSetup.useLow")}
+          </Button>
+        )}
         {view.install && !view.running ? (
           <p className="order-last w-full text-ui-11 text-muted-foreground sm:text-right">
             {t("sandboxSetup.adminHint")}

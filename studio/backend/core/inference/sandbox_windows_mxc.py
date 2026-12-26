@@ -113,20 +113,20 @@ def capability_snapshot(
         )
     elif not mxc_runtime.selected_pin().has_host_prep:
         remediation = (
-            "Install the pinned Microsoft WXC runtime (Settings > Sandbox) and enable BaseContainer/PSEC. "
+            "Install the pinned Microsoft WXC runtime (Settings > Security) and enable BaseContainer/PSEC. "
             "If this Windows has no built-in container, installing again switches to the MXC runtime "
             "with the fallback sandbox."
         )
     elif dacl:
         remediation = (
             "Install the pinned Microsoft WXC runtime and prepare this host once as an "
-            "administrator (Settings > Sandbox > Prepare this PC); the null device step repeats "
+            "administrator (Settings > Security > Prepare this PC); the null device step repeats "
             "after every reboot."
         )
     else:
         remediation = (
             "Install the pinned Microsoft WXC runtime and enable BaseContainer/PSEC. On Windows "
-            "builds without it, turn on Settings > Sandbox > Use the fallback sandbox (or "
+            "builds without it, turn on Settings > Security > Use the fallback sandbox (or "
             f"set {mxc_policy.DACL_FALLBACK_ENV}=1) to use the AppContainer "
             "tier: it adds temporary permission entries to the granted host folders, removed "
             "on exit, and needs a one-time administrator host preparation plus one per reboot. "

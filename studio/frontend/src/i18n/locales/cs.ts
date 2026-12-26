@@ -3085,12 +3085,14 @@ export const cs = {
         names: {
           ask: "Žádat o schválení",
           auto: "Schvalovat za mě",
+          plan: "Jen plán",
           off: "Spouštět automaticky",
           full: "Úplný přístup",
         },
         details: {
           ask: "Ptá se před každým voláním nástroje, včetně kódu v terminálu a Pythonu, vyhledávání na webu, úprav souborů a nástrojů MCP. Nástroje spouštěné externím poskytovatelem se nepozastavují.",
           auto: "Běžná volání nástrojů provádí samo a ptá se jen tehdy, když akce vypadá riskantně, například čtení přihlašovacích údajů, zvyšování oprávnění nebo spouštění destruktivních příkazů.",
+          plan: "Projde složku a napíše plán. Nemůže upravovat soubory ani spustit nic, co by je změnilo.",
           off: "Povolené nástroje MCP používají oprávnění serveru a mohou se spustit bez potvrzení. Python a terminál používají zvolenou úroveň sandboxu. Riziková volání těchto nástrojů stále vyžadují potvrzení, pokud izolace na úrovni operačního systému není dostupná nebo je úroveň sandboxu nízká.",
           full: "Provádí každé volání nástroje bez ptaní a vypne sandbox pro kód, takže kód v Pythonu a terminálu může číst a měnit jakýkoli soubor, ke kterému má váš účet přístup.",
         },
@@ -8472,6 +8474,7 @@ export const cs = {
     descriptions: {
       ask: "Ptát se před použitím nástrojů nebo internetu",
       auto: "Ptát se jen u akcí, které vypadají rizikově",
+      plan: "Číst a plánovat, nic neměnit",
       off: "Nikdy se neptat. MCP běží mimo sandbox",
       full: "Úplný přístup k vašemu počítači",
     },

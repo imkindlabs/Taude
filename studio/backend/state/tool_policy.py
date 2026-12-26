@@ -49,7 +49,14 @@ def require_tool_access(
         return
     from auth.policy import api_full_access_refused, full_access_permitted
     from fastapi import HTTPException
+    from utils.folder_lock import folder_lock_on
 
+    if folder_lock_on():
+        raise HTTPException(
+            status_code = 400,
+            detail = "Full access is off while the folder lock is on. The owner can change the lock in "
+            "Settings > Security.",
+        )
     if not full_access_permitted():
         raise HTTPException(
             status_code = 400,
@@ -67,12 +74,17 @@ def require_tool_access(
 def normalize_tool_permissions(
     permission_mode: Optional[str], bypass_permissions: bool
 ) -> tuple[str, bool]:
+    from utils.folder_lock import folder_lock_on
+
+    if folder_lock_on() and (permission_mode == "full" or bypass_permissions):
+        # Turned on while a chat still said Full access: it carries on, asking and locked in.
+        permission_mode, bypass_permissions = "auto", False
     require_tool_access(permission_mode, bypass_permissions = bypass_permissions)
     if permission_mode == "full" or bypass_permissions:
         return "full", True
     if permission_mode is None:
         return "auto", False
-    if permission_mode not in ("ask", "auto", "off"):
+    if permission_mode not in ("ask", "auto", "off", "plan"):
         return "ask", False
     return permission_mode, False
 
@@ -100,7 +112,10 @@ def normalize_sandbox_level(value: Optional[str]) -> str:
 
 def runs_without_os_sandbox(name: str, sandbox_level: Optional[str]) -> bool:
     """Low: Python and Terminal run on software safeguards only, so they never claim OS isolation."""
-    return name in OS_SANDBOXED_TOOLS and sandbox_level == "low"
+    if name not in OS_SANDBOXED_TOOLS or sandbox_level != "low":
+        return False
+    from utils.folder_lock import folder_lock_on
+    return not folder_lock_on()
 
 
 def off_mode_still_gates(
@@ -132,13 +147,13 @@ def tool_call_may_prompt(
     session_id: Optional[str] = None,
 ) -> bool:
     """Before the arguments are known: whether a call to ``name`` could stop and ask."""
-    if not confirm_tool_calls or bypass_permissions:
+    if not confirm_tool_calls or bypass_permissions or permission_mode == "plan":
         return False
     if permission_mode == "off":
         return off_mode_still_gates(name, sandbox_level, session_id)
     if permission_mode == "auto":
         from core.inference.tools import is_always_safe_tool
-        return not is_always_safe_tool(name)
+        return not (is_always_safe_tool(name) or _edits_locked_folder(name, session_id))
     return True
 
 
@@ -162,6 +177,11 @@ def needs_tool_confirmation(
         never_needs = never_needs or tools.never_needs_approval
     if not confirm_tool_calls or bypass_permissions or never_needs(name):
         return False
+    # Plan only never asks: utils.folder_lock.plan_only refuses whatever is not a plain read.
+    if permission_mode == "plan":
+        return False
+    if permission_mode == "auto" and _edits_locked_folder(name, session_id):
+        return False
     if permission_mode in ("off", "auto") and _is_computer_tool(name):
         from core.inference.computer_use import policy as computer_policy
 
@@ -182,6 +202,14 @@ def needs_tool_confirmation(
     if permission_mode == "auto":
         return _classify(is_high_risk, name, arguments, sandbox_level, python_analyses)
     return True
+
+
+def _edits_locked_folder(name: str, session_id: Optional[str]) -> bool:
+    """"Allow file edits": edit_file only writes inside the open folder, whose changes the app shows and can undo."""
+    if name != "edit_file":
+        return False
+    from core.inference.tools import session_runs_in_user_folder
+    return session_runs_in_user_folder(session_id)
 
 
 def _classify(

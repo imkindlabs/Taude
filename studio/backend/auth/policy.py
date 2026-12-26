@@ -96,9 +96,10 @@ def installation_has_managed_accounts() -> bool:
 
 
 def full_access_permitted() -> bool:
-    """Only the installation owner may run tools outside the sandbox."""
+    """Only the installation owner may run tools outside the sandbox, and only with the folder lock off."""
     from utils.account_context import is_owner_context
-    return is_owner_context()
+    from utils.folder_lock import folder_lock_on
+    return is_owner_context() and not folder_lock_on()
 
 
 def api_full_access_refused() -> bool:

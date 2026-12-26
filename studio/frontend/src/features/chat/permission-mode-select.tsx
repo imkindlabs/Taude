@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useFolderLock } from "@/features/auth/folder-lock";
 import "@/i18n/en/surfaces";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type { ComponentType } from "react";
@@ -38,6 +39,7 @@ import { cn } from "@/lib/utils";
 import {
   ComputerTerminal01Icon,
   InternetIcon,
+  Task01Icon,
 } from "@hugeicons/core-free-icons";
 import { Folder01Icon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -83,6 +85,21 @@ function ShieldCheckGlyph({ className, strokeWidth }: GlyphProps) {
   );
 }
 
+function PlanGlyph({ className, strokeWidth }: GlyphProps) {
+  return <HugeiconsIcon icon={Task01Icon} className={className} strokeWidth={strokeWidth} />;
+}
+
+/** The folder lock leaves the three everyday levels. Never asking and Full access need it off. */
+function offeredModes(fullAccessAllowed: boolean, locked: boolean, code: boolean) {
+  return PERMISSION_MODE_OPTIONS.filter(
+    ({ value }) =>
+      (value !== "full" || fullAccessAllowed) &&
+      (value !== "off" || !locked) &&
+      // A plan is for a folder; a plain chat has nothing to change.
+      (value !== "plan" || code),
+  );
+}
+
 /** Full access stays last: it disables approval prompts and the sandbox. */
 export const PERMISSION_MODE_OPTIONS: readonly {
   value: PermissionMode;
@@ -101,6 +118,12 @@ export const PERMISSION_MODE_OPTIONS: readonly {
     labelKey: "settings.general.permissions.names.auto",
     descriptionKey: "permissionMenu.descriptions.auto",
     icon: ShieldCheckGlyph,
+  },
+  {
+    value: "plan",
+    labelKey: "settings.general.permissions.names.plan",
+    descriptionKey: "permissionMenu.descriptions.plan",
+    icon: PlanGlyph,
   },
   {
     value: "off",
@@ -153,10 +176,12 @@ export function PermissionMenuLabel({
   onOsSandboxMissing?: () => void;
 }) {
   const t = useT();
+  // Locked, the sandbox is not a level to pick.
+  const locked = useFolderLock();
   return (
     <DropdownMenuLabel className="flex items-center justify-between gap-3">
       <span>{t("settings.general.permissions.sectionTitle")}</span>
-      {sandboxControls ? <SandboxLevelMenuPicker onOsSandboxMissing={onOsSandboxMissing} /> : null}
+      {sandboxControls && !locked ? <SandboxLevelMenuPicker onOsSandboxMissing={onOsSandboxMissing} /> : null}
     </DropdownMenuLabel>
   );
 }
@@ -316,12 +341,20 @@ function useAccountPermissionMode() {
   const fullAccessAllowed = useFullAccessAllowed();
   const permissionMode = useChatRuntimeStore((s) => s.permissionMode);
   const setPermissionMode = useChatRuntimeStore((s) => s.setPermissionMode);
+  const locked = useFolderLock();
+  const code = useChatRuntimeStore((s) => s.codeWorkspace);
+  const options = offeredModes(fullAccessAllowed, locked, code);
+  // A level that is no longer offered falls back to the everyday one, not to a looser one.
+  const refused =
+    (!fullAccessAllowed && permissionMode === "full") || (locked && permissionMode === "off");
   useEffect(() => {
-    if (!fullAccessAllowed && permissionMode === "full") setPermissionMode("auto");
-  }, [fullAccessAllowed, permissionMode, setPermissionMode]);
+    if (refused) setPermissionMode("auto");
+  }, [refused, setPermissionMode]);
   return {
-    permissionMode: !fullAccessAllowed && permissionMode === "full" ? "auto" : permissionMode,
+    permissionMode: refused ? ("auto" as const) : permissionMode,
     fullAccessAllowed,
+    locked,
+    options,
   };
 }
 
@@ -356,12 +389,12 @@ export function PermissionModeMenuItems({
   onRequestFullAccess: () => void;
 }) {
   const t = useT();
-  const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
+  const { permissionMode, options } = useAccountPermissionMode();
   const setPermissionMode = useChatRuntimeStore((s) => s.setPermissionMode);
 
   return (
     <>
-      {PERMISSION_MODE_OPTIONS.filter((option) => fullAccessAllowed || option.value !== "full").map((option) => (
+      {options.map((option) => (
         <DropdownMenuItem
           key={option.value}
           onSelect={() => {
@@ -412,7 +445,7 @@ export function useActivePermissionMode() {
 }
 
 export function usePermissionModeChoice() {
-  const { fullAccessAllowed } = useAccountPermissionMode();
+  const { fullAccessAllowed, locked } = useAccountPermissionMode();
   const saved = useSyncExternalStore(
     useChatRuntimeStore.subscribe,
     loadDefaultPermissionMode,
@@ -424,9 +457,7 @@ export function usePermissionModeChoice() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   return {
     permissionMode,
-    options: PERMISSION_MODE_OPTIONS.filter(
-      (option) => fullAccessAllowed || option.value !== "full",
-    ),
+    options: offeredModes(fullAccessAllowed, locked, true),
     choose: (mode: PermissionMode) => {
       if (mode === permissionMode) return;
       if (mode === "full") setConfirmOpen(true);

@@ -2663,6 +2663,7 @@ export const it = {
         names: {
           ask: "Chiedi conferma",
           auto: "Approva per me",
+          plan: "Solo piano",
           off: "Esegui automaticamente",
           full: "Accesso completo",
         },
@@ -2671,6 +2672,7 @@ export const it = {
             "Chiede conferma prima di ogni chiamata agli strumenti, compresi codice da terminale e Python, ricerche web, modifiche ai file e strumenti MCP. Gli strumenti eseguiti da un provider esterno non vengono messi in pausa.",
           auto:
             "Esegue da solo le chiamate abituali e chiede conferma solo quando un'azione sembra rischiosa, come leggere credenziali, aumentare i privilegi o eseguire comandi distruttivi.",
+          plan: "Esamina la cartella e scrive un piano. Non può modificare file né eseguire nulla che li cambi.",
           off:
             "Gli strumenti MCP abilitati usano le autorizzazioni del server e possono essere eseguiti senza chiedere l’approvazione. Python e il terminale usano il livello di sandbox selezionato. Le chiamate rischiose a Python e al terminale richiedono comunque l’approvazione se l’isolamento del sistema operativo non è disponibile o si seleziona il livello Basso.",
           full:
@@ -8130,6 +8132,7 @@ export const it = {
     descriptions: {
       ask: "Chiedi prima di usare strumenti o Internet",
       auto: "Chiedi solo per le azioni che sembrano rischiose",
+      plan: "Legge e pianifica, senza cambiare nulla",
       off: "Non chiedere mai. MCP viene eseguito fuori dalla sandbox",
       full: "Accesso completo al tuo computer",
     },

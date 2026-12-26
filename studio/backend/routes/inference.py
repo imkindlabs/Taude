@@ -57,6 +57,7 @@ import httpx
 from hub.services.models import account_access
 from hub.services.models.account_access import media_link_account, media_link_target
 from hub.services.models.common import _is_decision_folder
+from utils.folder_lock import folder_lock_on
 from utils.account_context import (
     OWNER_ACCOUNT_ID,
     account_thread,
@@ -6573,7 +6574,7 @@ def _full_access_tip(code_tools: list[str]) -> str:
     )
 
 
-def _project_folder_tip(tool_names) -> str:
+def _project_folder_tip(tool_names, plan_only: bool = False) -> str:
     """The tool schemas say "sandbox" outside Full access, so models deny a chosen folder they can reach."""
     readers = [name for name in ("terminal", "python") if name in tool_names]
     if not readers:
@@ -6587,10 +6588,22 @@ def _project_folder_tip(tool_names) -> str:
         f"about the project or its files, list and read them with the {reader} first{web}. "
         "Read them rather than asking the user to upload or paste them, and if a read fails or "
         "is denied, say what failed instead of saying you have no access. Use relative paths."
+        + (
+            " Nothing outside this folder can be opened or changed, so do not try to."
+            if folder_lock_on()
+            else ""
+        )
+        + (
+            " Plan only is on: read whatever you need, but change nothing and run nothing that could. "
+            "Finish with a short plan of the exact changes you would make, for the user to approve."
+            if plan_only
+            else ""
+        )
     )
 
 
-async def _tools_run_in_user_folder(payload, tools) -> bool:
+async def _tools_run_in_user_folder(payload, tools) -> "bool | Literal['plan']":
+    """Whether the code tools work in the user's folder; "plan" when they may only read it."""
     session_id = getattr(payload, "session_id", None)
     names = {
         (tool.get("function") or {}).get("name") for tool in tools or () if isinstance(tool, dict)
@@ -6599,7 +6612,9 @@ async def _tools_run_in_user_folder(payload, tools) -> bool:
         return False
     from core.inference.tools import session_runs_in_user_folder
 
-    return await asyncio.to_thread(session_runs_in_user_folder, session_id)
+    if not await asyncio.to_thread(session_runs_in_user_folder, session_id):
+        return False
+    return "plan" if getattr(payload, "permission_mode", None) == "plan" else True
 
 
 # Avoid the word 'greetings': small models then greet instead of researching.
@@ -6746,7 +6761,7 @@ def _build_tool_action_nudge(
     model_name: str,
     full_access: bool = False,
     full_access_only: bool = False,
-    user_folder: bool = False,
+    user_folder: "bool | Literal['plan']" = False,
     skill_sections: Optional[list[str]] = None,
 ) -> str:
     """full_access_only omits general guidance, keeping environment, skills and memory rules."""
@@ -6793,7 +6808,7 @@ def _build_tool_action_nudge(
     )
     if skill_sections is not None and has_skills and skill_tip:
         skill_sections.append(skill_tip)
-    folder_tip = _project_folder_tip(tool_names) if user_folder else ""
+    folder_tip = _project_folder_tip(tool_names, user_folder == "plan") if user_folder else ""
     if full_access_only:
         tips = [memory_tip]
         if full_access and has_code:
@@ -51647,7 +51662,7 @@ async def _mlx_count_chat_tokens(
         # bypass holds retrieval behind the confirm gate, so the count stands there.
         _asks_first = (
             payload.permission_mode is not None
-            and payload.permission_mode not in ("auto", "off", "full")
+            and payload.permission_mode not in ("auto", "off", "full", "plan")
             and not payload.bypass_permissions
             and _permission_mode_confirm(payload)
         )

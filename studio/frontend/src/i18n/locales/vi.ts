@@ -3075,12 +3075,14 @@ export const vi = {
         names: {
           ask: "Yêu cầu phê duyệt",
           auto: "Tự phê duyệt giúp tôi",
+          plan: "Chỉ lập kế hoạch",
           off: "Chạy tự động",
           full: "Toàn quyền truy cập",
         },
         details: {
           ask: "Hỏi trước mỗi lệnh gọi công cụ, bao gồm mã terminal và Python, tìm kiếm web, chỉnh sửa tệp và công cụ MCP. Các công cụ do nhà cung cấp bên ngoài chạy sẽ không bị tạm dừng.",
           auto: "Tự chạy các lệnh gọi công cụ thông thường và chỉ hỏi khi một thao tác có vẻ rủi ro, chẳng hạn đọc thông tin xác thực, nâng quyền hoặc chạy lệnh có tính phá hủy.",
+          plan: "Xem qua thư mục và viết kế hoạch. Không thể sửa tệp hay chạy bất cứ thứ gì làm thay đổi chúng.",
           off: "Các công cụ MCP đang bật dùng quyền của máy chủ và có thể chạy mà không cần hỏi. Python và Terminal dùng mức sandbox đã chọn. Các lệnh gọi có rủi ro đến hai công cụ này vẫn cần được phê duyệt khi hệ điều hành không có tính năng cô lập hoặc khi chọn mức sandbox Thấp.",
           full: "Chạy mọi lệnh gọi công cụ mà không hỏi và tắt sandbox mã, nên mã Python và terminal có thể đọc và thay đổi bất kỳ tệp nào mà tài khoản của bạn có quyền truy cập.",
         },
@@ -8451,6 +8453,7 @@ export const vi = {
     descriptions: {
       ask: "Hỏi trước khi dùng công cụ hoặc internet",
       auto: "Chỉ hỏi với những thao tác có vẻ rủi ro",
+      plan: "Đọc và lập kế hoạch, không thay đổi gì",
       off: "Không bao giờ hỏi. MCP chạy ngoài sandbox",
       full: "Toàn quyền truy cập máy tính của bạn",
     },

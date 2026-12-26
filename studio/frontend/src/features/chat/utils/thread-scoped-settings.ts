@@ -125,7 +125,7 @@ const THREAD_SCOPED_BOOLEAN_KEYS = [
 const THREAD_SCOPED_ENUM_VALUES = {
   minPMode: ["server-default", "custom"],
   reasoningEffort: ["none", "minimal", "low", "medium", "high", "max", "xhigh"],
-  permissionMode: ["ask", "auto", "off"],
+  permissionMode: ["ask", "auto", "plan", "off"],
   ragMode: ["hybrid", "lexical", "dense"],
   ragAutoInject: ["auto", "on", "off"],
 } as const satisfies Partial<

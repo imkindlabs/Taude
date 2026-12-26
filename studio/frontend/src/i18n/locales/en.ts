@@ -829,8 +829,8 @@ export const en = {
     scope: "Text and image chat on NVIDIA GPUs. First load may take longer.",
   },
   sandboxSetup: {
-    levelTitle: "OS sandbox is not available",
-    levelDescription: "Install it to use High, or keep Low (software sandboxing).",
+    levelTitle: "Set up the sandbox",
+    levelDescription: "It keeps commands inside your folder, so they stay off until it works. Set it up once; on Windows it is a 43 MB download from Microsoft.",
     useLow: "Use Low sandbox",
     checking: "Checking the sandbox on this computer…",
     install: "Install sandbox",
@@ -842,13 +842,13 @@ export const en = {
     manualToggle: "Run it manually instead",
     stepAdmin: "Open Terminal with administrator rights",
     stepPaste: "Copy the command below, then paste it into that Terminal and run it:",
-    stepReturn: "Come back here and switch to High",
+    stepReturn: "Come back here",
     copied: "Command copied",
     copyFailed: "Could not copy the command",
     copiedRunIt: "Command copied. Run it in a terminal on the computer running Unsloth, then switch to High.",
     ownerOnly: "Only the owner can install it, from the computer running Unsloth.",
     running: "Setting up. Approve the password or administrator prompt on the computer running Unsloth…",
-    succeeded: "The OS sandbox is ready. Sandbox High is on.",
+    succeeded: "The sandbox is ready. Commands can run in your folder now.",
     stillUnavailable: "Setup finished, but the OS sandbox still does not pass its check.",
     declined: "The password or administrator prompt was declined.",
     failed: "Setup failed.",
@@ -2906,8 +2906,9 @@ export const en = {
       permissions: {
         sectionTitle: "Permissions",
         names: {
-          ask: "Ask for approval",
-          auto: "Approve for me",
+          ask: "Ask every time",
+          auto: "Allow file edits",
+          plan: "Plan only",
           off: "Run automatically",
           full: "Full access",
         },
@@ -2915,7 +2916,9 @@ export const en = {
           ask:
             "Asks before every tool call, including terminal and Python code, web searches, file edits and MCP tools. Tools run by an external provider are not paused.",
           auto:
-            "Runs routine tool calls on its own and only asks when an action looks risky, such as reading credentials, escalating privileges or running destructive commands.",
+            "Edits files in the open folder and runs routine commands on its own. Asks first when a command looks risky, such as deleting files or changing the system.",
+          plan:
+            "Looks around in the folder and writes a plan. It cannot edit files or run anything that changes them.",
           off:
             "Enabled MCP tools use the server’s permissions and can run without asking. Python and Terminal use the selected sandbox level. Risky calls to those tools still ask when OS isolation is unavailable or Sandbox Low is selected.",
           full:
@@ -8106,8 +8109,9 @@ export const en = {
     triggerLabel: "Permission level for tool calls",
     change: "Change permissions",
     descriptions: {
-      ask: "Ask before using tools or the internet",
-      auto: "Only ask for actions that look risky",
+      ask: "Ask before every edit and command",
+      auto: "Edits go through; risky commands still ask",
+      plan: "Read and plan, change nothing",
       off: "Never ask. MCP runs outside the sandbox",
       full: "Full access to your computer",
     },

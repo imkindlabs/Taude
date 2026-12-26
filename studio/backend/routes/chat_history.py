@@ -174,7 +174,7 @@ class ChatThreadSettings(BaseModel):
     mcpEnabledForChat: Optional[bool] = None
     mcpChatServerIds: Optional[list[str]] = None
     # Never "full": Full access granted to this chat is the separate flag below.
-    permissionMode: Optional[Literal["ask", "auto", "off"]] = None
+    permissionMode: Optional[Literal["ask", "auto", "off", "plan"]] = None
     fullAccess: Optional[bool] = None
     ragEnabled: Optional[bool] = None
     ragSource: Optional[
@@ -309,7 +309,7 @@ def _settings_write_from_patch(patch: dict) -> Optional[dict]:
     }
 
 
-_PERMISSION_RANK = {"ask": 0, "auto": 1, "off": 2}
+_PERMISSION_RANK = {"plan": -1, "ask": 0, "auto": 1, "off": 2}
 
 
 def _permission_rank(settings: dict, inherited: int = _PERMISSION_RANK["auto"]) -> int:
@@ -762,7 +762,7 @@ class ChatSettingsPayload(BaseModel):
     mcpEnabledForChat: Optional[bool] = None
     confirmToolCalls: Optional[bool] = None
     # "full" (Full access) is session-only by design and never persisted.
-    permissionMode: Optional[Literal["ask", "auto", "off"]] = None
+    permissionMode: Optional[Literal["ask", "auto", "off", "plan"]] = None
     sandboxLevel: Optional[Literal["high", "low"]] = None
     ragSource: Optional[
         Annotated[

@@ -3174,6 +3174,7 @@ export const ptBR = {
         names: {
           ask: "Pedir aprovação",
           auto: "Aprovar por mim",
+          plan: "Só planejar",
           off: "Executar automaticamente",
           full: "Acesso total",
         },
@@ -3182,6 +3183,7 @@ export const ptBR = {
             "Pede aprovação antes de cada chamada de ferramenta, incluindo código de terminal e Python, buscas na web, edição de arquivos e ferramentas MCP. Ferramentas executadas por um provedor externo não são pausadas.",
           auto:
             "Executa sozinho as chamadas comuns e só pergunta quando uma ação parece arriscada, como ler credenciais, elevar privilégios ou executar comandos destrutivos.",
+          plan: "Examina a pasta e escreve um plano. Não pode editar arquivos nem executar nada que os altere.",
           off:
             "As ferramentas MCP ativadas usam as permissões do servidor e podem ser executadas sem pedir aprovação. O Python e o Terminal usam o nível de sandbox selecionado. Chamadas arriscadas a essas ferramentas ainda pedem aprovação quando o isolamento do sistema operacional não está disponível ou o nível Baixo está selecionado.",
           full:
@@ -8087,6 +8089,7 @@ export const ptBR = {
     descriptions: {
       ask: "Pergunta antes de usar ferramentas ou a internet",
       auto: "Só pergunta em ações que parecem arriscadas",
+      plan: "Ler e planejar, sem mudar nada",
       off: "Nunca pergunta. O MCP roda fora do sandbox",
       full: "Acesso total ao seu computador",
     },

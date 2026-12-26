@@ -3213,7 +3213,7 @@ class ReasoningControlsRequest(BaseModel):
 
 
 # Plain string, not Literal: unknown modes degrade to ask instead of a 422; None stays unset at the request boundary.
-_KNOWN_PERMISSION_MODES = ("ask", "auto", "off", "full")
+_KNOWN_PERMISSION_MODES = ("ask", "auto", "off", "full", "plan")
 
 
 def _normalize_permission_mode(value: Any) -> Any:

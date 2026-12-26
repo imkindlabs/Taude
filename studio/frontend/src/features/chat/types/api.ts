@@ -744,7 +744,7 @@ export interface OpenAIChatCompletionsRequest {
   studio_tool_history?: boolean;
   confirm_tool_calls?: boolean;
   /** "ask" every call, "auto" unsafe only, "off" never, "full" never and no sandbox. Unset = ask. */
-  permission_mode?: "ask" | "auto" | "off" | "full";
+  permission_mode?: "ask" | "auto" | "plan" | "off" | "full";
   /** high (default): OS sandbox if it works; low: software safeguards; full access overrides. */
   sandbox_level?: "high" | "low";
   /** Local models + enable_tools only. Full-access escape hatch. */

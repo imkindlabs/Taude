@@ -710,6 +710,7 @@ function sandboxPopup(capabilityNow: SandboxCapability | null, stepsOpen = false
       onOpenChange: (open: boolean) => void;
     }) => StubElement;
   }>(new URL("../src/features/chat/sandbox-setup-dialog.tsx", import.meta.url), {
+      "@/features/auth/folder-lock": { useFolderLock: () => false },
     "react/jsx-runtime": stubJsxRuntime(),
     react: {
       // The capability read has answered.

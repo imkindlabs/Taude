@@ -3069,12 +3069,14 @@ export const id = {
         names: {
           ask: "Minta persetujuan",
           auto: "Setujui untuk saya",
+          plan: "Hanya rencana",
           off: "Jalankan otomatis",
           full: "Akses penuh",
         },
         details: {
           ask: "Meminta izin sebelum setiap panggilan alat, termasuk kode terminal dan Python, pencarian web, pengeditan file, dan alat MCP. Alat yang dijalankan oleh penyedia eksternal tidak dijeda.",
           auto: "Menjalankan panggilan alat rutin secara mandiri dan hanya meminta izin saat suatu tindakan terlihat berisiko, seperti membaca kredensial, menaikkan hak akses, atau menjalankan perintah yang merusak.",
+          plan: "Melihat isi folder dan menulis rencana. Tidak bisa mengedit file atau menjalankan apa pun yang mengubahnya.",
           off: "Alat MCP yang diaktifkan menggunakan izin server dan dapat berjalan tanpa meminta persetujuan. Python dan Terminal menggunakan tingkat sandbox yang dipilih. Panggilan berisiko ke alat tersebut tetap meminta persetujuan jika isolasi OS tidak tersedia atau tingkat sandbox Rendah dipilih.",
           full: "Menjalankan setiap panggilan alat tanpa meminta izin dan menonaktifkan sandbox kode, sehingga kode Python dan terminal dapat membaca dan mengubah file apa pun yang dapat diakses akun Anda.",
         },
@@ -8454,6 +8456,7 @@ export const id = {
     descriptions: {
       ask: "Tanya sebelum menggunakan alat atau internet",
       auto: "Hanya tanya untuk tindakan yang tampak berisiko",
+      plan: "Baca dan rencanakan, tanpa mengubah apa pun",
       off: "Tidak pernah tanya. MCP berjalan di luar sandbox",
       full: "Akses penuh ke komputer Anda",
     },

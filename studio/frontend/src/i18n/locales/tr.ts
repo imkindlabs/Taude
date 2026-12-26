@@ -3065,12 +3065,14 @@ export const tr = {
         names: {
           ask: "Onay iste",
           auto: "Benim yerime onayla",
+          plan: "Yalnızca planla",
           off: "Otomatik çalıştır",
           full: "Tam erişim",
         },
         details: {
           ask: "Terminal ve Python kodu, web aramaları, dosya düzenlemeleri ve MCP araçları dahil her araç çağrısından önce sorar. Harici bir sağlayıcının çalıştırdığı araçlar duraklatılmaz.",
           auto: "Rutin araç çağrılarını kendi başına çalıştırır ve yalnızca kimlik bilgilerini okumak, ayrıcalıkları yükseltmek veya yıkıcı komutlar çalıştırmak gibi riskli görünen bir eylemde sorar.",
+          plan: "Klasöre göz atar ve bir plan yazar. Dosyaları düzenleyemez veya onları değiştiren bir şey çalıştıramaz.",
           off: "Etkin MCP araçları sunucunun izinlerini kullanır ve onay istemeden çalışabilir. Python ve Terminal seçilen korumalı alan düzeyini kullanır. İşletim sistemi yalıtımı kullanılamıyorsa veya korumalı alan düzeyi düşükse bu araçların riskli çağrıları yine onay ister.",
           full: "Her araç çağrısını sormadan çalıştırır ve kod korumalı alanını kapatır; böylece Python ve terminal kodu, hesabınızın erişebildiği her dosyayı okuyabilir ve değiştirebilir.",
         },
@@ -8449,6 +8451,7 @@ export const tr = {
     descriptions: {
       ask: "Araçları veya interneti kullanmadan önce sor",
       auto: "Yalnızca riskli görünen işlemler için sor",
+      plan: "Oku ve planla, hiçbir şeyi değiştirme",
       off: "Hiç sorma. MCP korumalı alanın dışında çalışır",
       full: "Bilgisayarınıza tam erişim",
     },

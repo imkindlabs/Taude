@@ -1606,6 +1606,7 @@ async def _stream_with_studio_tools(
         policy.permission_mode, policy.bypass_permissions
     )
     from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
+    from utils.folder_lock import plan_only
 
     live_permissions = LiveToolPermissions(session_id, cancel_event)
     scoped_tool_stream = account_tool_stream(stream_tool_execution)
@@ -1655,7 +1656,7 @@ async def _stream_with_studio_tools(
     transport_sanitizes = bool(getattr(transport, "sanitizes_provider_frames", False))
 
     skip_autoinject = run.continue_final_message or (
-        confirm_tool_calls and not bypass_permissions and permission_mode not in ("auto", "off")
+        confirm_tool_calls and not bypass_permissions and permission_mode not in ("auto", "off", "plan")
     )
     autoinject = (
         None
@@ -2392,7 +2393,8 @@ async def _stream_with_studio_tools(
                     execute_tool, "background_tasks"
                 ):
                     kwargs["background_tasks"] = True
-                return execute_tool(call.tool_name, call.arguments, **kwargs)
+                run_tool = plan_only(execute_tool) if permission_mode == "plan" else execute_tool
+                return run_tool(call.tool_name, call.arguments, **kwargs)
 
             tool_stream: Any = started_fetches.pop(call_index, None)
             if tool_stream is not None and not (

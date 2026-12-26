@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { setFolderLock, useFolderLock, useFolderLockStore } from "@/features/auth/folder-lock";
 import { SegmentedPill } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,6 +107,7 @@ function ToolRow({
   withRemediation?: boolean;
 }) {
   const t = useT();
+  const locked = useFolderLock();
   const view = toolRowView(tool, shell ?? null);
   const reason = view.reason || t("settings.sandbox.noReason");
   const description = quiet && !view.isolated ? undefined : view.isolated ? (
@@ -116,7 +128,9 @@ function ToolRow({
         {view.isolated ? <HugeiconsIcon icon={ShieldIcon} strokeWidth={1.75} /> : null}
         {view.isolated
           ? t("settings.sandbox.osIsolation", { backend: view.backendLabel })
-          : t("settings.sandbox.softwareSafeguards")}
+          : locked
+            ? "Off until the sandbox is set up"
+            : t("settings.sandbox.softwareSafeguards")}
       </SandboxStatus>
     </SettingsRow>
   );
@@ -475,9 +489,61 @@ function SandboxLevelSection() {
   );
 }
 
+function FolderLockSection() {
+  const on = useFolderLock();
+  const fixed = useFolderLockStore((state) => state.fixed);
+  const [saving, setSaving] = useState(false);
+  const [confirmOff, setConfirmOff] = useState(false);
+  const save = (next: boolean) => {
+    setSaving(true);
+    setFolderLock(next)
+      .catch((error) =>
+        toast.error(error instanceof Error ? error.message : "The folder lock could not be changed."),
+      )
+      .finally(() => setSaving(false));
+  };
+  return (
+    <SettingsSection title="Folder lock">
+      <SettingsRow
+        label="Lock the model in the open folder"
+        description={
+          on
+            ? "Commands run inside a sandbox that can only reach that folder. If the sandbox isn't working, they don't run at all."
+            : "Off. Commands can reach anything your account can reach."
+        }
+      >
+        <Switch
+          aria-label="Lock the model in the open folder"
+          data-testid="folder-lock"
+          checked={on}
+          disabled={saving || fixed}
+          onCheckedChange={(next) => (next ? save(true) : setConfirmOff(true))}
+        />
+      </SettingsRow>
+      <AlertDialog open={confirmOff} onOpenChange={setConfirmOff}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Turn off the folder lock?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A command the model gets wrong could then read, change or delete files anywhere on this computer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="muted">Keep it on</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => save(false)}>
+              Turn off
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </SettingsSection>
+  );
+}
+
 export function SandboxTab() {
   const t = useT();
   const isOwner = useIsAccountOwner();
+  const locked = useFolderLock();
   return (
     <div className="settings-page">
       <header className="flex min-w-0 flex-col gap-1">
@@ -507,9 +573,10 @@ export function SandboxTab() {
           {t("settings.sandbox.description")}
         </p>
       </header>
+      {isOwner ? <FolderLockSection /> : null}
       <PermissionsSection />
-      <SandboxLevelSection />
-      {isOwner ? <TrustedFoldersSection /> : null}
+      {locked ? null : <SandboxLevelSection />}
+      {isOwner && !locked ? <TrustedFoldersSection /> : null}
       {/* Not mounted for managed accounts, so none of the owner-only sandbox routes are called. */}
       {isOwner ? (
         <OsSandboxSections />

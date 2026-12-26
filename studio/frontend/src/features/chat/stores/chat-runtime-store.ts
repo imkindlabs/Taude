@@ -243,7 +243,8 @@ export const CHAT_FULL_ACCESS_SAVED_KEY = "unsloth_chat_full_access_saved";
 export const FULL_ACCESS_BANNER_HIDDEN_KEY = "unsloth_full_access_banner_hidden";
 export const CHAT_SANDBOX_LEVEL_KEY = "unsloth_chat_sandbox_level";
 
-export type PermissionMode = "ask" | "auto" | "off" | "full";
+/** "auto" lets edits in the open folder through and asks about risky commands; "plan" only reads. */
+export type PermissionMode = "ask" | "auto" | "plan" | "off" | "full";
 /** "high" adds the OS sandbox (bubblewrap, Seatbelt, MXC) to the software safeguards; "low" uses only those. */
 export type SandboxLevel = "high" | "low";
 export const CHAT_WEB_FETCH_TOOLS_ENABLED_KEY =

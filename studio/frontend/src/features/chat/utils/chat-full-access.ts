@@ -24,7 +24,7 @@ export function hasChatFullAccess(
   );
 }
 
-type BasePermissionMode = "auto" | "ask" | "off";
+type BasePermissionMode = "auto" | "ask" | "plan" | "off";
 interface PermissionState {
   permissionMode: BasePermissionMode | "full";
   bypassPermissions: boolean;

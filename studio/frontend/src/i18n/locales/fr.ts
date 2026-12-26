@@ -3190,6 +3190,7 @@ export const fr = {
         names: {
           ask: "Demander l'accord",
           auto: "Approuver pour moi",
+          plan: "Plan uniquement",
           off: "Exécuter automatiquement",
           full: "Accès complet",
         },
@@ -3198,6 +3199,7 @@ export const fr = {
             "Demande votre accord avant chaque appel d'outil, y compris le code terminal et Python, les recherches web, les modifications de fichiers et les outils MCP. Les outils exécutés par un fournisseur externe ne sont pas mis en pause.",
           auto:
             "Exécute seul les appels d'outils courants et ne demande votre accord que lorsqu'une action semble risquée, comme lire des identifiants, élever des privilèges ou lancer des commandes destructrices.",
+          plan: "Parcourt le dossier et rédige un plan. Ne peut ni modifier de fichiers ni exécuter quoi que ce soit qui les change.",
           off:
             "Les outils MCP activés utilisent les autorisations de leur serveur et peuvent s’exécuter sans demander d’approbation. Python et le terminal utilisent le niveau de bac à sable sélectionné. Leurs appels risqués nécessitent toujours une approbation si l’isolation du système est indisponible ou si le niveau bas est sélectionné.",
           full:
@@ -8154,6 +8156,7 @@ export const fr = {
     descriptions: {
       ask: "Demande avant d'utiliser des outils ou Internet",
       auto: "Ne demande que pour les actions qui semblent risquées",
+      plan: "Lire et planifier, sans rien modifier",
       off: "Ne demande jamais. MCP s'exécute hors du bac à sable",
       full: "Accès complet à votre ordinateur",
     },

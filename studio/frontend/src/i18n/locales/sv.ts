@@ -3008,12 +3008,14 @@ export const sv = {
         names: {
           ask: "Be om godkännande",
           auto: "Godkänn åt mig",
+          plan: "Endast plan",
           off: "Kör automatiskt",
           full: "Fullständig åtkomst",
         },
         details: {
           ask: "Frågar före varje verktygsanrop, inklusive terminal- och Python-kod, webbsökningar, filredigeringar och MCP-verktyg. Verktyg som körs av en extern leverantör pausas inte.",
           auto: "Kör rutinmässiga verktygsanrop på egen hand och frågar bara när en åtgärd ser riskabel ut, till exempel att läsa inloggningsuppgifter, höja behörigheter eller köra destruktiva kommandon.",
+          plan: "Ser sig om i mappen och skriver en plan. Kan inte redigera filer eller köra något som ändrar dem.",
           off: "Aktiverade MCP-verktyg använder serverns behörigheter och kan köras utan godkännande. Python och Terminal använder den valda sandlådenivån. Riskabla anrop till de verktygen kräver fortfarande godkännande om OS-isolering saknas eller sandlådenivån Låg är vald.",
           full: "Kör varje verktygsanrop utan att fråga och stänger av kodsandlådan, så att Python- och terminalkod kan läsa och ändra alla filer som ditt konto har åtkomst till.",
         },
@@ -8296,6 +8298,7 @@ export const sv = {
     descriptions: {
       ask: "Fråga innan verktyg eller internet används",
       auto: "Fråga bara om åtgärder som verkar riskabla",
+      plan: "Läs och planera, ändra inget",
       off: "Fråga aldrig. MCP körs utanför sandlådan",
       full: "Fullständig åtkomst till din dator",
     },

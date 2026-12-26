@@ -68045,6 +68045,9 @@ class LlamaCppBackend:
         permission_mode, bypass_permissions = normalize_tool_permissions(
             permission_mode, bypass_permissions
         )
+        if permission_mode == "plan":
+            from utils.folder_lock import plan_only
+            execute_tool = plan_only(execute_tool)
         from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
 
         if live_permissions is None:
@@ -68140,7 +68143,7 @@ class LlamaCppBackend:
             or (
                 confirm_tool_calls
                 and not bypass_permissions
-                and permission_mode not in ("auto", "off")
+                and permission_mode not in ("auto", "off", "plan")
             )
         ) or bool(
             continue_final_message and trailing_assistant_resume_kind(conversation) is not None

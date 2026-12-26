@@ -3183,6 +3183,7 @@ export const es = {
         names: {
           ask: "Pedir aprobación",
           auto: "Aprobar por mí",
+          plan: "Solo planificar",
           off: "Ejecutar automáticamente",
           full: "Acceso total",
         },
@@ -3191,6 +3192,7 @@ export const es = {
             "Pide aprobación antes de cada llamada a herramientas, incluido el código de terminal y Python, las búsquedas web, la edición de archivos y las herramientas MCP. Las herramientas que ejecuta un proveedor externo no se detienen.",
           auto:
             "Ejecuta por sí solo las llamadas habituales y solo pregunta cuando una acción parece arriesgada, como leer credenciales, elevar privilegios o ejecutar comandos destructivos.",
+          plan: "Revisa la carpeta y escribe un plan. No puede editar archivos ni ejecutar nada que los cambie.",
           off:
             "Las herramientas MCP habilitadas usan los permisos del servidor y pueden ejecutarse sin pedir aprobación. Python y el terminal usan el nivel de aislamiento seleccionado. Las llamadas de riesgo a estas herramientas siguen requiriendo aprobación si el aislamiento del sistema operativo no está disponible o si se selecciona el nivel bajo.",
           full:
@@ -8132,6 +8134,7 @@ export const es = {
     descriptions: {
       ask: "Pregunta antes de usar herramientas o internet",
       auto: "Solo pregunta por acciones que parezcan arriesgadas",
+      plan: "Leer y planificar, sin cambiar nada",
       off: "No pregunta nunca. MCP se ejecuta fuera del sandbox",
       full: "Acceso total a tu ordenador",
     },

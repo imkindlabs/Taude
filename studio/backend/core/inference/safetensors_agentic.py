@@ -697,6 +697,9 @@ def run_safetensors_tool_loop(
     permission_mode, bypass_permissions = normalize_tool_permissions(
         permission_mode, bypass_permissions
     )
+    if permission_mode == "plan":
+        from utils.folder_lock import plan_only
+        execute_tool = plan_only(execute_tool)
     from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
 
     live_permissions = LiveToolPermissions(session_id, cancel_event)
@@ -722,7 +725,7 @@ def run_safetensors_tool_loop(
 
     # Resumed turn keeps partial trailing (autoinject would move the boundary); off/auto never prompt, so keep first-pass RAG despite a stale confirm flag.
     _skip_autoinject = (
-        confirm_tool_calls and not bypass_permissions and permission_mode not in ("auto", "off")
+        confirm_tool_calls and not bypass_permissions and permission_mode not in ("auto", "off", "plan")
     ) or bool(continue_final_message and trailing_assistant_resume_kind(conversation) is not None)
     _auto = None if _skip_autoinject else build_rag_autoinject(conversation, rag_scope)
     if _auto:

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useFolderLock } from "./folder-lock";
 import { useEffect, useSyncExternalStore } from "react";
 import {
   ensureLoginMode,
@@ -72,7 +73,9 @@ export function useLoginMode() {
   useEffect(ensureLoginMode, []);
   return mode;
 }
-/** The server enforces the same owner-only rule for unsandboxed tool calls. */
+/** The server enforces the same rule for unsandboxed tool calls: the owner, with the folder lock off. */
 export function useFullAccessAllowed(): boolean {
-  return useIsAccountOwner();
+  const owner = useIsAccountOwner();
+  const locked = useFolderLock();
+  return owner && !locked;
 }

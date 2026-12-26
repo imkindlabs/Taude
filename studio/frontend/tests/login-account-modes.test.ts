@@ -435,6 +435,7 @@ test("successful login commits through transition and avoids SPA navigation when
 test("owner visibility uses the authenticated subject or role and fails closed", () => {
   const session = loadWithStubs<typeof AccountSession>(accountUrl, {
     react: {},
+    "./folder-lock": { useFolderLock: () => false },
     "./login-client": {},
     "./session": {},
   });

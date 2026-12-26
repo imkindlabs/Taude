@@ -3106,12 +3106,14 @@ export const nl = {
         names: {
           ask: "Om goedkeuring vragen",
           auto: "Voor mij goedkeuren",
+          plan: "Alleen plannen",
           off: "Automatisch uitvoeren",
           full: "Volledige toegang",
         },
         details: {
           ask: "Vraagt vóór elke toolaanroep, inclusief terminal- en Python-code, zoekopdrachten op het web, bestandsbewerkingen en MCP-tools. Tools die door een externe provider worden uitgevoerd, worden niet gepauzeerd.",
           auto: "Voert routinematige toolaanroepen zelf uit en vraagt alleen wanneer een actie riskant lijkt, zoals het lezen van inloggegevens, het verhogen van rechten of het uitvoeren van destructieve opdrachten.",
+          plan: "Bekijkt de map en schrijft een plan. Kan geen bestanden bewerken of iets uitvoeren dat ze wijzigt.",
           off: "Ingeschakelde MCP-tools gebruiken de rechten van de server en kunnen zonder bevestiging worden uitgevoerd. Python en Terminal gebruiken het gekozen sandboxniveau. Riskante aanroepen van deze tools vragen nog steeds om toestemming als OS-isolatie ontbreekt of het sandboxniveau Laag is geselecteerd.",
           full: "Voert elke toolaanroep uit zonder te vragen en schakelt de codesandbox uit, zodat Python- en terminalcode elk bestand kunnen lezen en wijzigen waartoe je account toegang heeft.",
         },
@@ -8521,6 +8523,7 @@ export const nl = {
     descriptions: {
       ask: "Vragen voordat tools of internet worden gebruikt",
       auto: "Alleen vragen bij acties die riskant lijken",
+      plan: "Lezen en plannen, niets wijzigen",
       off: "Nooit vragen. MCP draait buiten de sandbox",
       full: "Volledige toegang tot je computer",
     },

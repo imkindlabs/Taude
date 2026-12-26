@@ -38,6 +38,7 @@ from auth.authentication import (
 )
 from auth.storage import rotate_preview_link_secret
 from auth import policy
+from utils import folder_lock
 from utils.account_context import (
     OWNER,
     bind_account,
@@ -6766,6 +6767,41 @@ def _sandbox_job_response(job) -> SandboxPrepareJob:
     )
 
 
+class FolderLockResponse(BaseModel):
+    on: bool
+    locked_by_environment: bool
+
+
+class FolderLockPayload(BaseModel):
+    model_config = ConfigDict(extra = "forbid")
+
+    on: StrictBool
+
+
+@_owner_settings_router.get("/folder-lock", response_model = FolderLockResponse)
+def get_folder_lock(current_subject: str = Depends(get_current_subject)) -> FolderLockResponse:
+    return FolderLockResponse(
+        on = folder_lock.folder_lock_on(), locked_by_environment = folder_lock.locked_by_environment()
+    )
+
+
+@_owner_settings_router.put("/folder-lock", response_model = FolderLockResponse)
+def update_folder_lock(
+    payload: FolderLockPayload,
+    current_subject: str = Depends(get_current_subject),
+    # Changed in the app by its owner, never by an API key or a paired device's key.
+    _ui_session: None = Depends(_require_ui_session),
+) -> FolderLockResponse:
+    if folder_lock.locked_by_environment():
+        raise HTTPException(
+            status_code = 409,
+            detail = f"{folder_lock.FOLDER_LOCK_ENV} is set in the environment, which decides this.",
+        )
+    folder_lock.set_folder_lock(payload.on)
+    logger.info("settings.folder_lock_updated subject=%s on=%s", current_subject, payload.on)
+    return get_folder_lock(current_subject)
+
+
 @_owner_settings_router.get("/sandbox", response_model = SandboxStatusResponse)
 async def get_sandbox_status(
     request: Request,
@@ -6895,7 +6931,7 @@ async def start_sandbox_prepare(
     except Exception as exc:
         raise HTTPException(
             status_code = 409,
-            detail = "The MXC runtime is not installed; install it from Settings > Sandbox first.",
+            detail = "The MXC runtime is not installed; install it from Settings > Security first.",
         ) from exc
     if not mxc_runtime.host_prep_runs_here():
         from core.inference import mxc_probe

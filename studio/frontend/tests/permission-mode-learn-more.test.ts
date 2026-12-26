@@ -46,10 +46,10 @@ test("Settings lists every permission mode as its own row with a switch", () => 
 test("Settings picks the sandbox level with the Queue/Steer style Low | High toggle", () => {
   const section = SANDBOX_TAB.slice(
     SANDBOX_TAB.indexOf("function SandboxLevelSection"),
-    SANDBOX_TAB.indexOf("export function SandboxTab"),
+    SANDBOX_TAB.indexOf("function FolderLockSection"),
   );
   assert.match(section, /title=\{t\("settings\.sandbox\.levelLabel"\)\}/);
-  assert.match(SANDBOX_TAB, /<PermissionsSection \/>\s*<SandboxLevelSection \/>/);
+  assert.match(SANDBOX_TAB, /<PermissionsSection \/>\s*\{locked \? null : <SandboxLevelSection \/>\}/);
   assert.match(SANDBOX_TAB, /settings\.sandbox\.levelHighDetail/);
   assert.match(SANDBOX_TAB, /settings\.sandbox\.levelLowDetail/);
   assert.match(SANDBOX_TAB, /settings\.sandbox\.levelFullAccessNote/);
@@ -104,7 +104,7 @@ test("the rows carry no sandbox hint and no setup banner", () => {
 test("menu descriptions stay to one short line", () => {
   const options = MENU.slice(MENU.indexOf("export const PERMISSION_MODE_OPTIONS"), MENU.indexOf("] as const;"));
   const descriptions = [...options.matchAll(/descriptionKey: "([^"]+)",/g)].map((m) => enText(m[1]));
-  assert.equal(descriptions.length, 4);
+  assert.equal(descriptions.length, 5);
   for (const text of descriptions) assert.ok(text.length <= 60, text);
 });
 

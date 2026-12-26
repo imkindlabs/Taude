@@ -52,7 +52,7 @@ const MIRRORED_BOOLEAN_KEYS = [
 
 const MIRRORED_ENUM_VALUES = {
   // "full" (Full access) is session-only and never persisted.
-  permissionMode: ["ask", "auto", "off"],
+  permissionMode: ["ask", "auto", "plan", "off"],
   sandboxLevel: ["high", "low"],
   ragMode: ["hybrid", "lexical", "dense"],
   ragAutoInject: ["auto", "on", "off"],
@@ -219,8 +219,8 @@ export function loadShadowOwnsMirroredSetting(
 export function normalizeStoredPermissionMode(
   rawMode: string | null,
   legacyConfirm: boolean | null,
-): "ask" | "auto" | "off" {
-  if (rawMode === "ask" || rawMode === "auto" || rawMode === "off") {
+): "ask" | "auto" | "plan" | "off" {
+  if (rawMode === "ask" || rawMode === "auto" || rawMode === "plan" || rawMode === "off") {
     return rawMode;
   }
   if (legacyConfirm === null) return "auto";

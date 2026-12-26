@@ -17,6 +17,7 @@ const { OWNER_USERNAME } = loadWithStubs<{ OWNER_USERNAME: string }>(
   new URL("../src/features/auth/account-session.ts", import.meta.url),
   {
     react: { useEffect: () => {}, useSyncExternalStore: () => undefined },
+    "./folder-lock": { useFolderLock: () => false },
     "./login-client": {
       ensureLoginMode: () => {},
       getFullAccessAllowed: () => true,

@@ -151,6 +151,7 @@ from utils.current_date_prompt_settings import strip_current_date_update_note
 from utils.host_policy import _literal_ip_address
 from core.inference.providers import _metadata_host as _provider_metadata_host
 from utils import sandbox_file_size_limit, sandbox_memory_limit, tool_result_limit
+from utils.folder_lock import folder_lock_on
 from utils.child_stdio import console_output_encoding
 from core.inference import tool_facts
 from core.inference.tool_confinement import ToolConfinementUnavailable, account_confinement
@@ -11133,6 +11134,9 @@ def _requested_execution_mode(tool_execution_mode: str, disable_sandbox: bool) -
             f"execution mode ({', '.join(os_sandbox.TOOL_EXECUTION_MODES)})",
             remediation = "Use 'auto' or 'required'.",
         )
+    # Before everything a request can ask for: with the lock on it is the OS sandbox or nothing.
+    if folder_lock_on():
+        return "required"
     if disable_sandbox:
         return "full"
     if tool_execution_mode == "full":
@@ -11148,6 +11152,8 @@ _with_session_packages = os_sandbox.with_session_packages
 
 
 def _software_safeguards_launch(plan, fault: str):
+    if folder_lock_on():
+        raise os_sandbox.SandboxUnavailableError(f"OS_ISOLATION_UNAVAILABLE: {fault}")
     full = plan.requested_mode == "full"
     return os_sandbox.PreparedSandboxLaunch(
         argv = plan.argv,
@@ -11362,6 +11368,9 @@ def approval_sandbox_paths(
         return None
     text = str(arguments.get("code" if name == "python" else "command") or "")
     try:
+        # Locked: approving a call never opens another path, so the card must not say it does.
+        if folder_lock_on():
+            return None
         if not _reaches_host_paths(name, text):
             return None
         capability = os_sandbox.cached_tool_capability(name)
@@ -11532,6 +11541,13 @@ def _forget_sandbox_capability_if_the_backend_failed(prepared, output: str) -> N
 def _sandbox_refusal(exc) -> str:
     """The remediation is part of the answer: the reader can fix the host."""
     remediation = getattr(exc, "remediation", "") or ""
+    if folder_lock_on() and "OS_ISOLATION_UNAVAILABLE" in str(exc):
+        logger.info("Refused a command under the folder lock: %s", exc)
+        return (
+            "Not run: commands only run inside the sandbox that keeps them in this folder, and that "
+            "sandbox is not working on this computer yet. Tell the user to open Settings > Security "
+            "and set it up. edit_file still works inside the folder. Do not try other ways to run commands."
+        )
     return _truncate(f"Execution error: {exc}{(' ' + remediation) if remediation else ''}")
 
 
@@ -12274,7 +12290,8 @@ def _chosen_project(session_id: "str | None", workdir: str) -> "dict | None":
         from storage.studio_db import available_project_working_folder, get_chat_project
         project = get_chat_project(session_id[len(_PROJECT_SESSION_PREFIX) :])
         if available_project_working_folder(project) == os.path.realpath(workdir):
-            return project
+            # Locked: every folder keeps the sandbox, whatever this project's own switch says.
+            return {**project, "sandboxWorkingFolder": True} if folder_lock_on() else project
     except Exception:
         pass
     return None

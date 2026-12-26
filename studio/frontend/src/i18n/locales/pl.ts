@@ -3098,12 +3098,14 @@ export const pl = {
         names: {
           ask: "Pytaj o zatwierdzenie",
           auto: "Zatwierdzaj za mnie",
+          plan: "Tylko plan",
           off: "Uruchamiaj automatycznie",
           full: "Pełny dostęp",
         },
         details: {
           ask: "Pyta przed każdym wywołaniem narzędzia, w tym kodu w terminalu i Pythonie, wyszukiwań w sieci, edycji plików i narzędzi MCP. Narzędzia uruchamiane przez zewnętrznego dostawcę nie są wstrzymywane.",
           auto: "Samodzielnie wykonuje rutynowe wywołania narzędzi i pyta tylko wtedy, gdy działanie wygląda na ryzykowne, np. odczyt poświadczeń, podnoszenie uprawnień lub uruchamianie destrukcyjnych poleceń.",
+          plan: "Przegląda folder i pisze plan. Nie może edytować plików ani uruchamiać niczego, co je zmienia.",
           off: "Włączone narzędzia MCP używają uprawnień serwera i mogą działać bez pytania o zgodę. Python i Terminal korzystają z wybranego poziomu piaskownicy. Ryzykowne wywołania tych narzędzi nadal wymagają zgody, gdy izolacja systemowa jest niedostępna lub wybrano niski poziom piaskownicy.",
           full: "Wykonuje każde wywołanie narzędzia bez pytania i wyłącza piaskownicę kodu, więc kod w Pythonie i terminalu może odczytywać i zmieniać każdy plik dostępny dla Twojego konta.",
         },
@@ -8507,6 +8509,7 @@ export const pl = {
     descriptions: {
       ask: "Pytaj przed użyciem narzędzi lub internetu",
       auto: "Pytaj tylko o działania, które wyglądają na ryzykowne",
+      plan: "Czytaj i planuj, niczego nie zmieniaj",
       off: "Nigdy nie pytaj. MCP działa poza piaskownicą",
       full: "Pełny dostęp do Twojego komputera",
     },

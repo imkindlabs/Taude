@@ -3190,6 +3190,7 @@ export const de = {
         names: {
           ask: "Zustimmung einholen",
           auto: "Für mich freigeben",
+          plan: "Nur planen",
           off: "Automatisch ausführen",
           full: "Vollzugriff",
         },
@@ -3198,6 +3199,7 @@ export const de = {
             "Fragt vor jedem Tool-Aufruf nach, auch bei Terminal- und Python-Code, Websuchen, Dateiänderungen und MCP-Tools. Tools, die ein externer Anbieter ausführt, werden nicht angehalten.",
           auto:
             "Führt gewöhnliche Tool-Aufrufe selbst aus und fragt nur nach, wenn eine Aktion riskant wirkt, etwa beim Lesen von Zugangsdaten, beim Erhöhen von Rechten oder bei zerstörerischen Befehlen.",
+          plan: "Sieht sich im Ordner um und schreibt einen Plan. Kann keine Dateien bearbeiten und nichts ausführen, was sie ändert.",
           off:
             "Aktivierte MCP-Tools nutzen die Berechtigungen ihres Servers und können ohne Rückfrage laufen. Python und Terminal verwenden die gewählte Sandbox-Stufe. Riskante Aufrufe dieser Tools erfordern weiterhin eine Bestätigung, wenn keine Betriebssystem-Isolation verfügbar oder die Sandbox-Stufe Niedrig gewählt ist.",
           full:
@@ -8142,6 +8144,7 @@ export const de = {
     descriptions: {
       ask: "Vor der Nutzung von Tools oder Internet fragen",
       auto: "Nur bei riskant wirkenden Aktionen fragen",
+      plan: "Lesen und planen, nichts ändern",
       off: "Nie fragen. MCP läuft außerhalb der Sandbox",
       full: "Vollzugriff auf deinen Computer",
     },

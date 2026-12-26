@@ -719,6 +719,10 @@ def editable_source_roots() -> tuple[str, ...]:
 
 def model_library_roots() -> tuple[str, ...]:
     """Model and trusted tool folders, read silently; not the whole read-silent set (/etc)."""
+    from utils.folder_lock import folder_lock_on
+    if folder_lock_on():
+        # Locked, a chat reaches its own folder and the skills switched on for it, nothing else.
+        return trusted_tool_folder_roots()
     try:
         from . import tool_path_approval
         from utils.paths.storage_roots import well_known_model_dirs
@@ -737,8 +741,10 @@ def trusted_tool_folder_roots() -> tuple[str, ...]:
     """Filtered as a model folder is; skills are read and run only."""
     folders: list[str] = []
     try:
+        from utils.folder_lock import folder_lock_on
         from utils.trusted_tool_folders_settings import trusted_tool_folders_for_caller
-        folders.extend(trusted_tool_folders_for_caller())
+        if not folder_lock_on():
+            folders.extend(trusted_tool_folders_for_caller())
     except Exception:  # noqa: BLE001 - never fail a launch over a stored setting
         pass
     try:
@@ -1537,6 +1543,12 @@ def _prepare_tool_launch(plan: ToolLaunchPlan) -> PreparedSandboxLaunch:
         raise SandboxBuildError("execution cancelled before sandbox preparation")
     if plan.requested_mode not in TOOL_EXECUTION_MODES:
         raise SandboxUnavailableError(f"unknown tool execution mode: {plan.requested_mode!r}")
+    # The last door every launch goes through. tools.py asks for this already; a new caller might not.
+    from utils.folder_lock import folder_lock_on
+    if folder_lock_on():
+        plan = replace(
+            plan, requested_mode = "required", approved_read_paths = (), approved_write_paths = ()
+        )
     if plan.approved_read_paths or plan.approved_write_paths:
         plan = replace(
             plan,
