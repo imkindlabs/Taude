@@ -1,0 +1,379 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""The only door a linked device has. It is served on its own port, and it answers one address.
+
+Whoever cannot seal a request with a linked device's key, or with the code on this computer's screen,
+gets the same empty 404 for everything, so the port says nothing about what is behind it. An opened
+request is checked against ``access`` and handed to the app as the owner's; the reply is sealed as it
+is written, so a streamed answer arrives word by word."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from collections import OrderedDict
+from datetime import timedelta
+from typing import Any, Awaitable, Callable, Optional
+from urllib.parse import urlsplit
+
+from core.linked_devices import access, box, pairing
+from loggers import get_logger
+from storage import linked_devices_db as devices
+
+logger = get_logger(__name__)
+
+PATH = "/b/1"
+DEVICE_STATE = "linked_device"
+CLOCK_MS = 10 * 60 * 1000
+MAX_BODY_BYTES = 200 * 1024 * 1024
+_SEEN_MAX = 50_000
+_TOKEN_MINUTES = 10
+_WRONG_PAUSE_SECONDS = 0.2
+_PACKED_TYPES = ("application/json", "text/", "application/x-ndjson")
+
+Receive = Callable[[], Awaitable[dict]]
+Send = Callable[[dict], Awaitable[None]]
+
+
+class _Seen:
+    """Salts already used, so a recorded request cannot be played again while its clock is good."""
+
+    def __init__(self) -> None:
+        self._salts: "OrderedDict[bytes, float]" = OrderedDict()
+
+    def fresh(self, salt: bytes) -> bool:
+        now = time.monotonic()
+        edge = now - 2 * CLOCK_MS / 1000
+        while self._salts and (
+            len(self._salts) >= _SEEN_MAX or next(iter(self._salts.values())) < edge
+        ):
+            self._salts.popitem(last = False)
+        if salt in self._salts:
+            return False
+        self._salts[salt] = now
+        return True
+
+
+class _Refused(Exception):
+    pass
+
+
+class _Asked:
+    """One opened request: its head now, its body as it arrives."""
+
+    def __init__(self, receive: Receive, opener: box.Opener, frames: list, more: bool) -> None:
+        self._receive = receive
+        self._opener = opener
+        self._frames = frames
+        self._more = more
+        self._taken = 0
+        self.head: dict = {}
+        self.gone = asyncio.Event()
+
+    async def _next(self) -> tuple[int, bytes]:
+        while not self._frames:
+            if not self._more:
+                raise box.BoxError("cut off")
+            message = await self._receive()
+            if message["type"] == "http.disconnect":
+                self.gone.set()
+                raise box.BoxError("cut off")
+            self._more = bool(message.get("more_body"))
+            self._frames.extend(self._opener.feed(message.get("body", b"")))
+        return self._frames.pop(0)
+
+    async def open(self) -> None:
+        kind, data = await self._next()
+        if kind != box.HEAD:
+            raise box.BoxError("no head")
+        head = json.loads(data)
+        if not isinstance(head, dict):
+            raise box.BoxError("bad head")
+        self.head = head
+
+    async def body(self) -> dict:
+        """The request's body as the app reads one; after it, the app hears when the phone leaves."""
+        if self._opener.ended and not self._frames:
+            await self.left()
+            return {"type": "http.disconnect"}
+        try:
+            kind, data = await self._next()
+        except box.BoxError:
+            return {"type": "http.disconnect"}
+        if kind == box.END:
+            return {"type": "http.request", "body": b"", "more_body": False}
+        self._taken += len(data)
+        if self._taken > MAX_BODY_BYTES:
+            return {"type": "http.disconnect"}
+        return {"type": "http.request", "body": data, "more_body": True}
+
+    async def left(self) -> None:
+        while not self.gone.is_set():
+            message = await self._receive()
+            if message["type"] == "http.disconnect":
+                self.gone.set()
+
+
+class _Answer:
+    """Seals what the app sends back."""
+
+    def __init__(self, key: bytes, ask_salt: bytes, send: Send) -> None:
+        salt = box.new_salt()
+        self._sealer = box.Sealer(box.answer_key(key, ask_salt, salt))
+        self._salt = salt
+        self._send = send
+        self._pack = False
+        self._started = False
+
+    async def start(self, status: int, headers: dict) -> None:
+        kind = headers.get("content-type", "")
+        self._pack = kind.startswith(_PACKED_TYPES) and "event-stream" not in kind
+        self._started = True
+        await self._send(
+            {
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [
+                    (b"content-type", b"application/octet-stream"),
+                    (b"cache-control", b"no-store"),
+                    (b"x-accel-buffering", b"no"),
+                ],
+            }
+        )
+        head = json.dumps({"s": status, "h": headers}, separators = (",", ":")).encode()
+        await self._write(self._salt + self._sealer.frame(box.HEAD, head))
+
+    async def data(self, data: bytes) -> None:
+        if data:
+            await self._write(self._sealer.data(data, pack = self._pack))
+
+    async def end(self) -> None:
+        await self._write(self._sealer.frame(box.END), more = False)
+
+    async def say(self, status: int, body: dict) -> None:
+        if self._started:
+            return
+        await self.start(status, {"content-type": "application/json"})
+        await self.data(json.dumps(body).encode())
+        await self.end()
+
+    async def _write(self, data: bytes, more: bool = True) -> None:
+        await self._send({"type": "http.response.body", "body": data, "more_body": more})
+
+
+_KEPT_HEADERS = (
+    "content-type",
+    "content-length",
+    "content-disposition",
+    "content-range",
+    "accept-ranges",
+    "etag",
+    "retry-after",
+    "x-unsloth-chat-revision",
+)
+_ASKED_HEADERS = ("content-type", "range", "if-none-match", "x-timezone", "x-timezone-offset")
+
+
+class DeviceGate:
+    def __init__(self, app: Any, on_linked: Optional[Callable[[dict], None]] = None) -> None:
+        self.app = app
+        self.route = "wifi"
+        self._seen = _Seen()
+        self._on_linked = on_linked
+
+    def via(self, route: str) -> "DeviceGate":
+        """The same door under another name, so a device's last way in can be shown."""
+        other = DeviceGate(self.app, self._on_linked)
+        other.route, other._seen = route, self._seen
+        return other
+
+    async def __call__(self, scope: dict, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            if scope["type"] == "websocket":
+                await receive()
+                await send({"type": "websocket.close", "code": 1000})
+            return
+        if scope["method"] != "POST" or scope["path"] != PATH:
+            await _nothing(send)
+            return
+        try:
+            device_id, salt, first, more = await self._header(receive)
+            key, device, linking = await asyncio.to_thread(self._holder, device_id)
+            opener = box.Opener(box.ask_key(key, salt))
+            asked = _Asked(receive, opener, list(opener.feed(first)), more)
+            await asked.open()
+        except (box.BoxError, _Refused, ValueError, KeyError):
+            await asyncio.sleep(_WRONG_PAUSE_SECONDS)
+            await _nothing(send)
+            return
+        answer = _Answer(key, salt, send)
+        sent_at = asked.head.get("t")
+        now = int(time.time() * 1000)
+        if not isinstance(sent_at, int) or abs(now - sent_at) > CLOCK_MS:
+            # Sealed, so only the device learns it: it sets its own clock right and asks again.
+            await answer.say(425, {"code": "clock", "now": now})
+            return
+        if not self._seen.fresh(device_id + salt):
+            await _nothing(send)
+            return
+        if linking is not None:
+            await self._link(linking, asked, answer)
+            return
+        assert device is not None
+        await self._forward(device, asked, answer, scope)
+
+    @staticmethod
+    async def _header(receive: Receive) -> tuple[bytes, bytes, bytes, bool]:
+        held = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                raise _Refused
+            held += message.get("body", b"")
+            more = bool(message.get("more_body"))
+            if len(held) >= box.HEADER_BYTES:
+                device_id, salt = box.read_ask_header(bytes(held[: box.HEADER_BYTES]))
+                return device_id, salt, bytes(held[box.HEADER_BYTES :]), more
+            if not more:
+                raise _Refused
+
+    @staticmethod
+    def _holder(device_id: bytes) -> tuple[bytes, Optional[dict], Optional[pairing.Pairing]]:
+        linking = pairing.find(device_id)
+        if linking is not None:
+            return linking.key, None, linking
+        device = devices.get(device_id.hex())
+        key = devices.key_of(device_id.hex()) if device is not None else None
+        if device is None or key is None:
+            raise _Refused
+        return key, device, None
+
+    async def _link(self, linking: pairing.Pairing, asked: _Asked, answer: _Answer) -> None:
+        """The one thing the code on screen can do."""
+        if (asked.head.get("m"), asked.head.get("p")) != ("POST", "/link"):
+            await answer.say(403, {"code": "link_first"})
+            return
+        body = bytearray()
+        while (message := await asked.body())["type"] == "http.request":
+            body += message["body"]
+            if not message["more_body"] or len(body) > 4096:
+                break
+        try:
+            told = json.loads(bytes(body))
+            nonce = bytes.fromhex(told["nonce"])
+            name = str(told.get("name") or "Phone").strip()[:60] or "Phone"
+            model = str(told.get("model") or "")[:80]
+            platform = str(told.get("platform") or "")[:40]
+        except (ValueError, KeyError, TypeError):
+            await answer.say(400, {"code": "bad_link"})
+            return
+        if len(nonce) != 16:
+            await answer.say(400, {"code": "bad_link"})
+            return
+
+        made: list[dict] = []
+
+        def link() -> dict:
+            key = box.new_key()
+            device = devices.add(
+                subject = linking.subject, name = name, model = model, platform = platform,
+                level = linking.level, key = key,
+            )
+            made.append(device)
+            return {"id": device["id"], "key": pairing.b64(key), "level": device["level"]}
+
+        given = await asyncio.to_thread(pairing.claim, linking, nonce, link)
+        if given is None:
+            await answer.say(410, {"code": "used"})
+            return
+        if made and self._on_linked is not None:
+            self._on_linked(made[0])
+        from core.linked_devices import link as line
+
+        await answer.say(200, {**given, **await asyncio.to_thread(line.told_to_device)})
+
+    async def _forward(self, device: dict, asked: _Asked, answer: _Answer, outer: dict) -> None:
+        method, target = str(asked.head.get("m") or ""), str(asked.head.get("p") or "")
+        split = urlsplit(target)
+        if not target.startswith("/") or split.scheme or split.netloc:
+            await answer.say(400, {"code": "bad_address"})
+            return
+        await asyncio.to_thread(devices.seen, device["id"], self.route)
+        if not access.may(device["level"], method, split.path):
+            needed = access.needed_level(method, split.path)
+            await answer.say(403, {"code": "not_allowed", "needs": needed})
+            return
+        scope = _inner_scope(device, method, split, asked.head, outer, self.app)
+        await _run(self.app, scope, asked, answer)
+
+
+async def _run(app: Any, scope: dict, asked: _Asked, answer: _Answer) -> None:
+    started = False
+    ended = False
+
+    async def send(message: dict) -> None:
+        nonlocal started, ended
+        if message["type"] == "http.response.start":
+            started = True
+            sent = {
+                name.decode("latin-1").lower(): value.decode("latin-1")
+                for name, value in message.get("headers", [])
+            }
+            kept = {name: sent[name] for name in _KEPT_HEADERS if name in sent}
+            await answer.start(message["status"], kept)
+        elif message["type"] == "http.response.body":
+            await answer.data(message.get("body", b""))
+            if not message.get("more_body") and not ended:
+                ended = True
+                await answer.end()
+
+    try:
+        await app(scope, asked.body, send)
+    except Exception:
+        logger.exception("A linked device's request failed")
+        if not started:
+            await answer.say(500, {"code": "failed"})
+        # A cut-off reply has no END frame, so the phone knows to ask again.
+
+
+def _inner_scope(
+    device: dict, method: str, split: Any, head: dict, outer: dict, app: Any
+) -> dict:
+    from auth.authentication import create_access_token
+
+    token = create_access_token(device["subject"], timedelta(minutes = _TOKEN_MINUTES))
+    asked = head.get("h") if isinstance(head.get("h"), dict) else {}
+    headers = [
+        (b"host", b"127.0.0.1"),
+        (b"authorization", f"Bearer {token}".encode("ascii")),
+    ]
+    for name in _ASKED_HEADERS:
+        value = asked.get(name)
+        if isinstance(value, str) and len(value) <= 500 and value.isprintable():
+            headers.append((name.encode("ascii"), value.encode("latin-1", "ignore")))
+    from urllib.parse import unquote
+
+    return {
+        "type": "http",
+        "asgi": outer.get("asgi", {"version": "3.0"}),
+        "http_version": "1.1",
+        "method": method,
+        "scheme": "http",
+        "path": unquote(split.path),
+        "raw_path": split.path.encode("ascii", "ignore"),
+        "query_string": split.query.encode("ascii", "ignore"),
+        "root_path": "",
+        "headers": headers,
+        "client": ("127.0.0.1", 0),
+        "server": ("127.0.0.1", 0),
+        "state": {**outer.get("state", {}), DEVICE_STATE: device},
+    }
+
+
+async def _nothing(send: Send) -> None:
+    await send(
+        {"type": "http.response.start", "status": 404, "headers": [(b"content-length", b"0")]}
+    )
+    await send({"type": "http.response.body", "body": b""})
