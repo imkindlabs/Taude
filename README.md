@@ -14,8 +14,8 @@ Run a model on your own computer, or bring an API key.
 </div>
 
 > [!NOTE]
-> Bleep is an early version, built and tested on **Windows**. Chat works today. Code needs a one-time sandbox setup, and
-> we are still testing that part. There are no ready-made installers yet, so for now you [build it yourself](#build-it).
+> Bleep is an early version, built and tested on **Windows**. Chat and Code both work. Code needs a one-time sandbox setup
+> that Bleep does for you. There are no ready-made installers yet, so for now you [build it yourself](#build-it).
 
 ## What it does
 
@@ -27,7 +27,10 @@ Run a model on your own computer, or bring an API key.
   [RAM test](scripts/ram_test.py) fails when they pass 1 GB. The model's own memory comes on top.
 - **Folder lock.** On by default. Commands run inside a sandbox that keeps them in the open folder, or they don't run at
   all. [More below](#the-folder-lock).
-- **You decide what it may do.** Ask every time, Allow file edits, or Plan only.
+- **You decide what it may do.** Ask every time, Allow file edits, or Plan only. For a model you fully trust there is Full
+  access, once you turn the folder lock off.
+- **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
+  opens and stops it when it closes. [How](#connect-a-model).
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **See what's going on.** Tokens per second on every answer, a small circle that shows how full the context is, and a
   Faster to Smarter slider for models that can think longer.
@@ -80,6 +83,10 @@ llama-server -m your-model.gguf --port 8080
 On Bleep's first start, choose **Use a model you already run** and enter its address, such as
 `http://127.0.0.1:8080/v1`. Bleep reads the model's name and context size from the server.
 
+To stop starting it by hand, open **Settings**, then **Model providers**, edit the connection and choose its **start
+file**: the `.bat` or `.cmd` that starts your server. Bleep only runs the exact file you picked. If its contents change, it
+asks you to pick it again.
+
 **A model from the hub.** Open **Model hub**, pick one that fits your graphics card, and download it.
 
 **An API key.** Open **Settings**, then **Model providers**, and add yours.
@@ -94,11 +101,14 @@ A model that can run commands can also delete the wrong thing. In Code, Bleep ke
   never quietly runs them without it.
 
 <div align="center">
-<img src="docs/images/folder-lock.webp" width="860" alt="The Code side of Bleep. The sandbox is not set up, so commands are off and the model explains why it cannot open the project">
-<br><em>No sandbox yet, so nothing runs.</em>
+<img src="docs/images/code.webp" width="860" alt="The Code side of Bleep. A model on the same computer ran the tests, fixed two bugs and ran the tests again">
+<br><em>A model on this PC finding and fixing two bugs, with the lock on.</em>
 </div>
 
-The lock is new and hasn't been through a full set of escape tests yet, so keep a backup of anything important.
+We tested the lock against a real sandbox. From inside it, a model couldn't read or change files outside the folder, reach
+saved passwords, or leave a program running. Those [tests](studio/backend/tests/test_folder_lock_live.py) come with the
+code. It is still new, so keep a backup of anything important. A folder that contains links to other folders can't run
+commands yet. Commands can still use the internet, so the lock protects your other files, not the ones in the folder you open.
 
 ## Roadmap
 
