@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { connectedSegments } from "../src/features/chat/lib/connected-context.ts";
+import { holdsOwnOutput } from "../src/components/assistant-ui/tool-fold-exemptions.ts";
 import { asksToConnect, githubCallDetails, githubCallLabel } from "../src/features/github/call-label.ts";
 
 test("a GitHub call says what it does and to what", () => {
@@ -46,6 +47,10 @@ test("arguments of the wrong type are ignored, not drawn or thrown on", () => {
 test("before an account is connected, a call only asks to connect one", () => {
   assert.equal(asksToConnect({}), true);
   assert.equal(githubCallLabel({}), "Connect GitHub");
+  // Its button is never folded away; the steps that do something are.
+  const call = { type: "tool-call", toolName: "github", result: "ok" };
+  assert.equal(holdsOwnOutput({ ...call, args: {} }), true);
+  assert.equal(holdsOwnOutput({ ...call, args: { action: "push" } }), false);
 });
 
 test("the parts of a prompt always add up to what the server reported", () => {

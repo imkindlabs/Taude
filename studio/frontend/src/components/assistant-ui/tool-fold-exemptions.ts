@@ -3,12 +3,14 @@
 
 // Tool calls that stay visible whatever the fold preferences say; shared by the group and header.
 
+import { asksToConnect, GITHUB_TOOL_NAME } from "../../features/github/call-label.ts";
 import { MEDIA_CHAT_TOOLS, hasCreatedFiles } from "./sandbox-files.ts";
 
 export interface ToolPartLike {
   readonly type: string;
   readonly toolName?: string;
   readonly toolCallId?: string;
+  readonly args?: unknown;
   readonly result?: unknown;
 }
 
@@ -31,6 +33,12 @@ export function carriesImages(result: unknown): boolean {
   );
 }
 
+/** The call that shows the Connect GitHub button. */
+const offersToConnectGitHub = (part: ToolPartLike): boolean =>
+  part.toolName === GITHUB_TOOL_NAME &&
+  part.result !== undefined &&
+  asksToConnect((part.args ?? {}) as Record<string, unknown>);
+
 /** Canvases, Python, generated images and videos, results that carry images and anything that wrote a
  *  file: their output lives only in the card, so it is never tucked away. */
 export function holdsOwnOutput(part: ToolPartLike): boolean {
@@ -39,6 +47,7 @@ export function holdsOwnOutput(part: ToolPartLike): boolean {
     (part.toolName === "render_html" ||
       part.toolName === "ask_user" ||
       part.toolName === "connect_app" ||
+      offersToConnectGitHub(part) ||
       part.toolName === "python" ||
       part.toolName === "image_generation" ||
       MEDIA_CHAT_TOOLS.has(part.toolName ?? "") ||
