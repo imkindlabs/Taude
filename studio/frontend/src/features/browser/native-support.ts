@@ -56,6 +56,24 @@ export function reopenClosedTab(): void {
   void granted.finally(() => reopening.delete(tab.id));
 }
 
+/** A page on this computer that the person just allowed, in a tab of its own. */
+export async function openAllowedLocalTab(chat: string, url: string, temporary?: boolean): Promise<string | null> {
+  const store = useBrowserStore.getState();
+  const tabId = store.openTabIn(chat, url, { temporary });
+  if (!tabId) return null;
+  const granted = grantLocalOrigin(tabId, url);
+  reopening.set(tabId, granted.catch(() => undefined));
+  try {
+    await granted;
+    return tabId;
+  } catch (error) {
+    store.closeTab(tabId, true);
+    throw error;
+  } finally {
+    reopening.delete(tabId);
+  }
+}
+
 /** Its page must not open before its local address is allowed. */
 export function reopenedTabReady(tabId: string): Promise<void> | undefined {
   return reopening.get(tabId);

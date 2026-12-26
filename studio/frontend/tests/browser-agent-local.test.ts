@@ -34,14 +34,69 @@ async function navigate(id: string, url: string) {
   return posted[0].result;
 }
 
-test("the agent opens a local address only once the user has typed it in the address bar", async () => {
+const { agentChat, answerQuestion } = await import("../src/features/browser/agent/agent-store.ts");
+
+/** Answers the next question with `allow`, and gives back what it asked. */
+async function answering<T>(allow: boolean, work: Promise<T>): Promise<{ asked: string[]; result: T }> {
+  const asked: string[] = [];
+  let done = false;
+  const finished = work.finally(() => { done = true; });
+  while (!done) {
+    const question = agentChat(useBrowserStore.getState().chat).question;
+    if (question) {
+      asked.push(`${question.ask} ${question.host}`);
+      answerQuestion(question.id, allow);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  return { asked, result: await finished };
+}
+
+test("a page on this computer opens in a tab of its own once the user allows it, and is asked for every time", async () => {
+  globals.__native = true;
+  globals.__callNative = async (_command: string, args: { command: { op: { op: string } } }) => ({
+    installed: true,
+    result: args.command.op.op === "status" ? { ok: true, requests: 0, quietMs: 1000 } : { ok: true, text: "Tea shop", links: [] },
+  });
+  const url = "http://localhost:5173/";
+  const opened: string[] = [];
+  globals.__openAllowedLocalTab = async (chat: string, target: string) => {
+    opened.push(target);
+    const tab = useBrowserStore.getState().openTabIn(chat, target)!;
+    globals.__granted = new Map([[tab, new URL(target).origin]]);
+    return tab;
+  };
+  const declined = await answering(false, navigate("ask-1", url));
+  assert.deepEqual(declined.asked, ["open localhost:5173"]);
+  assert.match(declined.result.error ?? "", /declined opening a page on localhost:5173/);
+  assert.deepEqual(opened, []);
+
+  const allowed = await answering(true, navigate("ask-2", url));
+  assert.deepEqual(allowed.asked, ["open localhost:5173"]);
+  assert.equal(allowed.result.ok, true);
+  assert.match(allowed.result.text ?? "", /Tea shop/);
+  // Its tab stays allowed; another port is another question.
+  assert.deepEqual((await answering(true, navigate("ask-3", `${url}menu`))).asked, []);
+  assert.deepEqual((await answering(false, navigate("ask-4", "http://localhost:5174/"))).asked, ["open localhost:5174"]);
+  assert.deepEqual(opened, [url]);
+
+  // Bleep's own address: refused by the desktop app even after a yes.
+  globals.__openAllowedLocalTab = async () => { throw new Error("own address"); };
+  assert.match((await answering(true, navigate("ask-5", "http://localhost:8888/"))).result.error ?? "", /can't open localhost:8888/);
+  // Where a redirect leads is not something the model named, and the private network is never asked for.
+  for (const [index, target] of [`https://www.google.com/url?q=${url}x`.replace("5173", "5175"), "http://192.168.1.20/"].entries()) {
+    const never = await answering(true, navigate(`never-${index}`, target));
+    assert.deepEqual([never.asked, never.result.ok], [[], false]);
+  }
+  for (const tab of useBrowserStore.getState().tabs) useBrowserStore.getState().closeTab(tab.id);
+  globals.__native = false;
+  globals.__callNative = undefined;
+  globals.__granted = undefined;
+});
+
+test("without the desktop app the agent opens a local address only where the user already did", async () => {
   const commands: string[] = [];
   globals.__callNative = async (command: string) => void commands.push(command);
-  globals.__native = true;
-  const refused = await navigate("a3", "http://localhost:7860/");
-  globals.__native = false;
-  assert.equal(refused.ok, false);
-  assert.match(refused.error ?? "", /^localhost:7860 is on the user's computer.*Ask the user to open it there first\.$/);
   // A search engine's redirect link opens its target, so the target needs the grant too.
   const redirected = await navigate("a3-redirect", "https://www.google.com/url?q=http://localhost:7860/");
   assert.equal(redirected.error, "localhost:7860 is a local address, and the browser only opens public sites.");

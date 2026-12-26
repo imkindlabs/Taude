@@ -13,8 +13,8 @@ import { unwrapRedirect } from "../address";
 import { captureHiddenPage, screenshotPage } from "../capture";
 import { useBrowserHistoryStore } from "../history-store";
 import { hasNativeView, keepInBackground, nativeAction, releaseBackground, whenViewOpen } from "../native-view";
-import { isPrivateLanUrl, localOriginOf } from "../address";
-import { callNative, localOriginGranted, useNativeBrowser } from "../native-support";
+import { isLoopbackUrl, isPrivateLanUrl, localOriginOf } from "../address";
+import { callNative, localOriginGranted, openAllowedLocalTab, useNativeBrowser } from "../native-support";
 import { requestFrameAgent, sendFrameCommand } from "../page-frame";
 import { browserPanelAvailable } from "../panel-availability";
 import { type BrowserEntry, type BrowserTab, browserFile, chatKeyOfThread, currentEntry, onChatAdopted, useBrowserStore } from "../store";
@@ -690,10 +690,13 @@ async function open(url: string, context: Run): Promise<BrowserTab | null> {
     return waitForLoad(existing.id, context.signal);
   }
   // In its own chat's tabs: a chat off screen gets a tab there, and the panel on screen stays put.
-  const tabId = store.openTabIn(context.session.chat, url, { temporary: context.temporary });
+  return openedTab(store.openTabIn(context.session.chat, url, { temporary: context.temporary }), context);
+}
+
+async function openedTab(tabId: string | null, context: Run): Promise<BrowserTab | null> {
   if (!tabId) return null;
   // Off screen the view opens a beat later: loading until it reports in, so the wait below doesn't read the blank view.
-  if (!chatOnScreen(context)) store.updateTab(tabId, { loading: true });
+  if (!chatOnScreen(context)) useBrowserStore.getState().updateTab(tabId, { loading: true });
   moveRun(context, tabId);
   const tab = findTab(tabId);
   if (tab) showTab(tab, context);
@@ -1113,7 +1116,11 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
 
 async function navigateTo(address: string, action: BrowserAction, context: Run): Promise<Result> {
   const url = redirectEnd(address);
-  if (localOriginOf(url) && !grantedLocalTab(url, context.session.chat)) {
+  const notGranted = localOriginOf(url) !== null && !grantedLocalTab(url, context.session.chat);
+  // A page on this computer can be asked for, such as the site being built. Only one the model named itself, never
+  // where a redirect leads, and the question comes each time: what listens on a port changes.
+  const mayAsk = isLoopbackUrl(address) && useNativeBrowser.getState().enabled;
+  if (notGranted && !mayAsk) {
     const { host } = new URL(url);
     const location = isPrivateLanUrl(url) ? "on the user's private network" : "on the user's computer";
     return {
@@ -1123,12 +1130,25 @@ async function navigateTo(address: string, action: BrowserAction, context: Run):
         : `${host} is a local address, and the browser only opens public sites.`,
     };
   }
-  const gate = gateNavigation(url, navigationContext(action, context));
-  const refused = await pass(gate, context);
+  let gate = gateNavigation(url, navigationContext(action, context));
+  if (notGranted && gate.kind !== "block" && context.fullAccess !== true) {
+    gate = { kind: "ask", ask: "open", host: siteOfUrl(url), name: "", detail: url, prompt: "" };
+  }
+  const refused = await pass(gate, context, !notGranted);
   if (refused) return { ok: false, error: refused };
   admit(url, gate, context);
   const since = Date.now();
-  const tab = await open(url, context);
+  let tab: BrowserTab | null;
+  if (notGranted) {
+    try {
+      tab = await openedTab(await openAllowedLocalTab(context.session.chat, url, context.temporary), context);
+    } catch {
+      // The app's own addresses stay closed, whoever asks.
+      return { ok: false, error: `the browser can't open ${siteOfUrl(url)}.` };
+    }
+  } else {
+    tab = await open(url, context);
+  }
   if (!tab) return { ok: false, error: "the browser tab closed." };
   return arrive(tab, url, action, context, since);
 }
