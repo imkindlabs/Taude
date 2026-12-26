@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""What a linked device may ask for. Anything that is not on this list is refused.
+
+Three levels: ``watch`` reads, ``chat`` also writes, stops and answers approvals, ``full`` also changes
+files' history, models and tasks. No level can turn off the folder lock, choose a working folder, give
+itself or a chat full access, read a key or a password, or link another device: those have no line
+here at all."""
+
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+WATCH = "watch"
+CHAT = "chat"
+FULL = "full"
+LEVELS = (WATCH, CHAT, FULL)
+
+_ID = r"[A-Za-z0-9_.:~%-]+"
+_CHATS = "/api/chat"
+_STUDIO = "/api/inference"
+
+_RULES: tuple[tuple[str, str, str], ...] = (
+    # The phone's own addresses. Each one that changes something checks its level again by path.
+    (WATCH, "GET", r"/api/linked/(me|home|live|models|usage)"),
+    (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older|changes))?"),
+    (WATCH, "GET", rf"/api/linked/threads/{_ID}/messages/{_ID}(/(whole|pictures/{_ID}))?"),
+    (WATCH, "GET", r"/api/linked/search"),
+    (WATCH, "PUT", r"/api/linked/me"),
+    (WATCH, "DELETE", r"/api/linked/me"),
+    (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice)"),
+    (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork)"),
+    (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),
+    (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),
+    (FULL, "POST", r"/api/linked/(load|unload)"),
+    # Reading what Chat already serves.
+    (WATCH, "GET", rf"{_CHATS}/projects(/{_ID}(/(files(/(search|content))?|changes(/diff)?))?)?"),
+    (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|commits/{_ID}(/diff)?))?"),
+    (WATCH, "GET", rf"{_CHATS}/attachments/{_ID}/{_ID}/file"),
+    (WATCH, "GET", rf"{_STUDIO}/(status|load-progress|loaded-models)"),
+    (WATCH, "GET", rf"{_STUDIO}/(images|video|audio)/gallery(/{_ID}/(file|frame))?"),
+    (WATCH, "GET", rf"{_STUDIO}/(images|video)/(status|queue|generate-progress|load-progress)"),
+    (WATCH, "GET", rf"{_STUDIO}/search-images/{_ID}"),
+    (WATCH, "GET", rf"{_STUDIO}/sandbox/{_ID}"),
+    (WATCH, "GET", rf"/api/library(/uploads/{_ID}/file|/items/thumbnail)?"),
+    (WATCH, "GET", rf"/api/scheduled-tasks(/runs|/{_ID})?"),
+    (WATCH, "GET", r"/api/skills"),
+    # Pictures and video are made on this computer's graphics card, like a reply is.
+    (CHAT, "POST", rf"{_STUDIO}/images/(queue|generate/cancel)"),
+    (CHAT, "POST", rf"{_STUDIO}/images/queue/{_ID}/cancel"),
+    (FULL, "DELETE", rf"{_STUDIO}/(images|video|audio)/gallery/{_ID}"),
+    (FULL, "POST", rf"{_CHATS}/projects/{_ID}/git/(commit|undo-commit|push|pull|fetch|update|switch|draft|discard|restore)"),
+    (FULL, "POST", rf"/api/scheduled-tasks/{_ID}/run"),
+    (FULL, "PATCH", rf"/api/scheduled-tasks/{_ID}"),
+)
+
+_COMPILED = tuple(
+    (LEVELS.index(level), method, re.compile(pattern)) for level, method, pattern in _RULES
+)
+
+
+def needed_level(method: str, path: str) -> Optional[str]:
+    """The lowest level that may do this, or None when no device may."""
+    if "%2f" in path.lower() or "%5c" in path.lower() or ".." in path or "//" in path:
+        return None
+    needed = [
+        rank
+        for rank, allowed, pattern in _COMPILED
+        if allowed == method and pattern.fullmatch(path)
+    ]
+    return LEVELS[min(needed)] if needed else None
+
+
+def may(level: str, method: str, path: str) -> bool:
+    needed = needed_level(method, path)
+    return (
+        needed is not None and level in LEVELS and LEVELS.index(level) >= LEVELS.index(needed)
+    )
