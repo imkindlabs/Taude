@@ -28,6 +28,7 @@ import {
 } from "@/components/assistant-ui/use-attachment-source";
 import { CodeSourceView } from "@/components/code-source-view";
 import { type MediaViewerActions, ScaleMenu } from "@/components/media-viewer";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -55,6 +56,7 @@ import { asPng } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useAui, useAuiState } from "@assistant-ui/react";
+import { PencilIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   type FC,
@@ -64,8 +66,14 @@ import {
   useEffect,
   useMemo,
   useState,
+  Suspense,
+  lazy,
 } from "react";
 import { PlayIcon } from "@/lib/play-icon";
+
+const PictureMarkup = lazy(() =>
+  import("@/features/picture-markup/picture-markup").then(({ PictureMarkup: component }) => ({ default: component })),
+);
 
 type TextPreviewState =
   | { status: "loading" }
@@ -156,8 +164,9 @@ const ImageGalleryDialog: FC<
     onShow: (id: string) => void;
     redactFromReload: boolean;
     actionsFor: (image: GalleryImage) => ImageActions;
+    onDraw?: (image: GalleryImage) => void;
   }>
-> = ({ children, owner, images, open, onOpenChange, shownId, onShow, redactFromReload, actionsFor }) => {
+> = ({ children, owner, images, open, onOpenChange, shownId, onShow, redactFromReload, actionsFor, onDraw }) => {
   const t = useT();
   const [failedId, setFailedId] = useState<string | null>(null);
   const index = images.findIndex((image) => image.id === shownId);
@@ -183,6 +192,14 @@ const ImageGalleryDialog: FC<
         ...actionsFor(current),
       }}
       variant="lightbox"
+      extra={
+        onDraw && current.file && !failed ? (
+          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={() => onDraw(current)}>
+            <HugeiconsIcon icon={PencilIcon} strokeWidth={1.75} className="size-4" />
+            Draw or redact
+          </Button>
+        ) : undefined
+      }
       itemKey={current.id}
       gallery={
         images.length > 1
@@ -274,12 +291,38 @@ const ComposerImageDialog: FC<PropsWithChildren<{ source: AttachmentSource; src:
       if (file) setSavedIds((current) => new Map(current).set(file, id));
       return id;
     });
+  const [drawing, setDrawing] = useState<GalleryImage | null>(null);
+  const replace = async (image: GalleryImage, marked: File) => {
+    const composer = aui.composer();
+    // The new one first: if it can't be added, the message still has the picture.
+    await composer.addAttachment(marked);
+    await composer.attachment({ id: image.id }).remove();
+  };
+  if (drawing?.file) {
+    return (
+      <>
+        {children}
+        <Suspense fallback={null}>
+          <PictureMarkup
+            file={drawing.file}
+            name={drawing.name}
+            onSave={(marked) => replace(drawing, marked)}
+            onClose={() => setDrawing(null)}
+          />
+        </Suspense>
+      </>
+    );
+  }
   return (
     <ImageGalleryDialog
       owner={owner}
       images={images}
       redactFromReload={true}
       {...gallery}
+      onDraw={(image) => {
+        gallery.onOpenChange(false);
+        setDrawing(image);
+      }}
       actionsFor={(image) => ({
         favorite: image.id === shown.id && favorite,
         onToggleFavorite: () =>
