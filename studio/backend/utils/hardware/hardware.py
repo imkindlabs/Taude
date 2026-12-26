@@ -8704,6 +8704,49 @@ def get_cross_vendor_inference_gpu_info() -> Optional[Dict[str, Any]]:
     }
 
 
+def get_first_engine_gpu_info() -> Optional[Dict[str, Any]]:
+    """The graphics card chat will run on once the app downloads its engine, for a computer that has none yet.
+
+    Without it a new user is told they have no graphics card, and models are judged against RAM alone, until
+    the first download. None as soon as a llama.cpp is found: from then on the engine itself is asked.
+    """
+    if os.environ.get("UNSLOTH_STUDIO_DISABLE_DEVICE_PROBE") == "1":
+        return None
+    try:
+        from core.inference.llama_cpp import LlamaCppBackend
+
+        if get_device() != DeviceType.CPU or LlamaCppBackend._find_llama_server_binary():
+            return None
+        backend, devices = "cuda", _nvidia_inference_devices()
+        if not devices:
+            # A built-in GPU also reports a little memory of its own; that is no card to size a model for.
+            rows = [
+                row
+                for row in get_physical_gpu_inventory(block = False).get("devices") or []
+                if row.get("vendor") in ("amd", "intel") and (row.get("memory_total_gb") or 0) >= 2
+            ]
+            backend = "vulkan"
+            devices = [
+                _smi_inference_device(i, i, row.get("name"), row["memory_total_gb"], None)
+                for i, row in enumerate(rows)
+            ]
+    except Exception as e:
+        logger.debug("Could not look for a graphics card before the first engine: %s", e)
+        return None
+    if not devices or not all((d["memory_total_gb"] or 0) > 0 for d in devices):
+        return None
+    return {
+        "available": True,
+        "backend": backend,
+        "backend_cuda_visible_devices": None,
+        "parent_visible_gpu_ids": [],
+        "devices": devices,
+        "index_kind": "physical",
+        # Nothing is installed to pin a card for.
+        "gguf_gpu_ids_supported": False,
+    }
+
+
 def _hip_llama_inference_gpu_info() -> Optional[Dict[str, Any]]:
     """The cards a ROCm llama-server runs on when no ROCm torch can list them (chat-only install),
     from its own --list-devices; None when that inventory does not apply."""

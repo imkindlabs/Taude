@@ -3030,6 +3030,7 @@ def _get_cached_system_gpu_info(
         get_apple_metal_inference_gpu_info,
         get_backend_visible_gpu_info,
         get_cross_vendor_inference_gpu_info,
+        get_first_engine_gpu_info,
         get_mixed_vulkan_inference_gpu_info,
         mark_displayed_vulkan_devices,
         get_visible_gpu_utilization,
@@ -3163,7 +3164,9 @@ def _get_cached_system_gpu_info(
                     is True,
                 }
             else:
-                inference_gpu_info = get_apple_metal_inference_gpu_info() or gpu_info
+                inference_gpu_info = (
+                    get_apple_metal_inference_gpu_info() or get_first_engine_gpu_info() or gpu_info
+                )
             if vulkan_info is None:
                 # A CUDA + Vulkan llama.cpp also runs on the cards only Vulkan reaches (#15444).
                 with (
