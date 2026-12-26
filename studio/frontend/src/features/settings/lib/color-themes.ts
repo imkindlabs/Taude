@@ -65,8 +65,8 @@ type ColorThemeMeta = {
 
 export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
   standard: {
-    light: { accent: "#17b88b", background: "#fefefd", foreground: "#0f1114" },
-    dark: { accent: "#17b88b", background: "#181818", foreground: "#fcfcfc" },
+    light: { accent: "#cc4b45", background: "#fefefd", foreground: "#0f1114" },
+    dark: { accent: "#cc4b45", background: "#181818", foreground: "#fcfcfc" },
   },
   matcha: {
     name: "Matcha",

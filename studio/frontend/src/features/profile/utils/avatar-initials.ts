@@ -10,7 +10,7 @@ export function initialsFromName(name: string): string {
 /** Uses --control-accent so the avatar follows the palette and any custom accent. */
 export function avatarBgStyle(): { backgroundColor: string; color: string } {
   return {
-    backgroundColor: "var(--control-accent, #17b88b)",
+    backgroundColor: "var(--control-accent, #cc4b45)",
     color: "var(--control-accent-foreground, #ffffff)",
   };
 }
