@@ -36,3 +36,5 @@ studio/backend/vendor/** -text
 
 # MIOpen db records ship byte-exact (MIOpen parses them line by line; a CRLF checkout would add a stray \r).
 studio/backend/core/inference/rocm_miopen_db/** -text
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
