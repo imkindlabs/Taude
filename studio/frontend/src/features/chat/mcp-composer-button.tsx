@@ -433,7 +433,7 @@ export function useMcpMenu({
           closeRef.current();
           openDialog(() => setManagedApp(id));
         }}
-        className={enabled ? "relative text-primary font-medium" : "relative"}
+        className={enabled ? "relative text-switched-on font-medium" : "relative"}
       >
         <EditorLogo editor={id} />
         <span className="truncate">{EDITOR_MCP[id].name}</span>
@@ -545,7 +545,7 @@ export function useMcpMenu({
           : undefined
       }
       className={
-        opts.enabled && !toolsOff ? "relative text-primary font-medium" : "relative"
+        opts.enabled && !toolsOff ? "relative text-switched-on font-medium" : "relative"
       }
     >
       {opts.icon}
@@ -570,7 +570,7 @@ export function useMcpMenu({
       ) : opts.enabled ? (
         <span className="ml-auto flex shrink-0 items-center gap-2 text-xs font-normal text-destructive">
           {opts.existing?.probe_error ? t("skills.notWorking") : null}
-          <HugeiconsIcon icon={MenuTickIcon} strokeWidth={2} className="text-primary" />
+          <HugeiconsIcon icon={MenuTickIcon} strokeWidth={2} className="text-switched-on" />
         </span>
       ) : null}
       {opts.trailing}
@@ -699,7 +699,7 @@ export function useMcpMenu({
         closeRef.current();
         openDialog(() => setManagedApp("blender"));
       }}
-      className={blenderEnabled ? "relative text-primary font-medium" : "relative"}
+      className={blenderEnabled ? "relative text-switched-on font-medium" : "relative"}
     >
       <EditorLogo editor="blender" />
       <span className="truncate">Blender</span>

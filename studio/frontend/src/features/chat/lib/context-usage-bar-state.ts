@@ -30,9 +30,9 @@ export function getSeverityColor(percent: number): {
     return { bar: "bg-amber-500", stroke: "stroke-amber-500", text: "text-amber-500" };
   }
   return {
-    bar: "bg-control-accent",
-    stroke: "stroke-control-accent",
-    text: "text-control-accent",
+    bar: "bg-switched-on",
+    stroke: "stroke-switched-on",
+    text: "text-switched-on",
   };
 }
 

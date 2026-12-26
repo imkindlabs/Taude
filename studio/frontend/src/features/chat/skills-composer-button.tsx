@@ -81,7 +81,7 @@ export function SkillsMenuBody({ onClose }: { onClose: () => void }) {
               void toggle(skill.name, !skill.enabled);
             }}
             aria-label={t(skill.enabled ? "skills.disable" : "skills.enable", { name: skill.name })}
-            className={skill.enabled ? "text-primary font-medium" : undefined}
+            className={skill.enabled ? "text-switched-on font-medium" : undefined}
           >
             <span className="truncate">{skill.name}</span>
             {skill.enabled ? (

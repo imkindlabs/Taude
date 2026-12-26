@@ -184,7 +184,7 @@ export function KnowledgeBaseComposerButton({
               onSelect={() => setRagSource({ type: "thread" })}
               className={
                 ragSource.type === "thread"
-                  ? "relative text-primary font-medium"
+                  ? "relative text-switched-on font-medium"
                   : "relative"
               }
             >
@@ -206,7 +206,7 @@ export function KnowledgeBaseComposerButton({
                   key={kb.id}
                   onSelect={() => setRagSource({ type: "kb", kbId: kb.id })}
                   className={
-                    selected ? "relative text-primary font-medium" : "relative"
+                    selected ? "relative text-switched-on font-medium" : "relative"
                   }
                 >
                   <span className="truncate">{kb.name}</span>

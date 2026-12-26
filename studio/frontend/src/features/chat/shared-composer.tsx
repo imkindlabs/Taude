@@ -2590,7 +2590,7 @@ export function SharedComposer({
       <DropdownMenuItem
         disabled={ragDisabled}
         className={
-          ragEnabled && !ragDisabled ? "text-primary font-medium" : undefined
+          ragEnabled && !ragDisabled ? "text-switched-on font-medium" : undefined
         }
         onSelect={() => {
           // As in the main composer: a hidden files panel comes back rather than RAG turning off.
@@ -2660,7 +2660,7 @@ export function SharedComposer({
     ),
     compareChat: (
       <DropdownMenuItem
-        className="text-primary font-medium"
+        className="text-switched-on font-medium"
         onSelect={handleExitCompare}
       >
         <HugeiconsIcon icon={LayoutTwoColumnIcon} strokeWidth={2} />
@@ -2767,7 +2767,7 @@ export function SharedComposer({
                   disabled={searchDisabled}
                   className={
                     toolsEnabled && !searchDisabled
-                      ? "text-primary font-medium"
+                      ? "text-switched-on font-medium"
                       : undefined
                   }
                   onSelect={() => {
@@ -2799,7 +2799,7 @@ export function SharedComposer({
                   disabled={codeDisabled}
                   className={
                     codeToolsEnabled && !codeDisabled
-                      ? "text-primary font-medium"
+                      ? "text-switched-on font-medium"
                       : undefined
                   }
                   onSelect={() => setCodeToolsEnabled(searchOn(codeToolsEnabled))}

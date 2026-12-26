@@ -17,7 +17,7 @@ export function PlusSkillsSubmenu({ onClose }: { onClose: () => void }) {
   const [skillsOn] = useSkillsSwitch();
   return (
     <DropdownMenuSub onOpenChange={(open) => open && refreshSkillsCatalog()}>
-      <DropdownMenuSubTrigger className={skillsOn ? "text-primary font-medium" : undefined}>
+      <DropdownMenuSubTrigger className={skillsOn ? "text-switched-on font-medium" : undefined}>
         <HugeiconsIcon icon={Scroll01Icon} strokeWidth={2} />
         <PlusItemText label="Skills" description={PLUS_ITEM_DESCRIPTIONS.skills} />
       </DropdownMenuSubTrigger>
@@ -41,7 +41,7 @@ export function PlusMcpSubmenu({
 }) {
   return (
     <DropdownMenuSub onOpenChange={(open) => open && void mcp.refresh()}>
-      <DropdownMenuSubTrigger disabled={disabled} className={mcp.active ? "text-primary font-medium" : undefined}>
+      <DropdownMenuSubTrigger disabled={disabled} className={mcp.active ? "text-switched-on font-medium" : undefined}>
         <HugeiconsIcon icon={McpServerIcon} strokeWidth={2} />
         <PlusItemText label="MCP" description={disabled ? disabledHint : PLUS_ITEM_DESCRIPTIONS.mcp} />
       </DropdownMenuSubTrigger>

@@ -43,7 +43,7 @@ export function ComputerUseMenuItem() {
   return (
     <DropdownMenuItem
       disabled={ready && !!problem}
-      className={on ? "text-primary font-medium" : undefined}
+      className={on ? "text-switched-on font-medium" : undefined}
       onSelect={() => {
         if (!ready) {
           afterPlusPanelCloses(() => useSettingsDialogStore.getState().openDialog("computer-use"));

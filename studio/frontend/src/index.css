@@ -348,6 +348,9 @@
 	--popover-base: oklch(1 0 0);
 	--popover-foreground-base: oklch(0.1281 0 0);
 	--primary: #cc4b45;
+	/* Anything switched on: menu rows, switches, ticks and healthy meters. Red is for sending and for warnings. */
+	--switched-on: #1d64c8;
+	--switched-on-fill: #2f74d8;
 	--primary-foreground: oklch(1 0 0);
 	--secondary-base: #f2f2f2;
 	--secondary-foreground-base: #262626;
@@ -544,6 +547,8 @@ html.client-mac {
 	--popover-base: #242221;
 	--popover-foreground-base: #efebe7;
 	--primary: #cc4b45;
+	--switched-on: #6ea8f5;
+	--switched-on-fill: #3b7fe0;
 	--primary-foreground: oklch(1 0 0);
 	--secondary-base: #2b2827;
 	--secondary-foreground-base: #efebe7;
@@ -2329,6 +2334,8 @@ html[data-chat-font] .aui-root {
 	--color-primary-foreground: var(--primary-foreground);
 	--color-primary: var(--primary);
 	--color-control-accent: var(--control-accent);
+	--color-switched-on: var(--switched-on);
+	--color-switched-on-fill: var(--switched-on-fill);
 	--color-action: var(--action);
 	--color-control-accent-foreground: var(--control-accent-foreground);
 	--color-popover-foreground: var(--popover-foreground);
@@ -4373,11 +4380,11 @@ html[data-chat-font] .aui-root {
 		width: calc(18px * var(--plus-s)) !important;
 		height: calc(18px * var(--plus-s)) !important;
 	}
-	.unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]):not(.text-primary):not(:hover, :focus, [data-highlighted], [data-state="open"]),
-	html:not(.dark) .unsloth-plus-menu.plus-sub :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]):not(.text-primary):not([data-disabled]):not(:hover, :focus, [data-highlighted], [data-state="open"]) {
+	.unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]):not(.text-switched-on):not(:hover, :focus, [data-highlighted], [data-state="open"]),
+	html:not(.dark) .unsloth-plus-menu.plus-sub :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]):not(.text-switched-on):not([data-disabled]):not(:hover, :focus, [data-highlighted], [data-state="open"]) {
 		color: color-mix(in oklab, var(--popover-foreground) 86%, transparent);
 	}
-	.dark .unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]):not(.text-primary) {
+	.dark .unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]):not(.text-switched-on) {
 		color: color-mix(in oklab, var(--popover-foreground) 90%, transparent);
 	}
 	.unsloth-plus-menu.composer-plus-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
@@ -4481,8 +4488,8 @@ html[data-chat-font] .aui-root {
 		background-color: color-mix(in srgb, var(--card) 95%, white) !important;
 		box-shadow: 0 0 16px 0 color-mix(in srgb, var(--card) 70%, var(--background)) !important;
 	}
-	.unsloth-plus-menu.composer-plus-menu [data-slot="dropdown-menu-sub-trigger"].text-primary > svg:last-child,
-	.unsloth-plus-menu.composer-plus-menu [data-slot="dropdown-menu-sub-trigger"].text-primary:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]) > svg:last-child {
+	.unsloth-plus-menu.composer-plus-menu [data-slot="dropdown-menu-sub-trigger"].text-switched-on > svg:last-child,
+	.unsloth-plus-menu.composer-plus-menu [data-slot="dropdown-menu-sub-trigger"].text-switched-on:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]) > svg:last-child {
 		color: var(--popover-foreground) !important;
 	}
 	.plus-menu-footer {
@@ -4647,8 +4654,8 @@ html[data-chat-font] .aui-root {
 		height: var(--icon-size) !important;
 	}
 
-	.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]).text-primary:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]),
-	.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]).text-primary:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]) :is(svg, .plus-item-label) {
+	.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]).text-switched-on:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]),
+	.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]).text-switched-on:is(:hover, :focus, :focus-visible, [data-highlighted], [data-state="open"]) :is(svg, .plus-item-label) {
 		color: var(--primary) !important;
 	}
 	/* A secondary action inside a row (the MCP tools gear) keeps its own color, not the row's on/hover tint. */
@@ -9063,7 +9070,7 @@ html.tauri.client-windows[data-glass-clear][data-glass-menus] .composer-plus-men
   & :is(.plus-menu-section, .plus-menu-footer, .plus-menu-empty) {
     color: var(--plus-description);
   }
-  & [role="menuitem"]:not(.text-primary, .plus-customize-btn) {
+  & [role="menuitem"]:not(.text-switched-on, .plus-customize-btn) {
     color: var(--popover-foreground);
   }
 }

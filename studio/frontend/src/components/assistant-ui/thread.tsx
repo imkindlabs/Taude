@@ -7554,7 +7554,7 @@ const ComposerToolsMenu: FC<{
         disabled={researchDisabled && !deepResearchEnabled}
         className={
           deepResearchEnabled && !researchDisabled
-            ? "text-primary font-medium"
+            ? "text-switched-on font-medium"
             : undefined
         }
         onSelect={() => setDeepResearchEnabled(searchOn(deepResearchEnabled))}
@@ -7581,7 +7581,7 @@ const ComposerToolsMenu: FC<{
       <DropdownMenuItem
         disabled={ragDisabled}
         className={
-          ragEnabled && !ragDisabled ? "text-primary font-medium" : undefined
+          ragEnabled && !ragDisabled ? "text-switched-on font-medium" : undefined
         }
         onSelect={() => {
           // With the files panel hidden, the item brings it back rather than turning RAG off.
@@ -7787,7 +7787,7 @@ const ComposerToolsMenu: FC<{
           disabled={searchDisabled}
           className={
             toolsEnabled && !searchDisabled
-              ? "text-primary font-medium"
+              ? "text-switched-on font-medium"
               : undefined
           }
           onSelect={() => {
@@ -7818,7 +7818,7 @@ const ComposerToolsMenu: FC<{
           disabled={codeDisabled}
           className={
             codeToolsEnabled && !codeDisabled
-              ? "text-primary font-medium"
+              ? "text-switched-on font-medium"
               : undefined
           }
           onSelect={() => setCodeToolsEnabled(searchOn(codeToolsEnabled))}

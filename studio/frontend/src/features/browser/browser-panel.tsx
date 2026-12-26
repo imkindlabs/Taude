@@ -2453,7 +2453,7 @@ function FloatingFileToolbar({
           className={cn(
             PILL,
             "relative size-8 rounded-full p-0 text-foreground",
-            annotating && "text-primary hover:text-primary",
+            annotating && "text-switched-on hover:text-switched-on",
           )}
         >
           <HugeiconsIcon

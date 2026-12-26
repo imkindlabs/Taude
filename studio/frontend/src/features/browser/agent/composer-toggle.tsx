@@ -29,7 +29,7 @@ export function BrowserAgentMenuItem() {
   return (
     <DropdownMenuItem
       disabled={disabled}
-      className={on ? "text-primary font-medium" : undefined}
+      className={on ? "text-switched-on font-medium" : undefined}
       onSelect={() => useBrowserAgentStore.getState().setEnabled(toggle(enabled))}
     >
       <HugeiconsIcon icon={CursorInWindowIcon} strokeWidth={2} />

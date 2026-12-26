@@ -15,7 +15,7 @@ import { formatGiB, type UsageLevel } from "./monitor-details";
 import type { MemorySegment } from "./monitor-share";
 
 const LEVEL_FILL: Record<UsageLevel, string> = {
-  ok: "bg-control-accent",
+  ok: "bg-switched-on",
   warm: "bg-amber-500",
   hot: "bg-[#df4530] dark:bg-[#ef5b40]",
 };

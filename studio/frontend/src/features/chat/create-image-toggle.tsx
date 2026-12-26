@@ -73,7 +73,7 @@ export function CreateImageMenuItem() {
   return (
     <DropdownMenuItem
       disabled={disabled}
-      className={on ? "text-primary font-medium" : undefined}
+      className={on ? "text-switched-on font-medium" : undefined}
       onSelect={(event) => {
         // A hosted image model brings its own image_generation: nothing to pick or load.
         if (hosted) {

@@ -51,7 +51,7 @@ export function MemoryMenuItem({ threadId }: { threadId?: string | null }) {
   return (
     <DropdownMenuItem
       disabled={incognito || !memory || projectOff}
-      className={on ? "text-primary font-medium" : undefined}
+      className={on ? "text-switched-on font-medium" : undefined}
       onSelect={() => {
         if (!memory || (on && toggle(on))) return;
         // Unsaved chats read thread_enabled as true, so it is never sent for one.
