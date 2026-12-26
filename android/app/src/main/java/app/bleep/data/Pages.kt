@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.data
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.put
+
+/** What the pages around the chats ask the computer for, in the shapes the desktop app uses too. */
+
+@Serializable
+data class Share(val used: Double = 0.0, val total: Double = 0.0)
+
+@Serializable
+data class Card(val name: String = "", val used: Double? = null, val total: Double = 0.0, val busy: Double? = null, val heat: Double? = null)
+
+@Serializable
+data class Disk(val free: Double = 0.0, val total: Double = 0.0)
+
+@Serializable
+data class Machine(val memory: Share = Share(), val app: Double? = null, val busy: Double? = null, val cards: List<Card> = emptyList(), val disk: Disk? = null)
+
+@Serializable
+data class FileEntry(val name: String, val kind: String = "file", val size: Long? = null, val hidden: Boolean = false)
+
+@Serializable
+data class FileList(val path: String = "", val entries: List<FileEntry> = emptyList(), val truncated: Boolean = false)
+
+@Serializable
+data class FileHit(val path: String, val name: String = "")
+
+@Serializable
+data class FileHits(val results: List<FileHit> = emptyList())
+
+@Serializable
+data class Change(val path: String, val status: String = "modified", val oldPath: String? = null, val added: Int? = null, val removed: Int? = null)
+
+@Serializable
+data class Changes(val repo: Boolean = false, val branch: String? = null, val changes: List<Change> = emptyList(), val truncated: Boolean = false)
+
+@Serializable
+data class Diff(val diff: String = "", val binary: Boolean = false, val truncated: Boolean = false)
+
+@Serializable
+data class GitState(
+    val writable: Boolean = false,
+    val replying: List<String> = emptyList(),
+    val branch: String? = null,
+    val head: String? = null,
+    val remote: String? = null,
+    val remoteUrl: String? = null,
+    val published: Boolean = false,
+    val ahead: Int = 0,
+    val incoming: Int = 0,
+    val mainBranch: Boolean = false,
+    val conflicts: Int = 0,
+    val changed: Int = 0,
+    val identity: Boolean = false,
+    val message: String? = null,
+)
+
+@Serializable
+data class Commit(val sha: String, val author: String = "", val date: Long = 0, val subject: String = "", val local: Boolean = false)
+
+@Serializable
+data class Log(val commits: List<Commit> = emptyList(), val more: Boolean = false)
+
+@Serializable
+data class Branch(val name: String, val date: Long = 0, val current: Boolean = false)
+
+@Serializable
+data class Branches(val branches: List<Branch> = emptyList())
+
+@Serializable
+data class MadeImage(val id: String, val url: String = "", val prompt: String = "", val width: Int = 0, val height: Int = 0, val seed: Long = 0, @SerialName("created_at") val at: Double = 0.0)
+
+@Serializable
+data class Gallery(val images: List<MadeImage> = emptyList(), @SerialName("has_more") val more: Boolean = false)
+
+@Serializable
+data class ImageJob(val id: String, val status: String = "", val position: Int? = null, val prompt: String = "", val width: Int = 0, val height: Int = 0, val error: String? = null)
+
+@Serializable
+data class ImageJobs(val jobs: List<ImageJob> = emptyList())
+
+@Serializable
+data class ImageDefaults(val steps: Double? = null, val guidance: Double? = null)
+
+@Serializable
+data class ImageState(
+    val loaded: Boolean = false,
+    @SerialName("display_repo_id") val name: String? = null,
+    @SerialName("repo_id") val repo: String? = null,
+    val family: String? = null,
+    @SerialName("generation_defaults") val defaults: ImageDefaults? = null,
+)
+
+@Serializable
+data class LibraryItem(
+    val id: String,
+    val name: String = "",
+    val fileName: String = "",
+    val contentType: String = "",
+    val source: String = "",
+    val sizeBytes: Long? = null,
+    val fileUrl: String = "",
+    val threadId: String? = null,
+    val threadTitle: String? = null,
+    val createdAt: Long = 0,
+    val updatedAt: Long = 0,
+    val archived: Boolean = false,
+)
+
+@Serializable
+data class Library(val items: List<LibraryItem> = emptyList())
+
+private fun project(id: String) = "/api/chat/projects/${id.inPath()}"
+
+suspend fun Remote.machine(): Machine = ask("GET", "/api/linked/machine")
+suspend fun Remote.files(project: String, path: String): FileList = ask("GET", "${project(project)}/files?path=${path.inQuery()}")
+suspend fun Remote.findFiles(project: String, words: String): FileHits = ask("GET", "${project(project)}/files/search?q=${words.inQuery()}")
+suspend fun Remote.fileText(project: String, path: String) = call("GET", "${project(project)}/files/content?path=${path.inQuery()}")
+suspend fun Remote.changes(project: String): Changes = ask("GET", "${project(project)}/changes")
+suspend fun Remote.diff(project: String, path: String): Diff = ask("GET", "${project(project)}/changes/diff?path=${path.inQuery()}")
+suspend fun Remote.git(project: String): GitState = ask("GET", "${project(project)}/git")
+suspend fun Remote.log(project: String, skip: Int = 0): Log = ask("GET", "${project(project)}/git/log?skip=$skip&limit=40")
+suspend fun Remote.commitFiles(project: String, sha: String): Changes = ask("GET", "${project(project)}/git/commits/$sha")
+suspend fun Remote.commitDiff(project: String, sha: String, path: String): Diff = ask("GET", "${project(project)}/git/commits/$sha/diff?path=${path.inQuery()}")
+suspend fun Remote.branches(project: String): Branches = ask("GET", "${project(project)}/git/branches")
+suspend fun Remote.gitDo(project: String, what: String, body: String = "{}") = call("POST", "${project(project)}/git/$what", body)
+suspend fun Remote.imageState(): ImageState = ask("GET", "/api/inference/images/status")
+suspend fun Remote.imageJobs(): ImageJobs = ask("GET", "/api/inference/images/queue")
+suspend fun Remote.gallery(skip: Int): Gallery = ask("GET", "/api/inference/images/gallery?limit=60&offset=$skip")
+suspend fun Remote.library(): Library = ask("GET", "/api/library")
+
+suspend fun Remote.makeImage(prompt: String, wide: Int, tall: Int, defaults: ImageDefaults?) = call("POST", "/api/inference/images/queue", body {
+    put("prompt", prompt)
+    put("width", wide)
+    put("height", tall)
+    defaults?.steps?.let { put("steps", it.toInt()) }
+    defaults?.guidance?.let { put("guidance", it) }
+})
