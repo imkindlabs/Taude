@@ -8,14 +8,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useBrowserStore } from "@/features/browser";
 import { triggerShortcut } from "@/features/settings";
-import { type LearnedMemory, requestLearnedMemory } from "@/features/settings/api/learned-memory";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { ProjectIcon } from "@/lib/project-icon";
-import { toast } from "@/lib/toast";
 import { useT } from "@/i18n";
 import { openExternalLink, openLink } from "@/lib/open-link";
 import { cn } from "@/lib/utils";
@@ -23,52 +19,35 @@ import { useAuiState } from "@assistant-ui/react";
 import {
   Attachment01Icon,
   CheckListIcon,
-  ComputerIcon,
   ComputerTerminal01Icon,
   GitCommitHorizontalIcon,
   GitPullRequestIcon,
-  LaptopIcon,
-  Note01Icon,
   Telescope02Icon,
-  Brain03Icon,
   InternetIcon,
   McpServerIcon,
-  SparklesIcon,
   MoreHorizontalIcon,
   PlusMinusSquare01Icon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
-import { WrenchIcon } from "@/lib/wrench-icon";
-import { LoadedModelMark } from "@/components/assistant-ui/composer-model-picker/composer-model-picker";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { GitBranchIcon } from "lucide-react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { refreshContextUsage } from "../utils/refresh-context-usage";
 import { create } from "zustand";
-import { useShallow } from "zustand/react/shallow";
-import { compareModelDisplayName } from "../lib/external-model-label";
 import { type SummarySource, linkDomain, threadSources } from "../lib/chat-summary";
 import { useChatProjects } from "../hooks/use-chat-projects";
 import { useChatActive } from "../runtime-provider";
 import { taskProgress } from "../lib/task-list";
-import { codeToolsOn, useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useChatEdits } from "../stores/chat-edits-store";
-import { useStudioDevice } from "../hooks/use-studio-device";
 import { pullRequestUrl, syncStep } from "../lib/git-actions";
 import { useResearchRunStore } from "../stores/research-run-store";
-import { useInstructionsRequest } from "../stores/run-settings-dock";
 import { useFinishedSteps, useRunningActivityLine } from "./activity";
-import {
-  openProjectFolderFiles,
-  useFilesProjectId,
-  useFilesProjectTurns,
-} from "./chat-files-menu";
+import { useFilesProjectId, useFilesProjectTurns } from "./chat-files-menu";
 import { openChanges, useGitState } from "./git-common";
 import { Counts } from "./edits";
 import { useTaskList } from "./task-list";
 import { openAppsPage } from "@/features/connectors";
-import { useEnabledMcpServersStore } from "../stores/enabled-mcp-servers-store";
 
 const useSummaryStore = create<{ sources: SummarySource[]; hasMessages: boolean }>(() => ({
   sources: [],
@@ -352,68 +331,6 @@ function SourcesSection({ onJump, onClose }: { onJump: (messageId: string) => vo
   );
 }
 
-function MemoryRow() {
-  const t = useT();
-  const incognito = useChatRuntimeStore((state) => state.incognito);
-  const threadId = useChatRuntimeStore((state) => state.activeThreadId);
-  const projectId = useChatRuntimeStore((state) => state.activeProjectId);
-  const [memory, setMemory] = useState<LearnedMemory | null>(null);
-  const query = threadId
-    ? new URLSearchParams({ thread_id: threadId }).toString()
-    : projectId
-      ? new URLSearchParams({ project_id: projectId }).toString()
-      : "";
-  useEffect(() => {
-    if (incognito) return;
-    let cancelled = false;
-    void requestLearnedMemory(query)
-      .then((result) => {
-        if (!cancelled) setMemory(result);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [query, incognito]);
-  const projectOff = memory?.project_mode === "off";
-  const on = !incognito && !projectOff && Boolean(memory?.enabled && memory.thread_enabled);
-  const disabled = incognito || !memory || projectOff;
-  const toggle = () => {
-    if (disabled || !memory) return;
-    const patch = on
-      ? { enabled: false }
-      : { enabled: true, ...(memory.thread_enabled ? {} : { thread_enabled: true }) };
-    void requestLearnedMemory(query, patch)
-      .then((result) => {
-        setMemory(result);
-        void refreshContextUsage({ invalidate: true });
-      })
-      .catch((error: unknown) => {
-        toast.error(t("chatFiles.summary.memoryFailed"), {
-          description: error instanceof Error ? error.message : String(error),
-        });
-      });
-  };
-  return (
-    <SummaryRow
-      data="memory"
-      icon={summaryGlyph(Brain03Icon)}
-      label={t("chatFiles.summary.memory")}
-      meta={
-        <Switch
-          size="sm"
-          checked={on}
-          disabled={disabled}
-          tabIndex={-1}
-          aria-hidden={true}
-          className="pointer-events-none"
-        />
-      }
-      onClick={disabled ? undefined : toggle}
-    />
-  );
-}
-
 function ActivitySection({ onClose }: { onClose: () => void }) {
   const t = useT();
   const plan = useTaskList();
@@ -571,111 +488,8 @@ function GitSection({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Tool = "search" | "code" | "mcp" | "research";
 
-function EnvironmentSection({ onClose }: { onClose: () => void }) {
-  const pickModel = () => afterClose(onClose, () => triggerShortcut("openModelPicker"));
-  const pickTools = () => afterClose(onClose, () => triggerShortcut("openComposerMenu"));
-  const t = useT();
-  const checkpoint = useChatRuntimeStore((state) => state.params.checkpoint);
-  const variant = useChatRuntimeStore((state) => state.activeGgufVariant);
-  const projectId = useChatRuntimeStore((state) => state.activeProjectId);
-  const { projects } = useChatProjects();
-  const project = projectId ? projects.find((entry) => entry.id === projectId) : undefined;
-  const folder = (project?.workingFolderDisplay ?? project?.workingFolder)
-    ?.split(/[\\/]/)
-    .filter(Boolean)
-    .pop();
-  const device = useStudioDevice();
-  const instructed = useChatRuntimeStore((state) => Boolean(state.params.systemPrompt?.trim()));
-  const editInstructions = () =>
-    afterClose(onClose, () => useInstructionsRequest.setState({ asked: true }));
-  const tools = useChatRuntimeStore(
-    useShallow((state) =>
-      [
-        state.toolsEnabled && "search",
-        codeToolsOn(state) && "code",
-        state.mcpEnabledForChat && "mcp",
-        state.deepResearchEnabled && "research",
-      ].filter((tool): tool is Tool => Boolean(tool)),
-    ),
-  );
-  return (
-    <SummarySection id="environment" label={t("chatFiles.summary.environment")}>
-      <SummaryRow
-        icon={
-          checkpoint ? (
-            <span className="grid size-icon shrink-0 place-items-center">
-              <LoadedModelMark
-                modelId={checkpoint}
-                label={compareModelDisplayName(checkpoint)}
-                fallback={summaryGlyph(SparklesIcon)}
-              />
-            </span>
-          ) : (
-            summaryGlyph(SparklesIcon)
-          )
-        }
-        label={checkpoint ? compareModelDisplayName(checkpoint) : t("chatFiles.summary.noModel")}
-        meta={checkpoint ? variant : null}
-        onClick={pickModel}
-      />
-      {device?.name ? (
-        <SummaryRow
-          data="device"
-          icon={summaryGlyph(device.platform === "mac" ? LaptopIcon : ComputerIcon)}
-          label={device.name}
-        />
-      ) : null}
-      {project ? (
-        <SummaryRow
-          data="project"
-          icon={summaryGlyph(ProjectIcon)}
-          label={project.name}
-          meta={folder === project.name ? undefined : folder}
-          onClick={() => afterClose(onClose, openProjectFolderFiles)}
-        />
-      ) : null}
-      <SummaryRow
-        data="instructions"
-        icon={summaryGlyph(Note01Icon)}
-        label={t("chatFiles.summary.instructions")}
-        meta={t(instructed ? "chatFiles.summary.on" : "chatFiles.summary.add")}
-        onClick={editInstructions}
-      />
-      <MemoryRow />
-      <SummaryRow
-        icon={summaryGlyph(WrenchIcon)}
-        label={t("chatFiles.summary.tools")}
-        meta={
-          tools.length
-            ? tools.map((tool) => t(`chatFiles.summary.${tool}`)).join(", ")
-            : t("chatFiles.summary.toolsOff")
-        }
-        onClick={pickTools}
-      />
-    </SummarySection>
-  );
-}
-
-function ConnectorsSection({ onClose }: { onClose: () => void }) {
-  const t = useT();
-  const names = useEnabledMcpServersStore((state) => state.names);
-  const open = () => afterClose(onClose, () => openAppsPage());
-  return (
-    <SummarySection
-      id="connectors"
-      label={t("chatFiles.summary.connectors")}
-      empty={names.length === 0 ? t("chatFiles.summary.noConnectors") : null}
-      add={<AddButton label={t("chatFiles.summary.connectApps")} onClick={open} />}
-    >
-      {names.map((name) => (
-        <SummaryRow key={name} icon={summaryGlyph(McpServerIcon)} label={name} onClick={open} />
-      ))}
-    </SummarySection>
-  );
-}
-
+/** What it is doing, what it changed, and what it used. The folder, the model and the tools have places of their own. */
 export function ChatSummaryPage({
   outputs,
   onJump,
@@ -689,6 +503,8 @@ export function ChatSummaryPage({
   const create = () => afterClose(onClose, () => triggerShortcut("openComposerMenu"));
   return (
     <div data-chat-summary="">
+      <ActivitySection onClose={onClose} />
+      <GitSection onClose={onClose} />
       <SummarySection
         id="outputs"
         label={t("chatFiles.summary.outputs")}
@@ -698,10 +514,6 @@ export function ChatSummaryPage({
         {outputs}
       </SummarySection>
       <SourcesSection onJump={onJump} onClose={onClose} />
-      <ActivitySection onClose={onClose} />
-      <GitSection onClose={onClose} />
-      <EnvironmentSection onClose={onClose} />
-      <ConnectorsSection onClose={onClose} />
     </div>
   );
 }
