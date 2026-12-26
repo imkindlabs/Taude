@@ -13,6 +13,8 @@ from contextvars import ContextVar
 from typing import Any
 from urllib.parse import quote, urlsplit, urlunsplit
 
+from utils import brand
+
 PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
     "github_copilot": {
         "display_name": "GitHub Copilot subscription",
@@ -167,8 +169,8 @@ PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
         "auth_header": "Authorization",
         "auth_prefix": "Bearer ",
         "extra_headers": {
-            "HTTP-Referer": "https://unsloth.ai",
-            "X-Title": "Unsloth Studio",
+            **({"HTTP-Referer": brand.SOURCE_URL} if brand.SOURCE_URL else {}),
+            "X-Title": brand.BRAND_NAME,
         },
         "notes": "Unified gateway to 300+ models across all major providers. HTTP-Referer and X-Title headers sent for attribution.",
     },

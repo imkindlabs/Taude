@@ -150,7 +150,7 @@ from utils.account_context import (
 from utils.current_date_prompt_settings import strip_current_date_update_note
 from utils.host_policy import _literal_ip_address
 from core.inference.providers import _metadata_host as _provider_metadata_host
-from utils import sandbox_file_size_limit, sandbox_memory_limit, tool_result_limit
+from utils import brand, sandbox_file_size_limit, sandbox_memory_limit, tool_result_limit
 from utils.folder_lock import folder_lock_on
 from utils.child_stdio import console_output_encoding
 from core.inference import tool_facts
@@ -20779,7 +20779,7 @@ def _wikipedia_search(query, max_results, timeout, deadline, cancel_event, websi
         cancel_event = cancel_event,
         website_policy = website_policy,
         raw_bytes_max = 1024 * 1024,
-        extra_headers = {"User-Agent": "UnslothStudio/1.0 (https://github.com/unslothai/unsloth)"},
+        extra_headers = {"User-Agent": brand.user_agent()},
     )
     if error:
         raise RuntimeError(error)
