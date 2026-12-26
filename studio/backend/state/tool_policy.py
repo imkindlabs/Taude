@@ -124,8 +124,8 @@ def off_mode_still_gates(
     session_id: Optional[str] = None,
 ) -> bool:
     """Whether "off" must still ask for this tool. Cached only; unknown counts as not isolated."""
-    # The desktop is outside every sandbox, so "off" keeps asking about what is risky there.
-    if _is_computer_tool(name):
+    # The desktop and GitHub are outside every sandbox, so "off" keeps asking about what is risky there.
+    if _is_computer_tool(name) or name == "github":
         return True
     if name not in OS_SANDBOXED_TOOLS:
         return False

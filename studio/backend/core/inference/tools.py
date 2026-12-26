@@ -7354,6 +7354,9 @@ def is_potentially_unsafe_tool_call(name: str, arguments: dict) -> bool:
     # Always writes; stated explicitly so it cannot become the quiet way around python's prompt.
     if name == "edit_file":
         return True
+    if name == "github":
+        from core.inference.github_tool import changes_something
+        return changes_something(arguments)
     return True
 
 
@@ -10137,6 +10140,9 @@ def is_high_risk_tool_call(name: str, arguments: dict) -> bool:
             return True
         if name in _ALWAYS_SAFE_TOOLS:
             return False
+        if name == "github":
+            from core.inference.github_tool import changes_something
+            return changes_something(arguments)
         if name == "render_html":
             # A static canvas is fine; only a networked canvas can egress.
             return _render_html_reaches_network(arguments)
@@ -16941,6 +16947,16 @@ def execute_tool(
         return _connect_app_result(arguments if isinstance(arguments, dict) else {})
     if name == "ask_user":
         return _ask_user_result(arguments if isinstance(arguments, dict) else {})
+    if name == "github":
+        from core.inference import github_tool
+        if not github_tool.offered(session_id):
+            return "Error: GitHub works in a code chat with a folder open, once the user has connected it."
+
+        def _in_use(folder: str) -> bool:
+            with _calls_lock:
+                return any(os.path.realpath(used) == folder for used in _workdir_calls)
+
+        return fit_output(github_tool.run(arguments, os.path.realpath(_get_workdir(session_id)), _in_use))
     if name == "deep_research":
         if not str(arguments.get("question") or "").strip():
             return "Error: deep_research needs a question to investigate."

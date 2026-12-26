@@ -7411,6 +7411,15 @@ async def _select_request_tools(
     ):
         from core.inference.tools import CONNECT_APP_TOOL
         tools = tools + [CONNECT_APP_TOOL]
+    if (
+        tools_on
+        and ui_events
+        and "github" in (payload.enabled_tools or ())
+        and _tool_policy_allows_cards()
+    ):
+        from core.inference import github_tool
+        if github_tool.offered(getattr(payload, "session_id", None)):
+            tools = tools + [github_tool.SCHEMA]
     delegated = _delegated_tool_names.get()
     if delegated is not None:
         tools = [tool for tool in tools if tool["function"]["name"] in delegated]

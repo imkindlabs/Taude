@@ -1026,6 +1026,8 @@ def awaiting_approval_status(tool_name: str) -> str:
         return "Waiting for approval: file edit"
     if tool_name == COMPUTER_TOOL_NAME:
         return "Waiting for approval: computer use"
+    if tool_name == "github":
+        return "Waiting for approval: GitHub"
     mcp = mcp_display_parts(tool_name)
     if mcp:
         return f"Waiting for approval: {mcp[0]} · {mcp[1]}"

@@ -1,0 +1,272 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import json
+import subprocess
+
+import httpx
+import pytest
+
+from core import github_account, project_git
+from core.inference import github_tool, tools
+from state import tool_policy
+from storage import credential_secrets
+from utils.account_context import OWNER, AccountContext, as_api_caller, run_as
+from utils.folder_lock import PLAN_ONLY_REFUSAL, plan_only
+
+TOKEN = "ghp_" + "a" * 36
+
+
+class PretendGitHub:
+    """Answers like api.github.com, and keeps its repositories as real ones on disk."""
+
+    def __init__(self, home):
+        self.home, self.repos, self.pulls, self.seen, self.open = home, {}, {}, [], True
+
+    def bare(self, name):
+        return self.home / f"{name.replace('/', '__')}.git"
+
+    def __call__(self, request):
+        path, method = request.url.path, request.method
+        self.seen.append((method, path))
+        assert request.url.host == "api.github.com"
+        if not self.open or request.headers["authorization"] != f"Bearer {TOKEN}":
+            return httpx.Response(401, json = {"message": "Bad credentials"})
+        body = json.loads(request.content) if request.content else {}
+        if path == "/user":
+            return httpx.Response(200, json = {"login": "ada", "id": 7, "name": None})
+        if path == "/user/repos" and method == "GET":
+            return httpx.Response(200, json = list(self.repos.values()))
+        if path == "/user/repos":
+            name = f"ada/{body['name']}"
+            if name in self.repos:
+                error = {"message": "Repository creation failed.", "errors": [{"message": "name already exists"}]}
+                return httpx.Response(422, json = error)
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.bare(name))], check = True)
+            self.repos[name] = {
+                "full_name": name,
+                "html_url": f"https://github.com/{name}",
+                "private": body["private"],
+                "description": body["description"],
+                "default_branch": "main",
+            }
+            return httpx.Response(201, json = self.repos[name])
+        name = "/".join(path.split("/")[2:4])
+        if name not in self.repos:
+            return httpx.Response(404, json = {"message": "Not Found"})
+        rest = path.split("/")[4:]
+        if not rest:
+            return httpx.Response(200, json = self.repos[name])
+        if rest == ["pulls"] and method == "POST":
+            sha = subprocess.run(
+                ["git", "-C", str(self.bare(name)), "rev-parse", body["head"]],
+                capture_output = True,
+                text = True,
+            ).stdout.strip()
+            pull = {
+                "number": len(self.pulls) + 1,
+                "title": body["title"],
+                "html_url": f"https://github.com/{name}/pull/{len(self.pulls) + 1}",
+                "head": {"ref": body["head"], "sha": sha},
+                "base": {"ref": body["base"]},
+                "merged": False,
+                "mergeable": True,
+                "state": "open",
+                "user": {"login": "ada"},
+            }
+            self.pulls[pull["number"]] = pull
+            return httpx.Response(201, json = pull)
+        pull = self.pulls.get(int(rest[1])) if rest[0] == "pulls" and len(rest) > 1 else None
+        if pull and rest[2:] == ["merge"]:
+            if body["sha"] != pull["head"]["sha"]:
+                return httpx.Response(409, json = {"message": "Head branch was modified"})
+            pull["merged"] = True
+            return httpx.Response(200, json = {"merged": True})
+        if pull:
+            return httpx.Response(200, json = pull)
+        return httpx.Response(404, json = {"message": "Not Found"})
+
+
+@pytest.fixture
+def github(tmp_path, monkeypatch):
+    for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(key, str(tmp_path))
+    home = tmp_path / "github"
+    home.mkdir()
+    fake = PretendGitHub(home)
+    client = httpx.Client
+    monkeypatch.setattr(
+        github_account.httpx, "Client", lambda **kw: client(transport = httpx.MockTransport(fake), **kw)
+    )
+    saved = {}
+    monkeypatch.setattr(credential_secrets, "get_secret", lambda kind, scope: saved.get((kind, scope)))
+    monkeypatch.setattr(credential_secrets, "upsert_secret", lambda kind, scope, v: saved.update({(kind, scope): v}))
+    monkeypatch.setattr(credential_secrets, "delete_secret", lambda kind, scope: saved.pop((kind, scope), None))
+    monkeypatch.setattr(project_git, "PROTOCOLS", "https:ssh:file")
+    fake.saved = saved
+    # The repositories live on disk, so github.com addresses are read from there.
+    rewrites = f'[url "{home.as_posix()}/ada__"]\n\tinsteadOf = https://github.com/ada/\n'
+    (tmp_path / ".gitconfig").write_text(rewrites)
+    return fake
+
+
+@pytest.fixture
+def folder(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "app.py").write_text("print('hi')\n")
+    (work / ".env").write_text("KEY=1\n")
+    return work
+
+
+def ask(folder, action, **arguments):
+    return github_tool.run({"action": action, **arguments}, str(folder))
+
+
+@pytest.fixture
+def shown_as_github(monkeypatch):
+    """`git remote get-url` shows the rewritten address here; on a real machine it is github.com's."""
+    real = project_git._shown_url
+
+    def shown(url):
+        text = real(url)
+        return f"github.com/ada/{text.rpartition('/ada__')[2]}" if "/ada__" in text else text
+
+    monkeypatch.setattr(project_git, "_shown_url", shown)
+
+
+def test_a_new_folder_becomes_a_merged_pull_request(github, folder, shown_as_github):
+    github_account.connect_token(TOKEN)
+    assert "not a git repository" in ask(folder, "status")
+    assert "private repository ada/shop" in ask(folder, "create_repository", repository = "shop")
+    assert github.repos["ada/shop"]["private"] is True
+    assert "Error" in ask(folder, "commit")
+    assert "left out" in ask(folder, "commit", text = "First")
+    said = ask(folder, "push", repository = "ada/shop", branch = "main")
+    assert said == "Pushed 1 commits to main on ada/shop."
+    listed = ["git", "-C", str(github.bare("ada/shop")), "ls-tree", "--name-only", "main"]
+    assert subprocess.run(listed, capture_output = True, text = True).stdout.split() == ["app.py"]
+    author = subprocess.run([*listed[:3], "log", "-1", "--format=%ae", "main"], capture_output = True, text = True)
+    assert author.stdout.strip() == "7+ada@users.noreply.github.com"
+
+    assert "Created better" in ask(folder, "create_branch", branch = "better")
+    (folder / "app.py").write_text("print('hello')\n")
+    assert "modified: app.py" in ask(folder, "status")
+    ask(folder, "commit", text = "Say hello")
+    ask(folder, "push", repository = "ada/shop", branch = "better")
+    assert "#1, better into main" in ask(folder, "open_pull_request", title = "Say hello")
+    assert ask(folder, "merge_pull_request", repository = "ada/shop", number = 1) == "Merged #1 into main on ada/shop."
+    assert ask(folder, "switch_branch", branch = "main") == "Switched to main."
+
+
+def test_a_push_goes_only_where_the_card_said(github, folder, shown_as_github):
+    github_account.connect_token(TOKEN)
+    ask(folder, "create_repository", repository = "shop")
+    ask(folder, "commit", text = "First")
+    assert "Which repository" in ask(folder, "push", branch = "main")
+    assert "Which branch" in ask(folder, "push", repository = "ada/shop")
+    assert "linked to ada/shop, not ada/other" in ask(folder, "push", repository = "ada/other", branch = "main")
+    assert "current branch is main" in ask(folder, "push", repository = "ada/shop", branch = "other")
+    subprocess.run(["git", "remote", "set-url", "origin", "https://example.com/ada/shop"], cwd = folder, check = True)
+    assert "no GitHub repository" in ask(folder, "push", repository = "ada/shop", branch = "main")
+
+
+def test_a_linked_folder_is_not_linked_again(github, folder, shown_as_github):
+    github_account.connect_token(TOKEN)
+    ask(folder, "create_repository", repository = "shop")
+    assert "already linked" in ask(folder, "create_repository", repository = "second")
+    assert "name already exists" in ask(folder, "create_repository", repository = "shop")
+
+
+@pytest.mark.parametrize("action", [*github_tool.READS, *github_tool.CHANGES, "delete_repository", None, 3])
+def test_only_reads_go_through_without_asking(action):
+    asks = action not in github_tool.READS
+    call = {"action": action}
+    for mode in ("auto", "off"):
+        assert (
+            tool_policy.needs_tool_confirmation(
+                confirm_tool_calls = True,
+                bypass_permissions = False,
+                permission_mode = mode,
+                name = "github",
+                arguments = call,
+            )
+            is asks
+        )
+    ran = plan_only(lambda name, arguments: "ran")("github", call)
+    assert ran == (PLAN_ONLY_REFUSAL if asks else "ran")
+
+
+def test_the_sign_in_is_the_owners_and_stays_here(github, monkeypatch):
+    status = github_account.connect_token(TOKEN)
+    assert status["login"] == "ada" and TOKEN not in json.dumps(status)
+    monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: True)
+    assert github_tool.offered("s")
+    assert not run_as(as_api_caller(OWNER), github_tool.offered, "s")
+    other = AccountContext("other", "other")
+    assert not run_as(other, github_tool.offered, "s") and run_as(other, github_account.git_env) == {}
+    monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: False)
+    assert not github_tool.offered("s")
+    env = github_account.git_env()
+    assert env["GIT_CONFIG_KEY_0"] == "http.https://github.com/.extraheader"
+    assert github_account.disconnect()["connected"] is False and github_account.git_env() == {}
+
+
+def test_an_ended_sign_in_says_so(github, folder):
+    github_account.connect_token(TOKEN)
+    github.open = False
+    assert "Connect GitHub again" in ask(folder, "list_repositories")
+    with pytest.raises(github_account.GitHubError, match = "didn't accept"):
+        github_account.connect_token(TOKEN)
+
+
+def test_github_cli_is_asked_and_its_token_is_not_kept(github, monkeypatch):
+    calls = []
+
+    def answer(argv, **kwargs):
+        calls.append(argv[1:])
+        return subprocess.CompletedProcess(argv, 0, stdout = TOKEN + "\n", stderr = "")
+
+    monkeypatch.setattr(github_account, "cli_path", lambda: "gh")
+    monkeypatch.setattr(github_account.subprocess, "run", answer)
+    assert github_account.connect_cli()["source"] == "cli"
+    assert calls == [["auth", "token", "--hostname", "github.com"]]
+    assert TOKEN not in "".join(github.saved.values())
+
+
+def test_signing_in_with_a_code(github, monkeypatch):
+    now, answers = [0.0], [{"error": "authorization_pending"}, {"error": "slow_down"}, {"access_token": TOKEN}]
+    monkeypatch.setattr(github_account.time, "monotonic", lambda: now[0])
+    with pytest.raises(github_account.GitHubError, match = "isn't set up"):
+        github_account.start_code()
+    monkeypatch.setenv(github_account.CLIENT_ID_ENV, "Iv1.test")
+
+    def step(path, data):
+        if path.endswith("/code"):
+            return {"device_code": "secret", "user_code": "AB12-CD34", "expires_in": 900, "interval": 5}
+        return answers.pop(0)
+
+    monkeypatch.setattr(github_account, "_sign_in_step", step)
+    flow = github_account.start_code()
+    assert flow["code"] == "AB12-CD34" and "secret" not in json.dumps(flow)
+    assert github_account.poll_code(flow["id"])["pending"] and len(answers) == 3
+    for expected in (5, 10):
+        now[0] += 11
+        assert github_account.poll_code(flow["id"]) == {"pending": True, "wait": expected}
+    now[0] += 11
+    assert github_account.poll_code(flow["id"])["login"] == "ada"
+    with pytest.raises(github_account.GitHubError):
+        github_account.poll_code(flow["id"])
+
+
+def test_a_copy_goes_into_a_new_folder(github, folder, tmp_path, shown_as_github):
+    github_account.connect_token(TOKEN)
+    ask(folder, "create_repository", repository = "shop")
+    ask(folder, "commit", text = "First")
+    ask(folder, "push", repository = "ada/shop", branch = "main")
+    parent = tmp_path / "Bleep"
+    assert github_account.clone("ada/shop").replace("\\", "/") == (parent / "shop").as_posix()
+    assert (parent / "shop" / "app.py").is_file()
+    for name in ("ada/shop", "ada/../x", "--upload-pack=x/y", "ada", "ada/.."):
+        with pytest.raises(github_account.GitHubError):
+            github_account.clone(name)
