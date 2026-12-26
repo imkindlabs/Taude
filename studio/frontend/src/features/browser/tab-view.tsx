@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { BRAND_SOURCE_URL } from "@/config/brand";
 import { useChatRuntimeStore } from "@/features/chat";
 import { requestFind } from "@/features/find-in-page";
 import { zoomScopeFromChord } from "@/features/interface-zoom";
@@ -249,7 +250,6 @@ function useFrameMessages(tabId: string, origin: string | null, entry: BrowserEn
 
 // Stands in for the app name while translating, so it can be a link.
 const APP_MARK = "\u0000";
-const DESKTOP_APP_URL = "https://github.com/unslothai/unsloth#-get-started";
 
 function PageError({
   url,
@@ -290,7 +290,8 @@ function PageError({
                     : [
                         <a
                           key={index}
-                          href={DESKTOP_APP_URL}
+                          // No link before the app is published: an anchor without one is plain text.
+                          href={BRAND_SOURCE_URL || undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-semibold text-foreground underline decoration-border underline-offset-2 transition-colors hover:decoration-foreground"
