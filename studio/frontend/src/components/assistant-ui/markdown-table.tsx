@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogClose,
@@ -94,6 +95,17 @@ function TableScroll({
         {children}
       </table>
     </div>
+  );
+}
+
+/** The library's own heading keeps the alignment of its first draw, which comes before the `---:` that sets it. */
+export function MarkdownTableHeading({ node: _node, className, ...props }: ComponentProps<"th"> & { node?: unknown }) {
+  return (
+    <th
+      data-streamdown="table-header-cell"
+      className={cn("whitespace-nowrap px-4 py-2 text-left font-semibold text-sm", className)}
+      {...props}
+    />
   );
 }
 

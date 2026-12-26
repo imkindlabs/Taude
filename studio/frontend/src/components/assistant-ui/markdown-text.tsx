@@ -147,7 +147,7 @@ import {
   sandboxVideoFileForSrc,
   sandboxSessionInSrc,
 } from "./sandbox-files";
-import { MARKDOWN_TABLE_ICONS, MarkdownTable } from "./markdown-table";
+import { MARKDOWN_TABLE_ICONS, MarkdownTable, MarkdownTableHeading } from "./markdown-table";
 import { SearchImageElement, SearchImagesContext } from "./search-image";
 import { useSandboxImage } from "./use-sandbox-image";
 import { rehypeAutoDirection } from "./rehype-auto-direction";
@@ -614,6 +614,7 @@ const STREAMDOWN_COMPONENTS = {
   img: MarkdownMedia,
   pre: MarkdownPre,
   table: MarkdownTable,
+  th: MarkdownTableHeading,
 };
 const DEFAULT_STREAMDOWN_REMEND = mathSafeRemendOptions();
 const FINISHED_TEXT_STREAMDOWN_REMEND =
