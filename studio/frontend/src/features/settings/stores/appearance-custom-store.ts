@@ -726,7 +726,7 @@ type PaletteSurfaces = { background: string; elevated: readonly string[] };
 
 const PALETTE_SURFACES: Record<ResolvedTheme, PaletteSurfaces> = {
   light: { background: "#ffffff", elevated: ["#ffffff"] },
-  dark: { background: "#181818", elevated: ["#272727"] },
+  dark: { background: "#171615", elevated: ["#242221"] },
 };
 
 function surfacesFor(

@@ -532,36 +532,36 @@ html.client-mac {
 	--tooltip-divider: rgb(255 255 255 / 0.12);
 	--tooltip-shadow: none;
 	--tooltip-shadow-rich: none;
-	/* Dark surfaces shared by ALL palettes: #181818 page, elevated #272727
-	   sidebar/cards, #3a3a3a hover, #fcfcfc ink. Palette dark blocks override
+	/* Dark surfaces shared by ALL palettes: #171615 page, #201e1d
+	   sidebar, #242221 cards, #33302e hover, #efebe7 ink. Palette dark blocks override
 	   only accent tokens so dark mode stays consistent across themes. */
-	--background: #181818;
-	--foreground-base: #fcfcfc;
-	--card-base: #272727;
+	--background: #171615;
+	--foreground-base: #efebe7;
+	--card-base: #242221;
 	/* Page-coloured: sets the composer off the messages behind it. */
-	--composer-shadow: 0 4px 20px 4px var(--background);
-	--card-foreground-base: #fcfcfc;
-	--popover-base: #272727;
-	--popover-foreground-base: #fcfcfc;
+	--composer-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 4px 20px 4px var(--background);
+	--card-foreground-base: #efebe7;
+	--popover-base: #242221;
+	--popover-foreground-base: #efebe7;
 	--primary: #cc4b45;
 	--primary-foreground: oklch(1 0 0);
-	--secondary-base: #303030;
-	--secondary-foreground-base: #fcfcfc;
-	--muted-base: #303030;
+	--secondary-base: #2b2827;
+	--secondary-foreground-base: #efebe7;
+	--muted-base: #2b2827;
 	/* Secondary text: under the ink, still ~7:1 on the dialog surface. */
-	--muted-foreground: #b0b0b0;
+	--muted-foreground: #aaa29c;
 	--trace-fade: 13%;
 	/* Shared hover tone: one step over --popover. */
-	--accent-base: #3a3a3a;
-	--accent-foreground-base: #fcfcfc;
+	--accent-base: #33302e;
+	--accent-foreground-base: #efebe7;
 	--destructive: oklch(0.6368 0.2078 25.3313);
 	--destructive-button: #ed716a;
 	/* Bypass permissions accent: bright, saturated neon yellow on dark. */
 	--bypass: #ffd60a;
 	--full-access: #ff8f30;
 	/* One step lighter than --muted so outlines stay visible on muted surfaces; matches the hover tone. */
-	--border-base: #3a3a3a;
-	--input-base: #3a3a3a;
+	--border-base: #373330;
+	--input-base: #373330;
 	--ring: #dfdfdf;
 	--chart-1: oklch(0.7511 0.1407 166.2284);
 	--chart-2: oklch(0.75 0.14 136.5572);
@@ -569,14 +569,14 @@ html.client-mac {
 	--chart-4: oklch(0.7503 0.1199 346.7805);
 	--chart-5: oklch(0.799 0.1196 84.6633);
 	/* Matches --card, so every elevated surface reads as one plane. */
-	--sidebar-base: #272727;
-	--sidebar-foreground-base: #fcfcfc;
+	--sidebar-base: #201e1d;
+	--sidebar-foreground-base: #efebe7;
 	--sidebar-primary: #cc4b45;
 	--sidebar-primary-foreground: oklch(1 0 0);
-	--sidebar-accent-base: #3a3a3a;
-	--sidebar-accent-foreground-base: #fcfcfc;
-	--tabs-line-indicator-base: #3a3a3a;
-	--sidebar-border-base: #3a3a3a;
+	--sidebar-accent-base: #33302e;
+	--sidebar-accent-foreground-base: #efebe7;
+	--tabs-line-indicator-base: #373330;
+	--sidebar-border-base: #373330;
 	--sidebar-ring: #dfdfdf;
 	--destructive-foreground: oklch(1 0 0);
 	--font-serif: Source Serif 4, serif;
@@ -598,28 +598,28 @@ html.client-mac {
 	--shadow-xl: 0px 0px 0px 0px hsl(0 0% 0% / 0), 0px 8px 10px 0px hsl(0 0% 0% / 0);
 	--shadow-2xl: 0px 0px 0px 0px hsl(0 0% 0% / 0);
 
-	--nav-fg-base: #fcfcfc;
-	--nav-fg-muted-base: #b0b0b0;
-	--nav-surface-hover-base: #3a3a3a;
-	/* Lifted with the surfaces: the sidebar is #272727, not #1f1f1f. */
+	--nav-fg-base: #cfc8c3;
+	--nav-fg-muted-base: #aaa29c;
+	--nav-surface-hover-base: #33302e;
+	/* Lifted with the surfaces: the sidebar is #201e1d. */
 	--nav-icon-idle-base: #767676;
-	--nav-beta-border: #3a3a3a;
-	--panel-surface-hover-base: #3a3a3a;
+	--nav-beta-border: #373330;
+	--panel-surface-hover-base: #33302e;
 	--panel-surface: var(--background);
 	--panel-surface-fg: var(--foreground);
-	/* Translucent so one fill reads on both the #181818 page and #272727 cards. */
+	/* Translucent so one fill reads on both the page and its cards. */
 	--panel-input-surface-base: rgba(255, 255, 255, 0.07);
 	--panel-input-surface-hover-base: rgba(255, 255, 255, 0.11);
-	--panel-surface-fg-muted: #b0b0b0;
-	--panel-slider-fg-base: #b0b0b0;
+	--panel-surface-fg-muted: #aaa29c;
+	--panel-slider-fg-base: #aaa29c;
 	--slider-fill: color-mix(in oklab, var(--control-accent) 75%, #a0a0a0);
 	--slider-track: rgb(255 255 255 / calc(0.09 * var(--contrast-wash-gain, 1)));
 	--slider-thumb-shadow: 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
 	/* Chat action icons: under the ink so they read as controls, not text.
 	   Hover restores full --foreground. */
-	--chat-icon-fg-base: #c4c4c4;
+	--chat-icon-fg-base: #9c948f;
 	--chat-icon-fg-hover: var(--foreground);
-	--chat-icon-bg-hover-base: #3a3a3a;
+	--chat-icon-bg-hover-base: #33302e;
 	--action-base: var(--foreground);
 }
 
@@ -2310,7 +2310,7 @@ html[data-chat-font] .aui-root {
 	--color-chart-3: var(--chart-3);
 	--color-chart-2: var(--chart-2);
 	--color-chart-1: var(--chart-1);
-	--color-code-block: #181818;
+	--color-code-block: #171615;
 	/* ring utilities are focus indicators, so they map to the soft shade; selection uses ring-strong. */
 	--color-ring: var(--ring-soft);
 	--color-ring-strong: var(--ring-select);
@@ -2657,6 +2657,9 @@ html[data-chat-font] .aui-root {
 
 	.sidebar-nav-btn {
 		color: var(--nav-fg);
+		font-family: var(--font-sans);
+		font-weight: 400;
+		border-radius: calc(8px * var(--ui-space-scale, 1));
 	}
 	/* Hovering the row action lights only its circle; the row lights only on row hover. */
 	.sidebar-nav-btn:hover,
@@ -3541,7 +3544,8 @@ html[data-chat-font] .aui-root {
 	}
 
 	.composer-pill-btn[data-active="true"] {
-		color: var(--primary);
+		color: var(--foreground);
+		background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
 	}
 	/* Attachment target pill: resting fill so it reads as clickable. */
 	.composer-pill-btn.attachment-target-pill:not([data-state="open"]):not(:hover) {
@@ -3621,9 +3625,9 @@ html[data-chat-font] .aui-root {
 		font-family: var(--font-sans);
 	}
 
-	/* 28px corner: the send circle sits at an even 10px inset inside it. */
+	/* The send button keeps an even 10px inset inside the corner. */
 	.unsloth-composer-surface {
-		@apply relative flex w-full flex-col rounded-3xl bg-background dark:bg-card p-2.5 outline-none transition-shadow;
+		@apply relative flex w-full flex-col rounded-[18px] bg-background dark:bg-card p-2.5 outline-none transition-shadow;
 		container-type: inline-size;
 		font-family: var(--font-sans);
 		background-clip: padding-box;
@@ -4051,7 +4055,8 @@ html[data-chat-font] .aui-root {
 	}
 
 	.unsloth-thinking-pill[data-active="true"] {
-		color: var(--primary);
+		color: var(--foreground);
+		background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
 	}
 
 	.unsloth-thinking-pill[data-state="open"] {

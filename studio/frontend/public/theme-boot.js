@@ -19,7 +19,7 @@ try {
   root.style.colorScheme = dark ? "dark" : "light";
   // Use the standard dark background until the stylesheet can resolve the palette.
   if (dark) {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#181818");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#171615");
   }
   // Keep in sync with COLOR_THEME_IDS ("standard" sets no attribute).
   var palettes = [
