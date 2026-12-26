@@ -65,7 +65,7 @@ data class Colors(
 val Dark = Colors(
     dark = true,
     ground = Color(0xFF100F0E), page = Color(0xFF171615), queue = Color(0xFF1C1A19), card = Color(0xFF242221),
-    raised = Color(0xFF2B2827), pressed = Color(0xFF3A3633), line = Color(0xFF373330),
+    raised = Color(0xFF312D2B), pressed = Color(0xFF3A3633), line = Color(0xFF373330),
     ink = Color(0xFFEFEBE7), soft = Color(0xFFAAA29C), faint = Color(0xFF7D756F), inkOnInk = Color(0xFF171615),
     blue = Color(0xFF6EA8F5), blueFill = Color(0xFF3B7FE0), blueWash = Color(0xFF1F2B3D),
     send = Color(0xFFCC4B45), warn = Color(0xFFED716A), warnWash = Color(0xFF3A201E), logo = Color(0xFFFF1420),

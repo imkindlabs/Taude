@@ -45,9 +45,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -157,10 +157,16 @@ fun IconButton(
             )
             .semantics { contentDescription = name },
         Alignment.Center,
-    ) { Sign(icon, Modifier.alpha(if (enabled) 1f else 0.35f), color, iconSize) }
+    ) { Sign(icon, Modifier.dim(enabled, 0.35f), color, iconSize) }
 }
 
 enum class Look3 { MAIN, PLAIN, WARN, BLUE }
+
+/**
+ * Pale while it can't be used. The layer is always there: when one comes and goes with `Modifier.alpha`,
+ * what was drawn under it is not drawn again and buttons lose their ground.
+ */
+fun Modifier.dim(whole: Boolean, to: Float = 0.4f): Modifier = graphicsLayer { alpha = if (whole) 1f else to }
 
 @Composable
 fun WideButton(
@@ -186,7 +192,7 @@ fun WideButton(
         Look3.BLUE -> colors.blue
     }
     Row(
-        modifier.heightIn(min = height).clip(SmallBox).background(fill).alpha(if (enabled) 1f else 0.4f)
+        modifier.heightIn(min = height).clip(SmallBox).background(fill).dim(enabled, 0.4f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         Arrangement.Center, Alignment.CenterVertically,
     ) {
@@ -203,7 +209,7 @@ fun Switch(on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) 
     val colors = look
     val fill by animateColorAsState(if (on) colors.blueFill else colors.pressed, tween(160), label = "switch")
     val at by animateDpAsState(if (on) 21.dp else 3.dp, spring(0.8f, 900f), label = "knob")
-    Box(modifier.size(44.dp, 26.dp).alpha(if (enabled) 1f else 0.4f).clip(RoundedCornerShape(8.dp)).background(fill)) {
+    Box(modifier.size(44.dp, 26.dp).dim(enabled, 0.4f).clip(RoundedCornerShape(8.dp)).background(fill)) {
         Box(Modifier.offset(at, 3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color.White))
     }
 }
@@ -239,7 +245,7 @@ fun Line(
         else -> Modifier.clickable(onClick = onClick)
     }
     Row(
-        modifier.fillMaxWidth().background(look.card).then(press).heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f)
+        modifier.fillMaxWidth().background(look.card).then(press).heightIn(min = 56.dp).dim(enabled, 0.45f)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -277,7 +283,7 @@ fun SwitchLine(title: String, on: Boolean, onChange: (Boolean) -> Unit, detail: 
             Sign(icon, color = look.soft)
             Spacer(Modifier.width(14.dp))
         }
-        Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.45f)) {
+        Column(Modifier.weight(1f).dim(enabled, 0.45f)) {
             Words(title, style = Type.row)
             if (detail != null) Words(detail, style = Type.note, color = look.soft)
         }
@@ -341,7 +347,7 @@ fun Modifier.boxed(fill: Color, line: Color, shape: Shape = Box14) = clip(shape)
 @Composable
 fun StateSquare(color: Color, breathing: Boolean = false, modifier: Modifier = Modifier) {
     val dim = if (breathing && !still) breath() else 1f
-    Box(modifier.size(8.dp).alpha(dim).clip(RoundedCornerShape(2.dp)).background(color))
+    Box(modifier.size(8.dp).graphicsLayer { alpha = dim }.clip(RoundedCornerShape(2.dp)).background(color))
 }
 
 /** One slow breath shared by everything that breathes, so they breathe together. */

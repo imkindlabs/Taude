@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+
+/** Sideways moves on this belong to it alone, also at its very end: they never open the side menu. */
+fun Modifier.keepsDrag() = pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } }
+
+/** What a sideways move over a page can do. */
+interface Sideways {
+    /** True when this takes the move; [right] says which way it began. */
+    fun begins(right: Boolean): Boolean
+    fun moves(by: Float)
+    fun ends(speed: Float)
+}
+
+/**
+ * Follows a move that is clearly sideways: 12 dp across, and twice as much across as up or down. Whoever
+ * lies on top and wants the move for itself gets it first.
+ */
+fun Modifier.sideways(target: Sideways, enabled: Boolean = true): Modifier = composed {
+    val to = rememberUpdatedState(target)
+    if (!enabled) return@composed Modifier
+    pointerInput(Unit) {
+        val far = 12.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            var x = 0f
+            var y = 0f
+            var taken = false
+            val speed = VelocityTracker()
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Main)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (event.changes.size > 1 && !taken) break
+                val step = change.positionChange()
+                if (!taken) {
+                    if (change.isConsumed) break
+                    x += step.x
+                    y += step.y
+                    if (abs(y) > far && abs(y) * 2 > abs(x)) break
+                    if (abs(x) > far && abs(x) > abs(y) * 2) {
+                        if (!to.value.begins(x > 0)) break
+                        taken = true
+                        change.consume()
+                    }
+                } else {
+                    // Where the finger is on the page, although the page moves with it.
+                    speed.addPosition(change.uptimeMillis, androidx.compose.ui.geometry.Offset(x, 0f))
+                    x += step.x
+                    to.value.moves(step.x)
+                    change.consume()
+                }
+                if (!change.pressed) break
+            }
+            if (taken) to.value.ends(speed.calculateVelocity().x)
+        }
+    }
+}
+
+/** Something that is open, closed or in between under a finger. 0 is closed and 1 is open. */
+@Stable
+class Slide {
+    val at = Animatable(0f)
+    val open get() = at.targetValue > 0.5f
+
+    suspend fun set(open: Boolean, speed: Float = 0f) {
+        at.animateTo(if (open) 1f else 0f, spring(0.92f, 420f), speed)
+    }
+
+    suspend fun move(by: Float) = at.snapTo((at.value + by).coerceIn(0f, 1f))
+}
