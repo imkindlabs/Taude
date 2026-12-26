@@ -510,10 +510,14 @@ class CloudflareTunnel:
         binary: str,
         protocol: Optional[str] = None,
         origin_host: str = "localhost",
+        opens_server: bool = True,
     ):
         self.port = port
         self.binary = binary
         self.origin_host = origin_host
+        # False for a tunnel to the linked devices' gate: it publishes no page and no API, so it
+        # must not switch on the limits a public address of the whole server brings.
+        self.opens_server = opens_server
         # None lets cloudflared pick quic; set "http2" to force it when quic is blocked.
         self.protocol = protocol
         self._proc: Optional[subprocess.Popen] = None
@@ -703,6 +707,8 @@ _TUNNEL_OWNERS = frozenset({"launch", "settings", "colab"})
 
 def _set_studio_tunnel_runtime_active(tunnel: CloudflareTunnel, active: bool) -> None:
     global _tunnel_runtime_count
+    if not tunnel.opens_server:
+        return
     with _tunnel_runtime_lock:
         if not active:
             _tunnels_pending_stop.discard(tunnel)
