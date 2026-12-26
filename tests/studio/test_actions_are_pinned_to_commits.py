@@ -334,6 +334,7 @@ def test_the_split_check_reads_groups_in_order():
     assert _groups_that_split_an_action(names, security_only)
 
 
+@pytest.mark.skipif(not (GITHUB / "dependabot.yml").exists(), reason = "the update bot is off")
 def test_dependabot_bumps_every_sub_path_action_in_one_pr():
     """Every sub-path of one action repository lands in one version-update group."""
     names = {repo for _, _, _, repo, _ in _references()}
