@@ -271,7 +271,8 @@ def _run(
     network: bool = False,
 ) -> _Result:
     if network:
-        env = {**(env or {}), "GIT_ALLOW_PROTOCOL": PROTOCOLS}
+        from core import github_account
+        env = {**(env or {}), "GIT_ALLOW_PROTOCOL": PROTOCOLS, **github_account.git_env()}
     flags = [part for item in repo.config for part in ("-c", item)]
     argv = [repo.git, *flags, *_worktree_args(repo.root), *args]
     with (
@@ -392,6 +393,59 @@ def _filter_config(defined: dict, own: dict) -> tuple[list[str], set]:
             if var in values or var in mine
         ]
     return config, foreign
+
+
+def _run_outside(folder: str, *args: str, network: bool = False) -> None:
+    """Git where there is no repository yet, so none of its settings can steer it."""
+    git = shutil.which("git")
+    if not git or _version(git) < MIN_VERSION:
+        raise GitRefused("unsupported")
+    env = _env(folder)
+    if network:
+        from core import github_account
+        env.update({"GIT_ALLOW_PROTOCOL": PROTOCOLS, **github_account.git_env()})
+    flags = [part for item in _FIXED_CONFIG for part in ("-c", item)]
+    try:
+        done = subprocess.run(
+            [git, *flags, *args],
+            cwd = folder,
+            env = env,
+            stdin = subprocess.DEVNULL,
+            capture_output = True,
+            timeout = CHECKOUT_SECONDS if network else LOCAL_SECONDS,
+            creationflags = project_files._CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+    except subprocess.TimeoutExpired:
+        raise GitRefused("timeout") from None
+    if done.returncode:
+        raise _refusal(_redact(done.stderr.decode("utf-8", "replace")).strip())
+
+
+def init(root: str) -> None:
+    root = os.path.realpath(root)
+    if os.path.lexists(os.path.join(root, ".git")):
+        raise GitRefused("exists")
+    _run_outside(root, "-c", "init.defaultBranch=main", "init", "-q", "--template=")
+
+
+def clone(url: str, target: str) -> None:
+    _run_outside(
+        os.path.dirname(target),
+        "clone",
+        "-q",
+        "--no-recurse-submodules",
+        "--template=",
+        "--",
+        url,
+        target,
+        network = True,
+    )
+
+
+def add_remote(repo: Repo, url: str, name: str = "origin") -> None:
+    if f"remote.{name}.url" in repo.settings:
+        raise GitRefused("exists")
+    _run(repo, "remote", "add", name, url)
 
 
 def open_repo(root: str) -> Repo:

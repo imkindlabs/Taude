@@ -526,6 +526,7 @@ from routes import (
     computer_use_router,
     models_router,
     providers_router,
+    github_router,
     start_files_router,
     openai_codex_auth_router,
     rag_router,
@@ -2462,6 +2463,7 @@ app.include_router(llama_compat_router, tags = ["openai-compat"])
 app.include_router(unsloth_instance_router, prefix = "/v1/unsloth", tags = ["openai-compat"])
 app.include_router(preview_router, prefix = "/p", tags = ["preview"])
 app.include_router(providers_router, prefix = "/api/providers", tags = ["providers"])
+app.include_router(github_router, prefix = "/api/github", tags = ["github"])
 app.include_router(start_files_router, prefix = "/api/start-files", tags = ["providers"])
 
 app.include_router(openai_codex_auth_router, prefix = "/api/providers", tags = ["providers"])
