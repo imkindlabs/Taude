@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TRAINING_ENABLED } from "@/config/features";
+import { navItemOffered, useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
 import { BrushCleaningIcon } from "@/lib/brush-cleaning-icon";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import {
@@ -1432,6 +1433,7 @@ export function AppSidebar() {
   const sidebarMenu = useAppearanceCustomStore(
     (s) => s.customization.sidebarMenu,
   );
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
   const sidebarNav = useAppearanceCustomStore(
     (s) => s.customization.sidebarNav,
   );

@@ -24,6 +24,7 @@ import { useState } from "react";
 import { SettingsResetButton } from "../components/settings-reset-button";
 import { SettingsRow } from "../components/settings-row";
 import { SettingsSection } from "../components/settings-section";
+import { useOptionalFeaturesStore } from "../stores/optional-features-store";
 
 type ChoiceKey = "cardShape" | "chatAvatars" | "exampleDialogue" | "replyOrder" | "narration";
 type ToggleKey = "timestamps" | "replySuggestions" | "trimIncomplete" | "collapseBlankLines" | "allowSelfReplies" | "autoNarrate";
@@ -58,6 +59,8 @@ const CHOICES: Record<ChoiceKey, [string, TranslationKey][]> = {
 export function CharactersTab() {
   const t = useT();
   const prefs = useCharacterPreferences();
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
+  const setRolePlay = useOptionalFeaturesStore((s) => s.setRolePlay);
   const pristine = (
     Object.keys(CHARACTER_PREFERENCE_DEFAULTS) as (keyof typeof CHARACTER_PREFERENCE_DEFAULTS)[]
   ).every((key) => prefs[key] === CHARACTER_PREFERENCE_DEFAULTS[key]);
@@ -123,6 +126,21 @@ export function CharactersTab() {
         />
       </header>
 
+      <SettingsSection title="Role-play">
+        <SettingsRow
+          label="Show role-play characters"
+          description="Adds the Characters page to the sidebar's More menu, where you can chat in character. Assistants work either way."
+        >
+          <Switch
+            checked={rolePlay}
+            onCheckedChange={setRolePlay}
+            aria-label="Show role-play characters"
+          />
+        </SettingsRow>
+      </SettingsSection>
+
+      {rolePlay && (
+        <>
       <SettingsSection title={t("settings.characters.librarySection")}>
         {choice("cardShape", "settings.characters.cardShape", "settings.characters.cardShapeDescription")}
         <SettingsRow label={t("settings.characters.sort")} description={t("settings.characters.sortDescription")}>
@@ -171,6 +189,8 @@ export function CharactersTab() {
         {choice("replyOrder", "settings.characters.replyOrder", "settings.characters.replyOrderDescription")}
         {toggle("allowSelfReplies", "settings.characters.selfReplies", "settings.characters.selfRepliesDescription")}
       </SettingsSection>
+        </>
+      )}
     </div>
   );
 }

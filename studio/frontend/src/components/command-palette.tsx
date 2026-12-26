@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
 import { TRAINING_ENABLED, TRAINING_SHORTCUT_IDS } from "@/config/features";
 import { useAnimatedThemeToggle } from "@/components/ui/animated-theme-toggler";
 import {
@@ -300,6 +301,7 @@ const PaletteResults = memo(function PaletteResults({
   const navigate = useNavigate();
   const close = useCommandPaletteStore((s) => s.close);
   const isOwner = useIsAccountOwner();
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
   const { isDark, toggleTheme, anchorRef } = useAnimatedThemeToggle();
   const newChatAvailable = useShortcutAvailable("newChat", false);
   const newChatLabel = useShortcutLabel("newChat");
@@ -372,13 +374,15 @@ const PaletteResults = memo(function PaletteResults({
             <HugeiconsIcon icon={AiTranslateIcon} strokeWidth={1.75} />
             <span>{t("shell.navigation.translate")}</span>
           </PaletteItem>
-          <PaletteItem
-            onSelect={runAndClose(() => void navigate({ to: "/characters" }))}
-            keywords={["characters", "roleplay", "persona", "card", "group chat"]}
-          >
-            <HugeiconsIcon icon={MaskTheater02Icon} strokeWidth={1.75} />
-            <span>{t("shell.navigation.characters")}</span>
-          </PaletteItem>
+          {rolePlay && (
+            <PaletteItem
+              onSelect={runAndClose(() => void navigate({ to: "/characters" }))}
+              keywords={["characters", "roleplay", "persona", "card", "group chat"]}
+            >
+              <HugeiconsIcon icon={MaskTheater02Icon} strokeWidth={1.75} />
+              <span>{t("shell.navigation.characters")}</span>
+            </PaletteItem>
+          )}
           <PaletteItem
             onSelect={runAndClose(() => void navigate({ to: "/assistants" }))}
             keywords={["assistants", "agents", "teacher", "advisor", "tutor", "coach", "templates"]}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { navItemOffered, useOptionalFeaturesStore } from "../stores/optional-features-store";
 import {
   ChefHatIcon,
   DashboardCircleIcon,
@@ -142,7 +143,9 @@ function MovableRow({
 /** A single unpinned row is hidden rather than given a More menu of one. */
 export function SidebarNavCustomizer() {
   const t = useT();
-  const sidebarNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
+  const savedNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
+  const sidebarNav = savedNav.filter((item) => navItemOffered(item.id, rolePlay));
   const sidebarNavAuto = useAppearanceCustomStore(
     (s) => s.customization.sidebarNavAuto,
   );
@@ -164,9 +167,11 @@ export function SidebarNavCustomizer() {
         values={sidebarNav.map((item) => item.id)}
         onReorder={(ids: SidebarNavItemPref["id"][]) =>
           patch({
-            sidebarNav: ids.flatMap(
-              (id) => sidebarNav.find((entry) => entry.id === id) ?? [],
-            ),
+            // Rows not offered here keep their place at the end instead of being forgotten.
+            sidebarNav: [
+              ...ids.flatMap((id) => sidebarNav.find((entry) => entry.id === id) ?? []),
+              ...savedNav.filter((item) => !ids.includes(item.id)),
+            ],
           })
         }
         className="flex flex-col"
