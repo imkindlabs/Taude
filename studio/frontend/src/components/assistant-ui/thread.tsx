@@ -8334,7 +8334,7 @@ const ComposerRightControls: FC<{
             aria-label={micLabel}
             type="button"
             variant="ghost"
-            className="size-9 rounded-full text-foreground"
+            className="size-8 rounded-[9px] text-foreground"
             disabled={dictationDisabled}
             onClick={onDictateClick}
           >
@@ -8361,7 +8361,7 @@ const ComposerRightControls: FC<{
             // Stay clickable while docs index so a click can queue; disable once a send is parked.
             disabled={disabled || pendingSend}
             onClick={(event) => onSendClick?.(event)}
-            className="aui-composer-send ml-1.5 size-9 rounded-full"
+            className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
             aria-label={t("promptQueue.sendLabel")}
           >
             {pendingSend ? (
@@ -8382,7 +8382,7 @@ const ComposerRightControls: FC<{
               variant="primary"
               size="icon"
               onClick={onResumeClick}
-              className="aui-composer-send ml-1.5 size-9 rounded-full"
+              className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
               aria-label={t("chatComposer.resumeQueue")}
             >
               <QueueResumeIcon className="composer-resume-glyph size-4" />
@@ -8392,7 +8392,7 @@ const ComposerRightControls: FC<{
               type="button"
               variant="primary"
               size="icon"
-              className="aui-composer-cancel ml-1.5 size-9 rounded-full"
+              className="aui-composer-cancel ml-1.5 size-8 rounded-[9px]"
               aria-label={t("chatComposer.stopQueuedMessage")}
               onClick={stop}
             >
@@ -8411,7 +8411,7 @@ const ComposerRightControls: FC<{
               size="icon"
               disabled={disabled || queueDisabled}
               onClick={onQueueClick}
-              className="aui-composer-send ml-1.5 size-9 rounded-full"
+              className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
               aria-label={queueEntry?.held ? t("promptQueue.sendLabel") : followUpLabel}
             >
               <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
@@ -8424,7 +8424,7 @@ const ComposerRightControls: FC<{
           type="button"
           variant="primary"
           size="icon"
-          className="aui-composer-cancel ml-1.5 size-9 rounded-full"
+          className="aui-composer-cancel ml-1.5 size-8 rounded-[9px]"
           aria-label={researchStopping ? t("chatComposer.stoppingResearch") : t("chatComposer.stopResearch")}
           disabled={researchStopping}
           onClick={stop}
@@ -8447,7 +8447,7 @@ const ComposerRightControls: FC<{
                   type="button"
                   variant="primary"
                   size="icon"
-                  className="aui-composer-cancel size-9 rounded-full"
+                  className="aui-composer-cancel size-8 rounded-[9px]"
                   aria-label={t("chatComposer.stopGenerating")}
                   // Cancel only ends the reply; handlePromptQueueRunState then
                   // dispatches the next queued prompt. stop() ends the run.
@@ -8464,7 +8464,7 @@ const ComposerRightControls: FC<{
                 variant="primary"
                 size="icon"
                 onClick={onQueueClick}
-                className="aui-composer-send size-9 rounded-full"
+                className="aui-composer-send size-8 rounded-[9px]"
                 aria-label={followUpLabel}
               >
                 <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
@@ -10109,7 +10109,7 @@ const UserMessage: FC = () => {
             {hasContent ? (
               <div
                 dir="auto"
-                className="aui-user-message-content wrap-break-word [&_p]:whitespace-pre-wrap! w-fit max-w-[80%] rounded-xl bg-[#f5f5f5] px-4 py-2.5 text-[#0f1114] dark:text-foreground dark:bg-card">
+                className="aui-user-message-content wrap-break-word [&_p]:whitespace-pre-wrap! w-fit max-w-[80%] rounded-[14px] bg-[#f5f5f5] px-4 py-2.5 text-[#0f1114] dark:text-foreground dark:bg-card">
                 <MessagePrimitive.Parts />
               </div>
             ) : null}
