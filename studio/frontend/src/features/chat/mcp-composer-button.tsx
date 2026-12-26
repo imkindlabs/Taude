@@ -18,7 +18,7 @@ import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { MenuTickIcon } from "@/lib/tick-icon";
 import { openExternalLink } from "@/lib/open-link";
 import { cn } from "@/lib/utils";
-import { Cancel01Icon, McpServerIcon, PlusSignIcon, PowerIcon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { McpServerIcon, PlusSignIcon, PowerIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { ConnectorPlugIcon } from "@/lib/plug-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -34,15 +34,12 @@ import {
 import { toast } from "sonner";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
@@ -915,77 +912,6 @@ export function useMcpMenu({
     </>
   );
   return { usable, active, refresh, renderBody, renderConnectors, dialogs };
-}
-
-/** Mounts nothing while MCP is off, so such a chat never reads the server list. */
-export function McpComposerButton({ side = "bottom" }: { side?: "top" | "bottom" } = {}) {
-  const mcpEnabledForChat = useChatRuntimeStore((s) => s.mcpEnabledForChat);
-  return mcpEnabledForChat ? <McpPill side={side} /> : null;
-}
-
-function McpPill({ side }: { side: "top" | "bottom" }) {
-  const { usable, active, refresh, renderBody, dialogs } = useMcpMenu();
-  const [menuOpen, setMenuOpen] = useState(false);
-  return (
-    <>
-      <DropdownMenu
-        open={menuOpen}
-        onOpenChange={(open) => {
-          setMenuOpen(open);
-          if (open) void refresh();
-        }}
-      >
-        <DropdownMenuTrigger asChild={true}>
-          <button
-            type="button"
-            className={`composer-pill-btn ${usable ? "" : "opacity-40"}`}
-            data-pill-label="MCP"
-            data-active={active ? "true" : "false"}
-            aria-label={usable ? "MCP servers" : "MCP servers, unavailable for the loaded model"}
-          >
-            <span
-              role="button"
-              aria-label="Turn off MCP"
-              tabIndex={-1}
-              onPointerDown={(e) => {
-                if (e.currentTarget.closest('[data-pill-compact="true"]')) return;
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                if (e.currentTarget.closest('[data-pill-compact="true"]')) return;
-                e.stopPropagation();
-                void setMcpEnabledForChat(false);
-              }}
-              className="composer-pill-glyph cursor-pointer"
-            >
-              <HugeiconsIcon
-                icon={McpServerIcon}
-                className="size-[calc(15px*var(--ui-space-scale,1))]"
-                strokeWidth={2}
-              />
-              <HugeiconsIcon icon={Cancel01Icon} className="composer-pill-x" />
-            </span>
-            <span>MCP</span>
-            <HugeiconsIcon
-              icon={ChevronDownStandardIcon}
-              strokeWidth={1.5}
-              className="composer-pill-caret size-[calc(15px*var(--ui-space-scale,1))]"
-            />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side={side}
-          align="start"
-          sideOffset={0}
-          avoidCollisions={true}
-          className="unsloth-plus-menu mcp-menu w-[calc(232px*var(--ui-space-scale,1))]"
-        >
-          {renderBody(() => setMenuOpen(false))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {dialogs}
-    </>
-  );
 }
 
 export function AppsPageShortcut() {

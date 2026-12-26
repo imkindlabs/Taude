@@ -7,16 +7,15 @@ import test from "node:test";
 
 const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
 const THREAD = await read("../src/components/assistant-ui/thread.tsx");
-const MCP = await read("../src/features/chat/mcp-composer-button.tsx");
 const SHARED = await read("../src/features/chat/shared-composer.tsx");
 
-test("MCP and Skills are separate menu rows and separate pills, in both composers", () => {
+test("Search, tools, MCP and Skills are rows in the + menu, with no buttons beside it", () => {
   for (const source of [THREAD, SHARED]) {
     assert.match(source, /<PlusMcpSubmenu/);
     assert.match(source, /skills: <PlusSkillsSubmenu/);
-    assert.match(source, /<McpComposerButton side=[^>]*>\s*<SkillsComposerButton side=/);
+    assert.match(source, /webSearch: \(/);
+    assert.doesNotMatch(source, /McpComposerButton|SkillsComposerButton|data-pill-label="(?:Search|Tools)"/);
   }
-  assert.match(MCP, /return mcpEnabledForChat \? <McpPill side=\{side\} \/> : null;/);
 });
 
 test("an unset skills switch follows whether any skill is ticked", async () => {

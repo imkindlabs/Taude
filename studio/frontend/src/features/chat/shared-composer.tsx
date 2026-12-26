@@ -201,8 +201,8 @@ import {
 import { PromptCountBadge } from "./prompt-storage/prompt-count-badge";
 import { insertSavedPrompt } from "./prompt-storage/insert-prompt";
 import { openAppsPage } from "@/features/connectors";
-import { McpComposerButton, useMcpMenu } from "./mcp-composer-button";
-import { SkillsComposerButton, useSkillsSwitch } from "./skills-composer-button";
+import { useMcpMenu } from "./mcp-composer-button";
+import { useSkillsSwitch } from "./skills-composer-button";
 import { PermissionModeComposerPill } from "./permission-mode-select";
 import {
   committedReasoningBudget,
@@ -1055,15 +1055,14 @@ export function SharedComposer({
   const ragDisabled =
     modelLoaded && ((!externalUsesStudioTools && isExternalModel) || !supportsTools);
   const showRagPill = !isExternalModel || externalUsesStudioTools;
-  // Above 4 pills, collapse to icons only. Compare, Search, Tools and permissions always show.
+  // Above 4 pills, collapse to icons only. Compare and permissions always show.
   // Narrow viewports collapse too: the labelled row is wider than a phone-width composer.
   const isMobile = useIsMobile();
   const pillCount =
-    4 +
+    2 +
     createImagePills +
     (showRagPill && ragEnabled ? 1 : 0) +
-    (showWebFetchPill ? 1 : 0) +
-    (mcpEnabledForChat ? 1 : 0);
+    (showWebFetchPill ? 1 : 0);
   const { pillRowRef, pillCompact } = useComposerPillFit(
     isMobile || pillCount > 4,
   );
@@ -3085,54 +3084,6 @@ export function SharedComposer({
             {/* Permission-level pill sits immediately after Compare and ahead of every other tool pill so the
                 Full access danger state reads first. */}
             <PermissionModeComposerPill side="top" />
-            <button
-              type="button"
-              disabled={searchDisabled}
-              onClick={() => {
-                const next = !toolsEnabled;
-                setToolsEnabled(next);
-                syncKimiPaneThinking(next);
-                // Kimi's $web_search builtin requires thinking=disabled, so toggle the Think pill off when Search is
-                // on, mirroring the backend. Per https://platform.kimi.ai/docs/guide/use-web-search.
-                if (isKimiExternal) {
-                  setReasoningEnabled(!next, { persist: false });
-                  applyQwenThinkingParams(!next);
-                }
-              }}
-              className="composer-pill-btn"
-              data-pill-label="Search"
-              data-active={toolsEnabled && !searchDisabled ? "true" : "false"}
-              aria-label={
-                toolsEnabled ? t("chatComposer.disableWebSearch") : t("chatComposer.enableWebSearch")
-              }
-            >
-              <PillGlyph>
-                <InternetGlyph className="size-[calc(15px*var(--ui-space-scale,1))]" />
-              </PillGlyph>
-              <span>{t("chatComposer.searchPill")}</span>
-            </button>
-            <button
-              type="button"
-              disabled={codeDisabled}
-              onClick={() => setCodeToolsEnabled(!codeToolsEnabled)}
-              className="composer-pill-btn"
-              data-pill-label="Tools"
-              data-active={codeToolsEnabled && !codeDisabled ? "true" : "false"}
-              aria-label={
-                codeToolsEnabled
-                  ? t("chatComposer.disableTools")
-                  : t("chatComposer.enableTools")
-              }
-            >
-              <PillGlyph>
-                <HugeiconsIcon
-                  icon={CodeIcon}
-                  className="size-[calc(18.5px*var(--ui-space-scale,1))]"
-                  strokeWidth={2}
-                />
-              </PillGlyph>
-              <span>{t("settings.chat.menu.tools")}</span>
-            </button>
             <CreateImagePill />
             <BrowserAgentPill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
             <ComputerUsePill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
@@ -3157,8 +3108,6 @@ export function SharedComposer({
                 <span>{t("chatComposer.fetchPill")}</span>
               </button>
             )}
-            <McpComposerButton side="top" />
-            <SkillsComposerButton side="top" />
           </div>
           <div
             ref={editorRef}

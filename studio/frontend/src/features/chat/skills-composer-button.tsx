@@ -7,22 +7,17 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { openAppsPage } from "@/features/connectors";
 import { useT } from "@/i18n";
-import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { MenuTickIcon } from "@/lib/tick-icon";
-import { Cancel01Icon, PowerIcon, Scroll01Icon } from "@hugeicons/core-free-icons";
+import { PowerIcon, Scroll01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { setChatSkillEnabled, useChatSkills } from "./api/project-skills";
-import { refreshSkillsCatalog } from "./api/skills-api";
 import { codeToolsOn, useChatRuntimeStore } from "./stores/chat-runtime-store";
 import { skillsSwitchedOn, useSkillsSwitchStore } from "./stores/skills-switch-store";
 
@@ -116,79 +111,5 @@ export function SkillsMenuBody({ onClose }: { onClose: () => void }) {
         {t("skills.manage")}
       </DropdownMenuItem>
     </>
-  );
-}
-
-export function SkillsComposerButton({
-  side = "bottom",
-}: {
-  side?: "top" | "bottom";
-} = {}) {
-  const t = useT();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [skillsOn, setSkillsOn, enabledCount] = useSkillsSwitch();
-
-  // Stays with every skill unticked: only its X or the menu turns Skills off.
-  if (!skillsOn && !menuOpen) return null;
-  return (
-    <DropdownMenu
-      open={menuOpen}
-      onOpenChange={(open) => {
-        setMenuOpen(open);
-        if (open) refreshSkillsCatalog();
-      }}
-    >
-      <DropdownMenuTrigger asChild={true}>
-        <button
-          type="button"
-          className="composer-pill-btn"
-          data-pill-label={t("skills.title")}
-          data-active={enabledCount > 0 ? "true" : "false"}
-          aria-label={t("skills.title")}
-        >
-          <span
-            role="button"
-            aria-label={t("skills.turnOff")}
-            tabIndex={-1}
-            onPointerDown={(e) => {
-              if (e.currentTarget.closest('[data-pill-compact="true"]')) {
-                return;
-              }
-              e.stopPropagation();
-            }}
-            onClick={(e) => {
-              if (e.currentTarget.closest('[data-pill-compact="true"]')) {
-                return;
-              }
-              e.stopPropagation();
-              setSkillsOn(false);
-            }}
-            className="composer-pill-glyph cursor-pointer"
-          >
-            <HugeiconsIcon
-              icon={Scroll01Icon}
-              className="size-[calc(15px*var(--ui-space-scale,1))]"
-              strokeWidth={2}
-            />
-            <HugeiconsIcon icon={Cancel01Icon} className="composer-pill-x" />
-          </span>
-          <span>{t("skills.title")}</span>
-          <HugeiconsIcon
-            icon={ChevronDownStandardIcon}
-            strokeWidth={1.5}
-            className="composer-pill-caret size-[calc(15px*var(--ui-space-scale,1))]"
-          />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side={side}
-        align="start"
-        sideOffset={0}
-        avoidCollisions={true}
-        className="unsloth-plus-menu mcp-menu w-[calc(232px*var(--ui-space-scale,1))]"
-      >
-        <SkillsMenuBody onClose={() => setMenuOpen(false)} />
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

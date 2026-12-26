@@ -358,8 +358,8 @@ import {
   holdAutoContinueRun,
   watchAutoContinueRun,
 } from "@/features/chat/utils/auto-continue-run-keeper";
-import { McpComposerButton, useMcpMenu } from "@/features/chat/mcp-composer-button";
-import { SkillsComposerButton, useSkillsSwitch } from "@/features/chat/skills-composer-button";
+import { useMcpMenu } from "@/features/chat/mcp-composer-button";
+import { useSkillsSwitch } from "@/features/chat/skills-composer-button";
 import { openAppsPage } from "@/features/connectors";
 import { pickerAcceptForTextBasenames } from "@/features/chat/text-attachment-accept";
 import {
@@ -6518,7 +6518,7 @@ const Composer: FC<{
     [effectiveMenuSide, researchOff, audioUpload.busy],
   );
   const codeWorkspace = useChatRuntimeStore((s) => s.codeWorkspace);
-  const toolsAreAChoice = useChatRuntimeStore(codeToolsAreAChoice);
+  // Search, tools, connectors and skills live in the + menu only. What stays here changes where a message goes.
   const pills = useMemo(
     () => (
       <>
@@ -6530,17 +6530,13 @@ const Composer: FC<{
             onConfigure={() => setResearchWebsiteAccessOpen(true)}
           />
         ) : null}
-        <WebSearchToggle />
-        {toolsAreAChoice ? <CodeToolsToggle /> : null}
         <CreateImagePill />
         <BrowserAgentPill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
         <ComputerUsePill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
         <KnowledgeBaseComposerButton side={effectiveMenuSide} />
-        <McpComposerButton side={effectiveMenuSide} />
-        <SkillsComposerButton side={effectiveMenuSide} />
       </>
     ),
-    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, toolsAreAChoice, mcpEnabledForChat],
+    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, mcpEnabledForChat],
   );
   const attachments = useMemo(
     () => (
@@ -7101,105 +7097,9 @@ const PillGlyph: FC<{ children: ReactNode }> = ({ children }) => (
   </span>
 );
 
-const WebSearchToggle: FC = () => {
-  const t = useT();
-  const modelLoaded = useChatRuntimeStore(
-    (s) => !!s.params.checkpoint && !s.modelLoading,
-  );
-  const checkpoint = useChatRuntimeStore((s) => s.params.checkpoint);
-  const supportsTools = useChatRuntimeStore((s) => s.supportsTools);
-  // External providers can expose a server-side web_search tool; mirrors shared-composer.
-  const supportsBuiltinWebSearch = useChatRuntimeStore(
-    (s) => s.supportsBuiltinWebSearch,
-  );
-  const toolsEnabled = useChatRuntimeStore((s) => s.toolsEnabled);
-  const setToolsEnabled = useChatRuntimeStore((s) => s.setToolsEnabled);
-  const setReasoningEnabled = useChatRuntimeStore((s) => s.setReasoningEnabled);
-  const connectionsEnabled = useExternalProvidersStore(
-    (s) => s.connectionsEnabled,
-  );
-  const externalProvidersAll = useExternalProvidersStore((s) => s.providers);
-  const externalProviders = connectionsEnabled ? externalProvidersAll : [];
-  const externalSelection = parseExternalModelId(checkpoint);
-  const selectedExternalProvider =
-    externalSelection != null
-      ? externalProviders.find((p) => p.id === externalSelection.providerId)
-      : undefined;
-  const isKimiExternal = kimiSearchExcludesThinking(
-    selectedExternalProvider?.providerType,
-    externalSelection?.modelId,
-  );
-  // Disable only when a loaded model lacks the capability; with no model the
-  // tool can still be pre-selected, matching the + menu.
-  const disabled = modelLoaded && !(supportsTools || supportsBuiltinWebSearch);
-
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => {
-        const next = !toolsEnabled;
-        setToolsEnabled(next);
-        // Kimi's $web_search requires thinking disabled; keep the pills mutually exclusive.
-        if (isKimiExternal) {
-          setReasoningEnabled(!next, { persist: false });
-          applyQwenThinkingParams(!next);
-        }
-      }}
-      className="composer-pill-btn"
-      data-pill-label="Search"
-      data-active={toolsEnabled && !disabled ? "true" : "false"}
-      aria-label={toolsEnabled ? t("chatComposer.disableWebSearch") : t("chatComposer.enableWebSearch")}
-    >
-      <PillGlyph>
-        <InternetGlyph className="size-[calc(15px*var(--ui-space-scale,1))]" />
-      </PillGlyph>
-      <span>{t("chatComposer.searchPill")}</span>
-    </button>
-  );
-};
-
 /** Chat never runs commands and Code always may, so the button is only for a provider that bills for it. */
 const codeToolsAreAChoice = (state: ReturnType<typeof useChatRuntimeStore.getState>): boolean =>
   state.codeWorkspace && Boolean(state.params.checkpoint) && !codeToolsAlwaysOn(state);
-
-const CodeToolsToggle: FC = () => {
-  const t = useT();
-  const modelLoaded = useChatRuntimeStore(
-    (s) => !!s.params.checkpoint && !s.modelLoading,
-  );
-  const supportsTools = useChatRuntimeStore((s) => s.supportsTools);
-  // Claude 4.x runs code_execution server-side; mirrors shared-composer's codeDisabled.
-  const supportsBuiltinCodeExecution = useChatRuntimeStore(
-    (s) => s.supportsBuiltinCodeExecution,
-  );
-  const codeToolsEnabled = useChatRuntimeStore(codeToolsOn);
-  const setCodeToolsEnabled = useChatRuntimeStore((s) => s.setCodeToolsEnabled);
-  const disabled = modelLoaded && !(supportsTools || supportsBuiltinCodeExecution);
-
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => setCodeToolsEnabled(!codeToolsEnabled)}
-      className="composer-pill-btn"
-      data-pill-label="Tools"
-      data-active={codeToolsEnabled && !disabled ? "true" : "false"}
-      aria-label={
-        codeToolsEnabled ? t("chatComposer.disableTools") : t("chatComposer.enableTools")
-      }
-    >
-      <PillGlyph>
-        <HugeiconsIcon
-          icon={CodeIcon}
-          className="size-[calc(18.5px*var(--ui-space-scale,1))]"
-          strokeWidth={2}
-        />
-      </PillGlyph>
-      <span>{t("settings.chat.menu.tools")}</span>
-    </button>
-  );
-};
 
 const TOOL_STATUS_GLYPHS = {
   approval: ShieldAlertIcon,

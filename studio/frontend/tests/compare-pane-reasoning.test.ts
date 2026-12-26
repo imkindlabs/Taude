@@ -92,7 +92,7 @@ test("Kimi's Search and a pane's Thinking exclude each other, as the backend req
     /if \(pane\) \{\s*setPaneChoice\(pane\.key, \{\s*enabled: true,[\s\S]*?\}\);\s*if \(isKimiExternal && toolsEnabled\) setToolsEnabled\(false, \{ persist: false \}\);\s*return;/,
   );
   const composer = readSrc("features/chat/shared-composer.tsx");
-  assert.equal(composer.match(/setToolsEnabled\(next\);\s*syncKimiPaneThinking\(next\);/g)?.length, 2);
+  assert.equal(composer.match(/setToolsEnabled\(next\);\s*syncKimiPaneThinking\(next\);/g)?.length, 1);
   assert.match(
     composer,
     /kimiSearchExcludesThinking\(provider\?\.providerType, ext\.modelId\)\) \{\s*useCompareReasoningStore\.getState\(\)\.setChoice\(pane, \{ enabled: !searchOn \}\);/,

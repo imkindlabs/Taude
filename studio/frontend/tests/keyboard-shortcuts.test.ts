@@ -1318,15 +1318,14 @@ test("a collapsed sidebar section is not published for the chords", async () => 
   assert.match(APP_SIDEBAR, /recentItems: visibleRecentItems,/);
 });
 
-test("the MCP chord does not live behind the MCP pill", async () => {
+test("the MCP chord does not live inside the MCP menu", async () => {
   const button = await readSrcAsync("features/chat/mcp-composer-button.tsx");
-  // MCP ships off and the pill only renders once on, so the chord mounts with the chat instead.
-  const pill = button.indexOf("export function McpComposerButton");
+  // The + menu only mounts its rows while open, so the chord mounts with the chat instead.
   const mount = button.indexOf("export function AppsPageShortcut");
-  assert.ok(pill !== -1 && mount > pill, "the mount moved");
+  assert.notEqual(mount, -1, "the mount moved");
   assert.ok(
     button.indexOf('useShortcut("openMcpServers"') > mount,
-    "the chord is back inside the pill",
+    "the chord is back inside the menu",
   );
   assert.match(CHAT_PAGE, /\n\s*<AppsPageShortcut \/>/);
 });
