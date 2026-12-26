@@ -60,3 +60,15 @@ class PlacesTest {
         assertEquals("c5", Places.start("chat").go(chat("x")).replace(chat("c5")).now.id)
     }
 }
+
+class IdTest {
+    @Test
+    fun theComputerAndThePhoneNameANewChatAlike() {
+        // python: uuid.uuid5(uuid.NAMESPACE_OID, "bleep:message-1")
+        assertEquals(EXPECTED, Hub.threadIdFor("message-1"))
+    }
+
+    private companion object {
+        const val EXPECTED = "9c9b4f3f-938c-5789-ace1-6750196aab29"
+    }
+}

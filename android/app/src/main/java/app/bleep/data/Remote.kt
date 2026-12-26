@@ -13,19 +13,15 @@ import java.net.URLEncoder
 import java.util.Base64
 import kotlin.math.min
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -43,41 +39,41 @@ enum class Reach { LOOKING, HERE, AWAY, UNLINKED }
 class Remote(
     computer: Computer,
     private val files: Files,
-    private val scope: CoroutineScope,
     /** Counts up when the phone's network changes or the app comes to the front: a good moment to try again. */
     private val nudges: StateFlow<Int>,
     private val onChanged: (Computer) -> Unit,
-) {
+) : Source {
     val id = computer.id
+    override val key get() = id
     private val saved = MutableStateFlow(computer)
     val computer = saved.asStateFlow()
 
     val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses)
 
     private val shownHome = MutableStateFlow(files.read<Home>("home-$id") ?: Home())
-    val home = shownHome.asStateFlow()
+    override val home = shownHome.asStateFlow()
 
     private val shownReach = MutableStateFlow(Reach.LOOKING)
-    val reach = shownReach.asStateFlow()
+    override val reach = shownReach.asStateFlow()
 
     private val shownMe = MutableStateFlow<Me?>(null)
     val me = shownMe.asStateFlow()
 
     private val shownModels = MutableStateFlow(files.read<Models>("models-$id") ?: Models())
-    val models = shownModels.asStateFlow()
+    override val models = shownModels.asStateFlow()
 
     private val talks = object : LinkedHashMap<String, MutableStateFlow<Talk>>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<String, MutableStateFlow<Talk>>) =
             size > 24 && eldest.value.subscriptionCount.value == 0
     }
 
-    val mayWrite get() = saved.value.level != "watch"
-    val mayAll get() = saved.value.level == "full"
+    override val mayWrite get() = saved.value.level != "watch"
+    override val mayAll get() = saved.value.level == "full"
 
     // --- Watching ------------------------------------------------------------------------------------
 
     /** Follows the list for as long as the caller wants it, through every loss of connection. */
-    suspend fun watchHome() = keepAsking { heard ->
+    override suspend fun watchHome() = keepAsking { heard ->
         refreshMe()
         var kept = System.currentTimeMillis()
         line.follow("/api/linked/live").collect { text ->
@@ -92,13 +88,13 @@ class Remote(
 
     fun keepHome() = files.write("home-$id", shownHome.value)
 
-    fun talk(thread: String): StateFlow<Talk> = talkState(thread).asStateFlow()
+    override fun talk(thread: String): StateFlow<Talk> = talkState(thread).asStateFlow()
 
     private fun talkState(thread: String): MutableStateFlow<Talk> = synchronized(talks) {
         talks.getOrPut(thread) { MutableStateFlow(files.read<SavedTalk>("talk-$id-$thread")?.talk() ?: Talk()) }
     }
 
-    suspend fun watchTalk(thread: String) {
+    override suspend fun watchTalk(thread: String) {
         val talk = talkState(thread)
         try {
             keepAsking(until = { talk.value.deleted }) { heard ->
@@ -166,7 +162,7 @@ class Remote(
         return me
     }
 
-    suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").also {
+    override suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").also {
         shownModels.value = it
         shownMe.update { me -> me?.copy(model = it.now) }
         files.write("models-$id", it)
@@ -174,9 +170,9 @@ class Remote(
 
     // --- Asking --------------------------------------------------------------------------------------
 
-    suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn))
+    override suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn))
 
-    suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started =
+    override suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started =
         ask("POST", "/api/linked/threads/${thread.inPath()}/retry", body {
             put("messageId", question)
             put("runId", run)
@@ -184,24 +180,24 @@ class Remote(
             effort?.let { put("effort", it) }
         })
 
-    suspend fun stop(run: String) {
+    override suspend fun stop(thread: String, run: String) {
         call("POST", "/api/linked/stop", body { put("runId", run) })
     }
 
-    suspend fun answer(ask: String, allow: Boolean) {
+    override suspend fun answer(ask: String, allow: Boolean) {
         call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") })
     }
 
-    suspend fun change(thread: String, to: JsonObject) {
+    override suspend fun change(thread: String, to: JsonObject) {
         call("PATCH", "/api/linked/threads/${thread.inPath()}", to.toString())
     }
 
-    suspend fun delete(thread: String) {
+    override suspend fun delete(thread: String) {
         call("DELETE", "/api/linked/threads/${thread.inPath()}")
         shownHome.update { home -> home.copy(threads = home.threads.filter { it.id != thread }) }
     }
 
-    suspend fun older(thread: String) {
+    override suspend fun older(thread: String) {
         val talk = talkState(thread)
         val first = talk.value.messages.firstOrNull() ?: return
         val page = ask<Older>("GET", "/api/linked/threads/${thread.inPath()}/older?before=${first.id.inQuery()}")
@@ -211,10 +207,19 @@ class Remote(
         }
     }
 
-    suspend fun whole(thread: String, message: String, step: String): WholeStep =
+    override suspend fun whole(thread: String, message: String, step: String): WholeStep =
         ask("GET", "/api/linked/threads/${thread.inPath()}/messages/${message.inPath()}/whole?step=${step.inQuery()}")
 
-    suspend fun search(words: String): List<Found> = ask<FoundList>("GET", "/api/linked/search?q=${words.inQuery()}").found
+    override suspend fun search(words: String): List<Found> = ask<FoundList>("GET", "/api/linked/search?q=${words.inQuery()}").found
+
+    override suspend fun sendNow(thread: String, ids: List<String>?) {
+        call("POST", "/api/linked/threads/${thread.inPath()}/queue/send", body {
+            ids?.let { put("ids", JsonArray(it.map(::JsonPrimitive))) }
+        })
+    }
+
+    override suspend fun takeBack(thread: String, item: String): Turn =
+        ask("DELETE", "/api/linked/threads/${thread.inPath()}/queue/${item.inPath()}")
 
     suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
     suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }

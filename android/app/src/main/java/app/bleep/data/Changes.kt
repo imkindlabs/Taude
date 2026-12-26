@@ -14,6 +14,7 @@ data class Talk(
     val more: Boolean = false,
     val run: String? = null,
     val deleted: Boolean = false,
+    val queue: List<Waiting> = emptyList(),
 )
 
 @Serializable
@@ -34,6 +35,7 @@ private data class Op(
     val part: Part? = null,
     val x: String = "",
     val ids: List<String> = emptyList(),
+    val queue: List<Waiting> = emptyList(),
 )
 
 /** The line and this phone no longer agree on what is shown. The chat is asked for whole again. */
@@ -58,8 +60,9 @@ fun Home.take(line: String): Home {
 fun Talk.take(line: String): Talk {
     val op = Line.json.decodeFromString<Op>(line)
     return when (op.op) {
-        "thread" -> Talk(op.thread, op.messages, op.more, op.run)
+        "thread" -> Talk(op.thread, op.messages, op.more, op.run, queue = op.queue)
         "head" -> copy(head = op.thread ?: head)
+        "queue" -> copy(queue = op.queue)
         "deleted" -> copy(deleted = true, run = null)
         "message" -> {
             val message = op.message ?: return this

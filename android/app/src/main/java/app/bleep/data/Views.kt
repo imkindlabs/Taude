@@ -31,6 +31,8 @@ data class Row(
     val task: Boolean = false,
     val run: String? = null,
     val ask: Ask? = null,
+    /** Messages waiting on the computer for the answer before them. */
+    val waiting: Int = 0,
 ) {
     companion object {
         const val IDLE = "idle"
@@ -182,6 +184,21 @@ data class Me(
     val model: Running? = null,
 )
 
+/** A message that waits on the computer until the answer before it is done. */
+@Immutable
+@Serializable
+data class Waiting(
+    val id: String,
+    val text: String = "",
+    val at: Long = 0,
+    val pictures: Int = 0,
+    val files: Int = 0,
+    val quotes: Int = 0,
+    /** It waits for the person, not for the model: the answer before it was stopped or failed. */
+    val held: Boolean = false,
+    val problem: String? = null,
+)
+
 @Serializable
 data class Attached(val name: String, val type: String, val data: String? = null, val text: String? = null)
 
@@ -202,9 +219,10 @@ data class Turn(
     val mode: String? = null,
     val search: Boolean? = null,
     val parentId: String? = null,
+    val wait: Boolean = false,
 )
 
 @Serializable
-data class Started(val threadId: String, val messageId: String, val runId: String, val answerId: String)
+data class Started(val threadId: String, val messageId: String, val runId: String, val answerId: String? = null, val waiting: Boolean = false)
 
 val NO_ARGS = JsonObject(emptyMap())

@@ -1,0 +1,416 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.Uri
+import app.bleep.data.Attached
+import app.bleep.data.Computer
+import app.bleep.data.Draft
+import app.bleep.data.DraftFile
+import app.bleep.data.DraftPicture
+import app.bleep.data.Files
+import app.bleep.data.Reach
+import app.bleep.data.Remote
+import app.bleep.data.Row
+import app.bleep.data.Settings
+import app.bleep.data.Source
+import app.bleep.data.Tabs
+import app.bleep.data.Turn
+import app.bleep.data.body
+import app.bleep.line.Box
+import app.bleep.line.DeviceKey
+import app.bleep.line.Line
+import app.bleep.line.LinkCode
+import app.bleep.line.NotLinked
+import app.bleep.line.NotReached
+import app.bleep.line.Refused
+import app.bleep.nav.Place
+import app.bleep.nav.Places
+import app.bleep.ui.Stage
+import java.io.File
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.security.MessageDigest
+import java.util.Base64
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/** A message on its way: shown in the chat at once, kept until the computer has it. */
+@Serializable
+data class Outgoing(
+    val turn: Turn,
+    /** The chat it belongs to, also when the computer has not made that chat yet. */
+    val thread: String,
+    val draft: Draft,
+    val at: Long,
+    val problem: String? = null,
+    /** The computer could not be reached: it goes by itself when it is back. */
+    val waiting: Boolean = false,
+)
+
+/** An answered question stays on screen a moment longer than the computer needs to hear it. */
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+class Hub(val app: Application) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val files = Files(app)
+    val stage = Stage()
+
+    private val savedSettings = MutableStateFlow(files.read<Settings>("settings") ?: Settings())
+    val settings = savedSettings.asStateFlow()
+
+    private val savedComputers = MutableStateFlow(files.read<List<Computer>>("computers", secret = true) ?: emptyList())
+    val computers = savedComputers.asStateFlow()
+
+    /** Counts up whenever trying the line again makes sense. */
+    private val nudged = MutableStateFlow(0)
+
+    private val remotes = HashMap<String, Remote>()
+
+    /** The computer in use. */
+    val remote: StateFlow<Remote?> = combine(savedComputers, savedSettings) { all, set ->
+        (all.firstOrNull { it.id == set.source } ?: all.firstOrNull())?.let(::remoteOf)
+    }.distinctUntilChanged { a, b -> a === b }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    private val walked = MutableStateFlow(readPlaces())
+    val places = walked.asStateFlow()
+
+    val drafts = MutableStateFlow(files.read<Map<String, Draft>>("drafts") ?: emptyMap())
+
+    private val sending = MutableStateFlow(files.read<List<Outgoing>>("outgoing")?.map { it.copy(waiting = it.problem == null) } ?: emptyList())
+    val outgoing = sending.asStateFlow()
+
+    /** True while the app is on screen. */
+    val inFront = MutableStateFlow(false)
+
+    init {
+        scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
+        scope.launch { walked.drop(1).debounce(400).collect { write("places", it) } }
+        scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filterValues { draft -> !draft.empty }) } }
+        scope.launch { sending.drop(1).debounce(100).collect { write("outgoing", it) } }
+        scope.launch {
+            remote.flatMapLatest { it?.reach ?: flowOf(Reach.AWAY) }.collectLatest { reach ->
+                if (reach == Reach.HERE) sending.value.filter { it.waiting }.forEach { launch { deliver(it) } }
+            }
+        }
+        val net = app.getSystemService(ConnectivityManager::class.java)
+        runCatching {
+            net.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = nudge()
+            })
+        }
+    }
+
+    private suspend inline fun <reified T> write(name: String, value: T) = withContext(Dispatchers.IO) { runCatching { files.write(name, value) } }
+
+    fun nudge() = nudged.update { it + 1 }
+
+    fun set(change: (Settings) -> Settings) = savedSettings.update(change)
+
+    // --- Computers -----------------------------------------------------------------------------------
+
+    fun remoteOf(computer: Computer): Remote = synchronized(remotes) {
+        remotes.getOrPut(computer.id) { Remote(computer, files, nudged.asStateFlow()) { changed -> keep(changed) } }
+    }
+
+    private fun keep(computer: Computer) {
+        savedComputers.update { all -> all.map { if (it.id == computer.id) computer else it } }
+        scope.launch(Dispatchers.IO) { runCatching { files.write("computers", savedComputers.value, secret = true) } }
+    }
+
+    fun use(computer: Computer) = set { it.copy(source = computer.id) }
+
+    suspend fun forget(computer: Computer, tellIt: Boolean) {
+        val remote = remoteOf(computer)
+        if (tellIt) remote.unlink() else remote.forget()
+        synchronized(remotes) { remotes.remove(computer.id) }
+        savedComputers.update { all -> all.filter { it.id != computer.id } }
+        withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
+        if (savedComputers.value.isEmpty()) walked.value = Places.start(Tabs.CHAT)
+    }
+
+    /** Links with the code on a computer's screen. [look] tells where it is looking. */
+    suspend fun link(code: LinkCode, look: (String) -> Unit = {}): Computer = withContext(Dispatchers.Default) {
+        look("Reading the code")
+        val key = code.key()
+        val places = code.addresses.ifEmpty {
+            look("Looking for your computer on this Wi-Fi")
+            Neighbours(app).find()
+        }
+        if (places.isEmpty()) throw NotReached()
+        look("Linking")
+        val nonce = Box.randomBytes(16).joinToString("") { "%02x".format(it) }
+        val body = body {
+            put("nonce", nonce)
+            put("name", phoneName())
+            put("model", phoneModel())
+            put("platform", "Android ${android.os.Build.VERSION.RELEASE}")
+        }
+        var problem: IOException = NotReached()
+        // Without an address from the code there may be several computers; only the right one opens it.
+        val tries = if (code.addresses.isEmpty()) places.map { listOf(it) } else listOf(places)
+        for (some in tries) {
+            val answer = try {
+                Line(key, some).ask("POST", "/link", body.toByteArray())
+            } catch (gone: CancellationException) {
+                throw gone
+            } catch (no: IOException) {
+                if (problem !is Refused) problem = no
+                continue
+            }
+            val told = Line.json.decodeFromString<JsonObject>(answer.text)
+            fun word(name: String) = told[name]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val computer = Computer(
+                word("id"), word("key"), word("computer").ifBlank { code.computer.ifBlank { "Computer" } },
+                (told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: some,
+                word("level"), System.currentTimeMillis(),
+            )
+            savedComputers.update { all -> all.filter { it.id != computer.id } + computer }
+            withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
+            withContext(Dispatchers.Main) { use(computer) }
+            return@withContext computer
+        }
+        throw problem
+    }
+
+    private fun phoneName(): String =
+        android.provider.Settings.Global.getString(app.contentResolver, android.provider.Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: phoneModel()
+
+    private fun phoneModel(): String {
+        val maker = android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val model = android.os.Build.MODEL
+        return if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model"
+    }
+
+    fun sourceOf(thread: String): Source? = remote.value
+
+    // --- Moving around -------------------------------------------------------------------------------
+
+    private fun readPlaces(): Places {
+        val saved = files.read<Places>("places") ?: return Places.start(Tabs.CHAT)
+        return if (saved.list.isEmpty() || saved.at !in saved.list.indices) Places.start(Tabs.CHAT) else saved
+    }
+
+    fun go(place: Place) = walked.update { it.go(place) }
+    fun back(steps: Int = 1) = walked.update { it.back(steps) }
+    fun forward(steps: Int = 1) = walked.update { it.forward(steps) }
+    fun rename(id: String, title: String) = walked.update { it.rename(id, title) }
+    fun forgetPlace(id: String) = walked.update { it.forget(id) }
+
+    /** A tab opens where it was left; tapped again it goes to its first page. */
+    fun openTab(tab: String) {
+        val now = walked.value
+        if (now.now.tab == tab) {
+            if (now.now.kind != Place.START) go(Place(tab))
+            return
+        }
+        val last = now.list.subList(0, now.at + 1).lastOrNull { it.tab == tab } ?: Place(tab)
+        go(last)
+    }
+
+    fun openChat(row: Row) = go(Place(if (row.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, row.id, row.title))
+
+    // --- Drafts --------------------------------------------------------------------------------------
+
+    fun draftKey(place: Place) = if (place.kind == Place.CHAT) place.id else place.tab
+    fun draft(key: String) = drafts.value[key] ?: Draft()
+
+    fun draft(key: String, change: (Draft) -> Draft) = drafts.update { all ->
+        val next = change(all[key] ?: Draft())
+        if (next.empty && next.text.isEmpty()) all - key else all + (key to next)
+    }
+
+    /** A picture ready to send: turned upright, made small enough and free of where it was taken. */
+    suspend fun takePicture(from: Uri): DraftPicture = withContext(Dispatchers.IO) {
+        val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, from)) { decoder, info, _ ->
+            val longest = maxOf(info.size.width, info.size.height)
+            if (longest > LONGEST_SIDE) {
+                val scale = LONGEST_SIDE.toFloat() / longest
+                decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        keepPicture(picture, "Picture")
+    }
+
+    fun keepPicture(picture: Bitmap, name: String): DraftPicture {
+        val id = UUID.randomUUID().toString()
+        val clear = picture.hasAlpha()
+        val file = File(files.pictures, if (clear) "$id.png" else "$id.jpg")
+        file.outputStream().use {
+            if (clear) picture.compress(Bitmap.CompressFormat.PNG, 100, it) else picture.compress(Bitmap.CompressFormat.JPEG, 88, it)
+        }
+        return DraftPicture(id, "$name.${file.extension}", file.path, if (clear) "image/png" else "image/jpeg")
+    }
+
+    suspend fun takeFile(from: Uri): DraftFile = withContext(Dispatchers.IO) {
+        val name = app.contentResolver.query(from, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        } ?: "File"
+        val raw = app.contentResolver.openInputStream(from)?.use { it.readNBytes(FILE_BYTES + 1) } ?: throw IOException("$name can't be read.")
+        if (raw.size > FILE_BYTES) throw IOException("$name is larger than 1 MB.")
+        if (raw.any { it == 0.toByte() }) throw IOException("$name is not a text file.")
+        DraftFile(UUID.randomUUID().toString(), name, raw.decodeToString())
+    }
+
+    // --- Sending -------------------------------------------------------------------------------------
+
+    /** Sends what is in the box at [place] and returns the chat it went to. */
+    fun send(place: Place, more: (Turn) -> Turn = { it }): String {
+        val key = draftKey(place)
+        val draft = draft(key)
+        val message = freshId()
+        val fresh = place.kind != Place.CHAT
+        val thread = if (fresh) threadIdFor(message) else place.id
+        val set = settings.value
+        val turn = more(
+            Turn(
+                messageId = message, runId = freshId(), text = draft.text.trim(), threadId = if (fresh) null else thread,
+                quotes = draft.quotes, wait = true,
+                projectId = if (fresh && place.tab == Tabs.CODE) set.project else null,
+                model = if (fresh) set.model else null, effort = if (fresh) set.effort else null,
+                mode = if (fresh) set.mode else null, search = if (fresh) set.search else null,
+            ),
+        )
+        val out = Outgoing(turn, thread, draft, System.currentTimeMillis())
+        sending.update { it + out }
+        draft(key) { Draft() }
+        if (fresh) go(Place(place.tab, Place.CHAT, thread, draft.text.trim().lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
+        scope.launch { deliver(out) }
+        return thread
+    }
+
+    private val delivering = HashMap<String, Job>()
+
+    private suspend fun deliver(out: Outgoing) {
+        val id = out.turn.messageId
+        if (delivering[id]?.isActive == true) return
+        val job = scope.launch {
+            val source = sourceOf(out.thread) ?: return@launch
+            change(id) { it.copy(problem = null, waiting = false) }
+            try {
+                val attached = withContext(Dispatchers.IO) {
+                    out.draft.pictures.map { Attached(it.name, it.type, data = Base64.getEncoder().encodeToString(File(it.file).readBytes())) } +
+                        out.draft.files.map { Attached(it.name, it.type, text = it.text) }
+                }
+                source.send(out.turn.copy(attachments = attached))
+                // The chat itself shows it from here on.
+                val told = kotlinx.coroutines.withTimeoutOrNull(8_000) {
+                    source.talk(out.thread).first { talk -> talk.messages.any { it.id == id } || talk.queue.any { it.id == id } }
+                }
+                if (told == null) nudge()
+                sending.update { all -> all.filter { it.turn.messageId != id } }
+                out.draft.pictures.forEach { File(it.file).delete() }
+            } catch (gone: CancellationException) {
+                throw gone
+            } catch (_: NotReached) {
+                change(id) { it.copy(waiting = true) }
+            } catch (_: NotLinked) {
+                change(id) { it.copy(problem = "This computer no longer knows this phone. Link it again.") }
+            } catch (no: Refused) {
+                change(id) { it.copy(problem = no.message) }
+            } catch (no: IOException) {
+                change(id) { it.copy(problem = no.message ?: "This could not be sent.") }
+            }
+        }
+        delivering[id] = job
+    }
+
+    private fun change(id: String, to: (Outgoing) -> Outgoing) =
+        sending.update { all -> all.map { if (it.turn.messageId == id) to(it) else it } }
+
+    fun sendAgain(id: String) {
+        val out = sending.value.firstOrNull { it.turn.messageId == id } ?: return
+        nudge()
+        scope.launch { deliver(out) }
+    }
+
+    /** Back into the box, to change it or to throw it away. */
+    fun takeBack(id: String) {
+        val out = sending.value.firstOrNull { it.turn.messageId == id } ?: return
+        delivering[id]?.cancel()
+        sending.update { all -> all.filter { it.turn.messageId != id } }
+        draft(out.thread) { now -> join(out.draft, now) }
+    }
+
+    fun join(first: Draft, then: Draft) = Draft(
+        listOf(first.text, then.text).filter { it.isNotBlank() }.joinToString("\n\n"),
+        first.pictures + then.pictures, first.files + then.files, first.quotes + then.quotes,
+    )
+
+    // --- Doing things --------------------------------------------------------------------------------
+
+    /** Runs [work] and says what went wrong in one line. */
+    fun act(work: suspend () -> Unit): Job = scope.launch {
+        try {
+            work()
+        } catch (gone: CancellationException) {
+            throw gone
+        } catch (_: NotReached) {
+            stage.say("Your computer can't be reached.", "Try again") { act(work) }
+        } catch (no: IOException) {
+            stage.say(no.message ?: "That didn't work.")
+        }
+    }
+
+    companion object {
+        private const val LONGEST_SIDE = 2048
+        private const val FILE_BYTES = 1024 * 1024
+
+        fun freshId(): String = UUID.randomUUID().toString()
+
+        /** The id the computer gives the chat a message begins, so the phone can show it at once. */
+        fun threadIdFor(message: String): String {
+            val space = UUID.fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8")
+            val raw = MessageDigest.getInstance("SHA-1").run {
+                update(ByteBuffer.allocate(16).putLong(space.mostSignificantBits).putLong(space.leastSignificantBits).array())
+                digest("bleep:$message".toByteArray())
+            }
+            raw[6] = (raw[6].toInt() and 0x0f or 0x50).toByte()
+            raw[8] = (raw[8].toInt() and 0x3f or 0x80).toByte()
+            return ByteBuffer.wrap(raw).run { UUID(getLong(), getLong()) }.toString()
+        }
+    }
+}
+
+/** Everything waiting for this person's yes or no, longest wait first. */
+fun Hub.asks(rows: List<Row>): List<Row> = rows.filter { it.ask != null }.sortedBy { it.at }
+
+class BleepApp : Application() {
+    val hub by lazy { Hub(this) }
+}
