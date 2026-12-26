@@ -814,6 +814,29 @@ pub fn classify_native_document_folder(path: &Path) -> Result<ClassifiedPath, St
     })
 }
 
+/// Scripts that can start a connection's server. Keep in sync with `core/inference/start_file.py`.
+pub const START_FILE_EXTS: &[&str] = if cfg!(windows) {
+    &["bat", "cmd"]
+} else {
+    &["sh", "command"]
+};
+
+pub fn classify_native_start_file(path: &Path) -> Result<ClassifiedPath, String> {
+    let classified = classify_existing_path(path)?;
+    if classified.path_type != NativePathType::File
+        || !START_FILE_EXTS
+            .iter()
+            .any(|ext| has_extension(&classified.canonical_path, ext))
+    {
+        return Err(format!("Choose a .{} file.", START_FILE_EXTS.join(" or .")));
+    }
+    Ok(ClassifiedPath {
+        path_kind: NativePathKind::StartFile,
+        allowed_operations: vec![NativePathOperation::StartServer],
+        ..classified
+    })
+}
+
 pub fn classify_native_dataset_path(path: &Path) -> Result<ClassifiedPath, String> {
     let classified = classify_existing_path(path)?;
     if classified.path_type != NativePathType::File {

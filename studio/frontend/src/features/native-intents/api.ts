@@ -36,6 +36,11 @@ export async function pickNativeDocumentFolder(): Promise<NativeDocumentFolderSe
   );
 }
 
+/** The script that starts a connection's server. Also a signed lease: the page never sees or names the path. */
+export async function pickNativeStartFile(): Promise<NativeDocumentFolderSelection | null> {
+  return invokeNative<NativeDocumentFolderSelection | null>("pick_native_start_file");
+}
+
 export async function drainNativeIntents(): Promise<NativeIntent[]> {
   if (!isTauri) return [];
   return invokeNative<NativeIntent[]>("drain_native_intents");

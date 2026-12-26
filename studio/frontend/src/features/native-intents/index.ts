@@ -9,6 +9,7 @@ export {
   pickNativeDocumentFolder,
   pickHuggingFaceCacheDir,
   pickNativeModelFolder,
+  pickNativeStartFile,
   readNativeAttachmentFile,
   registerNativeAttachmentPath,
   registerNativeDatasetPath,

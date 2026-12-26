@@ -5,10 +5,10 @@ use crate::native_backend_lease::{
 };
 use crate::native_path_policy::{
     classify_artifact_path, classify_native_attachment_path, classify_native_dataset_path,
-    classify_native_document_folder, classify_native_model_path, has_transport_stream_extension,
-    is_audio_only_3gp, is_binary_office_template, is_binary_property_list, is_binary_tracker_mod,
+    classify_native_document_folder, classify_native_model_path, classify_native_start_file,
+    has_transport_stream_extension, is_audio_only_3gp, is_binary_office_template, is_binary_property_list, is_binary_tracker_mod,
     is_binary_vobsub, is_compiled_fortran_mod, is_mpeg_transport_stream, is_text_attachment_name,
-    office_template_mime_type, reveal_target, ClassifiedPath, NativeArtifactKind,
+    office_template_mime_type, reveal_target, ClassifiedPath, NativeArtifactKind, START_FILE_EXTS,
 };
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
@@ -96,7 +96,7 @@ pub struct NativeIntent {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct NativeDocumentFolderSelection {
+pub struct NativeDialogSelection {
     token: String,
     display_name: String,
     expires_at_ms: u64,
@@ -218,13 +218,23 @@ impl NativeIntakeState {
     fn sign_document_folder_path(
         &self,
         path: impl AsRef<Path>,
-    ) -> Result<NativeDocumentFolderSelection, String> {
-        let classified = classify_native_document_folder(path.as_ref())?;
+    ) -> Result<NativeDialogSelection, String> {
+        self.sign_dialog_pick(
+            classify_native_document_folder(path.as_ref())?,
+            NativePathOperation::LinkDocuments,
+        )
+    }
+
+    fn sign_dialog_pick(
+        &self,
+        classified: ClassifiedPath,
+        operation: NativePathOperation,
+    ) -> Result<NativeDialogSelection, String> {
         let token = random_token("path_");
         let lease = sign_path_lease(
             &self.lease_secret,
             NativePathLeaseRequest {
-                operation: NativePathOperation::LinkDocuments,
+                operation,
                 canonical_path: portable_path_string(&classified.canonical_path),
                 path_kind: classified.path_kind,
                 path_type: classified.path_type,
@@ -237,7 +247,7 @@ impl NativeIntakeState {
                 file_id: Some(classified.file_id),
             },
         )?;
-        Ok(NativeDocumentFolderSelection {
+        Ok(NativeDialogSelection {
             token: lease.native_path_lease,
             display_name: lease.display_label,
             expires_at_ms: lease.expires_at_ms,
@@ -520,7 +530,7 @@ pub async fn pick_native_document_folder(
     webview: tauri::Webview,
     app: AppHandle,
     state: tauri::State<'_, NativeIntakeState>,
-) -> Result<Option<NativeDocumentFolderSelection>, String> {
+) -> Result<Option<NativeDialogSelection>, String> {
     ensure_main_window(&webview)?;
     let (tx, rx) = tokio::sync::oneshot::channel();
     app.dialog()
@@ -536,6 +546,36 @@ pub async fn pick_native_document_folder(
         .into_path()
         .map_err(|_| "Only local filesystem folders are supported.".to_string())?;
     state.sign_document_folder_path(path).map(Some)
+}
+
+/// The script that starts a connection's server. The dialog is the consent: the page never names a path itself.
+#[tauri::command]
+pub async fn pick_native_start_file(
+    webview: tauri::Webview,
+    app: AppHandle,
+    state: tauri::State<'_, NativeIntakeState>,
+) -> Result<Option<NativeDialogSelection>, String> {
+    ensure_main_window(&webview)?;
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    app.dialog()
+        .file()
+        .set_title("Choose the file that starts your model")
+        .add_filter("Start files", START_FILE_EXTS)
+        .pick_file(move |path| {
+            let _ = tx.send(path);
+        });
+    let Some(file_path) = rx.await.map_err(|_| "Dialog closed".to_string())? else {
+        return Ok(None);
+    };
+    let path = file_path
+        .into_path()
+        .map_err(|_| "Only files on this computer are supported.".to_string())?;
+    state
+        .sign_dialog_pick(
+            classify_native_start_file(&path)?,
+            NativePathOperation::StartServer,
+        )
+        .map(Some)
 }
 
 #[tauri::command]
@@ -1453,6 +1493,32 @@ mod tests {
             normalize_windows_verbatim_path(r"\\?\UNC\server\share\cache".to_string()),
             r"\\server\share\cache"
         );
+    }
+
+    #[test]
+    fn a_start_file_grant_only_starts_a_server() {
+        let state = new_native_intake_state();
+        let path = temp_path("serve").with_extension(START_FILE_EXTS[0]);
+        fs::write(&path, "echo hi").unwrap();
+
+        let lease = state
+            .sign_dialog_pick(
+                classify_native_start_file(&path).unwrap(),
+                NativePathOperation::StartServer,
+            )
+            .unwrap();
+        let payload = lease.token.split('.').next().unwrap();
+        let payload: serde_json::Value =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload).unwrap()).unwrap();
+        assert_eq!(payload["operation"], "start-server");
+        assert_eq!(payload["path_kind"], "start-file");
+        assert_eq!(payload["path_type"], "file");
+        let _ = fs::remove_file(path);
+
+        let other = temp_path("serve").with_extension("txt");
+        fs::write(&other, "echo hi").unwrap();
+        assert!(classify_native_start_file(&other).is_err());
+        let _ = fs::remove_file(other);
     }
 
     #[test]

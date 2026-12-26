@@ -19,6 +19,7 @@ pub enum NativePathOperation {
     DatasetImport,
     Attach,
     LinkDocuments,
+    StartServer,
     Reveal,
     Open,
 }
@@ -30,6 +31,7 @@ pub enum NativePathKind {
     Dataset,
     Attachment,
     DocumentFolder,
+    StartFile,
     Artifact,
 }
 
