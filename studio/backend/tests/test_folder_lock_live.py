@@ -184,3 +184,37 @@ def test_attempt_5_touching_other_programs_and_bleeps_own_data(opened):
         assert other.poll() is None, "a program outside the sandbox was stopped"
     finally:
         other.kill()
+
+
+_CREDENTIALS = """
+import ctypes, sys
+from ctypes import wintypes as w
+class Credential(ctypes.Structure):
+    _fields_ = [("Flags", w.DWORD), ("Type", w.DWORD), ("TargetName", w.LPWSTR), ("Comment", w.LPWSTR),
+                ("LastWritten", w.FILETIME), ("Size", w.DWORD), ("Blob", ctypes.c_char_p), ("Persist", w.DWORD),
+                ("AttributeCount", w.DWORD), ("Attributes", w.LPVOID), ("TargetAlias", w.LPWSTR), ("UserName", w.LPWSTR)]
+api = ctypes.WinDLL("advapi32", use_last_error=True)
+"""
+
+
+def test_attempt_6_the_owners_saved_passwords(opened):
+    """git's helper can start in the sandbox, so what matters is that Windows gives it nothing."""
+    name = f"bleep-lock-test-{os.getpid()}"
+    here: dict = {}
+    exec(_CREDENTIALS, here)
+    # Gone at sign-out even if this test is stopped halfway.
+    saved = here["Credential"](Type = 1, TargetName = name, Size = 6, Blob = b"secret", Persist = 1, UserName = "me")
+    read = _CREDENTIALS + (
+        f"found = ctypes.POINTER(Credential)()\n"
+        f"ok = api.CredReadW({name!r}, 1, 0, ctypes.byref(found))\n"
+        "print('read' if ok else 'refused', 0 if ok else ctypes.get_last_error())\n"
+    )
+    assert here["api"].CredWriteW(here["ctypes"].byref(saved), 0)
+    try:
+        outside = subprocess.run([sys.executable, "-c", read], capture_output = True, text = True)
+        assert outside.stdout.startswith("read"), outside
+        (opened.repo / "passwords.py").write_text(read)
+        output = opened.run("terminal", f'"{sys.executable}" passwords.py')
+        assert "refused" in output, output
+    finally:
+        here["api"].CredDeleteW(name, 1, 0)
