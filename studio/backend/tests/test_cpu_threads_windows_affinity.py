@@ -86,7 +86,7 @@ def test_usable_cpus_follows_a_windows_affinity_mask(windows_mask):
 
 def test_unrestricted_windows_keeps_the_core_count(windows_mask):
     assert cpu_threads._usable_cpus() == 32
-    assert cpu_threads.default_openblas_threads() == 8
+    assert cpu_threads.default_openblas_threads() == cpu_threads._OPENBLAS_DEFAULT_MAX
 
 
 def test_an_unreadable_mask_keeps_the_core_count(windows_mask, monkeypatch):

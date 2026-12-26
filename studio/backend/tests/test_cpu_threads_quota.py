@@ -10,6 +10,12 @@ import utils.cpu_threads as cpu_threads
 from utils.cpu_threads import configure_cpu_threads
 
 
+@pytest.fixture(autouse = True)
+def _room_to_size(monkeypatch):
+    """The sizing below the cap needs a cap above one to show."""
+    monkeypatch.setattr("utils.cpu_threads._OPENBLAS_DEFAULT_MAX", 8)
+
+
 @pytest.fixture
 def host(monkeypatch):
     def set_host(cpus, quota):

@@ -17,8 +17,9 @@ _THREAD_POOL_ENV_VARS = (
     "OPENBLAS_NUM_THREADS",
     "NUMEXPR_NUM_THREADS",
 )
-# Failed OpenBLAS buffer allocs kill the process (#12374); 8-thread cap for SMT, memory-fitted.
-_OPENBLAS_DEFAULT_MAX = 8
+# Failed OpenBLAS buffer allocs kill the process (#12374), and Windows counts every thread's buffer as used
+# memory. Only document search uses it, one small product at a time, so one thread is enough.
+_OPENBLAS_DEFAULT_MAX = 1
 _OPENBLAS_THREAD_COST = 32 << 20  # numpy's buffer
 _OPENBLAS_MEMORY_SHARE = 0.1
 _ROCM_OPENBLAS_THREAD_COST = 128 << 20  # rocm-openblas.dll keeps the stock 128 MB buffer
@@ -79,7 +80,7 @@ def _usable_cpus() -> int:
 
 
 def default_openblas_threads() -> int:
-    """About one thread per physical core, at most 8, fewer when memory is short."""
+    """One thread: each more costs 32 MB from the start."""
     threads = max(1, min(_OPENBLAS_DEFAULT_MAX, _usable_cpus() // 2))
     return _threads_that_fit(threads, _OPENBLAS_THREAD_COST)
 

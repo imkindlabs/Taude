@@ -19,6 +19,19 @@ from utils.cpu_threads import (
 )
 
 
+_SHIPPED_OPENBLAS_MAX = cpu_threads._OPENBLAS_DEFAULT_MAX
+
+
+def test_the_server_reserves_one_math_buffer():
+    assert _SHIPPED_OPENBLAS_MAX == 1
+
+
+@pytest.fixture(autouse = True)
+def _room_to_size(monkeypatch):
+    """The sizing below the cap needs a cap above one to show."""
+    monkeypatch.setattr(cpu_threads, "_OPENBLAS_DEFAULT_MAX", 8)
+
+
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
 _RUN_PY = _BACKEND_DIR / "run.py"
 _MAIN_PY = _BACKEND_DIR / "main.py"
