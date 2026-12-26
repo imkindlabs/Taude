@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.ui
+
+import app.bleep.Outgoing
+import app.bleep.data.Message
+import app.bleep.data.Part
+import app.bleep.data.Row
+import app.bleep.data.Talk
+import app.bleep.text.Block
+import app.bleep.text.Markdown
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
+/** One row of an open chat. */
+sealed interface Bit {
+    val key: String
+
+    data class Mine(val message: Message, val parent: String) : Bit { override val key get() = message.id }
+    data class Going(val out: Outgoing) : Bit { override val key get() = out.turn.messageId }
+    data class Prose(override val key: String, val message: String, val block: Block, val growing: Boolean) : Bit
+    data class Steps(override val key: String, val message: Message, val parts: List<Part>, val words: StepWords) : Bit
+    data class Pictures(override val key: String, val parts: List<app.bleep.data.Picture>) : Bit
+    data class Made(override val key: String, val message: String, val part: Part) : Bit
+    data class Choice(override val key: String, val question: String, val options: List<String>, val answer: String?) : Bit
+    data class Plan(override val key: String, val items: List<Todo>) : Bit
+    data class Now(val message: Message, val step: Part?, val writing: Boolean) : Bit { override val key get() = "now-${message.id}" }
+    data class End(val message: Message, val question: String?, val last: Boolean, val sources: List<Part>) : Bit { override val key get() = "end-${message.id}" }
+    data class Wrong(val message: Message, val question: String?, val text: String, val last: Boolean) : Bit { override val key get() = "wrong-${message.id}" }
+}
+
+data class Todo(val text: String, val state: String)
+
+data class StepWords(val text: String, val failed: Int, val denied: Int)
+
+/** Turns a chat into rows. Finished text is read once; only what is still written is read again. */
+class Bits {
+    private val read = object : LinkedHashMap<String, List<Block>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, List<Block>>) = size > 400
+    }
+
+    private fun blocks(text: String, writing: Boolean): List<Block> =
+        if (writing) Markdown.read(text, true) else read.getOrPut(text) { Markdown.read(text) }
+
+    fun of(talk: Talk, going: List<Outgoing>): List<Bit> {
+        val out = ArrayList<Bit>()
+        var before = ""
+        var question: String? = null
+        val lastPlan = talk.messages.lastOrNull { m -> m.parts.any { it.name == "update_todos" } }?.id
+        talk.messages.forEachIndexed { i, message ->
+            if (message.mine) {
+                out += Bit.Mine(message, before)
+                question = message.id
+            } else answer(out, message, question, i == talk.messages.lastIndex, talk.messages.getOrNull(i + 1), message.id == lastPlan)
+            before = message.id
+        }
+        val known = talk.messages.mapTo(HashSet()) { it.id }
+        val waiting = talk.queue.mapTo(HashSet()) { it.id }
+        // One that has to wait anyway shows in the queue as soon as the computer has it.
+        going.filter { it.turn.messageId !in known && it.turn.messageId !in waiting }.forEach { out += Bit.Going(it) }
+        return out
+    }
+
+    private fun answer(out: MutableList<Bit>, message: Message, question: String?, last: Boolean, next: Message?, plan: Boolean) {
+        val steps = ArrayList<Part>()
+        val sources = ArrayList<Part>()
+        var group = 0
+        fun close() {
+            val shown = steps.filter { it.t == Part.THINK || it.state != "run" && it.state != "ask" }
+            if (shown.isNotEmpty() && (shown.any { it.t == Part.TOOL } || !message.running || shown.any { !it.open })) {
+                out += Bit.Steps("${message.id}-s$group", message, steps.toList(), stepWords(shown, message.info?.thought))
+            }
+            val pictures = steps.flatMap { it.pictures }
+            if (pictures.isNotEmpty()) out += Bit.Pictures("${message.id}-p$group", pictures)
+            steps.clear()
+            group++
+        }
+        message.parts.forEachIndexed { i, part ->
+            when {
+                part.t == Part.TEXT -> if (part.x.isNotBlank()) {
+                    close()
+                    val writing = message.running && i == message.parts.lastIndex
+                    val all = blocks(part.x, writing)
+                    all.forEachIndexed { b, block -> out += Bit.Prose("${message.id}-$i-$b", message.id, block, writing && b == all.lastIndex) }
+                }
+                part.t == Part.THINK -> if (part.x.isNotBlank()) steps += part
+                part.t == Part.IMAGE -> { close(); out += Bit.Pictures("${message.id}-$i", listOf(app.bleep.data.Picture(part.src, part.title))) }
+                part.t == Part.FILE -> { close(); out += Bit.Made("${message.id}-$i", message.id, part) }
+                part.t == Part.SOURCE -> sources += part
+                part.name == "ask_user" -> {
+                    close()
+                    val options = (part.args["options"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList()
+                    if (options.size > 1 && part.state == "done") out += Bit.Choice("${message.id}-$i", part.arg("question").orEmpty(), options, next?.takeIf { it.mine }?.text)
+                }
+                part.name == "update_todos" -> if (plan && part.id == message.parts.last { it.name == "update_todos" }.id) {
+                    close()
+                    todos(part).takeIf { it.isNotEmpty() }?.let { out += Bit.Plan("${message.id}-plan", it) }
+                }
+                part.name == "render_html" && part.state == "done" -> { close(); out += Bit.Made("${message.id}-$i", message.id, part) }
+                else -> steps += part
+            }
+        }
+        close()
+        when {
+            message.running -> {
+                val going = message.parts.lastOrNull()
+                if (message.parts.none { it.state == "ask" }) out += Bit.Now(message, message.parts.lastOrNull { it.t == Part.TOOL && it.state == "run" } ?: going?.takeIf { it.t == Part.THINK }, going?.t == Part.TEXT)
+            }
+            message.failed || message.info?.error != null -> out += Bit.Wrong(message, question, message.info?.error ?: "The answer stopped with a problem.", last)
+            else -> out += Bit.End(message, question, last, sources)
+        }
+    }
+
+    private fun todos(part: Part): List<Todo> {
+        val list = (part.args["todos"] ?: part.args["items"]) as? JsonArray ?: return emptyList()
+        return list.mapNotNull {
+            val item = it as? JsonObject ?: return@mapNotNull (it as? JsonPrimitive)?.contentOrNull?.let { text -> Todo(text, "pending") }
+            fun word(vararg names: String) = names.firstNotNullOfOrNull { name -> (item[name] as? JsonPrimitive)?.contentOrNull }
+            word("content", "text", "title", "task")?.let { text -> Todo(text, word("status", "state") ?: "pending") }
+        }
+    }
+}
+
+/** "Ran 4 commands, changed 2 files": what a group of steps came to. */
+fun stepWords(parts: List<Part>, thought: Double?): StepWords {
+    val tools = parts.filter { it.t == Part.TOOL }
+    fun some(n: Int, one: String, many: String) = if (n == 1) one else "$n $many"
+    val said = buildList {
+        val ran = tools.count { it.name == "terminal" || it.name == "python" }
+        if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
+        val changed = tools.filter { it.name == "edit_file" }.mapNotNull { it.arg("path") }.distinct().size
+        if (changed > 0) add("changed ${some(changed, "a file", "files")}")
+        val searched = tools.count { it.name == "web_search" }
+        if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
+        val looked = tools.count { it.name in setOf("view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
+        if (looked > 0) add("looked up ${some(looked, "one thing", "things")}")
+        tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, all) -> add("used $name${if (all.size > 1) " ${all.size} times" else ""}") }
+        val rest = tools.count { !it.name.startsWith("mcp__") && it.name !in KNOWN }
+        if (rest > 0) add("took ${some(rest, "one more step", "more steps")}")
+        if (isEmpty() && parts.any { it.t == Part.THINK }) add(if (thought != null && thought >= 1) "thought for ${lasted((thought * 1000).toLong())}" else "thought about it")
+    }
+    return StepWords(said.joinToString(", ").replaceFirstChar { it.uppercase() }, tools.count { it.state == "failed" }, tools.count { it.state == "denied" })
+}
+
+private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url")
+
+/** One step as a line: "Run npm test". */
+fun stepTitle(part: Part): String {
+    if (part.t == Part.THINK) return if (part.open) "Thinking" else "Thought"
+    val what = (part.arg("description") ?: part.arg("command") ?: part.arg("path") ?: part.arg("query") ?: part.arg("url") ?: part.arg("name") ?: part.arg("code"))
+        ?.trim()?.lineSequence()?.firstOrNull().orEmpty()
+    return "${stepDoing(part.name)} $what".trim()
+}
+
+fun rowOf(home: app.bleep.data.Home, id: String): Row? = home.threads.firstOrNull { it.id == id }

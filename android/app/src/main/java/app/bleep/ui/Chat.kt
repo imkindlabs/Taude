@@ -1,0 +1,702 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+package app.bleep.ui
+
+import app.bleep.data.ThreadProject
+import app.bleep.data.Picture
+import android.speech.tts.TextToSpeech
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import app.bleep.Hub
+import app.bleep.data.Draft
+import app.bleep.data.Home
+import app.bleep.data.Message
+import app.bleep.data.Part
+import app.bleep.data.Quoted
+import app.bleep.data.Reach
+import app.bleep.data.Tabs
+import app.bleep.line.NotReached
+import app.bleep.nav.Place
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
+
+/** How far the end of the list lies under the last thing that can be seen, or null when it is not in sight. */
+private fun LazyListState.toEnd(): Float? {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
+    if (last.index < info.totalItemsCount - 1) return null
+    return (last.offset + last.size - (info.viewportEndOffset - info.afterContentPadding)).toFloat()
+}
+
+@Composable
+fun ChatPage(app: Hub, place: Place) {
+    val thread = place.id
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val outgoing by app.outgoing.collectAsStateWithLifecycle()
+    val mine = outgoing.filter { it.thread == thread }
+    val talk = talkOf(remote, thread)
+    val frame = LocalFrame.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val feel = touch
+
+    // The computer makes a new chat with its first message, so there is nothing to follow before that.
+    val made = mine.none { it.turn.threadId == null && !it.sent }
+    val life = LocalLifecycleOwner.current
+    LaunchedEffect(remote, thread, made) {
+        val source = remote ?: return@LaunchedEffect
+        if (made) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { source.watchTalk(thread) } }
+    }
+    LaunchedEffect(talk.head?.title) { talk.head?.title?.let { if (it.isNotBlank()) app.rename(thread, it) } }
+
+    val maker = remember(thread) { Bits() }
+    val latest by rememberUpdatedState(talk to mine)
+    var bits by remember(thread) { mutableStateOf<List<Bit>?>(null) }
+    LaunchedEffect(thread) {
+        snapshotFlow { latest }.conflate().collect { (now, going) -> bits = withContext(Dispatchers.Default) { maker.of(now, going) } }
+    }
+
+    val list = rememberLazyListState()
+    var follow by rememberSaveable(thread) { mutableStateOf(true) }
+    var placed by remember(thread) { mutableStateOf(false) }
+    var fresh by remember(thread) { mutableStateOf(false) }
+    val shown = bits
+    LaunchedEffect(thread, shown?.isNotEmpty()) {
+        if (shown.isNullOrEmpty()) return@LaunchedEffect
+        if (follow) list.scrollToItem(shown.lastIndex, 1_000_000)
+        placed = true
+    }
+    // Glides after what is written; as soon as the person moves the page, it is theirs.
+    LaunchedEffect(thread, follow, placed) {
+        if (!follow || !placed) return@LaunchedEffect
+        while (true) {
+            snapshotFlow { list.layoutInfo }.first { list.toEnd().let { it == null || it > 1f } && !list.isScrollInProgress }
+            withFrameNanos { }
+            val rest = list.toEnd()
+            if (rest == null) list.requestScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0), 1_000_000)
+            else if (rest > 1f) list.dispatchRawDelta(maxOf(1f, rest * 0.24f))
+        }
+    }
+    LaunchedEffect(mine.lastOrNull()?.turn?.messageId) { if (mine.isNotEmpty()) follow = true }
+    val words = talk.messages.lastOrNull()?.let { it.id to it.parts.size }
+    LaunchedEffect(words) { if (!follow && placed) fresh = true }
+    val away by remember { derivedStateOf { list.toEnd().let { it == null || it > 240 } } }
+    LaunchedEffect(away) { if (!away) fresh = false }
+
+    val touchy = remember(thread) {
+        object : NestedScrollConnection {
+            private var down = 0f
+            val far = with(density) { 24.dp.toPx() }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.UserInput) return Offset.Zero
+                if (consumed.y > 0.5f) follow = false
+                if (consumed.y * down < 0) down = 0f
+                down += consumed.y
+                if (down < -far && (list.toEnd() ?: 999f) > far) frame.reading = true
+                if (down > far) frame.reading = false
+                if ((list.toEnd() ?: 999f) < 4f) {
+                    follow = true
+                    frame.reading = false
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                if ((list.toEnd() ?: 999f) < 4f) {
+                    follow = true
+                    frame.reading = false
+                }
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
+    val page = look.page
+    val under = with(density) { frame.covered.toDp() }
+    BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
+        val widest = minOf(maxWidth, 720.dp)
+        if (shown != null && shown.isEmpty()) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
+        LazyColumn(
+            Modifier.widthIn(max = 720.dp).fillMaxSize().nestedScroll(touchy).dim(placed, 0f),
+            list, PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = under + 4.dp),
+        ) {
+            if (talk.more) item("older") {
+                var loading by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    // Reaching the top is asking for more.
+                    snapshotFlow { list.firstVisibleItemIndex == 0 && placed && !follow }.first { it }
+                    loading = true
+                    runCatching { remote?.older(thread) }
+                    loading = false
+                }
+                Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading what was before" else "There is more before this", style = Type.note, color = look.soft) }
+            }
+            items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit -> BitView(app, place, bit, talk.head?.mode, widest) }
+        }
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))
+        AnimatedVisibility(
+            away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = under + 8.dp),
+            enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.8f), exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
+        ) {
+            Box {
+                Box(Modifier.size(40.dp).boxed(look.card, look.line, SmallBox).clickable(role = Role.Button) {
+                    feel.tick()
+                    frame.reading = false
+                    scope.launch {
+                        if (list.toEnd() == null) list.scrollToItem((list.layoutInfo.totalItemsCount - 2).coerceAtLeast(0))
+                        follow = true
+                    }
+                }.semantics { contentDescription = "To the end" }, Alignment.Center) { Sign(Icons.ArrowDown) }
+                if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(RoundedCornerShape(2.dp)).background(look.blue))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
+    val reach = reachNow()
+    Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
+        when {
+            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.")
+            loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
+            loading -> Words("Opening the chat", style = Type.small, color = look.soft)
+        }
+    }
+}
+
+@Composable
+private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, wide: androidx.compose.ui.unit.Dp) = when (bit) {
+    is Bit.Mine -> MineView(app, place, bit, wide)
+    is Bit.Going -> GoingView(app, bit, wide)
+    is Bit.Prose -> {
+        val feel = touch
+        BlockView(
+            bit.block,
+            Modifier.fillMaxWidth().combinedClickable(interactionSource = null, indication = null, onLongClickLabel = "What to do with it", onLongClick = { feel.hold(); app.stage.open { MessageSheet(app, it, place, bit.message) } }) {}
+                .padding(vertical = 6.dp),
+            bit.growing,
+        )
+    }
+    is Bit.Steps -> StepsLine(app, place, bit)
+    is Bit.Pictures -> PictureRow(app, bit.parts)
+    is Bit.Made -> MadeCard(app, place, bit)
+    is Bit.Choice -> ChoiceCard(app, place, bit)
+    is Bit.Plan -> PlanCard(bit.items)
+    is Bit.Now -> NowLine(bit)
+    is Bit.End -> EndLine(app, place, bit, mode)
+    is Bit.Wrong -> WrongCard(app, place, bit)
+}
+
+// --- What the person wrote ---------------------------------------------------------------------------
+
+@Composable
+private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.compose.ui.unit.Dp, pictures: @Composable () -> Unit, onHold: () -> Unit) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    var long by remember { mutableStateOf(false) }
+    val feel = touch
+    Column(Modifier.widthIn(max = (wide - 40.dp) * 0.82f), Arrangement.spacedBy(6.dp), Alignment.End) {
+        pictures()
+        if (text.isNotBlank() || quotes.isNotEmpty()) Column(
+            Modifier.clip(Box14).background(look.raised).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
+                .animateContentSize(spring(0.95f, 600f)).padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            quotes.forEach { quote ->
+                Row(Modifier.padding(bottom = 8.dp)) {
+                    Sign(Icons.Quote, Modifier.padding(top = 2.dp), look.blue, 15.dp)
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Words(quote.text, style = Type.note, color = look.soft, lines = 3)
+                        if (quote.note.isNotBlank()) Words(quote.note, style = Type.small)
+                    }
+                }
+            }
+            if (text.isNotBlank()) BasicText(
+                text, style = Type.body.copy(color = look.ink), maxLines = if (all) Int.MAX_VALUE else 9,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow) long = true },
+            )
+            if (long) Words(if (all) "Show less" else "Show more", Modifier.padding(top = 4.dp), Type.note, look.blue)
+        }
+    }
+}
+
+private fun quotesOf(message: Message): List<Quoted> = message.quotes.mapNotNull {
+    val quote = it as? JsonObject ?: return@mapNotNull null
+    fun word(vararg names: String) = names.firstNotNullOfOrNull { name -> (quote[name] as? JsonPrimitive)?.contentOrNull }.orEmpty()
+    Quoted(word("text", "quote"), word("note", "comment")).takeIf { q -> q.text.isNotBlank() }
+}
+
+@Composable
+private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compose.ui.unit.Dp) = Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp), horizontalAlignment = Alignment.End) {
+    val context = LocalContext.current
+    val message = bit.message
+    val pictures = message.parts.filter { it.t == Part.IMAGE }.map { Picture(it.src, it.title) }
+    val files = message.parts.filter { it.t == Part.FILE }
+    val remote by app.remote.collectAsStateWithLifecycle()
+    Bubble(app, message.text, quotesOf(message), wide, {
+        if (pictures.isNotEmpty()) PictureRow(app, pictures, end = true)
+        files.forEach { FileChip(it) }
+    }) { app.stage.open { MessageSheet(app, it, place, message.id) } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
+        if (remote?.mayWrite == true) Small(Icons.Pencil, "Change and send again") { app.stage.open { EditSheet(app, it, place, bit) } }
+        Words("(${ago(message.at)})", Modifier.padding(start = 6.dp), Type.tiny, look.soft)
+    }
+}
+
+@Composable
+private fun FileChip(part: Part) = Row(Modifier.boxed(look.card, look.line, SmallBox).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    Sign(Icons.File, color = look.soft, size = 18.dp)
+    Words(part.name.ifBlank { part.title.ifBlank { "File" } }, Modifier.padding(start = 9.dp), Type.small, lines = 1)
+}
+
+@Composable
+private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.Dp) = Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp), horizontalAlignment = Alignment.End) {
+    val out = bit.out
+    Column(Modifier.dim(out.problem != null, 0.75f)) {
+        Bubble(app, out.draft.text.trim(), out.draft.quotes, wide, {
+            if (out.draft.pictures.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                out.draft.pictures.take(4).forEach { picture ->
+                    loaded(picture.file)?.let { androidx.compose.foundation.Image(it, null, Modifier.size(96.dp).clip(Box14), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                }
+            }
+        }) {}
+    }
+    Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            out.problem != null -> {
+                Words(out.problem, Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.warn)
+                Tap("Take back") { app.takeBack(out.turn.messageId) }
+                Tap("Try again") { app.sendAgain(out.turn.messageId) }
+            }
+            out.waiting -> {
+                Words("Goes when your computer is back", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
+                Tap("Take back") { app.takeBack(out.turn.messageId) }
+            }
+            else -> Words("Sending", style = Type.note, color = look.soft)
+        }
+    }
+}
+
+@Composable
+fun Tap(text: String, color: androidx.compose.ui.graphics.Color = look.blue, onClick: () -> Unit) =
+    Box(Modifier.clip(SmallBox).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp)) { Words(text, style = Type.button.copy(fontSize = Type.small.fontSize), color = color, lines = 1) }
+
+@Composable
+fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, color: androidx.compose.ui.graphics.Color = look.soft, onClick: () -> Unit) =
+    IconButton(icon, name, onClick, color = color, iconSize = 17.dp)
+
+/** Sends a message again in other words; what came after it stays in the older version on the computer. */
+@Composable
+private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
+    val text = remember { TextFieldState(bit.message.text) }
+    Sheet(layer, "Change and send again") {
+        Field(text, "Your message", Modifier.fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
+        Words("The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
+        WideButton("Send", {
+            layer.close()
+            val rest = app.draft(place.id)
+            app.draft(place.id) { Draft(text.text.toString()) }
+            app.send(place) { it.copy(parentId = bit.parent, wait = false) }
+            if (!rest.empty) app.draft(place.id) { rest }
+        }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), Look3.MAIN, text.text.isNotBlank())
+        SheetEnd()
+    }
+}
+
+// --- The answer --------------------------------------------------------------------------------------
+
+/** What happens now: the mascot, words, and how long it has been going. The only thing that moves. */
+@Composable
+private fun NowLine(bit: Bit.Now) {
+    val step = bit.step
+    val began = remember(bit.message.id) { maxOf(bit.message.at.takeIf { it > 0 } ?: System.currentTimeMillis(), 0) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val pose = when {
+        step?.t == Part.TOOL -> poseFor(step.name)
+        step?.t == Part.THINK -> "think"
+        bit.writing -> "talk"
+        else -> "load"
+    }
+    val words = when {
+        step?.t == Part.TOOL -> stepTitle(step)
+        step?.t == Part.THINK -> "Thinking"
+        bit.writing -> "Writing"
+        bit.message.parts.isEmpty() -> "Getting ready"
+        else -> "Going on"
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Mascot(pose, 28.dp, Modifier.padding(end = 10.dp), perSecond = if (bit.writing) 4 else 8, restAfterMs = 60_000)
+        AnimatedContent(words, Modifier.weight(1f, fill = false), transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) }, label = "now") {
+            Words(it, style = Type.small, color = look.soft, lines = 1)
+        }
+        val seconds = now - began
+        if (seconds > 2000) Words(" · ${lasted(seconds)}", style = Type.small.copy(fontFeatureSettings = "tnum"), color = look.faint, lines = 1)
+    }
+}
+
+@Composable
+private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
+    val context = LocalContext.current
+    val message = bit.message
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val may = remote?.mayWrite == true
+    Column(Modifier.fillMaxWidth()) {
+        if (bit.sources.isNotEmpty()) Row(Modifier.padding(vertical = 4.dp)) {
+            Chip(Icons.Globe, if (bit.sources.size == 1) "1 source" else "${bit.sources.size} sources", { app.stage.open { SourcesSheet(it, bit.sources) } })
+        }
+        if (message.info?.incomplete != null) Words(incomplete(message.info.incomplete), Modifier.padding(vertical = 4.dp), Type.note, look.soft)
+        if (bit.last && mode == "plan" && may) Row(Modifier.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
+            WideButton("Do this plan", {
+                app.act {
+                    app.sourceOf(place.id)?.change(place.id, kotlinx.serialization.json.buildJsonObject { put("mode", "auto") })
+                    say(app, place, "Go ahead with this plan.")
+                }
+            }, kind = Look3.MAIN, height = 44.dp)
+            WideButton("Change it", { app.draft(place.id) { it.copy(text = "Change the plan: ") } }, height = 44.dp)
+        }
+        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The drawn signs line up with the text, not their larger touch areas.
+            Row(Modifier.offset(x = (-11).dp)) {
+                Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
+                Small(Icons.Share, "Share") { shareText(context, message.text) }
+                val speaking = Speaker.now == message.id
+                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(context, message.id, message.text) }
+                if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
+            }
+            Spacer(Modifier.weight(1f))
+            val speed = message.info?.tps?.takeIf { it > 0 }?.let { if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it) }
+            Words(listOfNotNull(speed, "(${ago(message.at + (message.info?.ms?.toLong() ?: 0))})").joinToString("  "), style = Type.tiny, color = look.soft, lines = 1)
+        }
+    }
+}
+
+fun incomplete(why: String) = when (why) {
+    "length", "max_tokens" -> "It stopped because the answer got too long."
+    "stopped", "cancelled", "user" -> "You stopped it here."
+    "interrupted" -> "It was cut off here."
+    else -> "It is not complete."
+}
+
+fun again(app: Hub, place: Place, question: String) = app.act {
+    val pick = app.picks.value[place.id]
+    app.sourceOf(place.id)?.retry(place.id, question, Hub.freshId(), pick, null)
+}
+
+/** Sends [words] without touching what stands in the box. */
+fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(words))
+
+@Composable
+private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Sign(Icons.Alert, color = look.warn, size = 18.dp)
+        Words("This answer failed", Modifier.padding(start = 10.dp), Type.label, look.warn)
+    }
+    Words(bit.text, Modifier.padding(top = 6.dp), Type.small, lines = 8)
+    if (bit.question != null && remote?.mayWrite == true) WideButton("Try again", { again(app, place, bit.question) }, Modifier.padding(top = 12.dp), height = 44.dp)
+}
+
+@Composable
+private fun ChoiceCard(app: Hub, place: Place, bit: Bit.Choice) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.card, look.line).padding(12.dp), Arrangement.spacedBy(6.dp)) {
+    val feel = touch
+    var picked by remember { mutableStateOf<String?>(null) }
+    val answer = bit.answer ?: picked
+    Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Mascot("approve", 28.dp, moving = false)
+        Words(bit.question, Modifier.padding(start = 10.dp).weight(1f), Type.label)
+    }
+    bit.options.forEach { option ->
+        val on = answer?.trim() == option
+        Row(
+            Modifier.fillMaxWidth().clip(SmallBox).background(if (on) look.blueWash else look.raised)
+                .clickable(enabled = answer == null, role = Role.Button) { feel.tick(); picked = option; say(app, place, option) }
+                .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp).dim(answer == null || on, 0.5f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Words(option, Modifier.weight(1f), Type.label, if (on) look.blue else look.ink)
+            if (on) Sign(Icons.Tick, color = look.blue, size = 18.dp)
+        }
+    }
+    if (answer == null) Words("Or write something else below.", Modifier.padding(top = 2.dp), Type.note, look.soft)
+}
+
+@Composable
+private fun PlanCard(items: List<Todo>) {
+    val done = items.count { it.state == "completed" || it.state == "done" }
+    var open by rememberSaveable { mutableStateOf(items.size <= 6) }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.card, look.line).animateContentSize(spring(0.95f, 600f))) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.height(44.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Sign(Icons.Checklist, color = look.soft, size = 18.dp)
+            val now = items.firstOrNull { it.state == "in_progress" }?.text
+            Words(if (open || now == null) "To do" else now, Modifier.weight(1f).padding(horizontal = 10.dp), Type.label, lines = 1)
+            Words("$done of ${items.size}", style = Type.note, color = look.soft)
+        }
+        Box(Modifier.padding(horizontal = 14.dp)) { Meter(done / items.size.toFloat()) }
+        if (open) Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp), Arrangement.spacedBy(9.dp)) {
+            items.forEach { item ->
+                val finished = item.state == "completed" || item.state == "done"
+                val going = item.state == "in_progress"
+                Row {
+                    Box(Modifier.padding(top = 2.dp).size(16.dp).boxed(if (finished) look.blueFill else look.raised, if (going) look.blue else look.line, RoundedCornerShape(4.dp)), Alignment.Center) {
+                        if (finished) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 12.dp)
+                    }
+                    Words(item.text, Modifier.padding(start = 10.dp), Type.small, if (finished) look.soft else look.ink)
+                }
+            }
+        } else Spacer(Modifier.height(12.dp))
+    }
+}
+
+// --- Doing things with a message -----------------------------------------------------------------------
+
+@Composable
+private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
+    val context = LocalContext.current
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val talk = talkOf(remote, place.id)
+    val message = talk.messages.firstOrNull { it.id == id } ?: return
+    var selecting by remember { mutableStateOf(false) }
+    layer.onBack = { if (selecting) { selecting = false; true } else false }
+    val text = remember(message.text) { TextFieldState(message.text, androidx.compose.ui.text.TextRange.Zero) }
+    if (selecting) Sheet(layer, "Choose words", full = true, onBack = { selecting = false }) {
+        val chosen by remember { derivedStateOf { text.text.substring(text.selection.min, text.selection.max) } }
+        BasicTextField(
+            text, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp), readOnly = true, textStyle = Type.body.copy(color = look.ink),
+            cursorBrush = SolidColor(look.blue), lineLimits = TextFieldLineLimits.MultiLine(),
+        )
+        Row(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp)) {
+            WideButton("Copy", { copyText(context, chosen); layer.close(); app.stage.say("Copied") }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
+            WideButton("Ask about it", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && remote?.mayWrite == true)
+        }
+        SheetEnd()
+    } else Sheet(layer, if (message.mine) "Your message" else "This answer") {
+        Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
+            Line("Copy", icon = Icons.Copy, onClick = { copyText(context, message.text); layer.close(); app.stage.say("Copied") }, value = "")
+            Line("Choose words", icon = Icons.Select, onClick = { selecting = true })
+            if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
+            Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
+            Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(context, message.id, message.text) }, value = "")
+            if (remote?.mayWrite == true) Line("Go on in a new chat from here", icon = Icons.Fork, value = "", onClick = {
+                layer.close()
+                app.act {
+                    val made = remote?.fork(place.id, message.id) ?: return@act
+                    app.go(Place(place.tab, Place.CHAT, made.threadId, made.title))
+                }
+            })
+        }
+        SheetEnd()
+    }
+}
+
+private fun quote(app: Hub, layer: Layer, place: Place, words: String) {
+    layer.close()
+    val at = app.draft(place.id).quotes.size
+    val quote = Quoted(words.trim().take(2000))
+    app.draft(place.id) { it.copy(quotes = it.quotes + quote) }
+    app.stage.open { QuoteNote(app, it, place.id, at, quote) }
+}
+
+@Composable
+private fun SourcesSheet(layer: Layer, sources: List<Part>) {
+    val context = LocalContext.current
+    Sheet(layer, "Sources") {
+        LazyColumn(Modifier.weight(1f, fill = false)) {
+            items(sources) { source ->
+                Line(source.title.ifBlank { source.url }, detail = runCatching { android.net.Uri.parse(source.url).host }.getOrNull(), icon = Icons.Globe, onClick = { openLink(context, source.url) }, modifier = Modifier.padding(horizontal = 12.dp))
+            }
+        }
+        SheetEnd()
+    }
+}
+
+/** Reads aloud with the phone's own voice. */
+object Speaker {
+    var now by mutableStateOf<String?>(null)
+        private set
+    private var voice: TextToSpeech? = null
+
+    fun toggle(context: android.content.Context, id: String, text: String) {
+        if (now == id) return stop()
+        stop()
+        now = id
+        val plain = text.replace(Regex("```[\\s\\S]*?```"), " ").replace(Regex("[*_`#>|]"), "").replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1")
+        fun speak(with: TextToSpeech) {
+            val pieces = plain.split(Regex("(?<=[.!?])\\s+|\\n+")).filter { it.isNotBlank() }
+            pieces.forEachIndexed { i, piece -> with.speak(piece.take(3500), if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, if (i == pieces.lastIndex) "$id-end" else "$id-$i") }
+            if (pieces.isEmpty()) now = null
+        }
+        val ready = voice
+        if (ready != null) return speak(ready)
+        lateinit var made: TextToSpeech
+        made = TextToSpeech(context.applicationContext) { state ->
+            if (state != TextToSpeech.SUCCESS) now = null else {
+                voice = made
+                made.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(id: String?) {}
+                    override fun onDone(id: String?) { if (id?.endsWith("-end") == true && id.startsWith(now.orEmpty())) now = null }
+                    @Deprecated("Deprecated in Java") override fun onError(id: String?) { now = null }
+                })
+                if (now == id) speak(made)
+            }
+        }
+    }
+
+    fun stop() {
+        voice?.stop()
+        now = null
+    }
+}
+
+// --- The header of a chat ------------------------------------------------------------------------------
+
+@Composable
+fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val head = talkOf(remote, place.id).head
+    val row = rowOf(home, place.id)
+    val title = head?.title ?: row?.title ?: place.title
+    val project = head?.project ?: home.projects.firstOrNull { it.id == row?.project }?.let { ThreadProject(it.id, it.name, it.code, it.branch) }
+    val detail = trouble ?: project?.let { listOfNotNull(it.name, it.branch?.takeIf(String::isNotBlank)).joinToString(" · ") }
+    TwoLines(title.ifBlank { "New chat" }, detail) { app.stage.open { ChatMenu(app, it, place) } }
+}
+
+@Composable
+fun ChatActions(app: Hub, place: Place, home: Home) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val talk = talkOf(remote, place.id)
+    val choice = choiceFor(app, place, talk.head)
+    val used = talk.messages.lastOrNull { it.info?.used != null }?.info?.used
+    val models = remote?.models?.collectAsStateWithLifecycle()?.value
+    val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context
+    if (used != null && size != null && size > 0) {
+        val share = (used / size.toFloat()).coerceIn(0f, 1f)
+        val color = if (share >= 0.9f) look.warn else look.ink
+        val rest = look.pressed
+        Box(Modifier.size(40.dp).clip(SmallBox).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
+            Canvas(Modifier.size(20.dp)) {
+                val wide = Stroke(3.dp.toPx(), cap = StrokeCap.Butt)
+                val inset = 1.5.dp.toPx()
+                val area = Size(size.toPxBox(this.size.width), size.toPxBox(this.size.height))
+                drawArc(rest, 0f, 360f, false, Offset(inset, inset), area, style = wide)
+                drawArc(color, -90f, 360f * share, false, Offset(inset, inset), area, style = wide)
+            }
+        }
+    }
+    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.card)
+}
+
+private fun Long.toPxBox(whole: Float) = whole * 17f / 20f
+
+@Composable
+private fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        Row(Modifier.padding(bottom = 10.dp)) {
+            Words("${thousands(used)} of ${thousands(size)}", Modifier.weight(1f), Type.head)
+            Words("${used * 100 / size} %", style = Type.head, color = look.soft)
+        }
+        Meter(used / size.toFloat(), color = if (used * 10 >= size * 9) look.warn else look.blueFill)
+        Words("This is how much of the chat the model holds at once, counted in tokens, which are pieces of words. When it gets full, Bleep shortens the oldest part by itself and the chat goes on.", Modifier.padding(top = 14.dp), Type.small, look.soft)
+    }
+    SheetEnd()
+}
+
+fun thousands(n: Long): String = if (n >= 1000) "%.1fk".format(Locale.US, n / 1000.0).replace(".0k", "k") else "$n"
+
+@Composable
+fun PictureRow(app: Hub, pictures: List<Picture>, end: Boolean = false) = Row(
+    Modifier.padding(vertical = 6.dp).then(if (pictures.size > 1) Modifier.keepsDrag().horizontalScroll(rememberScrollState()) else Modifier), Arrangement.spacedBy(6.dp),
+) {
+    pictures.forEach { picture -> RemotePicture(app, picture.src, picture.title, Modifier.heightIn(max = if (pictures.size == 1) 320.dp else 160.dp).clip(Box14).clickable { app.stage.open { PictureSheet(app, it, pictures, pictures.indexOf(picture)) } }) }
+}
