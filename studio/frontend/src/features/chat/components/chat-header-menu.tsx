@@ -87,6 +87,7 @@ import {
   UploadToChatFolderItem,
 } from "./open-chat-folder-item";
 import { ExportFormatItems } from "./export-format-items";
+import { PermissionMenuLabel, PermissionModeMenuItems, useActivePermissionMode } from "../permission-mode-select";
 
 const MENU = "library-actions-menu pill-menu-items";
 const ICON = "size-icon";
@@ -141,6 +142,27 @@ function SleepSubmenu({ sleep }: { sleep: NonNullable<ActiveChatMenu["sleep"]> }
         ) : null}
         <DropdownMenuSeparator className="mx-3" />
         <DropdownMenuItem onSelect={sleep.custom}>{t("shell.sleep.custom")}</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+/** What the model may do without asking, as under the message box. */
+function PermissionSubmenu() {
+  const t = useT();
+  const active = useActivePermissionMode();
+  const confirmFullAccess = useChatRuntimeStore((state) => state.setBypassConfirmOpen);
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="gap-2.5">
+        <active.icon className={ICON} strokeWidth={1.75} />
+        Permissions
+        <span className="ms-auto truncate ps-3 text-muted-foreground">{t(active.labelKey)}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(330px*var(--ui-space-scale,1))]">
+        <PermissionMenuLabel sandboxControls={true} />
+        {/* After the menu has closed, or closing it takes the focus from the warning. */}
+        <PermissionModeMenuItems onRequestFullAccess={() => setTimeout(() => confirmFullAccess(true), 0)} />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
@@ -345,6 +367,7 @@ function ChatMenuItems({
       >
         {t("library.chats.menu.fork")}
       </Item>
+      <PermissionSubmenu />
       <DropdownMenuSeparator className="mx-3" />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className="gap-2.5">
