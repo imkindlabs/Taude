@@ -60,8 +60,8 @@ test("one tab's pending flags survive another tab marking or clearing its own", 
 test("field edits from two tabs add up, and a whole-section edit covers them", () => {
   writePending(none);
   markPending(["chat"], ["sendShortcut"]);
-  markPending(["chat"], ["showReplyTimes"]);
-  assert.deepEqual(readPending().chat, ["sendShortcut", "showReplyTimes"]);
+  markPending(["chat"], ["replyTimes"]);
+  assert.deepEqual(readPending().chat, ["sendShortcut", "replyTimes"]);
   markPending(["chat"], true);
   assert.equal(readPending().chat, true);
   markPending(["chat"], false);

@@ -40,7 +40,7 @@ function otherWindowWrites(change: Record<string, unknown> | null) {
 }
 
 test("chat settings chosen in another window survive a change in this one", () => {
-  useChatPreferencesStore.getState().setShowReplyTimes(true);
+  useChatPreferencesStore.getState().setReplyTimes(true);
   otherWindowWrites({
     sendShortcut: "mod-enter",
     notifyWhenReplyFinishes: true,
@@ -51,7 +51,7 @@ test("chat settings chosen in another window survive a change in this one", () =
   assert.equal(stored().notifyWhenReplyFinishes, true);
   assert.equal(stored().confirmDeleteChats, false);
   assert.equal(stored().filesPanelCollapsed, true);
-  assert.equal(stored().showReplyTimes, true);
+  assert.equal(stored().replyTimes, true);
   assert.equal(useChatPreferencesStore.getState().sendShortcut, "mod-enter");
 });
 

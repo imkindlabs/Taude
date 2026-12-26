@@ -9184,12 +9184,11 @@ const AssistantMessage: FC = () => {
       </div>
 
       <div className="aui-assistant-message-footer mt-1.5 -ml-[var(--icon-btn-inset)] flex min-h-8 min-w-0 flex-wrap items-center gap-y-1">
-        {/* First, so the action bar mounting on hover never moves it. */}
-        <AssistantMessageTime />
         {/* Match the row height so wrapping live text cannot move the picker. */}
         <BranchPicker className="mr-0.5 h-8" />
         <LiveGenerationLine />
         <AssistantActionBar />
+        <AssistantMessageTime />
       </div>
       </WindowedMessageBody>
       </CharacterReplyFrame>
@@ -9752,8 +9751,8 @@ const AssistantActionBar: FC = () => {
   // On by default; off moves Edit response into the More menu.
   const inlineEdit = useChatPreferencesStore((s) => s.showInlineEditResponse);
   const inSideChat = useInDetachedChat();
-  // hideWhenRunning is thread-level; keep the bar while speaking, it holds the only Stop control.
-  const speaking = useAuiState(({ message }) => message.speech != null);
+  // Only the reply being written has no bar; while speaking it stays, for it holds the only Stop control.
+  const hidden = useAuiState(({ message }) => message.status?.type === "running" && message.speech == null);
   const reloadButton = (
     <TooltipIconButton
       tooltip={reloadUnavailableReason ?? t("messageActions.refresh")}
@@ -9765,13 +9764,12 @@ const AssistantActionBar: FC = () => {
     </TooltipIconButton>
   );
 
+  if (hidden) return null;
   return (
     <>
       <ActionBarPrimitive.Root
-        hideWhenRunning={!speaking}
-        // Autohide drops each bar's ~8 tooltip subscriptions; "not-last" keeps the newest reply's bar
-        // tabbable, useActionBarFocusReveal remounts others on focus, "never" while speaking.
-        autohide={speaking ? "never" : "not-last"}
+        // Always in sight. Replies scrolled away unmount theirs with the rest of their body.
+        autohide="never"
         className="aui-assistant-action-bar-root col-start-3 row-start-2 flex min-w-0 flex-wrap items-center gap-1 text-chat-icon-fg [&_button:not([data-slot=message-timing-trigger])]:size-8 [&_button]:!rounded-full [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover"
       >
         <CopyButton />

@@ -15,12 +15,12 @@ export const UserMessageFooter: FC<PropsWithChildren> = ({ children }) => (
 /** showTime false: the message already shows its time elsewhere, as a character chat's name line does. */
 export const UserMessageActionBar: FC<PropsWithChildren<{ showTime?: boolean }>> = ({ children, showTime = true }) => (
   <ActionBarPrimitive.Root
-    autohide="always"
+    autohide="never"
     className="aui-user-action-bar-root contents text-chat-icon-fg"
   >
-    {showTime ? <UserMessageTime /> : null}
     <div className="aui-user-action-controls flex shrink-0 gap-1 [&_button]:size-8 [&_button]:!rounded-full [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover">
       {children}
     </div>
+    {showTime ? <UserMessageTime /> : null}
   </ActionBarPrimitive.Root>
 );

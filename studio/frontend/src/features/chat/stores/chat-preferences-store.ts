@@ -46,8 +46,8 @@ export interface ChatPreferencesState {
   setShowResponseModel: (value: boolean) => void;
   showLinkPreviews: boolean;
   setShowLinkPreviews: (value: boolean) => void;
-  showReplyTimes: boolean;
-  setShowReplyTimes: (value: boolean) => void;
+  replyTimes: boolean;
+  setReplyTimes: (value: boolean) => void;
   showGenerationDetails: boolean;
   setShowGenerationDetails: (value: boolean) => void;
   generationStatsUpdates: GenerationStatsUpdates;
@@ -126,8 +126,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       setShowResponseModel: (showResponseModel) => set({ showResponseModel }),
       showLinkPreviews: true,
       setShowLinkPreviews: (showLinkPreviews) => set({ showLinkPreviews }),
-      showReplyTimes: false,
-      setShowReplyTimes: (showReplyTimes) => set({ showReplyTimes }),
+      replyTimes: true,
+      setReplyTimes: (replyTimes) => set({ replyTimes }),
       showGenerationDetails: false,
       setShowGenerationDetails: (showGenerationDetails) =>
         set({ showGenerationDetails }),
@@ -195,7 +195,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           alwaysDeleteChatFiles: saved?.alwaysDeleteChatFiles ?? false,
           showResponseModel: saved?.showResponseModel ?? false,
           showLinkPreviews: saved?.showLinkPreviews !== false,
-          showReplyTimes: saved?.showReplyTimes === true,
+          replyTimes: saved?.replyTimes !== false,
           showGenerationDetails: saved?.showGenerationDetails === true,
           generationStatsUpdates: normaliseGenerationStatsUpdates(
             saved?.generationStatsUpdates,

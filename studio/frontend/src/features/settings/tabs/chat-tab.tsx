@@ -475,11 +475,11 @@ export function ChatTab() {
   const setShowLinkPreviews = useChatPreferencesStore(
     (state) => state.setShowLinkPreviews,
   );
-  const showReplyTimes = useChatPreferencesStore(
-    (state) => state.showReplyTimes,
+  const replyTimes = useChatPreferencesStore(
+    (state) => state.replyTimes,
   );
-  const setShowReplyTimes = useChatPreferencesStore(
-    (state) => state.setShowReplyTimes,
+  const setReplyTimes = useChatPreferencesStore(
+    (state) => state.setReplyTimes,
   );
   const showGenerationDetails = useChatPreferencesStore(
     (state) => state.showGenerationDetails,
@@ -962,8 +962,8 @@ export function ChatTab() {
         >
           <Switch
             aria-label={t("settings.chat.showReplyTimes")}
-            checked={showReplyTimes}
-            onCheckedChange={setShowReplyTimes}
+            checked={replyTimes}
+            onCheckedChange={setReplyTimes}
           />
         </SettingsRow>
         <SettingsRow

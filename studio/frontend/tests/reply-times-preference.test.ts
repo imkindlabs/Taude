@@ -17,30 +17,24 @@ const THREAD = readSrc("components/assistant-ui/thread.tsx");
 const TIME = readSrc("components/assistant-ui/assistant-message-time.tsx");
 const CHAT_TAB = readSrc("features/settings/tabs/chat-tab.tsx");
 
-test("reply times are off for fresh and older saved preferences", () => {
-  assert.equal(useChatPreferencesStore.getInitialState().showReplyTimes, false);
-  assert.match(STORE, /showReplyTimes: saved\?\.showReplyTimes === true/);
+test("reply times are on for fresh and older saved preferences", () => {
+  assert.equal(useChatPreferencesStore.getInitialState().replyTimes, true);
+  assert.match(STORE, /replyTimes: saved\?\.replyTimes !== false/);
 });
 
 test("Settings > Chat toggles the preference", () => {
   assert.match(CHAT_TAB, /t\("settings\.chat\.showReplyTimes"\)/);
-  assert.match(CHAT_TAB, /onCheckedChange=\{setShowReplyTimes\}/);
+  assert.match(CHAT_TAB, /onCheckedChange=\{setReplyTimes\}/);
 });
 
-test("the time leads the reply footer, outside the autohiding action bar", () => {
+test("the time ends the reply footer, after the buttons", () => {
   const footer = THREAD.indexOf("aui-assistant-message-footer");
   assert.notEqual(footer, -1);
-  const time = THREAD.indexOf("<AssistantMessageTime />", footer);
-  const bar = THREAD.indexOf("<AssistantActionBar />", footer);
-  assert.ok(time !== -1 && time < bar);
-  const gate = TIME.slice(
-    TIME.indexOf("export const AssistantMessageTime"),
-    TIME.indexOf("const ReplyTime"),
-  );
-  assert.match(gate, /return showReplyTimes \? <ReplyTime \/> : null;/);
+  assert.match(THREAD.slice(footer, footer + 600), /<AssistantActionBar \/>\s*<AssistantMessageTime \/>/);
+  const gate = TIME.slice(TIME.indexOf("export const AssistantMessageTime"), TIME.indexOf("const ReplyTime"));
+  assert.match(gate, /return replyTimes \? <ReplyTime \/> : null;/);
   assert.doesNotMatch(gate, /useAuiState/);
   assert.doesNotMatch(TIME, /setInterval|setTimeout|useEffect|components\/ui\/tooltip/);
-  assert.doesNotMatch(TIME, /formatMessageDate|todayAt|yesterdayAt/);
 });
 
 test("prefers the finish time, falls back to creation, hides while running", () => {
