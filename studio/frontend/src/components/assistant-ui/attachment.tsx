@@ -5,6 +5,7 @@
 
 import "@/i18n/en/surfaces";
 // Avatar removed — caused circular crop on image thumbnails
+import { Passage } from "@/components/assistant-ui/passage";
 import {
   AttachmentCardPreview,
   attachmentPreview,
@@ -237,6 +238,7 @@ const AnnotationsAttachmentUI: FC<{ annotations: DocumentAnnotations; isComposer
   const count = annotations.items.length;
   const label = count === 1 ? t("browser.annotate.countOne") : t("browser.annotate.countMany", { count });
   const kind = attachmentFileKind(annotations.file, undefined);
+  if (annotations.chat && !isComposer) return <SentQuotes items={annotations.items} />;
   return (
     <AttachmentPrimitive.Root className="aui-attachment-root group/attachment-card relative">
       <HoverCard openDelay={120} closeDelay={80}>
@@ -292,6 +294,24 @@ const AnnotationsAttachmentUI: FC<{ annotations: DocumentAnnotations; isComposer
     </AttachmentPrimitive.Root>
   );
 };
+
+/** Passages of the chat you replied to: always readable, each above your reply to it. */
+const SentQuotes: FC<{ items: DocumentAnnotations["items"] }> = ({ items }) => (
+  <AttachmentPrimitive.Root className="aui-sent-quotes flex max-w-[min(32rem,100%)] flex-col gap-2 rounded-xl bg-wash-5 px-3.5 py-2.5 text-left">
+    {items.map((item, index) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed once sent
+      <div key={index} className="flex min-w-0 flex-col gap-1 text-sm leading-snug">
+        <blockquote
+          title={item.quote}
+          className="line-clamp-2 whitespace-pre-wrap break-words border-l-2 border-wash-20 pl-2.5 text-muted-foreground"
+        >
+          <Passage text={item.quote} />
+        </blockquote>
+        {item.request ? <span className="whitespace-pre-wrap break-words">{item.request}</span> : null}
+      </div>
+    ))}
+  </AttachmentPrimitive.Root>
+);
 
 type PastedTextVariant = "card" | "row" | "pill";
 

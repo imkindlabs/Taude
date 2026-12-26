@@ -7915,9 +7915,9 @@ export const en = {
     removeAudio: "Remove audio",
     quotes: {
       toolbar: "Selected text actions",
-      addToChat: "Add to chat",
+      addToChat: "Quote",
       askInSideChat: "Ask in side chat",
-      commentPlaceholder: "Add an optional comment…",
+      commentPlaceholder: "Reply to this…",
       remove: "Remove quote",
       removeAll: "Remove all",
       viewAll: "View all",

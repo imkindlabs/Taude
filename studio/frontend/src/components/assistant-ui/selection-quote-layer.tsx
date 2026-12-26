@@ -18,11 +18,13 @@ import { createPortal } from "react-dom";
 
 import {
   type Box,
-  CommentForm,
   Mark,
   SURFACE,
 } from "@/features/browser/annotate-parts";
 import { panelViewsAvailable } from "@/features/browser";
+import { QuoteNote } from "@/components/assistant-ui/quote-note";
+import { takeWholeFormulas, textWithFormulas } from "@/features/chat/quotes/passage-text";
+import { paintPassages } from "@/features/chat/quotes/quote-paint";
 import { normalizeQuoteText } from "@/features/chat/quotes/quote-prompt";
 import { useInDetachedChat } from "@/features/chat/runtime-provider";
 import { askInSideChat } from "@/features/chat/side-chat-return";
@@ -38,6 +40,7 @@ import {
 import { useVoiceSettingsStore } from "@/features/settings/stores/voice-settings-store";
 import { useT } from "@/i18n";
 import { ReadAloudIcon } from "@/lib/action-bar-icons";
+import { MicIcon } from "@/lib/mic-icon";
 import { cn } from "@/lib/utils";
 
 const REPLY_SELECTOR = ".aui-assistant-message-content";
@@ -82,6 +85,7 @@ export function pickReplySelection(
     last,
     last === selected.endContainer ? selected.endOffset : last.length,
   );
+  takeWholeFormulas(range);
   if (
     range.compareBoundaryPoints(Range.START_TO_START, selected) !== 0 ||
     range.compareBoundaryPoints(Range.END_TO_END, selected) !== 0
@@ -89,7 +93,7 @@ export function pickReplySelection(
     selection.removeAllRanges();
     selection.addRange(range);
   }
-  const text = normalizeQuoteText(selection.toString());
+  const text = normalizeQuoteText(textWithFormulas(range) ?? selection.toString());
   return text ? { text, range: range.cloneRange() } : null;
 }
 
@@ -126,6 +130,10 @@ function selectedTextNodes(range: Range): Text[] {
 function textRects(range: Range): DOMRect[] {
   const rects: DOMRect[] = [];
   for (const text of selectedTextNodes(range)) {
+    // A formula's hidden twin, for screen readers.
+    if (text.parentElement?.closest(".katex-mathml")) {
+      continue;
+    }
     const piece = document.createRange();
     piece.selectNodeContents(text);
     if (text === range.startContainer) {
@@ -182,7 +190,9 @@ export const SelectionQuoteLayer: FC<{
   const [picked, setPicked] = useState<Picked | null>(null);
   const [, setFrame] = useState(0);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const listeningRef = useRef(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const quotes = useSelectionQuotes(
     (s) => s.byThread[threadKey] ?? EMPTY_QUOTES,
   );
@@ -212,7 +222,8 @@ export const SelectionQuoteLayer: FC<{
     },
     [session],
   );
-  // Layout effect: the first keystroke after Add to chat must land in the form.
+  const speak = session?.threadKey === threadKey && session.speak === true;
+  // Layout effect: the first keystroke after Quote must land in the form.
   useLayoutEffect(() => {
     if (editingId) {
       inputRef.current?.focus();
@@ -235,7 +246,13 @@ export const SelectionQuoteLayer: FC<{
   const closeEditor = useCallback(() => {
     const store = useSelectionQuotes.getState();
     const open = store.editing;
-    if (open?.threadKey === threadKey) {
+    if (open?.threadKey !== threadKey) {
+      return;
+    }
+    // Escape: a passage just picked goes, one with a reply keeps the reply it had.
+    if (store.byThread[threadKey]?.some((quote) => quote.id === open.id && quote.fresh)) {
+      store.remove(threadKey, open.id);
+    } else {
       store.openEditor(null);
     }
   }, [threadKey]);
@@ -243,9 +260,9 @@ export const SelectionQuoteLayer: FC<{
   const saveComment = useCallback(() => {
     if (editingId) {
       useSelectionQuotes.getState().setComment(threadKey, editingId, draft);
+      useSelectionQuotes.getState().openEditor(null);
     }
-    closeEditor();
-  }, [closeEditor, draft, editingId, threadKey]);
+  }, [draft, editingId, threadKey]);
 
   useEffect(() => {
     let pointerActive = false;
@@ -337,6 +354,10 @@ export const SelectionQuoteLayer: FC<{
   const closeRef = useRef(closeEditor);
   useLayoutEffect(() => {
     saveRef.current = () => {
+      // What is being said would be lost with the box.
+      if (listeningRef.current) {
+        return;
+      }
       if (useSelectionQuotes.getState().editing?.threadKey === threadKey) {
         saveComment();
       }
@@ -397,6 +418,32 @@ export const SelectionQuoteLayer: FC<{
     }
   });
 
+  // Where the toolbar stood, and never off the chat while the passage scrolls by.
+  useLayoutEffect(() => {
+    const el = noteRef.current;
+    const bounds = viewportRef.current?.getBoundingClientRect();
+    if (!el || !editingRange || !bounds) {
+      return;
+    }
+    place(el, textRects(editingRange)[0] ?? editingRange.getBoundingClientRect(), bounds);
+    const top = Number.parseFloat(el.style.top);
+    const lowest = bounds.bottom - el.offsetHeight - GAP;
+    el.style.top = `${Math.round(Math.max(bounds.top + GAP, Math.min(top, lowest)))}px`;
+  });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: painted again when a passage is added, opened or removed.
+  useEffect(
+    () =>
+      paintPassages(threadKey, {
+        open: editingRange,
+        quoted: quotes.flatMap((quote) => {
+          const range = quote.id === editingId ? null : liveQuoteRange(quote.id);
+          return range ? [range] : [];
+        }),
+      }),
+    [threadKey, quotes, editingId],
+  );
+
   const aui = useAui();
   const ttsEnabled = useVoiceSettingsStore((s) => s.ttsEnabled);
   // The reply's own Read aloud, so its voice routing applies; the adapter swaps in the selection.
@@ -434,32 +481,29 @@ export const SelectionQuoteLayer: FC<{
     setPicked(null);
   }, [picked]);
 
-  const addToChat = useCallback(() => {
+  const quotePicked = useCallback((speakNote: boolean) => {
     if (!picked) {
       return;
     }
     const store = useSelectionQuotes.getState();
-    const id = store.add(threadKey, picked.text, picked.range);
-    store.openEditor({ threadKey, id });
+    const id = store.add(threadKey, picked.text, picked.range, true);
+    store.openEditor({ threadKey, id, speak: speakNote });
     document.getSelection()?.removeAllRanges();
     setPicked(null);
   }, [picked, threadKey]);
 
   const viewport = viewportRef.current;
-  const layer = viewport
-    ? { width: viewport.scrollWidth, height: viewport.scrollHeight }
-    : null;
-  const editingBox =
-    viewport && editingRange ? markBox(editingRange, viewport) : null;
+  const button =
+    "flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none";
 
   return (
     <>
-      {viewport && layer
+      {viewport
         ? createPortal(
             // In the scroller: marks scroll with the reply and stay under the composer.
             <div className="aui-selection-annotations pointer-events-none absolute top-0 left-0 z-20 size-0 overflow-visible">
               {quotes.map((quote, index) => {
-                const range = liveQuoteRange(quote.id);
+                const range = quote.id === editingId ? null : liveQuoteRange(quote.id);
                 const box = range ? markBox(range, viewport) : null;
                 return box ? (
                   <Mark
@@ -481,20 +525,34 @@ export const SelectionQuoteLayer: FC<{
                   />
                 ) : null;
               })}
-              {editing && editingBox ? (
-                <CommentForm
-                  key={editing.id}
-                  inputRef={inputRef}
-                  box={editingBox}
-                  layer={layer}
-                  draft={draft}
-                  onDraft={setDraft}
-                  onSave={saveComment}
-                  placeholder={t("chatComposer.quotes.commentPlaceholder")}
-                />
-              ) : null}
             </div>,
             viewport,
+          )
+        : null}
+      {editing && editingRange
+        ? createPortal(
+            <div
+              key={editing.id}
+              ref={noteRef}
+              data-annotate-ui=""
+              role="dialog"
+              aria-label={t("chatComposer.quotes.toolbar")}
+              className={cn(
+                "fixed z-50 w-[min(calc(24rem*var(--ui-space-scale,1)),calc(100vw-1rem))] animate-in rounded-xl p-3 fade-in-0 zoom-in-95 duration-150",
+                SURFACE,
+              )}
+            >
+              <QuoteNote
+                text={editing.text}
+                draft={draft}
+                onDraft={setDraft}
+                onSave={saveComment}
+                speak={speak}
+                listeningRef={listeningRef}
+                inputRef={inputRef}
+              />
+            </div>,
+            document.body,
           )
         : null}
       {picked && !editing
@@ -504,7 +562,7 @@ export const SelectionQuoteLayer: FC<{
               role="toolbar"
               aria-label={t("chatComposer.quotes.toolbar")}
               className={cn(
-                "unsloth-selection-toolbar fixed z-50 flex h-10 items-center rounded-full px-1 text-sm",
+                "unsloth-selection-toolbar fixed z-50 flex items-center gap-0.5 rounded-lg p-1 text-sm",
                 SURFACE,
               )}
               style={{ left: 0, top: 0, visibility: "hidden" }}
@@ -512,49 +570,33 @@ export const SelectionQuoteLayer: FC<{
               onPointerDown={(event) => event.preventDefault()}
               onMouseDown={(event) => event.preventDefault()}
             >
-              <button
-                type="button"
-                className="flex h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-2.5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none dark:hover:bg-neutral-700 dark:focus-visible:bg-neutral-700"
-                onClick={addToChat}
-              >
+              {!inSideChat && panelViewsAvailable() ? (
+                <button type="button" data-ask-in-side-chat="" className={button} onClick={askPickedInSideChat}>
+                  {t("chatComposer.quotes.askInSideChat")}
+                </button>
+              ) : null}
+              <button type="button" data-quote-pick="" className={button} onClick={() => quotePicked(false)}>
                 {t("chatComposer.quotes.addToChat")}
               </button>
-              {!inSideChat && panelViewsAvailable() ? (
-                <>
-                  <span
-                    aria-hidden={true}
-                    className="mx-0.5 h-4 w-px bg-border dark:bg-neutral-600"
-                  />
-                  <button
-                    type="button"
-                    data-ask-in-side-chat=""
-                    className="flex h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-2.5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none dark:hover:bg-neutral-700 dark:focus-visible:bg-neutral-700"
-                    onClick={askPickedInSideChat}
-                  >
-                    {t("chatComposer.quotes.askInSideChat")}
-                  </button>
-                </>
-              ) : null}
+              <button
+                type="button"
+                aria-label="Quote and speak your reply"
+                title="Quote and speak your reply"
+                className={cn(button, "w-7 justify-center px-0")}
+                onClick={() => quotePicked(true)}
+              >
+                <MicIcon className="size-4" />
+              </button>
               {ttsEnabled ? (
-                <>
-                  <span
-                    aria-hidden={true}
-                    className="mx-0.5 h-4 w-px bg-border dark:bg-neutral-600"
-                  />
-                  <button
-                    type="button"
-                    aria-label={t("messageActions.readAloud")}
-                    title={t("messageActions.readAloud")}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none dark:hover:bg-neutral-700 dark:focus-visible:bg-neutral-700"
-                    onClick={readAloud}
-                  >
-                    <HugeiconsIcon
-                      icon={ReadAloudIcon}
-                      strokeWidth={1.75}
-                      className="size-4"
-                    />
-                  </button>
-                </>
+                <button
+                  type="button"
+                  aria-label={t("messageActions.readAloud")}
+                  title={t("messageActions.readAloud")}
+                  className={cn(button, "w-7 justify-center px-0")}
+                  onClick={readAloud}
+                >
+                  <HugeiconsIcon icon={ReadAloudIcon} strokeWidth={1.75} className="size-4" />
+                </button>
               ) : null}
             </div>,
             document.body,

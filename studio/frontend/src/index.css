@@ -7383,6 +7383,22 @@ html.dark .translate-page .hub-tab-toggle-pill {
 	color: #1a1a1a;
 }
 
+/* Quoted passages: a wash of the "on" blue, stronger while its reply is being written. */
+::highlight(bleep-quote) {
+	background-color: color-mix(in srgb, var(--switched-on-fill) calc(18% * var(--contrast-wash-gain, 1)), transparent);
+}
+
+::highlight(bleep-quote-open) {
+	background-color: color-mix(in srgb, var(--switched-on-fill) calc(42% * var(--contrast-wash-gain, 1)), transparent);
+}
+
+/* The ring is as wide as the voice is loud. */
+.quote-mic-listening {
+	background-color: color-mix(in srgb, var(--switched-on-fill) 22%, transparent) !important;
+	box-shadow: 0 0 0 calc(var(--voice, 0) * 5px) color-mix(in srgb, var(--switched-on-fill) 30%, transparent);
+	transition: box-shadow 90ms linear;
+}
+
 /* No border: light uses the chatbox's own material; dark sits one step above --card, since it
    floats over --card, with a page-coloured halo shadow. */
 .find-bar-surface {

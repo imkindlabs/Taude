@@ -45,7 +45,7 @@ export function Mark({
         <div
           className={cn(
             "absolute animate-in rounded-md border-[1.5px] border-dashed border-wash-60 bg-wash-5 fade-in-0 duration-150",
-            onPaper && "dark:border-primary dark:bg-primary/10",
+            onPaper && "dark:border-switched-on-fill dark:bg-switched-on-fill/10",
           )}
           style={box}
         />
@@ -58,7 +58,7 @@ export function Mark({
         onClick={onOpen}
         disabled={!onOpen}
         className={cn(
-          "pointer-events-auto absolute flex animate-in cursor-pointer items-center justify-center rounded-full rounded-bl-[4px] bg-primary font-semibold tabular-nums text-primary-foreground shadow-md ring-2 ring-background transition-transform fade-in-0 zoom-in-50 duration-150 hover:scale-110 disabled:cursor-default",
+          "pointer-events-auto absolute flex animate-in cursor-pointer items-center justify-center rounded-lg rounded-bl-[3px] bg-switched-on-fill font-semibold tabular-nums text-white shadow-md ring-2 ring-background transition-transform fade-in-0 zoom-in-50 duration-150 hover:scale-110 disabled:cursor-default",
           compact ? "size-6 text-ui-11" : "size-8 text-ui-13",
         )}
         style={
@@ -77,7 +77,7 @@ export function Mark({
 export const SURFACE =
   "border border-border bg-background text-foreground shadow-[0_8px_28px_-6px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-neutral-800 dark:text-white dark:shadow-[0_12px_40px_-4px_rgba(0,0,0,0.85),0_4px_12px_-2px_rgba(0,0,0,0.6)]";
 
-function useCommentDictation(draft: string, onDraft: (value: string) => void) {
+export function useCommentDictation(draft: string, onDraft: (value: string) => void) {
   const t = useT();
   const session = useRef<ReturnType<StudioDictationAdapter["listen"]> | null>(
     null,
@@ -118,7 +118,7 @@ function useCommentDictation(draft: string, onDraft: (value: string) => void) {
     }
   };
   const stop = () => void session.current?.stop();
-  return { listening, toggle: () => (listening ? stop() : start()) };
+  return { listening, start, stop, toggle: () => (listening ? stop() : start()) };
 }
 
 export function CommentForm({
@@ -166,7 +166,7 @@ export function CommentForm({
         onSave();
       }}
       className={cn(
-        "pointer-events-auto absolute flex h-12 animate-in items-center gap-2 rounded-full pr-1.5 pl-5 fade-in-0 zoom-in-95 duration-150",
+        "pointer-events-auto absolute flex h-12 animate-in items-center gap-2 rounded-xl pr-1.5 pl-4 fade-in-0 zoom-in-95 duration-150",
         SURFACE,
       )}
       style={{ top, left, width }}
@@ -184,7 +184,7 @@ export function CommentForm({
           type="submit"
           aria-label={t("browser.annotate.save")}
           title={t("browser.annotate.save")}
-          className="flex size-9 shrink-0 animate-in cursor-pointer items-center justify-center rounded-full bg-action text-background transition-opacity fade-in-0 zoom-in-75 duration-150 hover:opacity-90"
+          className="flex size-9 shrink-0 animate-in cursor-pointer items-center justify-center rounded-lg bg-action text-background transition-opacity fade-in-0 zoom-in-75 duration-150 hover:opacity-90"
         >
           <HugeiconsIcon
             icon={Tick02Icon}
@@ -203,9 +203,9 @@ export function CommentForm({
             inputRef.current?.focus();
           }}
           className={cn(
-            "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-white",
+            "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-white",
             dictation.listening &&
-              "animate-pulse bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary dark:hover:text-primary-foreground",
+              "animate-pulse bg-switched-on-fill text-white hover:bg-switched-on-fill hover:text-white dark:bg-switched-on-fill dark:text-white dark:hover:bg-switched-on-fill dark:hover:text-white",
           )}
         >
           <MicIcon className="size-4.5" />

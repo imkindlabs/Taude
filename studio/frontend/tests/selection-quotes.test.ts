@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { useSelectionQuotes } from "../src/features/chat/quotes/selection-quotes-store.ts";
+import { passagePieces } from "../src/features/chat/quotes/passage-pieces.ts";
+import { settledQuotes, useSelectionQuotes } from "../src/features/chat/quotes/selection-quotes-store.ts";
 import {
   annotationsContentText,
   parseAnnotationsContent,
@@ -54,8 +55,6 @@ test("quotes are staged after the send gates, before the queue branch", () => {
     stage > source.indexOf("if (disabled || shouldBlockSend()) {", submit),
   );
   assert.ok(stage < source.indexOf("const liveThreadIsRunning =", stage));
-  const layer = readSrc("components/assistant-ui/selection-quote-layer.tsx");
-  assert.match(layer, /<Mark\b[\s\S]*<CommentForm\b/);
 });
 
 test("Read aloud speaks the selection once, and never a stale one", async () => {
@@ -111,4 +110,42 @@ test("a whole-paragraph selection is read from its text, not from the next block
     layer,
     /!\(text === range\.endContainer && range\.endOffset === 0\)/,
   );
+});
+
+test("a passage joins the message once its reply is done; Escape before that drops it", () => {
+  const store = useSelectionQuotes.getState();
+  const kept = store.add("c", "kept", null, true);
+  store.openEditor({ threadKey: "c", id: kept, speak: true });
+  assert.deepEqual(settledQuotes(useSelectionQuotes.getState().byThread.c), []);
+  store.setComment("c", kept, "why?");
+  store.openEditor(null);
+  assert.deepEqual(settledQuotes(useSelectionQuotes.getState().byThread.c), [{ id: kept, text: "kept", comment: "why?" }]);
+  const dropped = store.add("c", "dropped", null, true);
+  store.openEditor({ threadKey: "c", id: dropped });
+  store.remove("c", dropped);
+  assert.equal(useSelectionQuotes.getState().editing, null);
+  assert.equal(settledQuotes(useSelectionQuotes.getState().byThread.c).length, 1);
+  store.clear("c");
+  assert.match(
+    readSrc("components/assistant-ui/selection-quote-layer.tsx"),
+    /quote\.id === open\.id && quote\.fresh\)\) \{\s*store\.remove\(threadKey, open\.id\);/,
+  );
+});
+
+test("a quoted formula is drawn, and money is not a formula", () => {
+  assert.deepEqual(passagePieces("The balance is $P \\cdot 1.05^{19}$, more."), [
+    { text: "The balance is ", formula: false },
+    { text: "P \\cdot 1.05^{19}", formula: true },
+    { text: ", more.", formula: false },
+  ]);
+  assert.deepEqual(passagePieces("$$\nE = mc^2\n$$"), [{ text: "E = mc^2", formula: true }]);
+  for (const plain of ["It costs $5 and $10 more", "from $20$30", "no formula", "$ x_1 $"]) {
+    assert.deepEqual(passagePieces(plain), [{ text: plain, formula: false }]);
+  }
+});
+
+test("closing the box never throws away what is still being said", () => {
+  const layer = readSrc("components/assistant-ui/selection-quote-layer.tsx");
+  assert.match(layer, /if \(listeningRef\.current\) \{\s*return;/);
+  assert.match(readSrc("components/assistant-ui/quote-note.tsx"), /saveOnceWritten\.current = true;\s*stop\(\);/);
 });

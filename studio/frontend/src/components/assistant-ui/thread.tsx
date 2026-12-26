@@ -55,7 +55,7 @@ import { VoiceShortcuts } from "@/components/assistant-ui/voice-shortcuts";
 import { SelectionQuoteLayer } from "@/components/assistant-ui/selection-quote-layer";
 import { ComposerQuoteChips } from "@/components/assistant-ui/composer-quote-chips";
 import { createAnnotationsFile } from "@/features/chat/utils/document-annotations";
-import { useSelectionQuotes } from "@/features/chat/quotes/selection-quotes-store";
+import { settledQuotes, useSelectionQuotes } from "@/features/chat/quotes/selection-quotes-store";
 import { CompactionDivider } from "@/components/assistant-ui/compaction-divider";
 import { ModelSwitchCaption } from "@/components/assistant-ui/model-switch-caption";
 import {
@@ -4196,7 +4196,7 @@ const Composer: FC<{
     }
   }, [queueBranchReady, promptQueueThreadIds]);
   const quoteCount = useSelectionQuotes(
-    (s) => s.byThread[composerIdentity]?.length ?? 0,
+    (s) => settledQuotes(s.byThread[composerIdentity]).length,
   );
   // An image edit sends its own wrapped prompt.
   const hasQuotes = quoteCount > 0 && !overlay;

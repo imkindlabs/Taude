@@ -10,8 +10,3 @@ export function normalizeQuoteText(text: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
-
-export function quoteChipLabel(text: string, max = 48): string {
-  const flat = normalizeQuoteText(text).replace(/\s+/g, " ");
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
-}
