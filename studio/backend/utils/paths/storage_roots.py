@@ -20,6 +20,7 @@ import tempfile
 
 from loggers import get_logger
 from utils.account_context import current_account, is_owner_context
+from utils.brand import BRAND_NAME
 from utils.paths.path_utils import drop_appledouble_metadata, host_normalize_path
 from utils.paths.private_tmp import private_tmp_dir, private_tmp_path
 from utils.scan_memo import memoized
@@ -373,7 +374,7 @@ def documents_root() -> Path:
 def shared_project_workspaces_root() -> Path:
     """Default/environment shared base; an owner's saved projects folder may live elsewhere."""
     override = (os.environ.get("UNSLOTH_STUDIO_PROJECTS_HOME") or "").strip()
-    return Path(override).expanduser() if override else documents_root() / "Unsloth Studio"
+    return Path(override).expanduser() if override else documents_root() / BRAND_NAME
 
 
 def project_workspaces_root() -> Path:

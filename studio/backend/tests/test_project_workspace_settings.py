@@ -80,7 +80,7 @@ def _folder(tmp_path: Path, name: str) -> Path:
 
 
 def test_default_status_does_not_create_a_project_folder(tmp_path):
-    expected = tmp_path / "Documents" / "Unsloth Studio" / "Projects"
+    expected = tmp_path / "Documents" / "Bleep" / "Projects"
     status = settings.get_projects_home_status()
     assert Path(status["projects_home"]) == expected
     assert status["source"] == "default"

@@ -258,6 +258,7 @@ def _build_silent_roots() -> "tuple[tuple[str, ...], tuple[str, ...]]":
 def _project_silent_roots() -> "tuple[str, ...]":
     """A saved home chooses where to create projects, not access to its other contents."""
     from utils.account_context import is_owner_context
+    from utils.brand import BRAND_NAME
     from utils.paths.storage_roots import documents_root, project_workspaces_root
 
     if not is_owner_context():
@@ -267,7 +268,7 @@ def _project_silent_roots() -> "tuple[str, ...]":
     roots = [
         os.path.expanduser(override)
         if override
-        else str(documents_root() / "Unsloth Studio" / "Projects")
+        else str(documents_root() / BRAND_NAME / "Projects")
     ]
     if not _studio_db_exists():
         return tuple(roots)

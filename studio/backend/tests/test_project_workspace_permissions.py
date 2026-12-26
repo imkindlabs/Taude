@@ -63,7 +63,7 @@ def test_saved_project_homes_allow_only_created_project_directories(project_home
 def test_default_and_environment_project_grants_stay_unchanged(
     project_homes, tmp_path, monkeypatch
 ):
-    default = storage_roots.documents_root() / "Unsloth Studio" / "Projects"
+    default = storage_roots.documents_root() / "Bleep" / "Projects"
     assert gate._path_needs_approval(str(default / "output.txt"), writing = True) is False
     override = tmp_path / "operator-projects"
     monkeypatch.setenv("UNSLOTH_STUDIO_PROJECTS_HOME", str(override))
