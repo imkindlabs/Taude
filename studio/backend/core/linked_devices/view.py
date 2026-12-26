@@ -1,0 +1,286 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""Saved messages in the small shape a phone draws: long tool results are cut, pictures are links."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from typing import Any, Optional
+
+from core.linked_devices.folding import RunFold, split_thinking
+
+RESULT_CHARS = 6_000
+ARGS_CHARS = 12_000
+TEXT_CHARS = 400_000
+
+
+def _cut(text: str, limit: int) -> tuple[str, bool]:
+    """Long results keep their start and their end: commands fail at the end."""
+    if len(text) <= limit:
+        return text, False
+    head = limit * 2 // 3
+    return f"{text[:head]}\n…\n{text[-(limit - head):]}", True
+
+
+def _args(part: dict) -> tuple[dict, bool]:
+    args = part.get("args")
+    if not isinstance(args, dict):
+        try:
+            args = json.loads(part.get("argsText") or "{}")
+        except ValueError:
+            args = {}
+    if not isinstance(args, dict):
+        args = {}
+    out, was_cut = {}, False
+    for key, value in args.items():
+        if isinstance(value, str):
+            value, cut = _cut(value, ARGS_CHARS)
+            was_cut = was_cut or cut
+        elif len(json.dumps(value, ensure_ascii = False, default = str)) > ARGS_CHARS:
+            value, was_cut = "…", True
+        out[key] = value
+    return out, was_cut
+
+
+def _result(result: Any) -> tuple[Optional[str], list[dict]]:
+    if result is None:
+        return None, []
+    if isinstance(result, str):
+        return result, []
+    if isinstance(result, dict):
+        pictures = [
+            {"src": str(i.get("url") or i.get("image") or ""), "title": str(i.get("title") or "")}
+            for i in (result.get("webImages") or [])
+            if isinstance(i, dict)
+        ]
+        text = result.get("text")
+        if isinstance(text, str):
+            return text, [p for p in pictures if p["src"]]
+    return json.dumps(result, ensure_ascii = False, default = str), []
+
+
+def _tool(part: dict, running: bool) -> dict:
+    args, cut_args = _args(part)
+    text, pictures = _result(part.get("result"))
+    provenance = part.get("provenance") if isinstance(part.get("provenance"), dict) else {}
+    outcome = provenance.get("approval_outcome")
+    view: dict = {
+        "t": "tool",
+        "id": str(part.get("toolCallId") or ""),
+        "name": str(part.get("toolName") or "tool"),
+        "args": args,
+    }
+    if text is None and isinstance(part.get("live"), str):
+        text = part["live"]
+        view["live"] = True
+    if text is not None:
+        view["out"], cut = _cut(text, RESULT_CHARS)
+        if cut or cut_args:
+            view["cut"] = True
+    if pictures:
+        view["pictures"] = pictures[:12]
+    if outcome:
+        view["state"] = "denied"
+    elif part.get("toolApprovalId") and part.get("result") is None:
+        view["state"] = "ask"
+        view["ask"] = part["toolApprovalId"]
+        if isinstance(part.get("sandboxPaths"), dict):
+            view["paths"] = part["sandboxPaths"]
+    elif part.get("result") is None:
+        view["state"] = "run" if running else "stopped"
+    else:
+        view["state"] = "failed" if _failed(text or "") else "done"
+    return view
+
+
+_EXIT = re.compile(r"(?:exit code|exited with(?: code)?|return ?code)[:\s]+(-?\d+)", re.IGNORECASE)
+
+
+def _failed(text: str) -> bool:
+    start = text.lstrip()[:200]
+    if start.startswith(("Error:", "Error ", "Traceback (most recent")):
+        return True
+    codes = _EXIT.findall(text[:300] + text[-300:])
+    return bool(codes) and codes[-1] != "0"
+
+
+def picture_name(data: str) -> str:
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()[:24]
+
+
+def _picture(value: Any, thread_id: str, message_id: str) -> Optional[dict]:
+    if not isinstance(value, str) or not value:
+        return None
+    if value.startswith("data:"):
+        link = f"/api/linked/threads/{thread_id}/messages/{message_id}/pictures/{picture_name(value)}"
+        return {"t": "image", "src": link}
+    return {"t": "image", "src": value}
+
+
+def _attachments(message: dict) -> list[dict]:
+    parts = []
+    for attachment in message.get("attachments") or []:
+        if not isinstance(attachment, dict):
+            continue
+        pictures = [
+            p
+            for p in (attachment.get("content") or [])
+            if isinstance(p, dict) and p.get("type") == "image"
+        ]
+        name = str(attachment.get("name") or "")
+        if pictures:
+            for part in pictures:
+                view = _picture(part.get("image"), message["threadId"], message["id"])
+                if view:
+                    parts.append({**view, "name": name})
+            continue
+        size = attachment.get("size")
+        parts.append(
+            {
+                "t": "file",
+                "name": name or "File",
+                "kind": str(attachment.get("contentType") or attachment.get("type") or ""),
+                **({"size": size} if isinstance(size, int) else {}),
+            }
+        )
+    return parts
+
+
+def _parts(message: dict, running: bool) -> list[dict]:
+    content = message.get("content")
+    if isinstance(content, str):
+        content = [{"type": "text", "text": content}]
+    out: list[dict] = []
+    for part in split_thinking([p for p in content or [] if isinstance(p, dict)]):
+        kind = part.get("type")
+        if kind == "text" and str(part.get("text") or "").strip():
+            out.append({"t": "text", "x": str(part["text"])[:TEXT_CHARS]})
+        elif kind == "reasoning" and str(part.get("text") or "").strip():
+            out.append({"t": "think", "x": str(part["text"])[:TEXT_CHARS]})
+        elif kind == "tool-call":
+            out.append(_tool(part, running))
+        elif kind == "image":
+            view = _picture(part.get("image"), message["threadId"], message["id"])
+            if view:
+                out.append(view)
+        elif kind == "source" and part.get("url"):
+            out.append(
+                {"t": "source", "url": str(part["url"]), "title": str(part.get("title") or "")}
+            )
+    if out and running and out[-1]["t"] == "think":
+        out[-1]["open"] = True
+    return out
+
+
+def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
+    if running:
+        # The numbers change with every word; the phone counts for itself until they are final.
+        name = fold.model if fold is not None else None
+        return {"model": name} if name else {}
+    details = metadata.get("responseDetails")
+    details = details if isinstance(details, dict) else {}
+    timing = metadata.get("timing") if isinstance(metadata.get("timing"), dict) else {}
+    server = metadata.get("serverTimings")
+    server = server if isinstance(server, dict) else {}
+    usage = metadata.get("contextUsage") if isinstance(metadata.get("contextUsage"), dict) else {}
+    out: dict = {
+        "model": details.get("modelLabel") or details.get("modelId"),
+        "provider": details.get("providerName"),
+        "ms": details.get("durationMs") or timing.get("totalStreamTime"),
+        "tps": timing.get("tokensPerSecond") or server.get("predicted_per_second"),
+        "tokens": timing.get("tokenCount") or usage.get("completionTokens"),
+        "thought": metadata.get("reasoningDuration"),
+    }
+    incomplete = metadata.get("incomplete")
+    if isinstance(incomplete, dict) and incomplete.get("reason"):
+        out["incomplete"] = str(incomplete["reason"])
+    if fold is not None:
+        timings, used = fold.timings or {}, fold.usage or {}
+        out["model"] = out["model"] or fold.model
+        out["tps"] = out["tps"] or timings.get("predicted_per_second")
+        out["tokens"] = out["tokens"] or used.get("completion_tokens")
+        if fold.started_at and fold.last_at:
+            out["ms"] = out["ms"] or fold.last_at - fold.started_at
+        if fold.reasoning_durations:
+            out["thought"] = out["thought"] or sum(fold.reasoning_durations)
+        if fold.error:
+            out["error"] = fold.error[:600]
+        if fold.context:
+            out["context"] = fold.context
+    return {key: value for key, value in out.items() if value not in (None, "")}
+
+
+def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool = False) -> dict:
+    metadata = message.get("metadata") if isinstance(message.get("metadata"), dict) else {}
+    body = _parts(message, running)
+    if message.get("role") == "user":
+        body = [*_attachments(message), *body]
+    view = {
+        "id": message["id"],
+        "role": str(message.get("role") or ""),
+        "at": int(message.get("createdAt") or 0),
+        "parts": body,
+    }
+    details = _details(metadata, fold, running)
+    if details:
+        view["info"] = details
+    quotes = metadata.get("quotes") or metadata.get("quote")
+    if quotes:
+        view["quotes"] = quotes if isinstance(quotes, list) else [quotes]
+    if running:
+        view["running"] = True
+        if fold is not None and fold.status:
+            view["status"] = fold.status
+        if fold is not None and fold.progress:
+            view["progress"] = fold.progress
+    elif metadata.get("generationStatus") == "failed":
+        view["failed"] = True
+    return view
+
+
+def find_picture(message: dict, name: str) -> Optional[str]:
+    """The data URL a picture link stands for."""
+    pools = [message.get("content")]
+    pools += [
+        a.get("content") for a in message.get("attachments") or [] if isinstance(a, dict)
+    ]
+    for pool in pools:
+        for part in pool if isinstance(pool, list) else []:
+            data = part.get("image") if isinstance(part, dict) else None
+            if isinstance(data, str) and data.startswith("data:") and picture_name(data) == name:
+                return data
+    return None
+
+
+def changes(before: dict, after: dict) -> list[dict]:
+    """The smallest ops that turn one view of a message into the next: growing text is only added to."""
+    if before == after:
+        return []
+    rest_before = {k: v for k, v in before.items() if k != "parts"}
+    rest_after = {k: v for k, v in after.items() if k != "parts"}
+    old, new = before["parts"], after["parts"]
+    if rest_before != rest_after or len(new) < len(old):
+        return [{"op": "message", "message": after}]
+    ops: list[dict] = []
+    for index, part in enumerate(new):
+        if index >= len(old):
+            ops.append({"op": "part", "id": after["id"], "i": index, "part": part})
+        elif part != old[index]:
+            grown = _grown(old[index], part)
+            ops.append(
+                {"op": "add", "id": after["id"], "i": index, "x": grown}
+                if grown
+                else {"op": "part", "id": after["id"], "i": index, "part": part}
+            )
+    return ops
+
+
+def _grown(old: dict, new: dict) -> Optional[str]:
+    if new.get("t") not in ("text", "think") or old.get("t") != new.get("t"):
+        return None
+    if {k: v for k, v in old.items() if k != "x"} != {k: v for k, v in new.items() if k != "x"}:
+        return None
+    return new["x"][len(old["x"]) :] if new["x"].startswith(old["x"]) else None
