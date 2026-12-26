@@ -1510,7 +1510,10 @@ def _graceful_shutdown(server = None):
 
     # 0. Drop the LAN listener first: it shares the loop uvicorn is about to stop.
     try:
+        from core.linked_devices import link as linked_devices
         from lan_access import close_lan_listener_lifecycle
+
+        linked_devices.stop()
         close_lan_listener_lifecycle()
     except Exception as e:
         logger.warning("Error stopping the LAN listener: %s", e)
@@ -3098,8 +3101,10 @@ def run_server(
             _remove_startup_marker()
             _remove_pid_file()
             # Embedded hosts calling run_server again need this so the old listener no longer looks live.
+            from core.linked_devices import link as _linked_devices
             from lan_access import close_lan_listener_lifecycle as _close_lan_listener
 
+            _linked_devices.stop()
             _close_lan_listener()
 
     # Embedded hosts (colab.py) may rerun run_server; clear the process-wide shutdown flags here,
@@ -3179,6 +3184,14 @@ def run_server(
     set_studio_tunnel_url_callback(lambda url: _publish_cloudflare_url(app.state, url))
     app.state.remote_access_ready = True
     app.state.lan_access_ready = True
+    import threading
+
+    from core.linked_devices import link as linked_devices
+
+    # Its own thread: finding the network's addresses must not hold up the window.
+    threading.Thread(
+        target = linked_devices.resume, args = (app,), name = "linked-devices-start", daemon = True
+    ).start()
 
     # Started even when silent so the CLI banner can read app.state.cloudflare_url.
     _cloudflare_enabled = _launch_tunnel_managed

@@ -1,0 +1,496 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""The line to a linked phone: what it seals, who gets in, and what each level may do."""
+
+import asyncio
+import base64
+import json
+import time
+
+import pytest
+
+from core.linked_devices import access, box, folding, gate, link, pairing, turns, view
+from storage import linked_devices_db as devices
+
+ASK_KEY = "735106a538c7ae52724f3121e051b15622c8154029921ee841ce0061d638f125"
+ANSWER_KEY = "ee06f6567e61b8ca0e08971f5b94e664e85065f0efc7d46b19cdca40401e6069"
+HELLO = "00000016c0d40cbe1f4036615ed010262db4ea57d4b76887e780"
+PAIRING = (
+    "bea8bad06c66ee44",
+    "f8f34a5b348d7a480daedc5b6a2eefb0f111d856aa3e4a2df2d48e6cfce16b18",
+)
+
+
+@pytest.fixture(autouse = True)
+def _fresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    devices.reset_for_tests()
+    pairing.end()
+    yield
+    pairing.end()
+    devices.reset_for_tests()
+
+
+class Phone:
+    """The other end of the line, written from the format's description."""
+
+    def __init__(self, device_id: bytes, key: bytes) -> None:
+        self.id, self.key = device_id, key
+        self.skew = 0
+
+    def ask(self, method, path, body = b"", headers = None, salt = None):
+        salt = salt or box.new_salt()
+        sealer = box.Sealer(box.ask_key(self.key, salt))
+        head = {"t": int(time.time() * 1000) + self.skew, "m": method, "p": path, "h": headers or {}}
+        sent = box.ask_header(self.id, salt) + sealer.frame(box.HEAD, json.dumps(head).encode())
+        return salt, sent + sealer.data(body) + sealer.frame(box.END)
+
+    def read(self, salt, raw):
+        opener = box.Opener(box.answer_key(self.key, salt, raw[: box.SALT_BYTES]))
+        frames = list(opener.feed(raw[box.SALT_BYTES :]))
+        assert frames[0][0] == box.HEAD
+        head = json.loads(frames[0][1])
+        return head["s"], b"".join(d for k, d in frames if k == box.DATA), opener.ended
+
+
+def call(door, body, *, method = "POST", path = gate.PATH, pieces = 1):
+    size = max(1, -(-len(body) // pieces))
+    chunks = [body[i : i + size] for i in range(0, len(body), size)] or [b""]
+    queue = [
+        {"type": "http.request", "body": c, "more_body": i < len(chunks) - 1}
+        for i, c in enumerate(chunks)
+    ]
+    sent = []
+
+    async def receive():
+        if queue:
+            return queue.pop(0)
+        await asyncio.sleep(0.05)
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "method": method, "path": path, "headers": [], "query_string": b""}
+    asyncio.run(door(scope, receive, send))
+    return sent[0]["status"], b"".join(m.get("body", b"") for m in sent[1:])
+
+
+async def _echo(scope, receive, send):
+    """Stands in for the app: says what reached it."""
+    body = b""
+    while (message := await receive())["type"] == "http.request":
+        body += message["body"]
+        if not message["more_body"]:
+            break
+    told = {
+        "path": scope["path"], "query": scope["query_string"].decode(), "method": scope["method"],
+        "device": scope["state"][gate.DEVICE_STATE]["id"], "body": base64.b64encode(body).decode(),
+        "headers": {k.decode(): v.decode() for k, v in scope["headers"]},
+    }
+    await send(
+        {"type": "http.response.start", "status": 201,
+         "headers": [(b"content-type", b"application/json"), (b"set-cookie", b"a=b")]}
+    )
+    await send({"type": "http.response.body", "body": json.dumps(told).encode()})
+
+
+@pytest.fixture
+def linked(monkeypatch):
+    monkeypatch.setattr("auth.authentication.create_access_token", lambda *_a, **_k: "token")
+    monkeypatch.setattr(gate, "_WRONG_PAUSE_SECONDS", 0)
+
+    def make(level = "full"):
+        key = box.new_key()
+        device = devices.add(
+            subject = "unsloth", name = "Pixel", model = "p", platform = "Android", level = level,
+            key = key,
+        )
+        return Phone(bytes.fromhex(device["id"]), key), device
+
+    return make
+
+
+# --- The seal ----------------------------------------------------------------------------------
+
+
+def test_frames_come_back_in_order_however_they_are_cut():
+    key = box.new_key()
+    sealer = box.Sealer(key)
+    words = bytes(range(256)) * 1000
+    raw = sealer.frame(box.HEAD, b"{}") + sealer.data(words, pack = True) + sealer.frame(box.END)
+    assert len(raw) < len(words) // 3
+    opener = box.Opener(key)
+    frames = [f for i in range(0, len(raw), 777) for f in opener.feed(raw[i : i + 777])]
+    assert frames[0] == (box.HEAD, b"{}") and frames[-1] == (box.END, b"")
+    assert b"".join(d for k, d in frames if k == box.DATA) == words
+    assert opener.ended
+
+
+@pytest.mark.parametrize("change", ["flip", "swap", "drop", "after"])
+def test_a_changed_message_does_not_open(change):
+    key = box.new_key()
+    sealer = box.Sealer(key)
+    frames = [sealer.frame(box.HEAD, b"a"), sealer.frame(box.DATA, b"b"), sealer.frame(box.END)]
+    if change == "flip":
+        frames[1] = frames[1][:-1] + bytes((frames[1][-1] ^ 1,))
+    elif change == "swap":
+        frames[0], frames[1] = frames[1], frames[0]
+    elif change == "drop":
+        del frames[1]
+    else:
+        frames.append(b"\0")
+    with pytest.raises(box.BoxError):
+        list(box.Opener(key).feed(b"".join(frames)))
+
+
+def test_a_packed_frame_cannot_grow_without_end():
+    import zlib
+
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    bomb = packer.compress(b"\0" * (box.FRAME_BYTES + 1)) + packer.flush()
+    key = box.new_key()
+    with pytest.raises(box.BoxError):
+        list(box.Opener(key).feed(box.Sealer(key).frame(box.PACKED, bomb)))
+
+
+def test_known_bytes_for_the_phone_app():
+    """The same numbers are checked by the Android app's own tests (BoxTest.kt)."""
+    key, ask, answer = bytes(range(32)), bytes(range(16)), bytes(range(16, 32))
+    assert box.ask_key(key, ask).hex() == ASK_KEY
+    assert box.answer_key(key, ask, answer).hex() == ANSWER_KEY
+    assert box.Sealer(box.ask_key(key, ask)).frame(box.HEAD, b"hello").hex() == HELLO
+    pairing_id, pairing_key = pairing.keys_for("2345678923456789")
+    assert (pairing_id.hex(), pairing_key.hex()) == PAIRING
+
+
+# --- The door ----------------------------------------------------------------------------------
+
+
+def test_a_linked_device_reaches_the_app_as_the_owner(linked):
+    phone, device = linked()
+    salt, body = phone.ask(
+        "PUT", "/api/linked/me?x=%20y", b"hi" * 50_000,
+        {"content-type": "text/x", "authorization": "Bearer mine", "cookie": "c"},
+    )
+    status, raw = call(gate.DeviceGate(_echo), body, pieces = 9)
+    code, data, ended = phone.read(salt, raw)
+    told = json.loads(data)
+    assert (status, code, ended) == (200, 201, True)
+    assert told["path"] == "/api/linked/me" and told["query"] == "x=%20y"
+    assert told["device"] == device["id"]
+    assert base64.b64decode(told["body"]) == b"hi" * 50_000
+    # Its own Authorization and cookies never reach the app.
+    assert told["headers"] == {"host": "127.0.0.1", "authorization": "Bearer token", "content-type": "text/x"}
+
+
+def test_everyone_else_gets_the_same_empty_answer(linked):
+    phone, device = linked()
+    door = gate.DeviceGate(_echo)
+    stranger = Phone(phone.id, box.new_key())
+    unknown = Phone(b"\1" * 8, phone.key)
+    bodies = [stranger.ask("GET", "/api/linked/me")[1], unknown.ask("GET", "/api/linked/me")[1],
+              b"", b"BLP1", b"x" * 500]
+    answers = {call(door, body) for body in bodies}
+    answers.add(call(door, phone.ask("GET", "/api/linked/me")[1], method = "GET"))
+    answers.add(call(door, phone.ask("GET", "/api/linked/me")[1], path = "/"))
+    assert answers == {(404, b"")}
+    devices.remove(device["id"])
+    assert call(door, phone.ask("GET", "/api/linked/me")[1]) == (404, b"")
+
+
+def test_a_recorded_request_does_not_work_twice(linked):
+    phone, _device = linked()
+    door = gate.DeviceGate(_echo)
+    _salt, body = phone.ask("GET", "/api/linked/me")
+    assert call(door, body)[0] == 200
+    assert call(door, body) == (404, b"")
+    assert call(door.via("away"), body) == (404, b"")
+
+
+def test_a_wrong_clock_is_told_the_time(linked):
+    phone, _device = linked()
+    phone.skew = -3_600_000
+    salt, body = phone.ask("GET", "/api/linked/me")
+    code, data, _ended = phone.read(salt, call(gate.DeviceGate(_echo), body)[1])
+    assert code == 425
+    assert abs(json.loads(data)["now"] - time.time() * 1000) < 5_000
+
+
+@pytest.mark.parametrize(
+    ("level", "method", "path", "allowed"),
+    [
+        ("watch", "GET", "/api/linked/home", True),
+        ("watch", "POST", "/api/linked/turn", False),
+        ("watch", "POST", "/api/linked/approve", False),
+        ("chat", "POST", "/api/linked/approve", True),
+        ("chat", "POST", "/api/linked/load", False),
+        ("full", "POST", "/api/linked/load", True),
+        ("full", "POST", "/api/chat/projects/p1/git/push", True),
+        ("chat", "POST", "/api/chat/projects/p1/git/push", False),
+        ("full", "POST", "/api/chat/projects/p1/git/worktrees", False),
+    ],
+)
+def test_levels(linked, level, method, path, allowed):
+    phone, _device = linked(level)
+    salt, body = phone.ask(method, path)
+    code, _data, _ended = phone.read(salt, call(gate.DeviceGate(_echo), body)[1])
+    assert code == (201 if allowed else 403)
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("PUT", "/api/chat/projects/p1/working-folder"),
+        ("DELETE", "/api/chat/projects/p1/working-folder"),
+        ("PATCH", "/api/chat/threads/t1"),
+        ("PUT", "/api/chat/settings"),
+        ("POST", "/api/inference/tool-confirm"),
+        ("POST", "/api/inference/chat-runs"),
+        ("POST", "/v1/chat/completions"),
+        ("GET", "/api/linked-devices"),
+        ("POST", "/api/linked-devices/code"),
+        ("GET", "/api/auth/api-keys"),
+        ("POST", "/api/auth/change-password"),
+        ("GET", "/api/providers/"),
+        ("POST", "/api/github/token"),
+        ("PUT", "/api/settings/trusted-tool-folders"),
+        ("GET", "/api/chat/export"),
+        ("GET", "/api/linked/threads/%2e%2e%2f%2e%2e%2fauth"),
+        ("GET", "/api/linked/threads/../../auth/api-keys"),
+        ("GET", "//api/linked/me"),
+        ("GET", "/api/linked/me/"),
+        ("get", "/api/linked/me"),
+    ],
+)
+def test_no_level_may_touch_the_lock_the_keys_or_the_settings(method, path):
+    assert access.needed_level(method, path) is None
+    assert not any(access.may(level, method, path) for level in access.LEVELS)
+
+
+# --- Linking -----------------------------------------------------------------------------------
+
+
+def _use_code(door, code, nonce = b"n" * 16, path = "/link"):
+    pairing_id, key = pairing.keys_for(pairing.clean_code(code))
+    phone = Phone(pairing_id, key)
+    salt, body = phone.ask(
+        "POST", path, json.dumps({"nonce": nonce.hex(), "name": "Ada's phone", "model": "Pixel 9"}).encode()
+    )
+    status, raw = call(door, body)
+    return phone.read(salt, raw) if status == 200 else (status, raw, None)
+
+
+def test_a_code_links_one_phone_once(linked, monkeypatch):
+    monkeypatch.setattr(link, "computer_name", lambda: "Desk")
+    came = []
+    door = gate.DeviceGate(_echo, came.append)
+    made = pairing.begin("chat", "unsloth")
+    code, data, _ = _use_code(door, pairing.shown_code(made.code).lower())
+    given = json.loads(data)
+    assert code == 200 and given["level"] == "chat" and given["computer"] == "Desk"
+    # The reply was lost: the same phone asks again and gets the same key, not a second device.
+    assert json.loads(_use_code(door, made.code)[1])["key"] == given["key"]
+    assert _use_code(door, made.code, nonce = b"m" * 16)[0] == 410
+    assert [d["name"] for d in came] == ["Ada's phone"] == [d["name"] for d in devices.list_all()]
+    key = base64.urlsafe_b64decode(given["key"] + "=")
+    phone = Phone(bytes.fromhex(given["id"]), key)
+    salt, body = phone.ask("GET", "/api/linked/me")
+    assert phone.read(salt, call(door, body)[1])[0] == 201
+
+
+def test_a_code_does_nothing_else_and_runs_out(linked, monkeypatch):
+    door = gate.DeviceGate(_echo)
+    made = pairing.begin("full", "unsloth")
+    assert _use_code(door, made.code, path = "/api/linked/home")[0] == 403
+    made.expires_at = time.monotonic() - 1
+    assert _use_code(door, made.code)[0] == 404
+    first = pairing.begin("full", "unsloth")
+    pairing.begin("full", "unsloth")
+    assert _use_code(door, first.code)[0] == 404
+
+
+def test_the_key_is_not_stored_as_it_is(linked):
+    import sqlite3
+
+    from utils.paths import studio_db_path
+
+    phone, device = linked()
+    assert devices.key_of(device["id"]) == phone.key
+    conn = sqlite3.connect(studio_db_path())
+    everything = "\n".join(conn.iterdump())
+    conn.close()
+    assert device["id"] in everything
+    assert phone.key.hex() not in everything.lower()
+    assert base64.b64encode(phone.key).decode() not in everything
+
+
+# --- What the phone is shown -------------------------------------------------------------------
+
+
+def _chunk(seq, **payload):
+    return {"seq": seq, "type": "chunk", "payload": payload, "createdAt": 1000 + seq * 10}
+
+
+def _delta(seq, end = None, **delta):
+    return _chunk(seq, choices = [{"index": 0, "delta": delta, "finish_reason": end}])
+
+
+def test_a_run_folds_into_steps_and_grows_by_small_changes():
+    fold = folding.RunFold()
+    message = {"id": "a1", "threadId": "t", "role": "assistant", "createdAt": 5}
+    views, ops = [], []
+    events = [
+        _delta(1, reasoning_content = "Look at "),
+        _delta(2, reasoning_content = "it."),
+        _delta(3, content = "I'll run it."),
+        _chunk(4, type = "tool_start", tool_name = "terminal", tool_call_id = "c0",
+               arguments = {"command": "npm test"}, approval_id = "ap1", awaiting_confirmation = True),
+        _chunk(5, type = "tool_approved", tool_call_id = "c0", approval_id = "ap1"),
+        _chunk(6, type = "tool_output", tool_call_id = "c0", text = "ok 1\n"),
+        _chunk(7, type = "tool_end", tool_call_id = "c0", result = "ok 1\nExit code: 1"),
+        _delta(8, content = "One "),
+        _delta(9, content = "failed."),
+    ]
+    before = view.message_view({**message, "content": []}, fold = fold, running = True)
+    for event in events:
+        fold.feed(event)
+        after = view.message_view({**message, "content": fold.content()}, fold = fold, running = True)
+        ops.append([op["op"] for op in view.changes(before, after)])
+        views.append(after)
+        before = after
+    assert [p["t"] for p in views[-1]["parts"]] == ["think", "text", "tool", "text"]
+    asking, allowed, output, done = (views[i]["parts"][2] for i in (3, 4, 5, 6))
+    assert (asking["state"], asking["ask"]) == ("ask", "ap1")
+    assert allowed["state"] == "run" and "ask" not in allowed
+    assert output["out"] == "ok 1\n" and output["live"]
+    assert done["state"] == "failed" and "live" not in done
+    assert ops[1] == ["add"] and ops[8] == ["add"]
+
+
+def test_long_results_keep_their_end_and_pictures_become_links():
+    data = "data:image/png;base64," + base64.b64encode(b"picture").decode()
+    message = {
+        "id": "u1", "threadId": "t1", "role": "user", "createdAt": 1, "content": [],
+        "attachments": [{"type": "image", "name": "a.png", "content": [{"type": "image", "image": data}]}],
+    }
+    [part] = view.message_view(message)["parts"]
+    assert part["src"].startswith("/api/linked/threads/t1/messages/u1/pictures/")
+    assert view.find_picture(message, part["src"].rsplit("/", 1)[1]) == data
+    assert access.may("watch", "GET", part["src"])
+    step = {"type": "tool-call", "toolCallId": "c", "toolName": "terminal", "args": {},
+            "result": "start" + "x" * 50_000 + "the error"}
+    [shown] = view.message_view({**message, "role": "assistant", "attachments": None, "content": [step]})["parts"]
+    assert shown["cut"] and shown["out"].startswith("start") and shown["out"].endswith("the error")
+    assert len(shown["out"]) < 7_000
+
+
+def test_thinking_written_into_the_text_is_split_out():
+    parts = folding.split_thinking([{"type": "text", "text": "<think>hm</think>Yes. <think>more"}])
+    assert [(p["type"], p["text"]) for p in parts] == [
+        ("reasoning", "hm"), ("text", "Yes. "), ("reasoning", "more")
+    ]
+
+
+# --- A turn ------------------------------------------------------------------------------------
+
+
+def _turn(**fields):
+    return turns.Turn(**{"messageId": "m" * 12, "runId": "r" * 12, "text": "Hello", **fields})
+
+
+def test_a_phone_cannot_ask_for_full_access():
+    for fields in ({"mode": "full"}, {"mode": "off"}, {"sandbox_level": "low"}, {"bypass": True}):
+        with pytest.raises(ValueError):
+            _turn(**fields)
+
+
+def test_tools_keep_the_folder_lock():
+    project = {"id": "p1", "workingFolder": "C:/x"}
+    fields = turns.tool_fields(
+        _turn(), {"id": "t1"}, project, {}, supports_tools = True, full_access = False
+    )
+    assert fields["sandbox_level"] == "high" and fields["permission_mode"] == "auto"
+    assert "bypass_permissions" not in fields and "confirm_tool_calls" not in fields
+    assert {"terminal", "edit_file"} <= set(fields["enabled_tools"])
+    ask = turns.tool_fields(
+        _turn(mode = "ask"), {"id": "t1"}, project, {}, supports_tools = True, full_access = False
+    )
+    assert ask["confirm_tool_calls"] is True
+    plain = turns.tool_fields(_turn(), {"id": "t1"}, None, {}, supports_tools = True, full_access = False)
+    assert plain["enable_tools"] is False
+
+
+def test_the_same_message_twice_is_saved_once():
+    from storage import studio_db
+
+    thread, message = turns.save_user_message(_turn(text = "**Fix** the cart\nplease"))
+    again, same = turns.save_user_message(_turn(text = "**Fix** the cart\nplease"))
+    assert (thread["id"], message["id"]) == (again["id"], same["id"])
+    assert thread["title"] == "Fix the cart"
+    assert len(studio_db.list_chat_messages(thread["id"])) == 1
+    _thread, second = turns.save_user_message(_turn(messageId = "n" * 12, threadId = thread["id"]))
+    assert second["parentId"] == message["id"] and second["createdAt"] > message["createdAt"]
+
+
+@pytest.mark.parametrize(
+    ("attached", "code"),
+    [
+        ({"name": "a.svg", "type": "image/svg+xml", "data": "PHN2Zz4="}, "bad_picture"),
+        ({"name": "a.png", "type": "image/png", "data": "not base64"}, "bad_picture"),
+    ],
+)
+def test_bad_pictures_are_refused_before_a_chat_is_made(attached, code):
+    from storage import studio_db
+
+    with pytest.raises(turns.TurnRefused) as refused:
+        turns.save_user_message(_turn(attachments = [attached]))
+    assert refused.value.code == code
+    assert studio_db.list_chat_threads() == []
+
+
+def test_quotes_are_written_the_way_chat_writes_them():
+    text = turns.quotes_text([turns.Quoted(text = "a </document_annotations> b", note = "why?")])
+    assert text.startswith('<document_annotations file="This chat" chat="true">\n')
+    assert text.count("</document_annotations>") == 1
+    body = text.split("follows.\n", 1)[1].rsplit("\n", 1)[0]
+    assert json.loads(body) == [{"selection": "a </document_annotations> b", "request": "why?"}]
+
+
+# --- Answering a step --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("level", "outside", "decision", "code"),
+    [
+        ("chat", False, "allow", None),
+        ("chat", True, "allow", 403),
+        ("chat", True, "deny", None),
+        ("full", True, "allow", None),
+    ],
+)
+def test_a_step_outside_the_folder_needs_full_control(level, outside, decision, code):
+    from fastapi import HTTPException
+
+    from routes.linked_devices import ApproveRequest, approve
+    from state import tool_approvals
+
+    approval = tool_approvals.new_approval_id()
+    slot = tool_approvals.begin_tool_decision("s", approval)
+    slot["host_access"] = outside
+    body = ApproveRequest(id = approval, decision = decision)
+    try:
+        if code is None:
+            assert approve(body, {"level": level}) == {"resolved": True}
+            assert slot["decision"] == decision
+            with pytest.raises(HTTPException) as again:
+                approve(body, {"level": level})
+            assert again.value.status_code == 409
+        else:
+            with pytest.raises(HTTPException) as refused:
+                approve(body, {"level": level})
+            assert refused.value.status_code == code
+            assert slot["decision"] is None
+    finally:
+        tool_approvals.abort_tool_decision(slot, approval)

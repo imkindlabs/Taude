@@ -19,6 +19,10 @@ from routes.chat_export import router as chat_export_router
 from routes.external_import import router as external_import_router
 from routes.providers import router as providers_router
 from routes.github import router as github_router
+from routes.linked_devices import (
+    device_router as linked_devices_router,
+    owner_router as linked_devices_owner_router,
+)
 from routes.start_files import router as start_files_router
 
 from routes.openai_codex_auth import router as openai_codex_auth_router
@@ -49,6 +53,8 @@ __all__ = [
     "external_import_router",
     "providers_router",
     "github_router",
+    "linked_devices_owner_router",
+    "linked_devices_router",
     "start_files_router",
     "openai_codex_auth_router",
     "mcp_servers_router",

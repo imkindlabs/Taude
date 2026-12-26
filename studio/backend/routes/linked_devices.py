@@ -1,0 +1,645 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""Two sides of linked devices. ``owner_router`` is this computer's settings page: turn the line on,
+show a code, list and remove devices. ``device_router`` is what a linked device itself uses; it answers
+only requests that came through the gate."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import re
+from typing import Annotated, Any, Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
+
+from auth.authentication import authenticated_via_api_key, get_current_subject
+from core.linked_devices import access, link, overview, pairing, turns, view
+from core.linked_devices.gate import DEVICE_STATE
+from loggers import get_logger
+from storage import linked_devices_db as devices
+from utils.account_context import is_owner_context
+
+logger = get_logger(__name__)
+
+Id = Annotated[str, Field(min_length = 1, max_length = 256)]
+Level = Literal["watch", "chat", "full"]
+
+
+class _Body(BaseModel):
+    model_config = ConfigDict(extra = "forbid")
+
+
+# --- This computer's side ----------------------------------------------------------------------
+
+
+def _owner_at_the_computer(
+    request: Request,
+    current_subject: str = Depends(get_current_subject),
+    via_api_key: bool = Depends(authenticated_via_api_key),
+) -> str:
+    """A key, another account or a linked device may not link devices or change what they can do."""
+    if via_api_key or not is_owner_context() or request.scope.get("state", {}).get(DEVICE_STATE):
+        raise HTTPException(status_code = 403, detail = "Devices are linked in Bleep on the computer.")
+    return current_subject
+
+
+owner_router = APIRouter()
+
+
+class SwitchRequest(_Body):
+    on: Optional[StrictBool] = None
+    away: Optional[StrictBool] = None
+
+
+class CodeRequest(_Body):
+    level: Level = "chat"
+
+
+class DeviceChange(_Body):
+    name: Optional[Annotated[str, Field(min_length = 1, max_length = 60)]] = None
+    level: Optional[Level] = None
+
+
+def _shown(device: dict) -> dict:
+    return {key: value for key, value in device.items() if key != "subject"}
+
+
+@owner_router.get("")
+def linked_devices(request: Request, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    link.refresh_addresses(request.app)
+    return {**link.status(), "devices": [_shown(d) for d in devices.list_all()]}
+
+
+@owner_router.put("")
+def switch(
+    body: SwitchRequest, request: Request, owner: str = Depends(_owner_at_the_computer)
+) -> dict:
+    state = link.turn(request.app, on = body.on, away = body.away)
+    logger.info("linked_devices.switched subject=%s on=%s away=%s", owner, state["on"], state["away"])
+    return {**state, "devices": [_shown(d) for d in devices.list_all()]}
+
+
+@owner_router.post("/code")
+def new_code(
+    body: CodeRequest, request: Request, owner: str = Depends(_owner_at_the_computer)
+) -> dict:
+    if not link.saved()["on"]:
+        link.turn(request.app, on = True)
+    places = link.addresses()
+    if not places:
+        reason = link.status()["wifi"]["error"] or "no_network"
+        raise HTTPException(status_code = 409, detail = reason)
+    made = pairing.begin(body.level, owner)
+    return {
+        "code": pairing.shown_code(made.code),
+        "link": pairing.link_text(made.code, places, link.computer_name()),
+        "addresses": places,
+        "seconds": pairing.LIFETIME_SECONDS,
+        "linkedBefore": link.linked_count(),
+    }
+
+
+@owner_router.get("/code")
+def code_state(
+    linked_before: Annotated[int, Query(alias = "linkedBefore", ge = 0)] = 0,
+    _owner: str = Depends(_owner_at_the_computer),
+) -> dict:
+    """Polled while a code is on screen, so the page can say who came in."""
+    return {"open": pairing.current() is not None, "linked": link.linked_since(linked_before)}
+
+
+@owner_router.delete("/code", status_code = 204)
+def close_code(_owner: str = Depends(_owner_at_the_computer)) -> Response:
+    pairing.end()
+    return Response(status_code = 204)
+
+
+@owner_router.patch("/{device_id}")
+def change_device(
+    device_id: str, body: DeviceChange, owner: str = Depends(_owner_at_the_computer)
+) -> dict:
+    if not devices.update(device_id, name = body.name, level = body.level):
+        raise HTTPException(status_code = 404, detail = "This device is no longer linked.")
+    logger.info("linked_devices.changed subject=%s level=%s", owner, body.level)
+    return _shown(devices.get(device_id) or {})
+
+
+@owner_router.delete("/{device_id}", status_code = 204)
+def remove_device(device_id: str, owner: str = Depends(_owner_at_the_computer)) -> Response:
+    devices.remove(device_id)
+    logger.info("linked_devices.removed subject=%s", owner)
+    return Response(status_code = 204)
+
+
+# --- The device's side -------------------------------------------------------------------------
+
+
+def _this_device(
+    request: Request, _subject: str = Depends(get_current_subject)
+) -> dict:
+    device = request.scope.get("state", {}).get(DEVICE_STATE)
+    if not isinstance(device, dict):
+        raise HTTPException(status_code = 404, detail = "Not Found")
+    return device
+
+
+device_router = APIRouter()
+_NDJSON = "application/x-ndjson"
+_URI_SAFE = "-_.!~*'()"
+
+
+def _refuse(refused: turns.TurnRefused) -> HTTPException:
+    return HTTPException(
+        status_code = refused.status, detail = {"code": refused.code, "message": refused.message}
+    )
+
+
+def _thread(thread_id: str) -> dict:
+    from storage.studio_db import get_chat_thread
+
+    thread = get_chat_thread(thread_id)
+    if thread is None:
+        raise HTTPException(status_code = 404, detail = {"code": "no_chat", "message": "This chat is gone."})
+    return thread
+
+
+def _me(device: dict) -> dict:
+    return {
+        "device": {"id": device["id"], "name": device["name"], "level": device["level"]},
+        **link.told_to_device(),
+        "model": turns.loaded_model(),
+    }
+
+
+@device_router.get("/me")
+def me(device: dict = Depends(_this_device)) -> dict:
+    return _me(device)
+
+
+class RenameRequest(_Body):
+    name: Annotated[str, Field(min_length = 1, max_length = 60)]
+
+
+@device_router.put("/me")
+def rename_me(body: RenameRequest, device: dict = Depends(_this_device)) -> dict:
+    devices.update(device["id"], name = body.name)
+    return _me({**device, "name": body.name})
+
+
+@device_router.delete("/me", status_code = 204)
+def unlink_me(device: dict = Depends(_this_device)) -> Response:
+    devices.remove(device["id"])
+    return Response(status_code = 204)
+
+
+@device_router.get("/home")
+def home(archived: bool = False, _device: dict = Depends(_this_device)) -> dict:
+    return overview.home(overview.RunWatch(), archived = archived)
+
+
+@device_router.get("/live")
+async def live(device: dict = Depends(_this_device)) -> StreamingResponse:
+    return StreamingResponse(overview.follow_home(device["id"]), media_type = _NDJSON)
+
+
+@device_router.get("/models")
+async def models(_device: dict = Depends(_this_device)) -> dict:
+    """What can answer: the models on this computer, then the ones behind its connections."""
+    from routes.inference import _openai_catalog_with_aliases
+
+    listed = [
+        {
+            "id": entry["id"],
+            "name": entry.get("display_name") or entry["id"],
+            "loaded": bool(entry.get("loaded")),
+            "quant": entry.get("quant"),
+            "context": entry.get("context_length") or entry.get("max_context_length"),
+            "can": entry.get("capabilities"),
+        }
+        for entry in await _openai_catalog_with_aliases(quant_pins = True)
+        if not entry.get("task")
+    ]
+    listed += await asyncio.to_thread(_connection_models)
+    return {
+        "models": [{k: v for k, v in item.items() if v is not None} for item in listed],
+        "now": await asyncio.to_thread(turns.loaded_model),
+    }
+
+
+def _connection_models() -> list[dict]:
+    from urllib.parse import quote
+
+    from routes.inference import _CONNECTION_MODEL_PREFIX
+    from storage import providers_db
+
+    return [
+        {
+            # As encodeURIComponent writes it, so the id is the one Chat saves.
+            "id": f"{_CONNECTION_MODEL_PREFIX}{provider['id']}::{quote(name, safe = _URI_SAFE)}",
+            "name": name.rsplit("/", 1)[-1],
+            "loaded": True,
+            "from": provider["display_name"],
+            "kind": provider["provider_type"],
+        }
+        for provider in providers_db.list_providers()
+        if provider["is_enabled"]
+        for name in provider.get("models") or []
+        if isinstance(name, str)
+    ]
+
+
+class LoadRequest(_Body):
+    model: Annotated[str, Field(min_length = 1, max_length = 1000)]
+
+
+@device_router.post("/load")
+async def load(
+    body: LoadRequest,
+    request: Request,
+    device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """Start a downloaded model with its saved settings. It never downloads one."""
+    from routes.inference import (
+        _maybe_auto_switch_model,
+        allow_model_switch_for_request,
+        disable_auto_download_for_request,
+    )
+
+    allow_model_switch_for_request(request.scope)
+    disable_auto_download_for_request(request.scope)
+    await _maybe_auto_switch_model(body.model, request, current_subject)
+    return _me(device)
+
+
+@device_router.post("/unload")
+async def unload(
+    device: dict = Depends(_this_device), current_subject: str = Depends(get_current_subject)
+) -> dict:
+    from models.inference import UnloadRequest
+    from routes.inference import _loaded_slot_ident, _unload_model_impl
+
+    name = _loaded_slot_ident()
+    if name:
+        await _unload_model_impl(UnloadRequest(model_path = name), current_subject)
+    return _me(device)
+
+
+@device_router.get("/threads/{thread_id}")
+def thread(thread_id: str, _device: dict = Depends(_this_device)) -> dict:
+    from storage.studio_db import get_chat_project
+
+    saved = _thread(thread_id)
+    project = get_chat_project(saved["projectId"]) if saved.get("projectId") else None
+    messages, run = overview.thread_views(thread_id, overview.RunWatch())
+    shown, more = overview.page(messages, None)
+    return {
+        "thread": overview.thread_head(saved, project),
+        "messages": shown,
+        "more": more,
+        "run": run["id"] if run else None,
+    }
+
+
+@device_router.get("/threads/{thread_id}/older")
+def older(
+    thread_id: str, before: Annotated[str, Query(max_length = 256)],
+    _device: dict = Depends(_this_device),
+) -> dict:
+    _thread(thread_id)
+    messages, _run = overview.thread_views(thread_id, overview.RunWatch())
+    shown, more = overview.page(messages, before)
+    return {"messages": shown, "more": more}
+
+
+@device_router.get("/threads/{thread_id}/live")
+async def thread_live(thread_id: str, device: dict = Depends(_this_device)) -> StreamingResponse:
+    await asyncio.to_thread(_thread, thread_id)
+    return StreamingResponse(overview.follow_thread(thread_id, device["id"]), media_type = _NDJSON)
+
+
+def _message(thread_id: str, message_id: str) -> dict:
+    from storage.studio_db import get_chat_message
+
+    message = get_chat_message(thread_id, message_id)
+    if message is None:
+        raise HTTPException(status_code = 404, detail = {"code": "no_message", "message": "It is gone."})
+    return message
+
+
+@device_router.get("/threads/{thread_id}/messages/{message_id}/whole")
+def whole_step(
+    thread_id: str, message_id: str, step: Annotated[str, Query(max_length = 400)],
+    _device: dict = Depends(_this_device),
+) -> dict:
+    """One tool step uncut, for when the person opens it."""
+    from core.linked_devices.folding import with_folded
+
+    [message] = with_folded([_message(thread_id, message_id)])
+    for part in message.get("content") or []:
+        if isinstance(part, dict) and part.get("toolCallId") == step:
+            text, _pictures = view._result(part.get("result"))
+            return {"args": part.get("args") or {}, "out": text if text is not None else part.get("live")}
+    raise HTTPException(status_code = 404, detail = {"code": "no_step", "message": "It is gone."})
+
+
+@device_router.get("/threads/{thread_id}/messages/{message_id}/pictures/{name}")
+def picture(
+    thread_id: str, message_id: str, name: str, _device: dict = Depends(_this_device)
+) -> Response:
+    data = view.find_picture(_message(thread_id, message_id), name)
+    head, _, body = (data or "").partition(",")
+    if not body or ";base64" not in head:
+        raise HTTPException(status_code = 404, detail = {"code": "no_picture", "message": "It is gone."})
+    return Response(
+        base64.b64decode(body),
+        media_type = head[len("data:") :].split(";")[0],
+        headers = {"ETag": f'"{name}"'},
+    )
+
+
+def _timezone(request: Request) -> str:
+    from zoneinfo import ZoneInfo
+
+    name = request.headers.get("x-timezone", "")
+    try:
+        ZoneInfo(name)
+    except Exception:  # noqa: BLE001 - an unknown name falls back to UTC
+        return "UTC"
+    return name
+
+
+@device_router.post("/turn", status_code = 202)
+async def turn(
+    body: turns.Turn,
+    request: Request,
+    device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    try:
+        return await turns.start_turn(
+            body, request, current_subject, level = device["level"], timezone = _timezone(request)
+        )
+    except turns.TurnRefused as refused:
+        raise _refuse(refused) from None
+
+
+class RetryRequest(_Body):
+    # The question to answer again.
+    messageId: Id
+    runId: Annotated[str, Field(pattern = r"^[A-Za-z0-9_-]{8,64}$")]
+    model: Optional[str] = Field(default = None, max_length = 1000)
+    effort: Optional[turns.Effort] = None
+
+
+@device_router.post("/threads/{thread_id}/retry", status_code = 202)
+async def retry(
+    thread_id: str,
+    body: RetryRequest,
+    request: Request,
+    device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    asked = turns.Turn(
+        threadId = thread_id, messageId = body.runId, runId = body.runId, model = body.model,
+        effort = body.effort,
+    )
+    try:
+        return await turns.answer_again(
+            asked, thread_id, body.messageId, request, current_subject,
+            level = device["level"], timezone = _timezone(request),
+        )
+    except turns.TurnRefused as refused:
+        raise _refuse(refused) from None
+
+
+class StopRequest(_Body):
+    runId: Id
+
+
+@device_router.post("/stop")
+def stop(
+    body: StopRequest,
+    request: Request,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    from routes.chat_generation_runs import cancel_chat_generation_run
+
+    run = cancel_chat_generation_run(body.runId, request, current_subject)
+    return {"status": run["status"]}
+
+
+class ApproveRequest(_Body):
+    id: Id
+    decision: Literal["allow", "deny"]
+
+
+@device_router.post("/approve")
+def approve(body: ApproveRequest, device: dict = Depends(_this_device)) -> dict:
+    """Answers the one step that was shown, never "everything from now on"."""
+    from state.tool_approvals import resolve_tool_decision, tool_decision_grants_host_access
+
+    outside = body.decision == "allow" and tool_decision_grants_host_access(body.id)
+    if outside and device["level"] != "full":
+        raise HTTPException(
+            status_code = 403,
+            detail = {
+                "code": "not_allowed",
+                "needs": "full",
+                "message": "This step reaches outside the project's folder.",
+            },
+        )
+    if not resolve_tool_decision(body.id, body.decision):
+        raise HTTPException(
+            status_code = 409,
+            detail = {"code": "answered", "message": "This was already answered or is over."},
+        )
+    return {"resolved": True}
+
+
+class ThreadChange(_Body):
+    title: Optional[Annotated[str, Field(min_length = 1, max_length = 300)]] = None
+    archived: Optional[StrictBool] = None
+    pinned: Optional[StrictBool] = None
+    # Null takes the chat out of its project.
+    projectId: Optional[Id] = None
+    effort: Optional[turns.Effort] = None
+    mode: Optional[turns.Mode] = None
+    search: Optional[StrictBool] = None
+
+
+@device_router.patch("/threads/{thread_id}")
+def change_thread(
+    thread_id: str, body: ThreadChange, _device: dict = Depends(_this_device)
+) -> dict:
+    from routes.chat_history import _settings_write_from_patch
+    from storage import studio_db
+
+    saved = _thread(thread_id)
+    patch: dict[str, Any] = {}
+    if body.title is not None:
+        patch["title"] = body.title.strip() or saved["title"]
+    if body.archived is not None:
+        patch["archived"] = body.archived
+    if "projectId" in body.model_fields_set:
+        project = studio_db.get_chat_project(body.projectId) if body.projectId else None
+        if body.projectId and project is None:
+            raise HTTPException(status_code = 404, detail = {"code": "no_project", "message": "It is gone."})
+        # A chat without a folder does not get one from a phone.
+        if project is not None and project.get("workingFolder") and saved.get("projectId") != project["id"]:
+            raise HTTPException(
+                status_code = 403,
+                detail = {"code": "not_allowed", "message": "Move chats into a code project on the computer."},
+            )
+        patch["projectId"] = body.projectId
+    settings: dict[str, Any] = {}
+    if body.effort is not None:
+        off = body.effort in ("off", "none")
+        settings["reasoningEnabled"] = not off
+        if not off:
+            settings["reasoningEffort"] = body.effort
+    if body.mode is not None:
+        settings["permissionMode"] = body.mode
+        settings["fullAccess"] = False
+    if body.search is not None:
+        settings["toolsEnabled"] = body.search
+    # Nothing above can loosen the folder lock or give full access: no field here names them.
+    write = _settings_write_from_patch({"settingsPatch": settings}) if settings else None
+    if patch or write:
+        studio_db.update_chat_thread(thread_id, patch, settings_write = write)
+    if body.pinned is not None:
+        _pin(thread_id, body.pinned)
+    changed = _thread(thread_id)
+    project = studio_db.get_chat_project(changed["projectId"]) if changed.get("projectId") else None
+    return overview.thread_head(changed, project)
+
+
+def _pin(thread_id: str, pinned: bool) -> None:
+    from storage import studio_db
+
+    ids = [i for i in studio_db.get_chat_pins() or [] if i != thread_id]
+    studio_db.upsert_chat_settings_merge({"pinnedChatIds": [thread_id, *ids] if pinned else ids})
+
+
+@device_router.delete("/threads/{thread_id}", status_code = 204)
+async def delete_thread(
+    thread_id: str,
+    request: Request,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> Response:
+    from routes.chat_history import ChatDeleteRequest, delete_threads
+
+    await delete_threads(ChatDeleteRequest(ids = [thread_id]), request, current_subject)
+    return Response(status_code = 204)
+
+
+class ForkRequest(_Body):
+    messageId: Id
+    newThreadId: Annotated[str, Field(pattern = r"^[A-Za-z0-9_-]{8,64}$")]
+
+
+@device_router.post("/threads/{thread_id}/fork")
+def fork(
+    thread_id: str,
+    body: ForkRequest,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    from routes.chat_history import ChatForkRequest, fork_thread
+
+    made = fork_thread(
+        thread_id,
+        ChatForkRequest(
+            messageId = body.messageId, newThreadId = body.newThreadId, createdAt = turns.now_ms()
+        ),
+        current_subject,
+    )
+    return {"threadId": made.thread.id, "title": made.thread.title}
+
+
+@device_router.get("/search")
+def search(
+    q: Annotated[str, Query(min_length = 1, max_length = 200)],
+    _device: dict = Depends(_this_device),
+) -> dict:
+    """Chats whose title or words hold every word asked for, newest first."""
+    from storage import studio_db
+
+    words = [w for w in q.split() if w][:8]
+    like = [f"%{re.sub(r'([%_!])', r'!\1', w)}%" for w in words]
+    conn = studio_db.get_connection()
+    try:
+        titled = conn.execute(
+            "SELECT id, title, COALESCE(updated_at, created_at) AS at FROM chat_threads WHERE "
+            + " AND ".join("title LIKE ? ESCAPE '!'" for _ in like)
+            + " ORDER BY at DESC LIMIT 40",
+            like,
+        ).fetchall()
+        said = conn.execute(
+            "SELECT m.thread_id, m.id, m.content_json, m.created_at AS at, t.title "
+            "FROM chat_messages m JOIN chat_threads t ON t.id = m.thread_id WHERE "
+            + " AND ".join("m.content_json LIKE ? ESCAPE '!'" for _ in like)
+            + " ORDER BY m.created_at DESC LIMIT 200",
+            like,
+        ).fetchall()
+    finally:
+        conn.close()
+    found = {row["id"]: {"id": row["id"], "title": row["title"], "at": row["at"]} for row in titled}
+    for row in said:
+        if len(found) >= 60 and row["thread_id"] not in found:
+            continue
+        line = _around(row["content_json"], words)
+        if line is None:
+            continue
+        entry = found.setdefault(
+            row["thread_id"], {"id": row["thread_id"], "title": row["title"], "at": row["at"]}
+        )
+        if "line" not in entry:
+            entry.update(line = line, messageId = row["id"])
+    return {"found": sorted(found.values(), key = lambda e: -(e["at"] or 0))}
+
+
+def _around(content_json: str, words: list[str]) -> Optional[str]:
+    """The words around the first match, or None when only the stored JSON's own names matched."""
+    try:
+        content = json.loads(content_json)
+    except ValueError:
+        return None
+    parts = content if isinstance(content, list) else [{"type": "text", "text": content}]
+    text = " ".join(
+        str(p.get("text") or "") for p in parts if isinstance(p, dict) and p.get("type") == "text"
+    )
+    text = " ".join(text.split())
+    lower = text.lower()
+    if not all(word.lower() in lower for word in words):
+        return None
+    at = lower.index(words[0].lower())
+    start = max(0, at - 50)
+    return ("…" if start else "") + text[start : at + 110] + ("…" if len(text) > at + 110 else "")
+
+
+@device_router.post("/voice")
+async def voice(
+    request: Request,
+    language: Annotated[Optional[str], Query(max_length = 20)] = None,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """Spoken words as text, with the voice model this computer uses."""
+    from routes.inference import transcribe_audio_raw
+
+    result = await transcribe_audio_raw(
+        request, language = language, current_subject = current_subject, context_length = 0,
+    )
+    result = result if isinstance(result, dict) else getattr(result, "model_dump", dict)()
+    return {"text": str(result.get("text") or "")}
+
+
+assert set(access.LEVELS) == {"watch", "chat", "full"}
