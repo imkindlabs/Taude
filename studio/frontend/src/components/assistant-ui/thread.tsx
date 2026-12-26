@@ -601,22 +601,20 @@ import {
   PLUS_ITEM_DESCRIPTIONS,
   PlusItemText,
   plusOffText,
-  PlusMenuFooter,
-  PlusMenuSettingsButton,
   PlusSubContent,
   PlusMenuGroup,
   PlusMenuQueryContext,
   PlusMenuSection,
   matchesPlusQuery,
-  plusHeadingLabel,
   plusMenuGroups,
-  plusRowSegments,
   PLUS_MENU_SECTIONS,
   usePlusMenuPlacement,
   usePlusMenuSearch,
   usePlusCloseOnNoResults,
   usePlusSearchLabel,
 } from "@/components/assistant-ui/plus-menu-parts";
+import { PlusMenuRows, plusPanelStyle } from "@/components/assistant-ui/plus-menu-rows";
+import { useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
 import { PlusMcpSubmenu, PlusSkillsSubmenu } from "@/features/chat/plus-menu-submenus";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { StopIcon } from "@/lib/media-control-icons";
@@ -7396,6 +7394,7 @@ const ComposerToolsMenu: FC<{
   const plusHeadingLabels = usePlusMenuPrefsStore((s) => s.headingLabels);
   const plusWidth = usePlusMenuPrefsStore((s) => s.widthPercent);
   const plusDescriptions = usePlusMenuPrefsStore((s) => s.showDescriptions);
+  const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
 
   const [recentPrompts, setRecentPrompts] = useState<PromptEntry[]>([]);
   const [recentLists, setRecentLists] = useState<PromptListEntry[]>([]);
@@ -7732,7 +7731,7 @@ const ComposerToolsMenu: FC<{
         </PlusSubContent>
       </DropdownMenuSub>
     ),
-    characters: (
+    characters: rolePlay && (
       <DropdownMenuItem onSelect={() => afterPlusPanelCloses(() => setCharacterPickerOpen("character"))}>
         <HugeiconsIcon icon={MaskTheater02Icon} strokeWidth={2} />
         <PlusItemText
@@ -7907,7 +7906,6 @@ const ComposerToolsMenu: FC<{
     );
   const noResults = !!query && groups.length === 0 && skillMatches.length === 0 && !skillsPending && !imagePickerOpen && !connectors && !addSkillShown && !projectFileRows && !projectFiles.pending;
   usePlusCloseOnNoResults(noResults, () => setPlusMenuOpen(false));
-  const flatMenu = !groups[0]?.heading;
   return (
     <>
     {libraryPickerOpen ? (
@@ -7950,15 +7948,9 @@ const ComposerToolsMenu: FC<{
         alignOffset={placement?.alignOffset ?? 0}
         // Pinned over the composer: a flip would land it on the composer, so it scrolls instead.
         avoidCollisions={!placement}
-        style={
-          placement
-            ? ({ width: (placement.width * plusWidth) / 100, "--plus-radius": placement.radius } as CSSProperties)
-            : undefined
-        }
+        style={plusPanelStyle(placement, plusWidth)}
         className="unsloth-plus-menu composer-plus-menu w-[calc(420px*var(--ui-space-scale,1))]"
-        outside={imagePickerOpen ? null : <PlusMenuSettingsButton />}
         ref={search.contentRef}
-        data-plus-flat={flatMenu || query ? "" : undefined}
         data-plus-quiet={noResults ? "" : undefined}
                 data-plus-plain={plusDescriptions ? undefined : ""}
         onKeyDown={search.onKeyDown}
@@ -7976,34 +7968,16 @@ const ComposerToolsMenu: FC<{
         {imagePickerOpen ? <CreateImageModelPicker onClose={() => setPlusMenuOpen(false)} /> : (
         <PlusMenuQueryContext.Provider value={query}>
         {projectFiles.first ? projectFileRows : null}
-        {groups.map((group, index) => {
-          const segments = plusRowSegments(group.rows);
-          const headingAt = segments.findIndex((segment) => !segment.section);
-          return (
-            <Fragment key={group.heading ?? `top-${index}`}>
-              {segments.map((segment, at) =>
-                segment.section ? (
-                  <PlusMenuGroup key={segment.keys[0]}>{sectionNode(segment.keys[0])}</PlusMenuGroup>
-                ) : (
-                  <PlusMenuGroup key={`rows-${at}`}>
-                    {query || !group.heading || at !== headingAt ? null : (
-                      <PlusMenuSection>{plusHeadingLabel(group.heading, headingLabels)}</PlusMenuSection>
-                    )}
-                    {segment.keys.map((key) => (
-                      <Fragment key={key}>
-                        {key in contextualRows ? contextualRows[key].node : panelNodes[key as PlusMenuItemId]}
-                      </Fragment>
-                    ))}
-                  </PlusMenuGroup>
-                ),
-              )}
-            </Fragment>
-          );
-        })}
+        <PlusMenuRows
+            groups={groups}
+            query={query}
+            headings={headingLabels}
+            section={sectionNode}
+            row={(key) => (key in contextualRows ? contextualRows[key].node : panelNodes[key as PlusMenuItemId])}
+          />
         {projectFiles.first ? null : projectFileRows}
         </PlusMenuQueryContext.Provider>
         )}
-        {imagePickerOpen ? null : <PlusMenuFooter />}
       </DropdownMenuContent>
     </DropdownMenu>
       <NewProjectDialog

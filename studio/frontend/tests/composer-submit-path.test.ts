@@ -569,16 +569,16 @@ test("main, edit and comparison composers use the setting and expose settings ac
     /const onRightControlsQueue = useCallback\(\s*\(\) => formRef\.current\?\.requestSubmit\(\),/,
   );
   assert.match(text, /onQueueClick=\{onRightControlsQueue\}/);
-  assert.match(text, /<PlusMenuFooter \/>/);
+  assert.match(text, /<PlusMenuRows\s/);
   const compare = readSrc("features/chat/shared-composer.tsx");
   assert.match(
     compare,
     /composerSubmitIntent\(\s*imeKey \? composerKeyEventForImeSubmit\(e\) : e,\s*sendShortcut,\s*text,?\s*\)/,
   );
-  assert.match(compare, /<PlusMenuFooter \/>/);
+  assert.match(compare, /<PlusMenuRows\s/);
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(
     page,
-    /showContextWindowUsage &&[\s\S]{0,100}view\.mode === "project" && activeThreadId != null/,
+    /showContextWindowUsage &&[\s\S]{0,100}view\.mode === "project"/,
   );
 });

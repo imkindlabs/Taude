@@ -35,8 +35,11 @@ export type PlusMenuEntry = PlusMenuItemId | PlusMenuHeadingId;
 export const PLUS_MENU_HEADINGS: Record<string, string> = {
   "heading:add": "Add",
   "heading:tools": "Tools",
-  "heading:chat": "Chat",
+  "heading:chat": "More",
 };
+
+/** This section waits behind a "More" row, which keeps the menu small. */
+export const PLUS_MENU_MORE: PlusMenuHeadingId = "heading:chat";
 
 export function isPlusMenuHeading(entry: unknown): entry is PlusMenuHeadingId {
   return typeof entry === "string" && entry.startsWith("heading:") && entry.length > 8 && entry.length <= 64;
@@ -63,14 +66,14 @@ export const PLUS_MENU_ORDER: PlusMenuEntry[] = [
   "heading:tools",
   "webSearch",
   "tools",
-  "chatWithFiles",
   "skills",
-  "browserUse",
   "mcp",
   "createImage",
   "deepResearch",
-  "computerUse",
   "heading:chat",
+  "chatWithFiles",
+  "browserUse",
+  "computerUse",
   "enhancePrompt",
   "savedPrompts",
   "memory",
@@ -126,7 +129,7 @@ export function plusMenuAtDefaults(
   } = {},
 ): boolean {
   return (
-    look.showDescriptions !== false &&
+    look.showDescriptions !== true &&
     Object.keys(look.headingLabels ?? {}).length === 0 &&
     (look.widthPercent ?? PLUS_MENU_WIDTH.default) === PLUS_MENU_WIDTH.default &&
     order.length === PLUS_MENU_ORDER.length &&
@@ -192,6 +195,28 @@ export function migrateV4Order<T extends { order?: unknown }>(saved: T): T {
   return { ...saved, order: [...PLUS_MENU_ORDER] };
 }
 
+const V5_ORDER: PlusMenuEntry[] = [
+  "heading:add", "addFiles", "library", "projects",
+  "heading:tools", "webSearch", "tools", "chatWithFiles", "skills", "browserUse", "mcp", "createImage",
+  "deepResearch", "computerUse",
+  "heading:chat", "enhancePrompt", "savedPrompts", "memory", "characters", "assistants", "compareChat", "exportChat",
+  "connectedApps", "skillList",
+];
+
+/** The wide panel becomes the small menu, unless its order, width or descriptions were chosen. */
+export function migrateV5Look<T extends { order?: unknown; widthPercent?: unknown; showDescriptions?: unknown }>(
+  saved: T,
+): T {
+  const order = Array.isArray(saved.order) ? normalizePlusMenuOrder(saved.order) : null;
+  const untouched = order !== null && order.length === V5_ORDER.length && order.every((id, i) => id === V5_ORDER[i]);
+  return {
+    ...saved,
+    ...(untouched && { order: [...PLUS_MENU_ORDER] }),
+    ...((saved.widthPercent ?? 100) === 100 && { widthPercent: PLUS_MENU_WIDTH.default }),
+    ...((saved.showDescriptions ?? true) === true && { showDescriptions: false }),
+  };
+}
+
 export function migrateLayoutDefaults<T extends { pins?: Partial<Record<string, boolean>>; order?: unknown }>(
   saved: T,
 ): T {
@@ -199,7 +224,7 @@ export function migrateLayoutDefaults<T extends { pins?: Partial<Record<string, 
 }
 
 /** The default layout's generation, saved and synced with the menu so an old account record is upgraded once. */
-export const PLUS_MENU_LAYOUT = 5;
+export const PLUS_MENU_LAYOUT = 6;
 
 /** A removed heading stays removed; an order from before headings keeps its arrangement. */
 export function normalizePlusMenuOrder(saved: unknown): PlusMenuEntry[] {
@@ -266,7 +291,7 @@ export function plusMenuGroups(
   return groups;
 }
 
-export const PLUS_MENU_WIDTH = { min: 40, max: 100, default: 100 } as const;
+export const PLUS_MENU_WIDTH = { min: 40, max: 100, default: 40 } as const;
 
 export function clampPlusMenuWidth(value: unknown): number {
   const n = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : PLUS_MENU_WIDTH.default;
@@ -346,7 +371,7 @@ export const usePlusMenuPrefsStore = create<PlusMenuPrefsState>()(
           const id: PlusMenuHeadingId = `heading:${Date.now().toString(36)}`;
           return { order: [id, ...state.order], headingLabels: { ...state.headingLabels, [id]: "New section" } };
         }),
-      showDescriptions: true,
+      showDescriptions: false,
       setShowDescriptions: (on) => set({ showDescriptions: on }),
       widthPercent: PLUS_MENU_WIDTH.default,
       setWidthPercent: (percent) => set({ widthPercent: clampPlusMenuWidth(percent) }),
@@ -356,23 +381,27 @@ export const usePlusMenuPrefsStore = create<PlusMenuPrefsState>()(
             pins: { ...DEFAULT_PINS },
             order: [...PLUS_MENU_ORDER],
             headingLabels: {},
-            showDescriptions: true,
+            showDescriptions: false,
             widthPercent: PLUS_MENU_WIDTH.default,
           }),
         ),
       layout: PLUS_MENU_LAYOUT,
       upgradeSyncedLayout: (remote) => {
-        const saved = remote as { layout?: unknown } | null;
-        const layout = typeof saved?.layout === "number" ? saved.layout : 0;
+        const stamp = remote as { layout?: unknown } | null;
+        const layout = typeof stamp?.layout === "number" ? stamp.layout : 0;
         if (layout >= PLUS_MENU_LAYOUT) return;
-        const { pins, order } = get();
-        const next = migrateV4Order(layout >= 4 ? { pins, order } : migrateLayoutDefaults({ pins, order }));
-        if (next.pins === pins && next.order === order) return;
+        const { pins, order, widthPercent, showDescriptions } = get();
+        const saved = { pins, order, widthPercent, showDescriptions };
+        const next = migrateV5Look(migrateV4Order(layout >= 4 ? saved : migrateLayoutDefaults(saved)));
+        const same = (["pins", "order", "widthPercent", "showDescriptions"] as const).every((key) => next[key] === saved[key]);
+        if (same) return;
         // Forced: the new stamp may already be here, and the account must get it with the layout.
-        forcePending("plusMenu", ["pins", "order", "layout"], () =>
+        forcePending("plusMenu", ["pins", "order", "widthPercent", "showDescriptions", "layout"], () =>
           set({
             pins: { ...DEFAULT_PINS, ...next.pins },
             order: normalizePlusMenuOrder(next.order),
+            widthPercent: next.widthPercent,
+            showDescriptions: next.showDescriptions,
             layout: PLUS_MENU_LAYOUT,
           }),
         );
@@ -396,13 +425,14 @@ export const usePlusMenuPrefsStore = create<PlusMenuPrefsState>()(
     }),
     {
       name: PLUS_MENU_PINS_STORAGE_KEY,
-      version: 5,
+      version: 6,
       // Saved pins hold every default, so older installs would keep the old layout without this.
       migrate: (persisted, version) => {
         let saved = (persisted ?? {}) as Partial<PlusMenuPrefsState>;
         if (version < 1 && saved.pins) saved = { ...saved, pins: { ...saved.pins, mcp: false } };
         if (version < 4) saved = migrateLayoutDefaults(saved);
-        if (version < 5) saved = { ...migrateV4Order(saved), layout: PLUS_MENU_LAYOUT };
+        if (version < 5) saved = migrateV4Order(saved);
+        if (version < 6) saved = { ...migrateV5Look(saved), layout: PLUS_MENU_LAYOUT };
         return saved;
       },
       // Backfills ids added in a later release so older persisted state resolves every item; a
@@ -414,7 +444,7 @@ export const usePlusMenuPrefsStore = create<PlusMenuPrefsState>()(
           pins: { ...DEFAULT_PINS, ...(saved?.pins ?? {}) },
           order: normalizePlusMenuOrder(saved?.order),
           headingLabels: normalizeHeadingLabels(saved?.headingLabels),
-          showDescriptions: typeof saved?.showDescriptions === "boolean" ? saved.showDescriptions : true,
+          showDescriptions: saved?.showDescriptions === true,
           widthPercent: clampPlusMenuWidth(saved?.widthPercent),
           layout: typeof saved?.layout === "number" ? saved.layout : current.layout,
           pinnedPromptIds: saved?.pinnedPromptIds ?? [],

@@ -92,7 +92,7 @@ test("a fresh browser takes the account's preferences and sends no defaults back
   account = {
     ...empty,
     saved: true,
-    chat: { sendShortcut: "mod-enter", showReplyTimes: true, toolVisibility: "expanded" },
+    chat: { sendShortcut: "mod-enter", replyTimes: false, toolVisibility: "expanded" },
     plusMenu: {
       pins: { mcp: true },
       order: [...PLUS_MENU_ORDER].reverse(),
@@ -106,7 +106,7 @@ test("a fresh browser takes the account's preferences and sends no defaults back
   stop();
   const chat = useChatPreferencesStore.getState();
   assert.equal(chat.sendShortcut, "mod-enter");
-  assert.equal(chat.showReplyTimes, true);
+  assert.equal(chat.replyTimes, false);
   assert.equal(chat.toolVisibility, "expanded");
   assert.equal(chat.confirmDeleteChats, true);
   const menu = usePlusMenuPrefsStore.getState();
@@ -124,14 +124,14 @@ test("an edit sends only its own section, without this browser's local-only fiel
   account = { ...empty, saved: true, timeFormat: "24h" };
   const stop = startClientPreferencesSync();
   await settle();
-  useChatPreferencesStore.getState().setShowReplyTimes(true);
+  useChatPreferencesStore.getState().setReplyTimes(false);
   useChatPreferencesStore.getState().setNotifyWhenReplyFinishes(true);
   await settle();
   stop();
   assert.equal(puts.length, 1);
   assert.deepEqual(Object.keys(puts[0]), ["chat"]);
   const chat = puts[0].chat as Record<string, unknown>;
-  assert.equal(chat.showReplyTimes, true);
+  assert.equal(chat.replyTimes, false);
   assert.equal("notifyWhenReplyFinishes" in chat, false);
   assert.equal("filesPanelCollapsed" in chat, false);
 });
@@ -289,7 +289,7 @@ test("resetting the plus menu sends default pins and order even if one already m
   stop();
   const defaults = usePlusMenuPrefsStore.getInitialState();
   assert.deepEqual(puts[0], {
-    plusMenu: { pins: defaults.pins, order: [...PLUS_MENU_ORDER], headingLabels: {}, showDescriptions: true, widthPercent: 100, layout: PLUS_MENU_LAYOUT },
+    plusMenu: { pins: defaults.pins, order: [...PLUS_MENU_ORDER], headingLabels: {}, showDescriptions: false, widthPercent: 40, layout: PLUS_MENU_LAYOUT },
   });
   assert.deepEqual(puts[1], { plusMenu: { pins: { ...defaults.pins, computerUse: false }, layout: PLUS_MENU_LAYOUT } });
   assert.deepEqual(usePlusMenuPrefsStore.getState().pinnedPromptIds, ["p1"]);
@@ -343,7 +343,7 @@ test("resetting a plus menu that already matched here still sends default pins a
   stop();
   const defaults = usePlusMenuPrefsStore.getInitialState();
   assert.deepEqual(puts, [
-    { plusMenu: { pins: defaults.pins, order: [...PLUS_MENU_ORDER], headingLabels: {}, showDescriptions: true, widthPercent: 100, layout: PLUS_MENU_LAYOUT } },
+    { plusMenu: { pins: defaults.pins, order: [...PLUS_MENU_ORDER], headingLabels: {}, showDescriptions: false, widthPercent: 40, layout: PLUS_MENU_LAYOUT } },
   ]);
 });
 
@@ -422,17 +422,17 @@ test("choices made here before the account had any are uploaded once", async () 
 
 test("an edit not yet sent wins over the account's copy and is sent after load", async () => {
   freshBrowser();
-  useChatPreferencesStore.getState().setShowReplyTimes(true);
+  useChatPreferencesStore.getState().setReplyTimes(false);
   markPending(["chat"], true);
-  account = { ...empty, saved: true, chat: { showReplyTimes: false }, timeFormat: "24h" };
+  account = { ...empty, saved: true, chat: { replyTimes: true }, timeFormat: "24h" };
   const stop = startClientPreferencesSync();
   await settle();
   stop();
-  assert.equal(useChatPreferencesStore.getState().showReplyTimes, true);
+  assert.equal(useChatPreferencesStore.getState().replyTimes, false);
   assert.equal(getTimeFormat(), "24h");
   assert.equal(puts.length, 1);
   assert.deepEqual(Object.keys(puts[0]), ["chat"]);
-  assert.equal((puts[0].chat as Record<string, unknown>).showReplyTimes, true);
+  assert.equal((puts[0].chat as Record<string, unknown>).replyTimes, false);
   assert.equal(readPending().chat, false);
 });
 
@@ -481,7 +481,7 @@ test("a global system prompt saved before syncing is uploaded once", async () =>
 
 test("an edit sends only the fields it changed, so an open device keeps another's newer choices", async () => {
   freshBrowser();
-  account = { ...empty, saved: true, chat: { showReplyTimes: false, sendShortcut: "enter" } };
+  account = { ...empty, saved: true, chat: { replyTimes: true, sendShortcut: "enter" } };
   const stop = startClientPreferencesSync();
   await settle();
   useChatPreferencesStore.getState().setSendShortcut("mod-enter");
@@ -494,13 +494,13 @@ test("a field edit not yet sent survives a reload as that field alone", async ()
   freshBrowser();
   useChatPreferencesStore.getState().setSendShortcut("mod-enter");
   markPending(["chat"], ["sendShortcut"]);
-  account = { ...empty, saved: true, chat: { showReplyTimes: true, sendShortcut: "enter" } };
+  account = { ...empty, saved: true, chat: { replyTimes: false, sendShortcut: "enter" } };
   const stop = startClientPreferencesSync();
   await settle();
   stop();
   const chat = useChatPreferencesStore.getState();
   assert.equal(chat.sendShortcut, "mod-enter");
-  assert.equal(chat.showReplyTimes, true);
+  assert.equal(chat.replyTimes, false);
   assert.deepEqual(puts, [{ chat: { sendShortcut: "mod-enter" } }]);
   assert.equal(readPending().chat, false);
 });
@@ -508,14 +508,14 @@ test("a field edit not yet sent survives a reload as that field alone", async ()
 test("resetting preferences still sends every chat field at its default", async () => {
   freshBrowser();
   markPending(["chat"], true);
-  account = { ...empty, saved: true, chat: { showReplyTimes: true, sendShortcut: "mod-enter" } };
+  account = { ...empty, saved: true, chat: { replyTimes: false, sendShortcut: "mod-enter" } };
   const stop = startClientPreferencesSync();
   await settle();
   stop();
   assert.equal(puts.length, 1);
   const chat = puts[0].chat as Record<string, unknown>;
   const defaults = useChatPreferencesStore.getInitialState();
-  assert.equal(chat.showReplyTimes, defaults.showReplyTimes);
+  assert.equal(chat.replyTimes, defaults.replyTimes);
   assert.equal(chat.sendShortcut, defaults.sendShortcut);
   assert.equal(chat.confirmDeleteChats, defaults.confirmDeleteChats);
 });
@@ -572,12 +572,12 @@ test("a choice the account record lacks is sent once, so other devices get it", 
   account = { ...empty, saved: true, chat: { sendShortcut: "mod-enter" } };
   const stop = startClientPreferencesSync();
   await settle();
-  useChatPreferencesStore.getState().setShowReplyTimes(true);
+  useChatPreferencesStore.getState().setReplyTimes(false);
   await settle();
   stop();
   assert.deepEqual(puts, [
     { chat: { generationStatsUpdates: "realtime" } },
-    { chat: { showReplyTimes: true } },
+    { chat: { replyTimes: false } },
   ]);
 });
 

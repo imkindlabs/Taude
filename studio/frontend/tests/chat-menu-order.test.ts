@@ -31,10 +31,10 @@ test("deep research and browser use are menu items, shown by default", () => {
   assert.equal(pins.browserUse, true);
 });
 
-test("the default Tools order: files, skills, browser, MCP, create image, research, computer", () => {
+test("the default Tools order: search, skills, MCP, create image, research", () => {
   const { order } = usePlusMenuPrefsStore.getInitialState();
   assert.deepEqual(section(order, "heading:tools"), [
-    "webSearch", "tools", "chatWithFiles", "skills", "browserUse", "mcp", "createImage", "deepResearch", "computerUse",
+    "webSearch", "tools", "skills", "mcp", "createImage", "deepResearch",
   ]);
   assert.deepEqual(section(order, "heading:add"), ["addFiles", "library", "projects"]);
   const saved = PLUS_MENU_ORDER.filter((id) => id !== "memory").reverse();
@@ -58,16 +58,15 @@ test("a saved order drops unknown ids and slots new ones after their default nei
   const mine = order.filter((id) => ["memory", "chatWithFiles", "mcp"].includes(id));
   assert.deepEqual(mine, ["memory", "chatWithFiles", "mcp"]);
   const fresh = normalizePlusMenuOrder(PLUS_MENU_ORDER.filter((id) => id !== "browserUse"));
-  assert.equal(fresh[fresh.indexOf("skills") + 1], "browserUse");
+  assert.equal(fresh[fresh.indexOf("chatWithFiles") + 1], "browserUse");
   // A menu saved while MCP and Skills shared one row gets Skills back.
   assert.deepEqual(normalizePlusMenuOrder(PLUS_MENU_ORDER.filter((id) => id !== "skills")), PLUS_MENU_ORDER);
   assert.deepEqual(normalizePlusMenuOrder(undefined), PLUS_MENU_ORDER);
 });
 
 test("the panel lists every item in the saved order, cut at its headings", () => {
-  const order = normalizePlusMenuOrder(["browserUse", "mcp", "deepResearch"]);
-  const mine = section(order, "heading:tools").filter((id) => ["browserUse", "mcp", "deepResearch"].includes(id));
-  assert.deepEqual(mine, ["browserUse", "mcp", "deepResearch"]);
+  const order = normalizePlusMenuOrder(["mcp", "deepResearch", "browserUse"]);
+  assert.deepEqual(order.filter((id) => ["mcp", "deepResearch", "browserUse"].includes(id)), ["mcp", "deepResearch", "browserUse"]);
   const groups = plusMenuGroups(order);
   assert.equal(groups.reduce((n, group) => n + group.items.length, 0) + 3, PLUS_MENU_ORDER.length);
 });
@@ -159,14 +158,17 @@ test("a switched-off item is gone from both panels, search included", () => {
   }
 });
 
-test("both panels draw each heading from the saved layout, under its own name, and skip empty ones", () => {
+test("both menus draw their rows with one component: lines between groups, the last group behind More", () => {
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
     assert.match(src, /\.filter\(\(group\) => group\.rows\.length > 0\);/, file);
-    assert.match(src, /\{query \|\| !group\.heading \|\| at !== headingAt \? null : \(\s*<PlusMenuSection>\{plusHeadingLabel\(group\.heading, /, file);
-    assert.match(src, /const flatMenu = !groups\[0\]\?\.heading;/, file);
-    assert.ok(!src.includes("<PlusMenuSection>Add</PlusMenuSection>"), file);
+    assert.match(src, /<PlusMenuRows\s+groups=\{groups\}\s+query=\{query\}/, file);
   }
+  const rows = readSrc("components/assistant-ui/plus-menu-rows.tsx");
+  assert.match(rows, /group\.heading === PLUS_MENU_MORE/);
+  // A section the user named keeps its name; the built-in ones need none in so small a menu.
+  assert.match(rows, /group\.heading && headings\[group\.heading\] \? \(\s*<PlusMenuSection>/);
+  assert.equal(plusHeadingLabel("heading:chat", {}), "More");
 });
 
 test("moving a row within its section leaves every other item where it was", () => {
@@ -198,12 +200,12 @@ test("Reset to default greys out only while the menu is at its defaults", () => 
   assert.equal(plusMenuAtDefaults(initial.pins, [...initial.order].reverse()), false);
 });
 
-test("Enhance prompt leads the Chat section, with an empty-draft hint", () => {
+test("Chat with files leads More, and Enhance prompt has an empty-draft hint", () => {
   const { order } = usePlusMenuPrefsStore.getInitialState();
-  assert.equal(section(order, "heading:chat")[0], "enhancePrompt");
+  assert.equal(section(order, "heading:chat")[0], "chatWithFiles");
   const saved = PLUS_MENU_ORDER.filter((id) => id !== "enhancePrompt");
   const restored = normalizePlusMenuOrder(saved);
-  assert.equal(restored[restored.indexOf("heading:chat") + 1], "enhancePrompt");
+  assert.equal(restored[restored.indexOf("computerUse") + 1], "enhancePrompt");
   assert.match(readSrc("features/settings/tabs/chat-tab.tsx"), /id: "enhancePrompt",/);
   const thread = readSrc("components/assistant-ui/thread.tsx");
   assert.match(thread, /enhancePrompt: enhancePromptNode,/);
@@ -211,31 +213,25 @@ test("Enhance prompt leads the Chat section, with an empty-draft hint", () => {
   assert.match(thread, /!composerHasDraft\s*\?\s*t\("chatComposer\.enhanceNeedsText"\)/);
 });
 
-test("Composer settings in the + menu opens Settings at the Chat menu section", () => {
+test("More ends with a row that opens Settings at the Chat menu section", () => {
   assert.match(
-    readSrc("components/assistant-ui/plus-menu-parts.tsx"),
-    /openDialog\("chat", \{\s*scrollTarget: "chat-menu",/,
+    readSrc("components/assistant-ui/plus-menu-rows.tsx"),
+    /openDialog\("chat", \{ scrollTarget: "chat-menu" \}\)/,
   );
-  for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
-    assert.match(readSrc(file), /<PlusMenuFooter \/>/);
-    assert.match(readSrc(file), /outside=\{imagePickerOpen \? null : <PlusMenuSettingsButton \/>\}/, file);
-  }
-  const parts = readSrc("components/assistant-ui/plus-menu-parts.tsx");
-  const footer = parts.slice(parts.indexOf("export function PlusMenuFooter"), parts.indexOf("export function PlusMenuSettingsButton"));
-  assert.ok(footer.length > 0 && !footer.includes("plus-customize-btn"));
-  assert.match(readSrc("components/ui/dropdown-menu.tsx"), /\{children\}\s*<\/div>\s*\{outside\}\s*<\/DropdownMenuPrimitive\.Content>/);
   assert.match(readSrc("features/settings/tabs/chat-tab.tsx"), /scrollTarget !== "chat-menu"/);
 });
 
-test("both + menus are the composer-wide panel with Add and Tools sections", () => {
+test("both + menus are small, and stand at the message box's edge", async () => {
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
     assert.match(src, /usePlusMenuPlacement\(plusRef, /);
     assert.match(src, /avoidCollisions=\{!placement\}/);
-    assert.match(src, /\{ width: \(placement\.width \* plusWidth\) \/ 100, "--plus-radius": placement\.radius \}/);
+    assert.match(src, /style=\{plusPanelStyle\(placement, plusWidth\)\}/);
   }
-  const parts = readSrc("components/assistant-ui/plus-menu-parts.tsx");
-  assert.match(parts, /closest<HTMLElement>\(COMPOSER_SURFACE\)/);
+  assert.match(readSrc("components/assistant-ui/plus-menu-parts.tsx"), /closest<HTMLElement>\(COMPOSER_SURFACE\)/);
+  const rows = readSrc("components/assistant-ui/plus-menu-rows.tsx");
+  // Never wider than a narrow message box, never narrower than its words need.
+  assert.match(rows, /max\(min\(\$\{placement\.width\}px, calc\(\$\{SMALL\}px \* var\(--ui-space-scale, 1\)\)\)/);
 });
 
 test("typing in the + panel searches it, and a pick takes the query back out of the draft", () => {
@@ -279,29 +275,18 @@ test("typing in the + panel searches it, and a pick takes the query back out of 
   }
 });
 
-test("the hint line ends the list rather than pinning to the bottom", () => {
-  const css = readSrc("index.css");
-  const footer = css.slice(css.indexOf(".plus-menu-footer {"), css.indexOf("}", css.indexOf(".plus-menu-footer {")));
-  assert.ok(!footer.includes("sticky"), "the hint should only show at the end of the list");
-});
-
 test("on rows say how to turn them off instead of showing a tick", () => {
   const parts = readSrc("components/assistant-ui/plus-menu-parts.tsx");
   assert.match(parts, /return `Turn \$\{\/\^\[A-Z\]\{2,\}\/\.test\(label\) \? label : label\.toLowerCase\(\)\} off`;/);
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
-    const menu = src.slice(src.indexOf("const plusMenuNodes"), src.indexOf("<PlusMenuFooter />"));
+    const menu = src.slice(src.indexOf("const plusMenuNodes"), src.indexOf("<PlusMenuRows"));
     assert.ok(!/Tick02Icon|MenuTickIcon/.test(menu), `${file}: a + menu row still draws a tick`);
     assert.match(menu, /plusOffText\("Web search"\)/);
   }
   const css = readSrc("index.css");
   assert.match(css, /\.plus-menu-section \{\s*position: sticky;/);
-  assert.match(css, /\.composer-plus-menu\[data-more-below\] \.plus-menu-dock::before \{/);
   assert.match(css, /\.plus-menu-section\[data-stuck\]::after \{/);
-  assert.match(css, /\.composer-plus-menu \.plus-menu-dock \{\s*position: sticky;\s*bottom: 0;/);
-  assert.match(readSrc("components/assistant-ui/plus-menu-parts.tsx"), /className="plus-customize-btn"/);
-  assert.match(readSrc("components/assistant-ui/plus-menu-parts.tsx"), /radius: getComputedStyle\(surface\)\.borderTopLeftRadius,/);
-  assert.match(css, /border-radius: calc\(var\(--plus-radius, /);
 });
 
 test("a + menu still on the v1 defaults moves to the new layout; changing its order or pins keeps it", async () => {
@@ -325,7 +310,7 @@ test("a + menu still on the v2 default order moves to the panel's; a reordered o
   const v1Order = ["deepResearch", "chatWithFiles", "browserUse", "computerUse", "mcp", "skills", "memory", "enhancePrompt", "savedPrompts", "compareChat", "exportChat", "projects", "characters"];
   const v1Pins = { deepResearch: true, chatWithFiles: true, browserUse: true, computerUse: true, mcp: false, skills: true };
   assert.deepEqual(migrateLayoutDefaults({ pins: v1Pins, order: v1Order }).order, PLUS_MENU_ORDER);
-  assert.equal(PLUS_MENU_LAYOUT, 5);
+  assert.equal(PLUS_MENU_LAYOUT, 6);
 });
 
 test("a + menu still on the layout 4 order moves Create image above Deep research; a reordered one stays", async () => {
@@ -339,6 +324,21 @@ test("a + menu still on the layout 4 order moves Create image above Deep researc
   assert.deepEqual(migrateV4Order({ order: v4Order.filter((id) => id !== "skillList") }).order, PLUS_MENU_ORDER);
   const reordered = ["mcp", ...v4Order.filter((id) => id !== "mcp" && id !== "skills")] as Order;
   assert.deepEqual(migrateV4Order({ order: reordered }).order, reordered);
+});
+
+test("the wide panel becomes the small menu, but a chosen order, width or description setting stays", async () => {
+  const { migrateV5Look } = await import("../src/features/chat/stores/plus-menu-prefs-store.ts");
+  const v5Order = [
+    "heading:add", "addFiles", "library", "projects",
+    "heading:tools", "webSearch", "tools", "chatWithFiles", "skills", "browserUse", "mcp", "createImage", "deepResearch", "computerUse",
+    "heading:chat", "enhancePrompt", "savedPrompts", "memory", "characters", "assistants", "compareChat", "exportChat", "connectedApps", "skillList",
+  ];
+  assert.deepEqual(migrateV5Look({ order: v5Order, widthPercent: 100, showDescriptions: true }), {
+    order: PLUS_MENU_ORDER, widthPercent: 40, showDescriptions: false,
+  });
+  const mine = ["mcp", ...v5Order.filter((id) => id !== "mcp")];
+  const kept = migrateV5Look({ order: mine, widthPercent: 70, showDescriptions: false });
+  assert.deepEqual([kept.order, kept.widthPercent, kept.showDescriptions], [mine, 70, false]);
 });
 
 test("v3 switches (top level or More) all turn on, since a switch now hides its item", async () => {
@@ -374,18 +374,17 @@ test("the + panel's width stays between 40% and 100% of the composer, and descri
   assert.equal(PLUS_MENU_WIDTH.min, 40);
   assert.equal(clampPlusMenuWidth(20), 40);
   assert.equal(clampPlusMenuWidth(140), 100);
-  assert.equal(clampPlusMenuWidth("wide"), 100);
+  assert.equal(clampPlusMenuWidth("wide"), 40);
   usePlusMenuPrefsStore.getState().setWidthPercent(10);
   assert.equal(usePlusMenuPrefsStore.getState().widthPercent, 40);
-  usePlusMenuPrefsStore.getState().setShowDescriptions(false);
+  usePlusMenuPrefsStore.getState().setShowDescriptions(true);
   const state = usePlusMenuPrefsStore.getState();
   assert.equal(plusMenuAtDefaults(state.pins, state.order, state), false);
   state.resetMenu();
   const reset = usePlusMenuPrefsStore.getState();
-  assert.deepEqual([reset.widthPercent, reset.showDescriptions], [100, true]);
+  assert.deepEqual([reset.widthPercent, reset.showDescriptions], [40, false]);
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
-    assert.match(src, /width: \(placement\.width \* plusWidth\) \/ 100/, file);
     assert.match(src, /data-plus-plain=\{plusDescriptions \? undefined : ""\}/, file);
   }
 });
@@ -397,19 +396,15 @@ test("the + panel opens above the composer when only a sliver is left below, or 
   assert.match(readSrc("components/assistant-ui/thread.tsx"), /side=\{placement\?\.side \?\? side\}/);
 });
 
-test("from the panel's rows a submenu clears the words it sits over, else overlaps only the panel's outer edge", () => {
+test("a submenu opens right beside the + menu, and never past the window's edge", () => {
   const parts = readSrc("components/assistant-ui/plus-menu-parts.tsx");
-  assert.match(parts, /const PLUS_SUB_CHEVRON_GAP = 56;/);
-  assert.match(parts, /return box\.height > 0 && box\.bottom > top && box\.top < bottom;/);
-  assert.match(parts, /const inside = rowRight - PLUS_SUB_ROW_END \* scale;/);
-  assert.match(parts, /let wanted = spot\(reach\("\.plus-item-text"\)\);\s*if \(wanted > inside\) \{/);
-  assert.match(parts, /wanted = panel\.getBoundingClientRect\(\)\.right - PLUS_SUB_EDGE_OVERLAP \* scale;/);
-  assert.match(parts, /next = Math\.max\(tight, Math\.min\(wanted, limit - width\) - rowRight\);/);
+  assert.match(parts, /const beside = panel\.getBoundingClientRect\(\)\.right \+ PLUS_SUB_PANEL_GAP;/);
+  assert.match(parts, /next = Math\.min\(beside, limit\) - rowRight;/);
 });
 
-test("Memory sits in Chat, with Character and Assistant Chat above Compare chat; the first headed default moves there", () => {
+test("Memory sits in More, with Character and Assistant Chat above Compare chat; the first headed default moves there", () => {
   assert.deepEqual(section(PLUS_MENU_ORDER, "heading:chat"), [
-    "enhancePrompt", "savedPrompts", "memory", "characters", "assistants", "compareChat", "exportChat", "connectedApps", "skillList",
+    "chatWithFiles", "browserUse", "computerUse", "enhancePrompt", "savedPrompts", "memory", "characters", "assistants", "compareChat", "exportChat", "connectedApps", "skillList",
   ]);
   const headedV1 = [
     "heading:add", "addFiles", "library", "projects",
@@ -469,7 +464,6 @@ test("the + menu keeps its side and width while closing, and the panel itself ne
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
     assert.match(src, /usePlusCloseOnNoResults\(noResults, \(\) => setPlusMenuOpen\(false\)\);/, file);
-    assert.match(src, /<Fragment key=\{group\.heading \?\? `top-\$\{index\}`\}>\s*\{segments\.map\(\(segment, at\) =>/, file);
   }
 });
 
@@ -491,7 +485,6 @@ test("Connected apps and the skill list are menu entries: ordered and pinned lik
     const src = readSrc(file);
     assert.match(src, /\(!!query \|\| plusPins\[key as PlusMenuItemId\] !== false\) &&\s*\(key === "connectedApps" \? connectors != null : skillMatches\.length > 0 \|\| addSkillShown\);/, file);
     assert.match(src, /PLUS_MENU_SECTIONS\.has\(key\) \? sectionShown\(key\) :/, file);
-    assert.match(src, /<PlusMenuGroup key=\{segment\.keys\[0\]\}>\{sectionNode\(segment\.keys\[0\]\)\}<\/PlusMenuGroup>/, file);
     assert.match(src, /<PlusAddSkillRow onAdd=\{\(\) => afterPlusPanelCloses\(\(\) => openAppsPage\(\{ add: true, tab: "skills" \}\)\)\} \/>/, file);
   }
   const settings = readSrc("features/settings/tabs/chat-tab.tsx");

@@ -449,11 +449,6 @@ test("without an image model, Create image swaps the panel for the model picker"
       /\{imagePickerOpen \? <CreateImageModelPicker onClose=\{\(\) => setPlusMenuOpen\(false\)\} \/> : \(/,
       file,
     );
-    assert.match(
-      src,
-      /\{imagePickerOpen \? null : <PlusMenuFooter \/>\}/,
-      file,
-    );
     // The pill and a send without a model open the panel from the foreground composer, compare included.
     assert.match(
       src,

@@ -11,7 +11,6 @@ import {
 import type { PlusMenuItemId } from "@/features/chat/stores/plus-menu-prefs-store";
 import { useSettingsDialogStore } from "@/features/settings/stores/settings-dialog-store";
 import { type TranslationKey, useT } from "@/i18n";
-import { FilterHorizontalCircleIcon } from "@/lib/hugeicons-derived";
 import { isSubmenuClosing } from "@/lib/submenu-placement";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -78,18 +77,18 @@ export function usePlusNestedSubClass(): string {
   return useContext(InPlusSub) ? PLUS_SUB_CLASS : "";
 }
 
-const PLUS_SUB_PANEL_GAP = 6;
-const PLUS_SUB_CHEVRON_GAP = 56;
-const PLUS_SUB_ROW_END = 40;
-const PLUS_SUB_EDGE_OVERLAP = 10;
-const PLUS_SUB_WORDS_GAP = 24;
+const PLUS_SUB_PANEL_GAP = 5;
 
 export function PlusSubContent({
   style,
   className,
   children,
+  likeMenu = false,
   ...props
-}: ComponentProps<typeof DropdownMenuSubContent>) {
+}: ComponentProps<typeof DropdownMenuSubContent> & {
+  /** Looks like the + menu itself, for the rows that moved out of it. */
+  likeMenu?: boolean;
+}) {
   const [offset, setOffset] = useState<number | null>(null);
   const ref = useCallback((element: HTMLDivElement | null) => {
     if (!element?.id) return;
@@ -113,46 +112,12 @@ export function PlusSubContent({
       const rowRight = trigger.getBoundingClientRect().right;
       const tight = glyph.right + halfStroke + before - rowRight;
       next = tight;
-      // Clear of level rows' words, short of the row's rounded end; else over the panel's outer edge.
+      // Out of the + menu: beside it, or as far right as the window lets it stand.
       const panel = trigger.closest<HTMLElement>('[role="menu"]');
       if (panel?.classList.contains("composer-plus-menu")) {
-        const scale = Number.parseFloat(getComputedStyle(trigger).getPropertyValue("--ui-space-scale")) || 1;
-        const textRight = (el: Element) => {
-          const span = document.createRange();
-          span.selectNodeContents(el);
-          return Math.min(span.getBoundingClientRect().right, el.getBoundingClientRect().right);
-        };
-        const row = trigger.getBoundingClientRect();
-        const middle = (row.top + row.bottom) / 2;
-        const top = middle - element.offsetHeight / 2;
-        const bottom = middle + element.offsetHeight / 2;
-        const own = text ? textRight(text) : row.left;
-        const reach = (selector: string) =>
-          Math.max(
-            own,
-            ...Array.from(panel.querySelectorAll(selector))
-              .filter((el) => {
-                const box = el.getBoundingClientRect();
-                return box.height > 0 && box.bottom > top && box.top < bottom;
-              })
-              .map(textRight),
-          );
-        const inside = rowRight - PLUS_SUB_ROW_END * scale;
-        const chevronSpot = glyph.right + halfStroke + PLUS_SUB_CHEVRON_GAP * scale;
-        const spot = (words: number) => Math.max(words + PLUS_SUB_WORDS_GAP * scale, Math.min(chevronSpot, inside));
-        let wanted = spot(reach(".plus-item-text"));
-        if (wanted > inside) {
-          wanted = panel.getBoundingClientRect().right - PLUS_SUB_EDGE_OVERLAP * scale;
-        }
-        const opener = document.getElementById(panel.getAttribute("aria-labelledby") ?? "");
-        const limit =
-          opener?.closest(COMPOSER_SURFACE)?.getBoundingClientRect().right ??
-          window.innerWidth - PLUS_SUB_PANEL_GAP;
-        const width = element.offsetWidth;
-        if (wanted + width > limit && wanted > inside) {
-          wanted = Math.min(inside, limit - width);
-        }
-        next = Math.max(tight, Math.min(wanted, limit - width) - rowRight);
+        const beside = panel.getBoundingClientRect().right + PLUS_SUB_PANEL_GAP;
+        const limit = window.innerWidth - PLUS_SUB_PANEL_GAP - element.offsetWidth;
+        next = Math.min(beside, limit) - rowRight;
       }
     }
     setOffset((prev) => (prev === next ? prev : next));
@@ -160,13 +125,14 @@ export function PlusSubContent({
   return (
     <DropdownMenuSubContent
       ref={ref}
-      className={cn(PLUS_SUB_CLASS, className)}
+      className={cn(likeMenu ? "unsloth-plus-menu composer-plus-menu" : PLUS_SUB_CLASS, className)}
+      data-plus-plain={likeMenu ? "" : undefined}
       sideOffset={offset ?? 0}
       alignCenter
       style={offset === null ? { ...style, opacity: 0 } : style}
       {...props}
     >
-      <InPlusSub.Provider value={true}>{children}</InPlusSub.Provider>
+      <InPlusSub.Provider value={!likeMenu}>{children}</InPlusSub.Provider>
     </DropdownMenuSubContent>
   );
 }
@@ -314,7 +280,7 @@ export function usePlusToggle(): (on: boolean) => boolean {
 
 const ITEM_SELECT = "menu.itemSelect";
 const RESULT_ROWS =
-  '[role="menuitem"]:not([data-disabled]):not(.plus-customize-btn)';
+  '[role="menuitem"]:not([data-disabled])';
 const COMPOSER_SURFACE_SELECTOR = ".unsloth-composer-surface";
 
 /** Typing in the composer searches the open panel; a pick takes the query back out. */
@@ -744,37 +710,4 @@ export function usePlusMenuPlacement(
   }, [anchorRef, side, open]);
   // Kept while closed, or the exit animation runs at the default side and width.
   return placement;
-}
-
-export function PlusMenuFooter() {
-  return (
-    <>
-      <div className="plus-menu-footer" aria-hidden="true">
-        Type to search features
-      </div>
-      <div className="plus-menu-dock" />
-    </>
-  );
-}
-
-/** Goes in the panel's `outside` slot: inside the scrolling viewport, WebKitGTK's compositor stops drawing it once the list scrolls. */
-export function PlusMenuSettingsButton() {
-  const t = useT();
-  const label = t("composerSettings.settings");
-  return (
-    <DropdownMenuItem
-      className="plus-customize-btn"
-      aria-label={label}
-      title={label}
-      onSelect={() =>
-        afterPlusPanelCloses(() =>
-          useSettingsDialogStore.getState().openDialog("chat", {
-            scrollTarget: "chat-menu",
-          }),
-        )
-      }
-    >
-      <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
-    </DropdownMenuItem>
-  );
 }

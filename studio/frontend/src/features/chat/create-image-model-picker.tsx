@@ -521,7 +521,6 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
       {rows(onDevice, true)}
       <PickerSection icon={Navigation05Icon}>Discover models</PickerSection>
       {rows(recommended, false)}
-      <div className="plus-menu-dock" />
       <div className="create-image-hints" aria-hidden="true">
         {[
           ["↑↓", "navigate"],

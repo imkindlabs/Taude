@@ -44,22 +44,18 @@ import {
   PLUS_ITEM_DESCRIPTIONS,
   PlusItemText,
   plusOffText,
-  PlusMenuFooter,
-  PlusMenuSettingsButton,
   PlusSubContent,
-  PlusMenuGroup,
   PlusMenuQueryContext,
   PlusMenuSection,
   matchesPlusQuery,
-  plusHeadingLabel,
   plusMenuGroups,
-  plusRowSegments,
   PLUS_MENU_SECTIONS,
   usePlusMenuPlacement,
   usePlusMenuSearch,
   usePlusCloseOnNoResults,
   usePlusSearchLabel,
 } from "@/components/assistant-ui/plus-menu-parts";
+import { PlusMenuRows, plusPanelStyle } from "@/components/assistant-ui/plus-menu-rows";
 import { PlusMcpSubmenu, PlusSkillsSubmenu } from "@/features/chat/plus-menu-submenus";
 import { HolidayComposerFrost } from "@/features/holiday";
 
@@ -2863,7 +2859,6 @@ export function SharedComposer({
     );
   const noResults = !!query && groups.length === 0 && skillMatches.length === 0 && !skillsPending && !imagePickerOpen && !connectors && !addSkillShown;
   usePlusCloseOnNoResults(noResults, () => setPlusMenuOpen(false));
-  const flatMenu = !groups[0]?.heading;
 
   return (
     <div
@@ -3018,15 +3013,9 @@ export function SharedComposer({
                 sideOffset={placement?.sideOffset ?? 0}
                 alignOffset={placement?.alignOffset ?? 0}
                 avoidCollisions={!placement}
-                style={
-          placement
-            ? ({ width: (placement.width * plusWidth) / 100, "--plus-radius": placement.radius } as CSSProperties)
-            : undefined
-        }
+        style={plusPanelStyle(placement, plusWidth)}
                 className="unsloth-plus-menu composer-plus-menu w-[calc(420px*var(--ui-space-scale,1))]"
-                outside={imagePickerOpen ? null : <PlusMenuSettingsButton />}
-                ref={search.contentRef}
-                data-plus-flat={flatMenu || query ? "" : undefined}
+                                ref={search.contentRef}
                 data-plus-quiet={noResults ? "" : undefined}
                 data-plus-plain={plusDescriptions ? undefined : ""}
                 onKeyDown={search.onKeyDown}
@@ -3038,33 +3027,15 @@ export function SharedComposer({
               >
                 {imagePickerOpen ? <CreateImageModelPicker onClose={() => setPlusMenuOpen(false)} /> : (
         <PlusMenuQueryContext.Provider value={query}>
-                {groups.map((group, index) => {
-                  const segments = plusRowSegments(group.rows);
-                  const headingAt = segments.findIndex((segment) => !segment.section);
-                  return (
-                    <Fragment key={group.heading ?? `top-${index}`}>
-                      {segments.map((segment, at) =>
-                        segment.section ? (
-                          <PlusMenuGroup key={segment.keys[0]}>{sectionNode(segment.keys[0])}</PlusMenuGroup>
-                        ) : (
-                          <PlusMenuGroup key={`rows-${at}`}>
-                            {query || !group.heading || at !== headingAt ? null : (
-                              <PlusMenuSection>{plusHeadingLabel(group.heading, plusHeadingLabels)}</PlusMenuSection>
-                            )}
-                            {segment.keys.map((key) => (
-                              <Fragment key={key}>
-                                {key in contextualRows ? contextualRows[key].node : panelNodes[key as PlusMenuItemId]}
-                              </Fragment>
-                            ))}
-                          </PlusMenuGroup>
-                        ),
-                      )}
-                    </Fragment>
-                  );
-                })}
+                <PlusMenuRows
+            groups={groups}
+            query={query}
+            headings={plusHeadingLabels}
+            section={sectionNode}
+            row={(key) => (key in contextualRows ? contextualRows[key].node : panelNodes[key as PlusMenuItemId])}
+          />
                 </PlusMenuQueryContext.Provider>
                 )}
-                {imagePickerOpen ? null : <PlusMenuFooter />}
               </DropdownMenuContent>
             </DropdownMenu>
             {/* Active in compare mode; sits first. Click to exit back to single chat. */}
