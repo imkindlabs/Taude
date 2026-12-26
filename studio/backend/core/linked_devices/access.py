@@ -32,6 +32,8 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (WATCH, "DELETE", r"/api/linked/me"),
     (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice)"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork)"),
+    (CHAT, "POST", rf"/api/linked/threads/{_ID}/queue/send"),
+    (CHAT, "DELETE", rf"/api/linked/threads/{_ID}/queue/{_ID}"),
     (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),
     (FULL, "POST", r"/api/linked/(load|unload)"),

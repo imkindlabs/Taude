@@ -18,7 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
-from core.linked_devices import access, link, overview, pairing, turns, view
+from core.linked_devices import access, link, overview, pairing, queue, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -386,7 +386,52 @@ async def turn(
             body, request, current_subject, level = device["level"], timezone = _timezone(request)
         )
     except turns.TurnRefused as refused:
+        if refused.code != "busy" or not body.wait:
+            raise _refuse(refused) from None
+    try:
+        await asyncio.to_thread(
+            queue.add, body, device_id = device["id"], timezone = _timezone(request)
+        )
+    except turns.TurnRefused as refused:
         raise _refuse(refused) from None
+    queue.pump(body.threadId or "", request, current_subject)
+    return {
+        "threadId": body.threadId, "messageId": body.messageId, "runId": body.runId, "waiting": True
+    }
+
+
+class SendNowRequest(_Body):
+    # None is everything that waits.
+    ids: Optional[Annotated[list[Id], Field(min_length = 1, max_length = queue.MOST)]] = None
+
+
+@device_router.post("/threads/{thread_id}/queue/send")
+async def send_now(
+    thread_id: str,
+    body: SendNowRequest,
+    request: Request,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """These go now: the answer being written stops, and they go together as one message."""
+    from routes.chat_generation_runs import cancel_chat_generation_run
+    from storage import chat_generation_runs_db as runs
+
+    if not await asyncio.to_thread(queue.send_now, thread_id, body.ids):
+        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "It was sent already."})
+    for run in await asyncio.to_thread(runs.list_active, thread_id):
+        await asyncio.to_thread(cancel_chat_generation_run, run["id"], request, current_subject)
+    queue.pump(thread_id, request, current_subject)
+    return {"sent": True}
+
+
+@device_router.delete("/threads/{thread_id}/queue/{item_id}")
+def take_back(thread_id: str, item_id: str, _device: dict = Depends(_this_device)) -> dict:
+    """Out of the queue; the answer is what it said, so it can be changed and sent again."""
+    body = queue.take(thread_id, item_id)
+    if body is None:
+        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "It was sent already."})
+    return body
 
 
 class RetryRequest(_Body):
@@ -537,6 +582,7 @@ async def delete_thread(
     from routes.chat_history import ChatDeleteRequest, delete_threads
 
     await delete_threads(ChatDeleteRequest(ids = [thread_id]), request, current_subject)
+    await asyncio.to_thread(queue.forget, thread_id)
     return Response(status_code = 204)
 
 

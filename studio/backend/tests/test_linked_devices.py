@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from core.linked_devices import access, box, folding, gate, link, pairing, turns, view
+from core.linked_devices import access, box, folding, gate, link, pairing, queue, turns, view
 from storage import linked_devices_db as devices
 
 ASK_KEY = "735106a538c7ae52724f3121e051b15622c8154029921ee841ce0061d638f125"
@@ -494,3 +494,169 @@ def test_a_step_outside_the_folder_needs_full_control(level, outside, decision, 
             assert slot["decision"] is None
     finally:
         tool_approvals.abort_tool_decision(slot, approval)
+
+
+# --- Messages that wait ------------------------------------------------------------------------
+
+
+class _Runs:
+    """Answers going on, as the store tells them."""
+
+    def __init__(self):
+        self.active, self.ended = [], {}
+
+    def list_active(self, _thread_id):
+        return [{"id": run} for run in self.active]
+
+    def get_run_state(self, run_id):
+        return {"status": self.ended[run_id]} if run_id in self.ended else None
+
+    def end(self, status = "completed"):
+        self.ended[self.active.pop()] = status
+
+
+@pytest.fixture
+def waiting_chat(monkeypatch, linked):
+    _phone, device = linked("chat")
+    runs, sent = _Runs(), []
+    for name in ("list_active", "get_run_state"):
+        monkeypatch.setattr(f"storage.chat_generation_runs_db.{name}", getattr(runs, name))
+    monkeypatch.setattr(queue, "_LOOK_SECONDS", 0.01)
+
+    async def start(turn, _request, _subject, *, level, timezone):
+        sent.append((turn.text, level, timezone, len(turn.attachments)))
+        runs.active.append(turn.runId)
+
+    monkeypatch.setattr(turns, "start_turn", start)
+
+    def add(text, number, **fields):
+        turn = _turn(
+            text = text, threadId = "t1", messageId = f"message{number}", runId = f"running{number}",
+            **fields,
+        )
+        queue.add(turn, device_id = device["id"], timezone = "Asia/Kolkata")
+
+    return runs, sent, add, device
+
+
+async def _until(done):
+    for _ in range(300):
+        if done():
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("it never happened")
+
+
+def _texts():
+    return [(i["text"], i.get("held", False)) for i in queue.waiting("t1")]
+
+
+def test_what_waits_goes_out_one_by_one(waiting_chat):
+    runs, sent, add, _device = waiting_chat
+    runs.active.append("first")
+    add("One", 1)
+    add("Two", 2)
+    add("Two", 2)
+    assert _texts() == [("One", False), ("Two", False)] and queue.counts() == {"t1": 2}
+
+    async def go():
+        queue.pump("t1", None, "unsloth")
+        await asyncio.sleep(0.05)
+        assert sent == []
+        runs.end()
+        await _until(lambda: len(sent) == 1)
+        await asyncio.sleep(0.05)
+        assert len(sent) == 1
+        runs.end()
+        await _until(lambda: len(sent) == 2)
+        await _until(lambda: not queue.waiting("t1"))
+
+    asyncio.run(go())
+    assert sent == [("One", "chat", "Asia/Kolkata", 0), ("Two", "chat", "Asia/Kolkata", 0)]
+
+
+@pytest.mark.parametrize("ending", ["cancelled", "failed"])
+def test_after_a_stop_the_rest_waits_for_a_word(waiting_chat, ending):
+    runs, sent, add, _device = waiting_chat
+    runs.active.append("first")
+    for number, text in enumerate(("One", "Two", "Three"), 1):
+        add(text, number)
+
+    async def go():
+        queue.pump("t1", None, "unsloth")
+        await asyncio.sleep(0.03)
+        runs.end(ending)
+        await _until(lambda: all(held for _text, held in _texts()))
+        assert sent == []
+        # Two at once become one message, and what was left goes on after it.
+        assert queue.send_now("t1", ["message2", "message3"])
+        assert _texts() == [("Two\n\nThree", False), ("One", False)]
+        queue.pump("t1", None, "unsloth")
+        await _until(lambda: len(sent) == 1)
+        runs.end()
+        await _until(lambda: len(sent) == 2)
+
+    asyncio.run(go())
+    assert [text for text, *_ in sent] == ["Two\n\nThree", "One"]
+
+
+def test_send_now_goes_after_the_stop_it_caused(waiting_chat):
+    runs, sent, add, _device = waiting_chat
+    runs.active.append("first")
+    add("One", 1)
+
+    async def go():
+        queue.pump("t1", None, "unsloth")
+        await asyncio.sleep(0.03)
+        queue.send_now("t1", None)
+        runs.end("cancelled")
+        await _until(lambda: len(sent) == 1)
+
+    asyncio.run(go())
+    assert not queue.send_now("t1", None)
+
+
+def test_a_phone_that_was_turned_down_sends_nothing_more(waiting_chat):
+    runs, sent, add, device = waiting_chat
+    add("One", 1)
+    devices.update(device["id"], level = "watch")
+
+    async def go():
+        queue.pump("t1", None, "unsloth")
+        await _until(lambda: not queue.waiting("t1"))
+
+    asyncio.run(go())
+    assert sent == []
+
+
+def test_a_waiting_message_can_be_taken_back(waiting_chat):
+    _runs, _sent, add, _device = waiting_chat
+    add("One", 1, attachments = [{"name": "a.txt", "type": "text/plain", "text": "hi"}])
+    assert queue.waiting("t1")[0]["files"] == 1
+    body = queue.take("t1", "message1")
+    assert body["text"] == "One" and body["attachments"][0]["text"] == "hi"
+    assert queue.take("t1", "message1") is None and queue.waiting("t1") == []
+
+
+def test_a_restart_holds_what_waits(waiting_chat):
+    _runs, _sent, add, _device = waiting_chat
+    add("One", 1)
+    queue._ready.clear()
+    assert _texts() == [("One", True)]
+
+
+def test_a_refused_message_stays_and_says_why(waiting_chat, monkeypatch):
+    _runs, _sent, add, _device = waiting_chat
+    add("One", 1)
+
+    async def refuse(*_a, **_k):
+        raise turns.TurnRefused("no_model", "No model is running on the computer.")
+
+    monkeypatch.setattr(turns, "start_turn", refuse)
+
+    async def go():
+        queue.pump("t1", None, "unsloth")
+        await _until(lambda: queue.waiting("t1")[0].get("held"))
+
+    asyncio.run(go())
+    assert queue.waiting("t1")[0]["problem"] == "No model is running on the computer."

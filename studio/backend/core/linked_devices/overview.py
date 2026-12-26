@@ -11,7 +11,7 @@ import time
 from functools import partial
 from typing import Any, AsyncIterator, Optional
 
-from core.linked_devices import view
+from core.linked_devices import queue, view
 from core.linked_devices.folding import RunFold, fold_run, is_unsaved
 from state import run_subscribers
 
@@ -155,6 +155,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
     pinned = set(studio_db.get_chat_pins() or [])
     words = _last_words([t["id"] for t in threads])
     running = {run["thread_id"]: run for run in active_runs()}
+    waiting = queue.counts()
     watch.keep({run["id"] for run in running.values()})
     rows = []
     for thread in threads:
@@ -174,6 +175,8 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
             row["pinned"] = True
         if thread.get("scheduledTaskId"):
             row["task"] = True
+        if thread["id"] in waiting:
+            row["waiting"] = waiting[thread["id"]]
         run = running.get(thread["id"])
         if run is not None:
             fold = watch.read(run["id"])
@@ -239,7 +242,7 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
             for run in runs:
                 run_subscribers.mark_subscriber_seen(run["id"], follower, "owner")
                 followed.add(run["id"])
-            now = (revision, tuple((run["id"], run["status"]) for run in runs))
+            now = (revision, queue.revision(), tuple((run["id"], run["status"]) for run in runs))
             if before is None or runs or now != seen:
                 after = await _off_loop(home, watch)
                 ops = _home_ops(before, after)
@@ -302,7 +305,11 @@ def thread_views(thread_id: str, watch: RunWatch) -> tuple[list[dict], Optional[
             fold = fold_run(run_id) if run_id else None
         if fold is not None:
             message = {**message, "content": fold.content() or message.get("content")}
-        out.append(view.message_view(message, fold = fold, running = running))
+        shown = view.message_view(message, fold = fold, running = running)
+        if running:
+            # What a phone names to stop it.
+            shown["run"] = active["id"]
+        out.append(shown)
     return out, active
 
 
@@ -329,12 +336,21 @@ async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
     seen: Any = None
     spoke = time.monotonic()
     run: Optional[dict] = None
+    queued: list[dict] = []
+    queued_at = -1
     first = True
     try:
         while True:
             revision = (await _off_loop(studio_db.get_chat_history_revisions, [thread_id]))[1]
             running = await _off_loop(runs.list_active, thread_id)
             now = (revision.get(thread_id), tuple((r["id"], r["status"]) for r in running))
+            asked = queue.revision(thread_id)
+            if asked != queued_at:
+                queued_at = asked
+                queued = await _off_loop(queue.waiting, thread_id)
+                if not first:
+                    spoke = time.monotonic()
+                    yield line({"op": "queue", "queue": queued})
             if first or running or now != seen:
                 thread = await _off_loop(studio_db.get_chat_thread, thread_id)
                 if thread is None:
@@ -351,7 +367,7 @@ async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
                     messages, more = page(messages, None)
                     yield line(
                         {"op": "thread", "thread": new_head, "messages": messages, "more": more,
-                         "run": run["id"] if run else None}
+                         "run": run["id"] if run else None, "queue": queued}
                     )
                 else:
                     known_from = order[0] if order else None

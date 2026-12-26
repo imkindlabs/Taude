@@ -73,6 +73,8 @@ class Turn(_Body):
     search: Optional[bool] = None
     # Answer this message again, or put a new one in its place.
     parentId: Optional[str] = Field(default = None, max_length = 256)
+    # Wait for the answer that is being written, instead of being refused.
+    wait: bool = False
 
 
 def now_ms() -> int:
