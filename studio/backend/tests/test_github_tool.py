@@ -197,16 +197,30 @@ def test_only_reads_go_through_without_asking(action):
     assert ran == (PLAN_ONLY_REFUSAL if asks else "ran")
 
 
+def test_before_connecting_a_model_can_only_ask_for_it(github, folder, monkeypatch):
+    monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: True)
+    offered = github_tool.schema("s")
+    assert offered is github_tool.CONNECT_SCHEMA and offered["function"]["parameters"]["properties"] == {}
+    assert not github_tool.changes_something({})
+    for call in ({}, {"action": "create_repository", "repository": "ada/shop"}):
+        assert github_tool.run(call, str(folder)) == github_tool.CONNECT_FIRST
+    assert github.seen == []
+    github_account.connect_token(TOKEN)
+    # Connected in between: a call without an action still does nothing, and one with an action asks as always.
+    assert github_tool.run({}, str(folder)).startswith("Error")
+    assert all(github_tool.changes_something({"action": action}) for action in (None, 7, "", "push"))
+
+
 def test_the_sign_in_is_the_owners_and_stays_here(github, monkeypatch):
     status = github_account.connect_token(TOKEN)
     assert status["login"] == "ada" and TOKEN not in json.dumps(status)
     monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: True)
-    assert github_tool.offered("s")
-    assert not run_as(as_api_caller(OWNER), github_tool.offered, "s")
+    assert github_tool.schema("s") is github_tool.SCHEMA
+    assert run_as(as_api_caller(OWNER), github_tool.schema, "s") is None
     other = AccountContext("other", "other")
-    assert not run_as(other, github_tool.offered, "s") and run_as(other, github_account.git_env) == {}
+    assert run_as(other, github_tool.schema, "s") is None and run_as(other, github_account.git_env) == {}
     monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: False)
-    assert not github_tool.offered("s")
+    assert github_tool.schema("s") is None
     env = github_account.git_env()
     assert env["GIT_CONFIG_KEY_0"] == "http.https://github.com/.extraheader"
     assert github_account.disconnect()["connected"] is False and github_account.git_env() == {}

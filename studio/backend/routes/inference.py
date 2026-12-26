@@ -7418,8 +7418,9 @@ async def _select_request_tools(
         and _tool_policy_allows_cards()
     ):
         from core.inference import github_tool
-        if github_tool.offered(getattr(payload, "session_id", None)):
-            tools = tools + [github_tool.SCHEMA]
+        github_schema = github_tool.schema(getattr(payload, "session_id", None))
+        if github_schema is not None:
+            tools = tools + [github_schema]
     delegated = _delegated_tool_names.get()
     if delegated is not None:
         tools = [tool for tool in tools if tool["function"]["name"] in delegated]

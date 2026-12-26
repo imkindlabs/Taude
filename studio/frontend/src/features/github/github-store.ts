@@ -79,8 +79,7 @@ export const listRepositories = (query: string) =>
 export const cloneRepository = (repository: string) =>
   call<{ path: string; projectId: string }>("/clone", "POST", { repository });
 
-/** The tool to offer with this message. The server checks again: a folder must be open and the account connected. */
-export function githubTool(codeToolsOn: boolean): string[] {
-  const { status, modelsMayUse } = useGitHub.getState();
-  return codeToolsOn && modelsMayUse && status?.connected ? [GITHUB_TOOL_NAME] : [];
-}
+/** The tool to ask for with this message. The server decides: it needs an open folder, and before an account is
+ *  connected the model only gets a way to show the Connect button. */
+export const githubTool = (codeToolsOn: boolean): string[] =>
+  codeToolsOn && useGitHub.getState().modelsMayUse ? [GITHUB_TOOL_NAME] : [];

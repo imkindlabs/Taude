@@ -33,8 +33,12 @@ const SAYS: Record<string, (args: Args) => string> = {
 
 /** "Push main to ada/shop": what a call does and to what, for the activity list and the approval card. */
 export function githubCallLabel(args: Args): string {
+  if (asksToConnect(args)) return "Connect GitHub";
   return (SAYS[text(args, "action")]?.(args) ?? "GitHub").trim();
 }
+
+/** Before an account is connected the tool takes no action: calling it only shows the button. */
+export const asksToConnect = (args: Args): boolean => args.action === undefined;
 
 /** Everything else in the call, so nothing is approved unseen. */
 export function githubCallDetails(args: Args): { label: string; value: string }[] {

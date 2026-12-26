@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { connectedSegments } from "../src/features/chat/lib/connected-context.ts";
-import { githubCallDetails, githubCallLabel } from "../src/features/github/call-label.ts";
+import { asksToConnect, githubCallDetails, githubCallLabel } from "../src/features/github/call-label.ts";
 
 test("a GitHub call says what it does and to what", () => {
   assert.equal(githubCallLabel({ action: "push", repository: "ada/shop", branch: "main" }), "Push main to ada/shop");
@@ -13,7 +13,7 @@ test("a GitHub call says what it does and to what", () => {
     "Merge pull request #7 on ada/shop",
   );
   assert.equal(githubCallLabel({ action: "delete_everything" }), "GitHub");
-  assert.equal(githubCallLabel({}), "GitHub");
+  assert.equal(githubCallLabel({ action: "" }), "GitHub");
 });
 
 test("a public repository is called public, and only when it will be", () => {
@@ -39,7 +39,13 @@ test("arguments of the wrong type are ignored, not drawn or thrown on", () => {
     assert.equal(githubCallLabel(call), "Push this branch to GitHub");
     assert.ok(githubCallDetails(call).every(({ value }) => typeof value === "string"));
     assert.equal(githubCallLabel({ action: wrong }), "GitHub");
+    assert.equal(asksToConnect({ action: wrong }), false);
   }
+});
+
+test("before an account is connected, a call only asks to connect one", () => {
+  assert.equal(asksToConnect({}), true);
+  assert.equal(githubCallLabel({}), "Connect GitHub");
 });
 
 test("the parts of a prompt always add up to what the server reported", () => {

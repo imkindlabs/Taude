@@ -5,7 +5,9 @@ import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment, memo } from "react";
-import { githubCallDetails, githubCallLabel } from "@/features/github/call-label";
+import { Button } from "@/components/ui/button";
+import { asksToConnect, githubCallDetails, githubCallLabel } from "@/features/github/call-label";
+import { openGitHubDialog, useGitHub } from "@/features/github/github-store";
 import { ToolFallback } from "./tool-fallback";
 import { useToolAwaitingApproval } from "@/features/chat/index";
 
@@ -13,10 +15,31 @@ function GitHubGlyph(props: { className?: string }) {
   return <HugeiconsIcon icon={GithubIcon} strokeWidth={1.75} {...props} />;
 }
 
+function ConnectFirst() {
+  const login = useGitHub((state) => (state.status?.connected ? state.status.login : null));
+  return (
+    <div className="my-2 flex items-center gap-3 rounded-[14px] border bg-card p-3 text-sm">
+      <GitHubGlyph className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1">
+        {login
+          ? `Connected as ${login}. Tell the model to go on.`
+          : "Connect GitHub so models can publish and open pull requests here. You approve each change."}
+      </span>
+      {login ? null : (
+        <Button type="button" size="sm" onClick={openGitHubDialog}>
+          Connect GitHub
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** One GitHub action, in words: what it does and to which repository, before it is allowed and after it ran. */
 const GitHubToolUIImpl: ToolCallMessagePartComponent = ({ toolCallId, toolName, args, result, status }) => {
   const awaitingApproval = useToolAwaitingApproval(toolCallId);
   const call = (args ?? {}) as Record<string, unknown>;
+  // Not while the arguments still arrive: an action may follow. An error means an account was connected already.
+  if (result !== undefined && asksToConnect(call) && !String(result).startsWith("Error")) return <ConnectFirst />;
   const details = githubCallDetails(call);
   return (
     <ToolFallback.Root

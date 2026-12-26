@@ -103,6 +103,23 @@ SCHEMA = {
     },
 }
 
+# Without this a model asked to publish something goes looking for a sign-in on the computer, or installs a program.
+CONNECT_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": NAME,
+        "description": (
+            "GitHub is not connected yet. Call this when the user wants something done on GitHub: it shows them a "
+            "Connect GitHub button. Never look for tokens or keys on this computer and never install GitHub's programs."
+        ),
+        "parameters": {"type": "object", "properties": {}},
+    },
+}
+CONNECT_FIRST = (
+    "GitHub is not connected. The user now sees a Connect GitHub button here. Stop and ask them to press it and then "
+    "tell you to go on. Do not try another way."
+)
+
 _GIT_SAID = {
     "unsupported": "This folder is not a git repository yet. create_repository starts one and links it.",
     "nothing": "There is nothing to commit.",
@@ -126,19 +143,25 @@ _GIT_SAID = {
 
 
 def changes_something(arguments: Any) -> bool:
-    """Whether a call needs the user's yes. Anything not known to only read does."""
-    return not (isinstance(arguments, dict) and arguments.get("action") in READS)
+    """Whether a call needs the user's yes. Anything not known to only read does. Without an action nothing runs."""
+    return not (isinstance(arguments, dict) and ("action" not in arguments or arguments["action"] in READS))
 
 
-def offered(session_id: Optional[str]) -> bool:
+def usable(session_id: Optional[str]) -> bool:
     from core.inference.tools import session_runs_in_user_folder
     from utils.account_context import is_owner_context, via_api_key_context
     return (
         is_owner_context()
         and not via_api_key_context()
-        and github_account.connected()
         and session_runs_in_user_folder(session_id)
     )
+
+
+def schema(session_id: Optional[str]) -> Optional[dict]:
+    """The tool to offer in this chat: the full one, one that asks to connect, or none."""
+    if not usable(session_id):
+        return None
+    return SCHEMA if github_account.connected() else CONNECT_SCHEMA
 
 
 def _clip(text: Any, limit: int = TEXT_CHARS) -> str:
@@ -448,6 +471,8 @@ def _said(exc: GitRefused) -> str:
 
 
 def run(arguments: Any, root: str, busy: Optional[Callable[[str], bool]] = None) -> str:
+    if not github_account.connected():
+        return CONNECT_FIRST
     action = arguments.get("action") if isinstance(arguments, dict) else None
     handler = _ACTIONS.get(action)
     if handler is None:
