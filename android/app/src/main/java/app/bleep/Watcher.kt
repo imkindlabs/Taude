@@ -59,7 +59,8 @@ class Notes(private val hub: Hub) {
             if (ask != null && front) seen.add(ask.id)
             if (ask == null) before[row.id]?.ask?.let { gone -> manager.cancel(gone.id, ASK_ID); asked.remove(gone.id); seen.remove(gone.id) }
             val was = before[row.id]
-            if (was?.run != null && row.run == null && !front && set.tellDone) done(row)
+            // Whoever stopped an answer knows that it ended.
+            if (was?.run != null && row.run == null && !row.stopped && !front && set.tellDone) done(row)
         }
         if (front) {
             manager.activeNotifications.filter { it.notification.channelId != WORK }.forEach { manager.cancel(it.tag, it.id) }
@@ -94,8 +95,8 @@ class Notes(private val hub: Hub) {
         val short = !ask.cut && ask.paths == null && '\n' !in wish.text && wish.text.length <= 60 && wish.dangers.isEmpty()
         val lines = listOf(wish.text) + wish.dangers
         val note = base(ASK, row).setSilent(quiet).setSubText(home.projects.firstOrNull { it.id == row.project }?.name)
-            .setContentText("${askTitle(ask.tool)}: ${wish.text.lineSequence().first()}")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("${askTitle(ask.tool)}\n${lines.joinToString("\n").take(700)}"))
+            .setContentText(if (ask.tool == "edit_file") askTitle(ask) else "${askTitle(ask)}: ${wish.text.lineSequence().first()}")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("${askTitle(ask)}\n${lines.joinToString("\n").take(700)}"))
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             // What it is about stays private on a locked phone.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -125,7 +126,7 @@ class Notes(private val hub: Hub) {
         if (first == null) return builder.setContentTitle(if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(
             PendingIntent.getActivity(app, 1, Intent(app, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
         ).build()
-        builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(doing(first)).setContentIntent(open(first))
+        builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waits for your answer" else doing(first)).setContentIntent(open(first))
         // Nothing moves while everything waits for the person.
         if (rows.any { it.ask == null }) builder.setProgress(0, 0, true)
         if (rows.size == 1 && hub.remote.value?.mayWrite == true) builder.addAction(NotificationCompat.Action.Builder(null, "Stop", press(Pressed.STOP, first.run.orEmpty(), 7)).build())

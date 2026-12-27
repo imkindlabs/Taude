@@ -917,3 +917,24 @@ def test_a_chats_head_names_its_model_without_a_path():
     # A connection's id goes back to the computer as it is.
     assert model("external::ab12::openai%2Fgpt-5") == "external::ab12::openai%2Fgpt-5"
     assert model(None) == ""
+
+
+def test_the_list_says_that_an_answer_was_stopped():
+    from core.linked_devices import overview
+    from storage import studio_db
+
+    thread, message = turns.save_user_message(_turn(text = "Go"))
+    answer = {
+        "id": "answer-0001", "threadId": thread["id"], "parentId": message["id"], "role": "assistant",
+        "content": [{"type": "text", "text": "I began"}], "createdAt": message["createdAt"] + 1,
+    }
+
+    def row(metadata):
+        studio_db.upsert_chat_message({**answer, "metadata": metadata})
+        [found] = overview.home(overview.RunWatch())["threads"]
+        return found
+
+    assert "stopped" not in row({})
+    # The way chat_generation_runs_db marks it.
+    assert row({"incomplete": {"reason": "cancelled"}})["stopped"] is True
+    assert "stopped" not in row({"incomplete": {"reason": "length"}})

@@ -138,7 +138,7 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
             // Its two signs reach out past its own square.
             Mascot("approve", 28.dp, Modifier.padding(horizontal = 6.dp), moving = false)
             Spacer(Modifier.width(8.dp))
-            Words(askTitle(ask.tool), Modifier.weight(1f), Type.label, lines = 1)
+            Words(askTitle(ask), Modifier.weight(1f), Type.label, lines = 1)
             if (count != null) Words(count, style = Type.tiny, color = colors.soft)
         }
         if (wish.about != null) Words(wish.about, Modifier.padding(top = 6.dp), Type.note, colors.soft, 3)

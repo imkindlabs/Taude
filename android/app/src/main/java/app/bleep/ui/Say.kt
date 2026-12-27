@@ -3,6 +3,9 @@
 
 package app.bleep.ui
 
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.JsonPrimitive
+import app.bleep.data.Ask
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -107,12 +110,18 @@ fun bytes(size: Long): String = when {
 /** "terminal: npm test" from the computer's list, in words. */
 fun doing(row: Row): String {
     val (tool, what) = row.line.split(": ", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-    if (row.state == Row.ASK) return askTitle(row.ask?.tool ?: tool)
+    if (row.state == Row.ASK) return row.ask?.let(::askTitle) ?: askTitle(tool)
     if (what.isEmpty() || ' ' in tool) return row.line.trim()
     return "${stepDoing(tool)} $what".trim()
 }
 
 /** What a question for permission is about. */
+/** A question in one line, with the file it is about. */
+fun askTitle(ask: Ask): String {
+    val file = (ask.args["path"] as? JsonPrimitive)?.contentOrNull.orEmpty().trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+    return if (ask.tool == "edit_file" && file.isNotBlank()) "Wants to change $file" else askTitle(ask.tool)
+}
+
 fun askTitle(tool: String): String = when {
     tool == "terminal" -> "Wants to run a command"
     tool == "python" -> "Wants to run some Python"

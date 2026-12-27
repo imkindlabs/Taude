@@ -402,7 +402,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home) {
     val model = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     val state = when (reach) {
         Reach.LOOKING -> "Connecting"
-        Reach.HERE -> model?.name?.let { "${modelName(it)} is running" } ?: model?.id?.let { "${modelName(it)} is running" } ?: "No model is running"
+        Reach.HERE -> model?.name?.let { "${modelName(it)} is running" } ?: model?.id?.let { "${modelName(it)} is running" } ?: "Connected"
         Reach.AWAY -> "Can't be reached"
         Reach.UNLINKED -> "No longer linked"
     }

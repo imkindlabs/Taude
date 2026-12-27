@@ -42,6 +42,8 @@ data class Row(
     val ask: Ask? = null,
     /** Messages waiting on the computer for the answer before them. */
     val waiting: Int = 0,
+    /** Somebody stopped its last answer, here or on the computer. */
+    val stopped: Boolean = false,
 ) {
     companion object {
         const val IDLE = "idle"

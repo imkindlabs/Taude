@@ -125,6 +125,7 @@ def _last_words(thread_ids: list[str]) -> dict[str, dict]:
                     "role": row["role"],
                     "text": _plain(row["content_json"]),
                     "failed": '"generationStatus": "failed"' in (row["metadata_json"] or ""),
+                    "stopped": '"incomplete": {"reason": "cancelled"}' in (row["metadata_json"] or ""),
                 }
     finally:
         conn.close()
@@ -191,6 +192,8 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
             row["code"] = thread["projectId"] in code
         if thread["id"] in pinned:
             row["pinned"] = True
+        if last.get("stopped"):
+            row["stopped"] = True
         if thread.get("scheduledTaskId"):
             row["task"] = True
         if thread["id"] in waiting:
