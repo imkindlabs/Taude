@@ -116,6 +116,7 @@ def _stub_st_load(monkeypatch):
 
 
 def test_auto_uses_st_with_cuda(monkeypatch):
+    monkeypatch.setattr(embeddings, "_torch_installed", lambda: True)
     _stub_st_load(monkeypatch)
     _mock_auto(monkeypatch, gpus = [(0, 40000)], binary = "/bin/llama-server")
     assert type(embeddings._get_backend()).__name__ == "_SentenceTransformersBackend"
