@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
@@ -69,9 +71,18 @@ fun workOf(app: Hub, thread: String, project: ThreadProject?, working: Boolean):
     return work.takeIf { !working }
 }
 
-fun pullSign(state: String): ImageVector = if (state == Pull.MERGED) Icons.Merge else Icons.PullRequest
+/** How it stands, as GitHub draws it. One that cannot be merged says so first. */
+fun pullSign(pull: Pull): ImageVector = when {
+    pull.conflicts -> Icons.Conflict
+    pull.state == Pull.MERGED -> Icons.Merge
+    pull.state == Pull.CLOSED -> Icons.PullClosed
+    pull.state == Pull.DRAFT -> Icons.PullDraft
+    else -> Icons.PullRequest
+}
 
-fun pullColor(state: String, colors: Colors): Color = when (state) {
+fun pullColor(pull: Pull, colors: Colors): Color = if (pull.conflicts) colors.amber else pullColor(pull.state, colors)
+
+private fun pullColor(state: String, colors: Colors): Color = when (state) {
     Pull.MERGED -> colors.purple
     Pull.CLOSED -> colors.warn
     Pull.DRAFT -> colors.soft
@@ -97,9 +108,13 @@ fun WorkChip(app: Hub, thread: String, project: ThreadProject, work: Work) {
     if (pull == null && !new && work.files == 0) return
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp)) {
         if (pull != null) {
-            val color = pullColor(pull.state, look)
+            val color = pullColor(pull, look)
             WorkBox({ app.stage.open { PullSheet(app, it, thread, project, pull) } }, pull.added, pull.removed) {
-                Sign(pullSign(pull.state), color = color, size = 18.dp)
+                if (pull.failed) {
+                    Sign(Icons.Failed, Modifier.semantics { contentDescription = "Checks failed" }, look.warn, 18.dp)
+                    Spacer(Modifier.width(7.dp))
+                }
+                Sign(pullSign(pull), color = color, size = 18.dp)
                 Words("#${pull.number}", Modifier.padding(start = 8.dp), Type.button, look.soft)
                 if (pull.state != Pull.OPEN) Words(pullWord(pull.state), Modifier.padding(start = 7.dp), Type.button, color)
             }
@@ -181,21 +196,56 @@ private fun PullSheet(app: Hub, layer: Layer, thread: String, project: ThreadPro
             Column(Modifier.padding(horizontal = 4.dp)) {
                 Words(pull.title, style = Type.head)
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Sign(pullSign(pull.state), color = pullColor(pull.state, look), size = 18.dp)
+                    Sign(pullSign(pull), color = pullColor(pull, look), size = 18.dp)
                     Words(pullWord(pull.state), Modifier.padding(start = 7.dp), Type.label, pullColor(pull.state, look))
                     Spacer(Modifier.width(6.dp))
                     Counts(pull.added, pull.removed)
                 }
+                PullHealth(pull)
             }
+            val fix = pullFix(pull)
+            if (fix != null && remote?.mayWrite == true) WideButton("Let the model fix it", {
+                app.draft(thread) { it.copy(text = if (it.text.isBlank()) fix else "${it.text}\n\n$fix") }
+                layer.close()
+            }, Modifier.fillMaxWidth(), Look3.PLAIN)
             FromTo(pull.head.orEmpty(), pull.base.orEmpty(), pull.repository)
             Group {
                 if (pull.state != Pull.MERGED) Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
                 Line("Open on GitHub", detail = "Checks and comments are there", icon = Icons.Globe, onClick = { openLink(context, pull.url) })
                 Line("Share the link", icon = Icons.Share, value = "", onClick = { shareText(context, pull.url) })
             }
-            if (pull.state == Pull.OPEN && pull.sha != null && remote?.mayAll == true) WideButton("Merge", { app.stage.open { MergeQuestion(app, it, project, pull) { done -> pull = done } } }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Merge)
+            if (pull.state == Pull.OPEN && pull.sha != null && !pull.conflicts && remote?.mayAll == true) WideButton("Merge", { app.stage.open { MergeQuestion(app, it, project, pull) { done -> pull = done } } }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Merge)
         }
         SheetEnd()
+    }
+}
+
+/** Its automatic checks and conflicts in words; nothing when there is nothing to say. */
+@Composable
+private fun PullHealth(pull: Pull) {
+    val lines = listOfNotNull(
+        if (pull.conflicts) Triple(Icons.Conflict, look.amber, "Conflicts with ${pull.base ?: "main"}") else null,
+        when (pull.checks) {
+            "failed" -> Triple(Icons.Failed, look.warn, "Checks failed")
+            "running" -> Triple(Icons.Loading, look.soft, "Checks are running")
+            "passed" -> Triple(Icons.Tick, look.green, "Checks passed")
+            else -> null
+        },
+    )
+    for ((sign, color, words) in lines) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Sign(sign, color = color, size = 18.dp)
+        Words(words, Modifier.padding(start = 7.dp), Type.label, color)
+    }
+}
+
+/** What the model is asked to do about it; it is read in the message box before it is sent. */
+fun pullFix(pull: Pull): String? {
+    val name = "pull request #${pull.number} in ${pull.repository}"
+    return when {
+        !pull.live -> null
+        pull.conflicts -> "Fix the merge conflicts of $name. Bring ${pull.base ?: "the main branch"} into this branch, keep what both sides meant, run the tests, then commit and push."
+        pull.failed -> "The checks of $name failed. Look at why, fix the cause, run the same checks here, then commit and push."
+        else -> null
     }
 }
 

@@ -39,7 +39,14 @@ data class Pull(
     val base: String? = null,
     val sha: String? = null,
     val repository: String = "",
+    /** How its automatic checks stand: failed, running or passed. */
+    val checks: String? = null,
+    /** It cannot be merged as it is: the same lines changed on both sides. */
+    val conflicts: Boolean = false,
 ) {
+    val failed: Boolean get() = checks == "failed"
+    val live: Boolean get() = state == OPEN || state == DRAFT
+
     companion object {
         const val OPEN = "open"
         const val DRAFT = "draft"

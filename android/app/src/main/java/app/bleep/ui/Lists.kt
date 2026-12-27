@@ -303,7 +303,10 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
             // How the chat stands, then its pull request, then the time when neither has more to say.
             Row(Modifier.padding(start = 14.dp).widthIn(min = 20.dp), Arrangement.spacedBy(10.dp, Alignment.End), Alignment.CenterVertically) {
                 ChatSign(chat, unread)
-                chat.pull?.let { Sign(pullSign(it.state), Modifier.semantics { contentDescription = "Pull request ${it.number}, ${it.state}" }, pullColor(it.state, look), 19.dp) }
+                chat.pull?.let {
+                    if (it.failed) Sign(Icons.Failed, Modifier.semantics { contentDescription = "Checks failed" }, look.warn, 19.dp)
+                    Sign(pullSign(it), Modifier.semantics { contentDescription = "Pull request ${it.number}, ${if (it.conflicts) "conflicts" else it.state}" }, pullColor(it, look), 19.dp)
+                }
                 if (chat.quiet && !unread && chat.pull == null) {
                     if (chat.pinned) Sign(Icons.Pin, color = look.faint, size = 14.dp)
                     Words(agoShort(chat.at), style = Type.note, color = look.faint)
