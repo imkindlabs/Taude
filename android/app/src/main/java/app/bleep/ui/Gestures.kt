@@ -3,6 +3,9 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -86,4 +89,16 @@ class Slide {
     }
 
     suspend fun move(by: Float) = at.snapTo((at.value + by).coerceIn(0f, 1f))
+}
+
+/** A touch anywhere in the box, between its buttons too, is meant for the words in it. */
+@Composable
+fun Modifier.writesInto(field: FocusRequester, enabled: Boolean = true): Modifier {
+    val keyboard = LocalSoftwareKeyboardController.current
+    if (!enabled) return this
+    return pointerInput(field, keyboard) {
+        detectTapGestures {
+            if (runCatching { field.requestFocus() }.isSuccess) keyboard?.show()
+        }
+    }
 }

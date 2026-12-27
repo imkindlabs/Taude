@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import androidx.compose.animation.SizeTransform
 import app.bleep.data.ThreadProject
 import app.bleep.data.Picture
 import android.speech.tts.TextToSpeech
@@ -247,7 +248,10 @@ private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
     val reach = reachNow()
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
-            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.") { WideButton("New chat", { app.go(Place(app.places.value.now.tab)) }) }
+            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.") {
+                val tab = app.places.value.now.tab
+                WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
+            }
             loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "Your computer no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
@@ -422,7 +426,7 @@ private fun NowLine(bit: Bit.Now) {
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         Mascot(pose, 28.dp, Modifier.padding(end = 10.dp), perSecond = if (bit.writing) 4 else 8, restAfterMs = 60_000)
-        AnimatedContent(words, Modifier.weight(1f, fill = false), transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) }, label = "now") {
+        AnimatedContent(words, Modifier.weight(1f, fill = false), transitionSpec = { (fadeIn(tween(140, 80)) togetherWith fadeOut(tween(80))).using(SizeTransform(clip = false)) }, label = "now") {
             Words(it, style = Type.small, color = look.soft, lines = 1)
         }
         val seconds = now - began

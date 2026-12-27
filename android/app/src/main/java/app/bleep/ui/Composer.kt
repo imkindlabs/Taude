@@ -142,7 +142,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     if (talk.deleted) {
         if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Words("This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
-            WideButton("New chat", { app.go(Place(place.tab)) }, height = 40.dp)
+            WideButton(if (place.tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(place.tab)) }, height = 40.dp)
         }
         return
     }
@@ -295,7 +295,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
 
     val box = rememberAnchor()
     Column(
-        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line)
+        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line).writesInto(focus, mayWrite)
             .contentReceiver { content ->
                 if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
                 content.consume { item ->

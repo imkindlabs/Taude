@@ -3,6 +3,8 @@
 
 package app.bleep.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -183,9 +185,10 @@ fun ImageBox(app: Hub) {
             }
         }
     }
-    Column(Modifier.fillMaxWidth().boxed(colors.card, colors.line).padding(4.dp)) {
+    val field = remember { FocusRequester() }
+    Column(Modifier.fillMaxWidth().boxed(colors.card, colors.line).writesInto(field, may).padding(4.dp)) {
         BasicTextField(
-            Painting.words, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp).semantics { contentDescription = "Describe a picture" },
+            Painting.words, Modifier.focusRequester(field).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp).semantics { contentDescription = "Describe a picture" },
             enabled = may, textStyle = Type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.blue), lineLimits = TextFieldLineLimits.MultiLine(1, 6),
             decorator = TextFieldDecorator { inner -> Box { if (Painting.words.text.isEmpty()) Words(if (loaded) "Describe a picture" else "No image model is running", color = colors.soft); inner() } },
         )
