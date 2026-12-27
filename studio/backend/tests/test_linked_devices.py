@@ -1259,3 +1259,35 @@ def test_only_a_person_denies_a_step(outcome, state):
         "result": "Not run.", "provenance": {"approval_outcome": outcome},
     }
     assert view._tool(part, running = False)["state"] == state
+
+
+def test_the_window_hears_which_chats_work_and_which_ask():
+    from core.linked_devices import overview
+    from state import tool_approvals
+    from storage import chat_generation_runs_db as runs
+    from storage import studio_db
+
+    def start(name):
+        studio_db.upsert_chat_thread({"id": name, "title": name, "modelType": "base", "createdAt": 1, "updatedAt": 1})
+        studio_db.upsert_chat_message(
+            {"id": f"u-{name}", "threadId": name, "parentId": None, "role": "user",
+             "content": [{"type": "text", "text": "Hi"}], "createdAt": 1}
+        )
+        runs.create_run(
+            run_id = f"r-{name}", owner_subject = "unsloth", thread_id = name, user_message_id = f"u-{name}",
+            assistant_message_id = f"a-{name}", request_payload = {"messages": [{"role": "user", "content": "Hi"}]},
+        )
+
+    assert overview.standing() == {}
+    start("busy")
+    start("asks")
+    ask = {"type": "tool_start", "tool_call_id": "c0", "awaiting_confirmation": True, "approval_id": "ok-1"}
+    runs.append_events("r-asks", runs.get_worker_token("r-asks"), [("tool_start", ask)])
+    # An old question nobody waits for any more is not one.
+    assert overview.standing() == {"busy": "working", "asks": "working"}
+    slot = tool_approvals.begin_tool_decision("asks", "ok-1")
+    assert overview.standing() == {"busy": "working", "asks": "approval"}
+    slot["event"].set()
+    assert overview.standing() == {"busy": "working", "asks": "working"}
+    runs.reconcile_runs(error = "stopped")
+    assert overview.standing() == {}

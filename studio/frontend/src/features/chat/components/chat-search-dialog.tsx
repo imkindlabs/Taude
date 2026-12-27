@@ -90,10 +90,9 @@ import {
   useChatSearchSources,
 } from "../hooks/use-chat-search-sources";
 import { useChatNavigationStore } from "../stores/chat-navigation-store";
-import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useChatSearchStore } from "../stores/chat-search-store";
+import { useAskingThreads, useWorkingThreads } from "../stores/elsewhere-runs-store";
 import { isCodeProject } from "../stores/workspace-mode-store";
-import { useApprovalWaitingStore } from "../utils/approval-waiting";
 import { useChatRowActionsStore } from "../stores/chat-row-actions-store";
 import type { ProjectRecord } from "../types";
 import { usePinnedProjectsStore } from "../stores/pinned-projects-store";
@@ -201,10 +200,6 @@ const STATE_LABELS: Record<ChatState, TranslationKey> = {
   unread: "shell.navigation.chatUnread",
   working: "shell.navigation.chatGenerating",
 };
-
-// A closed window follows no chat.
-const NO_IDS: ReadonlySet<string> = new Set();
-const NONE_RUNNING: Record<string, boolean> = {};
 
 export function ChatSearchDialog() {
   const t = useT();
@@ -396,9 +391,9 @@ export function ChatSearchDialog() {
     () => new Map(threads.map((thread) => [thread.id, thread])),
     [threads],
   );
-  const approvals = useApprovalWaitingStore((s) => (isOpen ? s.threadIds : NO_IDS));
-  const unread = useChatNavigationStore((s) => (isOpen ? s.unreadThreadIds : NO_IDS));
-  const running = useChatRuntimeStore((s) => (isOpen ? s.runningByThreadId : NONE_RUNNING));
+  const approvals = useAskingThreads();
+  const unread = useChatNavigationStore((s) => s.unreadThreadIds);
+  const running = useWorkingThreads();
   const states = useMemo(() => {
     const byKey = new Map<string, ChatState>();
     for (const item of items) {

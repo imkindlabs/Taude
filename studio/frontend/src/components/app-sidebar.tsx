@@ -62,12 +62,12 @@ import {
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
 import { ProgressiveRows } from "@/components/progressive-rows";
 import {
-  useApprovalWaitingStore,
   watchApprovalWaiting,
 } from "@/features/chat/utils/approval-waiting";
 import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-chats";
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
+import { useAskingThreads, useWorkingThreads } from "@/features/chat/stores/elsewhere-runs-store";
 import { isAssistantLocalThreadId } from "@/features/chat/utils/thread-ids";
 import {
   HELP_GROUPS,
@@ -2192,9 +2192,12 @@ export function AppSidebar() {
     });
   const storeThreadId = useChatRuntimeStore((s) => s.activeThreadId);
   const setActiveThreadId = useChatRuntimeStore((s) => s.setActiveThreadId);
-  const runningByThreadId = useChatRuntimeStore((s) => s.runningByThreadId);
+  // Also what a phone started: its chats spin and ask here as this window's own do. Only the
+  // window's own turn unread when they end; the others were asked, and read, somewhere else.
+  const runningByThreadId = useWorkingThreads();
+  const runningHere = useChatRuntimeStore((s) => s.runningByThreadId);
   // Watched here, not by the tool cards: only the open chat mounts those.
-  const approvalWaitingThreadIds = useApprovalWaitingStore((s) => s.threadIds);
+  const approvalWaitingThreadIds = useAskingThreads();
   useEffect(() => watchApprovalWaiting(useChatRuntimeStore), []);
   // Shared with the thread's own Fork, so neither surface can post a second one.
   const forkInFlight = useForkInFlight((s) => s.forking);
@@ -3392,7 +3395,7 @@ export function AppSidebar() {
     )) {
       if (
         wasRunning &&
-        !runningByThreadId[threadId] &&
+        !runningHere[threadId] &&
         !activeVisibleThreadIdSet.has(threadId)
       ) {
         completedThreadIds.push(threadId);
@@ -3418,10 +3421,10 @@ export function AppSidebar() {
           .catch(() => undefined);
       }
     }
-    previousRunningByThreadIdRef.current = runningByThreadId;
+    previousRunningByThreadIdRef.current = runningHere;
   }, [
     activeVisibleThreadIdKey,
-    runningByThreadId,
+    runningHere,
     markThreadsUnread,
     clearThreadsUnread,
     rowIdByThreadId,

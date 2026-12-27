@@ -7,6 +7,8 @@ import {
   getChatHistoryRevision,
   subscribeOwnChatHistoryWrites,
 } from "../api/chat-api";
+import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { noteRuns } from "../stores/elsewhere-runs-store";
 import {
   REMOTE_HISTORY_POLL_MS,
   type RemoteHistorySync,
@@ -69,7 +71,12 @@ export function watchRemoteHistory(watcher: RemoteHistoryWatcher): () => void {
     return () => {};
   }
   sync ??= createRemoteHistorySync({
-    fetchRevision: (threadIds) => getChatHistoryRevision(threadIds),
+    fetchRevision: async (threadIds) => {
+      const ranHere = useChatRuntimeStore.getState().runningByThreadId;
+      const answer = await getChatHistoryRevision(threadIds);
+      noteRuns(answer?.runs, ranHere);
+      return answer;
+    },
     onHistoryChanged: dispatchRemoteChange,
     isVisible: () => document.visibilityState !== "hidden",
   });

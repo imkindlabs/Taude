@@ -61,6 +61,7 @@ import {
   CHAT_HISTORY_REVISION_KEY,
   publishChatHistoryRevision,
 } from "../utils/chat-history-revision";
+import type { RunStanding } from "../utils/elsewhere-runs";
 import {
   type GgufVariantsRequestOptions,
   ggufVariantsQuery,
@@ -1241,6 +1242,8 @@ export async function getChatThread(
 export type ChatHistoryRevision = {
   revision: number;
   threads: Record<string, number>;
+  /** Runs going on wherever they were started; an older server does not say. */
+  runs?: Record<string, RunStanding>;
 };
 
 /** Null when the server predates the endpoint. */

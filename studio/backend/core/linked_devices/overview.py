@@ -102,6 +102,36 @@ def active_runs() -> list[dict]:
         conn.close()
 
 
+def standing() -> dict[str, str]:
+    """The chats the model is at work in: "approval" where it waits for an answer, else "working".
+    Every open window asks every few seconds, so a run is only read while some question is open."""
+    from state.tool_approvals import any_decision_is_pending
+
+    active = active_runs()
+    asking = bool(active) and any_decision_is_pending()
+    return {
+        run["thread_id"]: "approval" if asking and _asks(run["id"]) else "working" for run in active
+    }
+
+
+def _asks(run_id: str) -> bool:
+    from state.tool_approvals import tool_decision_is_pending
+    from storage import chat_generation_runs_db as runs
+
+    conn = runs._connect()
+    try:
+        rows = conn.execute(
+            "SELECT payload_json FROM chat_generation_events WHERE run_id = ? "
+            "AND payload_json LIKE '%awaiting_confirmation%' ORDER BY seq DESC LIMIT 16",
+            (run_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return any(
+        tool_decision_is_pending(json.loads(row["payload_json"]).get("approval_id")) for row in rows
+    )
+
+
 # --- The list ----------------------------------------------------------------------------------
 
 

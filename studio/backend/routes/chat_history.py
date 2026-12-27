@@ -1070,6 +1070,8 @@ _REVISION_THREADS_MAX = 50
 class ChatHistoryRevisionResponse(BaseModel):
     revision: int
     threads: dict[str, int]
+    # Runs going on wherever they were started: a phone, another window, or this one before a reload.
+    runs: dict[str, Literal["working", "approval"]] = {}
 
 
 @router.get("/revision", response_model = ChatHistoryRevisionResponse)
@@ -1078,13 +1080,15 @@ def chat_history_revision(
     current_subject: str = Depends(get_current_subject),
 ):
     """Change counters other devices poll, so a chat open elsewhere picks up writes made here."""
+    from core.linked_devices.overview import standing
+
     if len(thread_id) > _REVISION_THREADS_MAX:
         raise HTTPException(
             status_code = 400,
             detail = f"At most {_REVISION_THREADS_MAX} thread ids per request",
         )
     revision, threads = get_chat_history_revisions(thread_id)
-    return ChatHistoryRevisionResponse(revision = revision, threads = threads)
+    return ChatHistoryRevisionResponse(revision = revision, threads = threads, runs = standing())
 
 
 @router.get("/threads/{thread_id}", response_model = ChatThread)
