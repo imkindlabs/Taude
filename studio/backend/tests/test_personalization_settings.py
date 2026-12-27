@@ -73,7 +73,7 @@ def test_unknown_keys_are_ignored():
         pytest.param(
             "profile",
             "avatarDataUrl",
-            "/Sloth%20emojis/../secret.png",
+            "/bleep/../secret.webp",
             id = "bundled_avatar_traversal_rejected",
         ),
     ],
@@ -441,16 +441,16 @@ def test_uncropped_avatar_shape():
 
 def test_bundled_avatar_url_allowed():
     p = PersonalizationPayload.model_validate(
-        {"profile": {"avatarDataUrl": "/Sloth%20emojis/large%20sloth%20yay.png"}}
+        {"profile": {"avatarDataUrl": "/bleep/dance.webp"}}
     )
-    assert p.profile.avatarDataUrl == "/Sloth%20emojis/large%20sloth%20yay.png"
+    assert p.profile.avatarDataUrl == "/bleep/dance.webp"
 
 
 def test_bundled_avatar_subpath_allowed():
     p = PersonalizationPayload.model_validate(
-        {"profile": {"avatarDataUrl": "/studio/Sloth%20emojis/large%20sloth%20yay.png"}}
+        {"profile": {"avatarDataUrl": "/studio/bleep/dance.webp"}}
     )
-    assert "Sloth%20emojis" in p.profile.avatarDataUrl
+    assert p.profile.avatarDataUrl == "/studio/bleep/dance.webp"
 
 
 def test_get_read_errors_propagate(monkeypatch):
@@ -492,7 +492,7 @@ def test_personalization_route_roundtrip_real_shape(monkeypatch):
         "profile": {
             "displayName": "Mike",
             "nickname": "M",
-            "avatarDataUrl": "/Sloth%20emojis/large%20sloth%20yay.png",
+            "avatarDataUrl": "/bleep/dance.webp",
             "avatarShape": "rounded",
             "showGreetingSloth": False,
             "greetingStyle": "image",
@@ -759,7 +759,7 @@ def test_personalization_put_preserves_existing_fields_on_stale_write(monkeypatc
         "data:image/svg+xml,<svg onload=alert(1)>",
         "javascript:alert(1)",
         "https://example.com/a.png",
-        "/Sloth%20emojis/large%20sloth%20yay.png",
+        "/bleep/dance.webp",
         "data:image/png;base64,AAAA\nBBBB",
     ],
 )

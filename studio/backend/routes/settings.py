@@ -5856,7 +5856,9 @@ class ChatPrefsPayload(BaseModel):
     alwaysDeleteChatFiles: Optional[bool] = None
     showResponseModel: Optional[bool] = None
     showLinkPreviews: Optional[bool] = None
+    # Before the time stood beside every reply; kept so an older window can still save it.
     showReplyTimes: Optional[bool] = None
+    replyTimes: Optional[bool] = None
     showGenerationDetails: Optional[bool] = None
     showInlineEditResponse: Optional[bool] = None
     thinkingVisibility: Optional[_DisplayVisibility] = None

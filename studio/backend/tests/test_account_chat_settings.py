@@ -287,7 +287,7 @@ def test_create_refuses_a_foreign_supervisor_slot_before_writing(client, monkeyp
     monkeypatch.setattr(
         chat_generation_runs,
         "_sanitize_request",
-        lambda payload, request = None: payload.requestPayload,
+        lambda payload, request = None, **_kwargs: payload.requestPayload,
     )
     body = {
         "runId": "same",
