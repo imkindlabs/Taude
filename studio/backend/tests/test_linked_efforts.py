@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""The effort bar for a model behind a connection: the same stops the desktop shows, and never a level it lacks."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from core.linked_devices import efforts, turns
+
+ON_OFF = "{% for m in messages %}{{ m.content }}{% endfor %}{% if enable_thinking is false %}<think></think>{% endif %}"
+LEVELS = (
+    "{% set effort = reasoning_effort | default('high') %}{% if effort not in ('xhigh', 'high', 'low', 'off') %}"
+    "{{ raise_exception('no') }}{% endif %}{% for m in messages %}{{ m.content }}{% endfor %}"
+    "{% if effort == 'off' or enable_thinking is false %}<think></think>{% else %}<think>{{ effort }}{% endif %}"
+)
+PLAIN = "{% for m in messages %}{{ m.content }}{% endfor %}"
+
+
+@pytest.fixture(autouse = True)
+def _known(monkeypatch):
+    from routes import providers
+
+    monkeypatch.setattr(
+        providers,
+        "_model_catalog_cache",
+        {
+            "providers": {
+                "openrouter": {
+                    "qwen/qwen4-35b-a3b": {"reasoning": True, "toggle": True},
+                    "z/glm-9": {"reasoning": True, "toggle": True, "efforts": ["high", "max"]},
+                    "x/always-7b": {"reasoning": True},
+                },
+                "qwen": {"qwen4-max": {"reasoning": True, "toggle": True, "efforts": ["low", "high"]}},
+                "openai": {"gpt": {"reasoning": True, "toggle": True, "efforts": ["low", "high"]}},
+                "deepseek": {"v5": {"reasoning": True, "toggle": True, "efforts": ["low", "medium", "max"]}},
+            }
+        },
+    )
+    monkeypatch.setattr(efforts, "_served", {})
+    monkeypatch.setattr(efforts, "_indexed", None)
+
+
+@pytest.mark.parametrize(
+    ("kind", "model", "stops"),
+    [
+        # A server of one's own names the model as it likes: a repository, a file, a part of one.
+        ("llama_cpp", "unsloth/Qwen4-35B-A3B-GGUF", ["off", "high"]),
+        ("llama_cpp", r"C:\models\Qwen4-35B-A3B-UD-Q4_K_M.gguf", ["off", "high"]),
+        ("llama_cpp", "GLM-9-Q4_K_M-00001-of-00003.gguf", ["off", "high", "max"]),
+        ("vllm", "me/always-7b", []),
+        ("llama_cpp", "my-own-thing", []),
+        ("qwencloud", "qwen4-max", ["off", "high"]),
+        ("deepseek", "v5", ["off", "low", "max"]),
+        ("openai", "gpt", ["low", "high"]),
+        ("github_copilot", "gpt", []),
+        ("custom", "qwen4-35b-a3b", []),
+    ],
+)
+def test_the_stops_of_a_connected_model(kind, model, stops):
+    assert efforts.connection_stops(kind, model) == stops
+
+
+def test_a_custom_connection_has_what_its_owner_said():
+    def stops(**row):
+        return efforts.connection_stops("custom", "x", row)
+
+    assert stops(reasoning_config = {"enabled": True, "style": "reasoning_effort"}) == ["off", "low", "medium", "high"]
+    assert stops(reasoning_config = {"enabled": True, "style": "chat_template_kwargs.enable_thinking"}) == ["off", "high"]
+    assert stops(reasoning_config = {"enabled": False, "style": "thinking"}) == stops(reasoning_config = None) == []
+
+
+@pytest.mark.parametrize(
+    ("level", "stops", "sent"),
+    [
+        ("max", ["off", "low", "medium", "high"], "high"),
+        ("low", ["high", "max"], "high"),
+        ("medium", ["off", "high"], "high"),
+        ("off", ["low", "high"], "low"),
+        ("off", ["off", "high"], "off"),
+        ("medium", [], "medium"),
+        (None, ["low"], None),
+        ("lowest", ["low", "high"], "lowest"),
+    ],
+)
+def test_a_level_from_another_model_is_fitted(level, stops, sent):
+    assert efforts.fit(level, stops) == sent
+
+
+def test_a_model_with_a_level_of_its_own_gets_that_one():
+    mine = ["off", "low", "high", "xhigh"]
+    assert [efforts.fit(level, mine, "high") for level in ("medium", "low", "off", "max", None)] == ["high", "low", "off", "high", None]
+    assert efforts.fit("xhigh", ["off", "high", "max"], "high") == "max"
+    flags = {"supports_reasoning": True, "reasoning_style": "enable_thinking_effort", "reasoning_effort_levels": ["low", "high"]}
+    assert efforts.usual({**flags, "reasoning_effort_default": "high"}) == "high"
+    assert efforts.usual({**flags, "reasoning_effort_default": "medium"}) is None and efforts.usual(None) is None
+
+
+class Server:
+    """As much of a llama.cpp server as is asked."""
+
+    def __init__(self, template, wait = 0.0):
+        self.asked = []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                outer.asked.append(self.path)
+                time.sleep(wait)
+                body = json.dumps({"chat_template": template}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                try:
+                    self.wfile.write(body)
+                except OSError:
+                    pass
+
+            def log_message(self, *_args):
+                pass
+
+        self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.address = f"http://127.0.0.1:{self.http.server_port}/v1"
+        threading.Thread(target = self.http.serve_forever, daemon = True).start()
+
+    def row(self, **more):
+        return {
+            "id": "c1", "provider_type": "llama_cpp", "base_url": self.address, "models": ["mine"],
+            "is_enabled": True, **more,
+        }
+
+
+@pytest.mark.parametrize(
+    ("template", "stops", "usual"),
+    [(ON_OFF, ["off", "high"], None), (PLAIN, [], None), (LEVELS, ["off", "low", "high", "xhigh"], "high")],
+)
+def test_a_server_of_ones_own_says_it_itself(template, stops, usual):
+    server = Server(template)
+    asyncio.run(efforts.ask_servers([server.row()]))
+    assert efforts.connection_stops("llama_cpp", "mine", server.row()) == stops
+    assert efforts.connection_usual("llama_cpp", "mine", server.row()) == usual
+    # Another connection with the same name for something else is not taken for it.
+    assert efforts.connection_stops("llama_cpp", "mine", server.row(id = "c2")) == []
+    assert all("autoload=false" in path for path in server.asked), "asking must not load a model"
+
+
+def test_a_server_that_is_off_or_slow_holds_nobody_up():
+    slow = Server(ON_OFF, wait = 5)
+    off = {**slow.row(), "id": "c3", "base_url": "http://127.0.0.1:9/v1"}
+    began = time.monotonic()
+    asyncio.run(efforts.ask_servers([slow.row(), off, slow.row(is_enabled = False)], patience = 0.3))
+    assert time.monotonic() - began < 3
+    assert efforts.connection_stops("llama_cpp", "mine", slow.row()) == []
+
+
+def test_the_turn_sends_a_level_the_model_has(monkeypatch, tmp_path):
+    from storage import providers_db
+
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    row = {"id": "c1", "provider_type": "llama_cpp", "base_url": "http://127.0.0.1:9/v1", "is_enabled": True}
+    monkeypatch.setattr(providers_db, "get_provider", lambda _id: row)
+
+    def sent(effort):
+        turn = turns.Turn(messageId = "message-1", runId = "run-number-1", text = "Hi", effort = effort, model = "external::c1::GLM-9")
+        saved = [{"id": "message-1", "role": "user", "content": [{"type": "text", "text": "Hi"}], "createdAt": 1}]
+        payload = turns.build_payload(turn, {"id": "t1"}, saved, "message-1", timezone = "UTC", level = "full")
+        return payload.get("reasoning_effort")
+
+    assert (sent("low"), sent("max"), sent("off")) == ("high", "max", "none")

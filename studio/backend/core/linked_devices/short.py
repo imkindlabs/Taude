@@ -42,7 +42,7 @@ def _fields(model: Optional[str], room: int) -> dict:
         provider = providers_db.get_provider(connection[0])
         if provider is None or not provider["is_enabled"]:
             raise turns.TurnRefused("no_connection", "The connection for this model is switched off.")
-        levels = efforts.connection_stops(provider["provider_type"], connection[1])
+        levels = efforts.connection_stops(provider["provider_type"], connection[1], provider)
         # Not known: nothing is said about thinking, since some services refuse the whole question then.
         thinking = _reasoning_fields(levels[0], True) if levels else {}
         quiet = levels[:1] == [efforts.OFF]

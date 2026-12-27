@@ -507,6 +507,7 @@ def loaded_model() -> Optional[dict]:
         "context": getattr(llama, "context_length", None) if gguf else None,
         "thinking": thinking,
         "efforts": efforts.stops(thinking),
+        "usual": efforts.usual(thinking),
     }
 
 
@@ -553,8 +554,10 @@ def build_payload(
         fields.update(
             model = connection[1], provider_id = connection[0], external_model = connection[1]
         )
-        levels = efforts.connection_stops(provider["provider_type"], connection[1]) if turn.spoken else []
-        fields.update(_reasoning_fields(_thinking(turn, settings, levels), True))
+        about = provider["provider_type"], connection[1], provider
+        levels = efforts.connection_stops(*about)
+        effort = efforts.fit(_thinking(turn, settings, levels), levels, efforts.connection_usual(*about))
+        fields.update(_reasoning_fields(effort, True))
         tools, sees = True, True
         # Studio runs the tools here, so the folder lock holds for a connection too.
         fields["run_tools_locally"] = True

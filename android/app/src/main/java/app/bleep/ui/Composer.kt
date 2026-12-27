@@ -123,6 +123,7 @@ import app.bleep.data.body
 import app.bleep.data.connectors
 import app.bleep.data.isConnection
 import app.bleep.data.settle
+import app.bleep.data.standsAt
 import app.bleep.data.stopped
 import app.bleep.nav.Place
 import app.bleep.text.Markdown
@@ -299,7 +300,7 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
     val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
     return Choice(
         model?.id ?: running?.id, modelName(model?.let { it.name.ifBlank { it.id } } ?: running?.name ?: running?.id ?: ""), levels,
-        effort?.takeIf { it in levels } ?: if (levels.isEmpty()) null else "medium".takeIf { it in levels } ?: levels.last(),
+        standsAt(effort, levels, if (model != null) model.usual else running?.usual),
         model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id), away = model != null && !model.from.isNullOrBlank() && !model.near,
     ).let {
         if (model != null || running?.id != null) return@let it
@@ -754,15 +755,16 @@ private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
         if (model.efforts.size < 2) layer.close()
     }
     Window(layer, box.bounds, with(LocalDensity.current) { minOf(box.bounds.width.toDp(), 360.dp) }, "Model and effort") {
-        val here = models.filter { it.from == null }.sortedByDescending { it.loaded }
-        val far = models.filter { it.from != null }
+        val here = models.filter { it.from == null || it.near }.sortedByDescending { it.loaded }
+        val far = models.filter { it.from != null && !it.near }
         Column(Modifier.heightIn(max = 268.dp).verticalScroll(rememberScrollState())) {
-            if (here.isNotEmpty()) WindowTitle("On your computer")
+            // A connection can lead to a program of one's own, here or on another machine in the house.
+            if (here.isNotEmpty()) WindowTitle(if (here.any { it.near }) "Your own" else "On your computer")
             here.forEach { model ->
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
                     if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
-                }, detail = listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
+                }, detail = model.from ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
             if (far.isNotEmpty()) WindowTitle("With an API key")
             far.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }

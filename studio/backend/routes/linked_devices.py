@@ -242,10 +242,14 @@ async def models(_device: dict = Depends(_this_device)) -> dict:
             "context": entry.get("context_length") or entry.get("max_context_length"),
             "sees": bool((entry.get("capabilities") or {}).get("vision")),
             "efforts": efforts.stops(entry.get("capabilities")),
+            "usual": efforts.usual(entry.get("capabilities")),
         }
         for entry in await _openai_catalog_with_aliases(quant_pins = True)
         if not entry.get("task")
     ]
+    from storage import providers_db
+
+    await efforts.ask_servers(await asyncio.to_thread(providers_db.list_providers))
     listed += await asyncio.to_thread(_connection_models)
     return {
         "models": [{k: v for k, v in item.items() if v is not None} for item in listed],
@@ -288,7 +292,8 @@ def _connection_models() -> list[dict]:
             "kind": provider["provider_type"],
             # Only said when it is so: whether the words stay in the house.
             "near": _is_near(provider.get("base_url")) or None,
-            "efforts": efforts.connection_stops(provider["provider_type"], name),
+            "efforts": efforts.connection_stops(provider["provider_type"], name, provider),
+            "usual": efforts.connection_usual(provider["provider_type"], name, provider),
         }
         for provider in providers_db.list_providers()
         if provider["is_enabled"]

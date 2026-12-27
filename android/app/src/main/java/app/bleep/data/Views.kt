@@ -207,6 +207,8 @@ data class Model(
     val sees: Boolean = false,
     /** The stops of its effort bar, lowest first. Empty when there is nothing to choose. */
     val efforts: List<String> = emptyList(),
+    /** Where it stands when nobody chose one, as far as that is known. */
+    val usual: String? = null,
 )
 
 @Immutable
@@ -217,7 +219,21 @@ data class Running(
     val vision: Boolean = false,
     val context: Long? = null,
     val efforts: List<String> = emptyList(),
+    val usual: String? = null,
 )
+
+private val SCALE = listOf("off", "minimal", "low", "medium", "high", "xhigh", "max")
+
+/** Where the effort bar stands. The computer fits a [chosen] level that the model lacks in the same way. */
+fun standsAt(chosen: String?, levels: List<String>, usual: String?): String? = when {
+    levels.isEmpty() -> null
+    chosen in levels -> chosen
+    chosen == "off" -> levels.first()
+    chosen == "xhigh" && "max" in levels -> "max"
+    usual in levels -> usual
+    chosen != null -> levels.lastOrNull { it != "off" && SCALE.indexOf(it) < SCALE.indexOf(chosen) } ?: levels.first { it != "off" }
+    else -> listOf("medium", "high").firstOrNull { it in levels } ?: levels.last()
+}
 
 @Serializable
 data class Models(val models: List<Model> = emptyList(), val now: Running? = null)
