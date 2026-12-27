@@ -421,28 +421,31 @@ private fun Attachments(app: Hub, key: String, draft: Draft) {
         if (draft.pictures.isNotEmpty() || draft.files.isNotEmpty()) Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
             draft.pictures.forEach { picture -> PictureChip(app, key, picture) }
             draft.files.forEach { file ->
-                Row(Modifier.height(64.dp).boxed(look.raised, look.line, SmallBox).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.height(PREVIEW).boxed(look.raised, look.line, SmallBox).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Sign(Icons.File, color = look.soft)
                     Column(Modifier.padding(start = 10.dp).width(120.dp)) {
                         Words(file.name, style = Type.small, lines = 1)
                         Words(bytes(file.text.length.toLong()), style = Type.tiny, color = look.soft)
                     }
-                    IconButton(Icons.Cross, "Take away ${file.name}", { app.draft(key) { d -> d.copy(files = d.files.filter { it.id != file.id }) } }, color = look.soft, iconSize = 16.dp)
+                    IconButton(Icons.Cross, "Take away ${file.name}", { app.takeAway(key, file.name) { d -> d.copy(files = d.files.filter { it.id != file.id }) } }, color = look.soft, iconSize = 16.dp)
                 }
             }
         }
     }
 }
 
+/** Large enough that the finger's room around the X leaves the middle of the picture alone. */
+private val PREVIEW = 84.dp
+
 /** A picture on its way. A tap opens it to draw on or to hide things; the pencil says so. */
 @Composable
-private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modifier.size(64.dp).boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Draw on it") {
+private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modifier.size(PREVIEW).boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Draw on it") {
     app.stage.open { PictureEditor(app, it, key, picture) }
 }) {
-    loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(64.dp), contentScale = ContentScale.Crop) }
+    loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(PREVIEW), contentScale = ContentScale.Crop) }
     Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
     Box(
-        Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.draft(key) { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) }; File(picture.file).delete() }
+        Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.takeAway(key, "Picture") { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) } }
             .semantics { contentDescription = "Take the picture away" },
         Alignment.Center,
     ) { Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
@@ -458,7 +461,7 @@ private fun QuoteChip(app: Hub, key: String, at: Int, quote: Quoted) = Row(
         Words(quote.text.replace('\n', ' '), style = Type.note, color = look.soft, lines = 1)
         Words(quote.note.ifBlank { "Add a note" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
     }
-    IconButton(Icons.Cross, "Take the quote away", { app.draft(key) { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
+    IconButton(Icons.Cross, "Take the quote away", { app.takeAway(key, "Quote") { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
 }
 
 @Composable

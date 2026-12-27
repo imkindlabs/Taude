@@ -273,7 +273,7 @@ fun Page(html: String, modifier: Modifier) = AndroidView({ context ->
 
 enum class Mark(val label: String) { PEN("Pen"), BOX("Box"), ARROW("Arrow"), COVER("Cover"), PIXELS("Pixels"), BLUR("Blur") }
 
-class Stroke(val mark: Mark, val color: Int, val points: List<Offset>)
+class Stroke(val mark: Mark, val color: Int, val points: List<Offset>, val seed: Long = 1)
 
 private val INKS = listOf(0xFFFF1420, 0xFFFFC53D, 0xFF4CBF73, 0xFF3B7FE0, 0xFFFFFFFF, 0xFF0F1114).map { it.toInt() }
 
@@ -307,11 +307,12 @@ object Marking {
             }
             Mark.COVER -> canvas.drawRect(area, Brush().apply { color = stroke.color })
             Mark.PIXELS, Mark.BLUR -> if (area.width() > 2 && area.height() > 2) {
-                // Shrunk so far that letters are gone for good, not only softened.
-                val cell = (unit * if (stroke.mark == Mark.PIXELS) 2.4f else 3f).coerceAtLeast(6f)
-                val part = Bitmap.createBitmap(whole, area.left, area.top, area.width(), area.height())
-                val tiny = Bitmap.createScaledBitmap(part, (area.width() / cell).toInt().coerceAtLeast(1), (area.height() / cell).toInt().coerceAtLeast(1), true)
-                canvas.drawBitmap(tiny, null, area, Brush().apply { isFilterBitmap = stroke.mark == Mark.BLUR })
+                val tones = Hiding.tones(area.left, area.top, area.right, area.bottom, whole.width, whole.height, whole::getPixel)
+                val cells = Hiding.cells(area.width(), area.height(), tones, stroke.seed)
+                // First in one solid colour: whatever comes on top, nothing shows through.
+                canvas.drawRect(area, Brush().apply { color = tones.first })
+                val small = Bitmap.createBitmap(cells.colors, cells.columns, cells.rows, Bitmap.Config.ARGB_8888)
+                canvas.drawBitmap(small, null, area, Brush().apply { isFilterBitmap = stroke.mark == Mark.BLUR })
             }
         }
     }
@@ -323,7 +324,10 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
     val strokes = remember { mutableStateListOf<Stroke>() }
     val undone = remember { mutableStateListOf<Stroke>() }
     var mark by remember { mutableStateOf(Mark.PEN) }
-    var ink by remember { mutableStateOf(INKS[0]) }
+    // A cover starts black, and choosing it leaves the pen's colour alone.
+    var pen by remember { mutableStateOf(INKS[0]) }
+    var cover by remember { mutableStateOf(INKS.last()) }
+    val ink = if (mark == Mark.COVER) cover else pen
     var now by remember { mutableStateOf<Stroke?>(null) }
     val feel = touch
     fun keep() {
@@ -356,11 +360,12 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
                                 val down = awaitFirstDown()
                                 down.consume()
                                 val points = arrayListOf(down.position / fit)
+                                val seed = java.security.SecureRandom().nextLong()
                                 do {
                                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                                     change.consume()
                                     points += change.position / fit
-                                    now = Stroke(mark, ink, points.toList())
+                                    now = Stroke(mark, ink, points.toList(), seed)
                                 } while (change.pressed)
                                 now?.let { strokes += it; undone.clear() }
                                 now = null
@@ -372,19 +377,21 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
         }
         Row(Modifier.fillMaxWidth().keepsDrag().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
             Mark.entries.forEach { one ->
-                val icon = when (one) { Mark.PEN -> Icons.Pen; Mark.BOX -> Icons.Box; Mark.ARROW -> Icons.ArrowUp; Mark.COVER -> Icons.Square; Mark.PIXELS -> Icons.Pixel; Mark.BLUR -> Icons.Blur }
+                val icon = when (one) { Mark.PEN -> Icons.Pen; Mark.BOX -> Icons.Square; Mark.ARROW -> Icons.ArrowUp; Mark.COVER -> Icons.Square; Mark.PIXELS -> Icons.Pixel; Mark.BLUR -> Icons.Blur }
                 Row(
-                    Modifier.clip(SmallBox).background(if (mark == one) look.blueWash else look.card).clickable(role = Role.RadioButton) { mark = one; if (one == Mark.COVER) ink = INKS.last() }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
+                    Modifier.clip(SmallBox).background(if (mark == one) look.blueWash else look.card).clickable(role = Role.RadioButton) { mark = one }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Sign(icon, color = if (mark == one) look.blue else look.soft, size = 18.dp)
+                    val tint = if (mark == one) look.blue else look.soft
+                    // The box is empty and the cover is full, as they come out on the picture.
+                    if (one == Mark.COVER) Box(Modifier.size(18.dp).padding(1.5.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).background(tint)) else Sign(icon, color = tint, size = 18.dp)
                     Words(one.label, Modifier.padding(start = 7.dp), Type.small, if (mark == one) look.blue else look.ink)
                 }
             }
         }
         if (mark != Mark.PIXELS && mark != Mark.BLUR) Row(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp)) {
             INKS.forEach { one ->
-                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ink == one) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { ink = one }, Alignment.Center) {
+                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ink == one) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { if (mark == Mark.COVER) cover = one else pen = one }, Alignment.Center) {
                     Box(Modifier.size(24.dp).boxed(Color(one), look.line, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)))
                 }
             }

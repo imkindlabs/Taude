@@ -3,6 +3,7 @@
 
 package app.bleep
 
+import kotlinx.coroutines.delay
 import android.app.Application
 import android.content.Intent
 import android.graphics.Bitmap
@@ -158,6 +159,11 @@ class Hub(val app: Application) {
             remote.flatMapLatest { it?.reach ?: flowOf(Reach.AWAY) }.collectLatest { reach ->
                 if (reach == Reach.HERE) sending.value.filter { it.waiting }.forEach { launch { deliver(it) } }
             }
+        }
+        // What a closed app left behind.
+        scope.launch(Dispatchers.IO) {
+            delay(8_000)
+            sweep(files.pictures.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3_600_000 } ?: emptyList())
         }
         val net = app.getSystemService(ConnectivityManager::class.java)
         runCatching {
@@ -511,6 +517,26 @@ class Hub(val app: Application) {
         go(Place(Tabs.CHAT))
         if (!text.isNullOrBlank()) draft(Tabs.CHAT) { it.copy(text = listOf(it.text, text).filter(String::isNotBlank).joinToString("\n\n")) }
         if (from.isNotEmpty()) act { takeAll(Tabs.CHAT, from) }
+    }
+
+    /** Takes something out of a draft and offers it back. The file goes once nobody can ask for it any more. */
+    fun takeAway(key: String, name: String, change: (Draft) -> Draft) {
+        val before = draft(key)
+        val after = change(before)
+        draft(key) { after }
+        // Only what was attached comes back; what was typed since then stays.
+        stage.say("$name taken away", "Undo") { draft(key) { it.copy(pictures = before.pictures, files = before.files, quotes = before.quotes) } }
+        val gone = before.pictures.filter { old -> after.pictures.none { it.id == old.id } }
+        if (gone.isNotEmpty()) scope.launch(Dispatchers.IO) {
+            delay(12_000)
+            sweep(gone.map { File(it.file) })
+        }
+    }
+
+    /** Deletes those of [these] that no draft and no message on its way needs. */
+    private fun sweep(these: List<File>) {
+        val used = (drafts.value.values + sending.value.map { it.draft }).flatMap { it.pictures }.mapTo(HashSet()) { it.file }
+        these.filter { it.path !in used }.forEach { it.delete() }
     }
 
     /** Puts pictures and text files into the draft [key]. One that can't be read does not keep the others out. */
