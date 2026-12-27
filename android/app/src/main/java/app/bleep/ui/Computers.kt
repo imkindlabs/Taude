@@ -155,7 +155,7 @@ fun ComputerPage(app: Hub) {
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
                     start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id }), size = 30.dp) },
-                    end = { if (model.loaded) Words("Running", style = Type.note, color = look.green) else if (source.mayAll) Words("Start", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
+                    end = { if (model.loaded) Words("Running", style = Type.note, color = look.green) else if (starting?.id == model.id) Words("Starting", style = Type.note, color = look.soft) else if (source.mayAll) Words("Start", Modifier.dim(starting == null, 0.4f), style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
             }
         }
         val far = models.models.filter { it.from != null }.groupBy { it.from.orEmpty() }

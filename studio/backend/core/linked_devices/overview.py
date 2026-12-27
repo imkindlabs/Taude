@@ -252,7 +252,7 @@ async def _off_loop(work: Any, *args: Any) -> Any:
 def _loaded_model() -> Optional[dict]:
     from core.linked_devices import turns
 
-    return turns.loaded_model()
+    return turns.running_model()
 
 
 async def follow_home(device_id: str) -> AsyncIterator[bytes]:

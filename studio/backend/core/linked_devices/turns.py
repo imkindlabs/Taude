@@ -407,6 +407,16 @@ def loaded_model() -> Optional[dict]:
     }
 
 
+def running_model() -> Optional[dict]:
+    """``loaded_model`` as a device may see it: by its public name, never by a path on this computer."""
+    from core.inference.model_ids import display_model_name, public_model_id
+
+    loaded = loaded_model()
+    if loaded is None:
+        return None
+    return {**loaded, "id": public_model_id(loaded["id"]), "name": display_model_name(loaded["id"])}
+
+
 def build_payload(
     turn: Turn, thread: dict, saved: list[dict], head_id: str, *, timezone: str, level: str
 ) -> dict:

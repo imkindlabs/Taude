@@ -857,3 +857,19 @@ def test_speech_goes_to_a_voice_model_that_is_there():
     # A model that knows only English is for English.
     assert _voice_choice({"gguf": engine("base.en")}, "de-DE") is None
     assert _voice_choice({"gguf": engine("base.en")}, "en-US") == ("gguf", "base.en")
+
+
+def test_a_running_model_goes_by_its_name_not_its_path(monkeypatch):
+    from core.linked_devices import turns
+
+    snapshot = r"C:\Users\someone\.cache\huggingface\hub\models--unsloth--SmolLM2-135M-Instruct-GGUF\snapshots\9e6855bc"
+    for path, shown, name in (
+        (snapshot, "unsloth/SmolLM2-135M-Instruct-GGUF", "SmolLM2-135M-Instruct-GGUF"),
+        (r"D:\models\Qwen4-35B-Q4_K_M.gguf", "Qwen4-35B-Q4_K_M", "Qwen4-35B-Q4_K_M"),
+    ):
+        monkeypatch.setattr(turns, "loaded_model", lambda path = path: {"id": path, "gguf": True})
+        seen = turns.running_model()
+        assert (seen["id"], seen["name"]) == (shown, name)
+        assert "someone" not in json.dumps(seen)
+    monkeypatch.setattr(turns, "loaded_model", lambda: None)
+    assert turns.running_model() is None

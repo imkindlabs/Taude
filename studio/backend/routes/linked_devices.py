@@ -172,7 +172,7 @@ def _me(device: dict) -> dict:
     return {
         "device": {"id": device["id"], "name": device["name"], "level": device["level"]},
         **link.told_to_device(),
-        "model": turns.loaded_model(),
+        "model": turns.running_model(),
     }
 
 
@@ -233,7 +233,7 @@ async def models(_device: dict = Depends(_this_device)) -> dict:
     listed += await asyncio.to_thread(_connection_models)
     return {
         "models": [{k: v for k, v in item.items() if v is not None} for item in listed],
-        "now": await asyncio.to_thread(turns.loaded_model),
+        "now": await asyncio.to_thread(turns.running_model),
     }
 
 
