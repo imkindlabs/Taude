@@ -397,12 +397,29 @@ def _attachment_ref(ref: str) -> tuple[str, str]:
     return unquote(message), attachment
 
 
+def _is_picked_passages(attachment: dict) -> bool:
+    """Passages picked from a reply travel as a text file nobody made (document-annotations.ts)."""
+    if attachment.get("name") != "annotations.txt":
+        return False
+    from storage.studio_db import get_chat_attachment
+
+    saved = get_chat_attachment(attachment["messageId"], attachment["id"]) or {}
+    content = saved.get("content")
+    return any(
+        isinstance(part, dict)
+        and str(part.get("text") or "").startswith('<document_annotations file="')
+        for part in (content if isinstance(content, list) else [])
+    )
+
+
 def _attachment_items() -> list[dict]:
     from storage.studio_db import list_chat_attachments
 
     items = []
     counted: set[str] = set()
     for attachment in list_chat_attachments():
+        if _is_picked_passages(attachment):
+            continue
         content_type = str(attachment.get("contentType") or "").split(";", 1)[0].strip().lower()
         has_bytes = (
             attachment.get("type") in ("image", "audio")

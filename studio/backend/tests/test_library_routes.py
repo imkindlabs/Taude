@@ -320,6 +320,29 @@ def test_chat_attachments_holding_bytes_are_known_by_their_type_in_any_case(clie
     assert deleted == [("m:1", "voice")]
 
 
+def test_passages_picked_from_a_reply_are_not_files(client, monkeypatch):
+    import storage.studio_db as studio_db
+
+    texts = {
+        "picked": '<document_annotations file="This chat" chat="true">\n[]\n</document_annotations>',
+        "own": "My notes on the map",
+    }
+
+    def attachment(attachment_id):
+        return {
+            "messageId": "m", "id": attachment_id, "type": "document", "contentType": "text/plain",
+            "name": "annotations.txt", "content": [{"type": "text", "text": texts[attachment_id]}],
+        }
+
+    monkeypatch.setattr(library, "_SOURCES", (library._attachment_items,))
+    monkeypatch.setattr(
+        studio_db, "list_chat_attachments",
+        lambda: [{k: v for k, v in attachment(i).items() if k != "content"} for i in texts],
+    )
+    monkeypatch.setattr(studio_db, "get_chat_attachment", lambda _message, i: attachment(i))
+    assert list(_items(client)[0]) == ["attachment:m:own"]
+
+
 def test_deleting_a_chat_attachment_from_the_library_sweeps_its_original(client, monkeypatch):
     import storage.studio_db as studio_db
     from core import chat_originals
