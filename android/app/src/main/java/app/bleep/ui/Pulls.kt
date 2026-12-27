@@ -92,6 +92,8 @@ fun WorkChip(app: Hub, thread: String, project: ThreadProject, work: Work) {
     val may = remote?.mayAll == true
     val pull = work.pull
     val new = work.ready != null && may
+    // Without a link there is nothing left to do with it.
+    if (reachNow() == Reach.UNLINKED) return
     if (pull == null && !new && work.files == 0) return
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp)) {
         if (pull != null) {

@@ -549,21 +549,29 @@ class Hub(val app: Application) {
 
     /** A chat opened from a notification: back goes to its list, not to wherever the app was. */
     fun openFrom(chat: String, code: Boolean) {
-        stage.closeAll()
+        clear()
         val tab = if (code) Tabs.CODE else Tabs.CHAT
         go(Place(tab))
         val row = remote.value?.home?.value?.threads?.firstOrNull { it.id == chat }
         go(Place(tab, Place.CHAT, chat, row?.title.orEmpty()))
     }
 
-    fun newOn(tab: String) {
+    /** Counts what came from outside. It may lead to the page that is open already, behind the menu. */
+    val arrivals = MutableStateFlow(0)
+
+    private fun clear() {
         stage.closeAll()
+        arrivals.update { it + 1 }
+    }
+
+    fun newOn(tab: String) {
+        clear()
         if (tab in Tabs.ALL) go(Place(tab))
     }
 
     /** What another app shared goes into the box of a new chat, to be looked at before it is sent. */
     fun takeShared(text: String?, from: List<Uri>) {
-        stage.closeAll()
+        clear()
         go(Place(Tabs.CHAT))
         if (!text.isNullOrBlank()) draft(Tabs.CHAT) { it.copy(text = listOf(it.text, text).filter(String::isNotBlank).joinToString("\n\n")) }
         if (from.isNotEmpty()) act { takeAll(Tabs.CHAT, from) }

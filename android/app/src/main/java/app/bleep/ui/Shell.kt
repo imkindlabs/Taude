@@ -183,6 +183,8 @@ fun BleepScreen(app: Hub) {
     val tabs = remember(settings.tabs, linked) {
         if (linked) Tabs.usable(settings.tabs) else listOf(Tabs.CHAT, Tabs.COMPUTER)
     }
+    val arrivals by app.arrivals.collectAsStateWithLifecycle()
+    LaunchedEffect(arrivals) { if (frame.menu.open) frame.menu.set(false) }
     LaunchedEffect(places.now) {
         frame.reading = false
         // Going somewhere is for looking around; a tap on the box brings the keyboard back.

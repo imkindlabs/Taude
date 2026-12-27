@@ -422,7 +422,11 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
 /** What happens now: the mascot, words, and how long it has been going. The only thing that moves. */
 @Composable
 private fun NowLine(bit: Bit.Now) {
-    if (reachNow() == Reach.AWAY) return Waiting()
+    when (reachNow()) {
+        Reach.AWAY -> return Waiting()
+        Reach.UNLINKED -> return
+        else -> {}
+    }
     val step = bit.step
     val began = remember(bit.message.id) { maxOf(bit.message.at.takeIf { it > 0 } ?: System.currentTimeMillis(), 0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -521,6 +525,7 @@ private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
     var late by remember { mutableStateOf(false) }
     // Right after a lost line comes back, the chat may still be a moment behind.
     LaunchedEffect(reach) { late = false; delay(1_500); late = true }
+    if (reach == Reach.UNLINKED) return
     if (reach != Reach.HERE) return Waiting()
     AnimatedVisibility(late && remote?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {

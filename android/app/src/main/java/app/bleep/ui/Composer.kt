@@ -171,6 +171,14 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
         }
         return
     }
+    // Nor can anything be asked, answered or stopped without a link. The list of sessions says so at its top.
+    if (reachNow() == Reach.UNLINKED) {
+        if (place.tab == Tabs.CHAT || open || place.kind == Place.PROJECT) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Words("This phone is no longer linked, so you can only read.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, height = 40.dp)
+        }
+        return
+    }
     var last by remember(place.id) { mutableStateOf<Ask?>(null) }
     if (ask != null) last = ask
     Column {
@@ -353,8 +361,9 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     }
     fun send(other: Boolean = false) {
         if (app.draft(key).empty) return
-        // Nothing can answer: say so here, before the message leaves the box.
-        if (choice.id == null && !working && remote?.models?.value?.models?.isNotEmpty() == true) {
+        val reach = remote?.reach?.value
+        // Nothing can answer: say so here, before the message leaves the box. Out of reach nobody knows; then it waits to be sent.
+        if (choice.id == null && reach == Reach.HERE && !working && remote?.models?.value?.models?.isNotEmpty() == true) {
             val stopped = choice.stopped
             when {
                 starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
