@@ -435,7 +435,7 @@ const CharacterChatMark = lazy(() =>
 const RECENT_SLOT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
 
 const NAV_TAG =
-  "shrink-0 rounded-full bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent";
+  "shrink-0 rounded-full bg-switched-on/10 px-2 py-1 text-ui-10 leading-none font-semibold text-switched-on";
 
 const SETTINGS_TAB_MENU_ITEMS: Record<
   "profile" | "appearance" | "resources" | "chat" | "connections",

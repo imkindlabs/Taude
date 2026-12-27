@@ -214,7 +214,7 @@ function SandboxHtmlCard({
           className={ARTIFACT_CARD_OVERLAY_CLASS}
         />
         <span aria-hidden={true} className={ARTIFACT_CARD_ICON_DISC_CLASS}>
-          <HugeiconsIcon icon={InternetIcon} strokeWidth={1.75} className="size-6 text-control-accent" />
+          <HugeiconsIcon icon={InternetIcon} strokeWidth={1.75} className="size-6 text-muted-foreground" />
         </span>
         <span className={ARTIFACT_CARD_TEXT_CLASS}>
           <span className={ARTIFACT_CARD_TITLE_CLASS} dir="auto" translate="no">

@@ -2986,7 +2986,7 @@ export function ChatProvidersSettings({
                       <button
                         type="button"
                         onClick={() => openExternalLink(apiKeyUrl)}
-                        className="inline-flex w-fit items-center gap-0.5 rounded-sm text-xs text-control-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        className="inline-flex w-fit items-center gap-0.5 rounded-sm text-xs text-switched-on underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         Get an API key
                         <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
@@ -3819,12 +3819,12 @@ export function ChatProvidersSettings({
                   )}
                   badges={
                     <>
-                      <span className="shrink-0 rounded-full border border-control-accent/15 bg-control-accent/8 px-1.5 py-0.5 text-ui-10 leading-none text-control-accent">
+                      <span className="shrink-0 rounded-full border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
                         {provider.models.length}{" "}
                         {provider.models.length === 1 ? "model" : "models"}
                       </span>
                       {isDecisionConnection(provider) ? (
-                        <span className="shrink-0 rounded-full border border-control-accent/15 bg-control-accent/8 px-1.5 py-0.5 text-ui-10 leading-none text-control-accent">
+                        <span className="shrink-0 rounded-full border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
                           {t("settings.apiKeys.decisionApi.title")}
                         </span>
                       ) : null}

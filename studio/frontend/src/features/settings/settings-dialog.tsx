@@ -287,7 +287,6 @@ interface TabDef {
   labelKey?: TranslationKey;
   icon?: typeof Settings01Icon;
   iconComponent?: FC<{ className?: string }>;
-  badgeKey?: TranslationKey;
 }
 
 const tabName = (tab: TabDef, t: (key: TranslationKey) => string): string =>
@@ -339,7 +338,6 @@ const TABS: TabDef[] = [
     id: "connectors",
     labelKey: "settings.tabs.connectors",
     icon: ConnectorPlugIcon,
-    badgeKey: "shell.navigation.newBadge",
   },
   {
     id: "api-keys",
@@ -890,17 +888,11 @@ export function SettingsDialog() {
         <span className="relative z-10 min-w-0 truncate">
           {tabName(tab, t)}
         </span>
-        {tab.badgeKey ? (
-          // Visual only, so the tab's accessible name stays its label.
-          <span aria-hidden="true" className="relative z-10 ml-auto rounded-full bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
-            {t(tab.badgeKey)}
-          </span>
-        ) : null}
         {stacked && (
           <HugeiconsIcon
             icon={ChevronRightStandardIcon}
             strokeWidth={1.75}
-            className={cn("size-4 shrink-0 text-muted-foreground/60", !tab.badgeKey && "ml-auto")}
+            className="ml-auto size-4 shrink-0 text-muted-foreground/60"
           />
         )}
       </button>

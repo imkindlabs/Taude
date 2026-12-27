@@ -251,7 +251,7 @@ export function ArtifactCard({
           <HugeiconsIcon
             icon={isReact ? CodeXmlIcon : InternetIcon}
             strokeWidth={1.75}
-            className="size-6 text-control-accent"
+            className="size-6 text-muted-foreground"
           />
         </span>
         <span className={ARTIFACT_CARD_TEXT_CLASS}>
