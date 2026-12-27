@@ -1888,12 +1888,14 @@ export function AppSidebar() {
       undefined)
     : undefined;
   const [openedChatIds, setOpenedChatIds] = useState<readonly string[]>([]);
+  // A new chat keeps its local id once saved, which it is by the time the address names it.
+  const unsavedActiveId = !search.thread && isAssistantLocalThreadId(slotActiveId) ? slotActiveId : undefined;
   const chatRowSlots = useMemo(() => {
     const excludeIds = [...pinnedIds, ...sectionFiledChatIds];
     const lookupIds = [
       ...new Set(
         [slotActiveId, ...openedChatIds, ...runningThreadKey.split("\n")].filter(
-          (id): id is string => Boolean(id) && !isAssistantLocalThreadId(id),
+          (id): id is string => Boolean(id) && id !== unsavedActiveId,
         ),
       ),
     ].sort();
@@ -1984,6 +1986,7 @@ export function AppSidebar() {
     hiddenSectionSet,
     openFolderIds,
     slotActiveId,
+    unsavedActiveId,
     openedChatIds,
     runningThreadKey,
     sleepSupported,
@@ -2006,10 +2009,10 @@ export function AppSidebar() {
     return [...rows].sort().join("\n");
   }, [runningThreadKey, allChatItems]);
   useEffect(() => {
-    if (!slotActiveId || isAssistantLocalThreadId(slotActiveId)) return;
+    if (!slotActiveId || unsavedActiveId) return;
     const running = new Set(runningRowKey.split("\n"));
     setOpenedChatIds((opened) => keepOpenedChats(touchOpenedChat(opened, slotActiveId), running));
-  }, [slotActiveId, runningRowKey]);
+  }, [slotActiveId, unsavedActiveId, runningRowKey]);
   const recentsPages = chatRowLists.recents;
   // a failed first read is not an empty history: "No chats yet" waits for a read that worked
   const chatItemsLoaded = Boolean(recentsPages?.loaded && !recentsPages.error);

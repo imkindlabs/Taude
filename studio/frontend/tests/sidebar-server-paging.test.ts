@@ -741,14 +741,14 @@ test("the last 20 opened chats and every running one load their rows, so row loo
     src,
     /\[slotActiveId, \.\.\.openedChatIds, \.\.\.runningThreadKey\.split\("\\n"\)\]\.filter\(/,
   );
-  assert.match(src, /isAssistantLocalThreadId\(id\),\n\s*\),\n\s*\),\n\s*\]\.sort\(\);/);
+  assert.match(src, /id !== unsavedActiveId,\n\s*\),\n\s*\),\n\s*\]\.sort\(\);/);
   assert.match(
     src,
     /keepOpenedChats\(touchOpenedChat\(opened, slotActiveId\), running\)/,
   );
   // looked up, never drawn: an opened chat past a list's loaded pages stays out of that list
   assert.match(src, /includeIds: lookupIds \}\),\n\s*initialLimit: Number\.MAX_SAFE_INTEGER,\n\s*lookupOnly: true,/);
-  assert.match(src, /Boolean\(id\) && !isAssistantLocalThreadId\(id\)/);
+  assert.match(src, /Boolean\(id\) && id !== unsavedActiveId/);
   for (const list of ["recentChatItems", "pinnedChatItems"]) {
     const body = src.slice(src.indexOf(`const ${list} = useMemo(`), src.indexOf(`const ${list} = useMemo(`) + 400);
     assert.match(body, /listedChatItems/, list);
