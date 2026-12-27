@@ -125,6 +125,27 @@ def test_a_chats_own_command_is_found_and_the_model_hears_the_address(served, no
     assert "localhost" in notices[1] and "localhost" not in notices[-1]
 
 
+def test_the_computers_own_window_sees_what_a_chat_left_running(monkeypatch):
+    from routes import tool_tasks as routes
+
+    def task(name, running):
+        return SimpleNamespace(id = name, running = lambda: running)
+
+    page = websites.Website(5601, ("127.0.0.1", 5601), page = True, title = "Shop", thread = "t1")
+    behind = websites.Website(5602, ("127.0.0.1", 5602), thread = "t1")
+    other = websites.Website(5188, ("127.0.0.1", 5188), page = True, project = "p1")
+    left = {"t1": [task("old", True), task("over", False), task("new", True)], "t2": []}
+    monkeypatch.setattr(websites, "current", lambda fresh = False: [page, behind, other])
+    monkeypatch.setattr(tool_tasks, "thread_tasks", left.get)
+    monkeypatch.setattr(routes, "_public", lambda task, tail: {"id": task.id})
+
+    assert [site["port"] for site in routes.get_websites("me")["sites"]] == [5601, 5188]
+    chat = routes.get_running_tool_tasks("t1", "me")
+    assert [one["id"] for one in chat["tasks"]] == ["new", "old"]
+    assert chat["sites"] == [{"port": 5601, "title": "Shop", "thread_id": "t1", "project_id": None}]
+    assert routes.get_running_tool_tasks("t2", "me") == {"tasks": [], "sites": []}
+
+
 def test_only_full_control_may_look():
     for method, path in (("GET", "/api/linked/websites"), ("POST", "/api/linked/websites/3000/visits/ab12"), ("POST", "/api/linked/websites/visits/ab12")):
         assert [access.may(level, method, path) for level in access.LEVELS] == [False, False, True]
