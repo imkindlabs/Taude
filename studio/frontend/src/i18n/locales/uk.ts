@@ -1132,6 +1132,10 @@ export const uk = {
     hidePrompt: "Сховати промпт",
   },
   chatMenu: {
+    openIn: "Відкрити в",
+    projectPage: "Сторінка проєкту",
+    terminal: "Термінал",
+    others: "Більше",
     more: "Параметри чату",
     copy: "Копіювати",
     addScheduledTask: "Додати заплановане завдання",

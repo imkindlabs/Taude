@@ -1134,6 +1134,10 @@ export const pl = {
     hidePrompt: "Ukryj prompt",
   },
   chatMenu: {
+    openIn: "Otwórz w",
+    projectPage: "Strona projektu",
+    terminal: "Terminal",
+    others: "Więcej",
     more: "Opcje czatu",
     copy: "Kopiuj",
     addScheduledTask: "Dodaj zaplanowane zadanie",

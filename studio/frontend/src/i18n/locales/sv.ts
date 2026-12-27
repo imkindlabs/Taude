@@ -1085,6 +1085,10 @@ export const sv = {
     hidePrompt: "Dölj prompt",
   },
   chatMenu: {
+    openIn: "Öppna i",
+    projectPage: "Projektsida",
+    terminal: "Terminal",
+    others: "Mer",
     more: "Chattalternativ",
     copy: "Kopiera",
     addScheduledTask: "Lägg till schemalagd uppgift",

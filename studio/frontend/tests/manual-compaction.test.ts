@@ -577,7 +577,7 @@ test("the compact button waits for a directly issued assistant run", async () =>
   }
 });
 
-test("the compact menu item binds its action, icon and busy state", () => {
+test("the compact menu item binds its action and busy state", () => {
   const source = ts.createSourceFile(
     "menu.tsx",
     readSrc("features/chat/components/chat-header-menu.tsx"),
@@ -607,7 +607,6 @@ test("the compact menu item binds its action, icon and busy state", () => {
   assert.equal(disabled({ item: { type: "single" } }, false), false);
   assert.equal(disabled({ item: { type: "single" } }, true), true);
   assert.equal(disabled({ item: { type: "compare" } }, false), true);
-  assert.equal(expression(item.openingElement, "icon"), "CollapseIcon");
 });
 
 test("a queued compaction reads as queued, can be cancelled, and is announced", () => {

@@ -1034,6 +1034,10 @@ export const es = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "Abrir en",
+    projectPage: "Página del proyecto",
+    terminal: "Terminal",
+    others: "Más",
     more: "Opciones del chat",
     copy: "Copiar",
     addScheduledTask: "Añadir tarea programada",

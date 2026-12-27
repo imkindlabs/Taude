@@ -1031,6 +1031,10 @@ export const zhCN = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "打开方式",
+    projectPage: "项目页面",
+    terminal: "终端",
+    others: "更多",
     more: "聊天选项",
     copy: "复制",
     addScheduledTask: "添加定时任务",

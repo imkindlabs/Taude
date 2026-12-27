@@ -1033,6 +1033,10 @@ export const ptBR = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "Abrir em",
+    projectPage: "Página do projeto",
+    terminal: "Terminal",
+    others: "Mais",
     more: "Opções do chat",
     copy: "Copiar",
     addScheduledTask: "Adicionar tarefa agendada",

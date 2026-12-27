@@ -1136,6 +1136,10 @@ export const nl = {
     hidePrompt: "Prompt verbergen",
   },
   chatMenu: {
+    openIn: "Openen in",
+    projectPage: "Projectpagina",
+    terminal: "Terminal",
+    others: "Meer",
     more: "Chatopties",
     copy: "Kopiëren",
     addScheduledTask: "Geplande taak toevoegen",

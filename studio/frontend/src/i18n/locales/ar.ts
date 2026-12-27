@@ -1032,6 +1032,10 @@ export const ar = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "فتح في",
+    projectPage: "صفحة المشروع",
+    terminal: "الطرفية",
+    others: "المزيد",
     more: "خيارات المحادثة",
     copy: "نسخ",
     addScheduledTask: "إضافة مهمة مجدولة",

@@ -1080,6 +1080,10 @@ export const th = {
     hidePrompt: "ซ่อนพรอมต์",
   },
   chatMenu: {
+    openIn: "เปิดใน",
+    projectPage: "หน้าโปรเจกต์",
+    terminal: "เทอร์มินัล",
+    others: "เพิ่มเติม",
     more: "ตัวเลือกแชท",
     copy: "คัดลอก",
     addScheduledTask: "เพิ่มงานตามกำหนดเวลา",

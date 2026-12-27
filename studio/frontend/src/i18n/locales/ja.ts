@@ -1032,6 +1032,10 @@ export const ja = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "次で開く",
+    projectPage: "プロジェクトページ",
+    terminal: "ターミナル",
+    others: "その他",
     more: "チャットのオプション",
     copy: "コピー",
     addScheduledTask: "スケジュールタスクを追加",

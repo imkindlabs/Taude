@@ -1120,6 +1120,10 @@ export const tr = {
     hidePrompt: "İstemi gizle",
   },
   chatMenu: {
+    openIn: "Şurada aç",
+    projectPage: "Proje sayfası",
+    terminal: "Terminal",
+    others: "Daha fazla",
     more: "Sohbet seçenekleri",
     copy: "Kopyala",
     addScheduledTask: "Zamanlanmış görev ekle",

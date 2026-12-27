@@ -1126,6 +1126,10 @@ export const vi = {
     hidePrompt: "Ẩn prompt",
   },
   chatMenu: {
+    openIn: "Mở trong",
+    projectPage: "Trang dự án",
+    terminal: "Terminal",
+    others: "Thêm",
     more: "Tùy chọn cuộc trò chuyện",
     copy: "Sao chép",
     addScheduledTask: "Thêm tác vụ đã lên lịch",

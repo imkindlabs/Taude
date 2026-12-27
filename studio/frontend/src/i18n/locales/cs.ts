@@ -1127,6 +1127,10 @@ export const cs = {
     hidePrompt: "Skrýt prompt",
   },
   chatMenu: {
+    openIn: "Otevřít v",
+    projectPage: "Stránka projektu",
+    terminal: "Terminál",
+    others: "Další",
     more: "Možnosti chatu",
     copy: "Kopírovat",
     addScheduledTask: "Přidat naplánovanou úlohu",

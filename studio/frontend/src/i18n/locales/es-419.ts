@@ -1133,6 +1133,10 @@ export const es419 = {
     hidePrompt: "Ocultar prompt",
   },
   chatMenu: {
+    openIn: "Abrir en",
+    projectPage: "Página del proyecto",
+    terminal: "Terminal",
+    others: "Más",
     more: "Opciones del chat",
     copy: "Copiar",
     addScheduledTask: "Agregar tarea programada",

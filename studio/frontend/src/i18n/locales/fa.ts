@@ -1122,6 +1122,10 @@ export const fa = {
     hidePrompt: "پنهان کردن پرامپت",
   },
   chatMenu: {
+    openIn: "باز کردن در",
+    projectPage: "صفحهٔ پروژه",
+    terminal: "ترمینال",
+    others: "بیشتر",
     more: "گزینه‌های گفتگو",
     copy: "کپی",
     addScheduledTask: "افزودن کار زمان‌بندی‌شده",

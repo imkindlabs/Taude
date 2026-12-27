@@ -24,39 +24,20 @@ import { resumesThought } from "@/features/model-picker";
 import { isNpuModelId } from "@/features/npu";
 import { useShortcutLabel } from "@/features/settings";
 import type { ShortcutId } from "@/features/settings";
+import { triggerShortcut, useShortcutAvailable } from "@/features/settings/hooks/use-shortcut";
 import { openPullDialog, usePullOf } from "@/features/github/pull-requests";
 import { PullSign } from "@/features/github/pull-sign";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
-import { StarPointedIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { isDownloadCancelled } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { BubbleChatTemporaryIcon, MoreHorizontalIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useNavigate } from "@tanstack/react-router";
+import { DeleteIcon } from "lucide-react";
 import {
-  ArchiveIcon,
-  ArchiveRestoreIcon,
-  BubbleChatTemporaryIcon,
-  Cancel01Icon,
-  Clock01Icon,
-  Moon02Icon,
-  CollapseIcon,
-  Download01Icon,
-  Edit03Icon,
-  LayerIcon,
-  LeftToRightListBulletIcon,
-  PinIcon,
-  PinOffIcon,
-  PlusSignIcon,
-  Tick02Icon,
-  ViewIcon,
-  ViewOffSlashIcon,
-} from "@hugeicons/core-free-icons";
-import { FolderExportIcon } from "@/lib/folder-icons";
-import { Copy01Icon } from "@/lib/copy-icon";
-import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { ProjectIcon } from "@/lib/project-icon";
-import { ForkIcon } from "@/lib/fork-icon";
-import {
+  type ComponentProps,
+  type KeyboardEvent,
   type ReactNode,
   Suspense,
   lazy,
@@ -125,8 +106,7 @@ function SleepSubmenu({ sleep }: { sleep: NonNullable<ActiveChatMenu["sleep"]> }
   const now = Date.now();
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="gap-2.5">
-        <HugeiconsIcon icon={Moon02Icon} strokeWidth={1.75} className={ICON} />
+      <DropdownMenuSubTrigger>
         {t("shell.sleep.sleep")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className={cn(MENU, "w-64")}>
@@ -160,8 +140,7 @@ function ViewSubmenu() {
   const now = useChatPreferencesStore(viewLevelOf);
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="gap-2.5">
-        <HugeiconsIcon icon={LeftToRightListBulletIcon} strokeWidth={1.75} className={ICON} />
+      <DropdownMenuSubTrigger>
         {t("settings.chat.view.menu")}
         <span className="ms-auto truncate ps-3 text-muted-foreground">{t(`settings.chat.view.${now ?? "own"}`)}</span>
       </DropdownMenuSubTrigger>
@@ -193,8 +172,7 @@ function PermissionSubmenu() {
   const confirmFullAccess = useChatRuntimeStore((state) => state.setBypassConfirmOpen);
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="gap-2.5">
-        <active.icon className={ICON} strokeWidth={1.75} />
+      <DropdownMenuSubTrigger>
         Permissions
         <span className="ms-auto truncate ps-3 text-muted-foreground">{t(active.labelKey)}</span>
       </DropdownMenuSubTrigger>
@@ -208,19 +186,18 @@ function PermissionSubmenu() {
 }
 
 function Item({
-  icon,
-  glyph,
   children,
   onSelect,
-  shortcut,
+  accel,
+  sign,
   destructive,
   disabled,
 }: {
-  icon?: IconSvgElement;
-  glyph?: ReactNode;
   children: ReactNode;
   onSelect: () => void;
-  shortcut?: ShortcutId;
+  /** The key that picks it while the menu is open. */
+  accel?: string;
+  sign?: ReactNode;
   destructive?: boolean;
   disabled?: boolean;
 }) {
@@ -229,14 +206,20 @@ function Item({
       onSelect={onSelect}
       disabled={disabled}
       variant={destructive ? "destructive" : "default"}
+      data-accel={accel?.toLowerCase()}
+      aria-keyshortcuts={accel}
     >
-      {icon ? (
-        <HugeiconsIcon icon={icon} strokeWidth={1.75} className={ICON} />
-      ) : (
-        glyph
-      )}
       <span className="truncate">{children}</span>
-      {shortcut ? <Shortcut id={shortcut} /> : null}
+      {accel ? (
+        <DropdownMenuShortcut>
+          {accel === "Delete" ? (
+            <DeleteIcon strokeWidth={1.75} className={ICON} aria-hidden={true} />
+          ) : (
+            accel
+          )}
+        </DropdownMenuShortcut>
+      ) : null}
+      {sign}
     </DropdownMenuItem>
   );
 }
@@ -348,85 +331,20 @@ function ChatMenuItems({
   };
   return (
     <>
-      <Item icon={Edit03Icon} onSelect={menu.rename} shortcut="renameChat">
+      <OpenInSubmenu menu={menu} />
+      <DropdownMenuSeparator className="mx-3" />
+      <Item onSelect={menu.togglePin} accel="P">
+        {t(menu.pinned ? "settings.data.library.unpin" : "settings.data.library.pin")}
+      </Item>
+      <Item onSelect={menu.toggleUnread} accel="U">
+        {t(menu.unread ? "shell.selection.markRead" : "shell.selection.markUnread")}
+      </Item>
+      <Item onSelect={menu.rename} accel="R">
         {t("common.rename")}
       </Item>
-      <Item
-        icon={menu.pinned ? PinOffIcon : PinIcon}
-        onSelect={menu.togglePin}
-        shortcut="togglePinChat"
-      >
-        {t(
-          menu.pinned
-            ? "settings.data.library.unpin"
-            : "settings.data.library.pin",
-        )}
-      </Item>
-      <Item
-        glyph={
-          <HugeiconsIcon
-            icon={StarPointedIcon}
-            strokeWidth={1.75}
-            className={cn(ICON, favorite && "[&_path]:fill-current")}
-          />
-        }
-        onSelect={() =>
-          useChatFavoritesStore.getState().setChats([menu.item.id], !favorite)
-        }
-      >
-        {t(
-          favorite
-            ? "library.menu.removeFromFavorites"
-            : "library.menu.addToFavorites",
-        )}
-      </Item>
-      <Item
-        icon={menu.unread ? ViewIcon : ViewOffSlashIcon}
-        onSelect={menu.toggleUnread}
-        shortcut="markChatUnread"
-      >
-        {t(
-          menu.unread
-            ? "shell.selection.markRead"
-            : "shell.selection.markUnread",
-        )}
-      </Item>
-      <DropdownMenuSeparator className="mx-3" />
-      <Item
-        icon={CollapseIcon}
-        onSelect={compact}
-        disabled={menu.item.type !== "single" || busy}
-      >
-        {t("chatMenu.compact")}
-      </Item>
-      <Item
-        glyph={<HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className={ICON} />}
-        onSelect={menu.fork}
-        disabled={!menu.canFork}
-        shortcut="forkChat"
-      >
-        {t("library.chats.menu.fork")}
-      </Item>
-      {pull && menu.project ? (
-        <Item
-          glyph={<PullSign pull={pull} className={ICON} />}
-          onSelect={() => openPullDialog({ projectId: menu.project?.id ?? "", threadId: menu.item.id })}
-        >
-          {t("shell.pull.label", { number: pull.number })}
-        </Item>
-      ) : null}
-      <PermissionSubmenu />
-      <ViewSubmenu />
       <DropdownMenuSeparator className="mx-3" />
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="gap-2.5">
-          <HugeiconsIcon
-            icon={FolderExportIcon}
-            strokeWidth={1.75}
-            className={ICON}
-          />
-          {t("shell.sections.moveTo")}
-        </DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger>{t("shell.sections.moveTo")}</DropdownMenuSubTrigger>
         <DropdownMenuSubContent
           className={cn(
             MENU,
@@ -436,24 +354,18 @@ function ChatMenuItems({
           <DropdownMenuLabel className={LABEL}>
             {t("shell.navigation.projects")}
           </DropdownMenuLabel>
-          <Item icon={PlusSignIcon} onSelect={menu.newProject}>
-            {t("library.chats.toolbar.newProject")}
-          </Item>
+          <Item onSelect={menu.newProject}>{t("library.chats.toolbar.newProject")}</Item>
           {menu.projects.length > 0 && (
             <div className={MOVE_TO_LIST}>
               {menu.projects.map((entry) => (
-                <Item
-                  key={entry.id}
-                  icon={ProjectIcon}
-                  onSelect={() => menu.moveToProject(entry.id)}
-                >
+                <Item key={entry.id} onSelect={() => menu.moveToProject(entry.id)}>
                   {entry.name}
                 </Item>
               ))}
             </div>
           )}
           {menu.project && (
-            <Item icon={Cancel01Icon} onSelect={() => menu.moveToProject(null)}>
+            <Item onSelect={() => menu.moveToProject(null)}>
               {menu.project.name
                 ? t("shell.sections.removeFrom", { name: menu.project.name })
                 : t("shell.sections.removeFromProject")}
@@ -463,94 +375,140 @@ function ChatMenuItems({
           <DropdownMenuLabel className={LABEL}>
             {t("shell.sections.sectionsHeading")}
           </DropdownMenuLabel>
-          <Item icon={PlusSignIcon} onSelect={menu.newSection}>
-            {t("shell.sections.newSection")}
-          </Item>
+          <Item onSelect={menu.newSection}>{t("shell.sections.newSection")}</Item>
           {menu.sections.length > 0 && (
             <div className={MOVE_TO_LIST}>
               {menu.sections.map((entry) => (
-                <Item
-                  key={entry.id}
-                  icon={LayerIcon}
-                  onSelect={() => menu.moveToSection(entry.id)}
-                >
+                <Item key={entry.id} onSelect={() => menu.moveToSection(entry.id)}>
                   {entry.name}
                 </Item>
               ))}
             </div>
           )}
           {menu.section && (
-            <Item icon={Cancel01Icon} onSelect={() => menu.moveToSection(null)}>
+            <Item onSelect={() => menu.moveToSection(null)}>
               {t("shell.sections.removeFrom", { name: menu.section.name })}
             </Item>
           )}
         </DropdownMenuSubContent>
       </DropdownMenuSub>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="gap-2.5">
-          <HugeiconsIcon
-            icon={Copy01Icon}
-            strokeWidth={1.75}
-            className={ICON}
-          />
-          {t("chatMenu.copy")}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className={cn(MENU, "w-56")}>
-          <DropdownMenuItem onSelect={menu.copyMarkdown}>
-            {t("settings.keyboardShortcuts.actions.copyChatAsMarkdown.label")}
-            <Shortcut id="copyChatAsMarkdown" />
-          </DropdownMenuItem>
-          {menu.item.type === "single" ? (
-            <DropdownMenuItem onSelect={menu.copyLink}>{t("linkMenu.copyLink")}</DropdownMenuItem>
-          ) : null}
-          <DropdownMenuItem onSelect={menu.copySessionId}>
-            {t("settings.keyboardShortcuts.actions.copySessionId.label")}
-            <Shortcut id="copySessionId" />
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="gap-2.5">
-          <HugeiconsIcon
-            icon={Download01Icon}
-            strokeWidth={1.75}
-            className={ICON}
-          />
-          {t("common.export")}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className={cn(MENU, "w-48")}>
-          <ExportFormatItems
-            options={chatExportOptions().map(({ label, format }) => ({
-              key: format,
-              label,
-            }))}
-            onSelect={(format) => void exportAs(format)}
-            subContentClassName={cn(MENU, "w-48")}
-          />
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
       <DropdownMenuSeparator className="mx-3" />
-      <Item icon={Clock01Icon} onSelect={onAddScheduledTask}>
-        {t("chatMenu.addScheduledTask")}
+      <Item onSelect={menu.fork} disabled={!menu.canFork} accel="F">
+        {t("library.chats.menu.fork")}
       </Item>
-      {menu.sleep ? <SleepSubmenu sleep={menu.sleep} /> : null}
-      {/* Only with the folder items, or it doubles the next separator. */}
-      {chatFolderSessionId(menu.item) ? <DropdownMenuSeparator className="mx-3" /> : null}
-      <OpenChatFolderItem item={menu.item} />
-      <UploadToChatFolderItem item={menu.item} />
+      {pull && menu.project ? (
+        <Item
+          sign={<PullSign pull={pull} className="ms-auto size-icon" />}
+          onSelect={() => openPullDialog({ projectId: menu.project?.id ?? "", threadId: menu.item.id })}
+        >
+          {t("shell.pull.label", { number: pull.number })}
+        </Item>
+      ) : null}
+      <PermissionSubmenu />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>{t("chatMenu.others")}</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className={cn(MENU, "w-64")}>
+          <Item onSelect={compact} disabled={menu.item.type !== "single" || busy}>
+            {t("chatMenu.compact")}
+          </Item>
+          <ViewSubmenu />
+          <DropdownMenuSeparator className="mx-3" />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>{t("chatMenu.copy")}</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className={cn(MENU, "w-56")}>
+              <DropdownMenuItem onSelect={menu.copyMarkdown}>
+                {t("settings.keyboardShortcuts.actions.copyChatAsMarkdown.label")}
+                <Shortcut id="copyChatAsMarkdown" />
+              </DropdownMenuItem>
+              {menu.item.type === "single" ? (
+                <DropdownMenuItem onSelect={menu.copyLink}>{t("linkMenu.copyLink")}</DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={menu.copySessionId}>
+                {t("settings.keyboardShortcuts.actions.copySessionId.label")}
+                <Shortcut id="copySessionId" />
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>{t("common.export")}</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className={cn(MENU, "w-48")}>
+              <ExportFormatItems
+                options={chatExportOptions().map(({ label, format }) => ({
+                  key: format,
+                  label,
+                }))}
+                onSelect={(format) => void exportAs(format)}
+                subContentClassName={cn(MENU, "w-48")}
+              />
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuSeparator className="mx-3" />
+          <Item
+            onSelect={() =>
+              useChatFavoritesStore.getState().setChats([menu.item.id], !favorite)
+            }
+          >
+            {t(favorite ? "library.menu.removeFromFavorites" : "library.menu.addToFavorites")}
+          </Item>
+          <Item onSelect={onAddScheduledTask}>{t("chatMenu.addScheduledTask")}</Item>
+          {menu.sleep ? <SleepSubmenu sleep={menu.sleep} /> : null}
+          <UploadToChatFolderItem item={menu.item} Item={PlainItem} />
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       <DropdownMenuSeparator className="mx-3" />
-      <Item
-        icon={menu.archived ? ArchiveRestoreIcon : ArchiveIcon}
-        onSelect={menu.archive}
-        shortcut={menu.archived ? undefined : "archiveChat"}
-      >
+      <Item onSelect={menu.archive} accel="A">
         {t(menu.archived ? "settings.data.library.unarchive" : "settings.data.library.archive")}
       </Item>
-      <Item icon={TrashIcon} onSelect={menu.remove} destructive={true}>
+      <Item onSelect={menu.remove} destructive={true} accel="Delete">
         {t("common.delete")}
       </Item>
     </>
   );
+}
+
+/** Other places to see this chat's work in. */
+function OpenInSubmenu({ menu }: { menu: ActiveChatMenu }) {
+  const t = useT();
+  const navigate = useNavigate();
+  const project = menu.project;
+  const terminal = useShortcutAvailable("openSidePanelTerminal", false);
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>{t("chatMenu.openIn")}</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className={cn(MENU, "w-56")}>
+        {project ? (
+          <Item onSelect={() => void navigate({ to: "/chat", search: { project: project.id } })}>
+            {t("chatMenu.projectPage")}
+          </Item>
+        ) : null}
+        <OpenChatFolderItem item={menu.item} Item={PlainItem} />
+        {/* After the menu has closed, or closing it takes the focus back. */}
+        {terminal ? (
+          <Item onSelect={() => setTimeout(() => triggerShortcut("openSidePanelTerminal"), 0)}>
+            {t("chatMenu.terminal")}
+          </Item>
+        ) : null}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+/** An entry that brings an icon of its own, without it: this menu is words only. */
+function PlainItem({ className, ...props }: ComponentProps<typeof DropdownMenuItem>) {
+  return <DropdownMenuItem {...props} className={cn(className, "[&>svg]:hidden")} />;
+}
+
+/** While the menu is open, the letter beside an entry picks it. */
+function pickByLetter(event: KeyboardEvent<HTMLElement>): void {
+  const menu = event.currentTarget;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  // In a submenu letters look for an entry by its first letters, as everywhere.
+  if (event.target instanceof Element && event.target.closest("[role=menu]") !== menu) return;
+  const key = event.key === "Backspace" ? "delete" : event.key.toLowerCase();
+  const entry = [...menu.querySelectorAll<HTMLElement>("[data-accel]")].find((one) => one.dataset.accel === key);
+  if (!entry) return;
+  event.preventDefault();
+  entry.click();
 }
 
 export function ChatHeaderMenu({
@@ -590,21 +548,20 @@ export function ChatTitleMenu({
           <button
             type="button"
             aria-label={`${t("chatMenu.more")}: ${menu.item.title}`}
-            className="chat-title-trigger mr-[calc(6px*var(--ui-space-scale,1))] ml-[calc(6px*var(--ui-space-scale,1))] flex h-[var(--studio-chat-control-height,34px)] min-w-0 max-w-[min(28rem,45vw)] shrink cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-ui-13p5 font-medium text-foreground transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-nav-surface-hover"
+            className="chat-title-trigger group/chat-title ms-1 flex h-[var(--studio-chat-control-height,34px)] min-w-0 max-w-[min(36rem,60vw)] shrink cursor-pointer items-center gap-1.5 rounded-md ps-2 text-ui-13p5 font-medium text-foreground focus-visible:outline-none"
           >
             <span className="min-w-0 truncate">{menu.item.title}</span>
-            <HugeiconsIcon
-              icon={ChevronDownStandardIcon}
-              strokeWidth={1.75}
-              className="size-3.5 shrink-0 text-muted-foreground"
-            />
+            <span className="flex size-[calc(28px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors group-hover/chat-title:bg-nav-surface-hover group-hover/chat-title:text-foreground group-focus-visible/chat-title:ring-1 group-focus-visible/chat-title:ring-ring group-aria-expanded/chat-title:bg-nav-surface-hover group-aria-expanded/chat-title:text-foreground">
+              <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} className="size-icon" />
+            </span>
           </button>
         </DropdownMenuTrigger>
         {/* ml-0: align with the title's hover box. */}
         <DropdownMenuContent
           align="start"
           sideOffset={6}
-          className={cn(MENU, "w-64 data-[align=start]:ml-0")}
+          onKeyDown={pickByLetter}
+          className={cn(MENU, "w-60 data-[align=start]:ml-0")}
         >
           <ChatMenuItems
             menu={menu}

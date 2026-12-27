@@ -1126,6 +1126,10 @@ export const id = {
     hidePrompt: "Sembunyikan prompt",
   },
   chatMenu: {
+    openIn: "Buka di",
+    projectPage: "Halaman proyek",
+    terminal: "Terminal",
+    others: "Lainnya",
     more: "Opsi chat",
     copy: "Salin",
     addScheduledTask: "Tambahkan tugas terjadwal",

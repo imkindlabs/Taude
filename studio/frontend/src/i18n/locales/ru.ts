@@ -1033,6 +1033,10 @@ export const ru = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "Открыть в",
+    projectPage: "Страница проекта",
+    terminal: "Терминал",
+    others: "Ещё",
     more: "Параметры чата",
     copy: "Копировать",
     addScheduledTask: "Добавить запланированную задачу",

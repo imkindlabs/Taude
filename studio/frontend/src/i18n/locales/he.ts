@@ -1068,6 +1068,10 @@ export const he = {
     hidePrompt: "הסתרת ההנחיה",
   },
   chatMenu: {
+    openIn: "פתיחה ב",
+    projectPage: "עמוד הפרויקט",
+    terminal: "מסוף",
+    others: "עוד",
     more: "אפשרויות צ'אט",
     copy: "העתקה",
     addScheduledTask: "הוספת משימה מתוזמנת",

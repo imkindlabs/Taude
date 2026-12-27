@@ -1075,6 +1075,10 @@ export const zhTW = {
     hidePrompt: "隱藏提示詞",
   },
   chatMenu: {
+    openIn: "開啟於",
+    projectPage: "專案頁面",
+    terminal: "終端機",
+    others: "更多",
     more: "聊天選項",
     copy: "複製",
     addScheduledTask: "新增排程任務",

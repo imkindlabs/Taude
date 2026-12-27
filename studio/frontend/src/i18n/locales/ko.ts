@@ -1031,6 +1031,10 @@ export const ko = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    openIn: "다음에서 열기",
+    projectPage: "프로젝트 페이지",
+    terminal: "터미널",
+    others: "더 보기",
     more: "채팅 옵션",
     copy: "복사",
     addScheduledTask: "예약 작업 추가",

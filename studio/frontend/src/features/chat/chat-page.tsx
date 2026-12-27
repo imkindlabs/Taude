@@ -5898,26 +5898,28 @@ export function ChatPage({
                 aria-label={t("chatPage.projectLocation")}
                 className="flex h-[var(--studio-chat-control-height,34px)] min-w-0 items-center gap-1.5 self-center text-ui-13p5 tracking-nav text-muted-foreground"
               >
-                <ProjectSwitcher
-                  currentProject={currentProject}
-                  projects={projects}
-                  isLoading={projectsLoading}
-                  loadFailed={projectsLoadFailed}
-                  onSelectProject={openProjectLanding}
-                  onViewAllProjects={openProjectsList}
-                  open={projectPickerOpen}
-                  onOpenChange={setProjectPickerOpen}
-                />
+                {/* A chat goes by its name; its folder stands under the message box. */}
                 {currentProject && activeThreadId ? (
                   <ChatTitleMenu
                     threadId={incognito ? null : activeThreadId}
                     fallback={
-                      <span className="min-w-0 truncate">
+                      <span className="min-w-0 truncate ps-3 font-medium text-foreground">
                         {currentChatTitle ?? t("chatPage.newChat")}
                       </span>
                     }
                   />
-                ) : null}
+                ) : (
+                  <ProjectSwitcher
+                    currentProject={currentProject}
+                    projects={projects}
+                    isLoading={projectsLoading}
+                    loadFailed={projectsLoadFailed}
+                    onSelectProject={openProjectLanding}
+                    onViewAllProjects={openProjectsList}
+                    open={projectPickerOpen}
+                    onOpenChange={setProjectPickerOpen}
+                  />
+                )}
               </nav>
             )}
             {view.mode === "single" && currentProjectId ? (

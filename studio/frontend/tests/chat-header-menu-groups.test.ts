@@ -8,44 +8,45 @@ import { readSrc } from "./helpers/kit.ts";
 
 const MENU = readSrc("features/chat/components/chat-header-menu.tsx");
 
-test("the chat menu splits into naming and marking, copying the chat, moving it out, scheduling, its folder, and removal", () => {
-  const body = MENU.slice(
-    MENU.indexOf("  return (\n    <>\n      <Item icon={Edit03Icon}"),
-  );
-  const outer =
-    body.slice(0, body.indexOf('{t("shell.sections.moveTo")}')) +
-    body.slice(body.indexOf('{t("chatMenu.copy")}'));
+test("the chat menu holds what is used often, the rest is one step further", () => {
+  const body = MENU.slice(MENU.indexOf("      <OpenInSubmenu menu={menu} />"), MENU.indexOf("function OpenInSubmenu("));
   const marks = [
-    'common.rename")}',
-    "togglePin",
-    "toggleUnread",
-    'DropdownMenuSeparator className="mx-3"',
+    "<OpenInSubmenu",
+    "<DropdownMenuSeparator",
+    "menu.togglePin",
+    "menu.toggleUnread",
+    "menu.rename",
+    "<DropdownMenuSeparator",
+    "shell.sections.moveTo",
+    "menu.fork",
+    "<PermissionSubmenu />",
+    "chatMenu.others",
     "chatMenu.compact",
-    "library.chats.menu.fork",
-    'DropdownMenuSeparator className="mx-3"',
+    "<ViewSubmenu />",
     "chatMenu.copy",
     "common.export",
-    'DropdownMenuSeparator className="mx-3"',
     "chatMenu.addScheduledTask",
-    'chatFolderSessionId(menu.item) ? <DropdownMenuSeparator className="mx-3" /> : null',
-    "<OpenChatFolderItem",
     "<UploadToChatFolderItem",
-    'DropdownMenuSeparator className="mx-3"',
-    "settings.data.library.archive",
+    "menu.archive",
     "common.delete",
   ];
   let at = 0;
   for (const mark of marks) {
-    const next = outer.indexOf(mark, at);
+    const next = body.indexOf(mark, at);
     assert.ok(next >= 0, `${mark} out of order`);
     at = next + mark.length;
   }
-  assert.equal(
-    outer.match(/<DropdownMenuSeparator className="mx-3" \/>/g)?.length,
-    5,
-  );
-  // Rename leads the marking group: no separator between them.
-  assert.match(outer, /\{t\("common\.rename"\)\}\s*<\/Item>\s*<Item\s*icon=\{menu\.pinned/);
+});
+
+test("each letter in the chat menu picks one entry", () => {
+  const letters = [...MENU.matchAll(/ accel="(\w+)"/g)].map((found) => found[1]);
+  assert.deepEqual(letters, ["P", "U", "R", "F", "A", "Delete"]);
+});
+
+test("the chat menu brings no icons, except how its pull request stands", () => {
+  const body = MENU.slice(MENU.indexOf("function ChatMenuItems("), MENU.indexOf("export function ChatHeaderMenu("));
+  assert.doesNotMatch(body, /<HugeiconsIcon/);
+  assert.match(body, /sign=\{<PullSign pull=\{pull\}/);
 });
 
 test("the folder items and their separator share one condition", () => {
