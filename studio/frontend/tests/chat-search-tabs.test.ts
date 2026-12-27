@@ -111,7 +111,7 @@ test("Enter never runs a stale action or row, and a focused tab only switches", 
 
 test("empty states wait for their source, and chats rank by last activity", () => {
   assert.match(SOURCES, /ready: prev\.ready \|\| isSettled\(useLibraryStore\.getState\(\)\.status\)/);
-  assert.match(DIALOG, /files: !sources\.ready,/);
+  assert.match(DIALOG, /files: !sources\.ready \|\| looking,/);
   assert.match(DIALOG, /projects: !projectsLoaded,/);
   assert.match(DIALOG, /time: item\.updatedAt \?\? item\.createdAt,/);
 });
@@ -192,4 +192,12 @@ test("the row menu keeps its clicks and keys from reaching the row behind it", (
   const content = menu.slice(menu.indexOf("<DropdownMenuContent"), menu.indexOf("<DropdownMenuSeparator"));
   assert.match(content, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(content, /onKeyDown=\{\(e\) => \{\s*e\.stopPropagation\(\);/);
+});
+
+test("the open project's files come first under Files, and only those that fit what is typed now", () => {
+  // The last answer stays while the next one is on its way, so each row is held against the live text.
+  assert.match(DIALOG, /files: \[\s*\.\.\.\(projectFiles && search\.trim\(\)[\s\S]*?pathMatches\(path, search\.trim\(\)\)[\s\S]*?\.\.\.filterRows\(rowsByKind\.files, search\),/);
+  // The files menu is large, and the search window is part of what loads first.
+  assert.match(DIALOG, /import\("\.\/chat-files-menu"\)/);
+  assert.doesNotMatch(DIALOG, /from "\.\/chat-files-menu"/);
 });
