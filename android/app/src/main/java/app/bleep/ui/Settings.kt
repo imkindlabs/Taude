@@ -57,7 +57,7 @@ import app.bleep.data.Settings
 import app.bleep.data.Tabs
 import app.bleep.nav.Place
 
-private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "safe" to "Privacy", "about" to "About Bleep")
+private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "safe" to "Privacy", "about" to "About Bleep")
 
 fun settingsTitle(page: String): String? = PAGES[page]
 
@@ -74,6 +74,7 @@ fun SettingsPage(app: Hub, page: String) {
                 "chats" -> ChatsPage(app, settings)
                 "tell" -> TellPage(app, settings)
                 "safe" -> SafePage(app, settings)
+                "you" -> YouPage(app)
                 "about" -> AboutPage(app)
                 else -> {
                     val computer = remote?.computer?.collectAsStateWithLifecycle()?.value
@@ -85,6 +86,7 @@ fun SettingsPage(app: Hub, page: String) {
                     Group {
                         Line(PAGES.getValue("look"), detail = "Light or dark, vibration, letters in code", icon = Icons.Palette, onClick = { open("look") })
                         Line(PAGES.getValue("tabs"), detail = "Which ones, and in what order", icon = Icons.Tabs, onClick = { open("tabs") })
+                        if (computer?.level == "full") Line(PAGES.getValue("you"), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
                         Line(PAGES.getValue("chats"), detail = "Sending while the model works, speaking", icon = Icons.Text, onClick = { open("chats") })
                     }
                     Group {

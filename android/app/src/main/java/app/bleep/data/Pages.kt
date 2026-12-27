@@ -226,3 +226,24 @@ suspend fun Remote.skills(project: String?): List<Skill> = askSkills(project).sk
 private suspend fun Remote.askSkills(project: String?): SkillList = Line.json.decodeFromString(call("GET", "/api/linked/skills${inside(project)}").text)
 suspend fun Remote.skill(name: String, project: String?): SkillText = ask("GET", "/api/linked/skills/${name.inPath()}${inside(project)}")
 suspend fun Remote.switchSkill(name: String, on: Boolean) = call("PUT", "/api/linked/skills/${name.inPath()}", body { put("on", on) })
+
+// --- What every chat is told ---------------------------------------------------------------------------
+
+@Immutable
+@Serializable
+data class Fact(val key: String, val text: String = "")
+
+@Immutable
+@Serializable
+data class Memory(val on: Boolean = false, val revision: Int = 0, val facts: List<Fact> = emptyList())
+
+@Immutable
+@Serializable
+data class Told(val text: String = "", val memory: Memory = Memory())
+
+suspend fun Remote.told(): Told = ask("GET", "/api/linked/instructions")
+suspend fun Remote.tell(text: String): Told = ask("PUT", "/api/linked/instructions", body { put("text", text) })
+suspend fun Remote.remember(on: Boolean): Told = ask("PUT", "/api/linked/instructions", body { put("memory", on) })
+
+/** One thing by its key, or all of them with "*". */
+suspend fun Remote.forget(key: String, revision: Int): Told = ask("PUT", "/api/linked/instructions", body { put("forget", key); put("revision", revision) })
