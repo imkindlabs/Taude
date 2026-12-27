@@ -7809,6 +7809,8 @@ export const ar = {
       pickModel: "شغّل نموذجًا على هذا الجهاز",
       pickModelBody: "نزّل نموذجًا وابدأ الدردشة، دون اتصال تمامًا.",
       pickModelAction: "اختر نموذجًا",
+      ownServer: "استخدم نموذجًا تشغّله بالفعل",
+      ownServerBody: "اتصل بـ llama.cpp أو Ollama أو vLLM أو خادم آخر.",
       open: "ابدأ المحادثة",
     },
     connect: {

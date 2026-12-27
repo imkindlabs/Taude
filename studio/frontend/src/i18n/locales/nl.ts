@@ -8270,6 +8270,8 @@ export const nl = {
       pickModel: "Een model op deze computer draaien",
       pickModelBody: "Download er een en begin te chatten, volledig offline.",
       pickModelAction: "Model kiezen",
+      ownServer: "Een model gebruiken dat al draait",
+      ownServerBody: "Maak verbinding met llama.cpp, Ollama, vLLM of een andere server.",
       open: "Begin met chatten",
     },
     connect: {

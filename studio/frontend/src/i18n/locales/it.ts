@@ -7883,6 +7883,8 @@ export const it = {
       pickModel: "Esegui un modello su questo computer",
       pickModelBody: "Scaricane uno e inizia a chattare, completamente offline.",
       pickModelAction: "Scegli un modello",
+      ownServer: "Usa un modello che hai già in esecuzione",
+      ownServerBody: "Collegati a llama.cpp, Ollama, vLLM o un altro server.",
       open: "Inizia a chattare",
     },
     connect: {

@@ -7897,6 +7897,8 @@ export const he = {
       pickModel: "הפעלת מודל במחשב הזה",
       pickModelBody: "הורידו מודל והתחילו לשוחח, לגמרי במצב לא מקוון.",
       pickModelAction: "בחירת מודל",
+      ownServer: "שימוש במודל שכבר פועל אצלכם",
+      ownServerBody: "התחברו אל llama.cpp, ‏Ollama, ‏vLLM או שרת אחר.",
       open: "התחלת צ׳אט",
     },
     connect: {

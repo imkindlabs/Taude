@@ -8051,6 +8051,8 @@ export const sv = {
       pickModel: "Kör en modell på den här datorn",
       pickModelBody: "Ladda ned en och börja chatta, helt offline.",
       pickModelAction: "Välj en modell",
+      ownServer: "Använd en modell du redan kör",
+      ownServerBody: "Anslut till llama.cpp, Ollama, vLLM eller en annan server.",
       open: "Börja chatta",
     },
     connect: {

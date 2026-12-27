@@ -7843,6 +7843,8 @@ export const ptBR = {
       pickModel: "Execute um modelo neste computador",
       pickModelBody: "Baixe um e comece a conversar, totalmente offline.",
       pickModelAction: "Escolher um modelo",
+      ownServer: "Usar um modelo que você já executa",
+      ownServerBody: "Conecte-se ao llama.cpp, Ollama, vLLM ou outro servidor.",
       open: "Começar a conversar",
     },
     connect: {

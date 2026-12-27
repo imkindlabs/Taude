@@ -7840,6 +7840,8 @@ export const ru = {
       pickModel: "Запустите модель на этом компьютере",
       pickModelBody: "Скачайте модель и начните общаться, полностью офлайн.",
       pickModelAction: "Выбрать модель",
+      ownServer: "Использовать уже запущенную модель",
+      ownServerBody: "Подключись к llama.cpp, Ollama, vLLM или другому серверу.",
       open: "Начать чат",
     },
     connect: {

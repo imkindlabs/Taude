@@ -8212,6 +8212,8 @@ export const id = {
       pickModel: "Jalankan model di komputer ini",
       pickModelBody: "Unduh satu dan mulai mengobrol, sepenuhnya offline.",
       pickModelAction: "Pilih model",
+      ownServer: "Gunakan model yang sudah Anda jalankan",
+      ownServerBody: "Hubungkan ke llama.cpp, Ollama, vLLM, atau server lain.",
       open: "Mulai mengobrol",
     },
     connect: {

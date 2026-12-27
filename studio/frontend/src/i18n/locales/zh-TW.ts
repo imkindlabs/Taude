@@ -7864,6 +7864,8 @@ export const zhTW = {
       pickModel: "在這台電腦上執行模型",
       pickModelBody: "下載一個即可開始對話，完全離線。",
       pickModelAction: "選擇模型",
+      ownServer: "使用你已在執行的模型",
+      ownServerBody: "連接到 llama.cpp、Ollama、vLLM 或其他伺服器。",
       open: "開始聊天",
     },
     connect: {

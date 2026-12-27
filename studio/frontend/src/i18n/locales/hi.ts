@@ -7822,6 +7822,8 @@ export const hi = {
       pickModel: "इस कंप्यूटर पर मॉडल चलाएँ",
       pickModelBody: "एक डाउनलोड करें और चैट शुरू करें, पूरी तरह ऑफ़लाइन।",
       pickModelAction: "मॉडल चुनें",
+      ownServer: "पहले से चल रहे मॉडल का उपयोग करें",
+      ownServerBody: "llama.cpp, Ollama, vLLM या किसी दूसरे सर्वर से कनेक्ट करें।",
       open: "चैट शुरू करें",
     },
     connect: {

@@ -7742,6 +7742,8 @@ export const ja = {
       pickModel: "このコンピューターでモデルを実行",
       pickModelBody: "ダウンロードしてすぐにチャット。完全にオフラインです。",
       pickModelAction: "モデルを選ぶ",
+      ownServer: "すでに動かしているモデルを使う",
+      ownServerBody: "llama.cpp、Ollama、vLLM などのサーバーに接続します。",
       open: "チャットを始める",
     },
     connect: {

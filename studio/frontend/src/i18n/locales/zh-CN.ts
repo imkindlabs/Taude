@@ -7690,6 +7690,8 @@ export const zhCN = {
       pickModel: "在这台电脑上运行模型",
       pickModelBody: "下载一个即可开始对话，完全离线。",
       pickModelAction: "选择模型",
+      ownServer: "使用你已在运行的模型",
+      ownServerBody: "连接到 llama.cpp、Ollama、vLLM 或其他服务器。",
       open: "开始聊天",
     },
     connect: {

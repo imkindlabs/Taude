@@ -8208,6 +8208,8 @@ export const tr = {
       pickModel: "Bu bilgisayarda bir model çalıştırın",
       pickModelBody: "Bir tane indirin ve sohbete başlayın, tamamen çevrimdışı.",
       pickModelAction: "Model seç",
+      ownServer: "Zaten çalıştırdığınız bir modeli kullanın",
+      ownServerBody: "llama.cpp, Ollama, vLLM veya başka bir sunucuya bağlanın.",
       open: "Sohbete başla",
     },
     connect: {

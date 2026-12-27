@@ -8209,6 +8209,8 @@ export const vi = {
       pickModel: "Chạy mô hình trên máy tính này",
       pickModelBody: "Tải một mô hình và bắt đầu trò chuyện, hoàn toàn ngoại tuyến.",
       pickModelAction: "Chọn mô hình",
+      ownServer: "Dùng mô hình bạn đang chạy",
+      ownServerBody: "Kết nối với llama.cpp, Ollama, vLLM hoặc máy chủ khác.",
       open: "Bắt đầu trò chuyện",
     },
     connect: {

@@ -7928,6 +7928,8 @@ export const th = {
       pickModel: "รันโมเดลบนคอมพิวเตอร์เครื่องนี้",
       pickModelBody: "ดาวน์โหลดแล้วเริ่มแชตได้เลย แบบออฟไลน์ทั้งหมด",
       pickModelAction: "เลือกโมเดล",
+      ownServer: "ใช้โมเดลที่คุณรันอยู่แล้ว",
+      ownServerBody: "เชื่อมต่อกับ llama.cpp, Ollama, vLLM หรือเซิร์ฟเวอร์อื่น",
       open: "เริ่มแชต",
     },
     connect: {

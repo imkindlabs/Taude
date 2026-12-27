@@ -7780,6 +7780,8 @@ export const ko = {
       pickModel: "이 컴퓨터에서 모델 실행",
       pickModelBody: "하나를 다운로드하고 바로 채팅하세요. 완전히 오프라인입니다.",
       pickModelAction: "모델 선택",
+      ownServer: "이미 실행 중인 모델 사용",
+      ownServerBody: "llama.cpp, Ollama, vLLM 또는 다른 서버에 연결하세요.",
       open: "채팅 시작",
     },
     connect: {

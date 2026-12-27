@@ -8182,6 +8182,8 @@ export const fa = {
       pickModel: "یک مدل را روی این رایانه اجرا کنید",
       pickModelBody: "یکی را دانلود کنید و گفتگو را شروع کنید، کاملاً آفلاین.",
       pickModelAction: "انتخاب مدل",
+      ownServer: "از مدلی که همین حالا اجرا می‌کنید استفاده کنید",
+      ownServerBody: "به llama.cpp، ‏Ollama، ‏vLLM یا سرور دیگری وصل شوید.",
       open: "شروع گفت‌وگو",
     },
     connect: {

@@ -8306,6 +8306,8 @@ export const es419 = {
       pickModel: "Ejecuta un modelo en esta computadora",
       pickModelBody: "Descarga uno y empieza a chatear, sin conexión.",
       pickModelAction: "Elegir un modelo",
+      ownServer: "Usar un modelo que ya tienes en marcha",
+      ownServerBody: "Conéctate a llama.cpp, Ollama, vLLM u otro servidor.",
       open: "Empezar a chatear",
     },
     connect: {
