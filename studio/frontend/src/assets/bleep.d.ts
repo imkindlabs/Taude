@@ -12,6 +12,21 @@ export interface BleepPlayer {
   stop(): void;
 }
 
+/** How he stands at one moment; the player has more fields than are named here. */
+export interface BleepPose {
+  st: number;
+  sx: number;
+  sy: number;
+  hair: number[];
+  face: { k: string; x?: number; y?: number; l?: number; r?: number };
+  mouth: { k: string; x?: number };
+  /** The BLEEP bar over his mouth, as an offset from where it sits. */
+  gag?: number;
+  hl: [number, number, number];
+  hr: [number, number, number];
+  [other: string]: unknown;
+}
+
 declare global {
   interface Window {
     Bleep?: {
@@ -20,6 +35,14 @@ declare global {
         options?: { state?: string; view?: "tight" | [number, number, number] },
       ): BleepPlayer;
       states: string[];
+      rest(): BleepPose;
+      draw(
+        context: CanvasRenderingContext2D,
+        width: number,
+        height: number,
+        pose: BleepPose,
+        view?: "tight" | [number, number, number],
+      ): void;
     };
   }
 }

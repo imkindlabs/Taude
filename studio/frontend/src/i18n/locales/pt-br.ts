@@ -1038,6 +1038,9 @@ export const ptBR = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "Sair",
+    leaveHint: "Sair e esquecer este chat",
+    stillReads: "{provider} ainda recebe o que você escreve.",
     save: "Salvar chat",
     saveTitle: "Salvar este chat?",
     saveDescription: "Ele deixa de ser temporário: tudo o que foi dito até agora vai para o seu histórico, e as novas mensagens também.",

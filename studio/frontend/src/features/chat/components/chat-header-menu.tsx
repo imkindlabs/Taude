@@ -30,8 +30,9 @@ import { PullSign } from "@/features/github/pull-sign";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import { isDownloadCancelled } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { cn } from "@/lib/utils";
-import { BubbleChatTemporaryIcon, MoreHorizontalIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, MoreHorizontalIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { DeleteIcon } from "lucide-react";
@@ -49,6 +50,7 @@ import { type SidebarItem, renameChatItem } from "../hooks/use-chat-sidebar-item
 import { useChatPreferencesStore } from "../stores/chat-preferences-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { formatWakeTime, sleepPresets } from "../utils/chat-sleep";
+import { redactThen } from "../utils/redact-chat";
 import { VIEW_LEVELS, VIEW_LEVEL_NAMES, viewLevelOf } from "../utils/display-visibility";
 import {
   type ActiveChatMenu,
@@ -243,35 +245,35 @@ function TemporaryChatButton({
   onToggle: () => void;
 }) {
   const t = useT();
-  const label = t(
-    temporary
-      ? "chatExtras.headerMenu.temporaryOff"
-      : "chatExtras.headerMenu.temporaryOn",
-  );
+  const keys = useShortcutLabel("newTemporaryChat");
+  const label = t(temporary ? "temporaryChat.leave" : "chatExtras.headerMenu.temporaryOn");
   return (
     <Tooltip>
       <TooltipTrigger asChild={true}>
         <button
           type="button"
-          onClick={onToggle}
+          onClick={temporary ? () => redactThen(onToggle) : onToggle}
           className={cn(
-            "flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             temporary
-              ? "bg-wash-10 text-foreground hover:bg-wash-15"
-              : "text-nav-fg hover:bg-nav-surface-hover hover:text-black dark:hover:text-white",
+              ? "me-1 h-[calc(26px*var(--ui-space-scale,1))] gap-1.5 bg-wash-10 px-2.5 text-ui-12p5 font-medium text-foreground hover:bg-wash-15"
+              : "size-[calc(30px*var(--ui-space-scale,1))] text-nav-fg hover:bg-nav-surface-hover hover:text-black dark:hover:text-white",
           )}
           aria-label={label}
-          aria-pressed={temporary}
         >
-          <HugeiconsIcon
-            icon={BubbleChatTemporaryIcon}
-            strokeWidth={1.75}
-            className="size-icon"
-          />
+          {temporary ? (
+            <>
+              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3.5" />
+              {label}
+            </>
+          ) : (
+            <HugeiconsIcon icon={TemporaryChatIcon} strokeWidth={1.75} className="size-icon" />
+          )}
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6} className="tooltip-compact">
-        {label}
+        {temporary ? t("temporaryChat.leaveHint") : label}
+        {keys ? <span className="ms-2 opacity-60">{keys}</span> : null}
       </TooltipContent>
     </Tooltip>
   );

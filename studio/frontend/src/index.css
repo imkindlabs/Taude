@@ -10947,3 +10947,41 @@ html {
 	):has(~ [data-chat-text-part]) {
 	display: none;
 }
+
+/* Temporary chats are off the record. A censor bar slides off their title once; on leaving, bars cover
+   the lines on screen (redact-chat.ts). Both take the text's own colour. */
+.censor-lift {
+	position: absolute;
+	inset: 4% -10px;
+	border-radius: 3px;
+	background: var(--foreground);
+	transform: scaleX(0);
+	transform-origin: right;
+	animation: censor-lift 460ms cubic-bezier(0.7, 0, 0.2, 1) 220ms backwards;
+}
+@keyframes censor-lift {
+	from {
+		transform: scaleX(1);
+	}
+}
+/* A shortened animation would still wait out its delay, with the title covered. */
+html.force-reduced-motion .censor-lift {
+	animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	html:not(.force-motion) .censor-lift {
+		animation: none;
+	}
+}
+.censor-sheet {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	pointer-events: none;
+}
+.censor-sheet > i {
+	position: absolute;
+	border-radius: 2px;
+	background: var(--foreground);
+	transform-origin: left;
+}

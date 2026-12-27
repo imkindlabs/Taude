@@ -2,6 +2,7 @@
 import { SandboxNeededNotice } from "@/features/chat/components/sandbox-needed-notice";
 import { StartingModelNotice } from "@/features/chat/components/starting-model-notice";
 import { CodeStart } from "@/features/chat/components/code-start";
+import { TemporaryChatWelcome } from "@/features/chat/components/temporary-chat-welcome";
 import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import { ComposerFooter } from "@/features/chat/components/composer-footer";
 import { BleepMascot } from "@/components/bleep-mascot";
@@ -3463,10 +3464,12 @@ const ThreadWelcome: FC<{
   }, [displayName, nickname, holiday]);
 
 
-  const greetingRow = (
+  // The setting hides the whole greeting; a temporary chat's own start is a status, so it stays.
+  const greetingRow = incognito ? (
+    <TemporaryChatWelcome />
+  ) : (
     <>
-      {/* The setting hides the whole greeting; the incognito title is a status, so it stays. */}
-      {greeting.kind === "image" && !incognito && (
+      {greeting.kind === "image" && (
         <div className="unsloth-welcome-greeting flex flex-row items-end justify-center">
           <h1 className="sr-only">{t(welcome.key, welcome.name ? { name: welcome.name } : undefined)}</h1>
           <img
@@ -3477,17 +3480,15 @@ const ThreadWelcome: FC<{
           />
         </div>
       )}
-      {(greeting.kind === "text" || incognito) && (
+      {greeting.kind === "text" && (
         <div
           className={cn(
             "unsloth-welcome-greeting flex flex-row items-center justify-center gap-[calc(15px*var(--ui-space-scale,1))]",
-            !incognito &&
-              greeting.kind === "text" &&
-              greeting.icon.kind === "none" &&
+            greeting.icon.kind === "none" &&
               "min-h-[calc(44px*var(--ui-space-scale,1))]",
           )}
         >
-          {!incognito && greeting.kind === "text" && greeting.icon.kind === "sloth" && (
+          {greeting.icon.kind === "sloth" && (
             <BleepMascot
               state={welcome.sloth}
               className={cn(
@@ -3496,7 +3497,7 @@ const ThreadWelcome: FC<{
               )}
             />
           )}
-          {!incognito && greeting.kind === "text" && greeting.icon.kind === "custom" && (
+          {greeting.icon.kind === "custom" && (
             <img
               src={greeting.icon.src}
               alt=""
@@ -3510,21 +3511,14 @@ const ThreadWelcome: FC<{
               customText && "min-w-0 text-balance text-center [overflow-wrap:anywhere]",
             )}
           >
-            {incognito
-              ? t("welcome.temporaryChat")
-              : customText
-                ? customText
-                : t(welcome.key, welcome.name ? { name: welcome.name } : undefined)}
+            {customText
+              ? customText
+              : t(welcome.key, welcome.name ? { name: welcome.name } : undefined)}
           </h1>
-          {holiday === "christmas" && welcome.holly && !incognito && !customText && (
+          {holiday === "christmas" && welcome.holly && !customText && (
             <HolidayHolly className="holiday-greeting-holly" />
           )}
         </div>
-      )}
-      {incognito && (
-        <p className="aui-thread-welcome-message-inner fade-in mt-2 animate-in text-center font-heading font-normal text-muted-foreground text-sm duration-200">
-          {t("welcome.temporaryChatDescription")}
-        </p>
       )}
     </>
   );

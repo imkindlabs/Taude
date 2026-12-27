@@ -1125,6 +1125,9 @@ export const tr = {
     hidePrompt: "İstemi gizle",
   },
   temporaryChat: {
+    leave: "Ayrıl",
+    leaveHint: "Ayrıl ve bu sohbeti unut",
+    stillReads: "{provider} yazdıklarınızı yine de alır.",
     save: "Sohbeti kaydet",
     saveTitle: "Bu sohbet kaydedilsin mi?",
     saveDescription: "Artık geçici olmaz: şimdiye kadar yazılan her şey geçmişinize eklenir, yeni mesajlar da.",

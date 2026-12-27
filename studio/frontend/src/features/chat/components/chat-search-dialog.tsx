@@ -48,8 +48,8 @@ import {
   ImageIcon,
   LayoutTwoColumnIcon,
   PencilEdit02Icon,
-  BubbleChatTemporaryIcon,
 } from "@hugeicons/core-free-icons";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
 import { foldSearchText, searchHaystack } from "@/lib/search-match";
@@ -160,7 +160,7 @@ const ACTIONS: Action[] = [
   { id: "newChat", icon: PencilEdit02Icon, labelKey: "shell.search.newChat" },
   {
     id: "newTemporaryChat",
-    icon: BubbleChatTemporaryIcon,
+    icon: TemporaryChatIcon,
     labelKey: "shell.search.newTemporaryChat",
   },
   {

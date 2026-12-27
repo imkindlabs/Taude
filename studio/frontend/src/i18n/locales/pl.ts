@@ -1139,6 +1139,9 @@ export const pl = {
     hidePrompt: "Ukryj prompt",
   },
   temporaryChat: {
+    leave: "Wyjdź",
+    leaveHint: "Wyjdź i zapomnij ten czat",
+    stillReads: "{provider} nadal otrzymuje to, co piszesz.",
     save: "Zapisz czat",
     saveTitle: "Zapisać ten czat?",
     saveDescription: "Przestanie być tymczasowy: wszystko, co dotąd napisano, trafi do historii, podobnie jak nowe wiadomości.",

@@ -1080,6 +1080,9 @@ export const zhTW = {
     hidePrompt: "隱藏提示詞",
   },
   temporaryChat: {
+    leave: "離開",
+    leaveHint: "離開並忘記此對話",
+    stillReads: "{provider} 仍會收到你寫的內容。",
     save: "儲存聊天",
     saveTitle: "要儲存此聊天嗎？",
     saveDescription: "它將不再是臨時聊天：到目前為止的所有內容都會進入你的歷史記錄，新訊息也會儲存。",

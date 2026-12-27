@@ -1085,6 +1085,9 @@ export const th = {
     hidePrompt: "ซ่อนพรอมต์",
   },
   temporaryChat: {
+    leave: "ออก",
+    leaveHint: "ออกและลืมแชทนี้",
+    stillReads: "{provider} ยังคงได้รับสิ่งที่คุณเขียน",
     save: "บันทึกแชต",
     saveTitle: "บันทึกแชตนี้ไหม",
     saveDescription: "แชตนี้จะไม่ใช่แชตชั่วคราวอีกต่อไป ทุกอย่างที่คุยกันมาและข้อความใหม่จะอยู่ในประวัติของคุณ",

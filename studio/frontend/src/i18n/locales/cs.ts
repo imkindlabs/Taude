@@ -1132,6 +1132,9 @@ export const cs = {
     hidePrompt: "Skrýt prompt",
   },
   temporaryChat: {
+    leave: "Odejít",
+    leaveHint: "Odejít a na tento chat zapomenout",
+    stillReads: "{provider} i tak dostane, co napíšete.",
     save: "Uložit chat",
     saveTitle: "Uložit tento chat?",
     saveDescription: "Přestane být dočasný: vše, co v něm dosud zaznělo, se uloží do historie, stejně jako nové zprávy.",

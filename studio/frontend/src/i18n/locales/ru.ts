@@ -1038,6 +1038,9 @@ export const ru = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "Выйти",
+    leaveHint: "Выйти и забыть этот чат",
+    stillReads: "{provider} всё равно получает то, что вы пишете.",
     save: "Сохранить чат",
     saveTitle: "Сохранить этот чат?",
     saveDescription: "Он перестанет быть временным: всё сказанное попадёт в историю, как и новые сообщения.",

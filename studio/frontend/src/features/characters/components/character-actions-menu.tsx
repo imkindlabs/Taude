@@ -19,7 +19,6 @@ import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import {
   BubbleChatIcon,
-  BubbleChatTemporaryIcon,
   Copy01Icon,
   Download01Icon,
   Edit03Icon,
@@ -29,6 +28,7 @@ import {
   TextIcon,
   UserSwitchIcon,
 } from "@hugeicons/core-free-icons";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactElement } from "react";
@@ -84,7 +84,7 @@ export function CharacterActionsMenu({
           ) : null}
           {onTemporaryChat ? (
             <DropdownMenuItem onSelect={onTemporaryChat}>
-              <HugeiconsIcon icon={BubbleChatTemporaryIcon} strokeWidth={1.75} />
+              <HugeiconsIcon icon={TemporaryChatIcon} strokeWidth={1.75} />
               {t("shell.commandPalette.newTemporaryChat")}
             </DropdownMenuItem>
           ) : null}

@@ -4943,6 +4943,9 @@ export const it = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "Esci",
+    leaveHint: "Esci e dimentica questa chat",
+    stillReads: "{provider} riceve comunque ciò che scrivi.",
     save: "Salva chat",
     saveTitle: "Salvare questa chat?",
     saveDescription: "Non sarà più temporanea: tutto ciò che è stato detto finora entra nella cronologia, e anche i nuovi messaggi.",

@@ -1090,6 +1090,9 @@ export const sv = {
     hidePrompt: "Dölj prompt",
   },
   temporaryChat: {
+    leave: "Lämna",
+    leaveHint: "Lämna och glöm den här chatten",
+    stillReads: "{provider} får fortfarande det du skriver.",
     save: "Spara chatten",
     saveTitle: "Spara den här chatten?",
     saveDescription: "Den är inte längre tillfällig: allt som sagts hittills hamnar i din historik, och nya meddelanden också.",

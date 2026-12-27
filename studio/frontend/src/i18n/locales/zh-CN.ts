@@ -1036,6 +1036,9 @@ export const zhCN = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "离开",
+    leaveHint: "离开并忘记此对话",
+    stillReads: "{provider} 仍会收到你写的内容。",
     save: "保存聊天",
     saveTitle: "保存此聊天？",
     saveDescription: "它将不再是临时聊天：到目前为止的全部内容都会进入你的历史记录，新消息也会保存。",

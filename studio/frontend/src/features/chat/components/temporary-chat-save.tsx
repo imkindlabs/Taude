@@ -22,6 +22,7 @@ import { useT } from "@/i18n";
 import "@/i18n/en/surfaces";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { cn } from "@/lib/utils";
 import { useAui, useAuiState } from "@assistant-ui/react";
 import { BookmarkIcon } from "@/lib/hugeicons-derived";
@@ -39,6 +40,7 @@ import {
   contentBlocksToMarkdownBlocks,
   renderConversationBlocks,
 } from "../utils/conversation-markdown";
+import { redactThen } from "../utils/redact-chat";
 import { CHAT_MENU, FindInChatItem } from "./chat-header-menu";
 
 export const SKIP_SAVE_TEMPORARY_CONFIRM_KEY = "unsloth_chat_skip_save_temporary_confirm";
@@ -150,8 +152,9 @@ export function TemporaryChatTitle({ onDiscard }: { onDiscard: () => void }) {
         data-find-skip=""
         className="ms-1 flex h-[var(--studio-chat-control-height,34px)] min-w-0 items-center gap-0.5"
       >
-        <span className="min-w-0 truncate px-2 text-ui-13p5 font-medium text-foreground">
-          {t("welcome.temporaryChat")}
+        <span className="flex min-w-0 items-center gap-2 px-2 text-ui-13p5 font-medium text-foreground">
+          <HugeiconsIcon icon={TemporaryChatIcon} strokeWidth={1.75} className="size-4 shrink-0" />
+          <span className="truncate">{t("welcome.temporaryChat")}</span>
         </span>
         <DropdownMenu>
           <DropdownMenuTrigger asChild={true}>
@@ -170,7 +173,7 @@ export function TemporaryChatTitle({ onDiscard }: { onDiscard: () => void }) {
             <FindInChatItem />
             <DropdownMenuItem onSelect={() => void copyMarkdown()}>{t("browser.surfaces.planCopy")}</DropdownMenuItem>
             <DropdownMenuSeparator className="mx-3" />
-            <DropdownMenuItem variant="destructive" onSelect={onDiscard}>
+            <DropdownMenuItem variant="destructive" onSelect={() => redactThen(onDiscard)}>
               {t("common.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>

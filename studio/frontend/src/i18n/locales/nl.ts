@@ -1141,6 +1141,9 @@ export const nl = {
     hidePrompt: "Prompt verbergen",
   },
   temporaryChat: {
+    leave: "Verlaten",
+    leaveHint: "Verlaten en deze chat vergeten",
+    stillReads: "{provider} ontvangt nog steeds wat je schrijft.",
     save: "Chat opslaan",
     saveTitle: "Deze chat opslaan?",
     saveDescription: "De chat is dan niet meer tijdelijk: alles wat tot nu toe is gezegd komt in je geschiedenis, en nieuwe berichten ook.",

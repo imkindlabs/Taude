@@ -1039,6 +1039,9 @@ export const de = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "Verlassen",
+    leaveHint: "Verlassen und diesen Chat vergessen",
+    stillReads: "{provider} erhält trotzdem, was du schreibst.",
     save: "Chat speichern",
     saveTitle: "Diesen Chat speichern?",
     saveDescription: "Er ist dann nicht mehr temporär: Alles bisher Gesagte kommt in deinen Verlauf, neue Nachrichten ebenso.",

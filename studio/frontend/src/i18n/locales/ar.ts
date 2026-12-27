@@ -1037,6 +1037,9 @@ export const ar = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "مغادرة",
+    leaveHint: "المغادرة ونسيان هذه الدردشة",
+    stillReads: "لا يزال {provider} يستلم ما تكتبه.",
     save: "حفظ المحادثة",
     saveTitle: "هل تريد حفظ هذه المحادثة؟",
     saveDescription: "لن تبقى مؤقتة: كل ما قيل حتى الآن سيُضاف إلى سجلك، وكذلك الرسائل الجديدة.",

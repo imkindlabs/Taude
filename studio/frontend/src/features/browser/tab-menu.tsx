@@ -25,7 +25,6 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   BubbleChatAddIcon,
-  BubbleChatTemporaryIcon,
   Cancel01Icon,
   Link01Icon,
   LinkSquare02Icon,
@@ -38,6 +37,7 @@ import {
   VolumeHighIcon,
   VolumeMute02Icon,
 } from "@hugeicons/core-free-icons";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
@@ -243,7 +243,7 @@ export function TabMenuItems({
             <Row P={P} icon={BubbleChatAddIcon} onSelect={() => forkToChat(navigate, { tab, url }, false)}>
               {t("browser.tabMenu.forkNewChat")}
             </Row>
-            <Row P={P} icon={BubbleChatTemporaryIcon} onSelect={() => forkToChat(navigate, { tab, url }, true)}>
+            <Row P={P} icon={TemporaryChatIcon} onSelect={() => forkToChat(navigate, { tab, url }, true)}>
               {t("browser.tabMenu.forkTemporaryChat")}
             </Row>
           </P.SubContent>

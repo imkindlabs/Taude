@@ -373,6 +373,7 @@ import { useChatPreferencesStore } from "./stores/chat-preferences-store";
 import { useResearchRunStore } from "./stores/research-run-store";
 import { claimRunSettingsDock, useRunSettingsDock } from "./stores/run-settings-dock";
 import { useExternalProvidersStore } from "./stores/external-providers-store";
+import { useWorkspaceModeStore } from "./stores/workspace-mode-store";
 import { buildChatTourSteps } from "./tour";
 import type { ChatView, MessageRecord, ThreadRecord } from "./types";
 import type { ChatSearch } from "./chat-search";
@@ -3128,6 +3129,7 @@ export function ChatPage({
     setSettingsOpen(true);
   };
   const incognito = useChatRuntimeStore((s) => s.incognito);
+  const codeSide = useWorkspaceModeStore((s) => s.mode === "code");
   const setIncognito = useChatRuntimeStore((s) => s.setIncognito);
   const toggleIncognito = useCallback(() => {
     const store = useChatRuntimeStore.getState();
@@ -5754,7 +5756,7 @@ export function ChatPage({
         <ChatFilesMenu />
       ) : null}
       {view.mode === "single" ? <ChatViewMenu threadId={activeThreadId} /> : null}
-      {view.mode === "single" && (
+      {view.mode === "single" && (incognito || !codeSide) && (
         <ChatHeaderMenu temporary={incognito} onToggleTemporary={toggleIncognito} />
       )}
     </>

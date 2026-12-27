@@ -3,7 +3,9 @@
 
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import type { BleepPlayer } from "@/assets/bleep";
+import { mountHush } from "@/components/hush-player";
 import { MascotImg } from "@/components/mascot-img";
+import { prefersReducedMotion } from "@/features/settings/stores/appearance-custom-store";
 import { cn } from "@/lib/utils";
 
 /** The animation redraws every frame, so it plays for a moment and rests: a model may need the GPU. */
@@ -25,8 +27,8 @@ export function BleepMascot({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let player: BleepPlayer | null = null;
+    if (!canvas || prefersReducedMotion()) return;
+    let player: Pick<BleepPlayer, "start" | "stop"> | null = null;
     let rest: ReturnType<typeof setTimeout> | undefined;
     let seen = true;
     let closed = false;
@@ -51,7 +53,8 @@ export function BleepMascot({
     void import("@/assets/bleep.js")
       .then(() => {
         if (closed || !window.Bleep) return;
-        player = window.Bleep.mount(canvas, { state, view: "tight" });
+        player = state === "hush" ? mountHush(canvas) : window.Bleep.mount(canvas, { state, view: "tight" });
+        if (!player) return;
         setReady(true);
         play();
         observer.observe(canvas);
@@ -68,9 +71,11 @@ export function BleepMascot({
     };
   }, [state, loop]);
 
+  // "hush" ends gagged, so until it plays he is shown as he starts.
+  const still = state === "hush" && !prefersReducedMotion() ? "idle" : state;
   return (
     <span aria-hidden="true" className={cn("relative inline-block shrink-0", className)}>
-      {!ready && <MascotImg src={`bleep/${state}.webp`} className="absolute inset-0 size-full object-contain" />}
+      {!ready && <MascotImg src={`bleep/${still}.webp`} className="absolute inset-0 size-full object-contain" />}
       <canvas ref={canvasRef} className={cn("absolute inset-0 size-full", !ready && "opacity-0")} />
     </span>
   );

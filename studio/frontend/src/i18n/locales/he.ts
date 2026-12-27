@@ -1073,6 +1073,9 @@ export const he = {
     hidePrompt: "הסתרת ההנחיה",
   },
   temporaryChat: {
+    leave: "יציאה",
+    leaveHint: "יציאה ושכחת הצ׳אט הזה",
+    stillReads: "{provider} עדיין מקבל את מה שאתם כותבים.",
     save: "שמירת הצ'אט",
     saveTitle: "לשמור את הצ'אט הזה?",
     saveDescription: "הוא יפסיק להיות זמני: כל מה שנאמר עד עכשיו ייכנס להיסטוריה, וכך גם הודעות חדשות.",

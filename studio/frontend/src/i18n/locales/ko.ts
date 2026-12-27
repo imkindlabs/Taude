@@ -1036,6 +1036,9 @@ export const ko = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "나가기",
+    leaveHint: "나가고 이 채팅 잊기",
+    stillReads: "입력한 내용은 여전히 {provider}에 전송됩니다.",
     save: "채팅 저장",
     saveTitle: "이 채팅을 저장할까요?",
     saveDescription: "더 이상 임시 채팅이 아닙니다. 지금까지의 모든 대화와 새 메시지가 기록에 저장됩니다.",

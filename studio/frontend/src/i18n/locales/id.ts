@@ -1131,6 +1131,9 @@ export const id = {
     hidePrompt: "Sembunyikan prompt",
   },
   temporaryChat: {
+    leave: "Keluar",
+    leaveHint: "Keluar dan lupakan obrolan ini",
+    stillReads: "{provider} tetap menerima yang Anda tulis.",
     save: "Simpan obrolan",
     saveTitle: "Simpan obrolan ini?",
     saveDescription: "Obrolan ini tidak lagi sementara: semua yang sudah dibicarakan masuk ke riwayat Anda, begitu juga pesan baru.",

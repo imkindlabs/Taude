@@ -1037,6 +1037,9 @@ export const ja = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "終了",
+    leaveHint: "終了してこのチャットを忘れる",
+    stillReads: "入力した内容は {provider} に送信されます。",
     save: "チャットを保存",
     saveTitle: "このチャットを保存しますか？",
     saveDescription: "一時的なチャットではなくなります。これまでの内容がすべて履歴に残り、新しいメッセージも保存されます。",

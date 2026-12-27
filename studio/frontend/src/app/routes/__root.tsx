@@ -41,6 +41,9 @@ import {
   applyTemporaryChatDefaultAtLaunch,
   newChatsStartTemporary,
 } from "@/features/chat/utils/temporary-chat-default";
+import { requestTemporaryPromptQueueStop } from "@/features/chat/utils/prompt-queue-boundary";
+import { redactThen } from "@/features/chat/utils/redact-chat";
+import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import { newChatAsDefaultAssistant } from "@/lib/default-assistant";
 import { useSidebarSectionsSync } from "@/features/chat/hooks/use-sidebar-sections-sync";
 import { usePinnedChatsSync } from "@/features/chat/hooks/use-pinned-chats-sync";
@@ -620,6 +623,9 @@ function RootLayout() {
     const openProjectId = isChatRoute ? chatRuntime.activeProjectId : null;
     const projectId = options?.standalone ? null : openProjectId;
     const incognito = options?.incognito ?? (!projectId && newChatsStartTemporary());
+    const workspace = useWorkspaceModeStore.getState();
+    // Code works in a folder and keeps what it did there, so a temporary chat is always on the Chat side.
+    if (incognito && workspace.mode === "code") workspace.setMode("chat");
     chatRuntime.setActiveThreadId(null);
     chatRuntime.setActiveProjectId(projectId);
     chatRuntime.setIncognito(incognito);
@@ -644,7 +650,14 @@ function RootLayout() {
   });
   useShortcut(
     "newTemporaryChat",
-    () => startNewChat({ incognito: true, standalone: true }),
+    (event) => {
+      // The same keys lead out again. A menu entry has no key of its own and still means a new one.
+      const pressed = event.code !== "";
+      if (pressed && isChatRoute && useChatRuntimeStore.getState().incognito) {
+        requestTemporaryPromptQueueStop();
+        redactThen(() => startNewChat({ standalone: true, incognito: false }));
+      } else startNewChat({ incognito: true, standalone: true });
+    },
     { enabled: routeShortcutEnabled },
   );
   useShortcut("newStandaloneChat", () => startNewChat({ standalone: true }), {

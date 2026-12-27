@@ -1131,6 +1131,9 @@ export const vi = {
     hidePrompt: "Ẩn prompt",
   },
   temporaryChat: {
+    leave: "Rời đi",
+    leaveHint: "Rời đi và quên cuộc trò chuyện này",
+    stillReads: "{provider} vẫn nhận được những gì bạn viết.",
     save: "Lưu cuộc trò chuyện",
     saveTitle: "Lưu cuộc trò chuyện này?",
     saveDescription: "Nó sẽ không còn là tạm thời: mọi điều đã nói đến giờ sẽ vào lịch sử của bạn, tin nhắn mới cũng vậy.",

@@ -1037,6 +1037,9 @@ export const hi = {
   },
   // The chat header's "…" menu.
   temporaryChat: {
+    leave: "छोड़ें",
+    leaveHint: "छोड़ें और इस चैट को भूल जाएँ",
+    stillReads: "{provider} को फिर भी आपका लिखा मिलता है।",
     save: "चैट सहेजें",
     saveTitle: "यह चैट सहेजें?",
     saveDescription: "यह अस्थायी नहीं रहेगी: अब तक की पूरी बातचीत आपके इतिहास में जाएगी और नए संदेश भी।",
