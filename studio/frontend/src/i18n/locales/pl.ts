@@ -4807,6 +4807,11 @@ export const pl = {
         "Brak zarchiwizowanych czatów do wyeksportowania.",
       failedToExportArchivedChats:
         "Nie udało się wyeksportować zarchiwizowanych czatów",
+      archiveUnused: "Archiwizuj nieużywane czaty",
+      archiveUnusedDescription: "Czaty bez nowej wiadomości przez ten czas trafiają do archiwum. Przypięte i ulubione czaty zostają.",
+      archiveUnusedNever: "Nigdy",
+      archiveUnusedAfter: "Po {count} dniach",
+      archiveUnusedDone: "Zarchiwizowane nieużywane czaty: {count}",
       archiveAllChats: "Archiwizuj wszystkie czaty",
       archiveAllChatsDescription:
         "Przenieś wszystkie czaty z sekcji Ostatnie i Projekty do archiwum.",

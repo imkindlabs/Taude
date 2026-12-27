@@ -4277,6 +4277,11 @@ export const it = {
       noArchivedChatsToExport: "Nessuna chat archiviata da esportare.",
       failedToExportArchivedChats:
         "Esportazione delle chat archiviate non riuscita",
+      archiveUnused: "Archivia le chat inutilizzate",
+      archiveUnusedDescription: "Le chat senza nuovi messaggi per questo periodo passano nell'archivio. Le chat fissate e preferite restano.",
+      archiveUnusedNever: "Mai",
+      archiveUnusedAfter: "Dopo {count} giorni",
+      archiveUnusedDone: "Chat inutilizzate archiviate: {count}",
       archiveAllChats: "Archivia tutte le chat",
       archiveAllChatsDescription:
         "Sposta nell'archivio ogni chat presente in Recenti e Progetti.",

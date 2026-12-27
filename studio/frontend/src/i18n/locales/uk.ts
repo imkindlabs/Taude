@@ -4791,6 +4791,11 @@ export const uk = {
       exportedArchivedChatCount: "Архівних чатів експортовано: {count}",
       noArchivedChatsToExport: "Немає архівних чатів для експорту.",
       failedToExportArchivedChats: "Не вдалося експортувати архівні чати",
+      archiveUnused: "Архівувати невикористовувані чати",
+      archiveUnusedDescription: "Чати без нових повідомлень за цей час переходять до архіву. Закріплені й вибрані чати лишаються.",
+      archiveUnusedNever: "Ніколи",
+      archiveUnusedAfter: "Через {count} дн.",
+      archiveUnusedDone: "Невикористовуваних чатів в архіві: {count}",
       archiveAllChats: "Архівувати всі чати",
       archiveAllChatsDescription:
         "Перемістити всі чати з «Нещодавніх» і «Проєктів» до архіву.",

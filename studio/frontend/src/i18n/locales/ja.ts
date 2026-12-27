@@ -4447,6 +4447,11 @@ export const ja = {
       noArchivedChatsToExport: "エクスポートできるアーカイブ済みチャットはありません。",
       failedToExportArchivedChats:
         "アーカイブ済みチャットをエクスポートできませんでした",
+      archiveUnused: "使っていないチャットをアーカイブ",
+      archiveUnusedDescription: "この期間新しいメッセージがないチャットをアーカイブに移します。ピン留めとお気に入りのチャットは残ります。",
+      archiveUnusedNever: "しない",
+      archiveUnusedAfter: "{count}日後",
+      archiveUnusedDone: "使っていないチャットをアーカイブしました: {count}件",
       archiveAllChats: "すべてのチャットをアーカイブ",
       archiveAllChatsDescription:
         "履歴とプロジェクトにあるすべてのチャットをアーカイブに移動します。",

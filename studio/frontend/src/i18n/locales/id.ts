@@ -4759,6 +4759,11 @@ export const id = {
       exportedArchivedChatCount: "{count} chat yang diarsipkan diekspor",
       noArchivedChatsToExport: "Tidak ada chat yang diarsipkan untuk diekspor.",
       failedToExportArchivedChats: "Gagal mengekspor chat yang diarsipkan",
+      archiveUnused: "Arsipkan chat yang tidak dipakai",
+      archiveUnusedDescription: "Chat tanpa pesan baru selama ini dipindahkan ke arsip. Chat yang disematkan dan favorit tetap ada.",
+      archiveUnusedNever: "Jangan pernah",
+      archiveUnusedAfter: "Setelah {count} hari",
+      archiveUnusedDone: "Chat tidak terpakai yang diarsipkan: {count}",
       archiveAllChats: "Arsipkan semua chat",
       archiveAllChatsDescription:
         "Pindahkan setiap chat di Terbaru dan Proyek ke arsip.",

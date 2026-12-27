@@ -39,6 +39,7 @@ import {
   useChatRuntimeStore,
   useChatSidebarItems,
 } from "@/features/chat";
+import { ARCHIVE_UNUSED_DAYS, type ArchiveUnusedDays } from "@/features/chat/stores/chat-preferences-store";
 import {
   LibraryStorageBar,
   STORAGE_LABELS,
@@ -229,6 +230,8 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
   const alwaysDeleteChatFiles = useChatPreferencesStore(
     (state) => state.alwaysDeleteChatFiles,
   );
+  const archiveUnusedDays = useChatPreferencesStore((state) => state.archiveUnusedDays);
+  const setArchiveUnusedDays = useChatPreferencesStore((state) => state.setArchiveUnusedDays);
   const setAlwaysDeleteChatFiles = useChatPreferencesStore(
     (state) => state.setAlwaysDeleteChatFiles,
   );
@@ -565,6 +568,28 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
             ))}
           </div>
         </div>
+        <SettingsRow
+          label={t("settings.data.archiveUnused")}
+          description={t("settings.data.archiveUnusedDescription")}
+        >
+          <Select
+            value={String(archiveUnusedDays)}
+            onValueChange={(value) => setArchiveUnusedDays(Number(value) as ArchiveUnusedDays)}
+          >
+            <SelectTrigger size="sm" aria-label={t("settings.data.archiveUnused")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {ARCHIVE_UNUSED_DAYS.map((days) => (
+                <SelectItem key={days} value={String(days)}>
+                  {days === 0
+                    ? t("settings.data.archiveUnusedNever")
+                    : t("settings.data.archiveUnusedAfter", { count: days })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingsRow>
         <SettingsRow
           label={t("settings.data.archiveAllChats")}
           description={t("settings.data.archiveAllChatsDescription")}

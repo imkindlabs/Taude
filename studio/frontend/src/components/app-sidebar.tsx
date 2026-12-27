@@ -67,6 +67,7 @@ import {
 import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-chats";
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
+import { useArchiveUnused } from "@/features/chat/hooks/use-archive-unused";
 import { useAskingThreads, useWorkingThreads } from "@/features/chat/stores/elsewhere-runs-store";
 import { isAssistantLocalThreadId } from "@/features/chat/utils/thread-ids";
 import {
@@ -2207,6 +2208,7 @@ export function AppSidebar() {
       storeThreadId ??
       undefined
     : undefined;
+  useArchiveUnused(activeThreadId);
   // Less the open chat: its card is already on screen.
   const approvalWaitingElsewhere = useMemo(() => {
     if (!activeThreadId) return approvalWaitingThreadIds;

@@ -4759,6 +4759,11 @@ export const vi = {
         "Không có cuộc trò chuyện đã lưu trữ nào để xuất.",
       failedToExportArchivedChats:
         "Không thể xuất các cuộc trò chuyện đã lưu trữ",
+      archiveUnused: "Lưu trữ các cuộc trò chuyện không dùng",
+      archiveUnusedDescription: "Cuộc trò chuyện không có tin nhắn mới trong khoảng thời gian này sẽ vào kho lưu trữ. Cuộc trò chuyện đã ghim và yêu thích vẫn ở lại.",
+      archiveUnusedNever: "Không bao giờ",
+      archiveUnusedAfter: "Sau {count} ngày",
+      archiveUnusedDone: "Cuộc trò chuyện không dùng đã lưu trữ: {count}",
       archiveAllChats: "Lưu trữ tất cả cuộc trò chuyện",
       archiveAllChatsDescription:
         "Chuyển mọi cuộc trò chuyện trong Gần đây và Dự án vào kho lưu trữ.",

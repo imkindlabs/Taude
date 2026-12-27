@@ -4803,6 +4803,11 @@ export const nl = {
       exportedArchivedChatCount: "{count} gearchiveerde chats geëxporteerd",
       noArchivedChatsToExport: "Geen gearchiveerde chats om te exporteren.",
       failedToExportArchivedChats: "Kan gearchiveerde chats niet exporteren",
+      archiveUnused: "Ongebruikte chats archiveren",
+      archiveUnusedDescription: "Chats zonder nieuw bericht gedurende deze tijd gaan naar het archief. Vastgezette en favoriete chats blijven.",
+      archiveUnusedNever: "Nooit",
+      archiveUnusedAfter: "Na {count} dagen",
+      archiveUnusedDone: "Ongebruikte chats gearchiveerd: {count}",
       archiveAllChats: "Alle chats archiveren",
       archiveAllChatsDescription:
         "Elke chat in Recent en Projecten naar het archief verplaatsen.",

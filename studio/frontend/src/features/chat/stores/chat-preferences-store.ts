@@ -27,6 +27,13 @@ import {
   normaliseGenerationStatsUpdates,
 } from "../lib/live-generation-stats.ts";
 
+export const ARCHIVE_UNUSED_DAYS = [0, 7, 14, 30, 90] as const;
+export type ArchiveUnusedDays = (typeof ARCHIVE_UNUSED_DAYS)[number];
+
+function normaliseArchiveUnusedDays(value: unknown): ArchiveUnusedDays {
+  return ARCHIVE_UNUSED_DAYS.find((days) => days === value) ?? 0;
+}
+
 export interface ChatPreferencesState {
   shareComposerDraft: boolean;
   setShareComposerDraft: (value: boolean) => void;
@@ -42,6 +49,9 @@ export interface ChatPreferencesState {
   setConfirmDeleteChats: (value: boolean) => void;
   alwaysDeleteChatFiles: boolean;
   setAlwaysDeleteChatFiles: (value: boolean) => void;
+  /** Days without a new message after which a chat is archived; 0 is never. */
+  archiveUnusedDays: ArchiveUnusedDays;
+  setArchiveUnusedDays: (value: ArchiveUnusedDays) => void;
   showResponseModel: boolean;
   setShowResponseModel: (value: boolean) => void;
   showLinkPreviews: boolean;
@@ -122,6 +132,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       alwaysDeleteChatFiles: false,
       setAlwaysDeleteChatFiles: (alwaysDeleteChatFiles) =>
         set({ alwaysDeleteChatFiles }),
+      archiveUnusedDays: 0,
+      setArchiveUnusedDays: (archiveUnusedDays) => set({ archiveUnusedDays }),
       showResponseModel: false,
       setShowResponseModel: (showResponseModel) => set({ showResponseModel }),
       showLinkPreviews: true,
@@ -193,6 +205,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           shareComposerDraft: saved?.shareComposerDraft === true,
           confirmDeleteChats: saved?.confirmDeleteChats ?? true,
           alwaysDeleteChatFiles: saved?.alwaysDeleteChatFiles ?? false,
+          archiveUnusedDays: normaliseArchiveUnusedDays(saved?.archiveUnusedDays),
           showResponseModel: saved?.showResponseModel ?? false,
           showLinkPreviews: saved?.showLinkPreviews !== false,
           replyTimes: saved?.replyTimes !== false,

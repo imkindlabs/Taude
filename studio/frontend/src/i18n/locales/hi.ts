@@ -4498,6 +4498,11 @@ export const hi = {
       exportedArchivedChatCount: "{count} संग्रहित चैट एक्सपोर्ट की गईं",
       noArchivedChatsToExport: "एक्सपोर्ट करने के लिए कोई संग्रहित चैट नहीं।",
       failedToExportArchivedChats: "संग्रहित चैट एक्सपोर्ट नहीं हो सकीं",
+      archiveUnused: "इस्तेमाल न होने वाली चैट संग्रहित करें",
+      archiveUnusedDescription: "जिन चैट में इतने समय तक कोई नया संदेश नहीं आया, वे संग्रह में चली जाती हैं। पिन की गई और पसंदीदा चैट बनी रहती हैं।",
+      archiveUnusedNever: "कभी नहीं",
+      archiveUnusedAfter: "{count} दिन बाद",
+      archiveUnusedDone: "संग्रहित की गई चैट: {count}",
       archiveAllChats: "सभी चैट संग्रहित करें",
       archiveAllChatsDescription:
         "हाल के और प्रोजेक्ट में मौजूद हर चैट को संग्रह में ले जाता है।",

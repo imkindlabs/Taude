@@ -1262,6 +1262,16 @@ export async function getChatHistoryRevision(
   return parseJsonOrThrow<ChatHistoryRevision>(response);
 }
 
+/** Archives chats without a new message for `days`, but none in `keep`. Returns those it archived. */
+export async function archiveUnusedChats(days: number, keep: string[]): Promise<string[]> {
+  const response = await authFetch("/api/chat/archive-unused", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ days, keep }),
+  });
+  return (await parseJsonOrThrow<{ archived: string[] }>(response)).archived;
+}
+
 export class ChatThreadDeletedError extends Error {
   constructor(message: string) {
     super(message);

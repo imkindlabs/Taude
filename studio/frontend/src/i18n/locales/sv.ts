@@ -4665,6 +4665,11 @@ export const sv = {
       noArchivedChatsToExport: "Inga arkiverade chattar att exportera.",
       failedToExportArchivedChats:
         "Det gick inte att exportera arkiverade chattar",
+      archiveUnused: "Arkivera oanvända chattar",
+      archiveUnusedDescription: "Chattar utan nytt meddelande så här länge flyttas till arkivet. Fästa chattar och favoriter stannar.",
+      archiveUnusedNever: "Aldrig",
+      archiveUnusedAfter: "Efter {count} dagar",
+      archiveUnusedDone: "Oanvända chattar arkiverade: {count}",
       archiveAllChats: "Arkivera alla chattar",
       archiveAllChatsDescription:
         "Flytta varje chatt i Senaste och Projekt till arkivet.",

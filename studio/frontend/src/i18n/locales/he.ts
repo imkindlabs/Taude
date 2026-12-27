@@ -4561,6 +4561,11 @@ export const he = {
       exportedArchivedChatCount: "{count} צ'אטים מהארכיון יוצאו בהצלחה",
       noArchivedChatsToExport: "אין צ'אטים בארכיון לייצוא.",
       failedToExportArchivedChats: "ייצוא צ'אטים מהארכיון נכשל",
+      archiveUnused: "העברת צ'אטים שאינם בשימוש לארכיון",
+      archiveUnusedDescription: "צ'אטים ללא הודעה חדשה במשך הזמן הזה עוברים לארכיון. צ'אטים מוצמדים ומועדפים נשארים.",
+      archiveUnusedNever: "אף פעם",
+      archiveUnusedAfter: "אחרי {count} ימים",
+      archiveUnusedDone: "צ'אטים שאינם בשימוש שהועברו לארכיון: {count}",
       archiveAllChats: "העבר את כל הצ'אטים לארכיון",
       archiveAllChatsDescription:
         "העבר כל צ'אט מ'אחרונים' ומ'פרויקטים' לארכיון.",

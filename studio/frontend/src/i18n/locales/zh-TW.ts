@@ -4564,6 +4564,11 @@ export const zhTW = {
       exportedArchivedChatCount: "已匯出 {count} 個已封存的聊天",
       noArchivedChatsToExport: "沒有可匯出的已封存聊天。",
       failedToExportArchivedChats: "無法匯出已封存的聊天",
+      archiveUnused: "封存未使用的對話",
+      archiveUnusedDescription: "超過這段時間沒有新訊息的對話會移到封存。釘選和收藏的對話會保留。",
+      archiveUnusedNever: "永不",
+      archiveUnusedAfter: "{count} 天後",
+      archiveUnusedDone: "已封存未使用的對話：{count}",
       archiveAllChats: "封存所有聊天",
       archiveAllChatsDescription:
         "將「最近項目」和「專案」中的所有聊天移至封存。",

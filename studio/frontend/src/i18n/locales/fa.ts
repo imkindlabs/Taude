@@ -4745,6 +4745,11 @@ export const fa = {
         "گفتگوی بایگانی‌شده‌ای برای خروجی گرفتن وجود ندارد.",
       failedToExportArchivedChats:
         "خروجی گرفتن از گفتگوهای بایگانی‌شده انجام نشد",
+      archiveUnused: "بایگانی گفتگوهای بی‌استفاده",
+      archiveUnusedDescription: "گفتگوهایی که این مدت پیام تازه‌ای نداشته‌اند به بایگانی می‌روند. گفتگوهای سنجاق‌شده و برگزیده می‌مانند.",
+      archiveUnusedNever: "هرگز",
+      archiveUnusedAfter: "پس از {count} روز",
+      archiveUnusedDone: "گفتگوهای بی‌استفادهٔ بایگانی‌شده: {count}",
       archiveAllChats: "بایگانی همهٔ گفتگوها",
       archiveAllChatsDescription:
         "همهٔ گفتگوهای «اخیر» و «پروژه‌ها» را به بایگانی منتقل کنید.",

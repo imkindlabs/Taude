@@ -4530,6 +4530,11 @@ export const es = {
       noArchivedChatsToExport: "No hay chats archivados para exportar.",
       failedToExportArchivedChats:
         "No se pudieron exportar los chats archivados",
+      archiveUnused: "Archivar chats sin usar",
+      archiveUnusedDescription: "Los chats sin mensajes nuevos durante este tiempo pasan al archivo. Los chats fijados y favoritos se quedan.",
+      archiveUnusedNever: "Nunca",
+      archiveUnusedAfter: "Después de {count} días",
+      archiveUnusedDone: "Chats sin usar archivados: {count}",
       archiveAllChats: "Archivar todos los chats",
       archiveAllChatsDescription:
         "Mueve al archivo todos los chats de Recientes y Proyectos.",

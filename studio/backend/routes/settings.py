@@ -5855,6 +5855,7 @@ class ChatPrefsPayload(BaseModel):
     followUpBehavior: Optional[Literal["queue", "steer"]] = None
     confirmDeleteChats: Optional[bool] = None
     alwaysDeleteChatFiles: Optional[bool] = None
+    archiveUnusedDays: Optional[Literal[0, 7, 14, 30, 90]] = None
     showResponseModel: Optional[bool] = None
     showLinkPreviews: Optional[bool] = None
     # Before the time stood beside every reply; kept so an older window can still save it.

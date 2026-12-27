@@ -4501,6 +4501,11 @@ export const ru = {
       exportedArchivedChatCount: "Экспортировано архивных чатов: {count}",
       noArchivedChatsToExport: "Нет архивных чатов для экспорта.",
       failedToExportArchivedChats: "Не удалось экспортировать архивные чаты",
+      archiveUnused: "Архивировать неиспользуемые чаты",
+      archiveUnusedDescription: "Чаты без новых сообщений за это время уходят в архив. Закреплённые и избранные чаты остаются.",
+      archiveUnusedNever: "Никогда",
+      archiveUnusedAfter: "Через {count} дн.",
+      archiveUnusedDone: "Неиспользуемых чатов в архиве: {count}",
       archiveAllChats: "Архивировать все чаты",
       archiveAllChatsDescription:
         "Переносит в архив все чаты из «Недавних» и проектов.",

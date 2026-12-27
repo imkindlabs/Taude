@@ -4509,6 +4509,11 @@ export const en = {
       exportedArchivedChatCount: "Exported {count} archived chats",
       noArchivedChatsToExport: "No archived chats to export.",
       failedToExportArchivedChats: "Failed to export archived chats",
+      archiveUnused: "Archive unused chats",
+      archiveUnusedDescription: "Chats without a new message for this long move to the archive. Pinned and favorite chats stay.",
+      archiveUnusedNever: "Never",
+      archiveUnusedAfter: "After {count} days",
+      archiveUnusedDone: "Unused chats archived: {count}",
       archiveAllChats: "Archive all chats",
       archiveAllChatsDescription:
         "Move every chat in Recents and Projects to the archive.",

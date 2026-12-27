@@ -4487,6 +4487,11 @@ export const ar = {
       exportedArchivedChatCount: "تم تصدير محادثات مؤرشفة، وعددها {count}",
       noArchivedChatsToExport: "لا توجد محادثات مؤرشفة للتصدير.",
       failedToExportArchivedChats: "تعذّر تصدير المحادثات المؤرشفة",
+      archiveUnused: "أرشفة المحادثات غير المستخدمة",
+      archiveUnusedDescription: "تنتقل المحادثات التي لم تصلها رسالة جديدة طوال هذه المدة إلى الأرشيف. وتبقى المحادثات المثبتة والمفضلة.",
+      archiveUnusedNever: "أبدًا",
+      archiveUnusedAfter: "بعد {count} يومًا",
+      archiveUnusedDone: "المحادثات غير المستخدمة المؤرشفة: {count}",
       archiveAllChats: "أرشفة جميع المحادثات",
       archiveAllChatsDescription:
         "ينقل كل محادثة في «العناصر الأخيرة» و«المشاريع» إلى الأرشيف.",

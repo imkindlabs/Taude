@@ -4461,6 +4461,11 @@ export const ko = {
       exportedArchivedChatCount: "보관된 채팅 {count}개를 내보냈습니다",
       noArchivedChatsToExport: "내보낼 보관된 채팅이 없습니다.",
       failedToExportArchivedChats: "보관된 채팅을 내보내지 못했습니다",
+      archiveUnused: "사용하지 않는 채팅 보관",
+      archiveUnusedDescription: "이 기간 동안 새 메시지가 없는 채팅은 보관함으로 이동합니다. 고정한 채팅과 즐겨찾기는 그대로 남습니다.",
+      archiveUnusedNever: "안 함",
+      archiveUnusedAfter: "{count}일 후",
+      archiveUnusedDone: "보관한 미사용 채팅: {count}개",
       archiveAllChats: "모든 채팅 보관",
       archiveAllChatsDescription:
         "최근 항목과 프로젝트의 모든 채팅을 보관함으로 옮깁니다.",

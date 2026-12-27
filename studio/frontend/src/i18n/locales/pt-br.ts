@@ -4505,6 +4505,11 @@ export const ptBR = {
       exportedArchivedChatCount: "{count} chats arquivados exportados",
       noArchivedChatsToExport: "Nenhum chat arquivado para exportar.",
       failedToExportArchivedChats: "Falha ao exportar os chats arquivados",
+      archiveUnused: "Arquivar chats sem uso",
+      archiveUnusedDescription: "Chats sem mensagens novas por esse tempo vão para o arquivo. Chats fixados e favoritos ficam.",
+      archiveUnusedNever: "Nunca",
+      archiveUnusedAfter: "Após {count} dias",
+      archiveUnusedDone: "Chats sem uso arquivados: {count}",
       archiveAllChats: "Arquivar todos os chats",
       archiveAllChatsDescription:
         "Arquiva todos os chats de Recentes e Projetos.",

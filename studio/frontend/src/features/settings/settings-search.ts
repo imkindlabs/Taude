@@ -275,6 +275,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.data.manageFiles.label",
     "settings.data.fineTuneExport",
     "settings.data.archivedChats",
+    "settings.data.archiveUnused",
     "settings.data.archiveAllChats",
     "settings.data.confirmBeforeDeleting",
     "settings.data.sandboxFiles",

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 from typing import Annotated, Any, Literal, Optional, Union
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
@@ -82,6 +83,7 @@ from storage.studio_db import (
     chat_settings_in_conn,
     get_chat_history_revisions,
     get_chat_thread,
+    archive_unused_chats,
     get_chat_pins,
     get_chat_message,
     next_message_created_at,
@@ -1142,6 +1144,24 @@ def patch_thread(
         raise HTTPException(status_code = 404, detail = f"Thread {thread_id} not found")
     _set_revision_header(response, probe)
     return thread_from_row(thread)
+
+
+class ArchiveUnusedRequest(BaseModel):
+    days: int = Field(ge = 1, le = 3650)
+    # What only the window knows: the open chat and the favorites.
+    keep: list[str] = Field(default_factory = list, max_length = 5000)
+
+
+class ArchiveUnusedResponse(BaseModel):
+    archived: list[str]
+
+
+@router.post("/archive-unused", response_model = ArchiveUnusedResponse)
+def archive_unused(
+    payload: ArchiveUnusedRequest, current_subject: str = Depends(get_current_subject)
+):
+    before = int(time.time() * 1000) - payload.days * 86_400_000
+    return ArchiveUnusedResponse(archived = archive_unused_chats(before, payload.keep))
 
 
 def _cancel_deleted_research_runs(request: Request, run_ids: list[str]) -> None:

@@ -4777,6 +4777,11 @@ export const cs = {
       exportedArchivedChatCount: "Exportované archivované chaty: {count}",
       noArchivedChatsToExport: "Nejsou žádné archivované chaty k exportu.",
       failedToExportArchivedChats: "Archivované chaty se nepodařilo exportovat",
+      archiveUnused: "Archivovat nepoužívané chaty",
+      archiveUnusedDescription: "Chaty bez nové zprávy po tuto dobu se přesunou do archivu. Připnuté a oblíbené chaty zůstanou.",
+      archiveUnusedNever: "Nikdy",
+      archiveUnusedAfter: "Po {count} dnech",
+      archiveUnusedDone: "Archivované nepoužívané chaty: {count}",
       archiveAllChats: "Archivovat všechny chaty",
       archiveAllChatsDescription:
         "Přesunout všechny chaty z Nedávných a Projektů do archivu.",

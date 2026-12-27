@@ -4539,6 +4539,11 @@ export const fr = {
       noArchivedChatsToExport: "Aucune discussion archivée à exporter.",
       failedToExportArchivedChats:
         "Échec de l'exportation des discussions archivées",
+      archiveUnused: "Archiver les discussions inutilisées",
+      archiveUnusedDescription: "Les discussions sans nouveau message pendant cette durée passent dans les archives. Les discussions épinglées et favorites restent.",
+      archiveUnusedNever: "Jamais",
+      archiveUnusedAfter: "Après {count} jours",
+      archiveUnusedDone: "Discussions inutilisées archivées : {count}",
       archiveAllChats: "Archiver toutes les discussions",
       archiveAllChatsDescription:
         "Déplace vers l'archive toutes les discussions de Récents et Projets.",

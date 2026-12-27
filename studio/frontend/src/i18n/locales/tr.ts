@@ -4758,6 +4758,11 @@ export const tr = {
       exportedArchivedChatCount: "{count} arşivlenmiş sohbet dışa aktarıldı",
       noArchivedChatsToExport: "Dışa aktarılacak arşivlenmiş sohbet yok.",
       failedToExportArchivedChats: "Arşivlenen sohbetler dışa aktarılamadı",
+      archiveUnused: "Kullanılmayan sohbetleri arşivle",
+      archiveUnusedDescription: "Bu süre boyunca yeni mesaj gelmeyen sohbetler arşive taşınır. Sabitlenen ve favori sohbetler kalır.",
+      archiveUnusedNever: "Hiçbir zaman",
+      archiveUnusedAfter: "{count} gün sonra",
+      archiveUnusedDone: "Arşivlenen kullanılmayan sohbetler: {count}",
       archiveAllChats: "Tüm sohbetleri arşivle",
       archiveAllChatsDescription:
         "Son Kullanılanlar ve Projeler'deki tüm sohbetleri arşive taşıyın.",

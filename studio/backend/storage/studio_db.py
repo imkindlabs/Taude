@@ -7171,6 +7171,41 @@ def _load_chat_pins_in_conn(
     return pins, dirty
 
 
+def archive_unused_chats(before: int, keep: Iterable[str] = ()) -> list[str]:
+    """Archive the chats nobody wrote in, renamed, moved or unarchived since ``before`` (ms).
+    Pinned and sleeping chats stay, and those in ``keep``; a comparison goes as one or not at all."""
+    stay = {*keep, *(get_chat_pins() or [])}
+    conn = get_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        groups: dict[str, list[sqlite3.Row]] = {}
+        for row in conn.execute(
+            "SELECT id, pair_id, sleep_until IS NOT NULL OR sleep_event IS NOT NULL AS sleeps, "
+            "max(created_at, coalesce(updated_at, 0), coalesce(modified_at, 0)) AS used "
+            "FROM chat_threads WHERE archived = 0"
+        ):
+            groups.setdefault(row["pair_id"] or row["id"], []).append(row)
+        gone = [
+            row["id"]
+            for name, rows in groups.items()
+            if name not in stay
+            and not any(r["id"] in stay or r["sleeps"] or r["used"] >= before for r in rows)
+            for row in rows
+        ]
+        now = int(time.time() * 1000)
+        conn.executemany(
+            "UPDATE chat_threads SET archived = 1, modified_at = ? WHERE id = ?",
+            [(now, id) for id in gone],
+        )
+        conn.commit()
+        return gone
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def get_chat_pins() -> Optional[list[str]]:
     conn = get_connection(_CONTENDED_BUSY_TIMEOUT_SECONDS)
     try:
