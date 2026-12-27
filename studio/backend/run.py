@@ -1758,6 +1758,31 @@ def _missing_frontend_is_fatal(*, tunnel_only: bool) -> bool:
     return not tunnel_only
 
 
+# A server may run for weeks. Past this size its log keeps how it started and what happened last.
+_LOG_MAX_BYTES = 32 * 1024 * 1024
+_LOG_KEEP_FIRST_BYTES = 256 * 1024
+_LOG_KEEP_LAST_BYTES = 8 * 1024 * 1024
+
+
+def _shorten_log(fh, path) -> None:
+    """Drops the middle of a log that has grown too long. *fh* stays the open file, for faulthandler."""
+    fh.flush()
+    if os.fstat(fh.fileno()).st_size <= _LOG_MAX_BYTES:
+        return
+    with open(path, "rb") as log:
+        first = log.read(_LOG_KEEP_FIRST_BYTES)
+        log.seek(-_LOG_KEEP_LAST_BYTES, os.SEEK_END)
+        last = log.read()
+    # Whole lines only: a reader takes each for one entry.
+    first = first[: first.rfind(b"\n") + 1]
+    last = last[last.find(b"\n") + 1 :]
+    fh.seek(0)
+    fh.truncate()
+    for part in (first, b"[older lines were dropped to keep this file small]\n", last):
+        fh.write(part.decode("utf-8", "replace").replace("\r\n", "\n"))
+    fh.flush()
+
+
 class _AsyncLogFile:
     """Session-log file writes on one daemon thread, so a saturated disk cannot stall the event loop.
 
@@ -1774,12 +1799,15 @@ class _AsyncLogFile:
         self,
         fh,
         max_queued_chars = None,
+        path = None,
     ):
         import collections
         import threading
         from loggers.config import stdout_file_writers
 
         self._fh = fh
+        # Of a file that is this writer's own, and may be shortened. A console has none.
+        self._path = path
         self._max_chars = max_queued_chars or self._MAX_QUEUED_CHARS
         self._queue = collections.deque()
         self._queued_chars = 0
@@ -1892,6 +1920,8 @@ class _AsyncLogFile:
                     )
                 self._fh.write(batch)
                 self._fh.flush()
+                if self._path is not None:
+                    _shorten_log(self._fh, self._path)
             except Exception:
                 pass
             finally:
@@ -2200,7 +2230,7 @@ def _setup_server_disk_logging():
     if async_writes:
         try:
             # A slow disk must not stall the caller, and the caller is often the event loop.
-            tee_target = _AsyncLogFile(log_fh)
+            tee_target = _AsyncLogFile(log_fh, path = log_path)
             previous = _async_log_writers
             _session_log_writer = tee_target
             _async_log_writers = [tee_target]
