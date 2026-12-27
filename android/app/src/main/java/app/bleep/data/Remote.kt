@@ -19,7 +19,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -45,6 +47,8 @@ class Remote(
     private val files: Files,
     /** Counts up when the phone's network changes or the app comes to the front: a good moment to try again. */
     private val nudges: StateFlow<Int>,
+    /** Whether somebody is looking: then a lost line is noticed and mended in seconds, and otherwise the phone may sleep. */
+    private val inFront: () -> Boolean = { true },
     private val onChanged: (Computer) -> Unit,
 ) : Source {
     val id = computer.id
@@ -59,6 +63,9 @@ class Remote(
 
     private val shownReach = MutableStateFlow(Reach.LOOKING)
     override val reach = shownReach.asStateFlow()
+
+    /** Counts up each time a lost line works again. */
+    private val mended = MutableStateFlow(0)
 
     private val shownMe = MutableStateFlow<Me?>(null)
     val me = shownMe.asStateFlow()
@@ -86,7 +93,7 @@ class Remote(
     // --- Watching ------------------------------------------------------------------------------------
 
     /** Follows the list for as long as the caller wants it, through every loss of connection. */
-    override suspend fun watchHome() = keepAsking { heard ->
+    override suspend fun watchHome() = keepAsking("list") { heard ->
         refreshMe()
         // The models may take a while on a computer that just started; the chats do not wait for them.
         coroutineScope { launch { lookForModels() }; followHome(heard) }
@@ -94,7 +101,7 @@ class Remote(
 
     private suspend fun followHome(heard: () -> Unit) {
         var kept = System.currentTimeMillis()
-        line.follow("/api/linked/live").collect { text ->
+        line.follow("/api/linked/live", beat()).collect { text ->
             heard()
             val before = shownHome.value.model
             val now = shownHome.updateAndGet { it.take(text) }.model
@@ -128,8 +135,8 @@ class Remote(
     override suspend fun watchTalk(thread: String) {
         val talk = talkState(thread)
         try {
-            keepAsking(until = { talk.value.deleted }) { heard ->
-                line.follow("/api/linked/threads/${thread.inPath()}/live").collect { text ->
+            keepAsking("chat", until = { talk.value.deleted }) { heard ->
+                line.follow("/api/linked/threads/${thread.inPath()}/live", beat()).collect { text ->
                     heard()
                     talk.value = talk.value.take(text)
                 }
@@ -143,13 +150,18 @@ class Remote(
         }
     }
 
-    private suspend fun keepAsking(until: () -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit) = withContext(Dispatchers.Default) {
+    private fun beat() = if (inFront()) 4 else 15
+
+    private suspend fun keepAsking(what: String, until: () -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit) = withContext(Dispatchers.Default) {
         var wait = FIRST_WAIT_MS
         var cuts = 0
         while (!until()) {
             val nudge = nudges.value
+            var open = false
             try {
                 follow {
+                    if (!open) note { "$what: open" }
+                    open = true
                     wait = FIRST_WAIT_MS
                     cuts = 0
                     if (shownReach.value != Reach.HERE) here()
@@ -162,13 +174,20 @@ class Remote(
             } catch (_: OutOfStep) {
                 continue
             } catch (gone: NotReached) {
+                note { "$what: ${if (open) "cut" else "no way through"}, next try within $wait ms" }
                 // A line that was open a moment ago gets one quiet try before anybody is told.
                 if (++cuts > 1 || shownReach.value != Reach.HERE) lost(gone)
             }
             if (until()) return@withContext
-            withTimeoutOrNull(wait) { nudges.first { it != nudge } }
-            wait = min(wait * 2, LONGEST_WAIT_MS)
+            // The list and the open chat each follow on their own. When one of them gets through, the other goes at once.
+            val before = mended.value
+            withTimeoutOrNull(wait) { merge(nudges.filter { it != nudge }, mended.filter { it != before }).first() }
+            wait = min(wait * 2, if (inFront()) LONGEST_WAIT_IN_FRONT_MS else LONGEST_WAIT_MS)
         }
+    }
+
+    private inline fun note(words: () -> String) {
+        if (app.bleep.BuildConfig.DEBUG) android.util.Log.i("bleep", words())
     }
 
     private fun lost(why: NotReached) {
@@ -177,6 +196,7 @@ class Remote(
     }
 
     private fun here() {
+        if (shownReach.value != Reach.HERE) mended.update { it + 1 }
         shownReach.value = Reach.HERE
         change { it.copy(seenAt = System.currentTimeMillis()) }
     }
@@ -188,7 +208,7 @@ class Remote(
     }
 
     suspend fun refreshMe(): Me {
-        val me = ask<Me>("GET", "/api/linked/me")
+        val me = ask<Me>("GET", "/api/linked/me", patience = 6)
         shownMe.value = me
         change {
             it.copy(
@@ -210,7 +230,7 @@ class Remote(
     // --- Asking --------------------------------------------------------------------------------------
 
     // The message carries its own id, so the computer takes it once even when it arrives twice.
-    override suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn), again = true)
+    override suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn), again = true, patience = SOON)
 
     override suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started =
         ask("POST", "/api/linked/threads/${thread.inPath()}/retry", body {
@@ -221,11 +241,11 @@ class Remote(
         })
 
     override suspend fun stop(thread: String, run: String) {
-        call("POST", "/api/linked/stop", body { put("runId", run) })
+        call("POST", "/api/linked/stop", body { put("runId", run) }, patience = SOON)
     }
 
     override suspend fun answer(ask: String, allow: Boolean) {
-        call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") })
+        call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") }, patience = SOON)
     }
 
     override suspend fun change(thread: String, to: JsonObject) {
@@ -290,19 +310,22 @@ class Remote(
         files.deleteAll("talk-$id-")
     }
 
-    suspend inline fun <reified T> ask(method: String, path: String, body: String = "", again: Boolean = method == "GET"): T =
+    suspend inline fun <reified T> ask(method: String, path: String, body: String = "", again: Boolean = method == "GET", patience: Int = usual(method)): T =
         try {
-            Line.json.decodeFromString<T>(call(method, path, body, again).text)
+            Line.json.decodeFromString<T>(call(method, path, body, again, patience).text)
         } catch (odd: kotlinx.serialization.SerializationException) {
             // Never shown with what was in it: it may be somebody's chat.
             if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "$path is not what was expected", odd)
             throw Refused(0, "odd", "Your computer answered something this app doesn't know. Is one of the two older?")
         }
 
-    suspend fun call(method: String, path: String, body: String = "", again: Boolean = method == "GET"): Answer = call(method, path, body.toByteArray(), emptyMap(), again)
+    suspend fun call(method: String, path: String, body: String = "", again: Boolean = method == "GET", patience: Int = usual(method)): Answer =
+        call(method, path, body.toByteArray(), emptyMap(), again, patience)
 
-    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>, again: Boolean = method == "GET"): Answer = try {
-        line.ask(method, path, body, headers, again).also { if (shownReach.value != Reach.HERE) here() }
+    fun usual(method: String) = if (method == "GET") 20 else 0
+
+    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>, again: Boolean = method == "GET", patience: Int = usual(method)): Answer = try {
+        line.ask(method, path, body, headers, again, patience).also { if (shownReach.value != Reach.HERE) here() }
     } catch (gone: NotReached) {
         // One question that was cut off does not mean the computer is gone.
         if (!gone.there) lost(gone)
@@ -318,7 +341,10 @@ class Remote(
     private companion object {
         const val FIRST_WAIT_MS = 700L
         const val LONGEST_WAIT_MS = 20_000L
+        const val LONGEST_WAIT_IN_FRONT_MS = 1_500L
         const val KEEP_EVERY_MS = 30_000L
+        /** Seconds for what the computer answers at once. */
+        const val SOON = 12
     }
 }
 

@@ -210,9 +210,14 @@ def machine_now(_device: dict = Depends(_this_device)) -> dict:
     return machine.reading()
 
 
+# How often a quiet line says that it is still there. A phone in someone's hand asks for it often, to notice a lost
+# connection soon; one in a pocket seldom, to let it sleep.
+_BEAT = Query(15, ge = 3, le = 30)
+
+
 @device_router.get("/live")
-async def live(device: dict = Depends(_this_device)) -> StreamingResponse:
-    return StreamingResponse(overview.follow_home(device["id"]), media_type = _NDJSON)
+async def live(beat: int = _BEAT, device: dict = Depends(_this_device)) -> StreamingResponse:
+    return StreamingResponse(overview.follow_home(device["id"], beat), media_type = _NDJSON)
 
 
 @device_router.get("/models")
@@ -568,12 +573,14 @@ def older(
 
 
 @device_router.get("/threads/{thread_id}/live")
-async def thread_live(thread_id: str, device: dict = Depends(_this_device)) -> StreamingResponse:
+async def thread_live(
+    thread_id: str, beat: int = _BEAT, device: dict = Depends(_this_device)
+) -> StreamingResponse:
     if private.is_private(thread_id):
         chat = _private(thread_id, device)
-        return StreamingResponse(private.follow(chat, device["id"]), media_type = _NDJSON)
+        return StreamingResponse(private.follow(chat, device["id"], beat), media_type = _NDJSON)
     await asyncio.to_thread(_thread, thread_id)
-    return StreamingResponse(overview.follow_thread(thread_id, device["id"]), media_type = _NDJSON)
+    return StreamingResponse(overview.follow_thread(thread_id, device["id"], beat), media_type = _NDJSON)
 
 
 def _message(thread_id: str, message_id: str, device: dict) -> dict:

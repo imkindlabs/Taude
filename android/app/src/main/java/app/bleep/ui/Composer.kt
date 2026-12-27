@@ -283,7 +283,9 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
     val models = remote?.models?.collectAsStateWithLifecycle()?.value
     val running = remote?.me?.collectAsStateWithLifecycle()?.value?.model ?: models?.now
     val open = place.kind == Place.CHAT
-    val wanted = if (open) picks[place.id] ?: head?.model?.takeIf(::isConnection) else settings.model
+    // The list knows a chat's model before the chat itself is here.
+    val listed = if (open && head == null) rowOf(homeNow(), place.id)?.model else null
+    val wanted = if (open) picks[place.id] ?: (head?.model ?: listed)?.takeIf(::isConnection) else settings.model
     val model = models?.settle(wanted, running, fresh = !open)
     val levels = model?.efforts ?: running?.efforts ?: emptyList()
     val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
@@ -293,6 +295,7 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
         model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id), away = model != null && !model.from.isNullOrBlank() && !model.near,
     ).let {
         if (model != null || running?.id != null) return@let it
+        if (open && head == null && talk.messages.isEmpty() && !place.private) return@let Choice(null, "", emptyList(), null, false, false)
         val stopped = models?.stopped(wanted, talk.messages.lastOrNull { one -> one.info?.model != null }?.info?.model)
         Choice(null, stopped?.let { one -> modelName(one.name.ifBlank { one.id }) } ?: "Choose a model", emptyList(), null, stopped?.sees ?: false, false, stopped)
     }

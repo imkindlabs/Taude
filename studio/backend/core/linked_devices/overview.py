@@ -266,9 +266,10 @@ def _loaded_model() -> Optional[dict]:
     return turns.running_model()
 
 
-async def follow_home(device_id: str) -> AsyncIterator[bytes]:
+async def follow_home(device_id: str, beat: float = _ALIVE_EVERY_SECONDS) -> AsyncIterator[bytes]:
     """The list, then only what changes. A phone that listens here counts as someone watching the
-    runs, so a question waits for its owner's answer instead of running out of time."""
+    runs, so a question waits for its owner's answer instead of running out of time.
+    When nothing happens for ``beat`` seconds it says that it is still there."""
     from storage import studio_db
 
     watch = RunWatch()
@@ -309,7 +310,7 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
                 model = running
                 spoke = time.monotonic()
                 yield line({"op": "model", "model": model})
-            if time.monotonic() - spoke >= _ALIVE_EVERY_SECONDS:
+            if time.monotonic() - spoke >= beat:
                 spoke = time.monotonic()
                 yield line({"op": "alive"})
             await asyncio.sleep(_HOME_EVERY_SECONDS)
@@ -395,7 +396,9 @@ def page(messages: list[dict], before_id: Optional[str]) -> tuple[list[dict], bo
     return messages[start:end], start > 0
 
 
-async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
+async def follow_thread(
+    thread_id: str, device_id: str, beat: float = _ALIVE_EVERY_SECONDS
+) -> AsyncIterator[bytes]:
     """The chat as it stands, then the smallest changes to it, whichever screen makes them."""
     from storage import chat_generation_runs_db as runs
     from storage import studio_db
@@ -480,7 +483,7 @@ async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
                 await asyncio.sleep(0.05)
             else:
                 await asyncio.sleep(_THREAD_EVERY_SECONDS)
-            if time.monotonic() - spoke >= _ALIVE_EVERY_SECONDS:
+            if time.monotonic() - spoke >= beat:
                 spoke = time.monotonic()
                 yield line({"op": "alive"})
     finally:

@@ -411,7 +411,7 @@ def _finish(chat: Chat, run: _Run, fold: RunFold, problem: Optional[str], done: 
     chat.changed()
 
 
-async def follow(chat: Chat, device_id: str) -> AsyncIterator[bytes]:
+async def follow(chat: Chat, device_id: str, beat: float = overview._ALIVE_EVERY_SECONDS) -> AsyncIterator[bytes]:
     """The same lines a kept chat has, so the phone needs to know only one kind."""
     follower = f"device:{device_id}:{run_subscribers.new_follower_token()}"
     chat.followers += 1
@@ -455,10 +455,10 @@ async def follow(chat: Chat, device_id: str) -> AsyncIterator[bytes]:
             # A little apart, so a fast model does not become a message per word.
             await asyncio.sleep(0.05)
             try:
-                await asyncio.wait_for(wake.wait(), overview._ALIVE_EVERY_SECONDS)
+                await asyncio.wait_for(wake.wait(), beat)
             except asyncio.TimeoutError:
                 pass
-            if time.monotonic() - spoke >= overview._ALIVE_EVERY_SECONDS:
+            if time.monotonic() - spoke >= beat:
                 spoke = time.monotonic()
                 yield overview.line({"op": "alive"})
     finally:

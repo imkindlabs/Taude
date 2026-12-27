@@ -422,6 +422,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
 /** What happens now: the mascot, words, and how long it has been going. The only thing that moves. */
 @Composable
 private fun NowLine(bit: Bit.Now) {
+    if (reachNow() == Reach.AWAY) return Waiting()
     val step = bit.step
     val began = remember(bit.message.id) { maxOf(bit.message.at.takeIf { it > 0 } ?: System.currentTimeMillis(), 0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -505,12 +506,22 @@ fun again(app: Hub, place: Place, question: String) = app.act {
 /** Sends [words] without touching what stands in the box. */
 fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(words))
 
+/** While the computer can't be reached nobody here knows how far it is. It goes on without the phone. */
+@Composable
+private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    Mascot("load", 28.dp, Modifier.padding(end = 10.dp), restAfterMs = 60_000)
+    Words("No connection. The rest shows up once it's back.", style = Type.small, color = look.soft)
+}
+
 /** Comes a moment late: between a message and its answer the chat looks like this too. */
 @Composable
 private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
     val remote by app.remote.collectAsStateWithLifecycle()
+    val reach = reachNow()
     var late by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(1_500); late = true }
+    // Right after a lost line comes back, the chat may still be a moment behind.
+    LaunchedEffect(reach) { late = false; delay(1_500); late = true }
+    if (reach != Reach.HERE) return Waiting()
     AnimatedVisibility(late && remote?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             Words("Not answered yet", Modifier.weight(1f, fill = false), Type.small, look.soft)

@@ -146,8 +146,9 @@ class Hub(val app: Application) {
 
     init {
         scope.launch {
-            combine(remote, inFront, listening) { source, front, behind -> source.takeIf { front || behind } }
-                .distinctUntilChanged { a, b -> a === b }.collectLatest { it?.watchHome() }
+            // Followed anew when the app comes to the front or leaves it, as the line is watched more closely in front.
+            combine(remote, inFront, listening) { source, front, behind -> source.takeIf { front || behind } to front }
+                .distinctUntilChanged { a, b -> a.first === b.first && a.second == b.second }.collectLatest { (source, _) -> source?.watchHome() }
         }
         scope.launch {
             remote.flatMapLatest { it?.home ?: flowOf(Home()) }.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
@@ -183,7 +184,7 @@ class Hub(val app: Application) {
     // --- Computers -----------------------------------------------------------------------------------
 
     fun remoteOf(computer: Computer): Remote = synchronized(remotes) {
-        remotes.getOrPut(computer.id) { Remote(computer, files, nudged.asStateFlow()) { changed -> keep(changed) } }
+        remotes.getOrPut(computer.id) { Remote(computer, files, nudged.asStateFlow(), { inFront.value }) { changed -> keep(changed) } }
     }
 
     private fun keep(computer: Computer) {

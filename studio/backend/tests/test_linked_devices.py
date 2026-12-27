@@ -915,6 +915,25 @@ def test_a_phone_hears_which_model_is_running(monkeypatch):
     assert asyncio.run(asyncio.wait_for(listen(), 10)) == [None, {"id": "a"}, None]
 
 
+def test_a_quiet_line_speaks_as_often_as_the_phone_asked(monkeypatch):
+    from core.linked_devices import overview
+    from routes import linked_devices as routes
+
+    async def follow():
+        lines = overview.follow_home("phone", 0.02)
+        started, heard = time.monotonic(), 0
+        async for text in lines:
+            heard += json.loads(text)["op"] == "alive"
+            if heard == 3:
+                await lines.aclose()
+                return time.monotonic() - started
+
+    monkeypatch.setattr(overview, "_HOME_EVERY_SECONDS", 0.01)
+    assert asyncio.run(asyncio.wait_for(follow(), 10)) < 5
+    limits = {type(rule).__name__: rule for rule in routes._BEAT.metadata}
+    assert (routes._BEAT.default, limits["Ge"].ge, limits["Le"].le) == (15, 3, 30)
+
+
 def test_an_idle_line_is_let_go_by_the_phone_first(monkeypatch):
     """A message sent on a line the computer has just closed would be lost on its way."""
     import pathlib

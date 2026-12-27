@@ -78,22 +78,31 @@ class Line(
     @Volatile
     private var skew = 0L
 
-    /** [again] is for a question the computer takes only once however often it comes, such as a message with its own id. */
-    suspend fun ask(method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap(), again: Boolean = method == "GET"): Answer = withContext(Dispatchers.IO) {
+    /**
+     * [again] is for a question the computer takes only once however often it comes, such as a message with its own id.
+     * After [patience] seconds of silence the line counts as dead; 0 is for what may take its time, such as starting a model.
+     */
+    suspend fun ask(
+        method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap(), again: Boolean = method == "GET",
+        patience: Int = if (method == "GET") 20 else 0,
+    ): Answer = withContext(Dispatchers.IO) {
         var status = 0
         var told = emptyMap<String, String>()
         val out = java.io.ByteArrayOutputStream()
-        exchange(method, path, body, headers, stream = false, again, { s, h -> status = s; told = h }) { out.write(it) }
+        exchange(method, path, body, headers, silence = patience, again, { s, h -> status = s; told = h }) { out.write(it) }
         val answer = Answer(status, told, out.toByteArray())
         if (status !in 200..299 && status != 304) throw refusal(status, answer.text)
         answer
     }
 
-    /** The lines of a live answer as they arrive. It ends with an exception when the line is cut. */
-    fun follow(path: String): Flow<String> = flow {
+    /**
+     * The lines of a live answer as they arrive. It ends with an exception when the line is cut. The computer
+     * speaks at least every [beat] seconds, so a longer silence means that it is gone.
+     */
+    fun follow(path: String, beat: Int = 15): Flow<String> = flow {
         val held = java.io.ByteArrayOutputStream()
         val lines = ArrayDeque<String>()
-        exchange("GET", path, NOTHING, emptyMap(), stream = true, mayRepeat = true, { status, _ -> if (status !in 200..299) throw refusal(status, "") }) { data ->
+        exchange("GET", "$path?beat=$beat", NOTHING, emptyMap(), silence = beat * 2 + 3, mayRepeat = true, { status, _ -> if (status !in 200..299) throw refusal(status, "") }) { data ->
             var from = 0
             for (i in data.indices) {
                 if (data[i] != '\n'.code.toByte()) continue
@@ -112,7 +121,7 @@ class Line(
         path: String,
         body: ByteArray,
         headers: Map<String, String>,
-        stream: Boolean,
+        silence: Int,
         mayRepeat: Boolean,
         onHead: suspend (Int, Map<String, String>) -> Unit,
         onData: suspend (ByteArray) -> Unit,
@@ -121,7 +130,7 @@ class Line(
             val place = best ?: find() ?: throw NotReached()
             val salt = Box.randomBytes(Box.SALT_BYTES)
             val response = try {
-                call(place, Sealed(who, salt, head(method, path, headers), body), stream)
+                call(place, Sealed(who, salt, head(method, path, headers), body), silence)
             } catch (problem: IOException) {
                 currentCoroutineContext().ensureActive()
                 // It may have moved to another address. Asked again only when nothing can have been done yet.
@@ -180,6 +189,9 @@ class Line(
         } catch (problem: IOException) {
             currentCoroutineContext().ensureActive()
             if (problem is Refused) throw problem
+            // The way that just died is not tried first again: the phone may be on another network by now.
+            best = null
+            http.connectionPool.evictAll()
             throw NotReached(problem)
         }
     }
@@ -213,17 +225,16 @@ class Line(
 
     private suspend fun opens(place: String): Boolean = try {
         // An empty question gets the same 404 a stranger gets, which is all this needs to know.
-        call(place, null, stream = false, http.newBuilder().callTimeout(4, TimeUnit.SECONDS).build()).use { it.code == 404 || it.code == 200 }
+        call(place, null, 0, http.newBuilder().callTimeout(4, TimeUnit.SECONDS).build()).use { it.code == 404 || it.code == 200 }
     } catch (gone: CancellationException) {
         throw gone
     } catch (_: IOException) {
         false
     }
 
-    private suspend fun call(place: String, sealed: Sealed?, stream: Boolean, over: OkHttpClient = http): Response {
+    private suspend fun call(place: String, sealed: Sealed?, silence: Int, over: OkHttpClient = http): Response {
         val request = Request.Builder().url(place + PATH).post(sealed ?: Empty).build()
-        // The computer says "alive" every 15 seconds on a live line, so silence means it is gone.
-        val client = if (stream) over.newBuilder().readTimeout(40, TimeUnit.SECONDS).build() else over
+        val client = if (silence > 0) over.newBuilder().readTimeout(silence.toLong(), TimeUnit.SECONDS).build() else over
         return client.newCall(request).await()
     }
 
