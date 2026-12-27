@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.focusGroup
@@ -297,6 +298,9 @@ fun Sheet(
     val stage = stage
     val scope = rememberCoroutineScope()
     val feel = touch
+    // What is typed from here on is not for the page under the sheet.
+    val keys = LocalFocusManager.current
+    LaunchedEffect(Unit) { keys.clearFocus() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screen = constraints.maxHeight.toFloat()
         val top = with(density) { 14.dp.toPx() } + WindowInsets.statusBars.getTop(density)
@@ -397,10 +401,13 @@ fun Question(
     warn: Boolean = false,
     enabled: Boolean = true,
     no: String = "Cancel",
+    /** Touched beside it, or went back. Without this that is the same as [no]. */
+    onLeave: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val shown = remember { Animatable(0f) }
     val stage = stage
+    if (onLeave != null) layer.onBack = { onLeave(); false }
     LaunchedEffect(layer.open) {
         if (layer.open) shown.animateTo(1f, spring(0.85f, 600f)) else {
             shown.animateTo(0f, tween(110))
@@ -409,7 +416,7 @@ fun Question(
     }
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = shown.value.coerceIn(0f, 1f) }.background(Color.Black.copy(alpha = 0.5f))
-            .pointerInput(layer) { detectTapGestures { layer.close() } }
+            .pointerInput(layer) { detectTapGestures { if (layer.open) onLeave?.invoke(); layer.close() } }
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
         Alignment.Center,
     ) {

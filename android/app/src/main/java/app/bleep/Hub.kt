@@ -379,6 +379,9 @@ class Hub(val app: Application) {
         return thread
     }
 
+    /** Messages being changed whose sheet was closed before they were sent, by the message. Nothing typed is lost to a slipped finger. */
+    val halfChanged = HashMap<String, String>()
+
     /** Sends what was in an open chat's box, although the box already holds something else. */
     fun sendDraft(thread: String, draft: Draft) {
         val out = Outgoing(

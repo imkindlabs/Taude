@@ -18,13 +18,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.linked_devices import efforts
 from core.linked_devices.folding import with_folded
+from core.linked_devices.view import QUOTES_TAG
 
 PICTURE_BYTES = 20 * 1024 * 1024
 FILE_CHARS = 2_000_000
 _PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
 _CODE_TOOLS = ("python", "terminal", "edit_file", "view_image")
 _REPLAYED_PICTURE_TURNS = 4
-_QUOTES_TAG = "document_annotations"
 
 
 class TurnRefused(Exception):
@@ -74,6 +74,8 @@ class Turn(_Body):
     search: Optional[bool] = None
     # Answer this message again, or put a new one in its place.
     parentId: Optional[str] = Field(default = None, max_length = 256)
+    # The message this one is a changed version of: its pictures, files and quotes go along.
+    replaces: Optional[str] = Field(default = None, max_length = 256)
     # Wait for the answer that is being written, instead of being refused.
     wait: bool = False
 
@@ -94,15 +96,15 @@ def quotes_text(quotes: list[Quoted]) -> str:
     """The block Chat writes for passages picked from a reply (document-annotations.ts)."""
     items = [{"selection": quote.text, "request": quote.note} for quote in quotes]
     listed = json.dumps(items, ensure_ascii = False, indent = 2)
-    listed = re.sub(rf"<(?=[\s/]*{_QUOTES_TAG})", r"\\u003c", listed, flags = re.IGNORECASE)
+    listed = re.sub(rf"<(?=[\s/]*{QUOTES_TAG})", r"\\u003c", listed, flags = re.IGNORECASE)
     return "\n".join(
         (
-            f'<{_QUOTES_TAG} file="This chat" chat="true">',
+            f'<{QUOTES_TAG} file="This chat" chat="true">',
             "The user selected passages from your earlier replies in this chat. A request is the "
             "user's comment on its selection; an empty request means the selection is context for "
             "the message that follows.",
             listed,
-            f"</{_QUOTES_TAG}>",
+            f"</{QUOTES_TAG}>",
         )
     )
 
@@ -190,6 +192,10 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
     else:
         branch = _shown_branch(messages)
         parent = branch[-1]["id"] if branch else None
+    older = known.get(turn.replaces) if turn.replaces else None
+    if older is not None and older.get("role") == "user":
+        kept = [a for a in older.get("attachments") or [] if isinstance(a, dict)]
+        attachments = [*({**a, "id": str(uuid.uuid4())} for a in kept), *attachments]
     newest = max((int(m.get("createdAt") or 0) for m in messages), default = 0)
     message = studio_db.upsert_chat_message(
         {

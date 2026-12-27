@@ -264,6 +264,8 @@ data class Turn(
     val mode: String? = null,
     val search: Boolean? = null,
     val parentId: String? = null,
+    /** The message this is a changed version of. Its pictures, files and quotes go along. */
+    val replaces: String? = null,
     val wait: Boolean = false,
 )
 

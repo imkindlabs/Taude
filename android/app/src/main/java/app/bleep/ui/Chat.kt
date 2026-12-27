@@ -385,17 +385,21 @@ fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, c
 /** Sends a message again in other words; what came after it stays in the older version on the computer. */
 @Composable
 private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
-    val text = remember { TextFieldState(bit.message.text) }
+    val id = bit.message.id
+    val text = remember { TextFieldState(app.halfChanged[id] ?: bit.message.text) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { snapshotFlow { text.text.toString() }.collect { if (it == bit.message.text) app.halfChanged -= id else app.halfChanged[id] = it } }
     Sheet(layer, "Change and send again") {
         Field(text, "Your message", Modifier.weight(1f, fill = false).focusRequester(focus).fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
-        Words("The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
+        val along = bit.message.quotes.isNotEmpty() || bit.message.parts.any { it.t == Part.IMAGE || it.t == Part.FILE }
+        Words((if (along) "What was attached to it goes along. " else "") + "The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
         WideButton("Send", {
             layer.close()
+            app.halfChanged -= id
             val rest = app.draft(place.id)
             app.draft(place.id) { Draft(text.text.toString()) }
-            app.send(place) { it.copy(parentId = bit.parent, wait = false) }
+            app.send(place) { it.copy(parentId = bit.parent, replaces = id, wait = false) }
             if (!rest.empty) app.draft(place.id) { rest }
         }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), Look3.MAIN, text.text.isNotBlank())
         SheetEnd()

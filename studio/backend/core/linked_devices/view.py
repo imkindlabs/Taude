@@ -17,6 +17,9 @@ RESULT_CHARS = 6_000
 ARGS_CHARS = 12_000
 TEXT_CHARS = 400_000
 
+# The block around passages picked from a reply (document-annotations.ts).
+QUOTES_TAG = "document_annotations"
+
 
 def _cut(text: str, limit: int) -> tuple[str, bool]:
     """Long results keep their start and their end: commands fail at the end."""
@@ -121,10 +124,32 @@ def _picture(value: Any, thread_id: str, message_id: str) -> Optional[dict]:
     return {"t": "image", "src": value}
 
 
+def _passages(attachment: Any) -> Optional[list[dict]]:
+    """The picked passages in the block Chat attaches for them; None for any other attachment."""
+    if not isinstance(attachment, dict):
+        return None
+    content = attachment.get("content")
+    text = next(
+        (str(p.get("text") or "") for p in content if isinstance(p, dict) and p.get("type") == "text"), ""
+    ) if isinstance(content, list) else ""
+    if not text.startswith(f'<{QUOTES_TAG} file="'):
+        return None
+    start, end = text.find("\n["), text.rfind("]")
+    try:
+        items = json.loads(text[start + 1 : end + 1]) if 0 <= start < end else []
+    except ValueError:
+        items = []
+    return [
+        {"text": item["selection"], "note": str(item.get("request") or "")}
+        for item in items
+        if isinstance(item, dict) and isinstance(item.get("selection"), str)
+    ]
+
+
 def _attachments(message: dict) -> list[dict]:
     parts = []
     for attachment in message.get("attachments") or []:
-        if not isinstance(attachment, dict):
+        if not isinstance(attachment, dict) or _passages(attachment) is not None:
             continue
         pictures = [
             p
@@ -230,9 +255,12 @@ def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool
     details = _details(metadata, fold, running)
     if details:
         view["info"] = details
-    quotes = metadata.get("quotes") or metadata.get("quote")
+    quotes = metadata.get("quotes") or metadata.get("quote") or []
+    quotes = [*(quotes if isinstance(quotes, list) else [quotes])]
+    for attachment in message.get("attachments") or []:
+        quotes += _passages(attachment) or []
     if quotes:
-        view["quotes"] = quotes if isinstance(quotes, list) else [quotes]
+        view["quotes"] = quotes
     if running:
         view["running"] = True
         if fold is not None and fold.status:

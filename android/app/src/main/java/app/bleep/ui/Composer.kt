@@ -299,7 +299,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 else -> app.stage.open { layer ->
                     StartModel(app, layer, stopped, sends = true) {
                         // Whoever went on to something else in the meantime is not pulled back.
-                        if (app.places.value.now == place) app.send(place) else app.stage.say("${modelName(stopped.name.ifBlank { stopped.id })} is running. Your message is still in its box.")
+                        if (app.places.value.now == place) { app.send(place); keys.clearFocus() } else app.stage.say("${modelName(stopped.name.ifBlank { stopped.id })} is running. Your message is still in its box.")
                     }
                 }
             }
@@ -493,10 +493,12 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
     val note = remember { TextFieldState(quote.note) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    Question(layer, "About this part", quote.text.take(400), "Keep", {
+    fun keep() {
         val words = note.text.toString().trim()
         app.draft(key) { it.copy(quotes = it.quotes.mapIndexed { i, q -> if (i == at) q.copy(note = words) else q }) }
-    }) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
+    }
+    // Only Cancel throws away what was typed.
+    Question(layer, "About this part", quote.text.take(400), "Keep", ::keep, onLeave = ::keep) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
 }
 
 // --- The + window ------------------------------------------------------------------------------------

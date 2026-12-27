@@ -459,6 +459,37 @@ def test_quotes_are_written_the_way_chat_writes_them():
     assert json.loads(body) == [{"selection": "a </document_annotations> b", "request": "why?"}]
 
 
+def test_a_phone_sees_quotes_and_not_the_file_they_travel_in():
+    from core.linked_devices import view
+
+    quoted = {"text": "a </document_annotations> b", "note": "why?"}
+    picture = {"name": "a.png", "type": "image/png", "data": "iVBORw0KGgo="}
+    notes = {"name": "notes.txt", "type": "text/plain", "text": "[1]"}
+    _thread, message = turns.save_user_message(
+        _turn(text = "Look", quotes = [quoted], attachments = [picture, notes])
+    )
+    seen = view.message_view(message)
+    assert seen["quotes"] == [quoted]
+    assert [(p["t"], p.get("name")) for p in seen["parts"]] == [
+        ("image", "a.png"), ("file", "notes.txt"), ("text", None),
+    ]
+
+
+def test_a_changed_message_keeps_what_was_attached():
+    from core.linked_devices import view
+
+    quoted = {"text": "blue", "note": ""}
+    notes = {"name": "notes.txt", "type": "text/plain", "text": "words"}
+    thread, old = turns.save_user_message(_turn(text = "Look", quotes = [quoted], attachments = [notes]))
+    change = {"threadId": thread["id"], "parentId": "", "replaces": old["id"]}
+    _thread, new = turns.save_user_message(_turn(text = "Look again", messageId = "n" * 12, **change))
+    seen = view.message_view(new)
+    assert seen["quotes"] == [quoted]
+    assert [p.get("name") for p in seen["parts"]] == ["notes.txt", None]
+    assert new["parentId"] is None
+    assert {a["id"] for a in new["attachments"]}.isdisjoint(a["id"] for a in old["attachments"])
+
+
 # --- Answering a step --------------------------------------------------------------------------
 
 
