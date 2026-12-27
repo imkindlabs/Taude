@@ -294,3 +294,23 @@ def test_a_resumable_streams_stop_reads_as_a_disconnect_to_its_generation():
         return dropped, await request.is_disconnected()
 
     assert asyncio.run(run()) == (False, True)
+
+
+def test_finished_replies_together_keep_only_so_much(monkeypatch):
+    monkeypatch.setattr(resumable_streams, "_MAX_KEPT_BYTES", 100)
+
+    async def run():
+        for name, size in (("a", 30), ("b", 60), ("c", 30), ("d", 5)):
+            assert resumable_streams.reserve(_id(name), OWNER)
+            _attach(_id(name), _reply([b"x" * size], []))
+            await resumable_streams._STREAMS[_id(name)].task
+        kept = [sid[0] for sid in resumable_streams._STREAMS]
+        # The oldest went as soon as the others filled the room.
+        assert kept == ["b", "c", "d"]
+        # The newest stays, however long it is.
+        assert resumable_streams.reserve(_id("e"), OWNER)
+        _attach(_id("e"), _reply([b"x" * 500], []))
+        await resumable_streams._STREAMS[_id("e")].task
+        assert [sid[0] for sid in resumable_streams._STREAMS] == ["e"]
+
+    asyncio.run(run())

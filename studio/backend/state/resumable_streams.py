@@ -22,6 +22,8 @@ _KEEP_AFTER_DONE_S = 600.0
 _MAX_LIVE = 64
 _MAX_KEPT = 128
 _MAX_BUFFER = 8 * 1024 * 1024
+# Of all finished replies together. The newest one is kept whatever its size: that is the one a tab comes back for.
+_MAX_KEPT_BYTES = 16 * 1024 * 1024
 _ID = re.compile(r"[A-Za-z0-9_-]{16,64}")
 ENDED = object()
 
@@ -60,6 +62,7 @@ class _Stream:
         self.done = True
         self.finished_at = time.monotonic()
         self.wake()
+        _sweep()
         try:
             asyncio.get_running_loop().call_later(_KEEP_AFTER_DONE_S + 1, _sweep)
         except RuntimeError:
@@ -77,9 +80,14 @@ def _sweep() -> None:
     cutoff = time.monotonic() - _KEEP_AFTER_DONE_S
     finished = sorted((s.finished_at, i) for i, s in _STREAMS.items() if s.done)
     excess = len(_STREAMS) - _MAX_KEPT + 1
-    for index, (finished_at, stream_id) in enumerate(finished):
-        if finished_at < cutoff or index < excess:
+    kept = 0
+    for index, (finished_at, stream_id) in reversed(list(enumerate(finished))):
+        size = len(_STREAMS[stream_id].data)
+        too_much = kept > 0 and kept + size > _MAX_KEPT_BYTES
+        if finished_at < cutoff or index < excess or too_much:
             del _STREAMS[stream_id]
+        else:
+            kept += size
 
 
 def reserve(stream_id: object, owner: tuple[str, str]) -> bool:
