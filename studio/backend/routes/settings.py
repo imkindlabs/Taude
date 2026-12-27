@@ -5860,6 +5860,7 @@ class ChatPrefsPayload(BaseModel):
         None
     )
     separateCopies: Optional[Literal["beside", "inside"]] = None
+    rewindFiles: Optional[Literal["ask", "undo", "keep"]] = None
     archiveAfterPull: Optional[bool] = None
     showResponseModel: Optional[bool] = None
     showLinkPreviews: Optional[bool] = None

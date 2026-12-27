@@ -362,6 +362,15 @@ def _pictures_of(message: dict) -> list[dict]:
     ]
 
 
+def rewind_note(message: dict) -> Optional[str]:
+    """What a message sent after a rewind on the computer says about files that kept their changes.
+    The interface writes and reads the same thing: rewind-note.ts."""
+    note = (message.get("metadata") or {}).get("quote")
+    if isinstance(note, dict) and note.get("messageId") == "rewind" and isinstance(note.get("text"), str):
+        return note["text"]
+    return None
+
+
 def messages_for_model(
     thread: dict, project: Optional[dict], saved: list[dict], head_id: str, *,
     sees_pictures: bool, keep_thinking: bool,
@@ -373,6 +382,7 @@ def messages_for_model(
         {**thread, "settings": None}, with_folded(saved), project = None, head_id = head_id
     )
     pictures = {m["id"]: _pictures_of(m) for m in saved if m.get("role") == "user"}
+    notes = {m["id"]: rewind_note(m) for m in saved if m.get("role") == "user"}
     pictured = [m.id for m in trace.messages if m.role == "user" and pictures.get(m.id)]
     shown = set(pictured[-_REPLAYED_PICTURE_TURNS:]) if sees_pictures else set()
     out: list[dict] = []
@@ -380,9 +390,11 @@ def messages_for_model(
     for message in trace.messages:
         if message.role == "system":
             continue
-        entry: dict[str, Any] = {"role": message.role, "content": message.text}
+        note = notes.get(message.id) if message.role == "user" else None
+        words = f"{note}\n\n{message.text}" if note else message.text
+        entry: dict[str, Any] = {"role": message.role, "content": words}
         if message.role == "user" and message.id in shown:
-            text = [{"type": "text", "text": message.text}] if message.text.strip() else []
+            text = [{"type": "text", "text": words}] if words.strip() else []
             entry["content"] = [*text, *pictures[message.id]]
         elif message.role == "tool":
             entry["tool_call_id"] = message.tool_call_id
