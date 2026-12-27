@@ -187,6 +187,8 @@ class Anchor {
 fun rememberAnchor() = remember { Anchor() }
 fun Modifier.anchor(anchor: Anchor) = onGloballyPositioned { anchor.bounds = it.boundsInRoot() }
 
+private val WindowBox = RoundedCornerShape(18.dp)
+
 /** A small window that grows out of the button it belongs to. The page behind stays as it is. */
 @Composable
 fun Window(layer: Layer, from: Rect, width: Dp = 0.dp, name: String = "Menu", content: @Composable ColumnScope.() -> Unit) {
@@ -214,11 +216,11 @@ fun Window(layer: Layer, from: Rect, width: Dp = 0.dp, name: String = "Menu", co
                         scaleX = 0.86f + 0.14f * at
                         scaleY = 0.86f + 0.14f * at
                         transformOrigin = origin
-                    }.shadow(18.dp, Box14).boxed(look.card, look.line)
+                    }.shadow(24.dp, WindowBox).boxed(look.window, look.line, WindowBox)
                         .pointerInput(Unit) { detectTapGestures { } }
                         .semantics { paneTitle = name }
                         .then(if (width > 0.dp) Modifier.width(width) else Modifier.widthIn(min = 200.dp, max = 320.dp))
-                        .verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
+                        .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content,
                 )
             },
@@ -256,19 +258,19 @@ fun WindowRow(
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 6.dp).clip(SmallBox)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).heightIn(min = 48.dp)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }.padding(horizontal = 10.dp, vertical = 6.dp),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).heightIn(min = 50.dp)
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }.padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {
             start()
             Spacer(Modifier.width(12.dp))
         } else if (icon != null) {
-            Sign(icon, color = if (chosen || warn) color else look.soft, size = 19.dp)
-            Spacer(Modifier.width(12.dp))
+            Sign(icon, color = color, size = 20.dp)
+            Spacer(Modifier.width(13.dp))
         }
         Column(Modifier.weight(1f)) {
-            Words(text, style = Type.label, color = color)
+            Words(text, style = Type.row, color = color)
             if (detail != null) Words(detail, style = Type.note, color = look.soft)
         }
         if (end != null) end() else if (chosen) Sign(Icons.Tick, Modifier.padding(start = 10.dp), look.blue, 18.dp)
@@ -276,10 +278,10 @@ fun WindowRow(
 }
 
 @Composable
-fun WindowLine() = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).height(1.dp).background(look.line))
+fun WindowLine() = Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).height(1.dp).background(look.pressed))
 
 @Composable
-fun WindowTitle(text: String) = Words(text, Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp, end = 16.dp).semantics { heading() }, Type.section, look.soft)
+fun WindowTitle(text: String) = Words(text, Modifier.padding(start = 18.dp, top = 8.dp, bottom = 4.dp, end = 18.dp).semantics { heading() }, Type.section, look.soft)
 
 /**
  * A sheet from the bottom. It opens as high as its content, at most half the screen, and can be pulled to
@@ -366,7 +368,7 @@ fun Sheet(
         Column(
             Modifier.align(Alignment.TopCenter).offset { IntOffset(0, (screen - shown.value).roundToInt()) }
                 .widthIn(max = 640.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(look.page)
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(look.page)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }
                 .heightIn(max = with(density) { whole.toDp() })
@@ -375,13 +377,30 @@ fun Sheet(
                 .nestedScroll(nested)
                 .draggable(rememberDraggableState { drag(it) }, Orientation.Vertical, onDragStopped = { settle(it) }),
         ) {
-            Box(Modifier.fillMaxWidth().height(18.dp), Alignment.BottomCenter) {
-                Box(Modifier.size(34.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(look.pressed))
-            }
-            Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (onBack != null) IconButton(Icons.ChevronLeft, "Back", onBack) else IconButton(Icons.Cross, "Close", { layer.close() })
-                Words(title, Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() }, Type.title.copy(fontSize = Type.body.fontSize), lines = 2)
-                actions()
+            Box(Modifier.fillMaxWidth().height(10.dp), Alignment.BottomCenter) { Box(Modifier.size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(look.pressed)) }
+            // The name stands in the middle, whatever is beside it.
+            Layout(
+                content = {
+                    Box { if (onBack != null) IconButton(Icons.ChevronLeft, "Back", onBack, size = 44.dp, iconSize = 23.dp) else IconButton(Icons.Cross, "Close", { layer.close() }, size = 44.dp, iconSize = 23.dp) }
+                    Words(title, Modifier.semantics { heading() }, Type.title, lines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
+                    Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+                },
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+            ) { items, room ->
+                val free = room.copy(minWidth = 0, minHeight = 0)
+                val first = items[0].measure(free)
+                val last = items[2].measure(free)
+                val side = maxOf(first.width, last.width) + 8.dp.roundToPx()
+                val even = room.maxWidth - 2 * side
+                // A long name next to several buttons takes the room it can get instead.
+                val centred = even > room.maxWidth / 3
+                val name = items[1].measure(free.copy(maxWidth = (if (centred) even else room.maxWidth - first.width - last.width - 16.dp.roundToPx()).coerceAtLeast(0)))
+                val high = maxOf(first.height, last.height, name.height)
+                layout(room.maxWidth, high) {
+                    first.place(0, (high - first.height) / 2)
+                    name.place(if (centred) (room.maxWidth - name.width) / 2 else first.width + 8.dp.roundToPx(), (high - name.height) / 2)
+                    last.place(room.maxWidth - last.width, (high - last.height) / 2)
+                }
             }
             content()
         }

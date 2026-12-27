@@ -71,8 +71,15 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** Corners: boxes, never pills. */
-val SmallBox = RoundedCornerShape(10.dp)
-val Box14 = RoundedCornerShape(14.dp)
+val SmallBox = RoundedCornerShape(12.dp)
+val Box14 = RoundedCornerShape(16.dp)
+
+/** Buttons that belong together stand side by side as one box with thin gaps. */
+fun joined(first: Boolean, last: Boolean): RoundedCornerShape {
+    val a = if (first) 14.dp else 5.dp
+    val z = if (last) 14.dp else 5.dp
+    return RoundedCornerShape(topStart = a, bottomStart = a, topEnd = z, bottomEnd = z)
+}
 
 /** Pressing lights a thing up at once and lets it go softly. */
 data class PressLight(private val light: Color) : IndicationNodeFactory {
@@ -148,13 +155,14 @@ fun IconButton(
     fill: Color = Color.Transparent,
     enabled: Boolean = true,
     size: Dp = 40.dp,
-    iconSize: Dp = 20.dp,
+    wide: Dp = size,
+    iconSize: Dp = 21.dp,
     shape: Shape = SmallBox,
     onHold: (() -> Unit)? = null,
 ) {
     val shownFill by animateColorAsState(fill, tween(140), label = "fill")
     Box(
-        modifier.size(size).clip(shape).background(shownFill)
+        modifier.size(wide, size).clip(shape).background(shownFill)
             .then(
                 if (onHold != null) {
                     Modifier.combinedClickable(enabled = enabled, role = Role.Button, onClickLabel = name, onLongClick = onHold, onClick = onClick)
@@ -228,10 +236,10 @@ fun Switch(on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) 
 fun Group(modifier: Modifier = Modifier, title: String? = null, note: String? = null, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
         if (title != null) {
-            Words(title, Modifier.padding(start = 8.dp, bottom = 8.dp).semantics { heading() }, Type.section, look.soft)
+            Words(title, Modifier.padding(start = 12.dp, bottom = 10.dp).semantics { heading() }, Type.section, look.soft)
         }
         Column(Modifier.clip(Box14), Arrangement.spacedBy(2.dp)) { content() }
-        if (note != null) Words(note, Modifier.padding(start = 8.dp, top = 8.dp, end = 8.dp), Type.note, look.soft)
+        if (note != null) Words(note, Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp), Type.note, look.soft)
     }
 }
 
@@ -255,8 +263,8 @@ fun Line(
         else -> Modifier.clickable(onClick = onClick)
     }
     Row(
-        modifier.fillMaxWidth().background(look.card).then(press).heightIn(min = 56.dp).dim(enabled, 0.45f)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().background(look.card).then(press).heightIn(min = 58.dp).dim(enabled, 0.45f)
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {
@@ -289,7 +297,7 @@ fun SwitchLine(title: String, on: Boolean, onChange: (Boolean) -> Unit, detail: 
                 feel.tick()
                 onChange(it)
             }
-            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            .heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
