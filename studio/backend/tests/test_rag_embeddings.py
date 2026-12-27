@@ -85,6 +85,12 @@ _CRASHING_UNLESS_CPU_SCRIPT = (
 
 
 @pytest.fixture(autouse = True)
+def _pytorch_is_there(monkeypatch):
+    """These tests pretend a model loads, or fails to; whether this computer has PyTorch must not matter."""
+    monkeypatch.setattr(embeddings, "_torch_installed", lambda: True)
+
+
+@pytest.fixture(autouse = True)
 def _pin_st_backend(monkeypatch):
     monkeypatch.setattr(config, "EMBED_BACKEND", "sentence-transformers")
     embeddings._reset_backend()
@@ -606,6 +612,14 @@ def test_st_failure_without_llama_binary_reraises(monkeypatch):
     embeddings._reset_backend()
     with pytest.raises(RuntimeError, match = "torch is broken"):
         embeddings._get_backend()
+
+
+def test_without_pytorch_its_library_is_not_even_opened(monkeypatch):
+    monkeypatch.setattr(embeddings, "_torch_installed", lambda: False)
+    monkeypatch.setattr(embeddings, "_get", lambda model_name = None: pytest.fail("tried to load it"))
+    _patch_llama_backend(monkeypatch, binary = "/fake/llama-server")
+    embeddings._reset_backend()
+    assert not isinstance(embeddings._get_backend(), embeddings._SentenceTransformersBackend)
 
 
 def test_st_success_keeps_sentence_transformers(monkeypatch):

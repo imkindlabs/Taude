@@ -1251,8 +1251,21 @@ def _try_make_llama_backend():
     return LlamaServerBackend()
 
 
+def _torch_installed() -> bool:
+    import sys
+    from importlib.util import find_spec
+
+    try:
+        return "torch" in sys.modules or find_spec("torch") is not None
+    except (ImportError, ValueError):
+        return False
+
+
 def _build_st_backend_or_fallback(model_name: str | None = None):
     """Warms the pinned model_name, not the live setting; a failed ST probe falls back to llama-server."""
+    # Without PyTorch the import can only fail, after loading a thousand modules that then stay in memory.
+    if not _torch_installed() and (fallback := _try_make_llama_backend()) is not None:
+        return fallback
     backend = _SentenceTransformersBackend()
     try:
         backend.warm(model_name = model_name)

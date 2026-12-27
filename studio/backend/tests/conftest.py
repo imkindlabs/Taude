@@ -1938,3 +1938,11 @@ def _fresh_remote_image_cache(monkeypatch):
     if route is not None and hasattr(route, "_REMOTE_IMAGE_CACHE"):
         monkeypatch.setattr(route, "_REMOTE_IMAGE_CACHE", collections.OrderedDict())
         monkeypatch.setattr(route, "_remote_image_cache_chars", 0)
+
+
+@pytest.fixture(autouse = True)
+def _no_embedder_started_ahead(monkeypatch):
+    """A summary gets the archive ready on the side, which would start a real program from a test."""
+    routes = sys.modules.get("routes.inference")
+    if routes is not None:
+        monkeypatch.setattr(routes, "_ready_the_archive", lambda: None)
