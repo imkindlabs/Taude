@@ -167,7 +167,7 @@ test("the composer's one-row floor is one row at any size", () => {
   assert.match(readSrc("components/assistant-ui/thread.tsx"), /const minEditorHeight = Math\.round\(32 \* uiSpaceScale\);/);
   assert.match(
     readSrc("features/chat/shared-composer.tsx"),
-    /Math\.round\(\(8 \+ 24\) \* uiSpaceScale\)/,
+    /const minEditorHeight = Math\.round\(32 \* uiSpaceScale\);/,
     "the Compare composer is not one row",
   );
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {

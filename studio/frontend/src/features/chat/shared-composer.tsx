@@ -200,6 +200,8 @@ import { openAppsPage } from "@/features/connectors";
 import { useMcpMenu } from "./mcp-composer-button";
 import { useSkillsSwitch } from "./skills-composer-button";
 import { PermissionModeComposerPill } from "./permission-mode-select";
+import { PILL, ROW_ICON } from "./components/workspace-picker";
+import { cn } from "@/lib/utils";
 import {
   committedReasoningBudget,
   engineParamsFrom,
@@ -1051,18 +1053,18 @@ export function SharedComposer({
   const ragDisabled =
     modelLoaded && ((!externalUsesStudioTools && isExternalModel) || !supportsTools);
   const showRagPill = !isExternalModel || externalUsesStudioTools;
-  // Above 4 pills, collapse to icons only. Compare and permissions always show.
+  // Above 2 pills, collapse to icons only.
   // Narrow viewports collapse too: the labelled row is wider than a phone-width composer.
   const isMobile = useIsMobile();
   const pillCount =
-    2 +
     createImagePills +
     (showRagPill && ragEnabled ? 1 : 0) +
     (showWebFetchPill ? 1 : 0);
   const { pillRowRef, pillCompact } = useComposerPillFit(
-    isMobile || pillCount > 4,
+    isMobile || pillCount > 2,
   );
   const toolsDisabled = codeDisabled;
+  const asksFirst = useChatRuntimeStore((s) => s.codeWorkspace || s.mcpEnabledForChat);
   const setPendingAudioStore = useChatRuntimeStore((s) => s.setPendingAudio);
   const clearPendingAudioStore = useChatRuntimeStore(
     (s) => s.clearPendingAudio,
@@ -1176,12 +1178,14 @@ export function SharedComposer({
   // The single composer's editor frame (animated height), measured by hand: no autosize here.
   const inputId = useId();
   const uiSpaceScale = useUiSpaceScale();
-  const minEditorHeight = Math.round((8 + 24) * uiSpaceScale);
+  const minEditorHeight = Math.round(32 * uiSpaceScale);
   const maxRows = useComposerMaxRows(24 * uiSpaceScale);
   const maxRowsRef = useRef(maxRows);
   maxRowsRef.current = maxRows;
   const [editorHeight, setEditorHeight] = useState(32);
   const [editorRows, setEditorRows] = useState(1);
+  // As long as the text was when it no longer fitted beside the buttons.
+  const [wrapLength, setWrapLength] = useState<number | null>(null);
   const [isWritingExpanded, setIsWritingExpanded] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const measureEditor = useCallback(() => {
@@ -1202,8 +1206,10 @@ export function SharedComposer({
     ta.style.removeProperty("max-height");
     ta.style.removeProperty("min-height");
     ta.style.overflowY = content > maxHeight ? "auto" : "hidden";
+    const rows = Math.round((next - paddingY) / lineHeight);
     setEditorHeight(next);
-    setEditorRows(Math.round((next - paddingY) / lineHeight));
+    setEditorRows(rows);
+    if (rows > 1 && ta.closest("[data-slim]")) setWrapLength(ta.value.length);
   }, []);
   useEffect(measureEditor, [text, maxRows]);
   // Width only: wrapping follows it, while the height is the frame's own animation.
@@ -1236,6 +1242,15 @@ export function SharedComposer({
     return () => window.removeEventListener("keydown", collapseOnEscape, true);
   }, []);
   const showWritingToggle = text.includes("\n") || editorRows > 3;
+  if (wrapLength !== null && text.length === 0) setWrapLength(null);
+  // One line for as long as the text fits, like the other message box (thread.tsx).
+  const slim =
+    !text.includes("\n") &&
+    (wrapLength === null || text.length < wrapLength) &&
+    pendingImages.length === 0 &&
+    pendingAudio.length === 0 &&
+    !isDictating &&
+    !isWritingExpanded;
   const toggleWritingExpanded = () => {
     setIsWritingExpanded((expanded) => !expanded);
     textareaRef.current?.focus({ preventScroll: true });
@@ -2958,6 +2973,7 @@ export function SharedComposer({
           className="unsloth-composer-line"
           // Always two rows: dictation types into the textarea, it never swaps in a bar.
           data-expanded="true"
+          data-slim={slim ? "true" : undefined}
         >
           <div
             ref={pillRowRef}
@@ -3038,23 +3054,6 @@ export function SharedComposer({
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            {/* Active in compare mode; sits first. Click to exit back to single chat. */}
-            <button
-              type="button"
-              onClick={handleExitCompare}
-              className="composer-pill-btn"
-              data-active="true"
-              data-keep-label="true"
-              aria-label={t("chatComposer.exitCompare")}
-            >
-              <PillGlyph>
-                <HugeiconsIcon icon={LayoutTwoColumnIcon} strokeWidth={2} className="size-[calc(14px*var(--ui-space-scale,1))]" />
-              </PillGlyph>
-              <span>{t("chatComposer.comparePill")}</span>
-            </button>
-            {/* Permission-level pill sits immediately after Compare and ahead of every other tool pill so the
-                Full access danger state reads first. */}
-            <PermissionModeComposerPill side="top" />
             <CreateImagePill />
             <BrowserAgentPill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
             <ComputerUsePill glyph={(icon) => <PillGlyph>{icon}</PillGlyph>} />
@@ -3280,6 +3279,20 @@ export function SharedComposer({
             )}
           </div>
         </div>
+      </div>
+      <div className="mt-[calc(6px*var(--ui-space-scale,1))] flex min-w-0 items-center gap-0.5 ps-[calc(6px*var(--ui-space-scale,1))] text-ui-13 text-muted-foreground">
+        <button
+          type="button"
+          onClick={handleExitCompare}
+          className={cn(PILL, "text-switched-on hover:text-switched-on")}
+          title={t("chatComposer.exitCompare")}
+          aria-label={t("chatComposer.exitCompare")}
+        >
+          <HugeiconsIcon icon={LayoutTwoColumnIcon} strokeWidth={1.75} className={ROW_ICON} />
+          <span className="truncate">{t("chatComposer.comparePill")}</span>
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} className="size-[calc(12px*var(--ui-space-scale,1))] shrink-0" />
+        </button>
+        {asksFirst ? <PermissionModeComposerPill side="top" underBox={true} /> : null}
       </div>
     </div>
   );

@@ -84,7 +84,7 @@ test("the Create image pill takes composer room only while on, hosted or local",
   assert.equal(createImagePillCount({ enabled: false }), 0);
   assert.equal(createImagePillCount({ enabled: true }), 1);
   // Loading an image model with Create image off adds no pill to the shared composer (labels stay).
-  assert.match(readSrc("features/chat/shared-composer.tsx"), /2 \+\s*createImagePills \+/);
+  assert.match(readSrc("features/chat/shared-composer.tsx"), /const pillCount =\s*createImagePills \+/);
   const thread = readSrc("components/assistant-ui/thread.tsx");
   assert.match(thread, /1 \+\s*\(ragEnabled \? 1 : 0\) \+\s*createImagePills \+/);
   for (const src of [thread, readSrc("features/chat/shared-composer.tsx")]) {
