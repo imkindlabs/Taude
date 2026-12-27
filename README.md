@@ -5,9 +5,9 @@
 # Bleep
 
 **A light desktop app for chatting and coding with open-source AI models.**<br>
-Run a model on your own computer, or bring an API key.
+Run a model on your own computer, or bring an API key. Carry on from your phone.
 
-[What it does](#what-it-does) · [Build it](#build-it) · [Connect a model](#connect-a-model) · [Roadmap](#roadmap) · [Licence](#licence-and-credits)
+[What it does](#what-it-does) · [Build it](#build-it) · [Connect a model](#connect-a-model) · [Phone app](#the-phone-app) · [Roadmap](#roadmap) · [Licence](#licence-and-credits)
 
 <img src="docs/images/chat.webp" width="860" alt="The Chat side of Bleep, with an answer from a model running on the same computer">
 
@@ -15,7 +15,8 @@ Run a model on your own computer, or bring an API key.
 
 > [!NOTE]
 > Bleep is an early version, built and tested on **Windows**. Chat and Code both work. Code needs a one-time sandbox setup
-> that Bleep does for you. There are no ready-made installers yet, so for now you [build it yourself](#build-it).
+> that Bleep does for you. The [phone app](#the-phone-app) is for Android and has only run on a virtual phone so far. There
+> are no ready-made installers yet, so for now you [build it yourself](#build-it).
 
 ## What it does
 
@@ -29,6 +30,10 @@ Run a model on your own computer, or bring an API key.
   all. [More below](#the-folder-lock).
 - **You decide what it may do.** Ask every time, Allow file edits, or Plan only. For a model you fully trust there is Full
   access, once you turn the folder lock off.
+- **See what you are building.** When a model starts a website, it opens in a browser next to the chat. The folder lock
+  stays on.
+- **Your phone, linked.** Follow a task, approve a command, look through the changes, or try out the website from the
+  sofa. [More below](#the-phone-app).
 - **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
   opens and stops it when it closes. [How](#connect-a-model).
 - **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
@@ -73,6 +78,13 @@ Then open `studio/src-tauri/target/release/bleep.exe`.
 
 After changing the code, close Bleep and run the same steps again. Your chats and settings are kept.
 
+To try a version beside the one you use, give it a folder of its own for its server, chats and settings. Set it before
+step 2, and start Bleep from the same PowerShell window:
+
+```powershell
+$env:BLEEP_HOME = "D:\bleep-test"
+```
+
 Images, video and audio are in the app, but making them needs PyTorch, which step 2 leaves out to keep the install small.
 Mac and Linux code is included too. We haven't tested Bleep there yet.
 
@@ -114,20 +126,47 @@ saved passwords, or leave a program running. Those [tests](studio/backend/tests/
 code. It is still new, so keep a backup of anything important. A folder that contains links to other folders can't run
 commands yet. Commands can still use the internet, so the lock protects your other files, not the ones in the folder you open.
 
+## The phone app
+
+<div align="center">
+<img src="docs/images/phone.webp" width="860" alt="The phone app: a command waiting for a yes, the website it started, and the computer it runs on">
+</div>
+
+The phone app works with the models, chats and folders on your computer. Your computer does the work, so the phone stays
+cool, and what you start on one goes on on the other.
+
+- **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. Scan
+  the code with the phone.
+- **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys
+  or link another device. You can unlink one at any time.
+- **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
+  server. What is sent is encrypted with a key that only the two of them have.
+- **Away from home** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
+  read them. We haven't tested this part yet.
+
+To build it you need a [JDK 17](https://adoptium.net/temurin/releases/?version=17) and the
+[Android SDK](https://developer.android.com/studio), with `JAVA_HOME` and `ANDROID_HOME` pointing to them. Then, in the
+`android` folder:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+The app is `android/app/build/outputs/apk/debug/app-debug.apk`. It needs Android 9 or newer.
+
 ## Roadmap
 
-1. **Now:** chat, code, folder lock and web search on Windows
-2. **Remote control:** follow a task and approve changes from your phone
-3. **Android app** with notifications
-4. **More GitHub:** watch the checks, fix failing ones, and GitHub Actions
-5. **Stronger coding tools**, then many sessions at once
-6. **Mac and Linux**
+1. **Now:** chat, code, folder lock, web search and the phone app on Windows and Android
+2. **More GitHub:** watch the checks, fix failing ones, and GitHub Actions
+3. **Stronger coding tools**, then many sessions at once
+4. **Mac and Linux**
 
 ## Working on Bleep
 
-- `studio/frontend` is the interface (React), `studio/backend` the server (Python) and `studio/src-tauri` the window
-  (Rust, Tauri).
-- Interface tests: `npm test` in `studio/frontend`. Window tests: `cargo test` in `studio/src-tauri`.
+- `studio/frontend` is the interface (React), `studio/backend` the server (Python), `studio/src-tauri` the window
+  (Rust, Tauri) and `android` the phone app (Kotlin, Compose).
+- Interface tests: `npm test` in `studio/frontend`. Window tests: `cargo test` in `studio/src-tauri`. Phone tests:
+  `.\gradlew.bat testDebugUnitTest` in `android`.
 - The app's name is set in [brand.ts](studio/frontend/src/config/brand.ts). For your own version, change it there and run
   `python scripts/rename_shell.py Bleep`.
 - Training comes with the code we build on, but Bleep turns it off to stay small.
