@@ -992,15 +992,19 @@ def _around(content_json: str, words: list[str]) -> Optional[str]:
     except ValueError:
         return None
     parts = content if isinstance(content, list) else [{"type": "text", "text": content}]
-    text = " ".join(
+    raw = "\n".join(
         str(p.get("text") or "") for p in parts if isinstance(p, dict) and p.get("type") == "text"
     )
-    text = " ".join(text.split())
-    lower = text.lower()
-    if not all(word.lower() in lower for word in words):
+    # Asked for with its marks, like ``**kwargs``, it is shown with them.
+    for text in (overview.without_marks(raw), " ".join(raw.split())):
+        lower = text.lower()
+        if all(word.lower() in lower for word in words):
+            break
+    else:
         return None
     at = lower.index(words[0].lower())
-    start = max(0, at - 50)
+    # A little before it, from the start of a word.
+    start = text.rfind(" ", 0, max(0, at - 50)) + 1
     return ("…" if start else "") + text[start : at + 110] + ("…" if len(text) > at + 110 else "")
 
 

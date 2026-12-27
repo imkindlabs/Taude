@@ -6,6 +6,7 @@ package app.bleep.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -63,8 +64,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -107,6 +110,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -154,11 +158,38 @@ fun ChatPage(app: Hub, place: Place) {
     var placed by remember(thread) { mutableStateOf(false) }
     var fresh by remember(thread) { mutableStateOf(false) }
     val shown = bits
-    LaunchedEffect(thread, shown?.isNotEmpty()) {
+    val aim by app.aim.collectAsStateWithLifecycle()
+    var lit by remember(thread) { mutableStateOf<String?>(null) }
+    LaunchedEffect(thread, shown?.isNotEmpty(), aim) {
         if (shown.isNullOrEmpty()) return@LaunchedEffect
+        val at = aim?.takeIf { it.thread == thread }
+        if (at != null) {
+            follow = false
+            // Far back in a long chat it has to be fetched first. The end is shown meanwhile.
+            val meanwhile = launch { delay(600); if (!placed) { list.scrollToItem(shown.lastIndex, 1_000_000); placed = true } }
+            val row = withTimeoutOrNull(10_000) {
+                while (true) {
+                    val rows = bits.orEmpty()
+                    val found = at.rowIn(rows)
+                    if (found >= 0) return@withTimeoutOrNull rows[found].key to found
+                    if (latest.first.more) runCatching { remote?.older(thread) }
+                    delay(100)
+                }
+                @Suppress("UNREACHABLE_CODE") null
+            }
+            meanwhile.cancel()
+            if (row != null) {
+                list.scrollToItem(row.second + if (latest.first.more) 1 else 0, -with(density) { 96.dp.roundToPx() })
+                lit = row.first
+            } else follow = true
+            placed = true
+            app.aim.value = null
+            return@LaunchedEffect
+        }
         if (follow) list.scrollToItem(shown.lastIndex, 1_000_000)
         placed = true
     }
+    LaunchedEffect(lit) { if (lit != null) { delay(1_800); lit = null } }
     // Glides after what is written; as soon as the person moves the page, it is theirs.
     LaunchedEffect(thread, follow, placed) {
         if (!follow || !placed) return@LaunchedEffect
@@ -229,7 +260,12 @@ fun ChatPage(app: Hub, place: Place) {
                 }
                 Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading what was before" else "There is more before this", style = Type.note, color = look.soft) }
             }
-            items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit -> BitView(app, place, bit, talk.head?.mode, widest) }
+            items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit ->
+                val glow by animateColorAsState(if (bit.key == lit) look.blueWash else look.blueWash.copy(alpha = 0f), tween(500), label = "found")
+                Box(Modifier.fillMaxWidth().drawBehind {
+                    if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(12.dp.toPx()))
+                }) { BitView(app, place, bit, talk.head?.mode, widest) }
+            }
             if (work != null && project != null && !shown.isNullOrEmpty()) item("work", "work") { WorkChip(app, thread, project, work) }
         }
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))

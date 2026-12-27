@@ -34,6 +34,17 @@ sealed interface Bit {
     data class Wrong(val message: Message, val question: String?, val text: String, val last: Boolean) : Bit { override val key get() = "wrong-${message.id}" }
 }
 
+/** A message that holds all [words], in the chat [thread]. */
+data class Aim(val thread: String, val message: String, val words: List<String>) {
+    /** The paragraph with the words, else where the message begins, else -1. */
+    fun rowIn(rows: List<Bit>): Int {
+        val holds = rows.indexOfFirst { bit -> bit is Bit.Prose && bit.message == message && words.all { bit.block.toString().contains(it, ignoreCase = true) } }
+        if (holds >= 0) return holds
+        val one = rows.indexOfFirst { bit -> bit is Bit.Prose && bit.message == message && words.any { bit.block.toString().contains(it, ignoreCase = true) } }
+        return if (one >= 0) one else rows.indexOfFirst { bit -> bit.key == message || bit is Bit.Prose && bit.message == message }
+    }
+}
+
 data class Todo(val text: String, val state: String)
 
 data class StepWords(val text: String, val failed: Int, val denied: Int)

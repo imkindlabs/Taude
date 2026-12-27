@@ -39,6 +39,7 @@ import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import app.bleep.nav.Place
 import app.bleep.nav.Places
+import app.bleep.ui.Aim
 import app.bleep.ui.Stage
 import java.io.File
 import java.io.IOException
@@ -555,6 +556,9 @@ class Hub(val app: Application) {
         val row = remote.value?.home?.value?.threads?.firstOrNull { it.id == chat }
         go(Place(tab, Place.CHAT, chat, row?.title.orEmpty()))
     }
+
+    /** The place in a chat that a search led to. The chat goes there once it is open. */
+    val aim = MutableStateFlow<Aim?>(null)
 
     /** Counts what came from outside. It may lead to the page that is open already, behind the menu. */
     val arrivals = MutableStateFlow(0)

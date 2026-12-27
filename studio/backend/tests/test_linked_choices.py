@@ -272,3 +272,30 @@ def test_what_runs_behind_a_chat_is_told_and_can_be_stopped(monkeypatch):
     task.state = "stopped"
     task.done.set()
     assert "background" not in head()
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        ("## Interest\n\nMoney **grows** by `r`.", "Interest Money grows by r."),
+        ("| Year | Balance |\n|---:|:--|\n| 1 | $5 |", "Year · Balance 1 · $5"),
+        ("- [x] Done\n- [ ] Open\n* Star\n> Said", "Done Open Star Said"),
+        ("```python\na = b * c\n```", "a = b * c"),
+        ("2 * 3 - 1 and a|b", "2 * 3 - 1 and a|b"),
+    ],
+)
+def test_a_line_in_a_list_has_no_marks(text, line):
+    from core.linked_devices.overview import without_marks
+
+    assert without_marks(text) == line
+
+
+def test_a_search_shows_words_and_still_finds_marked_names():
+    import json
+
+    from routes.linked_devices import _around
+
+    saved = json.dumps([{"type": "text", "text": "| Year | Balance |\n|---|---|\n\nSee `__init__` and `**kwargs`."}])
+    assert _around(saved, ["balance"]) == "Year · Balance See __init__ and kwargs."
+    assert "`**kwargs`" in _around(saved, ["**kwargs"])
+    assert _around(saved, ["type"]) is None

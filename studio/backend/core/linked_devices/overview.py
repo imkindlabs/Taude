@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from functools import lru_cache, partial
 from pathlib import Path
@@ -133,20 +134,37 @@ def _last_words(thread_ids: list[str]) -> dict[str, dict]:
     return out
 
 
+_MARKS = (
+    # A table's ruler, then its bars; fences; what starts a heading, a list or a quote; stars and ticks.
+    (re.compile(r"(?m)^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$"), ""),
+    (re.compile(r"(?m)^[ \t]*\|(.*)\|[ \t]*$"), lambda row: " · ".join(cell.strip() for cell in row[1].split("|"))),
+    (re.compile(r"(?m)^[ \t]*(```|~~~).*$"), ""),
+    (re.compile(r"(?m)^[ \t]*(#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+(\[[ xX]\][ \t]+)?)"), ""),
+    (re.compile(r"\*\*|`"), ""),
+)
+
+
+def without_marks(text: str) -> str:
+    """Markdown as one line of words, for a place too small to draw it."""
+    for mark, instead in _MARKS:
+        text = mark.sub(instead, text)
+    return " ".join(text.split())
+
+
 def _plain(content_json: Optional[str]) -> str:
     try:
         content = json.loads(content_json or "[]")
     except ValueError:
         return ""
     if isinstance(content, str):
-        return content.strip()[:SNIPPET_CHARS]
+        return without_marks(content[: 8 * SNIPPET_CHARS])[:SNIPPET_CHARS]
     texts = [
         str(part.get("text") or "")
         for part in content
         if isinstance(part, dict) and part.get("type") == "text"
     ]
     last = next((t.strip() for t in reversed(texts) if t.strip()), "")
-    return " ".join(last.split())[:SNIPPET_CHARS]
+    return without_marks(last[: 8 * SNIPPET_CHARS])[:SNIPPET_CHARS]
 
 
 def branch_of(folder: Optional[str]) -> Optional[str]:

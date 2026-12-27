@@ -8,6 +8,7 @@ import app.bleep.data.Message
 import app.bleep.data.Part
 import app.bleep.data.Talk
 import app.bleep.text.Block
+import app.bleep.ui.Aim
 import app.bleep.ui.Bit
 import app.bleep.ui.Bits
 import org.junit.Assert.assertEquals
@@ -41,5 +42,16 @@ class BitsTest {
         val wrong = rows(true).last() as Bit.Wrong
         assertEquals("u", wrong.question)
         assertTrue(wrong.last)
+    }
+
+    @Test
+    fun `a search leads to the paragraph with the words`() {
+        val rows = rows(false, text = "Money first.\n\nThen the **Balance** grows.\n\n| Year | Total |\n|---|---|\n| 1 | 5 |")
+        assertEquals("a-0-1", rows[Aim("t", "a", listOf("balance", "grows")).rowIn(rows)].key)
+        assertEquals("a-0-2", rows[Aim("t", "a", listOf("total")).rowIn(rows)].key)
+        // Words that only the thinking holds: where the message begins.
+        assertEquals("a-0-0", rows[Aim("t", "a", listOf("elsewhere")).rowIn(rows)].key)
+        assertEquals("u", rows[Aim("t", "u", listOf("hi")).rowIn(rows)].key)
+        assertEquals(-1, Aim("t", "gone", listOf("hi")).rowIn(rows))
     }
 }

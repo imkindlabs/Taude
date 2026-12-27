@@ -533,6 +533,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
                 Row(
                     Modifier.fillMaxWidth().animateItem().clip(SmallBox).clickable {
                         layer.close()
+                        app.aim.value = hit.messageId?.let { Aim(hit.id, it, words.text.split(' ').filter(String::isNotBlank)) }
                         app.go(Place(if (row?.code == true) Tabs.CODE else Tabs.CHAT, Place.CHAT, hit.id, hit.title))
                     }.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
