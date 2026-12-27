@@ -284,6 +284,11 @@ export const en = {
       activityRunning: "Running",
       activityFailed: "{count} failed",
       activityFinished: "{count} finished",
+      terminal: "Terminal",
+      terminalDescription: "Your own command line, in this folder",
+      terminalPut: "Put in the terminal",
+      terminalEnded: "The command line has ended. Press Enter for a new one.",
+      terminalFailed: "The command line could not start",
       activityClear: "Clear finished",
       editsDescription: "Files this chat changed in its project",
       editsEmpty: "No changes in this chat yet",
@@ -2084,6 +2089,10 @@ export const en = {
         openSidePanelChanges: {
           label: "Open Changes in the side panel",
           description: "Files this chat changed in its project",
+        },
+        openSidePanelTerminal: {
+          label: "Open the terminal in the side panel",
+          description: "Your own command line, in this folder",
         },
         openSidePanelSideChat: {
           label: "Open Side chat in the side panel",

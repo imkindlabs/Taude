@@ -277,6 +277,11 @@ export const id = {
       activityRunning: "Berjalan",
       activityFailed: "{count} gagal",
       activityFinished: "{count} selesai",
+      terminal: "Terminal",
+      terminalDescription: "Baris perintah Anda sendiri di folder ini",
+      terminalPut: "Masukkan ke terminal",
+      terminalEnded: "Baris perintah telah berakhir. Tekan Enter untuk membuka yang baru.",
+      terminalFailed: "Baris perintah tidak dapat dimulai",
       activityClear: "Hapus yang selesai",
       editsDescription: "File yang diubah chat ini di proyeknya",
       editsEmpty: "Belum ada perubahan di chat ini",
@@ -2209,6 +2214,10 @@ export const id = {
         openSidePanelChanges: {
           label: "Buka Perubahan di panel samping",
           description: "File yang diubah chat ini di proyeknya",
+        },
+        openSidePanelTerminal: {
+          label: "Buka terminal di panel samping",
+          description: "Baris perintah Anda sendiri di folder ini",
         },
         openSidePanelSideChat: {
           label: "Buka chat samping",

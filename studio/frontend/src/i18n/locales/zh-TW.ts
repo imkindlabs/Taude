@@ -273,6 +273,11 @@ export const zhTW = {
       activityRunning: "執行中",
       activityFailed: "{count} 項失敗",
       activityFinished: "{count} 項已完成",
+      terminal: "終端機",
+      terminalDescription: "在此資料夾中使用你自己的命令列",
+      terminalPut: "放入終端機",
+      terminalEnded: "命令列已結束。按 Enter 鍵重新開始。",
+      terminalFailed: "無法啟動命令列",
       activityClear: "清除已完成",
       editsDescription: "此對話在其專案中變更的檔案",
       editsEmpty: "此對話中還沒有變更",
@@ -2124,6 +2129,10 @@ export const zhTW = {
         openSidePanelChanges: {
           label: "在側邊面板中開啟變更",
           description: "此對話在其專案中變更的檔案",
+        },
+        openSidePanelTerminal: {
+          label: "在側邊面板中開啟終端機",
+          description: "在此資料夾中使用你自己的命令列",
         },
         openSidePanelSideChat: {
           label: "開啟旁聊",

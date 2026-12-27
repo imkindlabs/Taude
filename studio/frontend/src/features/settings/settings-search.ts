@@ -407,6 +407,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.keyboardShortcuts.actions.openSidePanelFiles.label",
     "settings.keyboardShortcuts.actions.openSidePanelChanges.label",
     "settings.keyboardShortcuts.actions.openSidePanelSideChat.label",
+    "settings.keyboardShortcuts.actions.openSidePanelTerminal.label",
     "settings.keyboardShortcuts.actions.toggleSidePanel.label",
     "settings.keyboardShortcuts.actions.toggleApiMonitor.label",
     "settings.keyboardShortcuts.actions.toggleSidebar.label",

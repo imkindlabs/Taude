@@ -277,6 +277,11 @@ export const cs = {
       activityRunning: "Probíhá",
       activityFailed: "Selhalo: {count}",
       activityFinished: "Dokončeno: {count}",
+      terminal: "Terminál",
+      terminalDescription: "Váš vlastní příkazový řádek v této složce",
+      terminalPut: "Vložit do terminálu",
+      terminalEnded: "Příkazový řádek skončil. Stiskněte Enter pro nový.",
+      terminalFailed: "Příkazový řádek se nepodařilo spustit",
       activityClear: "Vymazat dokončené",
       editsDescription: "Soubory, které tento chat změnil ve svém projektu",
       editsEmpty: "V tomto chatu zatím nejsou žádné změny",
@@ -2212,6 +2217,10 @@ export const cs = {
         openSidePanelChanges: {
           label: "Otevřít změny v postranním panelu",
           description: "Soubory, které tento chat změnil ve svém projektu",
+        },
+        openSidePanelTerminal: {
+          label: "Otevřít terminál v postranním panelu",
+          description: "Váš vlastní příkazový řádek v této složce",
         },
         openSidePanelSideChat: {
           label: "Otevřít vedlejší chat v postranním panelu",

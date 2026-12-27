@@ -47,6 +47,8 @@ tauri-plugin-notification = "2.3.3"
 tempfile = "3"
 tauri-plugin-window-state = "2"
 time = { version = "0.3", features = ["formatting"] }
+# The terminal tab (terminal.rs): a real console on Windows, a pty elsewhere.
+portable-pty = "0.9"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

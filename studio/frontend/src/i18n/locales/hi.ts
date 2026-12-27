@@ -269,6 +269,11 @@ export const hi = {
       activityRunning: "चल रहा है",
       activityFailed: "{count} विफल",
       activityFinished: "{count} पूरे",
+      terminal: "टर्मिनल",
+      terminalDescription: "इस फ़ोल्डर में आपकी अपनी कमांड लाइन",
+      terminalPut: "टर्मिनल में डालें",
+      terminalEnded: "कमांड लाइन बंद हो गई। नई शुरू करने के लिए Enter दबाएँ।",
+      terminalFailed: "कमांड लाइन शुरू नहीं हो सकी",
       activityClear: "पूरे हुए हटाएँ",
       editsDescription: "इस चैट ने अपने प्रोजेक्ट में जो फ़ाइलें बदलीं",
       editsEmpty: "इस चैट में अभी तक कोई बदलाव नहीं",
@@ -2080,6 +2085,10 @@ export const hi = {
         openSidePanelChanges: {
           label: "साइड पैनल में बदलाव खोलें",
           description: "इस चैट ने अपने प्रोजेक्ट में जो फ़ाइलें बदलीं",
+        },
+        openSidePanelTerminal: {
+          label: "साइड पैनल में टर्मिनल खोलें",
+          description: "इस फ़ोल्डर में आपकी अपनी कमांड लाइन",
         },
         openSidePanelSideChat: {
           label: "साइड चैट खोलें",

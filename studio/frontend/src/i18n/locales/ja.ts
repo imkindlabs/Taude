@@ -270,6 +270,11 @@ export const ja = {
       activityRunning: "実行中",
       activityFailed: "{count} 件失敗",
       activityFinished: "{count} 件完了",
+      terminal: "ターミナル",
+      terminalDescription: "このフォルダーで使う自分のコマンドライン",
+      terminalPut: "ターミナルに入力",
+      terminalEnded: "コマンドラインが終了しました。Enter キーで新しく開始します。",
+      terminalFailed: "コマンドラインを開始できませんでした",
       activityClear: "完了分を消去",
       editsDescription: "このチャットがプロジェクト内で変更したファイル",
       editsEmpty: "このチャットにはまだ変更がありません",
@@ -2066,6 +2071,10 @@ export const ja = {
         openSidePanelChanges: {
           label: "サイドパネルで変更を開く",
           description: "このチャットがプロジェクト内で変更したファイル",
+        },
+        openSidePanelTerminal: {
+          label: "サイドパネルでターミナルを開く",
+          description: "このフォルダーで使う自分のコマンドライン",
         },
         openSidePanelSideChat: {
           label: "サイドチャットを開く",

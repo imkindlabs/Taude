@@ -277,6 +277,11 @@ export const uk = {
       activityRunning: "Виконується",
       activityFailed: "З помилкою: {count}",
       activityFinished: "Завершено: {count}",
+      terminal: "Термінал",
+      terminalDescription: "Ваш власний командний рядок у цій папці",
+      terminalPut: "Вставити в термінал",
+      terminalEnded: "Командний рядок завершено. Натисніть Enter, щоб відкрити новий.",
+      terminalFailed: "Не вдалося запустити командний рядок",
       activityClear: "Очистити завершені",
       editsDescription: "Файли, які цей чат змінив у своєму проєкті",
       editsEmpty: "У цьому чаті ще немає змін",
@@ -2219,6 +2224,10 @@ export const uk = {
         openSidePanelChanges: {
           label: "Відкрити зміни в бічній панелі",
           description: "Файли, які цей чат змінив у своєму проєкті",
+        },
+        openSidePanelTerminal: {
+          label: "Відкрити термінал на бічній панелі",
+          description: "Ваш власний командний рядок у цій папці",
         },
         openSidePanelSideChat: {
           label: "Відкрити бічний чат",

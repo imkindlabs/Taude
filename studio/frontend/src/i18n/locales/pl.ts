@@ -277,6 +277,11 @@ export const pl = {
       activityRunning: "W toku",
       activityFailed: "Niepowodzenia: {count}",
       activityFinished: "Ukończone: {count}",
+      terminal: "Terminal",
+      terminalDescription: "Twój własny wiersz poleceń w tym folderze",
+      terminalPut: "Wstaw do terminala",
+      terminalEnded: "Wiersz poleceń zakończył działanie. Naciśnij Enter, aby otworzyć nowy.",
+      terminalFailed: "Nie udało się uruchomić wiersza poleceń",
       activityClear: "Wyczyść ukończone",
       editsDescription: "Pliki zmienione przez ten czat w jego projekcie",
       editsEmpty: "Brak zmian w tym czacie",
@@ -2222,6 +2227,10 @@ export const pl = {
         openSidePanelChanges: {
           label: "Otwórz zmiany w panelu bocznym",
           description: "Pliki zmienione przez ten czat w jego projekcie",
+        },
+        openSidePanelTerminal: {
+          label: "Otwórz terminal w panelu bocznym",
+          description: "Twój własny wiersz poleceń w tym folderze",
         },
         openSidePanelSideChat: {
           label: "Otwórz czat boczny",

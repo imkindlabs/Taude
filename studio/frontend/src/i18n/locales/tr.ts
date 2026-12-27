@@ -277,6 +277,11 @@ export const tr = {
       activityRunning: "Çalışıyor",
       activityFailed: "{count} başarısız",
       activityFinished: "{count} tamamlandı",
+      terminal: "Terminal",
+      terminalDescription: "Bu klasörde kendi komut satırınız",
+      terminalPut: "Terminale yerleştir",
+      terminalEnded: "Komut satırı sona erdi. Yenisi için Enter'a basın.",
+      terminalFailed: "Komut satırı başlatılamadı",
       activityClear: "Tamamlananları temizle",
       editsDescription: "Bu sohbetin projesinde değiştirdiği dosyalar",
       editsEmpty: "Bu sohbette henüz değişiklik yok",
@@ -2207,6 +2212,10 @@ export const tr = {
         openSidePanelChanges: {
           label: "Değişiklikleri yan panelde aç",
           description: "Bu sohbetin projesinde değiştirdiği dosyalar",
+        },
+        openSidePanelTerminal: {
+          label: "Terminali yan panelde aç",
+          description: "Bu klasörde kendi komut satırınız",
         },
         openSidePanelSideChat: {
           label: "Yan sohbeti aç",

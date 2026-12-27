@@ -266,6 +266,11 @@ export const it = {
       activityRunning: "In corso",
       activityFailed: "{count} non riusciti",
       activityFinished: "{count} completate",
+      terminal: "Terminale",
+      terminalDescription: "La tua riga di comando in questa cartella",
+      terminalPut: "Inserisci nel terminale",
+      terminalEnded: "La riga di comando è terminata. Premi Invio per aprirne un'altra.",
+      terminalFailed: "Impossibile avviare la riga di comando",
       activityClear: "Cancella completate",
       editsDescription: "File che questa chat ha modificato nel suo progetto",
       editsEmpty: "Ancora nessuna modifica in questa chat",
@@ -1829,6 +1834,10 @@ export const it = {
         openSidePanelChanges: {
           label: "Apri le modifiche nel pannello laterale",
           description: "File che questa chat ha modificato nel suo progetto",
+        },
+        openSidePanelTerminal: {
+          label: "Apri il terminale nel pannello laterale",
+          description: "La tua riga di comando in questa cartella",
         },
         openSidePanelSideChat: {
           label: "Apri la chat laterale",

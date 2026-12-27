@@ -269,6 +269,11 @@ export const zhCN = {
       activityRunning: "运行中",
       activityFailed: "{count} 项失败",
       activityFinished: "{count} 项已完成",
+      terminal: "终端",
+      terminalDescription: "在此文件夹中使用你自己的命令行",
+      terminalPut: "放入终端",
+      terminalEnded: "命令行已结束。按 Enter 键重新开始。",
+      terminalFailed: "无法启动命令行",
       activityClear: "清除已完成",
       editsDescription: "此对话在其项目中更改的文件",
       editsEmpty: "此对话中还没有更改",
@@ -2062,6 +2067,10 @@ export const zhCN = {
         openSidePanelChanges: {
           label: "在侧边面板中打开更改",
           description: "此对话在其项目中更改的文件",
+        },
+        openSidePanelTerminal: {
+          label: "在侧边栏中打开终端",
+          description: "在此文件夹中使用你自己的命令行",
         },
         openSidePanelSideChat: {
           label: "打开旁聊",

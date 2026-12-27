@@ -6,7 +6,11 @@
 import { useCharacterReplyText } from "@/features/characters";
 import { openImageViewer } from "@/components/image-viewer";
 import { filesOpenInBrowser, openFileInBrowser } from "@/features/browser";
+import { useIsAccountOwner } from "@/features/auth";
+import { oneCommand } from "@/features/terminal/command";
+import { putInTerminal } from "@/features/terminal/type-in";
 import { useT } from "@/i18n";
+import { isTauri } from "@/lib/api-base";
 import {
   ArtifactCard,
   readIncompleteInfo,
@@ -66,6 +70,7 @@ import {
 import {
   ArrowExpand01Icon,
   ArrowShrink01Icon,
+  CommandLineIcon,
   Download01Icon,
 } from "@hugeicons/core-free-icons";
 import { LineWrapDisableIcon, LineWrapIcon } from "@/lib/hugeicons-derived";
@@ -801,6 +806,9 @@ export function CodeBlockActions({
     };
   }, [wrappable]);
   const expandLabel = expanded ? "Collapse code" : "Expand code";
+  const t = useT();
+  const mayRun = useIsAccountOwner() && isTauri;
+  const command = mayRun && !disabled && typeof source === "string" ? oneCommand(language, source) : null;
 
   return (
     <div
@@ -809,6 +817,15 @@ export function CodeBlockActions({
       ref={actionsRef}
     >
       <div className={ACTION_PANEL_CLASS}>
+        {command && <button
+          type="button"
+          className={ACTION_BUTTON_CLASS}
+          title={t("browser.surfaces.terminalPut")}
+          aria-label={t("browser.surfaces.terminalPut")}
+          onClick={() => putInTerminal(command)}
+        >
+          <HugeiconsIcon icon={CommandLineIcon} strokeWidth={1.75} className="size-icon" />
+        </button>}
         {wrappable && <button
           type="button"
           className={ACTION_BUTTON_CLASS}

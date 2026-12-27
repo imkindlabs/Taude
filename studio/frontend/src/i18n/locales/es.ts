@@ -269,6 +269,11 @@ export const es = {
       activityRunning: "En curso",
       activityFailed: "{count} con error",
       activityFinished: "{count} terminadas",
+      terminal: "Terminal",
+      terminalDescription: "Tu propia línea de comandos en esta carpeta",
+      terminalPut: "Poner en el terminal",
+      terminalEnded: "La línea de comandos ha terminado. Pulsa Intro para abrir otra.",
+      terminalFailed: "No se ha podido iniciar la línea de comandos",
       activityClear: "Borrar terminadas",
       editsDescription: "Archivos que este chat ha cambiado en su proyecto",
       editsEmpty: "Todavía no hay cambios en este chat",
@@ -2084,6 +2089,10 @@ export const es = {
         openSidePanelChanges: {
           label: "Abrir los cambios en el panel lateral",
           description: "Archivos que este chat ha cambiado en su proyecto",
+        },
+        openSidePanelTerminal: {
+          label: "Abrir el terminal en el panel lateral",
+          description: "Tu propia línea de comandos en esta carpeta",
         },
         openSidePanelSideChat: {
           label: "Abrir el chat lateral",

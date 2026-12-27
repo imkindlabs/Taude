@@ -269,6 +269,11 @@ export const fr = {
       activityRunning: "En cours",
       activityFailed: "{count} en échec",
       activityFinished: "{count} terminées",
+      terminal: "Terminal",
+      terminalDescription: "Votre propre ligne de commande dans ce dossier",
+      terminalPut: "Mettre dans le terminal",
+      terminalEnded: "La ligne de commande est terminée. Appuyez sur Entrée pour en ouvrir une autre.",
+      terminalFailed: "La ligne de commande n'a pas pu démarrer",
       activityClear: "Effacer les terminées",
       editsDescription: "Fichiers modifiés par cette discussion dans son projet",
       editsEmpty: "Aucune modification dans cette discussion pour l'instant",
@@ -2088,6 +2093,10 @@ export const fr = {
         openSidePanelChanges: {
           label: "Ouvrir les modifications dans le panneau latéral",
           description: "Fichiers modifiés par cette discussion dans son projet",
+        },
+        openSidePanelTerminal: {
+          label: "Ouvrir le terminal dans le panneau latéral",
+          description: "Votre propre ligne de commande dans ce dossier",
         },
         openSidePanelSideChat: {
           label: "Ouvrir la discussion annexe",

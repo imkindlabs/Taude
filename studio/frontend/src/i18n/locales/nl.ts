@@ -277,6 +277,11 @@ export const nl = {
       activityRunning: "Bezig",
       activityFailed: "{count} mislukt",
       activityFinished: "{count} klaar",
+      terminal: "Terminal",
+      terminalDescription: "Je eigen opdrachtregel in deze map",
+      terminalPut: "In de terminal zetten",
+      terminalEnded: "De opdrachtregel is beëindigd. Druk op Enter voor een nieuwe.",
+      terminalFailed: "De opdrachtregel kon niet starten",
       activityClear: "Afgeronde wissen",
       editsDescription: "Bestanden die deze chat in zijn project heeft gewijzigd",
       editsEmpty: "Nog geen wijzigingen in deze chat",
@@ -2226,6 +2231,10 @@ export const nl = {
         openSidePanelChanges: {
           label: "Wijzigingen openen in het zijpaneel",
           description: "Bestanden die deze chat in zijn project heeft gewijzigd",
+        },
+        openSidePanelTerminal: {
+          label: "De terminal openen in het zijpaneel",
+          description: "Je eigen opdrachtregel in deze map",
         },
         openSidePanelSideChat: {
           label: "Zijchat openen",

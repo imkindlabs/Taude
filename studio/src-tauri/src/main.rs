@@ -63,6 +63,7 @@ mod spellcheck_language;
 mod staged_update;
 mod studio_home;
 mod tcp_listeners;
+mod terminal;
 mod update;
 mod webview_permissions;
 mod window_visibility;
@@ -2886,6 +2887,11 @@ fn main() {
             set_close_to_tray,
             keep_awake::get_keep_awake,
             keep_awake::set_keep_awake,
+            terminal::terminal_open,
+            terminal::terminal_write,
+            terminal::terminal_seen,
+            terminal::terminal_resize,
+            terminal::terminal_close,
             get_launch_at_login,
             set_launch_at_login,
             get_tray_icon_visible,

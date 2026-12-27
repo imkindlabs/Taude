@@ -14,10 +14,13 @@ import {
   usePanelRunning,
   useSurfaceHost,
 } from "@/features/browser/surfaces";
+import { useIsAccountOwner } from "@/features/auth";
 import { useShortcut } from "@/features/settings";
+import { isTauri } from "@/lib/api-base";
 import {
   ActivityIcon,
   CheckListIcon,
+  CommandLineIcon,
   FolderLibraryIcon,
   ComputerTerminal01Icon,
   MessageCirclePlusIcon,
@@ -185,6 +188,33 @@ registerSurface("monitor", {
   ),
 });
 
+const TERMINAL = { surface: "terminal" } as const;
+const TerminalPanel = lazy(() => import("@/features/terminal").then((module) => ({ default: module.TerminalPanel })));
+
+function ProjectTerminal({ active }: { active: boolean }) {
+  const projectId = useFilesProjectId();
+  const { projects } = useChatProjects();
+  const project = projects.find(({ id }) => id === projectId);
+  return (
+    <Suspense fallback={null}>
+      <TerminalPanel folder={project?.workingFolder ?? project?.sandboxPath ?? ""} active={active} />
+    </Suspense>
+  );
+}
+
+// The shell runs on this computer, so it is for whoever sits at it.
+if (isTauri) {
+  registerSurface("terminal", {
+    icon: CommandLineIcon,
+    title: "browser.surfaces.terminal",
+    description: "browser.surfaces.terminalDescription",
+    empty: "browser.surfaces.terminalDescription",
+    shortcut: "openSidePanelTerminal",
+    useTarget: () => (useIsAccountOwner() ? TERMINAL : null),
+    component: ProjectTerminal,
+  });
+}
+
 const openView = (target: SurfaceTarget) => () =>
   useBrowserStore.getState().openSurface(target);
 const viewShortcut = (available: boolean) => ({
@@ -210,6 +240,7 @@ function WorkspaceShortcuts() {
     viewShortcut(host.useHasEdits()),
   );
   useShortcut("openSidePanelSideChat", openView(SIDE), viewShortcut(true));
+  useShortcut("openSidePanelTerminal", openView(TERMINAL), viewShortcut(isTauri && useIsAccountOwner()));
   useShortcut(
     "toggleSidePanel",
     () => useBrowserStore.getState().togglePanel(),

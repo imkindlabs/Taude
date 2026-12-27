@@ -277,6 +277,11 @@ export const vi = {
       activityRunning: "Đang chạy",
       activityFailed: "{count} thất bại",
       activityFinished: "{count} đã xong",
+      terminal: "Terminal",
+      terminalDescription: "Dòng lệnh của riêng bạn trong thư mục này",
+      terminalPut: "Đưa vào terminal",
+      terminalEnded: "Dòng lệnh đã kết thúc. Nhấn Enter để mở dòng lệnh mới.",
+      terminalFailed: "Không thể khởi động dòng lệnh",
       activityClear: "Xóa mục đã xong",
       editsDescription: "Các tệp mà cuộc trò chuyện này đã thay đổi trong dự án",
       editsEmpty: "Chưa có thay đổi nào trong cuộc trò chuyện này",
@@ -2211,6 +2216,10 @@ export const vi = {
         openSidePanelChanges: {
           label: "Mở Thay đổi trong bảng bên",
           description: "Các tệp mà cuộc trò chuyện này đã thay đổi trong dự án",
+        },
+        openSidePanelTerminal: {
+          label: "Mở terminal trong bảng bên",
+          description: "Dòng lệnh của riêng bạn trong thư mục này",
         },
         openSidePanelSideChat: {
           label: "Mở trò chuyện phụ",

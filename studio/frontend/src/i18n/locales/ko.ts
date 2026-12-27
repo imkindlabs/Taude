@@ -269,6 +269,11 @@ export const ko = {
       activityRunning: "실행 중",
       activityFailed: "{count}개 실패",
       activityFinished: "{count}개 완료",
+      terminal: "터미널",
+      terminalDescription: "이 폴더에서 쓰는 나만의 명령줄",
+      terminalPut: "터미널에 넣기",
+      terminalEnded: "명령줄이 종료되었습니다. Enter 키를 누르면 새로 시작합니다.",
+      terminalFailed: "명령줄을 시작할 수 없습니다",
       activityClear: "완료 항목 지우기",
       editsDescription: "이 채팅이 프로젝트에서 변경한 파일",
       editsEmpty: "이 채팅에는 아직 변경 사항이 없습니다",
@@ -2065,6 +2070,10 @@ export const ko = {
         openSidePanelChanges: {
           label: "사이드 패널에서 변경 사항 열기",
           description: "이 채팅이 프로젝트에서 변경한 파일",
+        },
+        openSidePanelTerminal: {
+          label: "사이드 패널에서 터미널 열기",
+          description: "이 폴더에서 쓰는 나만의 명령줄",
         },
         openSidePanelSideChat: {
           label: "사이드 채팅 열기",

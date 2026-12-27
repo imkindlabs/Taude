@@ -267,6 +267,11 @@ export const sv = {
       activityRunning: "Pågår",
       activityFailed: "{count} misslyckades",
       activityFinished: "{count} klara",
+      terminal: "Terminal",
+      terminalDescription: "Din egen kommandorad i den här mappen",
+      terminalPut: "Lägg i terminalen",
+      terminalEnded: "Kommandoraden har avslutats. Tryck på Enter för en ny.",
+      terminalFailed: "Kommandoraden kunde inte startas",
       activityClear: "Rensa klara",
       editsDescription: "Filer som den här chatten har ändrat i sitt projekt",
       editsEmpty: "Inga ändringar i den här chatten än",
@@ -2156,6 +2161,10 @@ export const sv = {
         openSidePanelChanges: {
           label: "Öppna ändringar i sidopanelen",
           description: "Filer som den här chatten har ändrat i sitt projekt",
+        },
+        openSidePanelTerminal: {
+          label: "Öppna terminalen i sidopanelen",
+          description: "Din egen kommandorad i den här mappen",
         },
         openSidePanelSideChat: {
           label: "Öppna sidochatt",

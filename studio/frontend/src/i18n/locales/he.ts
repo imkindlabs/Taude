@@ -270,6 +270,11 @@ export const he = {
       activityRunning: "פועל",
       activityFailed: "{count} נכשלו",
       activityFinished: "{count} הסתיימו",
+      terminal: "מסוף",
+      terminalDescription: "שורת הפקודה שלך בתיקייה הזו",
+      terminalPut: "הכנסה למסוף",
+      terminalEnded: "שורת הפקודה הסתיימה. יש להקיש Enter כדי לפתוח חדשה.",
+      terminalFailed: "לא ניתן היה להפעיל את שורת הפקודה",
       activityClear: "ניקוי שהסתיימו",
       editsDescription: "קבצים שהצ'אט הזה שינה בפרויקט שלו",
       editsEmpty: "אין עדיין שינויים בצ'אט הזה",
@@ -2119,6 +2124,10 @@ export const he = {
         openSidePanelChanges: {
           label: "פתיחת השינויים בחלונית הצד",
           description: "קבצים שהצ'אט הזה שינה בפרויקט שלו",
+        },
+        openSidePanelTerminal: {
+          label: "פתיחת המסוף בחלונית הצד",
+          description: "שורת הפקודה שלך בתיקייה הזו",
         },
         openSidePanelSideChat: {
           label: "פתיחת הצ'אט הצדדי",

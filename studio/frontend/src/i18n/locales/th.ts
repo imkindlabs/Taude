@@ -274,6 +274,11 @@ export const th = {
       activityRunning: "กำลังทำงาน",
       activityFailed: "ล้มเหลว {count} รายการ",
       activityFinished: "เสร็จแล้ว {count} รายการ",
+      terminal: "เทอร์มินัล",
+      terminalDescription: "บรรทัดคำสั่งของคุณเองในโฟลเดอร์นี้",
+      terminalPut: "ใส่ในเทอร์มินัล",
+      terminalEnded: "บรรทัดคำสั่งสิ้นสุดแล้ว กด Enter เพื่อเริ่มใหม่",
+      terminalFailed: "เริ่มบรรทัดคำสั่งไม่ได้",
       activityClear: "ล้างรายการที่เสร็จ",
       editsDescription: "ไฟล์ที่แชตนี้เปลี่ยนในโปรเจกต์",
       editsEmpty: "ยังไม่มีการเปลี่ยนแปลงในแชตนี้",
@@ -2139,6 +2144,10 @@ export const th = {
         openSidePanelChanges: {
           label: "เปิดการเปลี่ยนแปลงในแผงด้านข้าง",
           description: "ไฟล์ที่แชตนี้เปลี่ยนในโปรเจกต์",
+        },
+        openSidePanelTerminal: {
+          label: "เปิดเทอร์มินัลในแผงด้านข้าง",
+          description: "บรรทัดคำสั่งของคุณเองในโฟลเดอร์นี้",
         },
         openSidePanelSideChat: {
           label: "เปิดแชตข้าง",

@@ -277,6 +277,11 @@ export const fa = {
       activityRunning: "در حال اجرا",
       activityFailed: "{count} ناموفق",
       activityFinished: "{count} پایان‌یافته",
+      terminal: "ترمینال",
+      terminalDescription: "خط فرمان خودتان در این پوشه",
+      terminalPut: "قرار دادن در ترمینال",
+      terminalEnded: "خط فرمان پایان یافت. برای شروع دوباره Enter را بزنید.",
+      terminalFailed: "خط فرمان اجرا نشد",
       activityClear: "پاک کردن پایان‌یافته‌ها",
       editsDescription: "فایل‌هایی که این گفتگو در پروژه‌اش تغییر داد",
       editsEmpty: "هنوز تغییری در این گفتگو نیست",
@@ -2199,6 +2204,10 @@ export const fa = {
         openSidePanelChanges: {
           label: "باز کردن تغییرات در پنل کناری",
           description: "فایل‌هایی که این گفتگو در پروژه‌اش تغییر داد",
+        },
+        openSidePanelTerminal: {
+          label: "باز کردن ترمینال در پنل کناری",
+          description: "خط فرمان خودتان در این پوشه",
         },
         openSidePanelSideChat: {
           label: "باز کردن گفتگوی کناری",

@@ -269,6 +269,11 @@ export const de = {
       activityRunning: "Läuft",
       activityFailed: "{count} fehlgeschlagen",
       activityFinished: "{count} abgeschlossen",
+      terminal: "Terminal",
+      terminalDescription: "Deine eigene Befehlszeile in diesem Ordner",
+      terminalPut: "Ins Terminal übernehmen",
+      terminalEnded: "Die Befehlszeile wurde beendet. Drücke Enter für eine neue.",
+      terminalFailed: "Die Befehlszeile konnte nicht starten",
       activityClear: "Abgeschlossene ausblenden",
       editsDescription: "Dateien, die dieser Chat in seinem Projekt geändert hat",
       editsEmpty: "Noch keine Änderungen in diesem Chat",
@@ -2087,6 +2092,10 @@ export const de = {
         openSidePanelChanges: {
           label: "Änderungen in der Seitenleiste öffnen",
           description: "Dateien, die dieser Chat in seinem Projekt geändert hat",
+        },
+        openSidePanelTerminal: {
+          label: "Terminal in der Seitenleiste öffnen",
+          description: "Deine eigene Befehlszeile in diesem Ordner",
         },
         openSidePanelSideChat: {
           label: "Nebenchat in der Seitenleiste öffnen",

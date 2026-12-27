@@ -47,6 +47,7 @@ export type ShortcutId =
   | "openSidePanelFiles"
   | "openSidePanelChanges"
   | "openSidePanelSideChat"
+  | "openSidePanelTerminal"
   | "toggleSidePanel"
   | "toggleApiMonitor"
   | "toggleSidebar"
@@ -201,6 +202,8 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   def("openSidePanelFiles", "Ctrl+Alt+KeyF", { nonMacDefaultBinding: null }),
   def("openSidePanelChanges", "Ctrl+Alt+KeyC", { nonMacDefaultBinding: null }),
   def("openSidePanelSideChat", "Ctrl+Alt+KeyS", { nonMacDefaultBinding: null }),
+  // As in every editor; on a Mac too, where Cmd+` goes from window to window.
+  def("openSidePanelTerminal", "Ctrl+Backquote", { nonMacDefaultBinding: "Mod+Backquote" }),
   def("toggleSidePanel", "Ctrl+Alt+KeyB", { nonMacDefaultBinding: "Mod+Alt+KeyB" }),
   // ⌥⌘U is view source on macOS; off macOS U is taken by the two unread actions, so M for monitor.
   def("toggleApiMonitor", "Ctrl+Shift+KeyU", {
@@ -332,6 +335,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     "openSidePanelFiles",
     "openSidePanelChanges",
     "openSidePanelSideChat",
+    "openSidePanelTerminal",
     "toggleSidePanel",
   ]),
   group("other", [

@@ -269,6 +269,11 @@ export const ar = {
       activityRunning: "قيد التشغيل",
       activityFailed: "فشل {count}",
       activityFinished: "{count} مكتملة",
+      terminal: "الطرفية",
+      terminalDescription: "سطر أوامرك الخاص في هذا المجلد",
+      terminalPut: "وضع في الطرفية",
+      terminalEnded: "انتهى سطر الأوامر. اضغط Enter لبدء واحد جديد.",
+      terminalFailed: "تعذّر بدء سطر الأوامر",
       activityClear: "مسح المكتملة",
       editsDescription: "الملفات التي غيّرتها هذه المحادثة في مشروعها",
       editsEmpty: "لا توجد تغييرات في هذه المحادثة بعد",
@@ -2077,6 +2082,10 @@ export const ar = {
         openSidePanelChanges: {
           label: "فتح التغييرات في اللوحة الجانبية",
           description: "الملفات التي غيّرتها هذه المحادثة في مشروعها",
+        },
+        openSidePanelTerminal: {
+          label: "فتح الطرفية في اللوحة الجانبية",
+          description: "سطر أوامرك الخاص في هذا المجلد",
         },
         openSidePanelSideChat: {
           label: "فتح المحادثة الجانبية",

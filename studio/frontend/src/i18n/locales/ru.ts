@@ -269,6 +269,11 @@ export const ru = {
       activityRunning: "Выполняется",
       activityFailed: "С ошибкой: {count}",
       activityFinished: "Завершено: {count}",
+      terminal: "Терминал",
+      terminalDescription: "Ваша собственная командная строка в этой папке",
+      terminalPut: "Вставить в терминал",
+      terminalEnded: "Командная строка завершена. Нажмите Enter, чтобы открыть новую.",
+      terminalFailed: "Не удалось запустить командную строку",
       activityClear: "Очистить завершённые",
       editsDescription: "Файлы, которые этот чат изменил в своём проекте",
       editsEmpty: "В этом чате пока нет изменений",
@@ -2081,6 +2086,10 @@ export const ru = {
         openSidePanelChanges: {
           label: "Открыть изменения в боковой панели",
           description: "Файлы, которые этот чат изменил в своём проекте",
+        },
+        openSidePanelTerminal: {
+          label: "Открыть терминал в боковой панели",
+          description: "Ваша собственная командная строка в этой папке",
         },
         openSidePanelSideChat: {
           label: "Открыть побочный чат",

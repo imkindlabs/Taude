@@ -269,6 +269,11 @@ export const ptBR = {
       activityRunning: "Em execução",
       activityFailed: "{count} com falha",
       activityFinished: "{count} concluídas",
+      terminal: "Terminal",
+      terminalDescription: "Sua própria linha de comando nesta pasta",
+      terminalPut: "Colocar no terminal",
+      terminalEnded: "A linha de comando terminou. Pressione Enter para abrir outra.",
+      terminalFailed: "Não foi possível iniciar a linha de comando",
       activityClear: "Limpar concluídas",
       editsDescription: "Arquivos que este chat alterou no projeto",
       editsEmpty: "Nenhuma alteração neste chat ainda",
@@ -2081,6 +2086,10 @@ export const ptBR = {
         openSidePanelChanges: {
           label: "Abrir as alterações no painel lateral",
           description: "Arquivos que este chat alterou no projeto",
+        },
+        openSidePanelTerminal: {
+          label: "Abrir o terminal no painel lateral",
+          description: "Sua própria linha de comando nesta pasta",
         },
         openSidePanelSideChat: {
           label: "Abrir o chat lateral",
