@@ -225,3 +225,34 @@ def test_a_model_that_never_thinks_is_not_told_to(monkeypatch):
 def test_the_note_stands_beside_a_picture():
     content = turns._with_note([{"type": "image_url", "image_url": {"url": "data:"}}], "note")
     assert content[-1] == {"type": "text", "text": "note"} and len(content) == 2
+
+
+# --- Commands that go on behind the answers --------------------------------------------------------
+
+
+def test_what_runs_behind_a_chat_is_told_and_can_be_stopped(monkeypatch):
+    from core.inference import tool_tasks
+
+    thread, _message = turns.save_user_message(turn())
+    task = tool_tasks.ToolTask(
+        uid = "task-1", label = "bg-1", kind = "terminal", command = "npm run dev", account_id = tool_tasks._account_id(),
+        thread_id = thread["id"], session_id = None, state = "running",
+    )
+    task.tee("ready\n")
+    monkeypatch.setitem(tool_tasks._tasks, "task-1", task)
+
+    told = routes.background(thread["id"], 60, {})["tasks"]
+    assert [(t["id"], t["command"], t["state"], t["tail"]) for t in told] == [("task-1", "npm run dev", "running", "ready")]
+    assert routes.background("another", 60, {})["tasks"] == []
+    head = lambda: overview.thread_head(studio_db.get_chat_thread(thread["id"]), None)
+    assert head()["background"] == 1
+
+    # Only from its own chat.
+    with pytest.raises(routes.HTTPException) as gone:
+        routes.stop_background("another", "task-1", {})
+    assert gone.value.status_code == 404 and not task.proc_cancel.is_set()
+    routes.stop_background(thread["id"], "task-1", {})
+    assert task.proc_cancel.is_set()
+    task.state = "stopped"
+    task.done.set()
+    assert "background" not in head()

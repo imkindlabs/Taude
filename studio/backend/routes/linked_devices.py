@@ -389,6 +389,48 @@ def switch_skill(name: str, body: SkillSwitch, _device: dict = Depends(_this_dev
     return {"name": name, "on": changed["enabled"]}
 
 
+def _behind(task: Any, lines: int) -> dict:
+    from core.inference.tool_loop_controller import redact_studio_credentials
+
+    data = task.public(lines)
+    told = {
+        "id": data["id"],
+        "kind": data["kind"],
+        "command": redact_studio_credentials(data["command"]),
+        "state": data["state"],
+        "at": int(data["started_at"] * 1000),
+        "ms": int(data["elapsed_s"] * 1000),
+        "code": data["exit_code"],
+        "by": data["stopped_by"],
+        "lines": data["output_lines"],
+        "tail": redact_studio_credentials(data["tail"]) or None,
+    }
+    return {key: value for key, value in told.items() if value is not None}
+
+
+@device_router.get("/threads/{thread_id}/background")
+def background(
+    thread_id: str,
+    lines: Annotated[int, Query(ge = 0, le = 400)] = 60,
+    _device: dict = Depends(_this_device),
+) -> dict:
+    """The commands of a chat that went on running behind its answers, newest first."""
+    from core.inference.tool_tasks import thread_tasks
+
+    return {"tasks": [_behind(task, lines) for task in reversed(thread_tasks(thread_id))]}
+
+
+@device_router.post("/threads/{thread_id}/background/{task_id}/stop")
+def stop_background(thread_id: str, task_id: str, _device: dict = Depends(_this_device)) -> dict:
+    from core.inference.tool_tasks import get_task
+
+    task = get_task(task_id)
+    if task is None or task.thread_id != thread_id:
+        raise HTTPException(status_code = 404, detail = {"code": "no_task", "message": "It is over already."})
+    task.stop("user")
+    return _behind(task, 0)
+
+
 def _told() -> dict:
     from core import chat_memory
     from utils.device_sync_settings import get_client_preferences

@@ -28,7 +28,7 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (WATCH, "GET", rf"/api/linked/skills/{_ID}"),
     # A skill is a text that is on the computer already; the switch is for every chat there.
     (FULL, "PUT", rf"/api/linked/skills/{_ID}"),
-    (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older))?"),
+    (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older|background))?"),
     (WATCH, "GET", rf"/api/linked/threads/{_ID}/messages/{_ID}(/(whole|pictures/{_ID}))?"),
     (WATCH, "GET", r"/api/linked/search"),
     (WATCH, "PUT", r"/api/linked/me"),
@@ -36,6 +36,8 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice)"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork|keep)"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/queue/send"),
+    # Ending a command is what Stop does too.
+    (CHAT, "POST", rf"/api/linked/threads/{_ID}/background/{_ID}/stop"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}/queue/{_ID}"),
     (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),

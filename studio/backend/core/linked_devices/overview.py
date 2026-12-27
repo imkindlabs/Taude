@@ -321,6 +321,13 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
 # --- One chat ----------------------------------------------------------------------------------
 
 
+def running_behind(thread_id: str) -> int:
+    """How many commands of this chat still run although its answer went on without them."""
+    from core.inference.tool_tasks import thread_tasks
+
+    return sum(task.running() for task in thread_tasks(thread_id))
+
+
 def thread_head(thread: dict, project: Optional[dict]) -> dict:
     settings = thread.get("settings") if isinstance(thread.get("settings"), dict) else {}
     head = {
@@ -340,6 +347,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
             if isinstance(settings.get("mcpEnabledForChat"), bool)
             else None
         ),
+        "background": running_behind(thread["id"]) or None,
     }
     if project:
         head["project"] = {
@@ -408,7 +416,11 @@ async def follow_thread(thread_id: str, device_id: str) -> AsyncIterator[bytes]:
         while True:
             revision = (await _off_loop(studio_db.get_chat_history_revisions, [thread_id]))[1]
             running = await _off_loop(runs.list_active, thread_id)
-            now = (revision.get(thread_id), tuple((r["id"], r["status"]) for r in running))
+            now = (
+                revision.get(thread_id),
+                tuple((r["id"], r["status"]) for r in running),
+                running_behind(thread_id),
+            )
             asked = queue.revision(thread_id)
             if asked != queued_at:
                 queued_at = asked
