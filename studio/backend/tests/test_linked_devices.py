@@ -873,3 +873,16 @@ def test_a_running_model_goes_by_its_name_not_its_path(monkeypatch):
         assert "someone" not in json.dumps(seen)
     monkeypatch.setattr(turns, "loaded_model", lambda: None)
     assert turns.running_model() is None
+
+
+def test_a_chats_head_names_its_model_without_a_path():
+    from core.linked_devices import overview
+
+    def model(name):
+        return overview.thread_head({"id": "t", "modelId": name}, None)["model"]
+
+    assert model(r"C:\Users\someone\models\Qwen4-35B-Q4_K_M.gguf") == "Qwen4-35B-Q4_K_M"
+    assert model("unsloth/Qwen4-35B-GGUF") == "unsloth/Qwen4-35B-GGUF"
+    # A connection's id goes back to the computer as it is.
+    assert model("external::ab12::openai%2Fgpt-5") == "external::ab12::openai%2Fgpt-5"
+    assert model(None) == ""

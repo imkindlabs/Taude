@@ -683,7 +683,7 @@ fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
 fun ChatActions(app: Hub, place: Place, home: Home) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val talk = talkOf(remote, place.id)
-    val choice = choiceFor(app, place, talk.head)
+    val choice = choiceFor(app, place, talk)
     val used = talk.messages.lastOrNull { it.info?.used != null }?.info?.used
     val models = remote?.models?.collectAsStateWithLifecycle()?.value
     val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context

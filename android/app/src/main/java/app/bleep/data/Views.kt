@@ -192,9 +192,12 @@ fun isConnection(model: String) = model.startsWith("external::")
 
 /**
  * The model from the list that answers when [wanted] was picked some time ago. Null means the one that
- * runs on the computer. A provider taken away or a model stopped there must not leave a chat stuck.
+ * runs on the computer, or none when nothing runs there.
+ *
+ * What was said to a model on the computer never goes to a company's server because that model stopped,
+ * nor from one company to another: only a [fresh] chat takes the one connection there is by itself.
  */
-fun Models.settle(wanted: String?, running: Running?): Model? {
+fun Models.settle(wanted: String?, running: Running?, fresh: Boolean): Model? {
     val own = models.firstOrNull { it.id == wanted }
     return when {
         own != null && (own.loaded || own.from != null) -> own
@@ -202,8 +205,17 @@ fun Models.settle(wanted: String?, running: Running?): Model? {
         models.isEmpty() && wanted != null && isConnection(wanted) -> Model(wanted, wanted.substringAfterLast("::"), loaded = true, from = "")
         running?.id != null -> null
         // With only one to choose from there is nothing to ask.
-        else -> models.singleOrNull { it.loaded }
+        fresh && (wanted == null || isConnection(wanted)) -> models.singleOrNull { it.loaded }
+        else -> null
     }
+}
+
+/** The stopped model on the computer that would answer once it is started: the picked one, the one that answered [last], or the only one. */
+fun Models.stopped(wanted: String?, last: String?): Model? {
+    if (wanted != null && isConnection(wanted)) return null
+    val here = models.filter { it.from == null && !it.loaded }
+    fun called(name: String?) = name?.let { here.firstOrNull { model -> model.id == it || model.id.substringAfterLast('/') == it.substringAfterLast('/') } }
+    return called(wanted) ?: called(last) ?: here.singleOrNull()
 }
 
 @Serializable

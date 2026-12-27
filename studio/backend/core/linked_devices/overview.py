@@ -12,6 +12,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, AsyncIterator, Optional
 
+from core.inference.model_ids import public_model_id
 from core.linked_devices import queue, view
 from core.linked_devices.folding import RunFold, fold_run, is_unsaved
 from state import run_subscribers
@@ -181,7 +182,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
             "id": thread["id"],
             "title": thread.get("title") or "New chat",
             "at": int(thread.get("updatedAt") or thread.get("createdAt") or 0),
-            "model": thread.get("modelId") or "",
+            "model": public_model_id(thread.get("modelId")) or "",
             "state": "failed" if last.get("failed") else "idle",
             "line": last.get("text") or "",
         }
@@ -306,7 +307,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
     head = {
         "id": thread["id"],
         "title": thread.get("title") or "New chat",
-        "model": thread.get("modelId") or "",
+        "model": public_model_id(thread.get("modelId")) or "",
         "at": int(thread.get("updatedAt") or thread.get("createdAt") or 0),
         "archived": bool(thread.get("archived")),
         "effort": settings.get("reasoningEffort"),

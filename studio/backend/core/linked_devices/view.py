@@ -10,6 +10,7 @@ import json
 import re
 from typing import Any, Optional
 
+from core.inference.model_ids import display_model_name
 from core.linked_devices.folding import RunFold, split_thinking
 
 RESULT_CHARS = 6_000
@@ -179,7 +180,7 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
     if running:
         # The numbers change with every word; the phone counts for itself until they are final.
         name = fold.model if fold is not None else None
-        return {"model": name} if name else {}
+        return {"model": display_model_name(name)} if name else {}
     details = metadata.get("responseDetails")
     details = details if isinstance(details, dict) else {}
     timing = metadata.get("timing") if isinstance(metadata.get("timing"), dict) else {}
@@ -187,7 +188,7 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
     server = server if isinstance(server, dict) else {}
     usage = metadata.get("contextUsage") if isinstance(metadata.get("contextUsage"), dict) else {}
     out: dict = {
-        "model": details.get("modelLabel") or details.get("modelId"),
+        "model": details.get("modelLabel") or display_model_name(details.get("modelId")),
         "provider": details.get("providerName"),
         "ms": details.get("durationMs") or timing.get("totalStreamTime"),
         "tps": timing.get("tokensPerSecond") or server.get("predicted_per_second"),
@@ -201,7 +202,7 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
         out["incomplete"] = str(incomplete["reason"])
     if fold is not None:
         timings, used = fold.timings or {}, fold.usage or {}
-        out["model"] = out["model"] or fold.model
+        out["model"] = out["model"] or display_model_name(fold.model)
         out["tps"] = out["tps"] or timings.get("predicted_per_second")
         out["tokens"] = out["tokens"] or used.get("completion_tokens")
         if fold.started_at and fold.last_at:

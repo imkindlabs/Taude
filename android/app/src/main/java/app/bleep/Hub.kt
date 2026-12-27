@@ -465,7 +465,7 @@ class Hub(val app: Application) {
         val own = source.talk(out.thread).value.head?.model?.takeIf(::isConnection)
         val wanted = out.turn.model ?: own
         val running = source.home.value.model ?: source.models.value.now
-        val settled = source.models.value.settle(wanted, running)
+        val settled = source.models.value.settle(wanted, running, fresh = out.turn.threadId == null)
         return when {
             settled == null -> if (wanted == null) null else running?.id
             settled.id == own && out.turn.model == null -> null

@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import app.bleep.data.stopped
 import androidx.compose.foundation.content.hasMediaType
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -226,11 +227,12 @@ private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier
 
 // --- The box -----------------------------------------------------------------------------------------
 
-/** What will answer the next message, and how hard it will think. */
-class Choice(val id: String?, val name: String, val levels: List<String>, val effort: String?, val sees: Boolean, val connection: Boolean)
+/** What will answer the next message, and how hard it will think. Without an [id] nothing can answer yet, unless [stopped] is started. */
+class Choice(val id: String?, val name: String, val levels: List<String>, val effort: String?, val sees: Boolean, val connection: Boolean, val stopped: Model? = null)
 
 @Composable
-fun choiceFor(app: Hub, place: Place, head: ThreadHead?): Choice {
+fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
+    val head = talk.head
     val remote by app.remote.collectAsStateWithLifecycle()
     val settings by app.settings.collectAsStateWithLifecycle()
     val picks by app.picks.collectAsStateWithLifecycle()
@@ -238,14 +240,18 @@ fun choiceFor(app: Hub, place: Place, head: ThreadHead?): Choice {
     val running = remote?.me?.collectAsStateWithLifecycle()?.value?.model ?: models?.now
     val open = place.kind == Place.CHAT
     val wanted = if (open) picks[place.id] ?: head?.model?.takeIf(::isConnection) else settings.model
-    val model = models?.settle(wanted, running)
+    val model = models?.settle(wanted, running, fresh = !open)
     val levels = model?.efforts ?: running?.efforts ?: emptyList()
     val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
     return Choice(
         model?.id ?: running?.id, modelName(model?.let { it.name.ifBlank { it.id } } ?: running?.name ?: running?.id ?: ""), levels,
         effort?.takeIf { it in levels } ?: if (levels.isEmpty()) null else "medium".takeIf { it in levels } ?: levels.last(),
         model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id),
-    ).let { if (model == null && running?.id == null) Choice(null, "Choose a model", emptyList(), null, false, false) else it }
+    ).let {
+        if (model != null || running?.id != null) return@let it
+        val stopped = models?.stopped(wanted, talk.messages.lastOrNull { one -> one.info?.model != null }?.info?.model)
+        Choice(null, stopped?.let { one -> modelName(one.name.ifBlank { one.id }) } ?: "Choose a model", emptyList(), null, stopped?.sees ?: false, false, stopped)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -272,15 +278,33 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val outgoing by app.outgoing.collectAsStateWithLifecycle()
     val run = talk.run
     val working = open && (run != null || outgoing.any { it.thread == place.id && it.problem == null && !it.waiting })
-    val choice = choiceFor(app, place, talk.head)
+    val choice = choiceFor(app, place, talk)
+    val starting by app.starting.collectAsStateWithLifecycle()
     val mayWrite = remote?.mayWrite != false
     val ears = rememberEars(app)
     val folded = frame.reading && draft.empty && ask == null && !focused && !ears.on
     val fold by animateFloatAsState(if (folded) 1f else 0f, spring(0.92f, 520f), label = "fold")
     val context = LocalContext.current
 
+    val box = rememberAnchor()
     fun send(other: Boolean = false) {
         if (app.draft(key).empty) return
+        // Nothing can answer: say so here, before the message leaves the box.
+        if (choice.id == null && !working && remote?.models?.value?.models?.isNotEmpty() == true) {
+            val stopped = choice.stopped
+            when {
+                starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
+                stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
+                remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone may not start one.")
+                else -> app.stage.open { layer ->
+                    StartModel(app, layer, stopped, sends = true) {
+                        // Whoever went on to something else in the meantime is not pulled back.
+                        if (app.places.value.now == place) app.send(place) else app.stage.say("${modelName(stopped.name.ifBlank { stopped.id })} is running. Your message is still in its box.")
+                    }
+                }
+            }
+            return
+        }
         feel.catch()
         frame.reading = false
         val now = settings.sendAtOnce != other
@@ -293,7 +317,6 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         keys.clearFocus()
     }
 
-    val box = rememberAnchor()
     Column(
         Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line).writesInto(focus, mayWrite)
             .contentReceiver { content ->
@@ -363,6 +386,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lines = 1)
+                    if (choice.stopped != null) Words(if (starting?.id == choice.stopped.id) "Starting" else "Not running", Modifier.padding(start = 6.dp), Type.small, colors.soft, 1)
                     if (choice.effort != null) {
                         val highest = choice.levels.size > 2 && choice.effort == choice.levels.last()
                         Words(effortName(choice.effort, choice.levels), Modifier.padding(start = 6.dp), Type.small, if (highest) colors.logo else colors.soft, 1)
@@ -544,8 +568,7 @@ val MODES = listOf(
 private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
-    val head = talkOf(remote, if (open) place.id else "").head
-    val choice = choiceFor(app, place, head)
+    val choice = choiceFor(app, place, talkOf(remote, if (open) place.id else ""))
     val models = remote?.models?.collectAsStateWithLifecycle()?.value?.models ?: emptyList()
     var starting by remember { mutableStateOf<Model?>(null) }
     LaunchedEffect(remote) { runCatching { remote?.refreshModels() } }
@@ -580,12 +603,12 @@ private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
 }
 
 @Composable
-fun StartModel(app: Hub, layer: Layer, model: Model, then: () -> Unit = {}) {
+fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, then: () -> Unit = {}) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val now = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     Question(
         layer, "Start ${modelName(model.name.ifBlank { model.id })}?",
-        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on your computer." else "It loads on your computer. That can take a minute.",
+        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on your computer." else if (sends) "Your message goes to it as soon as it runs. That can take a minute." else "It loads on your computer. That can take a minute.",
         "Start", { app.startModel(model, then) },
     )
 }

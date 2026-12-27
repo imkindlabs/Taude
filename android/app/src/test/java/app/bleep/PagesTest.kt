@@ -3,6 +3,7 @@
 
 package app.bleep
 
+import app.bleep.data.stopped
 import app.bleep.data.ImageState
 import app.bleep.data.Machine
 import app.bleep.data.Model
@@ -32,12 +33,36 @@ class PagesTest {
         val far = Model("external::a::one", "one", loaded = true, from = "A")
         val here = Model("own", "own", loaded = false)
         val running = Running("own")
-        assertEquals(far, Models(listOf(far, here)).settle(far.id, running))
-        assertNull(Models(listOf(here)).settle(far.id, running))
-        assertNull(Models(listOf(far, here)).settle(here.id, Running("other")))
-        assertEquals(far, Models(listOf(far, here)).settle("external::gone::x", null))
-        assertEquals("external::b::two", Models().settle("external::b::two", null)?.id)
-        assertNull(Models(listOf(far, far.copy(id = "external::a::two"))).settle(null, null))
+        assertEquals(far, Models(listOf(far, here)).settle(far.id, running, fresh = false))
+        assertNull(Models(listOf(here)).settle(far.id, running, fresh = false))
+        assertNull(Models(listOf(far, here)).settle(here.id, Running("other"), fresh = false))
+        assertEquals("external::b::two", Models().settle("external::b::two", null, fresh = false)?.id)
+    }
+
+    @Test
+    fun `a chat never goes to a company by itself`() {
+        val far = Model("external::a::one", "one", loaded = true, from = "A")
+        val here = Model("maker/Small-GGUF", "Small-GGUF", loaded = false)
+        val all = Models(listOf(far, here))
+        // The model on the computer stopped, or another company answered before.
+        assertNull(all.settle(null, null, fresh = false))
+        assertNull(all.settle("external::gone::x", null, fresh = false))
+        // A new chat has said nothing yet, and the box shows who will answer. A model picked on the computer stays the choice.
+        assertEquals(far, all.settle(null, null, fresh = true))
+        assertNull(all.settle(here.id, null, fresh = true))
+        assertNull(Models(listOf(far, far.copy(id = "external::a::two"))).settle(null, null, fresh = true))
+    }
+
+    @Test
+    fun `the stopped model is offered`() {
+        val far = Model("external::a::one", "one", loaded = true, from = "A")
+        val small = Model("maker/Small-GGUF", "Small-GGUF")
+        val big = Model("maker/Big-GGUF", "Big-GGUF")
+        assertEquals(big, Models(listOf(far, small, big)).stopped(null, "Big-GGUF"))
+        assertEquals(small, Models(listOf(far, small, big)).stopped(small.id, "Big-GGUF"))
+        assertEquals(small, Models(listOf(far, small)).stopped(null, null))
+        assertNull(Models(listOf(far, small, big)).stopped(null, null))
+        assertNull(Models(listOf(far, small)).stopped("external::gone::x", null))
     }
 
     @Test
