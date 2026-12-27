@@ -3,10 +3,6 @@
 
 package app.bleep.ui
 
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
@@ -16,6 +12,7 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
@@ -30,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -40,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -67,16 +66,23 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -89,6 +95,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
@@ -112,8 +119,14 @@ val hub: Hub @Composable get() = LocalHub.current
 class Frame {
     val menu = Slide()
 
-    /** The person reads: the bar slides away and the message box folds to one row. */
+    /** The person reads: the bar slides away. */
     var reading by mutableStateOf(false)
+
+    /** Something is being written, so what belongs to a message shows around the box. */
+    var writing by mutableStateOf(false)
+
+    /** The large name of a page: 0 in full, 1 gone into the header because the page was moved up. */
+    var shrunk by mutableFloatStateOf(0f)
 
     /** How much of a page's end lies under the box and the bar. */
     var covered by mutableIntStateOf(0)
@@ -159,6 +172,7 @@ fun BleepScreen(app: Hub) {
         frame.reading = false
         // Going somewhere is for looking around; a tap on the box brings the keyboard back.
         focus.clearFocus()
+        frame.shrunk = 0f
         if (frame.menu.open) frame.menu.set(false)
     }
 
@@ -215,9 +229,12 @@ fun BleepScreen(app: Hub) {
                     }.background(look.ground),
                 ) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                        Header(app, places, home, onMenu = toggle)
+                        val large = largeName(places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { LocalConfiguration.current.screenHeightDp >= 480 }
+                        Header(app, places, home, large, onMenu = toggle)
+                        LargeName(large, frame)
                         Box(
-                            Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(look.page),
+                            Modifier.fillMaxSize().then(if (large != null) Modifier.nestedScroll(shrinking(frame)) else Modifier)
+                                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(look.page),
                         ) {
                             Pages(app, places, enabled = !app.stage.covered && open == 0f) { place -> PageBody(app, place, home) }
                             Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
@@ -321,28 +338,83 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
 
 // --- The header --------------------------------------------------------------------------------------
 
+/** Pages that are a place of their own say their name in large letters over the page. A chat has its own name in the header. */
+private fun largeName(place: Place, home: Home, linked: Boolean, computer: String): String? = when {
+    place.kind == Place.SETTINGS -> settingsTitle(place.id) ?: "Settings"
+    place.kind == Place.PROJECT -> home.projects.firstOrNull { it.id == place.id }?.name ?: place.title.ifBlank { "Project" }
+    place.kind != Place.START || place.tab == Tabs.CHAT || !linked -> null
+    // This page is about one computer, so it bears its name.
+    place.tab == Tabs.COMPUTER -> computer.ifBlank { tabName(place.tab) }
+    else -> tabName(place.tab)
+}
+
+private val LARGE = 54.dp
+
 @Composable
-private fun Header(app: Hub, places: Places, home: Home, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(headerHeight())) {
-    val roomy = maxWidth >= 380.dp
-    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        val outerLeft = RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp, topEnd = 4.dp, bottomEnd = 4.dp)
-        val inner = RoundedCornerShape(4.dp)
-        val outerRight = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 10.dp, bottomEnd = 10.dp)
-        val ahead = roomy || places.canGoForward
-        Row(Modifier.animateContentSize(spring(0.9f, 600f)), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(Icons.Menu, "Menu", onMenu, fill = look.card, shape = outerLeft)
-            Spacer(Modifier.width(2.dp))
-            Arrow(app, places, forward = false, if (ahead) inner else outerRight)
-            if (ahead) {
-                Spacer(Modifier.width(2.dp))
-                Arrow(app, places, forward = true, outerRight)
+private fun LargeName(name: String?, frame: Frame) {
+    var last by remember { mutableStateOf(name) }
+    if (name != null) last = name
+    val there by animateFloatAsState(if (name != null) 1f else 0f, spring(0.95f, 600f), label = "large")
+    val grown = LARGE * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Box(
+        Modifier.fillMaxWidth().clipToBounds().layout { item, room ->
+            val placed = item.measure(room)
+            val tall = grown.toPx() * there * (1f - frame.shrunk)
+            layout(placed.width, tall.roundToInt()) { placed.place(0, (tall - grown.toPx()).roundToInt()) }
+        }.height(grown).graphicsLayer { alpha = (there * (1f - frame.shrunk * 1.6f)).coerceIn(0f, 1f) }.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+        Alignment.BottomStart,
+    ) { Words(last.orEmpty(), Modifier.semantics { heading() }, Type.big, lines = 1) }
+}
+
+/** Moving the page up first takes the large name away; it comes back at the very top. */
+@Composable
+private fun shrinking(frame: Frame): NestedScrollConnection {
+    val tall = with(LocalDensity.current) { LARGE.toPx() }
+    return remember(frame, tall) {
+        object : NestedScrollConnection {
+            fun move(by: Float): Offset {
+                val before = frame.shrunk
+                val next = (before - by / tall).coerceIn(0f, 1f)
+                if (next == before) return Offset.Zero
+                frame.shrunk = next
+                return Offset(0f, (before - next) * tall)
+            }
+
+            override fun onPreScroll(available: Offset, source: NestedScrollSource) = if (available.y < 0) move(available.y) else Offset.Zero
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = if (available.y > 0) move(available.y) else Offset.Zero
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                val at = frame.shrunk
+                if (at > 0f && at < 1f) animate(at, if (at > 0.5f) 1f else 0f, animationSpec = spring(1f, 500f)) { now, _ -> frame.shrunk = now }
+                return Velocity.Zero
             }
         }
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home) }
-        Row(Modifier.padding(start = 6.dp)) { HeaderActions(app, places.now, home) }
     }
 }
+
+@Composable
+private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(headerHeight())) {
+    val roomy = maxWidth >= 360.dp
+    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        val ahead = roomy || places.canGoForward
+        Row(Modifier.animateContentSize(spring(0.9f, 600f)), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 23.dp)
+            Spacer(Modifier.width(2.dp))
+            Arrow(app, places, forward = false, joined(first = false, last = !ahead))
+            if (ahead) {
+                Spacer(Modifier.width(2.dp))
+                Arrow(app, places, forward = true, joined(first = false, last = true))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
+        Row(Modifier.padding(start = 8.dp)) { HeaderActions(app, places.now, home) }
+    }
+}
+
+/** How high the buttons in the header are. */
+val KEY = 46.dp
 
 @Composable
 private fun Arrow(app: Hub, places: Places, forward: Boolean, shape: RoundedCornerShape) {
@@ -352,7 +424,7 @@ private fun Arrow(app: Hub, places: Places, forward: Boolean, shape: RoundedCorn
     IconButton(
         if (forward) Icons.ChevronRight else Icons.ChevronLeft, if (forward) "Forward" else "Back",
         { if (forward) app.forward() else app.back() },
-        Modifier.anchor(at), fill = look.card, shape = shape, enabled = can,
+        Modifier.anchor(at), fill = look.knob, shape = shape, enabled = can, size = KEY, wide = 38.dp, iconSize = 22.dp,
         onHold = {
             feel.hold()
             app.stage.open { layer -> PlacesWindow(app, layer, at, forward) }
@@ -398,10 +470,11 @@ fun tabIcon(tab: String): ImageVector = when (tab) {
 
 /** Two lines fit in it at any size of letters. */
 @Composable
-private fun headerHeight(): Dp = with(LocalDensity.current) { maxOf(56.dp, Type.title.lineHeight.toDp() + Type.tiny.lineHeight.toDp() + 8.dp) }
+private fun headerHeight(): Dp = with(LocalDensity.current) { maxOf(66.dp, Type.title.lineHeight.toDp() + Type.note.lineHeight.toDp() + 12.dp) }
 
 @Composable
-private fun HeaderTitle(app: Hub, place: Place, home: Home) {
+private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
+    val frame = LocalFrame.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val reach = reachNow()
     val name = remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()
@@ -412,16 +485,18 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home) {
         Reach.AWAY -> "Can't be reached"
         Reach.UNLINKED -> "No longer linked"
     }
+    val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }
     when {
+        // How the computer stands is only worth a word when something is not right.
+        large != null && reach != Reach.HERE && remote != null && place.kind != Place.SETTINGS -> TwoLines(name, state, reach, open)
+        large != null -> Box(Modifier.graphicsLayer { alpha = ((frame.shrunk - 0.5f) * 2f).coerceIn(0f, 1f) }) { TwoLines(large, null) }
         place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(place.id))
         place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reach == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
         remote == null -> TwoLines(if (place.tab == Tabs.COMPUTER) "Computer" else "", null)
         place.tab == Tabs.FILES -> TwoLines("Files", if (reach == Reach.HERE) name else state)
         place.tab == Tabs.CHAT -> if (reach != Reach.HERE) TwoLines(name, state, reach)
-        else -> TwoLines(if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) name else tabName(place.tab), state, if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) reach else null) {
-            app.stage.open { layer -> ComputersSheet(app, layer) }
-        }
+        else -> TwoLines(if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) name else tabName(place.tab), state, if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) reach else null, open)
     }
 }
 
@@ -443,7 +518,7 @@ fun TwoLines(title: String, detail: String?, reach: Reach? = null, onClick: (() 
         }
         Words(title, Modifier.semantics { heading() }, Type.title, lines = 1)
     }
-    if (!detail.isNullOrBlank()) Words(detail, style = Type.tiny, color = look.soft, lines = 1)
+    if (!detail.isNullOrBlank()) Words(detail, style = Type.note, color = look.soft, lines = 1)
 }
 
 @Composable
@@ -453,7 +528,7 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
         place.kind == Place.CHAT -> ChatActions(app, place, home)
         !linked || place.kind == Place.SETTINGS -> {}
         place.tab == Tabs.CODE -> CodeActions(app)
-        place.tab == Tabs.CHAT -> IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.card)
+        place.tab == Tabs.CHAT -> IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 22.dp)
         place.tab == Tabs.IMAGES -> ImagesActions(app)
     }
 }
@@ -478,7 +553,7 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
         modifier.fillMaxWidth().onSizeChanged { if (!frame.reading) frame.covered = it.height }
             .drawWithContent {
                 // The page fades away under the box instead of ending at an edge.
-                drawRect(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.18f to page.copy(alpha = 0.92f), 0.4f to page, startY = 0f, endY = size.height))
+                drawRect(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.6f to page.copy(alpha = 0.9f), 1f to page, startY = 0f, endY = 30.dp.toPx()))
                 drawContent()
             }
             .padding(bottom = with(density) { maxOf(nav, ime).toDp() }),
@@ -494,7 +569,7 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
                 place.kind == Place.START && place.tab == Tabs.IMAGES -> ImageBox(app)
             }
         }
-        Box(Modifier.fillMaxWidth().height(64.dp * bar + 8.dp * (1f - bar)).graphicsLayer { alpha = bar }) {
+        Box(Modifier.fillMaxWidth().height(66.dp * bar + 10.dp * (1f - bar)).graphicsLayer { alpha = bar }) {
             if (bar > 0f) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).offset { IntOffset(0, ((1f - bar) * 24.dp.toPx()).roundToInt()) })
         }
     }
@@ -533,7 +608,7 @@ private fun NeedsYou(app: Hub, place: Place, home: Home) {
  * tab under the finger opens on letting go. Lifting far above the bar changes nothing.
  */
 @Composable
-private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 12.dp).height(56.dp)) {
+private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 14.dp).height(46.dp)) {
     val feel = touch
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -550,8 +625,8 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
         if (tab == place.tab && place.kind == Place.START) frame.write++ else app.openTab(tab)
     }
     Box(
-        Modifier.offset { IntOffset((box.value * slot + (slot - 72.dp.toPx()) / 2).roundToInt(), 4.dp.roundToPx()) }
-            .size(72.dp, 48.dp).clip(Box14).background(look.raised),
+        Modifier.offset { IntOffset((box.value * slot + (slot - 68.dp.toPx()) / 2).roundToInt(), 0) }
+            .size(68.dp, 46.dp).clip(Box14).background(look.raised),
     )
     Row(
         Modifier.fillMaxSize().pointerInput(tabs, slot) {
@@ -601,16 +676,34 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 },
                 Alignment.Center,
             ) {
-                // The name takes its place under the icon as the box arrives.
-                Sign(tabIcon(tab), Modifier.offset(y = (-8).dp * close * (1f - lift)), lerp(look.soft, look.ink, close), 22.dp - 2.dp * close)
-                if (i == near) Words(
-                    name, Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).graphicsLayer {
-                        translationX = (box.value - i) * slot * lift
-                        translationY = -lift * with(density) { 56.dp.toPx() }
-                        alpha = (if (lift > 0.02f) 1f else ((close - 0.5f) * 2f)).coerceIn(0f, 1f)
+                // The sign fills as the box arrives. While a finger slides along the bar, the name stands above it.
+                TabSign(tab, close)
+                if (i == near && lift > 0.02f) Words(
+                    name, Modifier.graphicsLayer {
+                        translationX = (box.value - i) * slot
+                        translationY = -lift * with(density) { 50.dp.toPx() }
+                        alpha = lift.coerceIn(0f, 1f)
                     }, Type.tab,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun TabSign(tab: String, chosen: Float) = Box(Modifier.size(24.dp)) {
+    if (chosen < 1f) Sign(tabIcon(tab), Modifier.graphicsLayer { alpha = 1f - chosen }, look.soft, 24.dp)
+    if (chosen > 0f) {
+        val (whole, cut) = when (tab) {
+            Tabs.CODE -> Icons.CodeOn to Icons.CodeCut
+            Tabs.IMAGES -> Icons.ImagesOn to Icons.ImagesCut
+            Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
+            Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
+            else -> Icons.ChatOn to Icons.ChatCut
+        }
+        Box(Modifier.graphicsLayer { alpha = chosen }) {
+            Sign(whole, size = 24.dp)
+            Sign(cut, color = look.raised, size = 24.dp)
         }
     }
 }

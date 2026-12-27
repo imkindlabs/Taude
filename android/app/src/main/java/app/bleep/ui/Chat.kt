@@ -3,15 +3,10 @@
 
 package app.bleep.ui
 
-import app.bleep.text.Markdown
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.animation.SizeTransform
-import app.bleep.data.ThreadProject
-import app.bleep.data.Picture
 import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -69,6 +64,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -83,7 +80,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,12 +92,16 @@ import app.bleep.data.Draft
 import app.bleep.data.Home
 import app.bleep.data.Message
 import app.bleep.data.Part
+import app.bleep.data.Picture
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
 import app.bleep.data.Tabs
+import app.bleep.data.ThreadProject
 import app.bleep.line.NotReached
 import app.bleep.nav.Place
+import app.bleep.text.Markdown
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -229,11 +232,11 @@ fun ChatPage(app: Hub, place: Place) {
         }
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))
         AnimatedVisibility(
-            away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = under + 8.dp),
+            away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomCenter).padding(bottom = under - 8.dp),
             enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.8f), exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
         ) {
             Box {
-                Box(Modifier.size(40.dp).boxed(look.card, look.line, SmallBox).clickable(role = Role.Button) {
+                Box(Modifier.size(42.dp).boxed(look.window, look.line, SmallBox).clickable(role = Role.Button) {
                     feel.tick()
                     frame.reading = false
                     scope.launch {
@@ -297,8 +300,8 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
     Column(Modifier.widthIn(max = (wide - 40.dp) * 0.82f), Arrangement.spacedBy(6.dp), Alignment.End) {
         pictures()
         if (text.isNotBlank() || quotes.isNotEmpty()) Column(
-            Modifier.clip(Box14).background(look.raised).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
-                .animateContentSize(spring(0.95f, 600f)).padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.clip(RoundedCornerShape(18.dp)).background(look.bubble).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
+                .animateContentSize(spring(0.95f, 600f)).padding(horizontal = 16.dp, vertical = 11.dp),
         ) {
             quotes.forEach { quote ->
                 Row(Modifier.padding(bottom = 8.dp)) {
@@ -476,7 +479,7 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
             }
             Spacer(Modifier.weight(1f))
             val speed = message.info?.tps?.takeIf { it > 0 }?.let { if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it) }
-            Words(listOfNotNull(speed, "(${ago(message.at + (message.info?.ms?.toLong() ?: 0))})").joinToString("  "), style = Type.tiny, color = look.soft, lines = 1)
+            Words(listOfNotNull(speed, "(${ago(message.at + (message.info?.ms?.toLong() ?: 0))})").joinToString("  "), style = Type.note, color = look.faint, lines = 1)
         }
     }
 }
@@ -695,22 +698,22 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
     val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context
     if (used != null && size != null && size > 0) {
         val share = (used / size.toFloat()).coerceIn(0f, 1f)
-        val color = if (share >= 0.9f) look.warn else look.ink
+        val color = if (share >= 0.9f) look.warn else look.blueFill
         val rest = look.pressed
-        Box(Modifier.size(40.dp).clip(SmallBox).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
-            Canvas(Modifier.size(20.dp)) {
+        Box(Modifier.size(KEY).clip(joined(first = true, last = false)).background(look.knob).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
+            Canvas(Modifier.size(30.dp)) {
                 val wide = Stroke(3.dp.toPx(), cap = StrokeCap.Butt)
                 val inset = 1.5.dp.toPx()
-                val area = Size(size.toPxBox(this.size.width), size.toPxBox(this.size.height))
+                val area = Size(this.size.width - 2 * inset, this.size.height - 2 * inset)
                 drawArc(rest, 0f, 360f, false, Offset(inset, inset), area, style = wide)
                 drawArc(color, -90f, 360f * share, false, Offset(inset, inset), area, style = wide)
             }
+            Words("${(share * 100).roundToInt()}", style = Type.tiny.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), lines = 1)
         }
+        Spacer(Modifier.width(2.dp))
     }
-    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.card)
+    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.knob, shape = joined(first = used == null || size == null || size <= 0, last = true), size = KEY, iconSize = 22.dp)
 }
-
-private fun Long.toPxBox(whole: Float) = whole * 17f / 20f
 
 @Composable
 private fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {

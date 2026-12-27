@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -66,6 +67,7 @@ import app.bleep.data.Row as Chat
 import app.bleep.data.Tabs
 import app.bleep.nav.Place
 import app.bleep.nav.Places
+import app.bleep.text.Markdown
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
@@ -161,11 +163,11 @@ private fun RowMenu(app: Hub, layer: Layer, chat: Chat) = Sheet(layer, chat.titl
 // --- A row ---------------------------------------------------------------------------------------------
 
 @Composable
-fun ChatSign(chat: Chat, small: Boolean = false) = when (chat.state) {
-    Chat.ASK -> StateSquare(look.blue)
-    Chat.WORK -> StateSquare(look.soft, breathing = true)
-    Chat.FAILED -> StateSquare(look.warn)
-    else -> if (chat.pinned) Sign(Icons.Pin, color = look.faint, size = if (small) 13.dp else 14.dp) else Box(Modifier.size(8.dp))
+fun ChatSign(chat: Chat, modifier: Modifier = Modifier) = when (chat.state) {
+    Chat.ASK -> StateSquare(look.blue, modifier = modifier)
+    Chat.WORK -> StateSquare(look.ink, breathing = true, modifier = modifier)
+    Chat.FAILED -> StateSquare(look.warn, modifier = modifier)
+    else -> Box(Modifier.size(8.dp))
 }
 
 /** A chat in a list. Pulled to the left it shows Pin and Archive; pulled far it archives at once. */
@@ -231,7 +233,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                         CustomAccessibilityAction("Archive") { archiveAsking(app, chat); true },
                     )
                 }
-                .heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                .heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -240,21 +242,31 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                 val second = when {
                     active -> doing(chat)
                     chat.state == Chat.FAILED -> listOfNotNull(project, "Failed").joinToString(" · ")
-                    else -> listOfNotNull(project, chat.line.trim().takeIf { it.isNotEmpty() }).joinToString(" · ")
+                    else -> listOfNotNull(project, remember(chat.line) { Markdown.plain(chat.line).replace(Regex("\\s+"), " ").trim() }.takeIf { it.isNotEmpty() }).joinToString(" · ")
                 }
-                if (second.isNotBlank()) Words(second, Modifier.padding(top = 2.dp), Type.note, if (chat.state == Chat.ASK) look.ink else look.soft, 1)
+                val waits = if (chat.waiting > 0) " · ${chat.waiting} waiting" else ""
+                if (second.isNotBlank() || waits.isNotEmpty()) Words((second + waits).removePrefix(" · "), Modifier.padding(top = 2.dp), Type.small, if (chat.state == Chat.ASK) look.ink else look.soft, 1)
             }
-            Column(Modifier.padding(start = 12.dp), Arrangement.spacedBy(6.dp), Alignment.End) {
-                Words("(${ago(chat.at)})", style = Type.tiny, color = look.soft)
-                if (chosenChats.isNotEmpty()) Sign(if (chosen) Icons.Tick else Icons.Square, color = if (chosen) look.blue else look.faint, size = 16.dp)
-                else Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (chat.waiting > 0) Words("+${chat.waiting} waiting", Modifier.padding(end = 6.dp), Type.tiny, look.soft)
-                    ChatSign(chat)
+            Box(Modifier.padding(start = 14.dp).widthIn(min = 20.dp), Alignment.CenterEnd) {
+                when {
+                    chosenChats.isNotEmpty() -> ChosenBox(chosen)
+                    chat.state == Chat.ASK || chat.state == Chat.WORK || chat.state == Chat.FAILED -> ChatSign(chat)
+                    else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (chat.pinned) Sign(Icons.Pin, Modifier.padding(end = 6.dp), look.faint, 14.dp)
+                        Words(agoShort(chat.at), style = Type.note, color = look.faint)
+                    }
                 }
             }
         }
     }
 }
+
+/** A box that is ticked for what is chosen. */
+@Composable
+fun ChosenBox(on: Boolean) = Box(
+    Modifier.size(22.dp).boxed(if (on) look.blueFill else androidx.compose.ui.graphics.Color.Transparent, if (on) look.blueFill else look.faint, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)),
+    Alignment.Center,
+) { if (on) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 15.dp) }
 
 @Composable
 private fun SwipeBox(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, fill: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) = Column(
@@ -271,7 +283,7 @@ private var archivedShown by mutableStateOf(false)
 
 @Composable
 fun Heading(text: String, modifier: Modifier = Modifier) =
-    Box(modifier.fillMaxWidth().height(36.dp).padding(start = 12.dp, bottom = 6.dp), Alignment.BottomStart) { Words(text, Modifier.semantics { heading() }, Type.section, look.soft) }
+    Box(modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = 16.dp, top = 16.dp, bottom = 8.dp), Alignment.BottomStart) { Words(text, Modifier.semantics { heading() }, Type.section, look.soft) }
 
 @Composable
 fun CodePage(app: Hub, home: Home, place: Place) {
@@ -301,6 +313,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
         listOf("Needs you" to needs, "Working" to work, "Pinned" to pinned).filter { it.second.isNotEmpty() } + byKind
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
+        if (!inside && !archivedShown) item("computer") { ComputerRow(app) }
         if (reach == Reach.AWAY || reach == Reach.UNLINKED) item("away") { AwayNote(app) }
         if (archivedShown) item("archived") { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Words("Archived", Modifier.weight(1f), Type.head); Tap("Back to all") { archivedShown = false } } }
         groups.forEach { (name, rows) ->
@@ -313,8 +326,30 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     if (chosenChats.isNotEmpty()) ChosenBar(app, all)
 }
 
+/** The computer the work happens on. A tap chooses another one. */
 @Composable
-private fun ArchivedRow(app: Hub, chat: Chat) = Row(Modifier.fillMaxWidth().clip(SmallBox).clickable { app.openChat(chat) }.heightIn(min = 56.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ComputerRow(app: Hub) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val computer = remote?.computer?.collectAsStateWithLifecycle()?.value ?: return
+    val reach = reachNow()
+    Column {
+        Heading("Computer")
+        Row(
+            Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button) { app.stage.open { ComputersSheet(app, it) } }.heightIn(min = 52.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box {
+                Sign(Icons.Computer, size = 24.dp)
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp).size(9.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).background(reachColor(reach)))
+            }
+            Words(computer.name, Modifier.weight(1f).padding(horizontal = 14.dp), Type.row, lines = 1)
+            Sign(Icons.Unfold, size = 21.dp)
+        }
+    }
+}
+
+@Composable
+private fun ArchivedRow(app: Hub, chat: Chat) = Row(Modifier.fillMaxWidth().clip(SmallBox).clickable { app.openChat(chat) }.heightIn(min = 60.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
     Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
     Tap("Bring back") { app.edit(chat.id, "archived", false); app.stage.say("It is back in the list") }
 }
@@ -357,9 +392,9 @@ fun AwayNote(app: Hub) {
 fun CodeActions(app: Hub) {
     val at = rememberAnchor()
     Row {
-        IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.card, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp, topEnd = 4.dp, bottomEnd = 4.dp))
+        IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
         Spacer(Modifier.width(2.dp))
-        IconButton(Icons.More, "List options", { app.stage.open { ListWindow(app, it, at) } }, Modifier.anchor(at), fill = look.card, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 10.dp, bottomEnd = 10.dp))
+        IconButton(Icons.More, "List options", { app.stage.open { ListWindow(app, it, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
     }
 }
 
@@ -436,34 +471,47 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
     var code by rememberSaveable { mutableStateOf(now.tab == Tabs.CODE) }
     LaunchedEffect(now.tab) { if (now.tab == Tabs.CODE) code = true else if (now.tab == Tabs.CHAT) code = false }
     val linked = app.remote.collectAsStateWithLifecycle().value != null
-    val names = home.projects.associate { it.id to it.name }
     fun open(place: Place) {
         onClose()
         app.go(place)
     }
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(start = 8.dp, end = 8.dp, top = 8.dp)) {
+    val tabs = app.settings.collectAsStateWithLifecycle().value.tabs
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(start = 8.dp, end = 8.dp, top = 10.dp)) {
         // Chats and code live apart, as on the desktop.
-        if (linked) TwoWay("Chats", "Code", code, { code = it }, Modifier.padding(horizontal = 4.dp))
+        if (linked) TwoWay("Chats", "Code", code, { code = it }, Modifier.padding(horizontal = 6.dp))
         val rows = home.threads.filter { it.code == code }
         val pinned = rows.filter { it.pinned }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp)) {
-            if (rows.isEmpty()) item { Words(if (!linked) "Your chats show up here once a computer is linked." else if (code) "No code work yet." else "No chats yet.", Modifier.padding(12.dp, 20.dp), Type.small, look.soft) }
-            section("Pinned", pinned, now, names) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 12.dp)) {
+            if (rows.isEmpty()) item { Words(if (!linked) "Your chats show up here once a computer is linked." else if (code) "No code work yet." else "No chats yet.", Modifier.padding(16.dp, 20.dp), Type.small, look.soft) }
+            section("Pinned", pinned, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             rows.filter { !it.pinned }.groupBy { dayName(it.at) }.forEach { (day, list) ->
-                section(day, list, now, names) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
+                section(day, list, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
+            }
+            // A page that is not in the bar can still be found.
+            val hidden = if (linked) Tabs.ALL.filter { it !in tabs } else emptyList()
+            if (hidden.isNotEmpty()) {
+                item("s-more", "heading") { Heading("More") }
+                items(hidden, { "t-$it" }, { "tab" }) { tab ->
+                    Row(Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button) { open(Place(tab)) }.heightIn(min = 50.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Sign(tabIcon(tab), size = 22.dp)
+                        Words(tabName(tab), Modifier.padding(start = 16.dp), Type.row)
+                    }
+                }
             }
         }
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-            IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = look.card)
-            IconButton(Icons.Files, "Files", { onClose(); app.go(Place(Tabs.FILES)) }, fill = look.card, enabled = linked)
-            IconButton(Icons.Search, "Search", { onClose(); openSearch(app) }, fill = look.card, enabled = linked)
-            Spacer(Modifier.weight(1f))
-            WideButton(if (LocalDensity.current.fontScale > 1.3f) "New" else if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, kind = Look3.CARD, icon = Icons.NewChat, height = 40.dp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = look.knob, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
+            Row(
+                Modifier.weight(1f).heightIn(min = KEY).clip(joined(first = true, last = true)).background(look.knob)
+                    .clickable(enabled = linked, role = Role.Button) { onClose(); openSearch(app) }.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { Words("Search", style = Type.row, color = look.soft, lines = 1) }
+            IconButton(Icons.NewChat, if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, color = look.inkOnInk, fill = look.ink, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
         }
     }
 }
 
-private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, projects: Map<String, String>, onOpen: (Chat) -> Unit) {
+private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, onOpen: (Chat) -> Unit) {
     if (rows.isEmpty()) return
     item("s-$name", "heading") { Heading(name) }
     items(rows, { it.id }, { "row" }) { chat ->
@@ -473,15 +521,11 @@ private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, pr
         Row(
             Modifier.fillMaxWidth().animateItem().clip(SmallBox).background(if (here) (if (look.dark) look.raised else look.card) else androidx.compose.ui.graphics.Color.Transparent)
                 .combinedClickable(onLongClick = { feel.hold(); app.stage.open { RowMenu(app, it, chat) } }) { onOpen(chat) }
-                .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                .heightIn(min = 50.dp).padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Words(chat.title, style = Type.label, lines = 1)
-                projects[chat.project]?.let { Words(it, style = Type.tiny, color = look.soft, lines = 1) }
-            }
-            Words(agoShort(chat.at), Modifier.padding(horizontal = 8.dp), Type.tiny, look.faint)
-            ChatSign(chat, small = true)
+            Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
+            if (chat.state == Chat.ASK || chat.state == Chat.WORK || chat.state == Chat.FAILED) ChatSign(chat, Modifier.padding(start = 12.dp))
         }
     }
 }
@@ -489,12 +533,12 @@ private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, pr
 /** Two choices side by side, with a box that slides between them. */
 @Composable
 fun TwoWay(first: String, second: String, right: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) = androidx.compose.foundation.layout.BoxWithConstraints(
-    modifier.fillMaxWidth().height(40.dp).clip(SmallBox).background(look.card).padding(3.dp),
+    modifier.fillMaxWidth().height(44.dp).clip(joined(first = true, last = true)).background(look.card).padding(3.dp),
 ) {
     val feel = touch
     val half = maxWidth / 2
     val at by androidx.compose.animation.core.animateDpAsState(if (right) half else 0.dp, spring(0.85f, 600f), label = "side")
-    Box(Modifier.offset(x = at).width(half).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp)).background(look.pressed))
+    Box(Modifier.offset(x = at).width(half).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(look.pressed))
     Row(Modifier.fillMaxSize()) {
         listOf(first to false, second to true).forEach { (name, side) ->
             Box(Modifier.weight(1f).fillMaxHeight().clickable(interactionSource = null, indication = null, role = Role.Tab) { if (side != right) { feel.tick(); onChange(side) } }, Alignment.Center) {
