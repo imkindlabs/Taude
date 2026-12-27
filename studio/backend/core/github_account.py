@@ -54,6 +54,7 @@ class GitHubError(Exception):
 
 
 SIGN_IN_AGAIN = "GitHub no longer accepts this sign-in. Connect GitHub again from the + menu."
+LOG_BYTES = 200_000
 NOT_CONNECTED = "GitHub is not connected. The user can connect it from the + menu."
 
 
@@ -195,6 +196,28 @@ def request(method: str, path: str, **kwargs) -> Any:
             _forget_cli_token()
         raise
     return response.text if text else (response.json() if response.content else None)
+
+
+def job_log(repository: str, job: int) -> str:
+    """The end of what an automatic check wrote. GitHub answers with an address elsewhere, good for a minute,
+    which gets no sign-in of ours."""
+    bearer = token()
+    if not bearer:
+        raise GitHubError(NOT_CONNECTED)
+    answer = _send(bearer, "GET", f"/repos/{repository}/actions/jobs/{job}/logs")
+    place = answer.headers.get("location", "")
+    if answer.status_code != 302 or not place.startswith("https://"):
+        raise GitHubError("This log is not there any more.")
+    end = b""
+    try:
+        with httpx.Client(timeout = 30) as client, client.stream("GET", place) as log:
+            if log.status_code != 200:
+                raise GitHubError("This log is not there any more.")
+            for block in log.iter_bytes():
+                end = (end + block)[-LOG_BYTES:]
+    except httpx.HTTPError as exc:
+        raise GitHubError("The log could not be read.") from exc
+    return end.decode("utf-8", "replace")
 
 
 def _save(source: str, bearer: str) -> dict:

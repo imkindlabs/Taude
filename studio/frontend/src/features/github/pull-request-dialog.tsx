@@ -29,7 +29,8 @@ import {
   usePullDialog,
   type Work,
 } from "./pull-requests";
-import { PULL_COLOR, PullLines, PullSign } from "./pull-sign";
+import { PullFix } from "./pull-fix";
+import { PULL_COLOR, PullHealth, PullLines, PullSign } from "./pull-sign";
 
 const STATE_WORDS: Record<PullState, TranslationKey> = {
   open: "shell.pull.open",
@@ -220,16 +221,18 @@ function OpenedPull({ pull, busy, onMerge }: { pull: Pull; busy: boolean; onMerg
   const t = useT();
   const [asking, setAsking] = useState(false);
   const [method, setMethod] = useState<"merge" | "squash">("merge");
-  const mayMerge = pull.state === "open" && pull.sha != null;
+  const mayMerge = pull.state === "open" && pull.sha != null && !pull.conflicts;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-2">
         <p className="break-words font-medium">{pull.title}</p>
         <p className="flex items-center gap-2 text-sm">
-          <PullSign state={pull.state} className="size-4" />
+          <PullSign pull={pull} className="size-4" />
           <span className={cn("font-medium", PULL_COLOR[pull.state])}>{t(STATE_WORDS[pull.state])}</span>
           <PullLines added={pull.added} removed={pull.removed} />
         </p>
+        <PullHealth pull={pull} className="text-sm" />
+        <PullFix pull={pull} onUse={closePullDialog} className="self-start" />
       </div>
       {asking && mayMerge ? (
         <div className="flex flex-col gap-3 rounded-[10px] border p-4">

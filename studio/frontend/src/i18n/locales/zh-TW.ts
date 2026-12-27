@@ -1322,6 +1322,11 @@ export const zhTW = {
       draft: "草稿",
       merged: "已合併",
       closed: "已關閉",
+      checksFailed: "檢查未通過",
+      checksRunning: "正在檢查",
+      checksPassed: "檢查已通過",
+      conflicts: "與 {base} 衝突",
+      fix: "修正",
     },
     navigation: {
       showForks: "顯示分支",

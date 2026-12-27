@@ -1332,6 +1332,11 @@ export const sv = {
       draft: "Utkast",
       merged: "Sammanslagen",
       closed: "Stängd",
+      checksFailed: "Kontrollerna misslyckades",
+      checksRunning: "Kontrollerna körs",
+      checksPassed: "Kontrollerna godkändes",
+      conflicts: "Konflikter med {base}",
+      fix: "Åtgärda",
     },
     navigation: {
       showForks: "Visa förgreningar",

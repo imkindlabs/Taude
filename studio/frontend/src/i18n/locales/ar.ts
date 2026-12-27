@@ -1278,6 +1278,11 @@ export const ar = {
       draft: "مسودة",
       merged: "مدمج",
       closed: "مغلق",
+      checksFailed: "فشلت الفحوصات",
+      checksRunning: "الفحوصات قيد التشغيل",
+      checksPassed: "نجحت الفحوصات",
+      conflicts: "تعارضات مع {base}",
+      fix: "إصلاح",
     },
     navigation: {
       showForks: "إظهار التفرعات",

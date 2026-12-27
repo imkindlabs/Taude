@@ -1377,6 +1377,11 @@ export const vi = {
       draft: "Bản nháp",
       merged: "Đã hợp nhất",
       closed: "Đã đóng",
+      checksFailed: "Kiểm tra thất bại",
+      checksRunning: "Đang chạy kiểm tra",
+      checksPassed: "Kiểm tra đã đạt",
+      conflicts: "Xung đột với {base}",
+      fix: "Sửa",
     },
     navigation: {
       showForks: "Hiện nhánh",

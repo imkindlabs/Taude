@@ -23,7 +23,6 @@ import {
   CheckListIcon,
   ComputerTerminal01Icon,
   GitCommitHorizontalIcon,
-  GitPullRequestIcon,
   Telescope02Icon,
   InternetIcon,
   McpServerIcon,
@@ -33,7 +32,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { GitBranchIcon } from "lucide-react";
+import { GitBranchIcon, GitPullRequestIcon } from "lucide-react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
@@ -521,7 +520,7 @@ function GitSection({ onClose }: { onClose: () => void }) {
       {pull && projectId ? (
         <SummaryRow
           data="pull-request"
-          icon={<PullSign state={pull.state} className={SUMMARY_ICON} />}
+          icon={<PullSign pull={pull} className={SUMMARY_ICON} />}
           label={pull.title}
           meta={`#${pull.number}`}
           onClick={() => afterClose(onClose, () => openPullDialog({ projectId, threadId }))}
@@ -530,7 +529,7 @@ function GitSection({ onClose }: { onClose: () => void }) {
       {state && projectId && mayOpenPull(state) && !(pull && (isLive(pull) || pull.sha === state.head)) ? (
         <SummaryRow
           data="new-pull-request"
-          icon={summaryGlyph(GitPullRequestIcon)}
+          icon={<GitPullRequestIcon aria-hidden="true" strokeWidth={1.75} className={SUMMARY_ICON} />}
           label={t("chatExtras.git.createPullRequest")}
           onClick={() => afterClose(onClose, () => openPullDialog({ projectId, threadId, page: pullRequestUrl(state) }))}
         />

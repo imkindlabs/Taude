@@ -1282,6 +1282,11 @@ export const hi = {
       draft: "ड्राफ़्ट",
       merged: "मर्ज किया गया",
       closed: "बंद",
+      checksFailed: "जाँचें विफल रहीं",
+      checksRunning: "जाँचें चल रही हैं",
+      checksPassed: "जाँचें सफल रहीं",
+      conflicts: "{base} के साथ टकराव",
+      fix: "ठीक करें",
     },
     navigation: {
       showForks: "फ़ोर्क दिखाएं",

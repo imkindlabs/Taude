@@ -22,13 +22,12 @@ import {
   ArrowUp02Icon,
   CloudIcon,
   GitGraphIcon,
-  GitPullRequestIcon,
   Refresh01Icon,
   Search01Icon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { GitBranchIcon } from "lucide-react";
+import { GitBranchIcon, GitPullRequestIcon } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   type GitCommit,
@@ -261,11 +260,7 @@ const CommitRow = memo(function CommitRow({
             "hidden shrink-0 cursor-pointer bg-muted text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none @min-[420px]:flex",
           )}
         >
-          <HugeiconsIcon
-            icon={GitPullRequestIcon}
-            strokeWidth={2}
-            className="size-3 shrink-0"
-          />
+          <GitPullRequestIcon strokeWidth={2} aria-hidden={true} className="size-3 shrink-0" />
           {commit.pull}
         </button>
       ) : null}

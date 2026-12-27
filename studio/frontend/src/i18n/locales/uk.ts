@@ -1384,6 +1384,11 @@ export const uk = {
       draft: "Чернетка",
       merged: "Злитий",
       closed: "Закритий",
+      checksFailed: "Перевірки не пройдено",
+      checksRunning: "Перевірки виконуються",
+      checksPassed: "Перевірки пройдено",
+      conflicts: "Конфлікти з {base}",
+      fix: "Виправити",
     },
     navigation: {
       showForks: "Показати відгалуження",

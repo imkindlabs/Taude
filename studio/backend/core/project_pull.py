@@ -58,10 +58,16 @@ def _connect() -> sqlite3.Connection:
                     sha TEXT,
                     added INTEGER,
                     removed INTEGER,
-                    looked_at REAL NOT NULL
+                    looked_at REAL NOT NULL,
+                    conflicts INTEGER,
+                    checks TEXT
                 ) WITHOUT ROWID
                 """
             )
+            there = {row["name"] for row in conn.execute("PRAGMA table_info(chat_pull_requests)")}
+            for name, kind in (("conflicts", "INTEGER"), ("checks", "TEXT")):
+                if name not in there:
+                    conn.execute(f"ALTER TABLE chat_pull_requests ADD COLUMN {name} {kind}")
             conn.commit()
             _ready.add(key)
     return conn
@@ -92,7 +98,33 @@ def _shape(repository: str, pull: dict) -> dict:
         "sha": (pull.get("head") or {}).get("sha"),
         "added": pull.get("additions"),
         "removed": pull.get("deletions"),
+        # GitHub works this out only once asked; until it knows, it says nothing.
+        "conflicts": 1 if _state(pull) in LIVE and pull.get("mergeable") is False else 0,
+        "checks": None,
     }
+
+
+_WENT_WELL = {"success", "neutral", "skipped"}
+
+
+def _checks(repository: str, sha: Optional[str]) -> Optional[str]:
+    """How the automatic checks of a commit stand: "failed", "running" or "passed"; None without any."""
+    if not sha:
+        return None
+    try:
+        path = f"/repos/{repository}/commits/{sha}"
+        runs = github_account.request("GET", f"{path}/check-runs", params = {"per_page": 100})["check_runs"]
+        # Older services report to another place; "pending" there also stands for nothing at all.
+        told = github_account.request("GET", f"{path}/status")
+        ends = [run["conclusion"] if run["status"] == "completed" else None for run in runs]
+        ends += [{"success": "success", "pending": None}.get(one["state"], "failure") for one in told["statuses"]]
+    except (GitHubError, KeyError, TypeError):
+        return None  # this sign-in may not see them
+    if not ends:
+        return None
+    if any(end is not None and end not in _WENT_WELL for end in ends):
+        return "failed"
+    return "running" if None in ends else "passed"
 
 
 def _keep(thread_id: str, found: dict) -> dict:
@@ -127,7 +159,10 @@ def kept(thread_ids: Optional[Iterable[str]] = None) -> dict[str, dict]:
 
 
 def _asked(repository: str, number: int) -> dict:
-    return _shape(repository, github_account.request("GET", f"/repos/{repository}/pulls/{number}"))
+    found = _shape(repository, github_account.request("GET", f"/repos/{repository}/pulls/{number}"))
+    if found["state"] in LIVE:
+        found["checks"] = _checks(repository, found["sha"])
+    return found
 
 
 def notice(thread_id: str) -> None:
@@ -157,8 +192,9 @@ def notice(thread_id: str) -> None:
             return
 
 
-def refresh(thread_id: str, known: dict, older_than: float = _FRESH_SECONDS) -> dict:
-    if known["state"] == "merged" or time.time() - known["looked_at"] < older_than:
+def refresh(thread_id: str, known: dict, older_than: Optional[float] = None) -> dict:
+    wait = _FRESH_SECONDS if older_than is None else older_than
+    if known["state"] == "merged" or time.time() - known["looked_at"] < wait:
         return known
     try:
         return _keep(thread_id, _asked(known["repository"], known["number"]))
@@ -181,11 +217,9 @@ def refresh_live() -> None:
 
 
 def public(pull: dict) -> dict:
-    return {
-        key: pull[key]
-        for key in ("repository", "number", "title", "state", "url", "head", "base", "sha", "added", "removed")
-        if pull.get(key) is not None
-    }
+    names = ("repository", "number", "title", "state", "url", "head", "base", "sha", "added", "removed", "checks")
+    shown = {key: pull[key] for key in names if pull.get(key) is not None}
+    return {**shown, "conflicts": True} if pull.get("conflicts") else shown
 
 
 def _of_branch(repository: str, branch: str) -> Optional[dict]:

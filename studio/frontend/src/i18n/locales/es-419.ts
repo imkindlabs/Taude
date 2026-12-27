@@ -1384,6 +1384,11 @@ export const es419 = {
       draft: "Borrador",
       merged: "Fusionada",
       closed: "Cerrada",
+      checksFailed: "Las comprobaciones fallaron",
+      checksRunning: "Comprobaciones en curso",
+      checksPassed: "Comprobaciones superadas",
+      conflicts: "Conflictos con {base}",
+      fix: "Corregir",
     },
     navigation: {
       showForks: "Mostrar bifurcaciones",

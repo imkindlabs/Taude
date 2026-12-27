@@ -1282,6 +1282,11 @@ export const ptBR = {
       draft: "Rascunho",
       merged: "Mesclado",
       closed: "Fechado",
+      checksFailed: "As verificações falharam",
+      checksRunning: "Verificações em andamento",
+      checksPassed: "Verificações aprovadas",
+      conflicts: "Conflitos com {base}",
+      fix: "Corrigir",
     },
     navigation: {
       showForks: "Mostrar bifurcações",

@@ -7,7 +7,7 @@ import { SidebarMenuItem } from "@/components/ui/sidebar";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { Pull } from "./pull-requests";
-import { PULL_COLOR, PullLines, PullSign } from "./pull-sign";
+import { PULL_COLOR, PullHealth, PullLines, PullSign } from "./pull-sign";
 
 /** A sidebar row that opens the card it stands in. */
 export function PullRowItem(props: ComponentProps<typeof SidebarMenuItem>): ReactElement {
@@ -38,13 +38,14 @@ export function PullHoverCard({
             {pull.title}
           </span>
           <span className="flex max-w-full items-center gap-1.5 text-muted-foreground text-xs">
-            <PullSign state={pull.state} className="size-3.5" />
+            <PullSign pull={pull} className="size-3.5" />
             <span className={cn("font-medium", PULL_COLOR[pull.state])}>{t(`shell.pull.${pull.state}`)}</span>
             <span className="min-w-0 truncate" dir="ltr">
               {pull.repository} #{pull.number}
             </span>
             <PullLines added={pull.added} removed={pull.removed} />
           </span>
+          <PullHealth pull={pull} />
         </button>
       </HoverCardContent>
     </HoverCard>

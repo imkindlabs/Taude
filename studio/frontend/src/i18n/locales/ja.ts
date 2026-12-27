@@ -1279,6 +1279,11 @@ export const ja = {
       draft: "下書き",
       merged: "マージ済み",
       closed: "クローズ",
+      checksFailed: "チェックに失敗しました",
+      checksRunning: "チェックを実行中",
+      checksPassed: "チェックに合格しました",
+      conflicts: "{base} と競合しています",
+      fix: "修正",
     },
     navigation: {
       showForks: "フォークを表示",

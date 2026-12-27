@@ -1275,6 +1275,11 @@ export const zhCN = {
       draft: "草稿",
       merged: "已合并",
       closed: "已关闭",
+      checksFailed: "检查未通过",
+      checksRunning: "正在检查",
+      checksPassed: "检查已通过",
+      conflicts: "与 {base} 冲突",
+      fix: "修复",
     },
     navigation: {
       showForks: "显示分支",

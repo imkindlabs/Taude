@@ -1284,6 +1284,11 @@ export const fr = {
       draft: "Brouillon",
       merged: "Fusionnée",
       closed: "Fermée",
+      checksFailed: "Vérifications échouées",
+      checksRunning: "Vérifications en cours",
+      checksPassed: "Vérifications réussies",
+      conflicts: "Conflits avec {base}",
+      fix: "Corriger",
     },
     navigation: {
       showForks: "Afficher les bifurcations",

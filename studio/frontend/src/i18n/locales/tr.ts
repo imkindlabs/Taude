@@ -1372,6 +1372,11 @@ export const tr = {
       draft: "Taslak",
       merged: "Birleştirildi",
       closed: "Kapalı",
+      checksFailed: "Denetimler başarısız",
+      checksRunning: "Denetimler sürüyor",
+      checksPassed: "Denetimler geçti",
+      conflicts: "{base} ile çakışmalar",
+      fix: "Düzelt",
     },
     navigation: {
       showForks: "Dalları göster",

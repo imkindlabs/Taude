@@ -1326,6 +1326,11 @@ export const th = {
       draft: "ฉบับร่าง",
       merged: "รวมแล้ว",
       closed: "ปิดแล้ว",
+      checksFailed: "การตรวจสอบไม่ผ่าน",
+      checksRunning: "กำลังตรวจสอบ",
+      checksPassed: "การตรวจสอบผ่านแล้ว",
+      conflicts: "ขัดแย้งกับ {base}",
+      fix: "แก้ไข",
     },
     navigation: {
       showForks: "แสดงแชตที่แยกออกมา",

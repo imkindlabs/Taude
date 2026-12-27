@@ -1313,6 +1313,11 @@ export const he = {
       draft: "טיוטה",
       merged: "מוזגה",
       closed: "סגורה",
+      checksFailed: "הבדיקות נכשלו",
+      checksRunning: "הבדיקות רצות",
+      checksPassed: "הבדיקות עברו",
+      conflicts: "התנגשויות עם {base}",
+      fix: "תיקון",
     },
     navigation: {
       showForks: "הצגת פיצולים",

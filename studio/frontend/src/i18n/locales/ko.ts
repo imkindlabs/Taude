@@ -1277,6 +1277,11 @@ export const ko = {
       draft: "초안",
       merged: "병합됨",
       closed: "닫힘",
+      checksFailed: "검사 실패",
+      checksRunning: "검사 실행 중",
+      checksPassed: "검사 통과",
+      conflicts: "{base}와(과) 충돌",
+      fix: "수정",
     },
     navigation: {
       showForks: "포크 표시",

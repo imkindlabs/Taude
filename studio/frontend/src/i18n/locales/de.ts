@@ -1284,6 +1284,11 @@ export const de = {
       draft: "Entwurf",
       merged: "Zusammengeführt",
       closed: "Geschlossen",
+      checksFailed: "Prüfungen fehlgeschlagen",
+      checksRunning: "Prüfungen laufen",
+      checksPassed: "Prüfungen bestanden",
+      conflicts: "Konflikte mit {base}",
+      fix: "Beheben",
     },
     navigation: {
       showForks: "Abzweigungen zeigen",

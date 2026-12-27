@@ -1385,6 +1385,11 @@ export const pl = {
       draft: "Szkic",
       merged: "Scalony",
       closed: "Zamknięty",
+      checksFailed: "Testy nie przeszły",
+      checksRunning: "Testy w toku",
+      checksPassed: "Testy przeszły",
+      conflicts: "Konflikty z {base}",
+      fix: "Napraw",
     },
     navigation: {
       showForks: "Pokaż rozgałęzienia",

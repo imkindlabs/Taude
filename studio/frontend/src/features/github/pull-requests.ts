@@ -19,6 +19,10 @@ export interface Pull {
   sha?: string;
   added?: number;
   removed?: number;
+  /** How its automatic checks stand; nothing without any, or where this sign-in may not see them. */
+  checks?: "failed" | "running" | "passed";
+  /** It cannot be merged as it is: the same lines changed on both sides. */
+  conflicts?: boolean;
 }
 
 /** What the work on a branch comes to, and what can be done with it. */

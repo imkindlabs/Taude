@@ -1370,6 +1370,11 @@ export const fa = {
       draft: "پیش‌نویس",
       merged: "ادغام‌شده",
       closed: "بسته",
+      checksFailed: "بررسی‌ها ناموفق بودند",
+      checksRunning: "بررسی‌ها در حال اجرا هستند",
+      checksPassed: "بررسی‌ها موفق بودند",
+      conflicts: "تداخل با {base}",
+      fix: "رفع",
     },
     navigation: {
       showForks: "نمایش انشعاب‌ها",

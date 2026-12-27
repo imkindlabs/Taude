@@ -1389,6 +1389,11 @@ export const nl = {
       draft: "Concept",
       merged: "Samengevoegd",
       closed: "Gesloten",
+      checksFailed: "Controles mislukt",
+      checksRunning: "Controles lopen",
+      checksPassed: "Controles geslaagd",
+      conflicts: "Conflicten met {base}",
+      fix: "Oplossen",
     },
     navigation: {
       showForks: "Vertakkingen tonen",

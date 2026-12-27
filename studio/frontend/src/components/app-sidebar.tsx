@@ -76,7 +76,7 @@ import { useArchiveUnused } from "@/features/chat/hooks/use-archive-unused";
 import { openExternalLink } from "@/lib/open-link";
 import { type Pull, openPullDialog, usePulls } from "@/features/github/pull-requests";
 import { PullHoverCard, PullRowItem } from "@/features/github/pull-hover-card";
-import { PullSign } from "@/features/github/pull-sign";
+import { PullFailed, PullSign, pullTrouble } from "@/features/github/pull-sign";
 import { useAskingThreads, useWorkingThreads } from "@/features/chat/stores/elsewhere-runs-store";
 import { isAssistantLocalThreadId } from "@/features/chat/utils/thread-ids";
 import {
@@ -5980,7 +5980,7 @@ export function AppSidebar() {
             <P.Separator />
             {pull ? (
               <P.Item onSelect={() => openPull(item, pull)}>
-                <PullSign state={pull.state} className="size-icon" />
+                <PullSign pull={pull} className="size-icon" />
                 <span>{t("shell.pull.label", { number: pull.number })}</span>
               </P.Item>
             ) : null}
@@ -6163,7 +6163,9 @@ export function AppSidebar() {
         ? "group-hover/project-chat-item:opacity-0 [&:has(~.sidebar-row-action[data-state=open])]:opacity-0 [&:has(~.sidebar-row-action:focus-visible)]:opacity-0"
         : "group-hover/recent-item:opacity-0 [&:has(~.sidebar-row-action[data-state=open])]:opacity-0 [&:has(~.sidebar-row-action:focus-visible)]:opacity-0";
     // The state of the work stands left of its pull request.
-    const besidePull = pull && "right-[calc(36px*var(--ui-space-scale,1))]";
+    const twoSigns = pull?.checks === "failed";
+    const besidePull =
+      pull && (twoSigns ? "right-[calc(54px*var(--ui-space-scale,1))]" : "right-[calc(36px*var(--ui-space-scale,1))]");
     const itemClass = cn(
       variant === "project"
         ? "group/project-chat-item relative"
@@ -6182,7 +6184,7 @@ export function AppSidebar() {
       isPinned && variant !== "project" && "gap-[calc(8.5px*var(--ui-space-scale,1))]",
       // A spinner glyph cannot truncate, and the pin and the kebab overlay that same edge, so a
       // working row holds their room open whether or not it is hovered.
-      showWorkSpinner || ((hasUnreadActivity || showPausedMark) && pull) ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark || pull ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
+      twoSigns && (showWorkSpinner || hasUnreadActivity || showPausedMark) ? "pr-20" : showWorkSpinner || twoSigns || ((hasUnreadActivity || showPausedMark) && pull) ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark || pull ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
       // Coarse pointers reveal the actions permanently, so the spinner drops back beside
       // them (right-16, ending 78px in) and the title has to clear that, not just pr-16.
       showWorkSpinner && "[@media(pointer:coarse)]:pr-[calc(78px*var(--ui-space-scale,1))]",
@@ -6351,13 +6353,14 @@ export function AppSidebar() {
               <span
                 role="img"
                 data-testid="chat-row-pull"
-                aria-label={`${t("shell.pull.label", { number: pull.number })}: ${t(`shell.pull.${pull.state}`)}`}
+                aria-label={[`${t("shell.pull.label", { number: pull.number })}: ${t(`shell.pull.${pull.state}`)}`, ...pullTrouble(pull, t)].join(", ")}
                 className={cn(
-                  "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 transition-opacity [@media(pointer:coarse)]:right-16",
+                  "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 gap-1 transition-opacity [@media(pointer:coarse)]:right-16",
                   markFade,
                 )}
               >
-                <PullSign state={pull.state} className="size-3.5" />
+                <PullFailed pull={pull} className="size-3.5" />
+                <PullSign pull={pull} className="size-3.5" />
               </span>
             ) : null}
             {showScheduledMark ? (

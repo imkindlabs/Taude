@@ -409,7 +409,7 @@ function ChatMenuItems({
       </Item>
       {pull && menu.project ? (
         <Item
-          glyph={<PullSign state={pull.state} className={ICON} />}
+          glyph={<PullSign pull={pull} className={ICON} />}
           onSelect={() => openPullDialog({ projectId: menu.project?.id ?? "", threadId: menu.item.id })}
         >
           {t("shell.pull.label", { number: pull.number })}

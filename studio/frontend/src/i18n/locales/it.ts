@@ -1025,6 +1025,11 @@ export const it = {
       draft: "Bozza",
       merged: "Unita",
       closed: "Chiusa",
+      checksFailed: "Controlli non riusciti",
+      checksRunning: "Controlli in corso",
+      checksPassed: "Controlli superati",
+      conflicts: "Conflitti con {base}",
+      fix: "Correggi",
     },
     navigation: {
       showForks: "Mostra diramazioni",

@@ -13,7 +13,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { isLive, openPullDialog, usePullOf } from "@/features/github/pull-requests";
-import { PullSign } from "@/features/github/pull-sign";
+import { PullFix } from "@/features/github/pull-fix";
+import { PullFailed, PullSign, pullTrouble } from "@/features/github/pull-sign";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -21,11 +22,11 @@ import {
   ArrowUp02Icon,
   CloudUploadIcon,
   GitMergeIcon,
-  GitPullRequestIcon,
   SparklesIcon,
   StopIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { GitPullRequestIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   type GitState,
@@ -346,18 +347,22 @@ function SyncButton({
   const pull = usePullOf(threadId);
   if (!step && pull && pull.head === branch && (isLive(pull) || (pull.state === "merged" && pull.sha === state.head)))
     return (
-      <Button
-        type="button"
-        variant="secondary"
-        size="xs"
-        data-pull-request=""
-        title={pull.title}
-        onClick={() => openPullDialog({ projectId, threadId })}
-        className="gap-1"
-      >
-        <PullSign state={pull.state} className="size-3" />
-        {t("shell.pull.label", { number: pull.number })}
-      </Button>
+      <>
+        <PullFix pull={pull} />
+        <Button
+          type="button"
+          variant="secondary"
+          size="xs"
+          data-pull-request=""
+          title={[pull.title, ...pullTrouble(pull, t)].join("\n")}
+          onClick={() => openPullDialog({ projectId, threadId })}
+          className="gap-1"
+        >
+          <PullFailed pull={pull} className="size-3" />
+          <PullSign pull={pull} className="size-3" />
+          {t("shell.pull.label", { number: pull.number })}
+        </Button>
+      </>
     );
   const pullRequest = step ? null : pullRequestUrl(state);
   if (pullRequest)
@@ -370,11 +375,7 @@ function SyncButton({
         onClick={() => openPullDialog({ projectId, threadId, page: pullRequest })}
         className="gap-1"
       >
-        <HugeiconsIcon
-          icon={GitPullRequestIcon}
-          strokeWidth={2}
-          className="size-3"
-        />
+        <GitPullRequestIcon strokeWidth={2} aria-hidden={true} className="size-3" />
         {t("chatExtras.git.createPullRequest")}
       </Button>
     );

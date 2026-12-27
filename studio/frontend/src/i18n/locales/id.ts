@@ -1378,6 +1378,11 @@ export const id = {
       draft: "Draf",
       merged: "Digabung",
       closed: "Ditutup",
+      checksFailed: "Pemeriksaan gagal",
+      checksRunning: "Pemeriksaan berjalan",
+      checksPassed: "Pemeriksaan lolos",
+      conflicts: "Konflik dengan {base}",
+      fix: "Perbaiki",
     },
     navigation: {
       showForks: "Tampilkan cabang",

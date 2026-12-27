@@ -1283,6 +1283,11 @@ export const es = {
       draft: "Borrador",
       merged: "Fusionada",
       closed: "Cerrada",
+      checksFailed: "Las comprobaciones han fallado",
+      checksRunning: "Comprobaciones en curso",
+      checksPassed: "Comprobaciones superadas",
+      conflicts: "Conflictos con {base}",
+      fix: "Corregir",
     },
     navigation: {
       showForks: "Mostrar bifurcaciones",

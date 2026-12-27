@@ -23,6 +23,7 @@ class PretendGitHub:
 
     def __init__(self, home):
         self.home, self.repos, self.pulls, self.seen, self.open = home, {}, {}, [], True
+        self.runs, self.told, self.log = [], [], ""
 
     def bare(self, name):
         return self.home / f"{name.replace('/', '__')}.git"
@@ -30,6 +31,9 @@ class PretendGitHub:
     def __call__(self, request):
         path, method = request.url.path, request.method
         self.seen.append((method, path))
+        if request.url.host == "logs.example":
+            assert "authorization" not in request.headers
+            return httpx.Response(200, text = self.log)
         assert request.url.host == "api.github.com"
         if not self.open or request.headers["authorization"] != f"Bearer {TOKEN}":
             return httpx.Response(401, json = {"message": "Bad credentials"})
@@ -84,6 +88,14 @@ class PretendGitHub:
             }
             self.pulls[pull["number"]] = pull
             return httpx.Response(201, json = pull)
+        if rest[0] == "issues" and rest[2:] == ["comments"]:
+            return httpx.Response(200, json = [])
+        if rest[:2] == ["actions", "jobs"]:
+            return httpx.Response(302, headers = {"location": "https://logs.example/9"})
+        if rest[0] == "commits" and rest[2:] == ["check-runs"]:
+            return httpx.Response(200, json = {"check_runs": self.runs})
+        if rest[0] == "commits" and rest[2:] == ["status"]:
+            return httpx.Response(200, json = {"state": "pending", "statuses": self.told})
         pull = self.pulls.get(int(rest[1])) if rest[0] == "pulls" and len(rest) > 1 else None
         if pull and rest[2:] == ["merge"]:
             if body["sha"] != pull["head"]["sha"]:
@@ -371,6 +383,68 @@ def test_a_merged_one_shows_as_merged_and_new_work_can_follow(github, branch):
     ask(branch, "commit", text = "Add an undo")
     after = project_pull.look(str(branch), "t1")
     assert after["pull"]["state"] == "merged" and "ready" in after
+
+
+@pytest.mark.parametrize(
+    "runs, told, checks",
+    [
+        ([], [], None),
+        ([("completed", "success"), ("completed", "skipped")], [], "passed"),
+        ([("completed", "success"), ("in_progress", None)], [], "running"),
+        ([("queued", None), ("completed", "timed_out")], [], "failed"),
+        ([], ["pending"], "running"),
+        ([("completed", "success")], ["error"], "failed"),
+    ],
+)
+def test_its_checks_are_told_in_one_word(github, branch, runs, told, checks):
+    github.runs = [{"status": status, "conclusion": end} for status, end in runs]
+    github.told = [{"state": state} for state in told]
+    opened(branch)
+    assert project_pull.look(str(branch), "t1")["pull"].get("checks") == checks
+    assert project_pull.public(project_pull.kept()["t1"]).get("checks") == checks
+
+
+def test_the_model_reads_why_a_check_failed(github, branch):
+    opened(branch)
+    stamp = "2026-12-27T17:10:47.1234567Z "
+    lines = [f"step {at}" for at in range(300)]
+    lines += ["\x1b[31mFAILED test_cart.py\x1b[0m", "##[error]Process completed with exit code 1.", "Cleaning up"]
+    github.log = "\n".join(stamp + line for line in lines)
+    github.runs = [
+        {"id": 9, "name": "tests", "status": "completed", "conclusion": "failure", "app": {"slug": "github-actions"}},
+        {"id": 8, "name": "lint", "status": "completed", "conclusion": "failure", "output": {"title": "2 problems"}},
+        {"id": 7, "name": "docs", "status": "completed", "conclusion": "success"},
+    ]
+    github.pulls[1].update(commits = 1, changed_files = 1, body = "")
+    said = ask(branch, "view_pull_request", number = 1, repository = "ada/shop")
+    assert "tests: failure" in said and "docs: success" in said and "Why docs" not in said
+    assert "Why lint failed:\n2 problems" in said
+    why = said.partition("Why tests failed:\n")[2]
+    assert "\nFAILED test_cart.py\n##[error]Process completed" in why and stamp not in why
+    assert "step 299" in why and "step 200" not in why
+
+
+def test_a_conflict_shows_until_it_is_solved_or_the_work_is_over(github, branch):
+    assert "conflicts" not in opened(branch)
+    before = project_pull.revision()
+    for can_be_merged, state, shown in ((False, "open", True), (None, "open", False), (False, "closed", False)):
+        github.pulls[1].update(mergeable = can_be_merged, state = state)
+        assert project_pull.look(str(branch), "t1")["pull"].get("conflicts", False) is shown
+    assert project_pull.revision() == before + 3
+
+
+def test_pull_requests_kept_by_an_older_version_stay(pulls, tmp_path):
+    (tmp_path / "studio").mkdir(exist_ok = True)
+    conn = project_pull._connect()
+    conn.executescript(
+        "ALTER TABLE chat_pull_requests DROP COLUMN conflicts; ALTER TABLE chat_pull_requests DROP COLUMN checks;"
+        "INSERT INTO chat_pull_requests VALUES ('t1','ada/shop',7,'Old','open','u',NULL,NULL,NULL,1,2,0);"
+    )
+    conn.close()
+    project_pull._ready.clear()
+    assert project_pull.public(project_pull.kept()["t1"]) == {
+        "repository": "ada/shop", "number": 7, "title": "Old", "state": "open", "url": "u", "added": 1, "removed": 2,
+    }
 
 
 def test_a_pull_request_opened_elsewhere_is_found_by_its_branch(github, branch):

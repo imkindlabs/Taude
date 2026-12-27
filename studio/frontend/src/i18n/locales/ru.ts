@@ -1282,6 +1282,11 @@ export const ru = {
       draft: "Черновик",
       merged: "Слит",
       closed: "Закрыт",
+      checksFailed: "Проверки не пройдены",
+      checksRunning: "Проверки выполняются",
+      checksPassed: "Проверки пройдены",
+      conflicts: "Конфликты с {base}",
+      fix: "Исправить",
     },
     navigation: {
       showForks: "Показать ответвления",

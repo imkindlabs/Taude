@@ -1283,6 +1283,11 @@ export const en = {
       draft: "Draft",
       merged: "Merged",
       closed: "Closed",
+      checksFailed: "Checks failed",
+      checksRunning: "Checks are running",
+      checksPassed: "Checks passed",
+      conflicts: "Conflicts with {base}",
+      fix: "Fix",
     },
     navigation: {
       showForks: "Show forks",

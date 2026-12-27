@@ -1379,6 +1379,11 @@ export const cs = {
       draft: "Koncept",
       merged: "Sloučený",
       closed: "Zavřený",
+      checksFailed: "Kontroly selhaly",
+      checksRunning: "Kontroly běží",
+      checksPassed: "Kontroly prošly",
+      conflicts: "Konflikty s {base}",
+      fix: "Opravit",
     },
     navigation: {
       showForks: "Zobrazit větve",

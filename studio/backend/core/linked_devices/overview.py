@@ -259,7 +259,9 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
         pull = pulls.get(thread["id"])
         if pull is not None:
             row["pull"] = {
-                key: pull[key] for key in ("number", "state", "added", "removed") if pull[key] is not None
+                key: value
+                for key, value in project_pull.public(pull).items()
+                if key in ("number", "state", "added", "removed", "checks", "conflicts")
             }
         run = running.get(thread["id"])
         if run is not None:
