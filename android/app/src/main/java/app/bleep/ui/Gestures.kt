@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -49,11 +50,14 @@ fun Modifier.sideways(target: Sideways, enabled: Boolean = true): Modifier = com
             var y = 0f
             var taken = false
             val speed = VelocityTracker()
+            speed.addPosition(down.uptimeMillis, Offset.Zero)
+            var last = down.uptimeMillis
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Main)
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                 if (event.changes.size > 1 && !taken) break
                 val step = change.positionChange()
+                last = change.uptimeMillis
                 if (!taken) {
                     if (change.isConsumed) break
                     x += step.x
@@ -66,14 +70,15 @@ fun Modifier.sideways(target: Sideways, enabled: Boolean = true): Modifier = com
                     }
                 } else {
                     // Where the finger is on the page, although the page moves with it.
-                    speed.addPosition(change.uptimeMillis, androidx.compose.ui.geometry.Offset(x, 0f))
                     x += step.x
+                    speed.addPosition(change.uptimeMillis, Offset(x, 0f))
                     to.value.moves(step.x)
                     change.consume()
                 }
                 if (!change.pressed) break
             }
-            if (taken) to.value.ends(speed.calculateVelocity().x)
+            // A flick can be over within one or two pictures, too few to measure. Then the whole way counts.
+            if (taken) to.value.ends(speed.calculateVelocity().x.takeIf { abs(it) > 1f } ?: if (last - down.uptimeMillis < 250) x * 1000 / (last - down.uptimeMillis).coerceAtLeast(1) else 0f)
         }
     }
 }
@@ -88,7 +93,18 @@ class Slide {
         at.animateTo(if (open) 1f else 0f, spring(0.92f, 420f), speed)
     }
 
-    suspend fun move(by: Float) = at.snapTo((at.value + by).coerceIn(0f, 1f))
+    /** Where the finger has it. The picture follows a moment later, too late to ask it when a flick ends. */
+    var held = 0f
+        private set
+
+    fun grab() {
+        held = at.value
+    }
+
+    fun move(by: Float): Float {
+        held = (held + by).coerceIn(0f, 1f)
+        return held
+    }
 }
 
 /** A touch anywhere in the box, between its buttons too, is meant for the words in it. */

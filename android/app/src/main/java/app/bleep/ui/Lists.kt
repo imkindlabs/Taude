@@ -214,15 +214,22 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
     val chosen = chat.id in chosenChats
     val shut = { scope.launch { pulled.animateTo(0f, spring(0.9f, 500f)) } }
 
+    // Where the finger has it; what is on the screen follows a moment later.
+    val held = remember { floatArrayOf(0f) }
     val pull = object : Sideways {
-        override fun begins(right: Boolean) = may && chosenChats.isEmpty() && (!right || pulled.value < -1f)
+        override fun begins(right: Boolean): Boolean {
+            held[0] = pulled.value
+            return may && chosenChats.isEmpty() && (!right || pulled.value < -1f)
+        }
+
         override fun moves(by: Float) {
-            val next = (pulled.value + by).coerceIn(if (working) -open * 1.15f else -wide.toFloat(), 0f)
+            val next = (held[0] + by).coerceIn(if (working) -open * 1.15f else -wide.toFloat(), 0f)
             val far = !working && next < -wide * 0.6f
             if (far != caught) {
                 caught = far
                 feel.catch()
             }
+            held[0] = next
             scope.launch { pulled.snapTo(next) }
         }
 
@@ -234,7 +241,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                     delay(400)
                     caught = false
                     pulled.snapTo(0f)
-                } else pulled.animateTo(if (pulled.value + speed * 0.08f < -open * 0.5f) -open else 0f, spring(0.9f, 500f))
+                } else pulled.animateTo(if (held[0] + speed * 0.08f < -open * 0.5f) -open else 0f, spring(0.9f, 500f))
             }
         }
     }

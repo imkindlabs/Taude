@@ -213,16 +213,19 @@ fun BleepScreen(app: Hub) {
                         openChanges(app, places.now)
                         false
                     }
+                    if (right == frame.menu.open) return false
                     keyboard?.hide()
-                    return right != frame.menu.open
+                    frame.menu.grab()
+                    return true
                 }
 
                 override fun moves(by: Float) {
-                    scope.launch { frame.menu.move(by / menuPx) }
+                    val to = frame.menu.move(by / menuPx)
+                    scope.launch { frame.menu.at.snapTo(to) }
                 }
 
                 override fun ends(speed: Float) {
-                    val at = frame.menu.at.value
+                    val at = frame.menu.held
                     val to = if (abs(speed) > 700) speed > 0 else if (frame.menu.open) at > 0.65f else at > 0.35f
                     scope.launch { frame.menu.set(to, speed / menuPx) }
                 }
