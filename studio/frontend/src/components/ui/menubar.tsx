@@ -21,7 +21,7 @@ function Menubar({
     <MenubarPrimitive.Root
       data-slot="menubar"
       className={cn(
-        "bg-background h-9 rounded-full border p-1 flex items-center",
+        "bg-background h-9 rounded-md border p-1 flex items-center",
         className,
       )}
       {...props}
@@ -63,7 +63,7 @@ function MenubarTrigger({
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "hover:bg-muted aria-expanded:bg-muted rounded-full px-2.5 py-1 text-sm font-medium flex items-center outline-hidden select-none",
+        "hover:bg-muted aria-expanded:bg-muted rounded-md px-2.5 py-1 text-sm font-medium flex items-center outline-hidden select-none",
         className,
       )}
       {...props}

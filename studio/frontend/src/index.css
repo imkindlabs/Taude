@@ -53,9 +53,9 @@
 	height: calc(1.25rem * var(--ui-font-scale, 1) + 14px * var(--ui-space-scale, 1) + 2px);
 }
 
-/* A one-line menu row (py-2) rounded up to a whole pixel: a fractional one blurred the last pill. */
+/* A one-line menu row, 28px and its 2px gap at the default size, on whole pixels: a fractional one blurred the last row. */
 @utility min-h-menu-row {
-	min-height: round(up, 1lh + 16px * var(--ui-space-scale, 1), 1px);
+	min-height: round(up, 1lh + 9px * var(--ui-space-scale, 1), 1px);
 }
 
 /* Padding keeps descenders unclipped. */
@@ -131,7 +131,7 @@
 		align-items: center;
 		height: 1.6em;
 		padding-inline: 0.5em;
-		border-radius: 9999px;
+		border-radius: var(--radius-sm);
 		background: rgb(0 0 0 / calc(0.07 * var(--contrast-wash-gain, 1)));
 		font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 		font-size: 1em !important;
@@ -1575,7 +1575,7 @@ html.client-mac {
 }
 
 /* Solid fills get the brightest gold; text keeps the slightly deeper --primary. */
-:root[data-palette="trick-or-treat"]:not(.dark) [class~="bg-primary"] {
+:root[data-palette="trick-or-treat"]:not(.dark) [class~="bg-switched-on-fill"] {
 	--primary: var(--th-accent);
 	--primary-foreground: var(--th-accent-fg);
 }
@@ -2219,23 +2219,22 @@ html[data-chat-font] .aui-root {
 
 @theme {
 	/* One radius scale for the whole app, fixed so no theme or region shifts it. Tiers nest
-	   concentrically (outer = inner + inset), as the composer (28px around an 18px send circle
-	   at a 10px inset) and the + menu (20px around 12px rows at an 8px gutter) do. Anything one
-	   line tall is rounded-full.
-	   sm   8px  tiny tiles and swatches
-	   md  12px  rows in menus and lists, tiles inside a card (bare `rounded` too)
-	   lg  16px  compact multi-line boxes: code blocks, thumbnails
-	   xl  20px  menus, popovers, textareas, boxes inside a card or dialog
-	   2xl 24px  cards and panels
-	   3xl 28px  composer, dialogs, sheets, large floating surfaces */
-	--radius-sm: 8px;
-	--radius-md: 12px;
-	--radius-lg: 16px;
-	--radius-xl: 20px;
-	--radius-2xl: 24px;
-	--radius-3xl: 28px;
-	--radius-4xl: 32px;
-	--radius: 12px;
+	   concentrically (outer = inner + inset), as a menu does: 12px around 7px rows at a 5px
+	   gutter. Bleep is boxy: only dots, switches and faces are round.
+	   sm   6px  tiny tiles and swatches
+	   md   8px  buttons, fields, rows in lists, tiles inside a card (bare `rounded` too)
+	   lg  10px  compact multi-line boxes: code blocks, thumbnails
+	   xl  12px  the message box, menus, popovers, textareas, boxes inside a card or dialog
+	   2xl 14px  cards and panels
+	   3xl 16px  dialogs, sheets, large floating surfaces */
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 12px;
+	--radius-2xl: 14px;
+	--radius-3xl: 16px;
+	--radius-4xl: 18px;
+	--radius: 8px;
 }
 
 @theme inline {
@@ -2648,7 +2647,7 @@ html[data-chat-font] .aui-root {
 	}
 
 	.nav-icon-btn {
-		@apply inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring;
+		@apply inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring;
 	}
 
 	/* Drives every nav/menu/action-bar icon from --icon-size. */
@@ -2720,7 +2719,7 @@ html[data-chat-font] .aui-root {
 	}
 	/* They sit in the label's flex row, so they reveal on the header's hover. */
 	.sidebar-header-action {
-		@apply inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 pointer-events-none outline-none transition-opacity duration-150;
+		@apply inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-0 pointer-events-none outline-none transition-opacity duration-150;
 		color: inherit;
 	}
 	.group\/sidebar-header:hover .sidebar-header-action,
@@ -2737,7 +2736,7 @@ html[data-chat-font] .aui-root {
 		}
 	}
 	.sidebar-row-action-glyph {
-		@apply inline-flex size-6 items-center justify-center rounded-full text-sidebar-foreground/55;
+		@apply inline-flex size-6 items-center justify-center rounded-md text-sidebar-foreground/55;
 	}
 	/* Paint on the icon, not the glyph: subpixel rounding put the icon half a pixel off centre.
 	   !important outranks the icon's size-* utility. */
@@ -2794,7 +2793,7 @@ html[data-chat-font] .aui-root {
 		position: relative;
 		/* Room for the target past the box, so a wrapped picker grows its row instead of overlapping. */
 		margin-block: calc(var(--aui-chevron-extra) / 2);
-		@apply inline-flex size-[calc(20px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-chat-icon-fg transition-colors hover:text-black active:text-black dark:hover:text-white dark:active:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-chat-icon-fg dark:disabled:hover:text-chat-icon-fg;
+		@apply inline-flex size-[calc(20px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-md p-0 text-chat-icon-fg transition-colors hover:text-black active:text-black dark:hover:text-white dark:active:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-chat-icon-fg dark:disabled:hover:text-chat-icon-fg;
 	}
 	.aui-branch-chevron-btn::before {
 		content: "";
@@ -2844,7 +2843,7 @@ html[data-chat-font] .aui-root {
 	}
 	/* Light matches the settings fields; dark keeps the borderless translucent surface. */
 	.panel-input-group {
-		@apply !h-9 min-h-9 min-w-0 items-stretch gap-0 rounded-full pr-0 transition-colors focus-within:ring-0 focus-within:shadow-none;
+		@apply !h-9 min-h-9 min-w-0 items-stretch gap-0 rounded-md pr-0 transition-colors focus-within:ring-0 focus-within:shadow-none;
 		border: 1px solid var(--border) !important;
 		background-color: var(--background);
 	}
@@ -3004,7 +3003,7 @@ html[data-chat-font] .aui-root {
 	/* Wider right gutter: the value is right-aligned on the panel's own edge. */
 	/* Editing only deepens the fill: a focus ring outside the pill reads as the box growing. */
 	.panel-number-input {
-		@apply h-7 min-w-7 shrink-0 rounded-full border-0 bg-transparent pl-2 pr-3 text-right text-ui-13! font-medium tabular-nums text-nav-fg shadow-none transition-colors hover:bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] focus:bg-[rgb(0_0_0_/_calc(0.07*var(--contrast-wash-gain,1)))] focus-visible:ring-0! focus-visible:outline-none md:text-ui-13!;
+		@apply h-7 min-w-7 shrink-0 rounded-md border-0 bg-transparent pl-2 pr-3 text-right text-ui-13! font-medium tabular-nums text-nav-fg shadow-none transition-colors hover:bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] focus:bg-[rgb(0_0_0_/_calc(0.07*var(--contrast-wash-gain,1)))] focus-visible:ring-0! focus-visible:outline-none md:text-ui-13!;
 	}
 	.dark .panel-number-input {
 		@apply hover:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))] focus:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))];
@@ -3012,13 +3011,13 @@ html[data-chat-font] .aui-root {
 
 	/* These share one width, so left-aligned values line up on one edge. */
 	.panel-field {
-		@apply rounded-full border-transparent bg-[var(--panel-input-surface)] px-3.5 py-0 text-left text-ui-13 font-medium text-nav-fg outline-none hover:bg-[var(--panel-input-surface-hover)] focus-visible:ring-0;
+		@apply rounded-md border-transparent bg-[var(--panel-input-surface)] px-3.5 py-0 text-left text-ui-13 font-medium text-nav-fg outline-none hover:bg-[var(--panel-input-surface-hover)] focus-visible:ring-0;
 	}
 
 	/* Important to beat a base SelectTrigger class of the same weight. The chevron box carries ~3px
 	   of slack, which the reduced right padding pays back. */
 	.panel-select-trigger {
-		@apply rounded-full! border-transparent! bg-[var(--panel-input-surface)]! py-0! pl-3.5! pr-[calc(11px*var(--ui-space-scale,1))]! text-ui-13! font-medium! text-nav-fg shadow-none! hover:bg-[var(--panel-input-surface-hover)]! focus-visible:ring-0!;
+		@apply rounded-md! border-transparent! bg-[var(--panel-input-surface)]! py-0! pl-3.5! pr-[calc(11px*var(--ui-space-scale,1))]! text-ui-13! font-medium! text-nav-fg shadow-none! hover:bg-[var(--panel-input-surface-hover)]! focus-visible:ring-0!;
 	}
 
 	/* These controls suppress the ring, so keyboard focus would otherwise draw nothing. */
@@ -3300,26 +3299,13 @@ html[data-chat-font] .aui-root {
 		height: calc(round(up, 1lh, 1px) - 1lh);
 	}
 
-	/* A menu's corner is its 12px row radius plus its gutter, so the hover nests in the corner:
-	   16px around the standard 4px gutter. !important beats per-menu rounded-*. */
+	/* A menu's corner is its row radius plus its gutter, so the hover nests in the corner:
+	   12px around the standard 4px gutter. !important beats per-menu rounded-*. */
 	[data-slot="dropdown-menu-content"],
 	[data-slot="dropdown-menu-sub-content"],
 	[data-slot="select-content"],
 	[data-slot="combobox-content"] {
-		border-radius: var(--radius-lg) !important;
-	}
-
-	/* Composer picker menus; here so they outrank .unsloth-plus-menu's 20px. */
-	.unsloth-plus-menu.composer-row-menu[data-slot] {
-		border-radius: calc(16px * var(--ui-space-scale, 1)) !important;
-	}
-	[data-slot="dropdown-menu-content"].composer-filter-menu {
-		border-radius: calc(12px * var(--ui-space-scale, 1)) !important;
-	}
-
-	/* The account menu's 10px gutter. */
-	[data-slot="dropdown-menu-content"].app-user-menu.menu-soft-surface-up {
-		border-radius: calc(var(--radius-md) + 10px) !important;
+		border-radius: var(--radius-xl) !important;
 	}
 
 	html.dark .unsloth-model-selector-menu .btn-fill {
@@ -3341,7 +3327,7 @@ html[data-chat-font] .aui-root {
 	[data-settings-dialog] :is([data-slot="select-trigger"], [data-variant="picker"]) {
 		height: calc(1.25rem * var(--ui-font-scale, 1) + 14px * var(--ui-space-scale, 1) + 2px) !important;
 		padding-inline: calc(14px * var(--ui-space-scale, 1)) !important;
-		border-radius: 9999px !important;
+		border-radius: var(--radius-md) !important;
 		font-size: var(--text-sm) !important;
 		font-weight: 400 !important;
 	}
@@ -3379,16 +3365,6 @@ html[data-chat-font] .aui-root {
 	/* More menu and its sub-menus use the sidebar colour. */
 	.dark .sidebar-more-menu[data-slot] {
 		background-color: var(--sidebar) !important;
-	}
-	/* More menu: pill rows, corner of half a row plus the p-1 gutter so the pill nests. */
-	.sidebar-more-menu[data-slot] {
-		border-radius: calc(
-			(1.25rem * var(--ui-font-scale, 1) + 14px * var(--ui-space-scale, 1) + 2px) / 2 + 4px *
-				var(--ui-space-scale, 1)
-		) !important;
-	}
-	.sidebar-more-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]) {
-		border-radius: 9999px;
 	}
 	/* Gutter inside the viewport: snapping the w-max width shaved the pill's round end. */
 	.sidebar-more-menu[data-slot] {
@@ -3429,7 +3405,7 @@ html[data-chat-font] .aui-root {
 	}
 	:is(.browser-menu, [data-pill-menu]) :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]),
 	.pill-menu-items :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) {
-		border-radius: 9999px !important;
+		border-radius: var(--radius-md) !important;
 	}
 
 	/* Browser menus in dark: the toolbar pills' colour, with one shadow colour.
@@ -3498,7 +3474,7 @@ html[data-chat-font] .aui-root {
 	}
 
 	.composer-pill-btn {
-		@apply flex cursor-pointer select-none items-center gap-1.5 rounded-full py-1.5 pl-2 pr-2.5 text-ui-14 font-medium text-muted-foreground/70 dark:text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40;
+		@apply flex cursor-pointer select-none items-center gap-1.5 rounded-md py-1.5 pl-2 pr-2.5 text-ui-14 font-medium text-muted-foreground/70 dark:text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40;
 	}
 
 	/* The chevron carries its own whitespace, so tighten the trailing padding. */
@@ -3536,7 +3512,7 @@ html[data-chat-font] .aui-root {
 		&[data-pill-label]:hover::after {
 			content: attr(data-pill-label);
 			/* Always one nowrap line, so always a full pill. */
-			@apply pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2 rounded-full bg-(--tooltip-bg) px-2.5 py-1.5 text-ui-11 font-medium leading-snug whitespace-nowrap text-(--tooltip-fg) shadow-(--tooltip-shadow);
+			@apply pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2 rounded-md bg-(--tooltip-bg) px-2.5 py-1.5 text-ui-11 font-medium leading-snug whitespace-nowrap text-(--tooltip-fg) shadow-(--tooltip-shadow);
 		}
 
 		/* Caret pills open a menu, so keep the icon and skip the X swap; the off-switch rules below would
@@ -4099,7 +4075,7 @@ html[data-chat-font] .aui-root {
 
 	/* pl-2 matches the left pills so the hover X is not pushed in too far. */
 	.unsloth-thinking-pill {
-		@apply inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full py-1.5 pl-2 pr-2.5 text-ui-14 font-medium text-muted-foreground dark:text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40;
+		@apply inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md py-1.5 pl-2 pr-2.5 text-ui-14 font-medium text-muted-foreground dark:text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40;
 		/* Reserve a text line so the icon-only (inactive) pill matches the
 		   text pills' height instead of collapsing to the icon. */
 		min-height: calc(1lh + 0.75rem * var(--ui-space-scale, 1));
@@ -4159,7 +4135,7 @@ html[data-chat-font] .aui-root {
 	}
 
 	.composer-tab-line {
-		background: var(--control-accent);
+		background: var(--switched-on-fill);
 	}
 	/* Letter tiles are canvases. */
 	.picker-mono :is(img, canvas) {
@@ -4372,7 +4348,7 @@ html[data-chat-font] .aui-root {
 
 		.unsloth-thinking-pill[data-pill-label]:not([data-state="open"]):hover::after {
 			content: attr(data-pill-label);
-			@apply pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2 rounded-full bg-(--tooltip-bg) px-2.5 py-1.5 text-ui-11 font-medium leading-snug whitespace-nowrap text-(--tooltip-fg) shadow-(--tooltip-shadow);
+			@apply pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2 rounded-md bg-(--tooltip-bg) px-2.5 py-1.5 text-ui-11 font-medium leading-snug whitespace-nowrap text-(--tooltip-fg) shadow-(--tooltip-shadow);
 		}
 
 		/* The icon chip has no eject: a stray tap near it would unload the model. The picker has Eject. */
@@ -4415,12 +4391,9 @@ html[data-chat-font] .aui-root {
 
 	/* [data-slot] outranks the component ring-1, dropping the border. */
 	.unsloth-plus-menu[data-slot] {
-		/* 12px item corners + 8px gutter = the 20px corner. */
+		/* 7px item corners + 5px gutter = the 12px corner. */
 		border-radius: var(--radius-xl) !important;
-		padding-top: calc(0.5rem * var(--ui-space-scale, 1));
-		padding-bottom: calc(0.5rem * var(--ui-space-scale, 1));
-		padding-left: calc(8px * var(--ui-space-scale, 1));
-		padding-right: calc(8px * var(--ui-space-scale, 1));
+		padding: calc(5px * var(--ui-space-scale, 1));
 		box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
 	}
 
@@ -4510,8 +4483,8 @@ html[data-chat-font] .aui-root {
 		--plus-font: var(--text-ui-14);
 	}
 	.unsloth-plus-menu.composer-plus-menu[data-slot] {
-		border-radius: calc(14px * var(--plus-s)) !important;
-		padding: calc(6px * var(--plus-s));
+		border-radius: var(--radius-xl) !important;
+		padding: calc(5px * var(--plus-s));
 		margin-inline: 0 !important;
 		/* Collisions are off once placed, so the viewport gap is kept here. */
 		max-height: min(calc(var(--radix-dropdown-menu-content-available-height) - 16px), calc(460px * var(--plus-s)));
@@ -4530,11 +4503,11 @@ html[data-chat-font] .aui-root {
 	}
 	.unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]) {
 		gap: calc(10px * var(--plus-s));
-		min-height: calc(32px * var(--plus-s));
+		min-height: calc(28px * var(--plus-s));
 		padding: 0 calc(9px * var(--plus-s));
 		font-size: var(--plus-font);
 		line-height: calc(var(--plus-font) * 18 / 13);
-		border-radius: calc(8px * var(--plus-s));
+		border-radius: 7px;
 	}
 	.unsloth-plus-menu.composer-plus-menu .plus-menu-line {
 		margin: calc(5px * var(--plus-s)) calc(9px * var(--plus-s));
@@ -4634,7 +4607,7 @@ html[data-chat-font] .aui-root {
 		align-items: center;
 		height: calc(15px * var(--plus-s));
 		padding-inline: calc(7.5px * var(--plus-s));
-		border-radius: 9999px;
+		border-radius: var(--radius-sm);
 		font-family: inherit;
 		font-size: calc(var(--plus-font) * 12 / 13 - 1px);
 		font-weight: 500;
@@ -4646,9 +4619,6 @@ html[data-chat-font] .aui-root {
 	}
 	.dark .unsloth-plus-menu.composer-plus-menu .plus-item-kbd {
 		background: rgb(255 255 255 / calc(0.07 * var(--contrast-wash-gain, 1)));
-	}
-	.unsloth-plus-menu.sidebar-row-menu.plus-sub:not(.plus-sub-rect) :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]) {
-		border-radius: 9999px;
 	}
 	.dark .unsloth-plus-menu.sidebar-row-menu.plus-sub[data-slot] {
 		background-color: color-mix(in srgb, var(--card) 95%, white) !important;
@@ -4674,7 +4644,7 @@ html[data-chat-font] .aui-root {
 			[data-slot="context-menu-item"],
 			[data-slot="context-menu-sub-trigger"]
 		) {
-		@apply py-2 text-ui-14;
+		@apply py-1 text-ui-14;
 		font-weight: 400;
 		line-height: calc(1.25rem * var(--ui-font-scale, 1));
 	}
@@ -4724,25 +4694,19 @@ html[data-chat-font] .aui-root {
 			[data-slot="context-menu-item"],
 			[data-slot="context-menu-sub-trigger"]
 		) {
-		@apply gap-3 pl-3 pr-3 py-2 text-ui-14;
+		@apply gap-3 pl-2.5 pr-2.5 min-h-menu-row py-1 text-ui-14;
 		cursor: pointer;
-		border-radius: var(--radius-md);
+		border-radius: 7px;
 	}
 
 	.unsloth-plus-menu :is(
 			[data-slot="dropdown-menu-label"],
 			[data-slot="context-menu-label"]
 		) {
-		@apply pl-3 pr-3 py-1.5 text-ui-12;
+		@apply pl-2.5 pr-2.5 py-1 text-ui-12;
 	}
 
 	.unsloth-plus-menu.sidebar-row-menu[data-slot] {
-		/* 12px rows + this menu's 8px gutter. */
-		border-radius: calc(var(--radius-md) + 8px) !important;
-		padding-top: calc(0.375rem * var(--ui-space-scale, 1));
-		padding-bottom: calc(0.375rem * var(--ui-space-scale, 1));
-		padding-left: calc(8px * var(--ui-space-scale, 1));
-		padding-right: calc(8px * var(--ui-space-scale, 1));
 		/* Retunes every .size-icon inside, sub-menus included. */
 		--icon-size: var(--ui-icon-size-sm);
 	}
@@ -4753,7 +4717,7 @@ html[data-chat-font] .aui-root {
 			[data-slot="context-menu-item"],
 			[data-slot="context-menu-sub-trigger"]
 		) {
-		@apply gap-2.5 pl-2.5 pr-2.5 py-1.5 text-ui-13;
+		@apply gap-2.5 text-ui-13;
 	}
 
 	.unsloth-plus-menu.sidebar-row-menu :is(
@@ -4892,11 +4856,10 @@ html[data-chat-font] .aui-root {
 
 	.unsloth-plus-menu.workspace-picker-menu[data-slot] {
 		--pick-s: var(--ui-space-scale, 1);
-		--pick-pad: calc(6px * var(--pick-s));
-		--pick-row: calc(31px * var(--pick-s));
+		--pick-pad: calc(5px * var(--pick-s));
+		--pick-row: calc(30px * var(--pick-s));
 		--ui-icon-size: calc(17px * var(--pick-s));
 		padding: 0;
-		border-radius: calc(var(--pick-row) / 2 + var(--pick-pad)) !important;
 	}
 	.workspace-picker-menu > [data-slot="dropdown-menu-viewport"] {
 		display: flex;
@@ -4914,9 +4877,6 @@ html[data-chat-font] .aui-root {
 		padding: 0 calc(10px * var(--pick-s));
 		font-size: var(--text-ui-14);
 		line-height: 1.35;
-	}
-	.unsloth-plus-menu.workspace-picker-menu [role="menuitem"] {
-		border-radius: 9999px;
 	}
 	.unsloth-plus-menu.workspace-picker-menu [role="menuitem"]:is(:hover, :focus, [data-highlighted], [data-first-match]) {
 		background-color: rgb(0 0 0 / calc(0.05 * var(--contrast-wash-gain, 1))) !important;
@@ -5480,7 +5440,7 @@ html[data-chat-font] .aui-root {
 		width: calc(var(--spacing) * 8);
 		height: calc(var(--spacing) * 8);
 		padding: 0;
-		border-radius: 9999px;
+		border-radius: var(--radius-md);
 		color: var(--color-chat-icon-fg);
 		cursor: pointer;
 	}
@@ -5493,7 +5453,7 @@ html[data-chat-font] .aui-root {
 
 	/* Streamdown's diagram controls; its menu rows are w-full and stay square. */
 	.aui-thread-root [data-streamdown="mermaid-block"] button:not(.w-full) {
-		border-radius: 9999px;
+		border-radius: var(--radius-md);
 	}
 
 	.aui-md-table-actions > button:disabled {
@@ -5832,7 +5792,7 @@ html [data-sonner-toast][data-styled='true'] [data-content] {
 
 /* Padding sizes them instead of Sonner's fixed 24px height. */
 [data-sonner-toast] [data-button] {
-	border-radius: 9999px !important;
+	border-radius: var(--radius-md) !important;
 	height: auto !important;
 	padding: calc(6px * var(--ui-space-scale, 1)) calc(14px * var(--ui-space-scale, 1)) !important;
 }
@@ -5930,7 +5890,7 @@ html [data-sonner-toast][data-styled='true'] [data-content] {
 	z-index: 60;
 	display: flex;
 	align-items: center;
-	border-radius: 9999px;
+	border-radius: var(--radius-md);
 	pointer-events: none;
 	will-change: transform;
 }
@@ -5939,7 +5899,7 @@ html [data-sonner-toast][data-styled='true'] [data-content] {
 	--row-ghost-surface: var(--sidebar);
 	display: flex;
 	align-items: center;
-	border-radius: 9999px;
+	border-radius: var(--radius-md);
 	will-change: transform;
 }
 
@@ -7023,7 +6983,7 @@ html.dark .translate-page .hub-tab-toggle-pill {
 [data-sonner-toast][data-styled="true"] [data-close-button] {
 	top: calc(11px * var(--ui-space-scale, 1)) !important;
 	transform: none !important;
-	border-radius: 9999px !important;
+	border-radius: var(--radius-md) !important;
 	background: var(--popover) !important;
 	color: var(--popover-foreground) !important;
 	border-color: transparent !important;
@@ -8056,7 +8016,7 @@ html[data-code-block-containment="on"] [data-diff-view]:not([data-wrap]) > [data
 		var(--composer-shadow);
 }
 .unsloth-files-panel-count {
-	@apply inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-ui-12 font-medium tabular-nums text-foreground/75;
+	@apply inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-ui-12 font-medium tabular-nums text-foreground/75;
 	background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 .dark .unsloth-files-panel-count {
@@ -8065,7 +8025,7 @@ html[data-code-block-containment="on"] [data-diff-view]:not([data-wrap]) > [data
 /* The drop overlays blur only while they show: WebKitGTK stops drawing a Glass surface's own blur while
    a hidden (opacity 0) child of it still carries a backdrop-filter. */
 .unsloth-files-panel-drop-overlay {
-	@apply pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-[inherit] bg-background/90 text-sm font-medium text-primary opacity-0 transition-opacity duration-150 dark:bg-card/90;
+	@apply pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-[inherit] bg-background/90 text-sm font-medium text-switched-on opacity-0 transition-opacity duration-150 dark:bg-card/90;
 }
 .unsloth-files-panel[data-dragging="true"] .unsloth-files-panel-drop-overlay {
 	@apply backdrop-blur-sm;
@@ -8097,11 +8057,11 @@ html[data-code-block-containment="on"] [data-diff-view]:not([data-wrap]) > [data
 	@apply gap-2.5 pt-2.5 pb-3;
 }
 .unsloth-files-panel[data-collapsed="true"]:not(:has(.unsloth-files-panel-strip > *)) {
-	@apply rounded-full;
+	@apply rounded-md;
 }
 /* Dropdown-surface look. Hover washes over the solid fill, never replaces it (it would turn see-through). */
 .unsloth-files-panel-show-all {
-	@apply pointer-events-none absolute top-1/2 right-0 z-10 inline-flex h-8 -translate-y-1/2 items-center rounded-full px-3.5 text-ui-13 text-popover-foreground opacity-0 transition-opacity;
+	@apply pointer-events-none absolute top-1/2 right-0 z-10 inline-flex h-8 -translate-y-1/2 items-center rounded-md px-3.5 text-ui-13 text-popover-foreground opacity-0 transition-opacity;
 	background-color: var(--popover);
 	box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
 }
@@ -8135,7 +8095,7 @@ html[data-code-block-containment="on"] [data-diff-view]:not([data-wrap]) > [data
 
 .unsloth-files-panel-action {
 	/* pt-px: centred by its line box, the cap-height text sits half a pixel high. */
-	@apply inline-flex h-7 shrink-0 items-center rounded-full px-3 pt-px text-ui-12 text-foreground transition-colors disabled:pointer-events-none disabled:opacity-50;
+	@apply inline-flex h-7 shrink-0 items-center rounded-md px-3 pt-px text-ui-12 text-foreground transition-colors disabled:pointer-events-none disabled:opacity-50;
 	@apply btn-fill;
 }
 .unsloth-files-add-card:disabled {
@@ -8161,7 +8121,7 @@ html[data-code-block-containment="on"] [data-diff-view]:not([data-wrap]) > [data
 	background-image: none;
 }
 .unsloth-files-panel-icon-btn {
-	@apply inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-35;
+	@apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-35;
 }
 .unsloth-files-panel-icon-btn:hover {
 	background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
@@ -10510,7 +10470,7 @@ html.webkit-cpu-paint .holiday-glint { display: none; }
 	background-image: var(--candy-gloss), var(--candy-stripes-sm);
 	border-color: var(--candy-red-deep);
 }
-:root[data-palette="candy-cane"] [class~="bg-primary"] { background-image: var(--candy-ribbon); }
+:root[data-palette="candy-cane"] [class~="bg-switched-on-fill"] { background-image: var(--candy-ribbon); }
 :root[data-palette="candy-cane"] [data-slot="sidebar-inner"] { position: relative; }
 :root[data-palette="candy-cane"] [data-slot="sidebar-container"] { border-inline-color: transparent; }
 :root[data-palette="candy-cane"] [data-slot="sidebar-inner"]::after {

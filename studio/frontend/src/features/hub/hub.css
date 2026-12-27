@@ -639,10 +639,10 @@
     background-color: color-mix(in srgb, var(--accent) 60%, var(--popover)) !important;
   }
 
-  /* 12px rows + 8px gutter = the 20px corner. */
+  /* As every menu. */
   .hub-composer-menu[data-slot] {
     border-radius: var(--radius-xl) !important;
-    padding: calc(0.5rem * var(--ui-space-scale, 1)) calc(8px * var(--ui-space-scale, 1)) !important;
+    padding: calc(5px * var(--ui-space-scale, 1)) !important;
   }
   html.dark .hub-composer-menu {
     background-color: var(--card) !important;
@@ -829,7 +829,7 @@
 
   .hub-tag-soft,
   .hub-tag-meta {
-    @apply min-h-[calc(26px*var(--ui-space-scale,1))] rounded-full bg-muted/70 ring-1 ring-inset;
+    @apply min-h-[calc(26px*var(--ui-space-scale,1))] rounded-md bg-muted/70 ring-1 ring-inset;
     --tw-ring-color: color-mix(in srgb, var(--foreground) calc(3.5% * var(--contrast-edge-gain, 1)), transparent);
   }
 
@@ -845,7 +845,7 @@
   }
 
   .hub-download-card:not(:has(> :nth-child(2))) {
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
   }
 
   .dark .hub-download-card {
@@ -874,7 +874,7 @@
     cursor: pointer;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
     color: var(--muted-foreground);
     background-color: var(--popover);
     border: 1px solid color-mix(in srgb, var(--foreground) calc(6% * var(--contrast-edge-gain, 1)), transparent);
@@ -1172,7 +1172,7 @@
     justify-content: center;
     gap: calc(0.5rem * var(--ui-space-scale, 1));
     white-space: nowrap;
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
     background-color: transparent;
     padding-left: calc(0.75rem * var(--ui-space-scale, 1));
     padding-right: calc(0.75rem * var(--ui-space-scale, 1));
@@ -1210,7 +1210,7 @@
     justify-content: center;
     gap: calc(0.4rem * var(--ui-space-scale, 1));
     white-space: nowrap;
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
     background-color: var(--status-success);
     /* The play glyph's empty right side reads as padding on the left, so the right gets more. */
     padding: calc(0.625rem * var(--ui-space-scale, 1)) calc(1rem * var(--ui-space-scale, 1))
@@ -1285,7 +1285,7 @@
     transform: translateY(-50%);
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
     color: var(--muted-foreground);
     opacity: 0;
     cursor: pointer;
@@ -1332,7 +1332,7 @@
     gap: calc(0.4rem * var(--ui-space-scale, 1));
     height: calc(2rem * var(--ui-space-scale, 1));
     padding-inline: calc(0.7rem * var(--ui-space-scale, 1));
-    border-radius: 9999px;
+    border-radius: var(--radius-md);
     border: 1px solid color-mix(in srgb, var(--foreground) calc(8% * var(--contrast-edge-gain, 1)), transparent);
     background-color: color-mix(in srgb, var(--foreground) calc(2.5% * var(--contrast-wash-gain, 1)), transparent);
     font-size: calc(0.75rem * var(--ui-font-scale, 1));
@@ -1523,7 +1523,7 @@
 
 @layer utilities {
   .hub-chip {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-[calc(3px*var(--ui-space-scale,1))] text-ui-11 font-medium leading-none;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-[calc(3px*var(--ui-space-scale,1))] text-ui-11 font-medium leading-none;
     background-color: color-mix(in srgb, var(--foreground) calc(5% * var(--contrast-wash-gain, 1)), transparent);
     color: var(--muted-foreground);
   }
@@ -1533,7 +1533,7 @@
   }
 
   .hub-meta-tag {
-    @apply inline-flex h-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center gap-1 rounded-full px-2 text-ui-11 font-medium leading-none;
+    @apply inline-flex h-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center gap-1 rounded-md px-2 text-ui-11 font-medium leading-none;
     background-color: color-mix(in srgb, var(--foreground) calc(5% * var(--contrast-wash-gain, 1)), transparent);
     color: var(--muted-foreground);
   }

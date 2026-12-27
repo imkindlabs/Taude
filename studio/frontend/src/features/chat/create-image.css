@@ -49,7 +49,7 @@
 		min-width: calc(18px * var(--ui-space-scale, 1));
 		height: calc(18px * var(--ui-space-scale, 1));
 		padding-inline: calc(7px * var(--ui-space-scale, 1));
-		border-radius: 9999px;
+		border-radius: var(--radius-md);
 		font-family: inherit;
 		font-size: 0.92em;
 		font-weight: 500;
@@ -67,7 +67,7 @@
 		min-height: 0 !important;
 		margin: calc(-4px * var(--ui-space-scale, 1)) 0 calc(-4px * var(--ui-space-scale, 1)) auto !important;
 		padding: 0 calc(7px * var(--ui-space-scale, 1)) 0 calc(10px * var(--ui-space-scale, 1)) !important;
-		border-radius: 9999px !important;
+		border-radius: var(--radius-md) !important;
 		translate: 0 calc(2px * var(--ui-space-scale, 1));
 		font-size: calc(var(--plus-font, 13px) - 1px * var(--ui-space-scale, 1)) !important;
 		font-weight: 500;
