@@ -10,10 +10,13 @@ runs while something is being read, and is stopped moments later: its memory is 
 from __future__ import annotations
 
 import hashlib
+import io
+import re
 import shutil
 import sys
 import threading
 import time
+import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
@@ -400,13 +403,47 @@ def _served(name: str, model: Model) -> Any:
 reader = _Reader()
 
 
+# Signs a model turned out not to know, such as an integral sign: it refuses the whole text because of one.
+_unsaid: dict[str, dict[int, str]] = {name: {} for name in MODELS}
+_NO_ENTRY = re.compile(r"no entry for codepoint (\d+)")
+
+
+def _without_odd_signs(text: str, voice: Voice, code: str) -> bytes:
+    from core.inference.audio_cpp_server import AudioCppRequestError
+
+    unsaid = _unsaid[voice.model]
+    while True:
+        said = " ".join(text.translate(unsaid).split())
+        if not any(letter.isalnum() for letter in said):
+            return _silence()
+        try:
+            return reader.read(said, voice, code)
+        except AudioCppRequestError as exc:
+            odd = _NO_ENTRY.search(str(exc))
+            # Every round takes a sign away, so this ends.
+            if odd is None or odd[1] == "32" or chr(int(odd[1])) not in said:
+                raise
+            unsaid[int(odd[1])] = " "
+
+
+def _silence() -> bytes:
+    """A short pause, for a line that is nothing but signs."""
+    out = io.BytesIO()
+    with wave.open(out, "wb") as sound:
+        sound.setnchannels(1)
+        sound.setsampwidth(2)
+        sound.setframerate(24_000)
+        sound.writeframes(bytes(2 * 6_000))
+    return out.getvalue()
+
+
 def speak(text: str, voice_id: str, language: Optional[str] = None) -> bytes:
     """[text] as a WAV file."""
     voice = reads(VOICES.get(voice_id) or VOICES[DEFAULT_VOICE], language)
     if not is_ready(voice):
         raise VoiceUnavailable("The natural voice is not downloaded yet.")
     code = (language or "en").replace("_", "-").split("-")[0].lower()
-    return reader.read(text[:MOST_LETTERS], voice, code)
+    return _without_odd_signs(text[:MOST_LETTERS], voice, code)
 
 
 def status() -> dict[str, Any]:

@@ -4,8 +4,10 @@
 """The natural voice: what is fetched, what goes on after a dropped line, and when its memory is given back."""
 
 import hashlib
+import io
 import os
 import threading
+import wave
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -160,6 +162,36 @@ def test_what_it_cannot_read_is_left_to_the_computers_own_voice(home, engine):
     with pytest.raises(HTTPException) as refused:
         routes.speak(routes.SpeakRequest(text = "Hi", voice = "alba", language = "de"))
     assert "not downloaded" in refused.value.detail
+
+
+def test_one_odd_sign_does_not_cost_the_rest_its_voice(engine, monkeypatch):
+    asked = []
+
+    def read(text, one, code):
+        asked.append(text)
+        for letter in text:
+            if letter in "∫△":
+                raise audio_cpp_server.AudioCppRequestError(500, f"Supertonic unicode indexer has no entry for codepoint {ord(letter)}")
+        return b"RIFF"
+
+    monkeypatch.setattr(voice, "_unsaid", {name: {} for name in voice.MODELS})
+    monkeypatch.setattr(voice.reader, "read", read)
+    assert voice.speak("The ∫ of △ is 1.", "f1", "en") == b"RIFF"
+    assert asked[-1] == "The of is 1." and len(asked) == 3
+    # What it learned holds for the next text, and only for this model.
+    assert voice.speak("Again ∫ here", "f2", "en") == b"RIFF" and len(asked) == 4
+    assert voice._unsaid["pocket"] == {}
+    # Nothing to say is a pause, and not an error that ends the reading.
+    with wave.open(io.BytesIO(voice.speak("∫ △ —", "f1", "en"))) as pause:
+        assert 0.1 < pause.getnframes() / pause.getframerate() < 0.5
+    assert len(asked) == 4
+
+    def broken(text, one, code):
+        raise audio_cpp_server.AudioCppRequestError(500, "out of memory")
+
+    monkeypatch.setattr(voice.reader, "read", broken)
+    with pytest.raises(audio_cpp_server.AudioCppRequestError):
+        voice.speak("Hello", "f1", "en")
 
 
 def test_a_linked_phone_gets_a_voice_that_is_here(home, engine, monkeypatch):
