@@ -267,6 +267,8 @@ function onNativeEvent(event: NativeEvent): void {
     else store.updateTab(tab.id, { loading: false });
     return;
   }
+  // Every page begins as a blank one. Until it gets anywhere, the address bar says where it is going.
+  if ((event.kind === "load" || event.kind === "url") && event.url === "about:blank" && tab.displayUrl === null) return;
   const history = useBrowserHistoryStore.getState();
   if ((event.kind === "load" && event.loading) || event.kind === "url") notePageStart(tab.id, entry);
   if (event.kind === "load") {
