@@ -396,6 +396,8 @@ private fun shrinking(frame: Frame): NestedScrollConnection {
 @Composable
 private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(headerHeight())) {
     val roomy = maxWidth >= 360.dp
+    LaunchedEffect(places.now) { chosenChats.clear() }
+    if (chosenChats.isNotEmpty()) return@BoxWithConstraints ChoosingHeader(app, home)
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         val ahead = roomy || places.canGoForward
         Row(Modifier.animateContentSize(spring(0.9f, 600f)), verticalAlignment = Alignment.CenterVertically) {

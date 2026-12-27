@@ -257,7 +257,7 @@ fun WindowRow(
         else -> look.ink
     }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp).clip(SmallBox)
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp).clip(SmallBox).background(if (chosen) look.blueWash else Color.Transparent)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).heightIn(min = 50.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }.padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -315,11 +315,13 @@ fun Sheet(
         // The keyboard comes on top of that, or it would lie over the buttons at the end.
         val keyboard = WindowInsets.imeAnimationTarget.getBottom(density)
         val rest = if (full) whole else minOf(tall, screen * 0.58f + keyboard, whole)
-        LaunchedEffect(layer.open, rest, whole) {
+        LaunchedEffect(layer.open, rest, whole, tall) {
             if (!layer.open) {
                 shown.animateTo(0f, spring(1f, 900f))
                 stage.remove(layer)
             } else if (tall > 0f && (shown.value < rest || shown.targetValue <= rest)) shown.animateTo(rest, spring(0.9f, 420f))
+            // What is in it got shorter: nothing may show through below it.
+            else if (tall > 0f && !full && shown.value > tall) shown.animateTo(tall, spring(0.9f, 420f))
         }
         fun drag(by: Float): Float {
             val before = shown.value

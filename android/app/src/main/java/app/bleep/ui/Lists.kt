@@ -3,8 +3,14 @@
 
 package app.bleep.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -62,6 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
 import app.bleep.data.Found
 import app.bleep.data.Home
+import app.bleep.data.Pull
 import app.bleep.data.Reach
 import app.bleep.data.Row as Chat
 import app.bleep.data.Tabs
@@ -216,7 +223,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
             SwipeBox(Icons.Archive, "Archive", if (caught) look.blueFill else look.line, if (caught) Modifier.weight(1f) else Modifier) { shut(); archiveAsking(app, chat) }
         }
         Row(
-            Modifier.offset { IntOffset(pulled.value.roundToInt(), 0) }.fillMaxWidth().clip(SmallBox).background(if (chosen) look.blueWash else look.page)
+            Modifier.offset { IntOffset(pulled.value.roundToInt(), 0) }.fillMaxWidth().clip(SmallBox).background(look.page)
                 .then(if (swipes) Modifier.sideways(pull) else Modifier)
                 .combinedClickable(
                     onLongClickLabel = "What to do with it", onLongClick = { if (may) { feel.hold(); if (chosenChats.isEmpty()) app.stage.open { RowMenu(app, it, chat) } else chosenChats += chat.id } },
@@ -236,6 +243,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                 .heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            AnimatedVisibility(chosenChats.isNotEmpty(), enter = expandHorizontally(spring(0.9f, 500f)) + fadeIn(), exit = shrinkHorizontally(spring(0.95f, 600f)) + fadeOut()) { Box(Modifier.padding(end = 14.dp)) { ChosenBox(chosen) } }
             Column(Modifier.weight(1f)) {
                 Words(chat.title, style = Type.row, lines = 1)
                 val active = chat.state == Chat.ASK || chat.state == Chat.WORK
@@ -245,12 +253,16 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                     else -> listOfNotNull(project, remember(chat.line) { Markdown.plain(chat.line).replace(Regex("\\s+"), " ").trim() }.takeIf { it.isNotEmpty() }).joinToString(" · ")
                 }
                 val waits = if (chat.waiting > 0) " · ${chat.waiting} waiting" else ""
-                if (second.isNotBlank() || waits.isNotEmpty()) Words((second + waits).removePrefix(" · "), Modifier.padding(top = 2.dp), Type.small, if (chat.state == Chat.ASK) look.ink else look.soft, 1)
+                val pull = chat.pull?.takeIf { !active && it.state != Pull.MERGED }
+                if (second.isNotBlank() || waits.isNotEmpty() || pull != null) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Words((second + waits).removePrefix(" · "), Modifier.weight(1f, fill = false), Type.small, if (chat.state == Chat.ASK) look.ink else look.soft, 1)
+                    if (pull != null) Counts(pull.added, pull.removed)
+                }
             }
             Box(Modifier.padding(start = 14.dp).widthIn(min = 20.dp), Alignment.CenterEnd) {
                 when {
-                    chosenChats.isNotEmpty() -> ChosenBox(chosen)
                     chat.state == Chat.ASK || chat.state == Chat.WORK || chat.state == Chat.FAILED -> ChatSign(chat)
+                    chat.pull != null -> Sign(pullSign(chat.pull.state), Modifier.semantics { contentDescription = "Pull request ${chat.pull.number}, ${chat.pull.state}" }, pullColor(chat.pull.state, look), 19.dp)
                     else -> Row(verticalAlignment = Alignment.CenterVertically) {
                         if (chat.pinned) Sign(Icons.Pin, Modifier.padding(end = 6.dp), look.faint, 14.dp)
                         Words(agoShort(chat.at), style = Type.note, color = look.faint)
@@ -285,6 +297,25 @@ private var archivedShown by mutableStateOf(false)
 fun Heading(text: String, modifier: Modifier = Modifier) =
     Box(modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = 16.dp, top = 16.dp, bottom = 8.dp), Alignment.BottomStart) { Words(text, Modifier.semantics { heading() }, Type.section, look.soft) }
 
+/** What needs somebody comes first, however the rest is grouped. */
+fun grouped(all: List<Chat>, by: String, projects: Map<String, String>): List<Pair<String, List<Chat>>> {
+    val left = all.toMutableList()
+    fun take(name: String, which: (Chat) -> Boolean) = name to left.filter(which).also { left -= it.toSet() }
+    val first = mutableListOf(take("Needs you") { it.state == Chat.ASK }, take("Working") { it.state == Chat.WORK })
+    val rest = when (by) {
+        "status" -> listOf(
+            take("Failed") { it.state == Chat.FAILED },
+            take("Pull request open") { it.pull?.state == Pull.OPEN || it.pull?.state == Pull.DRAFT },
+            take("Merged") { it.pull?.state == Pull.MERGED },
+            "Done" to left.toList(),
+        )
+        "project" -> { first += take("Pinned") { it.pinned }; left.groupBy { projects[it.project] ?: "Other" }.toList() }
+        "none" -> { first += take("Pinned") { it.pinned }; listOf("Recent" to left.toList()) }
+        else -> { first += take("Pinned") { it.pinned }; left.groupBy { dayName(it.at) }.toList() }
+    }
+    return (first + rest).filter { it.second.isNotEmpty() }
+}
+
 @Composable
 fun CodePage(app: Hub, home: Home, place: Place) {
     val settings by app.settings.collectAsStateWithLifecycle()
@@ -304,14 +335,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
             else -> Empty(Icons.Code, "Nothing here yet", "Write below what should be done. The work happens on your computer and goes on when you put the phone away.")
         }
     }
-    val groups: List<Pair<String, List<Chat>>> = remember(all, settings.groupByProject, archivedShown) {
-        val needs = all.filter { it.state == Chat.ASK }
-        val work = all.filter { it.state == Chat.WORK }
-        val pinned = all.filter { it.pinned && it !in needs && it !in work }
-        val rest = all.filter { it !in needs && it !in work && it !in pinned }
-        val byKind = if (settings.groupByProject && !inside) rest.groupBy { names[it.project] ?: "Other" }.toList() else rest.groupBy { dayName(it.at) }.toList()
-        listOf("Needs you" to needs, "Working" to work, "Pinned" to pinned).filter { it.second.isNotEmpty() } + byKind
-    }
+    val groups: List<Pair<String, List<Chat>>> = remember(all, settings.group, archivedShown, names) { grouped(all, if (inside && settings.group == "project") "date" else settings.group, names) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
         if (!inside && !archivedShown) item("computer") { ComputerRow(app) }
         if (reach == Reach.AWAY || reach == Reach.UNLINKED) item("away") { AwayNote(app) }
@@ -319,11 +343,10 @@ fun CodePage(app: Hub, home: Home, place: Place) {
         groups.forEach { (name, rows) ->
             item("h-$name", "heading") { Heading(name, Modifier.animateItem()) }
             items(rows, { it.id }, { "chat" }) { chat ->
-                if (archivedShown) ArchivedRow(app, chat) else ChatRow(app, chat, if (inside || settings.groupByProject) null else names[chat.project], Modifier.animateItem())
+                if (archivedShown) ArchivedRow(app, chat) else ChatRow(app, chat, if (inside || settings.group == "project") null else names[chat.project], Modifier.animateItem())
             }
         }
     }
-    if (chosenChats.isNotEmpty()) ChosenBar(app, all)
 }
 
 /** The computer the work happens on. A tap chooses another one. */
@@ -354,16 +377,30 @@ private fun ArchivedRow(app: Hub, chat: Chat) = Row(Modifier.fillMaxWidth().clip
     Tap("Bring back") { app.edit(chat.id, "archived", false); app.stage.say("It is back in the list") }
 }
 
-/** What to do with the chosen chats, over the list. */
+/** The header while chats are being chosen. */
 @Composable
-private fun ChosenBar(app: Hub, all: List<Chat>) {
-    val rows = all.filter { it.id in chosenChats }
-    androidx.activity.compose.BackHandler { chosenChats.clear() }
-    Row(Modifier.fillMaxWidth().padding(12.dp).boxed(look.raised, look.line).padding(horizontal = 6.dp).height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icons.Cross, "Stop choosing", { chosenChats.clear() })
-        Words("${rows.size} chosen", Modifier.weight(1f).padding(start = 8.dp), Type.label)
-        IconButton(Icons.Archive, "Archive them", { archive(app, rows); chosenChats.clear() })
-        IconButton(Icons.Bin, "Delete them", { askDelete(app, rows.map { it.id to it.title }) { chosenChats.clear() } }, color = look.warn)
+fun ChoosingHeader(app: Hub, home: Home) {
+    val at = rememberAnchor()
+    val rows = home.threads.filter { it.id in chosenChats }
+    // One that is deleted on the computer meanwhile is no longer chosen.
+    LaunchedEffect(rows.size) { if (rows.isEmpty()) chosenChats.clear() else chosenChats.retainAll(rows.map { it.id }.toSet()) }
+    BackHandler { chosenChats.clear() }
+    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(Icons.Cross, "Stop choosing", { chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
+        Words("${rows.size} chosen", Modifier.weight(1f).padding(horizontal = 14.dp), Type.title.copy(fontSize = Type.head.fontSize, lineHeight = Type.head.lineHeight), lines = 1)
+        IconButton(Icons.Archive, "Archive them", { archive(app, rows); chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
+        Spacer(Modifier.width(2.dp))
+        IconButton(Icons.More, "More", {
+            app.stage.open { layer ->
+                Window(layer, at.bounds, 230.dp, "Chosen chats") {
+                    val pin = rows.any { !it.pinned }
+                    WindowRow("Choose all", { layer.close(); chosenChats += home.threads.filter { it.code }.map { it.id } }, Icons.Checklist)
+                    WindowRow(if (pin) "Pin" else "Unpin", { layer.close(); rows.forEach { app.edit(it.id, "pinned", pin) }; chosenChats.clear() }, if (pin) Icons.Pin else Icons.Unpin)
+                    WindowLine()
+                    WindowRow("Delete", { layer.close(); askDelete(app, rows.map { it.id to it.title }) { chosenChats.clear() } }, Icons.Bin, warn = true)
+                }
+            }
+        }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
     }
 }
 
@@ -401,11 +438,17 @@ fun CodeActions(app: Hub) {
 @Composable
 private fun ListWindow(app: Hub, layer: Layer, at: Anchor) {
     val settings by app.settings.collectAsStateWithLifecycle()
+    val current = LocalFrame.current
+    fun group(by: String) { app.set { it.copy(group = by) }; layer.close() }
     Window(layer, at.bounds, 240.dp, "List options") {
-        WindowRow("By date", { app.set { it.copy(groupByProject = false) }; layer.close() }, Icons.Clock, chosen = !settings.groupByProject)
-        WindowRow("By project", { app.set { it.copy(groupByProject = true) }; layer.close() }, Icons.Folder, chosen = settings.groupByProject)
+        WindowRow("All", { archivedShown = false; layer.close() }, Icons.List, chosen = !archivedShown)
+        WindowRow("Archived", { archivedShown = true; current.shrunk = 0f; layer.close() }, Icons.Archive, chosen = archivedShown)
         WindowLine()
-        WindowRow("Archived", { archivedShown = !archivedShown; layer.close() }, Icons.Archive, chosen = archivedShown)
+        WindowTitle("Group by")
+        WindowRow("Date", { group("date") }, Icons.Clock, chosen = settings.group == "date")
+        WindowRow("Status", { group("status") }, Icons.Checklist, chosen = settings.group == "status")
+        WindowRow("Project", { group("project") }, Icons.Folder, chosen = settings.group == "project")
+        WindowRow("Nothing", { group("none") }, Icons.List, chosen = settings.group == "none")
     }
 }
 
@@ -416,6 +459,12 @@ fun openSearch(app: Hub) = app.stage.open { SearchSheet(app, it) }
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 @Composable
 private fun SearchSheet(app: Hub, layer: Layer) {
+    var only by rememberSaveable { mutableStateOf("all") }
+    val filterAt = rememberAnchor()
+    val source by app.remote.collectAsStateWithLifecycle()
+    val put by produceState<List<Chat>>(emptyList(), only, source) {
+        if (only == "archived") value = runCatching { source?.ask<Home>("GET", "/api/linked/home?archived=true")?.threads }.getOrNull() ?: emptyList()
+    }
     val home = homeNow()
     val words = remember { TextFieldState() }
     val focus = remember { FocusRequester() }
@@ -436,12 +485,26 @@ private fun SearchSheet(app: Hub, layer: Layer) {
         }
     }
     Sheet(layer, "Search", full = true) {
-        Field(words, "Titles and everything written", Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(focus), icon = Icons.Search)
-        val rows = found ?: home.threads.take(12).map { Found(it.id, it.title, it.at) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Field(words, "Titles and everything written", Modifier.weight(1f).focusRequester(focus), icon = Icons.Search)
+            IconButton(Icons.Filter, "Show only some", {
+                app.stage.open { small ->
+                    Window(small, filterAt.bounds, 230.dp, "Show only") {
+                        ONLY.forEach { (key, name, icon) ->
+                            WindowRow(name, { only = key; small.close() }, icon, chosen = only == key)
+                            if (key == "all" || key == "asks") WindowLine()
+                        }
+                    }
+                }
+            }, Modifier.anchor(filterAt), color = if (only == "all") look.ink else look.blue, fill = if (only == "all") look.raised else look.blueWash, size = 48.dp, iconSize = 22.dp)
+        }
+        val typed = words.text.toString().trim().lowercase()
+        val rows = if (only == "archived") put.filter { typed.length < 2 || typed in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
+        else (found ?: home.threads.map { Found(it.id, it.title, it.at) }).filter { hit -> only == "all" || rowOf(home, hit.id)?.let { fits(it, only) } == true }.let { if (found == null) it.take(if (only == "all") 12 else 60) else it }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-            item { Heading(if (found == null) "Lately" else if (rows.isEmpty() && !looking) "Nothing found" else "Found") }
+            item { Heading(if (only == "archived" && rows.isNotEmpty()) "Archived" else if (found == null && rows.isNotEmpty()) "Lately" else if (rows.isEmpty() && !looking) "Nothing found" else "Found") }
             items(rows, { it.id }) { hit ->
-                val row = rowOf(home, hit.id)
+                val row = rowOf(home, hit.id) ?: put.firstOrNull { it.id == hit.id }
                 Row(
                     Modifier.fillMaxWidth().animateItem().clip(SmallBox).clickable {
                         layer.close()
@@ -460,6 +523,18 @@ private fun SearchSheet(app: Hub, layer: Layer) {
         }
         SheetEnd()
     }
+}
+
+private val ONLY = listOf(
+    Triple("all", "All", Icons.List), Triple("pinned", "Pinned", Icons.Pin), Triple("works", "Working", Icons.Clock),
+    Triple("asks", "Needs you", Icons.Hand), Triple("archived", "Archived", Icons.Archive),
+)
+
+private fun fits(chat: Chat, only: String) = when (only) {
+    "pinned" -> chat.pinned
+    "works" -> chat.state == Chat.WORK
+    "asks" -> chat.state == Chat.ASK
+    else -> true
 }
 
 // --- The side menu -------------------------------------------------------------------------------------
