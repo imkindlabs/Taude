@@ -48,24 +48,11 @@ test("custom TTS explains the strict voice default", () => {
   assert.doesNotMatch(en, /customVoiceDescription: .*optional/i);
 });
 
-test("a studio preview shows the generate wait instead of an idle button", () => {
-  assert.match(
-    source,
-    /markPreviewing\(true\);\s*setPreparingPreview\(true\);\s*try \{\s*const generate =[\s\S]*?const url = await generate\(/,
-  );
-  assert.match(
-    source,
-    /if \(controller\.signal\.aborted\) \{\s*releaseTtsAudioUrl\(url\);\s*return;\s*\}\s*setPreparingPreview\(false\);/,
-  );
-  // Every other exit goes through markPreviewing, so clearing there covers them all.
-  assert.match(
-    source,
-    /previewingRef\.current = value;\s*setPreviewing\(value\);[\s\S]*?if \(!value\) setPreparingPreview\(false\);/,
-  );
-  // Preparing outranks previewing: both are true during the wait.
-  assert.match(
-    source,
-    /\{preparingPreview \? \([\s\S]*?<Spinner[\s\S]*?preparingAction"\)\}[\s\S]*?\) : previewing \? \(/,
-  );
-  assert.match(en, /preparingAction: "Generating…",/);
+test("a voice that has to be made first shows the wait on its own button", () => {
+  const preview = readSrc("features/chat/voice/voice-preview.ts");
+  assert.match(preview, /setNow\(\{ id, waiting: true \}\);/);
+  assert.match(preview, /heard: \(\) => running\.current === mine && setNow\(\{ id, waiting: false \}\),/);
+  const picker = readSrc("components/voice-picker.tsx");
+  // Waiting outranks playing: the voice is on during both.
+  assert.match(picker, /\{on && preview\.waiting \? \(\s*<Spinner[\s\S]*?\) : on \? \(/);
 });

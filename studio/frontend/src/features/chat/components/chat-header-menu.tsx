@@ -70,7 +70,6 @@ import {
   getSidebarItemThreadIds,
 } from "./chat-row-menu";
 import {
-  chatFolderSessionId,
   OpenChatFolderItem,
   UploadToChatFolderItem,
 } from "./open-chat-folder-item";

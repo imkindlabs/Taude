@@ -183,3 +183,9 @@ Bleep is built on [Unsloth](https://github.com/unslothai/unsloth) by the Unsloth
 It also relies on [llama.cpp](https://github.com/ggml-org/llama.cpp), [Tauri](https://github.com/tauri-apps/tauri),
 [assistant-ui](https://github.com/assistant-ui/assistant-ui) and
 [Space Grotesk](https://github.com/floriankarsten/space-grotesk).
+
+The natural reading voices are made by [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) from Kyutai and
+[Supertonic](https://github.com/supertone-inc/supertonic) from Supertone, run by audio.cpp. The Pocket TTS speakers come
+from the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) and from Alba MacKenna, both under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The short samples in `studio/frontend/public/voices` were made
+with these voices.

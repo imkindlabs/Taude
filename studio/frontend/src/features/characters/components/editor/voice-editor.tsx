@@ -17,28 +17,28 @@ import { transcribeAudioInput, uploadAudioInput } from "@/features/audio/api";
 import { audioModelLabel } from "@/features/audio/audio-workspace-utils";
 import { sttEngineFor } from "@/features/chat/adapters/studio-model-dictation-adapter";
 import { useAudioVoicesStore } from "@/features/audio/stores/audio-voices-store";
-import { curateSystemVoices, customTtsTarget, StudioSpeechSynthesisAdapter } from "@/features/chat/adapters/studio-speech-synthesis-adapter";
+import { curateSystemVoices, customTtsTarget } from "@/features/chat/adapters/studio-speech-synthesis-adapter";
 import { ensureSpeechModel, loadedSpeechModels, unloadSpeechModel } from "@/features/chat/voice/speech-model-loader";
-import { registerSpeechRouter } from "@/features/chat/voice/speech-routing";
 import { sttContextBody } from "@/features/settings/stores/stt-context";
 import { withSttVariant } from "@/features/settings/stores/stt-model-catalog";
 import { type TtsEngine, useVoiceSettingsStore } from "@/features/settings/stores/voice-settings-store";
 import { type TranslationKey, useT } from "@/i18n";
 import { errorMessage } from "@/lib/error-message";
 import { openFilePicker } from "@/lib/open-file-picker";
-import { PlayIcon } from "@/lib/play-icon";
 import { toast } from "@/lib/toast";
-import { AiSpeechIcon, StopIcon, VoiceIcon } from "@hugeicons/core-free-icons";
+import { AiSpeechIcon, VoiceIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
-import type { SpeechSynthesisAdapter } from "@assistant-ui/react";
 import { useEffect, useRef, useState } from "react";
 import type { CharacterVoice } from "../../types";
 import { narrationText } from "../../voice";
 import { ConnectionVoiceFields, ConnectionVoicePicker } from "./connection-voice-fields";
 import { useConnectionVoices } from "./connection-voices";
 import { EditorField } from "./editor-section";
-import { NaturalVoiceItems, useNaturalVoices } from "@/features/settings/tabs/natural-voice";
+import { VoicePicker, VoicePlay } from "@/components/voice-picker";
+import { naturalVoiceId } from "@/features/chat/utils/natural-voice";
+import { useVoicePreview, voiceClip, voiceSaying } from "@/features/chat/voice/voice-preview";
+import { useNaturalVoiceGroups, useNaturalVoices } from "@/features/settings/tabs/natural-voice";
 import { SpeechModelPicker } from "./speech-model-picker";
 
 const SAME = "settings";
@@ -134,8 +134,6 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
   const savedVoices = useAudioVoicesStore((s) => s.voices);
   const systemVoices = useSystemVoices();
   const [uploading, setUploading] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
-  const preview = useRef<SpeechSynthesisAdapter.Utterance | null>(null);
   const current = voice ?? {};
   const latestVoice = useRef(current);
   latestVoice.current = current;
@@ -144,6 +142,8 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
   const target = customTtsTarget(current, { ttsProviderId: settingsProviderId, ttsProviderModel: settingsProviderModel });
   const connectionVoices = useConnectionVoices(engine === "custom" ? target.providerId : "", target.model);
   const [naturalVoices] = useNaturalVoices(engine === "natural");
+  const naturalGroups = useNaturalVoiceGroups(naturalVoices?.voices ?? []);
+  const preview = useVoicePreview(refreshResident);
   const [modelBusy, setModelBusy] = useState(false);
   const navigate = useNavigate();
   const residentModel = current.studioModel
@@ -152,7 +152,6 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
 
   useEffect(() => {
     void useAudioVoicesStore.getState().refresh();
-    return () => preview.current?.cancel();
   }, []);
 
   const update = (patch: Partial<CharacterVoice>) => {
@@ -190,26 +189,11 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
       })();
     });
 
-  const togglePreview = () => {
-    if (preview.current) {
-      preview.current.cancel();
-      return;
-    }
-    const text = previewText(greeting, name) || t("characters.voice.previewFallback", { name: name.trim() || "…" });
-    const unroute = registerSpeechRouter((spoken) => (spoken === text ? { text, voice: voice ?? null } : null));
-    const utterance = new StudioSpeechSynthesisAdapter().speak(text);
-    preview.current = utterance;
-    setPreviewing(true);
-    const settle = () => {
-      if (utterance.status.type !== "ended") return;
-      unroute();
-      if (preview.current === utterance) preview.current = null;
-      setPreviewing(false);
-      refreshResident();
-    };
-    utterance.subscribe(settle);
-    settle();
-  };
+  const text = previewText(greeting, name) || t("characters.voice.previewFallback", { name: name.trim() || "…" });
+  // In the character's own words and at its own speed, for the picked voice as for the others.
+  const listen = (part: Partial<CharacterVoice>) => voiceSaying(text, { ...current, engine, ...part });
+  const naturalHere = (id: string) => naturalVoices?.voices.find((one) => one.id === id)?.missing === 0;
+  const listenNatural = (id: string) => (naturalHere(id) ? listen({ naturalVoice: id }) : voiceClip(id));
 
   const studioVoiceKnown = !current.studioVoiceId || savedVoices.some((v) => v.id === current.studioVoiceId);
   const curatedSystem = curateSystemVoices(systemVoices, current.systemVoiceURI);
@@ -304,65 +288,66 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
         <div className="flex flex-wrap items-center gap-2">
           {engine === "studio" ? (
             <>
-              <Select value={current.studioVoiceId || SAME} onValueChange={(value) => update({ studioVoiceId: value === SAME ? undefined : value })}>
-                <SelectTrigger size="sm" className="w-64" aria-label={t("characters.voice.voice")}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-                  <SelectItem value={SAME}>{t("characters.voice.sameAsSettings")}</SelectItem>
-                  {savedVoices.length ? <SelectSeparator /> : null}
-                  {savedVoices.map((saved) => (
-                    <SelectItem key={saved.id} value={saved.id}>
-                      {saved.name}
-                    </SelectItem>
-                  ))}
-                  {studioVoiceKnown ? null : <SelectItem value={current.studioVoiceId as string}>{t("characters.voice.savedVoice")}</SelectItem>}
-                </SelectContent>
-              </Select>
+              <VoicePicker
+                className="w-64"
+                label={t("characters.voice.voice")}
+                value={current.studioVoiceId || SAME}
+                groups={[
+                  { voices: [{ id: SAME, name: t("characters.voice.sameAsSettings"), silent: true }] },
+                  {
+                    voices: [
+                      ...savedVoices.map((saved) => ({ id: saved.id, name: saved.name })),
+                      ...(studioVoiceKnown ? [] : [{ id: current.studioVoiceId as string, name: t("characters.voice.savedVoice") }]),
+                    ],
+                  },
+                ]}
+                onPick={(id) => update({ studioVoiceId: id === SAME ? undefined : id })}
+                listen={(id) => listen({ studioVoiceId: id })}
+                now={listen({})}
+                preview={preview}
+              />
               <Button type="button" variant="outline" size="sm" className="rounded-md" disabled={uploading} onClick={addSample}>
                 <HugeiconsIcon icon={VoiceIcon} strokeWidth={1.75} className="size-icon" />
                 {uploading ? t("characters.voice.sampleUploading") : t("characters.voice.addSample")}
               </Button>
             </>
           ) : engine === "natural" ? (
-            <Select value={current.naturalVoice || SAME} onValueChange={(value) => update({ naturalVoice: value === SAME ? undefined : value })}>
-              <SelectTrigger size="sm" className="w-64" aria-label={t("characters.voice.voice")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-                <SelectItem value={SAME}>{t("characters.voice.sameAsSettings")}</SelectItem>
-                <SelectSeparator />
-                <NaturalVoiceItems voices={naturalVoices?.voices ?? []} />
-              </SelectContent>
-            </Select>
-          ) : engine === "system" ? (
-            <Select value={current.systemVoiceURI || SAME} onValueChange={(value) => update({ systemVoiceURI: value === SAME ? undefined : value })}>
-              <SelectTrigger size="sm" className="w-64" aria-label={t("characters.voice.voice")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-                <SelectItem value={SAME}>{t("characters.voice.sameAsSettings")}</SelectItem>
-                {curatedSystem.length ? <SelectSeparator /> : null}
-                {curatedSystem.map((system) => (
-                  <SelectItem key={system.voiceURI} value={system.voiceURI}>
-                    {system.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <ConnectionVoicePicker
-              key={`${target.providerId}\n${target.model}`}
-              value={current.providerVoice ?? ""}
-              voices={connectionVoices}
-              fallback={(target.providerId === settingsProviderId && target.model === settingsProviderModel.trim() ? settingsProviderVoice.trim() : "") || "alloy"}
-              onChange={(providerVoice) => update({ providerVoice })}
+            <VoicePicker
+              className="w-64"
+              label={t("characters.voice.voice")}
+              value={current.naturalVoice || SAME}
+              groups={[{ voices: [{ id: SAME, name: t("characters.voice.sameAsSettings"), silent: true }] }, ...naturalGroups]}
+              onPick={(id) => update({ naturalVoice: id === SAME ? undefined : id })}
+              listen={listenNatural}
+              now={listenNatural(current.naturalVoice || naturalVoiceId())}
+              preview={preview}
             />
+          ) : engine === "system" ? (
+            <VoicePicker
+              className="w-64"
+              label={t("characters.voice.voice")}
+              value={current.systemVoiceURI || SAME}
+              groups={[
+                { voices: [{ id: SAME, name: t("characters.voice.sameAsSettings"), silent: true }] },
+                { voices: curatedSystem.map((system) => ({ id: system.voiceURI, name: system.name })) },
+              ]}
+              onPick={(id) => update({ systemVoiceURI: id === SAME ? undefined : id })}
+              listen={(id) => listen({ systemVoiceURI: id })}
+              now={listen({})}
+              preview={preview}
+            />
+          ) : (
+            <>
+              <VoicePlay id="custom" name={t("characters.voice.voice")} start={listen({})} preview={preview} />
+              <ConnectionVoicePicker
+                key={`${target.providerId}\n${target.model}`}
+                value={current.providerVoice ?? ""}
+                voices={connectionVoices}
+                fallback={(target.providerId === settingsProviderId && target.model === settingsProviderModel.trim() ? settingsProviderVoice.trim() : "") || "alloy"}
+                onChange={(providerVoice) => update({ providerVoice })}
+              />
+            </>
           )}
-          <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={togglePreview}>
-            {previewing ? <HugeiconsIcon icon={StopIcon} strokeWidth={1.75} className="size-icon" /> : <PlayIcon className="size-icon" />}
-            {previewing ? t("characters.voice.stop") : t("characters.voice.preview")}
-          </Button>
         </div>
       </EditorField>
       {engine === "custom" ? (

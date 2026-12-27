@@ -387,13 +387,23 @@ test("the voice setting persists and Settings lists saved voices for the studio 
   );
   assert.match(
     tab,
-    /studioVoiceDefault[\s\S]*?builtinVoices\.map\([\s\S]*?savedVoices\.map\(/,
+    /studioVoiceDefault[\s\S]*?\.\.\.builtinVoices,[\s\S]*?savedVoices\.map\(/,
   );
   // The stored choice stays visible while the list is loading or failed to load.
   assert.match(
     tab,
-    /\{ttsStudioVoiceId && !hasSelectedStudioVoice \? \(\s*<SelectItem value=\{`saved:\$\{ttsStudioVoiceId\}`\}>\s*\{t\("settings\.voice\.readAloud\.studioVoiceSaved"\)\}/,
+    /ttsStudioVoiceId && !hasSelectedStudioVoice\s*\? \[\{ id: `saved:\$\{ttsStudioVoiceId\}`, name: t\("settings\.voice\.readAloud\.studioVoiceSaved"\)/,
   );
+});
+
+test("a speaker can be heard without picking it", async () => {
+  const { adapter, posted } = load("8f2c", undefined, {
+    data: [{ id: CLONER, loaded: true, task: "text-to-speech", audio_workflows: ["clone"] }],
+  });
+  await adapter.generateStudioTtsAudio("Hi", undefined, undefined, undefined, "tara");
+  await adapter.generateStudioTtsAudio("Hi", undefined, undefined, undefined, "");
+  const sent = posted.slice(-2).map((body) => [body.voice, body.voice_id]);
+  assert.deepEqual(sent, [["tara", undefined], [undefined, undefined]]);
 });
 
 test("no read-aloud copy names a model the user may not have", () => {

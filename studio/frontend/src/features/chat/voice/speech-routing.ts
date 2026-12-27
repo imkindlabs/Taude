@@ -7,6 +7,8 @@ export interface SpeechVoiceOverride {
   studioModel?: string;
   studioModelVariant?: string;
   studioVoiceId?: string;
+  /** A speaker the speech model brings along; empty for its own default. */
+  studioBuiltinVoice?: string;
   naturalVoice?: string;
   systemVoiceURI?: string;
   providerVoice?: string;

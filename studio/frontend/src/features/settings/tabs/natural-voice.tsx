@@ -4,15 +4,7 @@
 import { type ReactElement, type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { type VoiceGroup, VoicePicker } from "@/components/voice-picker";
 import {
   downloadNaturalVoice,
   loadNaturalVoices,
@@ -22,6 +14,7 @@ import {
   stopNaturalVoiceDownload,
 } from "@/features/chat/api/natural-voice-api";
 import { naturalVoiceId, untilDownloaded } from "@/features/chat/utils/natural-voice";
+import { type VoicePreview, voiceClip } from "@/features/chat/voice/voice-preview";
 import { formatBytes } from "@/features/hub/lib/format";
 import { useLocale, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
@@ -50,34 +43,28 @@ export function useNaturalVoices(wanted: boolean): [NaturalVoices | null, (next:
 }
 
 /** The voices by what they speak: the most natural ones know English only. */
-export function NaturalVoiceItems({ voices }: { voices: readonly NaturalVoice[] }): ReactNode {
+export function useNaturalVoiceGroups(voices: readonly NaturalVoice[]): VoiceGroup[] {
   const t = useT();
   const locale = useLocale();
   const english = new Intl.DisplayNames([locale], { type: "language" }).of("en");
   const groups = [voices.filter((one) => one.languages.length === 1), voices.filter((one) => one.languages.length > 1)];
-  return groups.map((group) =>
-    group[0] ? (
-      <SelectGroup key={group[0].languages.length}>
-        <SelectLabel>
-          {group[0].languages.length === 1
-            ? english
-            : t("settings.voice.readAloud.naturalLanguages", { count: group[0].languages.length })}
-        </SelectLabel>
-        {group.map((one) => (
-          <SelectItem key={one.id} value={one.id}>
-            {one.name}
-            <span className="text-muted-foreground">
-              {t(one.woman ? "settings.voice.readAloud.naturalWoman" : "settings.voice.readAloud.naturalMan")}
-            </span>
-          </SelectItem>
-        ))}
-      </SelectGroup>
-    ) : null,
-  );
+  return groups
+    .filter((group) => group.length > 0)
+    .map((group) => ({
+      label:
+        group[0].languages.length === 1
+          ? english
+          : t("settings.voice.readAloud.naturalLanguages", { count: group[0].languages.length }),
+      voices: group.map((one) => ({
+        id: one.id,
+        name: one.name,
+        detail: t(one.woman ? "settings.voice.readAloud.naturalWoman" : "settings.voice.readAloud.naturalMan"),
+      })),
+    }));
 }
 
 /** Which natural voice reads, and its one download. */
-export function NaturalVoiceRows(): ReactElement {
+export function NaturalVoiceRows({ preview }: { preview: VoicePreview }): ReactElement {
   const t = useT();
   const [voices, change] = useNaturalVoices(true);
   useVoiceSettingsStore((state) => state.naturalVoice);
@@ -85,6 +72,7 @@ export function NaturalVoiceRows(): ReactElement {
   const picked = naturalVoiceId();
   const voice = voices?.voices.find((one) => one.id === picked);
   const setup = voices?.setup;
+  const groups = useNaturalVoiceGroups(voices?.voices ?? []);
 
   let state: ReactNode = null;
   if (voices && setup?.running) {
@@ -136,14 +124,15 @@ export function NaturalVoiceRows(): ReactElement {
         label={t("settings.voice.readAloud.voiceLabel")}
         description={t("settings.voice.readAloud.naturalVoiceDescription")}
       >
-        <Select value={picked} onValueChange={setPicked} disabled={!voices}>
-          <SelectTrigger aria-label={t("settings.voice.readAloud.voiceLabel")} className="min-w-56 max-w-72" size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-            <NaturalVoiceItems voices={voices?.voices ?? []} />
-          </SelectContent>
-        </Select>
+        <VoicePicker
+          label={t("settings.voice.readAloud.voiceLabel")}
+          value={picked}
+          groups={groups}
+          onPick={setPicked}
+          listen={voiceClip}
+          preview={preview}
+          disabled={!voices}
+        />
       </SettingsRow>
       {state}
     </>

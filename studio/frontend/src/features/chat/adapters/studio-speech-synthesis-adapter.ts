@@ -402,8 +402,9 @@ export async function generateStudioTtsAudio(
   signal?: AbortSignal,
   voiceId?: string,
   speechModel?: { path: string; variant?: string; automatic: boolean },
+  speaker?: string,
 ): Promise<string> {
-  const ttsStudioVoiceId = voiceId || useVoiceSettingsStore.getState().ttsStudioVoiceId;
+  const ttsStudioVoiceId = voiceId || (speaker === undefined ? useVoiceSettingsStore.getState().ttsStudioVoiceId : "");
   const model = speechModel
     ? await ensureSpeechModel(speechModel.path, speechModel.variant, { automatic: speechModel.automatic, signal })
     : await resolveReadAloudModel(Boolean(ttsStudioVoiceId), signal);
@@ -412,8 +413,8 @@ export async function generateStudioTtsAudio(
   if (model && !speechModel && model !== settings.ttsStudioLastModel) {
     settings.setTtsStudioLastModel(model);
   }
-  let builtinVoice = "";
-  if (!ttsStudioVoiceId && !(!voiceId && settings.ttsStudioVoiceId)) {
+  let builtinVoice = speaker ?? "";
+  if (speaker === undefined && !ttsStudioVoiceId && !(!voiceId && settings.ttsStudioVoiceId)) {
     const voices = settings.ttsStudioBuiltinVoices;
     builtinVoice = builtinVoiceFor(
       voices,
@@ -840,7 +841,7 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
         natural ? natural(chunk, signal)
           : ttsEngine === "custom"
           ? generateCustomTtsAudio(chunk, signal, voice?.providerVoice, voice)
-          : generateStudioTtsAudio(chunk, signal, voice?.studioVoiceId, voice?.studioModel ? { path: voice.studioModel, variant: voice.studioModelVariant, automatic } : undefined);
+          : generateStudioTtsAudio(chunk, signal, voice?.studioVoiceId, voice?.studioModel ? { path: voice.studioModel, variant: voice.studioModelVariant, automatic } : undefined, voice?.studioBuiltinVoice);
       const onEnd = (
         reason: "finished" | "error" | "cancelled",
         error?: unknown,

@@ -89,7 +89,7 @@ test("read aloud honours a per-message voice, and character chats register one",
   assert.match(adapter, /const ttsEngine = voice\?\.engine \?\? useVoiceSettingsStore\.getState\(\)\.ttsEngine;/);
   assert.match(
     adapter,
-    /generateStudioTtsAudio\(chunk, signal, voice\?\.studioVoiceId, voice\?\.studioModel \? \{ path: voice\.studioModel, variant: voice\.studioModelVariant, automatic \} : undefined\)/,
+    /generateStudioTtsAudio\(chunk, signal, voice\?\.studioVoiceId, voice\?\.studioModel \? \{ path: voice\.studioModel, variant: voice\.studioModelVariant, automatic \} : undefined, voice\?\.studioBuiltinVoice\)/,
   );
   assert.match(adapter, /generateCustomTtsAudio\(chunk, signal, voice\?\.providerVoice, voice\)/);
   assert.match(adapter, /const inheritsVoice = !ownConnection && model === settings\.ttsProviderModel\.trim\(\);/);

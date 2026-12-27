@@ -368,7 +368,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.voice.readAloud.speedLabel",
     "settings.voice.readAloud.pitchLabel",
     "settings.voice.readAloud.volumeLabel",
-    "settings.voice.readAloud.previewLabel",
+    "settings.voice.readAloud.listen",
   ],
   "keyboard-shortcuts": [
     "settings.keyboardShortcuts.title",

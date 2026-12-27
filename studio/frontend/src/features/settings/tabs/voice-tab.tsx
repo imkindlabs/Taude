@@ -12,7 +12,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -29,12 +28,9 @@ import {
   StudioSpeechSynthesisAdapter,
   curateSystemVoices,
   fetchSttStatus,
-  generateCustomTtsAudio,
-  generateStudioTtsAudio,
   servesMediaRequests,
   loadSttModel,
   syncKeepModelsLoaded,
-  releaseTtsAudioUrl,
   startSttDownload,
   sttEngineFor,
   sttEngineStatusFor,
@@ -62,9 +58,7 @@ import { toast } from "@/lib/toast";
 import {
   Search01Icon,
 } from "@hugeicons/core-free-icons";
-import { StopIcon } from "@/lib/media-control-icons";
 import { AiSpeechIcon } from "@/lib/hugeicons-derived";
-import { Volume02Icon } from "@/lib/volume-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -117,6 +111,8 @@ import {
   useVoiceSettingsStore,
 } from "../stores/voice-settings-store";
 import { NaturalVoiceRows } from "./natural-voice";
+import { VoicePicker, VoicePlay } from "@/components/voice-picker";
+import { useVoicePreview, voiceSaying } from "@/features/chat/voice/voice-preview";
 
 const STT_RUNTIME_NAMES = new Set(["whisper.cpp", "llama.cpp"]);
 
@@ -141,8 +137,6 @@ const DICTATION_LANGUAGES: { value: string; label: string }[] = [
 ];
 
 // Independent of UI locale: the voice or model may not support that language.
-const TTS_PREVIEW_TEXT =
-  "Hello from Unsloth! This is a preview of the selected voice.";
 
 /** Curated Whisper models come from the Unsloth GGUF repos (stt_ggml_sidecar.py). */
 function sttModelSource(model: SttModel): string {
@@ -593,9 +587,6 @@ export function VoiceTab() {
     () => curateSystemVoices(rawVoices, ttsVoiceURI, dictationLanguage),
     [rawVoices, ttsVoiceURI, dictationLanguage],
   );
-  const [previewing, setPreviewing] = useState(false);
-  // A studio preview generates the whole clip first; shown as work.
-  const [preparingPreview, setPreparingPreview] = useState(false);
   const [subpage, setSubpage] = useState<"main" | "recents" | "dictionary">(
     "main",
   );
@@ -1094,105 +1085,8 @@ export function VoiceTab() {
   // Keep an item for an unplugged saved mic so the value stays visible.
   const knownMic = devices.some((d) => d.deviceId === micDeviceId);
 
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const previewAbortRef = useRef<AbortController | null>(null);
-  // Read-aloud shares the global synthesizer; only cancel an utterance this tab owns.
-  const previewingRef = useRef(false);
-  // A studio preview must not cancel an unrelated chat read-aloud.
-  const systemPreviewRef = useRef<ReturnType<StudioSpeechSynthesisAdapter["speak"]> | null>(null);
-  const markPreviewing = useCallback((value: boolean) => {
-    previewingRef.current = value;
-    setPreviewing(value);
-    if (!value) setPreparingPreview(false);
-  }, []);
-
-  const releasePreviewAudio = useCallback(() => {
-    if (previewAudioRef.current) {
-      previewAudioRef.current.pause();
-      releaseTtsAudioUrl(previewAudioRef.current.src);
-      // removeAttribute, not `src = ""`: an empty src fires a media error toast.
-      previewAudioRef.current.removeAttribute("src");
-      previewAudioRef.current = null;
-    }
-  }, []);
-
-  const stopPreview = useCallback(() => {
-    if (!previewingRef.current) return;
-    const systemPreview = systemPreviewRef.current;
-    systemPreviewRef.current = null;
-    systemPreview?.cancel();
-    previewAbortRef.current?.abort();
-    previewAbortRef.current = null;
-    releasePreviewAudio();
-    markPreviewing(false);
-  }, [markPreviewing, releasePreviewAudio]);
-
-  const previewTts = async () => {
-    if (!ttsSupported) return;
-    // A ref so a double-click before rerender cannot start a second request.
-    if (previewingRef.current) {
-      stopPreview();
-      return;
-    }
-    if (effectiveTtsEngine === "studio" || effectiveTtsEngine === "custom") {
-      const controller = new AbortController();
-      previewAbortRef.current = controller;
-      markPreviewing(true);
-      setPreparingPreview(true);
-      try {
-        const generate =
-          effectiveTtsEngine === "custom"
-            ? generateCustomTtsAudio
-            : generateStudioTtsAudio;
-        const url = await generate(TTS_PREVIEW_TEXT, controller.signal);
-        if (controller.signal.aborted) {
-          releaseTtsAudioUrl(url);
-          return;
-        }
-        setPreparingPreview(false);
-        const audio = new Audio(url);
-        audio.playbackRate = ttsRate;
-        audio.volume = ttsVolume;
-        // Some browsers reset playbackRate once metadata loads.
-        audio.addEventListener("loadedmetadata", () => {
-          audio.playbackRate = ttsRate;
-        });
-        audio.addEventListener("ended", () => {
-          releasePreviewAudio();
-          markPreviewing(false);
-        });
-        audio.addEventListener("error", () => {
-          releasePreviewAudio();
-          markPreviewing(false);
-          toast.error(t("settings.voice.readAloud.previewFailed"));
-        });
-        previewAudioRef.current = audio;
-        await audio.play();
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : t("settings.voice.readAloud.previewFailed"),
-          );
-        }
-        releasePreviewAudio();
-        markPreviewing(false);
-      }
-      return;
-    }
-    const preview = new StudioSpeechSynthesisAdapter().speak(TTS_PREVIEW_TEXT);
-    systemPreviewRef.current = preview;
-    markPreviewing(true);
-    preview.subscribe(() => {
-      if (preview.status.type === "ended" && systemPreviewRef.current === preview) {
-        systemPreviewRef.current = null;
-        markPreviewing(false);
-      }
-    });
-  };
-
-  useEffect(() => stopPreview, [stopPreview]);
+  const preview = useVoicePreview();
+  const sample = t("settings.voice.readAloud.sample");
 
   if (subpage === "recents") {
     return (
@@ -1822,7 +1716,7 @@ export function VoiceTab() {
             </SettingsRow>
 
             {effectiveTtsEngine === "natural" ? (
-              <NaturalVoiceRows />
+              <NaturalVoiceRows preview={preview} />
             ) : effectiveTtsEngine === "custom" ? (
               <>
                 <SettingsRow
@@ -1873,13 +1767,21 @@ export function VoiceTab() {
                     "settings.voice.readAloud.customVoiceDescription",
                   )}
                 >
-                  <Input
-                    value={ttsProviderVoice}
-                    onChange={(e) => setTtsProviderVoice(e.target.value)}
-                    placeholder="alloy"
-                    className="h-8 w-56 max-w-72"
-                    aria-label={t("settings.voice.readAloud.voiceLabel")}
-                  />
+                  <div className="flex items-center gap-1">
+                    <VoicePlay
+                      id="custom"
+                      name={ttsProviderVoice || "alloy"}
+                      start={voiceSaying(sample, { engine: "custom" })}
+                      preview={preview}
+                    />
+                    <Input
+                      value={ttsProviderVoice}
+                      onChange={(e) => setTtsProviderVoice(e.target.value)}
+                      placeholder="alloy"
+                      className="h-8 w-56 max-w-72"
+                      aria-label={t("settings.voice.readAloud.voiceLabel")}
+                    />
+                  </div>
                 </SettingsRow>
               </>
             ) : effectiveTtsEngine === "studio" ? (
@@ -1938,49 +1840,45 @@ export function VoiceTab() {
                     "settings.voice.readAloud.studioVoiceDescription",
                   )}
                 >
-                  <Select
-                    value={studioVoiceValue(
-                      ttsStudioVoiceId,
-                      ttsStudioBuiltinVoice,
-                    )}
-                    onValueChange={selectStudioVoice}
-                  >
-                    <SelectTrigger
-                      aria-label={t("settings.voice.readAloud.voiceLabel")}
-                      className="min-w-56 max-w-72"
-                      size="sm"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-                      <SelectItem value="model">
-                        {t("settings.voice.readAloud.studioVoiceDefault")}
-                      </SelectItem>
-                      {builtinVoices.map((voice) => (
-                        <SelectItem key={voice} value={`builtin:${voice}`}>
-                          {audioVoiceLabel(voice, builtinVoiceFamily)}
-                        </SelectItem>
-                      ))}
-                      {ttsStudioBuiltinVoice &&
-                      !builtinVoices.includes(ttsStudioBuiltinVoice) ? (
-                        <SelectItem value={`builtin:${ttsStudioBuiltinVoice}`}>
-                          {audioVoiceLabel(ttsStudioBuiltinVoice, builtinVoiceFamily)}
-                        </SelectItem>
-                      ) : null}
-                      {savedVoices.length > 0 ? <SelectSeparator /> : null}
-                      {savedVoices.map((voice) => (
-                        <SelectItem key={voice.id} value={`saved:${voice.id}`}>
-                          {voice.name}
-                        </SelectItem>
-                      ))}
-                      {/* Until the list loads, or if it fails, keep the stored choice visible. */}
-                      {ttsStudioVoiceId && !hasSelectedStudioVoice ? (
-                        <SelectItem value={`saved:${ttsStudioVoiceId}`}>
-                          {t("settings.voice.readAloud.studioVoiceSaved")}
-                        </SelectItem>
-                      ) : null}
-                    </SelectContent>
-                  </Select>
+                  <VoicePicker
+                    label={t("settings.voice.readAloud.voiceLabel")}
+                    value={studioVoiceValue(ttsStudioVoiceId, ttsStudioBuiltinVoice)}
+                    groups={[
+                      {
+                        voices: [
+                          { id: "model", name: t("settings.voice.readAloud.studioVoiceDefault") },
+                          ...[
+                            ...builtinVoices,
+                            ...(ttsStudioBuiltinVoice && !builtinVoices.includes(ttsStudioBuiltinVoice)
+                              ? [ttsStudioBuiltinVoice]
+                              : []),
+                          ].map((voice) => ({
+                            id: `builtin:${voice}`,
+                            name: audioVoiceLabel(voice, builtinVoiceFamily),
+                          })),
+                        ],
+                      },
+                      {
+                        voices: [
+                          ...savedVoices.map((voice) => ({ id: `saved:${voice.id}`, name: voice.name })),
+                          // Until the list loads, or if it fails, keep the stored choice visible.
+                          ...(ttsStudioVoiceId && !hasSelectedStudioVoice
+                            ? [{ id: `saved:${ttsStudioVoiceId}`, name: t("settings.voice.readAloud.studioVoiceSaved") }]
+                            : []),
+                        ],
+                      },
+                    ]}
+                    onPick={selectStudioVoice}
+                    listen={(id) =>
+                      voiceSaying(
+                        sample,
+                        id.startsWith("saved:")
+                          ? { engine: "studio", studioVoiceId: id.slice("saved:".length) }
+                          : { engine: "studio", studioBuiltinVoice: id.startsWith("builtin:") ? id.slice("builtin:".length) : "" },
+                      )
+                    }
+                    preview={preview}
+                  />
                 </SettingsRow>
               </>
             ) : (
@@ -1988,25 +1886,23 @@ export function VoiceTab() {
                 label={t("settings.voice.readAloud.voiceLabel")}
                 description={t("settings.voice.readAloud.voiceDescription")}
               >
-                <Select value={browserVoice ? ttsVoiceURI : "default"} onValueChange={setTtsVoiceURI} disabled={!browserVoice}>
-                  <SelectTrigger
-                    aria-label={t("settings.voice.readAloud.voiceLabel")}
-                    className="min-w-56 max-w-72"
-                    size="sm"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
-                    <SelectItem value="default">
-                      {t("settings.voice.dictation.systemDefault")}
-                    </SelectItem>
-                    {voices.map((voice) => (
-                      <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
-                        {voice.name} ({voice.lang})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <VoicePicker
+                  label={t("settings.voice.readAloud.voiceLabel")}
+                  value={browserVoice ? ttsVoiceURI : "default"}
+                  groups={[
+                    {
+                      voices: [
+                        { id: "default", name: t("settings.voice.dictation.systemDefault") },
+                        ...voices.map((voice) => ({ id: voice.voiceURI, name: voice.name, detail: voice.lang })),
+                      ],
+                    },
+                  ]}
+                  onPick={setTtsVoiceURI}
+                  listen={(id) => voiceSaying(sample, { engine: "system", systemVoiceURI: id })}
+                  now={!browserVoice && linuxVoice === null ? null : undefined}
+                  preview={preview}
+                  disabled={!browserVoice}
+                />
               </SettingsRow>
             )}
 
@@ -2055,41 +1951,6 @@ export function VoiceTab() {
                 className="w-48"
                 aria-label={t("settings.voice.readAloud.volumeLabel")}
               />
-            </SettingsRow>
-
-            <SettingsRow
-              label={t("settings.voice.readAloud.previewLabel")}
-              description={t("settings.voice.readAloud.previewDescription")}
-            >
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void previewTts()}
-                disabled={effectiveTtsEngine === "system" && !browserVoice && linuxVoice === null}
-              >
-                {preparingPreview ? (
-                  <>
-                    <Spinner
-                      className="mr-1.5 size-3.5"
-                      label={t("settings.voice.readAloud.preparingAction")}
-                    />
-                    {t("settings.voice.readAloud.preparingAction")}
-                  </>
-                ) : previewing ? (
-                  <>
-                    <HugeiconsIcon icon={StopIcon} className="mr-1.5 size-3 animate-pulse fill-current text-destructive" />
-                    {t("settings.voice.readAloud.stopAction")}
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon
-                      icon={Volume02Icon}
-                      className="mr-1.5 size-3.5"
-                    />
-                    {t("settings.voice.readAloud.previewAction")}
-                  </>
-                )}
-              </Button>
             </SettingsRow>
           </>
         ) : (

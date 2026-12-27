@@ -5,6 +5,7 @@ import { formatBytes } from "@/features/hub/lib/format";
 import { useVoiceSettingsStore } from "@/features/settings/stores/voice-settings-store";
 import { getLocale, translate } from "@/i18n";
 import { toast } from "@/lib/toast";
+import { createElement } from "react";
 import {
   downloadNaturalVoice,
   loadNaturalVoices,
@@ -64,14 +65,29 @@ export async function offerNaturalVoice(): Promise<void> {
   const voices = await loadNaturalVoices().catch(() => null);
   const voice = voices?.voices.find((one) => one.id === naturalVoiceId());
   if (!voices || !voice || voice.missing === 0 || voices.setup.running) return;
-  toast(translate("settings.voice.readAloud.naturalOffer"), {
-    description: translate("settings.voice.readAloud.naturalOnce", { size: formatBytes(voice.missing) }),
-    duration: 20_000,
-    className: "toast-action-pair",
-    action: { label: translate("settings.voice.readAloud.naturalDownload"), onClick: () => void download(voice.id) },
-    cancel: {
-      label: translate("settings.voice.readAloud.naturalNotNow"),
-      onClick: () => useVoiceSettingsStore.getState().declineNaturalVoice(),
+  const { NaturalVoiceOffer } = await import("../components/natural-voice-offer");
+  let taken = false;
+  const id = toast(translate("settings.voice.readAloud.naturalOffer"), {
+    description: createElement(
+      "div",
+      null,
+      translate("settings.voice.readAloud.naturalStays"),
+      createElement(NaturalVoiceOffer, {
+        voice: voice.id,
+        name: voice.name,
+        size: formatBytes(voice.missing),
+        onDownload: () => {
+          taken = true;
+          toast.dismiss(id);
+          void download(voice.id);
+        },
+      }),
+    ),
+    duration: Number.POSITIVE_INFINITY,
+    closeButton: true,
+    // Closing it is the answer: it isn't asked again. The voice stays in Settings.
+    onDismiss: () => {
+      if (!taken) useVoiceSettingsStore.getState().declineNaturalVoice();
     },
   });
 }
