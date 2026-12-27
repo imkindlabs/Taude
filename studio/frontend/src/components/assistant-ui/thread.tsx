@@ -119,6 +119,7 @@ import {
   watchThreadGutter,
 } from "@/components/assistant-ui/thread-gutter";
 import { observeThreadWidthSteps } from "@/components/assistant-ui/thread-width-steps";
+import { AnswerParts } from "@/components/assistant-ui/answer-parts";
 import { Reasoning, ReasoningGroup } from "@/components/assistant-ui/reasoning";
 import { researchReplyOwners } from "@/components/assistant-ui/research-reply-owners";
 import { Sources, SourcesGroup } from "@/components/assistant-ui/sources";
@@ -9343,10 +9344,7 @@ const AssistantMessage: FC = () => {
 
                 {stepsFold.line}
                 <PartsWithRoundTail>
-                  <MessagePrimitive.Parts
-                    components={ASSISTANT_PART_COMPONENTS}
-                    unstable_showEmptyOnNonTextEnd={false}
-                  />
+                  <AnswerParts components={ASSISTANT_PART_COMPONENTS} />
                 </PartsWithRoundTail>
                 <SourcesGroup />
                 <MessageHtmlArtifacts />

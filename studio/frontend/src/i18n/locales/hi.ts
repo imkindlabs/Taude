@@ -1047,6 +1047,9 @@ export const hi = {
     saved: "चैट आपके इतिहास में सहेजी गई",
     saveFailed: "चैट सहेजी नहीं जा सकी",
   },
+  answerSteps: {
+    earlier: "पहले के {count} चरण दिखाएँ",
+  },
   memoryNote: {
     saved: "याद रखा गया",
     forgotten: "भुला दिया गया",

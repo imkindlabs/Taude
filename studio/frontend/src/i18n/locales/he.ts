@@ -1083,6 +1083,9 @@ export const he = {
     saved: "הצ'אט נשמר בהיסטוריה",
     saveFailed: "לא ניתן היה לשמור את הצ'אט",
   },
+  answerSteps: {
+    earlier: "הצגת {count} שלבים קודמים",
+  },
   memoryNote: {
     saved: "נשמר בזיכרון",
     forgotten: "נשכח",

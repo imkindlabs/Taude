@@ -1047,6 +1047,9 @@ export const ar = {
     saved: "تم حفظ المحادثة في سجلك",
     saveFailed: "تعذّر حفظ المحادثة",
   },
+  answerSteps: {
+    earlier: "عرض {count} من الخطوات السابقة",
+  },
   memoryNote: {
     saved: "تم التذكّر",
     forgotten: "تم النسيان",

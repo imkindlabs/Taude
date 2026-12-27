@@ -1049,6 +1049,9 @@ export const fr = {
     saved: "Chat enregistré dans votre historique",
     saveFailed: "Impossible d’enregistrer le chat",
   },
+  answerSteps: {
+    earlier: "Afficher {count} étapes précédentes",
+  },
   memoryNote: {
     saved: "Mémorisé",
     forgotten: "Oublié",

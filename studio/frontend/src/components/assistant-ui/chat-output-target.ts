@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { showEarlierStep } from "./earlier-steps.ts";
+
 function visible(element: HTMLElement): boolean {
   // During the closing animation the contents still have a box, but are being clipped away.
   return (
@@ -23,6 +25,7 @@ export function findChatOutputTarget(
   { partIndex, toolCallId, edited }: ChatOutputLocation,
   sandboxPath?: string,
 ): HTMLElement | null {
+  showEarlierStep(message, partIndex);
   const tool = toolCallId
     ? message.querySelector<HTMLElement>(
         `[data-chat-tool-call="${CSS.escape(toolCallId)}"]`,

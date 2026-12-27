@@ -1046,6 +1046,9 @@ export const ko = {
     saved: "채팅을 기록에 저장했습니다",
     saveFailed: "채팅을 저장하지 못했습니다",
   },
+  answerSteps: {
+    earlier: "이전 {count}단계 보기",
+  },
   memoryNote: {
     saved: "기억함",
     forgotten: "잊음",

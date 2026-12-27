@@ -1048,6 +1048,9 @@ export const ptBR = {
     saved: "Chat salvo no seu histórico",
     saveFailed: "Não foi possível salvar o chat",
   },
+  answerSteps: {
+    earlier: "Mostrar {count} etapas anteriores",
+  },
   memoryNote: {
     saved: "Memorizado",
     forgotten: "Esquecido",

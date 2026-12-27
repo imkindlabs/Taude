@@ -1046,6 +1046,9 @@ export const zhCN = {
     saved: "聊天已保存到历史记录",
     saveFailed: "无法保存聊天",
   },
+  answerSteps: {
+    earlier: "显示之前的 {count} 个步骤",
+  },
   memoryNote: {
     saved: "已记住",
     forgotten: "已忘记",

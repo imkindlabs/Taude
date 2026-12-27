@@ -1051,6 +1051,9 @@ export const en = {
     saved: "Chat saved to your history",
     saveFailed: "Could not save the chat",
   },
+  answerSteps: {
+    earlier: "Show {count} earlier steps",
+  },
   memoryNote: {
     saved: "Remembered",
     forgotten: "Forgotten",

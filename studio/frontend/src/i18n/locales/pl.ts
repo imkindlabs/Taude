@@ -1149,6 +1149,9 @@ export const pl = {
     saved: "Czat zapisano w historii",
     saveFailed: "Nie udało się zapisać czatu",
   },
+  answerSteps: {
+    earlier: "Pokaż wcześniejsze kroki ({count})",
+  },
   memoryNote: {
     saved: "Zapamiętano",
     forgotten: "Zapomniano",

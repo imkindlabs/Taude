@@ -1151,6 +1151,9 @@ export const nl = {
     saved: "Chat opgeslagen in je geschiedenis",
     saveFailed: "De chat kon niet worden opgeslagen",
   },
+  answerSteps: {
+    earlier: "{count} eerdere stappen tonen",
+  },
   memoryNote: {
     saved: "Onthouden",
     forgotten: "Vergeten",

@@ -1095,6 +1095,9 @@ export const th = {
     saved: "บันทึกแชตลงในประวัติแล้ว",
     saveFailed: "บันทึกแชตไม่สำเร็จ",
   },
+  answerSteps: {
+    earlier: "แสดง {count} ขั้นตอนก่อนหน้า",
+  },
   memoryNote: {
     saved: "จำไว้แล้ว",
     forgotten: "ลืมแล้ว",

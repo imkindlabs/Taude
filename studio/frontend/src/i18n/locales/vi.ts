@@ -1141,6 +1141,9 @@ export const vi = {
     saved: "Đã lưu cuộc trò chuyện vào lịch sử",
     saveFailed: "Không thể lưu cuộc trò chuyện",
   },
+  answerSteps: {
+    earlier: "Hiện {count} bước trước đó",
+  },
   memoryNote: {
     saved: "Đã ghi nhớ",
     forgotten: "Đã quên",

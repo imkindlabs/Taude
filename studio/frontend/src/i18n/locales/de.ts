@@ -1049,6 +1049,9 @@ export const de = {
     saved: "Chat im Verlauf gespeichert",
     saveFailed: "Der Chat konnte nicht gespeichert werden",
   },
+  answerSteps: {
+    earlier: "{count} frühere Schritte zeigen",
+  },
   memoryNote: {
     saved: "Gemerkt",
     forgotten: "Vergessen",

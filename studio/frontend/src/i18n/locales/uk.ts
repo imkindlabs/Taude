@@ -1147,6 +1147,9 @@ export const uk = {
     saved: "Чат збережено в історії",
     saveFailed: "Не вдалося зберегти чат",
   },
+  answerSteps: {
+    earlier: "Показати попередні кроки ({count})",
+  },
   memoryNote: {
     saved: "Запам’ятовано",
     forgotten: "Забуто",

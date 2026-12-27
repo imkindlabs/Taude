@@ -1048,6 +1048,9 @@ export const ru = {
     saved: "Чат сохранён в истории",
     saveFailed: "Не удалось сохранить чат",
   },
+  answerSteps: {
+    earlier: "Показать предыдущие шаги ({count})",
+  },
   memoryNote: {
     saved: "Запомнено",
     forgotten: "Забыто",

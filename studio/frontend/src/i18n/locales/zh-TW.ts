@@ -1090,6 +1090,9 @@ export const zhTW = {
     saved: "聊天已儲存到歷史記錄",
     saveFailed: "無法儲存聊天",
   },
+  answerSteps: {
+    earlier: "顯示先前的 {count} 個步驟",
+  },
   memoryNote: {
     saved: "已記住",
     forgotten: "已忘記",

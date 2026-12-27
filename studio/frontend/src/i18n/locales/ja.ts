@@ -1047,6 +1047,9 @@ export const ja = {
     saved: "チャットを履歴に保存しました",
     saveFailed: "チャットを保存できませんでした",
   },
+  answerSteps: {
+    earlier: "以前の {count} ステップを表示",
+  },
   memoryNote: {
     saved: "記憶しました",
     forgotten: "忘れました",

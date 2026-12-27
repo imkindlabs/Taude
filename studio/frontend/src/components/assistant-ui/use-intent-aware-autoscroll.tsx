@@ -101,6 +101,11 @@ export function useDetachThreadFromBottom(): () => void {
   return useContext(AutoScrollContext).detachFromBottom;
 }
 
+/** To ask at one moment, without drawing again whenever it changes. */
+export function useThreadIsAtBottom(): () => boolean {
+  return useContext(AutoScrollContext).getIsAtBottom;
+}
+
 export function useIsThreadAtBottom(): boolean {
   const ctx = useContext(AutoScrollContext);
   return useSyncExternalStore(ctx.subscribe, ctx.getIsAtBottom, () => true);

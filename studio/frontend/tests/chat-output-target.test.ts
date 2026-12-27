@@ -46,3 +46,31 @@ test("an edit jumps to its card or its own collapsed group when the reply also l
   groupFoldedIntoThinking = true;
   assert.equal(findChatOutputTarget(message, edit, "site.html"), thinking);
 });
+
+test("a jump to a step that is not on the page asks the line that stands for it first", () => {
+  const asked: number[] = [];
+  let shown = false;
+  const step = { getClientRects: () => [{}], closest: () => null, querySelector: () => null, querySelectorAll: () => [] };
+  let hidden = false;
+  const line = {
+    dataset: { chatPartEnd: "899" },
+    getClientRects: () => (hidden ? [] : [{}]),
+    dispatchEvent: (event: CustomEvent<number>) => {
+      asked.push(event.detail);
+      shown = true;
+      return true;
+    },
+  };
+  const message = {
+    querySelector: (selector: string) =>
+      selector === '[data-slot="earlier-steps"]' ? line : shown && selector.startsWith("[data-chat-tool-call") ? step : null,
+    querySelectorAll: () => [],
+  } as unknown as HTMLElement;
+  assert.equal(findChatOutputTarget(message, { partIndex: 1000, toolCallId: "late" }), null);
+  hidden = true;
+  assert.equal(findChatOutputTarget(message, { partIndex: 30, toolCallId: "early" }), null);
+  hidden = false;
+  assert.deepEqual(asked, []);
+  assert.equal(findChatOutputTarget(message, { partIndex: 30, toolCallId: "early" }), step);
+  assert.deepEqual(asked, [30]);
+});

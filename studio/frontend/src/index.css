@@ -10940,6 +10940,7 @@ html {
 /* The Focus view (steps-fold.tsx): a finished answer without the work before it. A step with a picture stays. */
 .aui-assistant-message-content[data-steps="folded"]
 	> :is(
+		[data-slot="earlier-steps"],
 		[data-slot="reasoning-root"],
 		[data-slot="tool-group-root"],
 		[data-slot="tool-fallback-root"]:not(:has(img, video)),

@@ -1142,6 +1142,9 @@ export const cs = {
     saved: "Chat byl uložen do historie",
     saveFailed: "Chat se nepodařilo uložit",
   },
+  answerSteps: {
+    earlier: "Zobrazit dřívější kroky ({count})",
+  },
   memoryNote: {
     saved: "Zapamatováno",
     forgotten: "Zapomenuto",

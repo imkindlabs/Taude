@@ -1137,6 +1137,9 @@ export const fa = {
     saved: "گفت‌وگو در تاریخچه ذخیره شد",
     saveFailed: "گفت‌وگو ذخیره نشد",
   },
+  answerSteps: {
+    earlier: "نمایش {count} گام پیشین",
+  },
   memoryNote: {
     saved: "به خاطر سپرده شد",
     forgotten: "فراموش شد",

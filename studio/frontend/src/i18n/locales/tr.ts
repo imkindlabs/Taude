@@ -1135,6 +1135,9 @@ export const tr = {
     saved: "Sohbet geçmişinize kaydedildi",
     saveFailed: "Sohbet kaydedilemedi",
   },
+  answerSteps: {
+    earlier: "Önceki {count} adımı göster",
+  },
   memoryNote: {
     saved: "Hatırlandı",
     forgotten: "Unutuldu",

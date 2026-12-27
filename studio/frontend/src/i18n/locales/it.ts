@@ -4953,6 +4953,9 @@ export const it = {
     saved: "Chat salvata nella cronologia",
     saveFailed: "Impossibile salvare la chat",
   },
+  answerSteps: {
+    earlier: "Mostra {count} passaggi precedenti",
+  },
   memoryNote: {
     saved: "Memorizzato",
     forgotten: "Dimenticato",

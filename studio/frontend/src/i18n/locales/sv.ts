@@ -1100,6 +1100,9 @@ export const sv = {
     saved: "Chatten sparades i din historik",
     saveFailed: "Chatten kunde inte sparas",
   },
+  answerSteps: {
+    earlier: "Visa {count} tidigare steg",
+  },
   memoryNote: {
     saved: "Ihågkommet",
     forgotten: "Bortglömt",

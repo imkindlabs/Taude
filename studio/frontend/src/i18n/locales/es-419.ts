@@ -1148,6 +1148,9 @@ export const es419 = {
     saved: "Chat guardado en tu historial",
     saveFailed: "No se pudo guardar el chat",
   },
+  answerSteps: {
+    earlier: "Mostrar {count} pasos anteriores",
+  },
   memoryNote: {
     saved: "Recordado",
     forgotten: "Olvidado",

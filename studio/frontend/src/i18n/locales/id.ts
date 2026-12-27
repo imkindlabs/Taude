@@ -1141,6 +1141,9 @@ export const id = {
     saved: "Obrolan disimpan ke riwayat Anda",
     saveFailed: "Obrolan tidak dapat disimpan",
   },
+  answerSteps: {
+    earlier: "Tampilkan {count} langkah sebelumnya",
+  },
   memoryNote: {
     saved: "Diingat",
     forgotten: "Dilupakan",
