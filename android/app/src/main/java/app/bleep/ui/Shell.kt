@@ -75,16 +75,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -363,7 +359,7 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
     }
 }
 
-/** The mascot without his colour, and what a private chat is in two sentences. */
+/** The mascot keeps quiet, and what a private chat is in two sentences. */
 @Composable
 private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
@@ -374,18 +370,12 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
         Modifier.fillMaxWidth().height(room.coerceAtLeast(0.dp)).verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 20.dp),
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
-        if (room > 300.dp) Mascot("idle", 85.dp, Modifier.padding(bottom = 22.dp).drained(), restAfterMs = 20_000)
-        Words("Private chat", Modifier.semantics { heading() }, Type.head, align = TextAlign.Center)
+        if (room > 300.dp) Mascot("hush", 85.dp, Modifier.padding(bottom = 22.dp), restAfterMs = 20_000, after = "hushed")
+        Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
         Words("Nothing of it is written down, on this phone or on your computer. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.
         if (choice.away) Words("${choice.name} runs on a company's computers. They still get what you write.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
     }
-}
-
-/** Without colour. */
-private fun Modifier.drained() = drawWithCache {
-    val paint = androidx.compose.ui.graphics.Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
-    onDrawWithContent { drawIntoCanvas { it.saveLayer(Rect(Offset.Zero, size), paint); drawContent(); it.restore() } }
 }
 
 // --- The header --------------------------------------------------------------------------------------

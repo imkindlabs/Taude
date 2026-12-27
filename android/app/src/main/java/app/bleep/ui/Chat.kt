@@ -252,7 +252,7 @@ fun ChatPage(app: Hub, place: Place) {
         if (shown != null && shown.isEmpty() && back == null) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
         // Not both: an empty list on top would hide the words from a screen reader.
         else LazyColumn(
-            Modifier.widthIn(max = 720.dp).fillMaxSize().nestedScroll(touchy).dim(placed, 0f),
+            Modifier.widthIn(max = 720.dp).fillMaxSize().blackedOutAtTheEnd().nestedScroll(touchy).dim(placed, 0f),
             list, PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = under + 4.dp),
         ) {
             if (talk.more) item("older") {
@@ -821,7 +821,7 @@ fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing of it is left, here or on your computer. To have it later, keep it as a normal chat first.", "End it", { app.endPrivate(id) }, warn = true)
+    Question(layer, "End this private chat?", "Nothing of it is left, here or on your computer. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 

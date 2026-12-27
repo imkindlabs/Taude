@@ -142,7 +142,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
             WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, "It moves to your chats, on your computer", enabled = talk.run == null && talk.messages.isNotEmpty())
-            WindowRow("End it now", { layer.close(); app.endPrivate(place.id) }, Icons.Bin, "Nothing of it is left", warn = true)
+            WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing of it is left", warn = true)
         } else {
             talk.head?.project?.let { project ->
                 WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
