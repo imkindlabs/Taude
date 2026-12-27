@@ -33,7 +33,8 @@ TerminalCallback = Callable[[ApiUsageReceipt], None]
 
 
 _MAX_ENTRIES = 50
-_MAX_PROMPT_BYTES = 64 * 1024 * 1024
+# In a long chat every request is the whole chat, and only this list still holds the older ones.
+_MAX_PROMPT_BYTES = 8 * 1024 * 1024
 _MAX_REPLY_CHARS = 12000
 _PREVIEW_CHARS = 360
 _MAX_STREAM_TOOL_CALLS = 64
