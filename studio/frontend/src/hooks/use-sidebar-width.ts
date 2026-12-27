@@ -4,12 +4,11 @@
 import { isTauri } from "../lib/api-base.ts";
 import { createPanelWidthStore } from "./use-panel-width.ts";
 
-/** The previous fixed 17.5rem, at a 16px root font size. */
-export const SIDEBAR_WIDTH_DEFAULT = 280;
-/** Fits the web header without truncating the wordmark, plus Firefox's ~3px wider heading. */
-export const SIDEBAR_WIDTH_MIN_WEB = 260;
+export const SIDEBAR_WIDTH_DEFAULT = 240;
+/** Fits the web header's four buttons. */
+export const SIDEBAR_WIDTH_MIN_WEB = 220;
 /** The desktop collapse button lives in the titlebar. */
-export const SIDEBAR_WIDTH_MIN_DESKTOP = 224;
+export const SIDEBAR_WIDTH_MIN_DESKTOP = 200;
 export const SIDEBAR_WIDTH_MIN = isTauri
   ? SIDEBAR_WIDTH_MIN_DESKTOP
   : SIDEBAR_WIDTH_MIN_WEB;
