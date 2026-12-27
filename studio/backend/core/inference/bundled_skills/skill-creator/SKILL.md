@@ -1,12 +1,12 @@
 ---
 name: skill-creator
-description: Create a reusable skill when the user wants Unsloth to learn a repeatable workflow or set of instructions.
+description: Create a reusable skill when the user wants Bleep to learn a repeatable workflow or set of instructions.
 allowed-tools: create_skill
 ---
 
 # Create a skill
 
-Use this skill when the user asks to create, save, or teach Unsloth a reusable workflow.
+Use this skill when the user asks to create, save, or teach Bleep a reusable workflow.
 
 1. Identify the narrow task the skill should handle and when it should activate.
 2. Ask only for missing details that materially change the workflow.
