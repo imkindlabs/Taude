@@ -103,7 +103,8 @@ fun ComputerPage(app: Hub) {
     val starting by app.starting.collectAsStateWithLifecycle()
     val reach = reachNow()
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
-    var machine by remember(source) { mutableStateOf<Machine?>(null) }
+    var machine by remember(source) { mutableStateOf(source.lastMachine) }
+    var fresh by remember(source) { mutableStateOf(false) }
     // Whether the list of models has come from the computer yet, and is not just empty.
     var listed by remember(source) { mutableStateOf(false) }
     val life = LocalLifecycleOwner.current
@@ -112,7 +113,11 @@ fun ComputerPage(app: Hub) {
         life.repeatOnLifecycle(Lifecycle.State.STARTED) {
             listed = runCatching { source.refreshModels() }.isSuccess || listed
             while (true) {
-                machine = runCatching { source.machine() }.getOrNull() ?: machine
+                runCatching { source.machine() }.getOrNull()?.let {
+                    machine = it
+                    if (!fresh) source.keepMachine(it)
+                    fresh = true
+                }
                 delay(3000)
             }
         }
@@ -155,8 +160,8 @@ fun ComputerPage(app: Hub) {
                 }, height = 40.dp, enabled = reach == Reach.HERE)
             }
         }
-        machine?.let { now ->
-            Group(title = "How it is doing") {
+        machine?.takeIf { reach == Reach.HERE || reach == Reach.LOOKING }?.let { now ->
+            Group(Modifier.dim(fresh, 0.5f), title = "How it is doing") {
                 now.cards.forEach { card ->
                     Gauge(card.name.removePrefix("NVIDIA "), card.used ?: 0.0, card.total, listOfNotNull(card.busy?.let { "${it.roundToInt()} % busy" }, card.heat?.let { "${it.roundToInt()} °C" }).joinToString(" · ").ifBlank { null })
                 }

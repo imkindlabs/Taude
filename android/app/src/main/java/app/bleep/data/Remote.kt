@@ -65,6 +65,15 @@ class Remote(
     private val shownModels = MutableStateFlow(files.read<Models>("models-$id") ?: Models())
     override val models = shownModels.asStateFlow()
 
+    /** How the computer did when it was last asked. It keeps the place on the page until new values come. */
+    var lastMachine: Machine? = files.read<Machine>("machine-$id")
+        private set
+
+    fun keepMachine(now: Machine) {
+        lastMachine = now
+        files.write("machine-$id", now)
+    }
+
     private val talks = object : LinkedHashMap<String, MutableStateFlow<Talk>>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<String, MutableStateFlow<Talk>>) =
             size > 24 && eldest.value.subscriptionCount.value == 0
@@ -273,6 +282,7 @@ class Remote(
     fun forget() {
         files.delete("home-$id")
         files.delete("models-$id")
+        files.delete("machine-$id")
         files.deleteAll("talk-$id-")
     }
 
