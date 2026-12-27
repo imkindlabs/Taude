@@ -1377,6 +1377,13 @@ export const uk = {
       chatOptions: "Параметри чату",
       runOptions: "Параметри запуску",
     },
+    pull: {
+      label: "Запит на злиття #{number}",
+      open: "Відкритий",
+      draft: "Чернетка",
+      merged: "Злитий",
+      closed: "Закритий",
+    },
     navigation: {
       newChat: "Новий чат",
       chatQueuePaused: "Чергу призупинено",

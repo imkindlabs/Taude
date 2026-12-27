@@ -13,7 +13,9 @@ import { useBrowserStore } from "@/features/browser";
 import { triggerShortcut } from "@/features/settings";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { useT } from "@/i18n";
-import { openExternalLink, openLink } from "@/lib/open-link";
+import { isLive, openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { PullSign } from "@/features/github/pull-sign";
+import { openLink } from "@/lib/open-link";
 import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
 import {
@@ -40,7 +42,7 @@ import { useChatActive } from "../runtime-provider";
 import { taskProgress } from "../lib/task-list";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useChatEdits } from "../stores/chat-edits-store";
-import { pullRequestUrl, syncStep } from "../lib/git-actions";
+import { mayOpenPull, pullRequestUrl } from "../lib/git-actions";
 import { useResearchRunStore } from "../stores/research-run-store";
 import { useFinishedSteps, useRunningActivityLine } from "./activity";
 import { useFilesProjectId, useFilesProjectTurns } from "./chat-files-menu";
@@ -437,6 +439,8 @@ function GitSection({ onClose }: { onClose: () => void }) {
   const { projects } = useChatProjects();
   const known = projects.find(({ id }) => id === projectId)?.workingFolderBranch;
   const { state } = useGitState(known ? projectId : null, String(turns));
+  const threadId = useChatRuntimeStore((store) => store.activeThreadId);
+  const pull = usePulls((store) => (threadId ? store.byThread[threadId] : undefined));
   const branch = state?.branch ?? known;
   if (!branch) return null;
   const counts = [
@@ -446,7 +450,6 @@ function GitSection({ onClose }: { onClose: () => void }) {
   const meta = [state?.worktree ? t("chatFiles.summary.worktree") : null, ...counts]
     .filter(Boolean)
     .join(" ");
-  const pullRequest = state && !syncStep(state) ? pullRequestUrl(state) : null;
   const show = (scope: "uncommitted" | "history") => () =>
     afterClose(onClose, () => openChanges(scope));
   return (
@@ -477,12 +480,21 @@ function GitSection({ onClose }: { onClose: () => void }) {
           onClick={show("history")}
         />
       ) : null}
-      {pullRequest ? (
+      {pull && projectId ? (
         <SummaryRow
           data="pull-request"
+          icon={<PullSign state={pull.state} className={SUMMARY_ICON} />}
+          label={pull.title}
+          meta={`#${pull.number}`}
+          onClick={() => afterClose(onClose, () => openPullDialog({ projectId, threadId }))}
+        />
+      ) : null}
+      {state && projectId && mayOpenPull(state) && !(pull && (isLive(pull) || pull.sha === state.head)) ? (
+        <SummaryRow
+          data="new-pull-request"
           icon={summaryGlyph(GitPullRequestIcon)}
           label={t("chatExtras.git.createPullRequest")}
-          onClick={() => openExternalLink(pullRequest)}
+          onClick={() => afterClose(onClose, () => openPullDialog({ projectId, threadId, page: pullRequestUrl(state) }))}
         />
       ) : null}
     </SummarySection>

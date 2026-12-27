@@ -1273,6 +1273,13 @@ export const ru = {
       chatOptions: "Параметры чата",
       runOptions: "Параметры запуска",
     },
+    pull: {
+      label: "Запрос на слияние #{number}",
+      open: "Открыт",
+      draft: "Черновик",
+      merged: "Слит",
+      closed: "Закрыт",
+    },
     navigation: {
       newChat: "Новый чат",
       chatQueuePaused: "Очередь приостановлена",

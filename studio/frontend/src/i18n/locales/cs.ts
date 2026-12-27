@@ -1372,6 +1372,13 @@ export const cs = {
       chatOptions: "Možnosti chatu",
       runOptions: "Možnosti spuštění",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Otevřený",
+      draft: "Koncept",
+      merged: "Sloučený",
+      closed: "Zavřený",
+    },
     navigation: {
       newChat: "Nový chat",
       chatQueuePaused: "Fronta je pozastavena",

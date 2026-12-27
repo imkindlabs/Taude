@@ -1382,6 +1382,13 @@ export const nl = {
       chatOptions: "Chatopties",
       runOptions: "Uitvoeropties",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Open",
+      draft: "Concept",
+      merged: "Samengevoegd",
+      closed: "Gesloten",
+    },
     navigation: {
       newChat: "Nieuwe chat",
       chatQueuePaused: "Wachtrij gepauzeerd",

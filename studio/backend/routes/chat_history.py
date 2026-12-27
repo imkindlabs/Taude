@@ -11,7 +11,7 @@ import sqlite3
 import time
 from typing import Annotated, Any, Literal, Optional, Union
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.routing import APIRoute
 from fastapi.responses import StreamingResponse
@@ -1074,6 +1074,8 @@ class ChatHistoryRevisionResponse(BaseModel):
     threads: dict[str, int]
     # Runs going on wherever they were started: a phone, another window, or this one before a reload.
     runs: dict[str, Literal["working", "approval"]] = {}
+    # Moves when some chat's pull request did, so a window asks for them again.
+    pulls: int = 0
 
 
 @router.get("/revision", response_model = ChatHistoryRevisionResponse)
@@ -1082,6 +1084,7 @@ def chat_history_revision(
     current_subject: str = Depends(get_current_subject),
 ):
     """Change counters other devices poll, so a chat open elsewhere picks up writes made here."""
+    from core import project_pull
     from core.linked_devices.overview import standing
 
     if len(thread_id) > _REVISION_THREADS_MAX:
@@ -1090,7 +1093,28 @@ def chat_history_revision(
             detail = f"At most {_REVISION_THREADS_MAX} thread ids per request",
         )
     revision, threads = get_chat_history_revisions(thread_id)
-    return ChatHistoryRevisionResponse(revision = revision, threads = threads, runs = standing())
+    return ChatHistoryRevisionResponse(
+        revision = revision, threads = threads, runs = standing(), pulls = project_pull.revision()
+    )
+
+
+@router.get("/pulls")
+def chat_pull_requests(
+    background: BackgroundTasks,
+    ended: Optional[str] = Query(None, max_length = 200),
+    current_subject: str = Depends(get_current_subject),
+) -> dict[str, dict[str, Any]]:
+    """The pull request of each chat that has one. ``ended`` names a chat whose turn just ended: the
+    model may have opened one in it."""
+    from core import project_pull
+    from utils.account_context import is_owner_context
+
+    if is_owner_context():
+        if ended:
+            project_pull.notice(ended)
+        # GitHub may be slow to answer; what it says moves the counter, and the window asks again.
+        background.add_task(project_pull.refresh_live)
+    return {id: project_pull.public(pull) for id, pull in project_pull.kept().items()}
 
 
 @router.get("/threads/{thread_id}", response_model = ChatThread)

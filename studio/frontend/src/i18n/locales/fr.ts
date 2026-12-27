@@ -1275,6 +1275,13 @@ export const fr = {
       chatOptions: "Options de discussion",
       runOptions: "Options d'exécution",
     },
+    pull: {
+      label: "Pull request n° {number}",
+      open: "Ouverte",
+      draft: "Brouillon",
+      merged: "Fusionnée",
+      closed: "Fermée",
+    },
     navigation: {
       newChat: "Nouvelle discussion",
       chatQueuePaused: "File d’attente en pause",

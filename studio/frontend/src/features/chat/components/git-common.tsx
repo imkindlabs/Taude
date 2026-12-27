@@ -25,10 +25,10 @@ import { rereadProject } from "./chat-files-menu";
 export const useCommitDrafts = create<Record<string, string>>(() => ({}));
 
 export const useAskedChanges = create<{
-  scope: "uncommitted" | "history" | null;
+  scope: "uncommitted" | "branch" | "history" | null;
 }>(() => ({ scope: null }));
 
-export function openChanges(scope: "uncommitted" | "history"): void {
+export function openChanges(scope: "uncommitted" | "branch" | "history"): void {
   useAskedChanges.setState({ scope });
   useBrowserStore.getState().openSurface({ surface: "edits" });
 }

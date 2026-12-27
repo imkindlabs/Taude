@@ -1273,6 +1273,13 @@ export const ptBR = {
       chatOptions: "Opções de chat",
       runOptions: "Opções de execução",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Aberto",
+      draft: "Rascunho",
+      merged: "Mesclado",
+      closed: "Fechado",
+    },
     navigation: {
       newChat: "Novo chat",
       chatQueuePaused: "Fila pausada",

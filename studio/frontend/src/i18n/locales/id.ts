@@ -1371,6 +1371,13 @@ export const id = {
       chatOptions: "Opsi chat",
       runOptions: "Opsi jalankan",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Terbuka",
+      draft: "Draf",
+      merged: "Digabung",
+      closed: "Ditutup",
+    },
     navigation: {
       newChat: "Chat baru",
       chatQueuePaused: "Antrean dijeda",

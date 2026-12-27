@@ -1268,6 +1268,13 @@ export const ko = {
       chatOptions: "채팅 옵션",
       runOptions: "학습 옵션",
     },
+    pull: {
+      label: "풀 리퀘스트 #{number}",
+      open: "열림",
+      draft: "초안",
+      merged: "병합됨",
+      closed: "닫힘",
+    },
     navigation: {
       newChat: "새 채팅",
       chatQueuePaused: "대기열 일시 중지됨",

@@ -81,7 +81,7 @@ test("every chat row offers the pin without opening a menu", () => {
 test("a chat row reserves one gutter, whatever its state", () => {
   assert.match(
     APP_SIDEBAR,
-    /showWorkSpinner \? "pr-16" : hasUnreadActivity \|\| showPausedMark \|\| showForkMark \? "pr-9" : showScheduledMark \? "pr-7" : undefined,/,
+    /showWorkSpinner \? "pr-16" : hasUnreadActivity \|\| showPausedMark \|\| showForkMark \|\| pull \? "pr-9" : showScheduledMark \? "pr-7" : undefined,/,
   );
   // The fork mark sits in the trailing column in grey, not inline after the title.
   assert.match(
@@ -218,7 +218,7 @@ test("a chat row forks from its own menu", async () => {
   );
   assert.match(
     APP_SIDEBAR,
-    /t\("shell\.selection\.markUnread"\)\}\n\s*<\/span>\n\s*<\/P\.Item>\n\s*\{\/\*[^]*?\*\/\}\n\s*<P\.Separator \/>\n\s*<P\.Item\n\s*disabled=\{!canForkChatRow\(item\)/,
+    /t\("shell\.selection\.markUnread"\)\}\n\s*<\/span>\n\s*<\/P\.Item>\n\s*\{\/\*[^]*?\*\/\}\n\s*<P\.Separator \/>\n(?:\s*\{pull \? \([^]*?\) : null\}\n)?\s*<P\.Item\n\s*disabled=\{!canForkChatRow\(item\)/,
   );
   assert.match(
     APP_SIDEBAR,

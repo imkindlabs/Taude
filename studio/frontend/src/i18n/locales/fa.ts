@@ -1363,6 +1363,13 @@ export const fa = {
       chatOptions: "گزینه‌های گفتگو",
       runOptions: "گزینه‌های اجرا",
     },
+    pull: {
+      label: "درخواست ادغام #{number}",
+      open: "باز",
+      draft: "پیش‌نویس",
+      merged: "ادغام‌شده",
+      closed: "بسته",
+    },
     navigation: {
       newChat: "گفتگوی جدید",
       chatQueuePaused: "صف موقتاً متوقف است",

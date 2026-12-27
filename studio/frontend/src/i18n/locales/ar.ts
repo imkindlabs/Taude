@@ -1269,6 +1269,13 @@ export const ar = {
       chatOptions: "خيارات المحادثة",
       runOptions: "خيارات التدريب",
     },
+    pull: {
+      label: "طلب السحب ‎#{number}",
+      open: "مفتوح",
+      draft: "مسودة",
+      merged: "مدمج",
+      closed: "مغلق",
+    },
     navigation: {
       newChat: "محادثة جديدة",
       chatQueuePaused: "الطابور متوقف مؤقتًا",

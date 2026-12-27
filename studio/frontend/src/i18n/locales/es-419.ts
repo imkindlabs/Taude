@@ -1377,6 +1377,13 @@ export const es419 = {
       chatOptions: "Opciones del chat",
       runOptions: "Opciones de ejecución",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Abierta",
+      draft: "Borrador",
+      merged: "Fusionada",
+      closed: "Cerrada",
+    },
     navigation: {
       newChat: "Nuevo chat",
       chatQueuePaused: "Cola en pausa",

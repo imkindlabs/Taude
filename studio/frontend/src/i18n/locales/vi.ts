@@ -1370,6 +1370,13 @@ export const vi = {
       chatOptions: "Tùy chọn cuộc trò chuyện",
       runOptions: "Tùy chọn chạy",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Đang mở",
+      draft: "Bản nháp",
+      merged: "Đã hợp nhất",
+      closed: "Đã đóng",
+    },
     navigation: {
       newChat: "Cuộc trò chuyện mới",
       chatQueuePaused: "Hàng đợi đã tạm dừng",

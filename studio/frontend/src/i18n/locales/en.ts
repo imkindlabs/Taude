@@ -1274,6 +1274,13 @@ export const en = {
       chatOptions: "Chat options",
       runOptions: "Run options",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Open",
+      draft: "Draft",
+      merged: "Merged",
+      closed: "Closed",
+    },
     navigation: {
       newChat: "New chat",
       chatQueuePaused: "Queue paused",

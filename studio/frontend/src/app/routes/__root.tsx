@@ -48,6 +48,7 @@ import { useExportRuntimeLifecycle } from "@/features/export";
 import { FIND_SCOPE_ATTRIBUTE, FindInPage } from "@/features/find-in-page";
 import { OnboardingMount } from "@/features/onboarding";
 import { GitHubDialog } from "@/features/github/github-dialog";
+import { usePullDialog } from "@/features/github/pull-requests";
 import { HfTokenWarningDialog } from "@/features/hf-auth";
 import { InterfaceZoom, zoomInterfaceFromMenu } from "@/features/interface-zoom";
 import {
@@ -267,6 +268,10 @@ const CreateImageDownloads = lazy(() =>
   })),
 );
 
+const PullRequestDialog = lazy(() =>
+  import("@/features/github/pull-request-dialog").then((m) => ({ default: m.PullRequestDialog })),
+);
+
 const ImagesPage = lazy(() =>
   loadImagesPage().then((m) => ({ default: m.ImagesPage })),
 );
@@ -376,10 +381,17 @@ function CredentialBootstrapGate({
     if (active && ready) return startLlamaCppAutoReload();
   }, [active, ready]);
 
+  const pullAsked = usePullDialog((state) => state.asked !== null);
+
   return (
     <>
       <SettingsDialogMount active={active && ready} />
       {active && ready ? <GitHubDialog /> : null}
+      {pullAsked && active && ready ? (
+        <Suspense fallback={null}>
+          <PullRequestDialog />
+        </Suspense>
+      ) : null}
       {active && !ready ? <RouteFallback /> : children}
     </>
   );

@@ -73,7 +73,7 @@ export class GitError extends Error {
   }
 }
 
-async function request<T>(
+export async function gitRequest<T>(
   projectId: string,
   path: string,
   init?: { body?: object; method?: string; signal?: AbortSignal },
@@ -105,7 +105,7 @@ export async function getGitState(
   projectId: string,
   signal?: AbortSignal,
 ): Promise<{ state: GitState | null; refused: GitError | null }> {
-  const { writable, code, message, ...state } = await request<
+  const { writable, code, message, ...state } = await gitRequest<
     GitState & { writable: boolean; code?: string; message?: string }
   >(projectId, "", { signal });
   return {
@@ -119,7 +119,7 @@ export const gitCommit = (
   projectId: string,
   body: { message: string; paths: string[] | null; head: string | null },
 ) =>
-  request<{ sha: string; subject: string; files: number }>(
+  gitRequest<{ sha: string; subject: string; files: number }>(
     projectId,
     "/commit",
     { body },
@@ -129,24 +129,24 @@ export const gitSetIdentity = (
   projectId: string,
   body: { name: string; email: string },
 ) =>
-  request<{ identity: boolean }>(projectId, "/identity", {
+  gitRequest<{ identity: boolean }>(projectId, "/identity", {
     body,
     method: "PUT",
   });
 
 export const gitUndoCommit = (projectId: string, head: string) =>
-  request<{ message: string }>(projectId, "/undo-commit", { body: { head } });
+  gitRequest<{ message: string }>(projectId, "/undo-commit", { body: { head } });
 
 export const gitPush = (
   projectId: string,
   body: { branch: string; head: string; url: string },
-) => request<{ remote: string }>(projectId, "/push", { body });
+) => gitRequest<{ remote: string }>(projectId, "/push", { body });
 
 export const gitPull = (projectId: string, branch: string) =>
-  request<{ commits: number }>(projectId, "/pull", { body: { branch } });
+  gitRequest<{ commits: number }>(projectId, "/pull", { body: { branch } });
 
 export const gitUpdate = (projectId: string, branch: string, head: string) =>
-  request<{ commits: number }>(projectId, "/update", {
+  gitRequest<{ commits: number }>(projectId, "/update", {
     body: { branch, head },
   });
 
@@ -154,17 +154,17 @@ export const gitDiscard = (
   projectId: string,
   body: { paths: string[] | null; head: string | null },
 ) =>
-  request<{ saved: string; failed: string[] }>(projectId, "/discard", { body });
+  gitRequest<{ saved: string; failed: string[] }>(projectId, "/discard", { body });
 
 export const gitRestore = (projectId: string, saved: string) =>
-  request<{ files: number }>(projectId, "/restore", { body: { saved } });
+  gitRequest<{ files: number }>(projectId, "/restore", { body: { saved } });
 
 export const gitBranches = (
   projectId: string,
   query: string,
   signal?: AbortSignal,
 ) =>
-  request<{
+  gitRequest<{
     branches: GitBranch[];
     truncated: boolean;
     replying: string[];
@@ -173,14 +173,14 @@ export const gitBranches = (
 export const gitSwitch = (
   projectId: string,
   body: { name: string; create?: boolean; remote?: string },
-) => request<{ branch: string }>(projectId, "/switch", { body });
+) => gitRequest<{ branch: string }>(projectId, "/switch", { body });
 
 export const gitLog = (
   projectId: string,
   ask: { skip: number; limit: number; query: string; every: boolean },
   signal?: AbortSignal,
 ) =>
-  request<GitLog>(
+  gitRequest<GitLog>(
     projectId,
     `/log?${new URLSearchParams({
       skip: String(ask.skip),
@@ -192,17 +192,17 @@ export const gitLog = (
   );
 
 export const gitFetch = (projectId: string) =>
-  request<{ remotes: number }>(projectId, "/fetch", { method: "POST" });
+  gitRequest<{ remotes: number }>(projectId, "/fetch", { method: "POST" });
 
 export const gitDraft = (
   projectId: string,
   paths: string[],
   signal: AbortSignal,
 ) =>
-  request<{ text: string }>(projectId, "/draft", { body: { paths }, signal });
+  gitRequest<{ text: string }>(projectId, "/draft", { body: { paths }, signal });
 
 export const gitOpenWorktree = (projectId: string, branch: string) =>
-  request<ProjectRecord>(projectId, "/worktrees", { body: { branch } });
+  gitRequest<ProjectRecord>(projectId, "/worktrees", { body: { branch } });
 
 export const gitRemoveWorktree = (projectId: string) =>
-  request<ProjectRecord>(projectId, "/worktree", { method: "DELETE" });
+  gitRequest<ProjectRecord>(projectId, "/worktree", { method: "DELETE" });

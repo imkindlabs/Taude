@@ -1273,6 +1273,13 @@ export const hi = {
       chatOptions: "चैट विकल्प",
       runOptions: "रन विकल्प",
     },
+    pull: {
+      label: "पुल रिक्वेस्ट #{number}",
+      open: "खुला",
+      draft: "ड्राफ़्ट",
+      merged: "मर्ज किया गया",
+      closed: "बंद",
+    },
     navigation: {
       newChat: "नई चैट",
       chatQueuePaused: "कतार रुकी हुई है",

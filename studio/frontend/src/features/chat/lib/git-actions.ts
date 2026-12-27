@@ -31,6 +31,12 @@ export function syncStep(state: GitState): SyncStep | null {
 const GITHUB =
   /^(?:(?:www\.)?github\.com|ssh\.github\.com:443)\/([\w-]+)\/([\w.-]+)$/i;
 
+/** Whether this branch's work can go into a pull request from here, which also pushes what GitHub lacks. */
+export function mayOpenPull(state: GitState): boolean {
+  const { branch, head, mainBranch, operation, incoming } = state;
+  return Boolean(branch && head && GITHUB.test(state.remoteUrl ?? "") && !mainBranch && !operation && !incoming);
+}
+
 export function pullRequestUrl(state: GitState): string | null {
   const { branch, published, mainBranch, operation } = state;
   const repository = GITHUB.exec(state.remoteUrl ?? "");

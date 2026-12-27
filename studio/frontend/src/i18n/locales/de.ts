@@ -1275,6 +1275,13 @@ export const de = {
       chatOptions: "Chat-Optionen",
       runOptions: "Trainingslauf-Optionen",
     },
+    pull: {
+      label: "Pull-Request #{number}",
+      open: "Offen",
+      draft: "Entwurf",
+      merged: "Zusammengeführt",
+      closed: "Geschlossen",
+    },
     navigation: {
       newChat: "Neuer Chat",
       chatQueuePaused: "Warteschlange pausiert",

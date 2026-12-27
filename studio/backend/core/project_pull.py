@@ -180,7 +180,7 @@ def refresh_live() -> None:
         refresh(thread_id, pull, _ROUND_SECONDS / 2)
 
 
-def _public(pull: dict) -> dict:
+def public(pull: dict) -> dict:
     return {
         key: pull[key]
         for key in ("repository", "number", "title", "state", "url", "head", "base", "sha", "added", "removed")
@@ -208,6 +208,20 @@ def _subjects(root: str, base: str) -> list[str]:
             continue
         return [line for line in out.decode("utf-8", "replace").splitlines() if line.strip()]
     return []
+
+
+def _saved_lines(root: str, base: str) -> Optional[tuple[int, int]]:
+    """Lines added and removed by what was saved on this branch: what its pull request will show."""
+    for ref in (f"refs/remotes/origin/{base}", f"refs/heads/{base}"):
+        try:
+            out = project_git._read(
+                root, "diff", *project_files._DIFF_FLAGS, "-M", "--numstat", "-z", f"{ref}...HEAD", "--"
+            )
+        except GitRefused:
+            continue
+        counts = project_files._parse_numstat(out)[0].values()
+        return sum(added for added, _ in counts), sum(removed for _, removed in counts)
+    return None
 
 
 def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
@@ -239,7 +253,7 @@ def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
             known = kept([thread_id]).get(thread_id)
         pull = refresh(thread_id, known) if known else None
     if state is None:
-        return {**out, "pull": _public(pull)} if pull else out
+        return {**out, "pull": public(pull)} if pull else out
     address = _ADDRESS.fullmatch(state["remoteUrl"] or "")
     out.update(changed = state["changed"], head = state["head"])
     if address:
@@ -251,7 +265,7 @@ def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
         if found and (found["state"] in LIVE or found["sha"] == state["head"]):
             pull = _keep(thread_id, found) if thread_id else found
     if pull is not None:
-        out["pull"] = _public(pull)
+        out["pull"] = public(pull)
         if pull["state"] in LIVE or pull.get("sha") == state["head"] or pull.get("head") != branch:
             return out
     if not address:
@@ -265,6 +279,9 @@ def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
         elif not connected:
             out["why"] = "not_connected"
         else:
+            # What is not saved yet stays here, so it is not in the count either.
+            if lines := _saved_lines(root, base):
+                out["added"], out["removed"] = lines
             out["ready"] = {
                 "title": (subjects[0] if len(subjects) == 1 else title or subjects[-1])[:TITLE_CHARS],
                 "text": "" if len(subjects) == 1 else "\n".join(f"- {line}" for line in subjects[:COMMITS]),
@@ -304,7 +321,7 @@ def open_one(
             made = _asked(address[1], made["number"])
         except (GitHubError, KeyError, TypeError, ValueError):
             pass
-    return _public(_keep(thread_id, made) if thread_id else made)
+    return public(_keep(thread_id, made) if thread_id else made)
 
 
 def merge(repository: str, number: int, sha: str, method: str) -> dict:
@@ -316,7 +333,7 @@ def merge(repository: str, number: int, sha: str, method: str) -> dict:
     for thread_id, pull in kept().items():
         if (pull["repository"], pull["number"]) == (repository, number):
             _keep(thread_id, found)
-    return _public(found)
+    return public(found)
 
 
 def forget(thread_id: str) -> None:

@@ -1378,6 +1378,13 @@ export const pl = {
       chatOptions: "Opcje czatu",
       runOptions: "Opcje uruchamiania",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Otwarty",
+      draft: "Szkic",
+      merged: "Scalony",
+      closed: "Zamknięty",
+    },
     navigation: {
       newChat: "Nowy czat",
       chatQueuePaused: "Kolejka wstrzymana",

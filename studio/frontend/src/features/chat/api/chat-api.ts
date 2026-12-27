@@ -1244,6 +1244,8 @@ export type ChatHistoryRevision = {
   threads: Record<string, number>;
   /** Runs going on wherever they were started; an older server does not say. */
   runs?: Record<string, RunStanding>;
+  /** Moves when some chat's pull request did. */
+  pulls?: number;
 };
 
 /** Null when the server predates the endpoint. */

@@ -24,6 +24,8 @@ import { resumesThought } from "@/features/model-picker";
 import { isNpuModelId } from "@/features/npu";
 import { useShortcutLabel } from "@/features/settings";
 import type { ShortcutId } from "@/features/settings";
+import { openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { PullSign } from "@/features/github/pull-sign";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import { StarPointedIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { isDownloadCancelled } from "@/lib/native-files";
@@ -288,6 +290,7 @@ function ChatMenuItems({
   onAddScheduledTask: () => void;
 }) {
   const t = useT();
+  const pull = usePulls((state) => state.byThread[menu.item.id]);
   const preStreamRunActive = useSyncExternalStore(
     subscribePreStreamRunReservations,
     () => hasPreStreamRunReservation([menu.item.id]),
@@ -403,6 +406,14 @@ function ChatMenuItems({
       >
         {t("library.chats.menu.fork")}
       </Item>
+      {pull && menu.project ? (
+        <Item
+          glyph={<PullSign state={pull.state} className={ICON} />}
+          onSelect={() => openPullDialog({ projectId: menu.project?.id ?? "", threadId: menu.item.id })}
+        >
+          {t("shell.pull.label", { number: pull.number })}
+        </Item>
+      ) : null}
       <PermissionSubmenu />
       <ViewSubmenu />
       <DropdownMenuSeparator className="mx-3" />

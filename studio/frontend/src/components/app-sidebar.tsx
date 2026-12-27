@@ -68,6 +68,10 @@ import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-c
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
 import { useArchiveUnused } from "@/features/chat/hooks/use-archive-unused";
+import { openExternalLink } from "@/lib/open-link";
+import { type Pull, openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { PullHoverCard, PullRowItem } from "@/features/github/pull-hover-card";
+import { PullSign } from "@/features/github/pull-sign";
 import { useAskingThreads, useWorkingThreads } from "@/features/chat/stores/elsewhere-runs-store";
 import { isAssistantLocalThreadId } from "@/features/chat/utils/thread-ids";
 import {
@@ -2209,6 +2213,12 @@ export function AppSidebar() {
       undefined
     : undefined;
   useArchiveUnused(activeThreadId);
+  const pullByThread = usePulls((s) => s.byThread);
+  const pullOf = (item: SidebarItem): Pull | undefined => pullByThread[item.id];
+  const openPull = (item: SidebarItem, pull: Pull) =>
+    item.projectId
+      ? openPullDialog({ projectId: item.projectId, threadId: item.id })
+      : openExternalLink(pull.url);
   // Less the open chat: its card is already on screen.
   const approvalWaitingElsewhere = useMemo(() => {
     if (!activeThreadId) return approvalWaitingThreadIds;
@@ -5887,6 +5897,7 @@ export function AppSidebar() {
    *  the row's right-click menu, so the two never drift apart. */
   function renderChatRowMenuItems(item: SidebarItem, P: RowMenuParts) {
     const threadIds = getSidebarItemThreadIds(item);
+    const pull = pullOf(item);
     const isPinned = pinnedIdSet.has(item.id);
     const moveProjects = recentProjects
       .filter((project) => project.id !== item.projectId)
@@ -5932,6 +5943,12 @@ export function AppSidebar() {
             </P.Item>
             {/* Above: edits the row. Below: copies or moves the chat. */}
             <P.Separator />
+            {pull ? (
+              <P.Item onSelect={() => openPull(item, pull)}>
+                <PullSign state={pull.state} className="size-icon" />
+                <span>{t("shell.pull.label", { number: pull.number })}</span>
+              </P.Item>
+            ) : null}
             <P.Item
               disabled={!canForkChatRow(item) || isGenerating || forkInFlight}
               title="Copy this chat into a new one, from its last message"
@@ -6091,14 +6108,16 @@ export function AppSidebar() {
       );
     const showUnreadDot = hasUnreadActivity && !showPausedMark;
     // A scheduled task's chat carries a clock in the same slot, once there is no news to show.
+    const pull = showWorkSpinner || hasUnreadActivity || showPausedMark ? undefined : pullOf(item);
     const showScheduledMark =
-      Boolean(item.isScheduled) && !showWorkSpinner && !hasUnreadActivity && !showPausedMark;
+      Boolean(item.isScheduled) && !showWorkSpinner && !hasUnreadActivity && !showPausedMark && !pull;
     const showForkMark =
       Boolean(item.isFork) &&
       !showWorkSpinner &&
       !hasUnreadActivity &&
       !showPausedMark &&
-      !showScheduledMark;
+      !showScheduledMark &&
+      !pull;
     const markFade =
       variant === "project"
         ? "group-hover/project-chat-item:opacity-0 [&:has(~.sidebar-row-action[data-state=open])]:opacity-0 [&:has(~.sidebar-row-action:focus-visible)]:opacity-0"
@@ -6119,7 +6138,7 @@ export function AppSidebar() {
       isPinned && variant !== "project" && "gap-[calc(8.5px*var(--ui-space-scale,1))]",
       // A spinner glyph cannot truncate, and the pin and the kebab overlay that same edge, so a
       // working row holds their room open whether or not it is hovered.
-      showWorkSpinner ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
+      showWorkSpinner ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark || pull ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
       // Coarse pointers reveal the actions permanently, so the spinner drops back beside
       // them (right-16, ending 78px in) and the title has to clear that, not just pr-16.
       showWorkSpinner && "[@media(pointer:coarse)]:pr-[calc(78px*var(--ui-space-scale,1))]",
@@ -6139,10 +6158,11 @@ export function AppSidebar() {
         : "[&:has(~.sidebar-row-action:focus-visible)]:pr-16",
     );
 
-    return (
+    const RowItem = pull ? PullRowItem : SidebarMenuItem;
+    const row = (
       <ContextMenu key={item.id}>
         <ContextMenuTrigger asChild>
-          <SidebarMenuItem
+          <RowItem
             className={cn(
               itemClass,
               draggingRow?.id === item.id && "opacity-40",
@@ -6263,6 +6283,19 @@ export function AppSidebar() {
                 <span className="size-2 rounded-full bg-(--switched-on)" />
               </span>
             ) : null}
+            {pull ? (
+              <span
+                role="img"
+                data-testid="chat-row-pull"
+                aria-label={`${t("shell.pull.label", { number: pull.number })}: ${t(`shell.pull.${pull.state}`)}`}
+                className={cn(
+                  "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 transition-opacity [@media(pointer:coarse)]:right-16",
+                  markFade,
+                )}
+              >
+                <PullSign state={pull.state} className="size-3.5" />
+              </span>
+            ) : null}
             {showScheduledMark ? (
               <span
                 role="img"
@@ -6347,10 +6380,16 @@ export function AppSidebar() {
             >
               {renderChatRowMenuItems(item, DROPDOWN_ROW_MENU)}
             </NonModalDropdownMenu>
-          </SidebarMenuItem>
+          </RowItem>
         </ContextMenuTrigger>
         {renderChatContextMenu(item)}
       </ContextMenu>
+    );
+    if (!pull) return row;
+    return (
+      <PullHoverCard key={item.id} pull={pull} onOpen={() => openPull(item, pull)}>
+        {row}
+      </PullHoverCard>
     );
   }
 

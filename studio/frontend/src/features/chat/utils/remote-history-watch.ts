@@ -7,6 +7,7 @@ import {
   getChatHistoryRevision,
   subscribeOwnChatHistoryWrites,
 } from "../api/chat-api";
+import { notePulls, noteTurnEnded } from "@/features/github/pull-requests";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { noteRuns } from "../stores/elsewhere-runs-store";
 import {
@@ -51,9 +52,14 @@ function start(current: RemoteHistorySync): void {
   window.addEventListener(CHAT_HISTORY_UPDATED_EVENT, onLocal);
   document.addEventListener("visibilitychange", onVisible);
   const unsubscribeOwn = subscribeOwnChatHistoryWrites(current.noteOwnWrite);
+  const unsubscribeRuns = useChatRuntimeStore.subscribe(({ runningByThreadId: now }, { runningByThreadId: before }) => {
+    if (now === before) return;
+    for (const id of Object.keys(before)) if (before[id] && !now[id]) noteTurnEnded(id);
+  });
   timer = setInterval(poll, REMOTE_HISTORY_POLL_MS);
   detach = () => {
     unsubscribeOwn();
+    unsubscribeRuns();
     window.removeEventListener("focus", poll);
     window.removeEventListener("online", poll);
     window.removeEventListener("pageshow", poll);
@@ -75,6 +81,7 @@ export function watchRemoteHistory(watcher: RemoteHistoryWatcher): () => void {
       const ranHere = useChatRuntimeStore.getState().runningByThreadId;
       const answer = await getChatHistoryRevision(threadIds);
       noteRuns(answer?.runs, ranHere);
+      notePulls(answer?.pulls);
       return answer;
     },
     onHistoryChanged: dispatchRemoteChange,

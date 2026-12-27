@@ -12,7 +12,8 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { openExternalLink } from "@/lib/open-link";
+import { isLive, openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { PullSign } from "@/features/github/pull-sign";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -341,6 +342,23 @@ function SyncButton({
   const { busy, act } = useGitAction();
   const step = syncStep(state);
   const { branch, head, ahead, behind, incoming } = state;
+  const threadId = useChatRuntimeStore((store) => store.activeThreadId);
+  const pull = usePulls((store) => (threadId ? store.byThread[threadId] : undefined));
+  if (!step && pull && pull.head === branch && (isLive(pull) || (pull.state === "merged" && pull.sha === state.head)))
+    return (
+      <Button
+        type="button"
+        variant="secondary"
+        size="xs"
+        data-pull-request=""
+        title={pull.title}
+        onClick={() => openPullDialog({ projectId, threadId })}
+        className="gap-1"
+      >
+        <PullSign state={pull.state} className="size-3" />
+        {t("shell.pull.label", { number: pull.number })}
+      </Button>
+    );
   const pullRequest = step ? null : pullRequestUrl(state);
   if (pullRequest)
     return (
@@ -349,8 +367,7 @@ function SyncButton({
         variant="secondary"
         size="xs"
         data-pull-request=""
-        title={pullRequest}
-        onClick={() => openExternalLink(pullRequest)}
+        onClick={() => openPullDialog({ projectId, threadId, page: pullRequest })}
         className="gap-1"
       >
         <HugeiconsIcon

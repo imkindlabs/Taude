@@ -1270,6 +1270,13 @@ export const ja = {
       chatOptions: "チャットオプション",
       runOptions: "実行オプション",
     },
+    pull: {
+      label: "プルリクエスト #{number}",
+      open: "オープン",
+      draft: "下書き",
+      merged: "マージ済み",
+      closed: "クローズ",
+    },
     navigation: {
       newChat: "新規チャット",
       chatQueuePaused: "キューは一時停止中",

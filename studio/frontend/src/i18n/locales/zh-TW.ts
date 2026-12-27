@@ -1314,6 +1314,13 @@ export const zhTW = {
       chatOptions: "聊天選項",
       runOptions: "執行選項",
     },
+    pull: {
+      label: "提取要求 #{number}",
+      open: "開啟",
+      draft: "草稿",
+      merged: "已合併",
+      closed: "已關閉",
+    },
     navigation: {
       newChat: "新聊天",
       chatQueuePaused: "佇列已暫停",

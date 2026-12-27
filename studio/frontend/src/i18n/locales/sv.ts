@@ -1323,6 +1323,13 @@ export const sv = {
       chatOptions: "Chattalternativ",
       runOptions: "Körningsalternativ",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Öppen",
+      draft: "Utkast",
+      merged: "Sammanslagen",
+      closed: "Stängd",
+    },
     navigation: {
       newChat: "Ny chatt",
       chatQueuePaused: "Kön är pausad",

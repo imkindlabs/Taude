@@ -1365,6 +1365,13 @@ export const tr = {
       chatOptions: "Sohbet seçenekleri",
       runOptions: "Çalıştırma seçenekleri",
     },
+    pull: {
+      label: "Çekme isteği #{number}",
+      open: "Açık",
+      draft: "Taslak",
+      merged: "Birleştirildi",
+      closed: "Kapalı",
+    },
     navigation: {
       newChat: "Yeni sohbet",
       chatQueuePaused: "Sıra duraklatıldı",

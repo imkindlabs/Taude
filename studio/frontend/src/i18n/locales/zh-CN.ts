@@ -1266,6 +1266,13 @@ export const zhCN = {
       chatOptions: "聊天选项",
       runOptions: "训练选项",
     },
+    pull: {
+      label: "拉取请求 #{number}",
+      open: "开放",
+      draft: "草稿",
+      merged: "已合并",
+      closed: "已关闭",
+    },
     navigation: {
       newChat: "新聊天",
       chatQueuePaused: "队列已暂停",

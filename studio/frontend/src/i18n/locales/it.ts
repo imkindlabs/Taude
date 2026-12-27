@@ -1019,6 +1019,13 @@ export const it = {
       chatOptions: "Opzioni della chat",
       runOptions: "Opzioni del run",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "Aperta",
+      draft: "Bozza",
+      merged: "Unita",
+      closed: "Chiusa",
+    },
     navigation: {
       newChat: "Nuova chat",
       chatQueuePaused: "Coda in pausa",

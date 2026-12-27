@@ -1318,6 +1318,13 @@ export const th = {
       chatOptions: "ตัวเลือกแชท",
       runOptions: "ตัวเลือกการรัน",
     },
+    pull: {
+      label: "Pull request #{number}",
+      open: "เปิดอยู่",
+      draft: "ฉบับร่าง",
+      merged: "รวมแล้ว",
+      closed: "ปิดแล้ว",
+    },
     navigation: {
       newChat: "แชทใหม่",
       chatQueuePaused: "คิวหยุดชั่วคราว",

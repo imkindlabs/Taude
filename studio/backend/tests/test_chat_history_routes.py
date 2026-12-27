@@ -1579,7 +1579,9 @@ def test_revision_route_reads_repeated_thread_ids(monkeypatch):
 
     response = client.get("/api/chat/revision?threadId=a&threadId=b")
     assert response.status_code == 200
-    assert response.json() == {"revision": 7, "threads": {"a": 3, "b": 3}, "runs": {}}
+    said = response.json()
+    assert isinstance(said.pop("pulls"), int)
+    assert said == {"revision": 7, "threads": {"a": 3, "b": 3}, "runs": {}}
     assert seen == [["a", "b"]]
 
     too_many = "&".join(f"threadId=t{i}" for i in range(chat_history._REVISION_THREADS_MAX + 1))

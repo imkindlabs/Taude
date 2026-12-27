@@ -1304,6 +1304,13 @@ export const he = {
       chatOptions: "אפשרויות צ'אט",
       runOptions: "אפשרויות הרצה",
     },
+    pull: {
+      label: "בקשת משיכה ‎#{number}",
+      open: "פתוחה",
+      draft: "טיוטה",
+      merged: "מוזגה",
+      closed: "סגורה",
+    },
     navigation: {
       newChat: "צ'אט חדש",
       chatQueuePaused: "התור מושהה",

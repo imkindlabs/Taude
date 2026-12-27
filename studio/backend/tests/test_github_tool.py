@@ -338,6 +338,13 @@ def test_work_on_a_branch_can_become_a_pull_request(github, branch):
     assert project_pull.kept()["t1"]["state"] == "open"
 
 
+def test_only_saved_lines_count(github, branch):
+    (branch / "notes.txt").write_text("one\ntwo\n")
+    found = project_pull.look(str(branch), "t1", "Ticket closing")
+    # The note and the private .env stay on this computer.
+    assert (found["added"], found["removed"], found["changed"]) == (1, 0, 2)
+
+
 def test_several_steps_take_the_name_of_the_chat(github, branch):
     (branch / "more.py").write_text("x = 1\n")
     ask(branch, "commit", text = "Add an undo")
@@ -388,3 +395,23 @@ def test_it_says_why_there_is_no_button(github, branch, prepare, why):
 
 def test_a_folder_without_git_has_nothing_to_send(github, folder, pulls):
     assert project_pull.look(str(folder), "t1") == {"repo": False}
+
+
+def test_the_window_hears_of_pull_requests(github, branch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from auth.authentication import get_current_subject
+    from routes import chat_history
+
+    app = FastAPI()
+    app.include_router(chat_history.router, prefix = "/api/chat")
+    app.dependency_overrides[get_current_subject] = lambda: "test-user"
+    client = TestClient(app)
+    assert client.get("/api/chat/pulls").json() == {}
+    count = client.get("/api/chat/revision").json()["pulls"]
+    made = opened(branch)
+    assert client.get("/api/chat/revision").json()["pulls"] > count
+    told = client.get("/api/chat/pulls").json()["t1"]
+    assert (told["number"], told["state"], told["added"]) == (made["number"], "open", 3)
+    assert "looked_at" not in told
