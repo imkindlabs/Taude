@@ -168,6 +168,11 @@ fun ComputerPage(app: Hub) {
                 }, height = 40.dp, enabled = reach == Reach.HERE)
             }
         }
+        val sites = sitesNow(app, on = reach == Reach.HERE, everyMs = 6_000).orEmpty()
+        if (sites.isNotEmpty()) Group(title = "Websites on it") {
+            val home = homeNow()
+            sites.forEach { SiteRow(app, it, home) }
+        }
         machine?.takeIf { reach == Reach.HERE || reach == Reach.LOOKING }?.let { now ->
             Group(Modifier.dim(fresh, 0.5f), title = "How it is doing") {
                 now.cards.forEach { card ->

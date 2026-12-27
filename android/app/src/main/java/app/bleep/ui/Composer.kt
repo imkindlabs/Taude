@@ -196,7 +196,13 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
         // Something still runs although the answer is over: easy to forget, so it says so by itself.
         val behind = talk.head?.background ?: 0
         AnimatedVisibility(open && behind > 0 && talk.run == null, enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
-            Chip(Icons.Terminal, if (behind == 1) "1 command still runs" else "$behind commands still run", { app.stage.open { BehindSheet(app, it, place.id) } }, Modifier.padding(bottom = 8.dp))
+            val site = sitesNow(app, on = behind > 0, everyMs = 10_000)?.firstOrNull { it.thread == place.id }
+            Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
+                Chip(Icons.Terminal, if (behind == 1) "1 command still runs" else "$behind commands still run", { app.stage.open { BehindSheet(app, it, place.id) } })
+                AnimatedVisibility(site != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+                    if (site != null) Chip(Icons.Globe, site.name(), { openSite(app, site, home) }, on = true)
+                }
+            }
         }
         val call = Call.now?.takeIf { it.place.sameAs(place) }
         if (call != null) {
