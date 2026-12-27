@@ -103,4 +103,11 @@ class MarkdownTest {
         for (n in 0..all.length) Markdown.read(all.take(n), true)
         for (n in 0..all.length) Markdown.read(all.drop(n), false)
     }
+
+    @Test
+    fun `half a language name is not shown while it is written`() {
+        assertEquals(Block.Code("", "", true), Markdown.read("```p", true).single())
+        assertEquals(Block.Code("python", "x = 1", true), Markdown.read("```python\nx = 1", true).single())
+        assertEquals("python", (Markdown.read("```python\n```").single() as Block.Code).language)
+    }
 }

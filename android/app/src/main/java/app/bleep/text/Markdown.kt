@@ -68,7 +68,9 @@ object Markdown {
                 if (bare.length >= mark.length && bare.all { it == mark[0] }) return Block.Code(language.trim().substringBefore(' '), body.joinToString("\n"), false)
                 body += now.dropIndent(indent.length)
             }
-            return Block.Code(language.trim().substringBefore(' '), body.joinToString("\n"), writing)
+            // Its name may still be growing: "p" is not a language yet.
+            val named = if (writing && body.isEmpty()) "" else language.trim().substringBefore(' ')
+            return Block.Code(named, body.joinToString("\n"), writing)
         }
 
         private fun maths(line: String): Block? {
