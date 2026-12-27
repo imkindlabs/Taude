@@ -3,6 +3,7 @@
 
 import type { ChatModelRunResult } from "@assistant-ui/react";
 
+import { ownText } from "./own-text.ts";
 import {
   appendReasoningPart,
   appendTextPart,
@@ -97,19 +98,14 @@ export type SegmentedAssistantText = {
   runs(rawText: string, boundaries: readonly number[]): ContentPart[][];
 };
 
-function sameBoundaries(
-  left: readonly number[],
-  right: readonly number[],
+function startsWith(
+  all: readonly number[],
+  first: readonly number[],
 ): boolean {
-  if (left.length !== right.length) {
-    return false;
-  }
-  for (let index = 0; index < left.length; index += 1) {
-    if (left[index] !== right[index]) {
-      return false;
-    }
-  }
-  return true;
+  return (
+    first.length <= all.length &&
+    first.every((boundary, index) => boundary === all[index])
+  );
 }
 
 /** Incremental parse to avoid O(reply) per arrival; non-append changes rebuild from `rawText`. */
@@ -124,23 +120,36 @@ export function createSegmentedAssistantText({
   let boundaries: number[] = [];
   let length = 0;
 
+  /** Parses again from the end of run `kept` on; the runs before it stay as they are. */
   const rebuild = (
     rawText: string,
     nextBoundaries: readonly number[],
+    kept = 0,
   ): void => {
-    runs = [];
+    runs = runs.slice(0, kept);
     boundaries = [...nextBoundaries];
     length = rawText.length;
-    let from = 0;
-    for (const boundary of boundaries) {
+    let from = kept === 0 ? 0 : boundaries[kept - 1];
+    for (const boundary of [...boundaries.slice(kept), rawText.length]) {
       const run = new ParsedRun(parseThink);
-      run.append(rawText.slice(from, boundary));
+      run.append(ownText(rawText.slice(from, boundary)));
       runs.push(run);
       from = boundary;
     }
-    const last = new ParsedRun(parseThink);
-    last.append(rawText.slice(from));
-    runs.push(last);
+  };
+
+  /** A tool call ends the last run where the text ends, so nothing has to be parsed again. A reply of
+   *  hundreds of calls would otherwise be cut up afresh, and its parts be new ones, at every call. */
+  const extend = (
+    rawText: string,
+    nextBoundaries: readonly number[],
+  ): void => {
+    const kept = boundaries.length;
+    if (nextBoundaries[kept] !== length) {
+      rebuild(rawText, nextBoundaries, kept);
+      return;
+    }
+    rebuild(rawText, nextBoundaries, kept + 1);
   };
 
   return {
@@ -155,9 +164,11 @@ export function createSegmentedAssistantText({
       if (
         !trustAppends ||
         rawText.length !== length ||
-        !sameBoundaries(boundaries, nextBoundaries)
+        !startsWith(nextBoundaries, boundaries)
       ) {
         rebuild(rawText, nextBoundaries);
+      } else if (nextBoundaries.length > boundaries.length) {
+        extend(rawText, nextBoundaries);
       }
       return runs.map((run) => run.view());
     },

@@ -3,6 +3,8 @@
 
 import type { ChatModelRunResult } from "@assistant-ui/react";
 
+import { ownText } from "./own-text.ts";
+
 type ContentPart = NonNullable<ChatModelRunResult["content"]>[number];
 
 const THINK_OPEN_TAG = "<think>";
@@ -170,20 +172,20 @@ export function parseAssistantContent(
   while (cursor < raw.length) {
     const openIndex = raw.indexOf(THINK_OPEN_TAG, cursor);
     if (openIndex === -1) {
-      appendTextPart(parts, raw.slice(cursor));
+      appendTextPart(parts, ownText(raw.slice(cursor)));
       break;
     }
 
-    appendTextPart(parts, raw.slice(cursor, openIndex));
+    appendTextPart(parts, ownText(raw.slice(cursor, openIndex)));
 
     const reasoningStart = openIndex + THINK_OPEN_TAG.length;
     const closeIndex = raw.indexOf(THINK_CLOSE_TAG, reasoningStart);
     if (closeIndex === -1) {
-      appendReasoningPart(parts, raw.slice(reasoningStart));
+      appendReasoningPart(parts, ownText(raw.slice(reasoningStart)));
       break;
     }
 
-    appendReasoningPart(parts, raw.slice(reasoningStart, closeIndex));
+    appendReasoningPart(parts, ownText(raw.slice(reasoningStart, closeIndex)));
     cursor = closeIndex + THINK_CLOSE_TAG.length;
   }
 
