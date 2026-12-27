@@ -14,7 +14,6 @@ import fnmatch
 import functools
 import hashlib
 import io
-from html.parser import HTMLParser
 import json
 import math
 import http.client
@@ -60,6 +59,7 @@ from .browser_agent import (
     workspace_path_of,
 )
 from .computer_use import execute_computer_tool, is_computer_tool
+from core.quick_html import QuickHTMLParser
 from .media_chat_tools import MEDIA_CHAT_TOOLS
 from . import file_history
 from . import self_kill_guard
@@ -18818,7 +18818,7 @@ def _youtube_transcript_text(url: str, deadline, cancel_event, website_policy) -
     return "\n".join(line for line in header if line) + "\n\n" + transcript.text
 
 
-class _PageSummaryParser(HTMLParser):
+class _PageSummaryParser(QuickHTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs = True)
         self.title = ""
@@ -18909,7 +18909,7 @@ def _resolve_with_budget(hostname, port, deadline, cancel_event):
             continue
 
 
-class _HTMLBodyLocator(HTMLParser):
+class _HTMLBodyLocator(QuickHTMLParser):
     """locate the explicit or implied document body without matching markup inside head content."""
 
     _PENDING_LIMIT = 65536

@@ -12,8 +12,9 @@ import secrets
 import unicodedata
 from collections.abc import Callable
 from contextvars import ContextVar
-from html.parser import HTMLParser
 from urllib.parse import urlsplit
+
+from core.quick_html import QuickHTMLParser
 
 __all__ = ["SiteLinks", "html_to_markdown"]
 
@@ -969,7 +970,7 @@ _TAB_PANEL = re.compile(r"tabpanel", re.IGNORECASE)
 _TAB_PANEL_PAIRING = re.compile(r"aria-labelledby|aria-controls|tablist", re.IGNORECASE)
 
 
-class _TabLabelScan(HTMLParser):
+class _TabLabelScan(QuickHTMLParser):
     """Tab text by id for aria-labelledby; panel_labels by panel id for a tab's aria-controls; order_labels by panel
     start-tag position for Headless UI and Docusaurus, which pair panels with tabs only by order and may have no ids."""
 
@@ -1122,7 +1123,7 @@ def _tab_labels(source_html: str, key: tuple[int, int]) -> _TabLabels:
     return labels
 
 
-class _MarkdownRenderer(HTMLParser):
+class _MarkdownRenderer(QuickHTMLParser):
     """HTMLParser subclass that emits Markdown tokens into a list.
 
     ``scope_tags`` restricts emission to the subtree(s) of the given tags

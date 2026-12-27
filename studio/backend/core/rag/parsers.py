@@ -18,7 +18,8 @@ import sys
 import threading
 from bisect import bisect_right
 from dataclasses import dataclass
-from html.parser import HTMLParser
+
+from core.quick_html import QuickHTMLParser
 
 from . import config
 
@@ -188,7 +189,7 @@ def _html_hidden(tag: str, attrs) -> bool:
     return False
 
 
-class _Stripper(HTMLParser):
+class _Stripper(QuickHTMLParser):
     """collect visible text, one line per block element."""
 
     def __init__(self, span_budget: int = 0) -> None:

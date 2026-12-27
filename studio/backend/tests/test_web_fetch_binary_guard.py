@@ -525,14 +525,14 @@ def test_unterminated_html_token_has_linear_reparse_work(monkeypatch):
     payload = b"<" + b"x" * (4 * 1024 * 1024)
     resp = _FakeResp(payload, "text/html")
     scanned = 0
-    feed = tools.HTMLParser.feed
+    feed = tools.QuickHTMLParser.feed
 
     def counted_feed(parser, data):
         nonlocal scanned
         scanned += len(parser.rawdata) + len(data)
         return feed(parser, data)
 
-    monkeypatch.setattr(tools.HTMLParser, "feed", counted_feed)
+    monkeypatch.setattr(tools.QuickHTMLParser, "feed", counted_feed)
     error, body = tools._read_capped_body(
         resp,
         tools._MAX_HTML_FETCH_BYTES,
