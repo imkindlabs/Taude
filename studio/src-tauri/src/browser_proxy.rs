@@ -652,6 +652,24 @@ async fn dial(addresses: impl IntoIterator<Item = SocketAddr>) -> Result<TcpStre
     Err(Refusal::Unreachable)
 }
 
+/// The same computer has two addresses. A website inside the folder lock answers on one of them only, and
+/// the other stays silent instead of refusing, so both are asked at once.
+async fn dial_all(addresses: Vec<SocketAddr>) -> Result<TcpStream, Refusal> {
+    let mut asked = tokio::task::JoinSet::new();
+    for address in addresses {
+        asked.spawn(tokio::time::timeout(
+            ADDRESS_TIMEOUT,
+            TcpStream::connect(address),
+        ));
+    }
+    while let Some(answer) = asked.join_next().await {
+        if let Ok(Ok(Ok(stream))) = answer {
+            return Ok(stream);
+        }
+    }
+    Err(Refusal::Unreachable)
+}
+
 /// Open `request` through the system proxy, which gets the name. Never falls back to a direct
 /// connection. Returns what the proxy sent past its answer.
 async fn connect_via(
@@ -991,7 +1009,7 @@ async fn serve_with_local(mut client: TcpStream, proxies: Proxies, local: Option
     }
     let (mut via, mut opened) = (None, Err(Refusal::Unreachable));
     if let Some(addresses) = granted_addresses(local, &request.host, request.port) {
-        opened = dial(addresses).await.map(|stream| (stream, Vec::new()));
+        opened = dial_all(addresses).await.map(|stream| (stream, Vec::new()));
     } else {
         for route in routes(&proxies, &request).await {
             opened = match &route {
@@ -2415,5 +2433,18 @@ mod tests {
         let env = |name: &str| (name == "https_proxy").then(|| "http://127.0.0.1:8".to_string());
         assert!(linux_proxies(env).pac.is_none());
         assert!(linux_proxies(|_: &str| None).pac.is_some());
+    }
+
+    /// A locked website answers on one of the computer's two addresses, and the other says nothing at all.
+    #[tokio::test]
+    async fn a_silent_address_does_not_hold_up_the_one_that_answers() {
+        let site = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        // Set aside for examples: nothing answers there, and nothing refuses either.
+        let silent: SocketAddr = "192.0.2.1:9".parse().unwrap();
+        let began = Instant::now();
+        let stream = dial_all(vec![silent, site.local_addr().unwrap()]).await.unwrap();
+        assert_eq!(stream.peer_addr().unwrap(), site.local_addr().unwrap());
+        assert!(began.elapsed() < Duration::from_secs(2));
+        assert!(dial_all(vec![]).await.is_err());
     }
 }
