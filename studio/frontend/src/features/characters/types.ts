@@ -47,11 +47,12 @@ export interface DepthPrompt {
 
 /** Read-aloud voice per engine in Settings → Voice; an unset field uses that setting. */
 export interface CharacterVoice {
-  engine?: "system" | "studio" | "custom";
+  engine?: "natural" | "system" | "studio" | "custom";
   /** A speech model of this install, loaded only when this character is first read aloud. */
   studioModel?: string;
   studioModelVariant?: string;
   studioVoiceId?: string;
+  naturalVoice?: string;
   systemVoiceURI?: string;
   providerVoice?: string;
   providerId?: string;

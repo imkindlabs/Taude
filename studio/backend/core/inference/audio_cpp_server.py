@@ -574,9 +574,10 @@ class AudioCppServer:
         force_cpu: bool = False,
         cancel_event: Optional[threading.Event] = None,
         on_process: Optional[Any] = None,
+        binary: Optional[str] = None,
     ) -> "AudioCppServer":
         """on_process gets the Popen once created: training can preempt and terminate a start."""
-        binary = ensure_binary()
+        binary = binary or ensure_binary()
         problem = model_runtime_problem(model, binary)
         if problem:
             raise AudioCppUnavailableError(problem)

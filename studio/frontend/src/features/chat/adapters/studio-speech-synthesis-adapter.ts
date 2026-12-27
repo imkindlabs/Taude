@@ -19,6 +19,8 @@ import { getExternalProviderApiKey } from "../external-providers";
 import { stripSearchImageTokens } from "../search-images/search-images";
 import { useExternalProvidersStore } from "../stores/external-providers-store";
 import { markdownToSpeechText } from "../utils/speech-text";
+import { NaturalVoiceUnavailable } from "../api/natural-voice-api";
+import { naturalReader, offerNaturalVoice } from "../utils/natural-voice";
 import { splitIntoSentences } from "../voice/speech-text";
 import { canProbeLinuxVoice, linuxVoiceAvailable, speakLinuxVoice } from "../voice/linux-system-voice";
 import { ensureSpeechModel, SpeechModelNotLoadedError } from "../voice/speech-model-loader";
@@ -576,8 +578,11 @@ export function releaseTtsAudioUrl(url: string): void {
   if (url.startsWith("blob:")) URL.revokeObjectURL(url);
 }
 
+/** Its memory grows by about 40 MB with every second of speech made at once. */
+const NATURAL_CHUNK_CHARS = 160;
+
 /** Read-aloud chunks: one sentence first for a fast start, then sentences merged to a budget. */
-export function readAloudChunks(text: string): string[] {
+export function readAloudChunks(text: string, most?: number): string[] {
   const pending = splitIntoSentences(text);
   const chunks: string[] = [];
   while (pending.length > 0) {
@@ -589,6 +594,7 @@ export function readAloudChunks(text: string): string[] {
         final: true,
         playing: false,
         waitedMs: 0,
+        most,
       }),
     );
     chunks.push(pending.splice(0, take).join(" "));
@@ -606,11 +612,12 @@ function speakWithBackendAudio(
   ) => void,
   markRunning: () => void,
   rateOverride?: number,
+  most?: number,
 ): { cancel: () => void } {
   const { ttsVolume } = useVoiceSettingsStore.getState();
   const ttsRate = rateOverride ?? useVoiceSettingsStore.getState().ttsRate;
   const controller = new AbortController();
-  const chunks = readAloudChunks(text);
+  const chunks = readAloudChunks(text, most);
   let audio: HTMLAudioElement | null = null;
   let audioUrl: string | null = null;
   let next: Promise<string> | null = null;
@@ -828,8 +835,10 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
     };
 
     const speakWithModel = () => {
+      const natural = ttsEngine === "natural" ? naturalReader(text, lang, voice?.naturalVoice) : null;
       const generate = (chunk: string, signal?: AbortSignal) =>
-        ttsEngine === "custom"
+        natural ? natural(chunk, signal)
+          : ttsEngine === "custom"
           ? generateCustomTtsAudio(chunk, signal, voice?.providerVoice, voice)
           : generateStudioTtsAudio(chunk, signal, voice?.studioVoiceId, voice?.studioModel ? { path: voice.studioModel, variant: voice.studioModelVariant, automatic } : undefined);
       const onEnd = (
@@ -848,6 +857,11 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
           trySystemVoice(unplayed ?? text, () => handleEnd(reason, error), true);
           return;
         }
+        if (reason === "error" && error instanceof NaturalVoiceUnavailable && res.status.type !== "ended") {
+          trySystemVoice(unplayed ?? text, () => handleEnd(reason, error));
+          void offerNaturalVoice();
+          return;
+        }
         handleEnd(reason, error);
       };
       const session = speakWithBackendAudio(
@@ -860,6 +874,7 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
           for (const handler of subscribers) handler();
         },
         voice?.rate,
+        natural ? NATURAL_CHUNK_CHARS : undefined,
       );
       cancelImpl = session.cancel;
     };

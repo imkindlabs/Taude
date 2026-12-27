@@ -538,6 +538,7 @@ from routes import (
     training_router,
     video_router,
     video_openai_router,
+    voice_router,
     youtube_router,
 )
 import routes.browser as _browser_routes
@@ -2534,6 +2535,7 @@ for _prefix, _upstream, _pages in (
         prefix = _prefix,
         tags = ["hub"],
     )
+app.include_router(voice_router, prefix = "/api/voice", tags = ["voice"])
 app.include_router(youtube_router, prefix = "/api/youtube", tags = ["youtube"])
 app.include_router(_browser_routes.router, prefix = "/api/browser", tags = ["browser"])
 

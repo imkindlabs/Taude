@@ -96,7 +96,7 @@ function normalizeSttDevice(value: unknown): SttDevice {
   return value === "cpu" ? "cpu" : DEFAULT_STT_DEVICE;
 }
 
-export type TtsEngine = "system" | "studio" | "custom";
+export type TtsEngine = "natural" | "system" | "studio" | "custom";
 
 /** Custom repos run safetensors on Transformers. */
 export function isCuratedSttModel(model: SttModel): boolean {
@@ -159,10 +159,16 @@ export interface VoiceSettingsState {
   autoReadAloud: boolean;
   setAutoReadAloud: (value: boolean) => void;
 
-  /** "system": speechSynthesis voices. "studio": the loaded TTS audio model.
+  /** "natural": Bleep's own voices, made on the processor. "system": speechSynthesis voices. "studio": the loaded TTS audio model.
    * "custom": a saved connection's /audio/speech endpoint. */
   ttsEngine: TtsEngine;
   setTtsEngine: (value: TtsEngine) => void;
+  /** "" until one is picked: the most natural voice for Bleep's language. */
+  naturalVoice: string;
+  setNaturalVoice: (value: string) => void;
+  /** Its download was offered and not wanted. */
+  naturalVoiceDeclined: boolean;
+  declineNaturalVoice: () => void;
 
   ttsProviderId: string;
   setTtsProviderId: (value: string) => void;
@@ -368,8 +374,12 @@ export const useVoiceSettingsStore = create<VoiceSettingsState>()(
       autoReadAloud: false,
       setAutoReadAloud: (autoReadAloud) => set({ autoReadAloud }),
 
-      ttsEngine: "system",
+      ttsEngine: "natural",
       setTtsEngine: (ttsEngine) => set({ ttsEngine }),
+      naturalVoice: "",
+      setNaturalVoice: (naturalVoice) => set({ naturalVoice }),
+      naturalVoiceDeclined: false,
+      declineNaturalVoice: () => set({ naturalVoiceDeclined: true }),
 
       ttsProviderId: "",
       setTtsProviderId: (ttsProviderId) => set({ ttsProviderId }),
@@ -462,9 +472,14 @@ export const useVoiceSettingsStore = create<VoiceSettingsState>()(
             typeof saved?.ttsEnabled === "boolean" ? saved.ttsEnabled : true,
           autoReadAloud: saved?.autoReadAloud === true,
           ttsEngine:
-            saved?.ttsEngine === "studio" || saved?.ttsEngine === "custom"
+            saved?.ttsEngine === "studio" ||
+            saved?.ttsEngine === "custom" ||
+            // Saved before there was a natural voice, "system" was only the default, not a choice.
+            (saved?.ttsEngine === "system" && typeof saved.naturalVoice === "string")
               ? saved.ttsEngine
-              : "system",
+              : "natural",
+          naturalVoice: asString(saved?.naturalVoice, ""),
+          naturalVoiceDeclined: saved?.naturalVoiceDeclined === true,
           ttsProviderId: asString(saved?.ttsProviderId, ""),
           ttsProviderModel: asString(saved?.ttsProviderModel, ""),
           ttsProviderVoice: asString(saved?.ttsProviderVoice, ""),

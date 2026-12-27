@@ -9510,7 +9510,7 @@ const MessageStopReading: FC = () => {
         ref={ref}
         tooltip={t("messageActions.stopReading")}
         aria-label={t("messageActions.stopReading")}
-        className="text-destructive"
+        className="text-switched-on!"
       >
         <HugeiconsIcon icon={VolumeMute02Icon} strokeWidth={1.75} className="size-icon" />
       </TooltipIconButton>

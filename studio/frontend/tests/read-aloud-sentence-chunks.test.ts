@@ -46,6 +46,20 @@ class FakeAudio {
   }
 }
 
+class NaturalVoiceUnavailable extends Error {}
+/** The natural voice reads [reads] pieces, then says it cannot. */
+const natural = {
+  reads: 0,
+  offered: 0,
+  asked: [] as string[],
+  naturalReader: () => async (chunk: string) => {
+    natural.asked.push(chunk);
+    if (natural.asked.length > natural.reads) throw new NaturalVoiceUnavailable("not here");
+    return "blob:piece";
+  },
+  offerNaturalVoice: async () => void natural.offered++,
+};
+
 function load(failFrom = Infinity, engine = "studio", linuxVoice: object = { canProbeLinuxVoice: () => false }) {
   const spoken: string[] = [];
   const answers: ((v: unknown) => void)[] = [];
@@ -69,6 +83,8 @@ function load(failFrom = Infinity, engine = "studio", linuxVoice: object = { can
       "../search-images/search-images": { stripSearchImageTokens: (text: string) => text },
       "../voice/speech-text": speechText,
       "../voice/linux-system-voice": linuxVoice,
+      "../api/natural-voice-api": { NaturalVoiceUnavailable },
+      "../utils/natural-voice": natural,
       "../voice/speech-routing": { routeSpeech: () => null, speechIsAutomatic: () => false },
       "../voice/read-aloud-selection": { takeReadSelection: () => null },
       "../voice/speech-model-loader": { ensureSpeechModel: async () => "", SpeechModelNotLoadedError: class extends Error {} },
@@ -369,4 +385,41 @@ test("Translate falls back to Linux speech at the first unplayed sentence after 
   await tick(1);
   assert.deepEqual(said, [adapter.readAloudChunks(REPLY).slice(1).join(" ")]);
   assert.equal(u.status.type, "running");
+});
+
+test("where the natural voice cannot read, the device's voice goes on and the download is offered", async () => {
+  FakeAudio.live = [];
+  const said: string[] = [];
+  const g = globalThis as Record<string, unknown>;
+  Object.assign(g, {
+    Audio: FakeAudio,
+    window: g,
+    speechSynthesis: { getVoices: () => [], cancel: () => {}, speak: (u: { text: string }) => said.push(u.text) },
+    SpeechSynthesisUtterance: class {
+      text: string;
+      constructor(text: string) {
+        this.text = text;
+      }
+      addEventListener() {}
+    },
+  });
+  try {
+    for (const reads of [0, 1]) {
+      Object.assign(natural, { reads, offered: 0, asked: [] });
+      FakeAudio.live = [];
+      said.length = 0;
+      const { adapter } = load(Infinity, "natural");
+      const spoken = new adapter.StudioSpeechSynthesisAdapter().speak(REPLY, "en");
+      await tick();
+      FakeAudio.live[0]?.end();
+      await tick();
+      const pieces = adapter.readAloudChunks(REPLY, 160);
+      assert.deepEqual(said, [pieces.slice(reads).join(" ")]);
+      assert.equal(natural.offered, 1);
+      assert.equal(spoken.status.type, "running");
+      assert.ok(natural.asked.every((piece) => piece.length <= 160));
+    }
+  } finally {
+    for (const name of ["window", "speechSynthesis", "SpeechSynthesisUtterance"]) Reflect.deleteProperty(g, name);
+  }
 });

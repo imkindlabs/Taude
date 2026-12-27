@@ -61,6 +61,8 @@ function speakWith(
         "../search-images/search-images": { stripSearchImageTokens: (text: string) => text },
         "../voice/speech-text": {},
         "../voice/linux-system-voice": { canProbeLinuxVoice: () => false },
+        "../api/natural-voice-api": { NaturalVoiceUnavailable: class extends Error {} },
+        "../utils/natural-voice": {},
         "../voice/speech-routing": { routeSpeech: () => null, speechIsAutomatic: () => false },
         "../voice/read-aloud-selection": { takeReadSelection: () => null },
         "../voice/speech-model-loader": { ensureSpeechModel: async () => "", SpeechModelNotLoadedError: class extends Error {} },

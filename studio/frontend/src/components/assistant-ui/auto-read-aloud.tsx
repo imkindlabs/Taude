@@ -5,7 +5,8 @@ import { decideAutoRead, useChatActive } from "@/features/chat";
 import { useVoiceSettingsStore } from "@/features/settings";
 import { useUnseenScheduledRuns } from "@/features/scheduled-tasks";
 import { dictationRecording } from "@/features/chat/adapters/dictation-progress";
-import { speakAutomatically, threadAutoReads } from "@/features/chat/voice/speech-routing";
+import { finalAnswerOf } from "@/features/chat/voice/final-answer";
+import { registerSpeechRouter, speakAutomatically, threadAutoReads } from "@/features/chat/voice/speech-routing";
 import {
   type AssistantRuntime,
   useAui,
@@ -27,6 +28,15 @@ export const AutoReadAloud: FC = () => {
   const lastId = useAuiState(({ thread }) => thread.messages.at(-1)?.id);
   const lastStatus = useAuiState(
     ({ thread }) => thread.messages.at(-1)?.status?.type,
+  );
+  // Any way of reading a message, a press or automatic, comes through here.
+  useEffect(
+    () =>
+      registerSpeechRouter((spoken) => {
+        const text = finalAnswerOf(aui.thread().getState().messages, spoken);
+        return text === null ? null : { text, voice: null };
+      }),
+    [aui],
   );
   // A character chat can read its replies aloud with the global setting off.
   const autoReads = useCallback(

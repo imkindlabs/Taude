@@ -3,10 +3,11 @@
 
 /** Per-message voice for read aloud; unset fields fall back to Settings → Voice. */
 export interface SpeechVoiceOverride {
-  engine?: "system" | "studio" | "custom";
+  engine?: "natural" | "system" | "studio" | "custom";
   studioModel?: string;
   studioModelVariant?: string;
   studioVoiceId?: string;
+  naturalVoice?: string;
   systemVoiceURI?: string;
   providerVoice?: string;
   providerId?: string;

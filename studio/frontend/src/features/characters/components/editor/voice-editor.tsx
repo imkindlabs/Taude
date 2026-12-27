@@ -38,16 +38,19 @@ import { narrationText } from "../../voice";
 import { ConnectionVoiceFields, ConnectionVoicePicker } from "./connection-voice-fields";
 import { useConnectionVoices } from "./connection-voices";
 import { EditorField } from "./editor-section";
+import { NaturalVoiceItems, useNaturalVoices } from "@/features/settings/tabs/natural-voice";
 import { SpeechModelPicker } from "./speech-model-picker";
 
 const SAME = "settings";
-const ENGINES: TtsEngine[] = ["studio", "system", "custom"];
+const ENGINES: TtsEngine[] = ["natural", "studio", "system", "custom"];
 const ENGINE_LABEL: Record<TtsEngine, TranslationKey> = {
+  natural: "settings.voice.readAloud.engineNatural",
   studio: "settings.voice.readAloud.engineStudio",
   system: "settings.voice.readAloud.engineSystem",
   custom: "characters.voice.connection",
 };
 const ENGINE_HINT: Record<string, TranslationKey> = {
+  natural: "settings.voice.readAloud.naturalVoiceDescription",
   studio: "characters.voice.studioHint",
   system: "characters.voice.systemHint",
   custom: "characters.voice.customHint",
@@ -140,6 +143,7 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
   const [resident, refreshResident] = useResidentSpeechModels(engine === "studio");
   const target = customTtsTarget(current, { ttsProviderId: settingsProviderId, ttsProviderModel: settingsProviderModel });
   const connectionVoices = useConnectionVoices(engine === "custom" ? target.providerId : "", target.model);
+  const [naturalVoices] = useNaturalVoices(engine === "natural");
   const [modelBusy, setModelBusy] = useState(false);
   const navigate = useNavigate();
   const residentModel = current.studioModel
@@ -320,6 +324,17 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
                 {uploading ? t("characters.voice.sampleUploading") : t("characters.voice.addSample")}
               </Button>
             </>
+          ) : engine === "natural" ? (
+            <Select value={current.naturalVoice || SAME} onValueChange={(value) => update({ naturalVoice: value === SAME ? undefined : value })}>
+              <SelectTrigger size="sm" className="w-64" aria-label={t("characters.voice.voice")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-h-[min(--spacing(72),var(--radix-select-content-available-height))]">
+                <SelectItem value={SAME}>{t("characters.voice.sameAsSettings")}</SelectItem>
+                <SelectSeparator />
+                <NaturalVoiceItems voices={naturalVoices?.voices ?? []} />
+              </SelectContent>
+            </Select>
           ) : engine === "system" ? (
             <Select value={current.systemVoiceURI || SAME} onValueChange={(value) => update({ systemVoiceURI: value === SAME ? undefined : value })}>
               <SelectTrigger size="sm" className="w-64" aria-label={t("characters.voice.voice")}>

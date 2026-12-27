@@ -116,6 +116,7 @@ import {
   type TtsEngine,
   useVoiceSettingsStore,
 } from "../stores/voice-settings-store";
+import { NaturalVoiceRows } from "./natural-voice";
 
 const STT_RUNTIME_NAMES = new Set(["whisper.cpp", "llama.cpp"]);
 
@@ -1133,7 +1134,7 @@ export function VoiceTab() {
       stopPreview();
       return;
     }
-    if (effectiveTtsEngine !== "system") {
+    if (effectiveTtsEngine === "studio" || effectiveTtsEngine === "custom") {
       const controller = new AbortController();
       previewAbortRef.current = controller;
       markPreviewing(true);
@@ -1781,7 +1782,9 @@ export function VoiceTab() {
             <SettingsRow
               label={t("settings.voice.readAloud.engineLabel")}
               description={
-                effectiveTtsEngine === "studio"
+                effectiveTtsEngine === "natural"
+                  ? t("settings.voice.readAloud.engineNaturalDescription")
+                  : effectiveTtsEngine === "studio"
                   ? t("settings.voice.readAloud.engineStudioDescription")
                   : effectiveTtsEngine === "custom"
                     ? t("settings.voice.readAloud.engineCustomDescription")
@@ -1790,11 +1793,7 @@ export function VoiceTab() {
             >
               <Select
                 value={effectiveTtsEngine}
-                onValueChange={(value) =>
-                  setTtsEngine(
-                    value === "studio" || value === "custom" ? value : "system",
-                  )
-                }
+                onValueChange={(value) => setTtsEngine(value as TtsEngine)}
               >
                 <SelectTrigger
                   aria-label={t("settings.voice.readAloud.engineLabel")}
@@ -1804,6 +1803,9 @@ export function VoiceTab() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="natural">
+                    {t("settings.voice.readAloud.engineNatural")}
+                  </SelectItem>
                   {systemTtsSupported ? (
                     <SelectItem value="system">
                       {t("settings.voice.readAloud.engineSystem")}
@@ -1819,7 +1821,9 @@ export function VoiceTab() {
               </Select>
             </SettingsRow>
 
-            {effectiveTtsEngine === "custom" ? (
+            {effectiveTtsEngine === "natural" ? (
+              <NaturalVoiceRows />
+            ) : effectiveTtsEngine === "custom" ? (
               <>
                 <SettingsRow
                   label={t("settings.voice.readAloud.connectionLabel")}

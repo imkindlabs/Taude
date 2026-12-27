@@ -20,18 +20,20 @@ export interface TtsChunkPlanInput {
   playing: boolean;
   /** How long the head of `pending` has been held back waiting for more. */
   waitedMs: number;
+  /** Less than the usual budget, for a voice whose memory grows with the length of a piece. */
+  most?: number;
 }
 
 /** Sentences to send now, from the head of `pending`; 0 means wait for more. */
 export function planTtsChunk(input: TtsChunkPlanInput): number {
-  const { pending, first, final, playing, waitedMs } = input;
+  const { pending, first, final, playing, waitedMs, most = TTS_CHUNK_MAX_CHARS } = input;
   if (pending.length === 0) return 0;
   if (first) return 1;
   let take = 0;
   let chars = 0;
   for (const sentence of pending) {
     const add = chars === 0 ? sentence.length : sentence.length + 1;
-    if (chars > 0 && (chars >= TTS_CHUNK_TARGET_CHARS || chars + add > TTS_CHUNK_MAX_CHARS)) break;
+    if (chars > 0 && (chars >= TTS_CHUNK_TARGET_CHARS || chars + add > most)) break;
     chars += add;
     take++;
   }
