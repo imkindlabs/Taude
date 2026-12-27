@@ -66,9 +66,12 @@ test("both tail nodes sit in one display:contents box that is a direct sibling o
   );
   assert.match(
     thread,
-    /<PartsWithRoundTail>\s*<MessagePrimitive\.Parts\s+components=\{ASSISTANT_PART_COMPONENTS\}\s+unstable_showEmptyOnNonTextEnd=\{false\}\s*\/>\s*<\/PartsWithRoundTail>/,
+    /<PartsWithRoundTail>\s*<AnswerParts components=\{ASSISTANT_PART_COMPONENTS\} \/>\s*<\/PartsWithRoundTail>/,
   );
-  assert.equal(thread.match(/<MessagePrimitive\.Parts components=\{ASSISTANT_PART_COMPONENTS\}/g), null);
+  // The parts themselves stay direct children of the message content: no box of their own around them.
+  const parts = readSrc("components/assistant-ui/answer-parts.tsx");
+  assert.match(parts, /return \(\s*<>\s*\{from > 0 && \(\s*<EarlierSteps/);
+  assert.equal(thread.match(/<MessagePrimitive\.Parts\s+components=\{ASSISTANT_PART_COMPONENTS\}/g), null);
   assert.equal(thread.includes("NextRoundIndicator"), false);
 });
 

@@ -265,7 +265,7 @@ test("the status line comes back between tool rounds, after the finished call", 
   assert.match(indicator, /tail === 2 && \(\s*<div data-slot="next-round-indicator" className="mt-2">\s*<GeneratingStatus \/>/);
   // After the parts, so it sits under the call it follows rather than above the reply.
   assert.match(indicator, /\{children\}\s*\{tail !== 0 && \(/);
-  assert.match(thread, /<PartsWithRoundTail>\s*<MessagePrimitive\.Parts\s+components=\{ASSISTANT_PART_COMPONENTS\}/);
+  assert.match(thread, /<PartsWithRoundTail>\s*<AnswerParts\s+components=\{ASSISTANT_PART_COMPONENTS\}/);
 });
 
 test("a finished call shows the next round's status, past the sources a recovered reply ends with", () => {

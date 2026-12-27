@@ -35,9 +35,13 @@ test("the assistant part components are a single module-scope object", () => {
   );
   assert.match(
     THREAD_SOURCE,
-    /<MessagePrimitive\.Parts\s+components=\{ASSISTANT_PART_COMPONENTS\}\s+unstable_showEmptyOnNonTextEnd=\{false\}\s*\/>/,
-    "MessagePrimitive.Parts must be given the hoisted constant by name",
+    /<AnswerParts components=\{ASSISTANT_PART_COMPONENTS\} \/>/,
+    "AnswerParts must be given the hoisted constant by name",
   );
+  const parts = readFileSync(new URL("../src/components/assistant-ui/answer-parts.tsx", import.meta.url), "utf8");
+  // Handed on as it is, to each part and to the empty reply.
+  assert.equal(parts.match(/<MessagePrimitive\.PartByIndex[^>]*components=\{components\}/g)?.length, 2);
+  assert.match(parts, /<MessagePrimitive\.Parts components=\{components\} unstable_showEmptyOnNonTextEnd=\{false\} \/>/);
 });
 
 test("the upstream memo still compares components.tools by identity", () => {
