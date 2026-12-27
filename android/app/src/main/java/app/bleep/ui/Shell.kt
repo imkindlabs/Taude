@@ -436,19 +436,19 @@ private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu:
     LaunchedEffect(places.now) { chosenChats.clear() }
     if (chosenChats.isNotEmpty()) return@BoxWithConstraints ChoosingHeader(app, home)
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        val ahead = roomy || places.canGoForward
-        Row(Modifier.animateContentSize(spring(0.9f, 600f)), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 23.dp)
-            Spacer(Modifier.width(2.dp))
-            Arrow(app, places, forward = false, joined(first = false, last = !ahead))
+        IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
+        // On the side of the thumb, so the name stands right beside the menu.
+        Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val ahead = roomy || places.canGoForward
+            Arrow(app, places, forward = false, joined(first = true, last = !ahead))
             if (ahead) {
                 Spacer(Modifier.width(2.dp))
                 Arrow(app, places, forward = true, joined(first = false, last = true))
             }
         }
-        Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
-        Row(Modifier.padding(start = 8.dp)) { HeaderActions(app, places.now, home) }
+        Row(Modifier.padding(start = 6.dp)) { HeaderActions(app, places.now, home) }
     }
 }
 
