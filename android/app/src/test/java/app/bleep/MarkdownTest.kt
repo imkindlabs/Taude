@@ -111,4 +111,10 @@ class MarkdownTest {
         assertEquals(Block.Code("python", "x = 1", true), Markdown.read("```python\nx = 1", true).single())
         assertEquals("python", (Markdown.read("```python\n```").single() as Block.Code).language)
     }
+
+    @Test
+    fun aHintHasNoMarks() {
+        val answer = "## Fixed\n\nI changed `range(1, n)` in **cart.py**:\n\n```python\nx = 1\n```\n- one\n2. two"
+        assertEquals("Fixed I changed range(1, n) in cart.py: x = 1 one two", Markdown.plain(answer))
+    }
 }

@@ -32,6 +32,12 @@ data class Item(val number: Int?, val done: Boolean?, val blocks: List<Block>)
  * an open bold runs to the end instead of showing its stars.
  */
 object Markdown {
+    private val STARTS = Regex("^\\s*(?:#{1,6}|[-*+]|\\d+[.)]|>)\\s+")
+
+    /** The start of [text] as one line of words without any marks, for places that only hint at it. */
+    fun plain(text: String): String =
+        text.take(600).lines().filter { it.isNotBlank() && !it.trimStart().startsWith("```") }.joinToString(" ") { inline(it.replace(STARTS, "")).text.trim() }
+
     fun read(text: String, writing: Boolean = false): List<Block> = Reader(text.replace("\r\n", "\n").split("\n"), writing).blocks()
 
     private val HEAD = Regex("^ {0,3}(#{1,6})(?:\\s+(.*?))?(?:\\s+#+)?\\s*$")

@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -300,7 +301,8 @@ fun Sheet(
     val feel = touch
     // What is typed from here on is not for the page under the sheet.
     val keys = LocalFocusManager.current
-    LaunchedEffect(Unit) { keys.clearFocus() }
+    // At once, so a field in the sheet that asks for the keyboard still gets it.
+    DisposableEffect(Unit) { keys.clearFocus(); onDispose { } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screen = constraints.maxHeight.toFloat()
         val top = with(density) { 14.dp.toPx() } + WindowInsets.statusBars.getTop(density)

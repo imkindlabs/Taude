@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import app.bleep.text.Markdown
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.SizeTransform
@@ -208,7 +209,8 @@ fun ChatPage(app: Hub, place: Place) {
     BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
         val widest = minOf(maxWidth, 720.dp)
         if (shown != null && shown.isEmpty()) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
-        LazyColumn(
+        // Not both: an empty list on top would hide the words from a screen reader.
+        else LazyColumn(
             Modifier.widthIn(max = 720.dp).fillMaxSize().nestedScroll(touchy).dim(placed, 0f),
             list, PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = under + 4.dp),
         ) {
@@ -302,7 +304,7 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
                 Row(Modifier.padding(bottom = 8.dp)) {
                     Sign(Icons.Quote, Modifier.padding(top = 2.dp), look.blue, 15.dp)
                     Column(Modifier.padding(start = 8.dp)) {
-                        Words(quote.text, style = Type.note, color = look.soft, lines = 3)
+                        Words(remember(quote.text) { Markdown.plain(quote.text) }, style = Type.note, color = look.soft, lines = 3)
                         if (quote.note.isNotBlank()) Words(quote.note, style = Type.small)
                     }
                 }

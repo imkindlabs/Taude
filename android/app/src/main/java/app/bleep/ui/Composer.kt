@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import app.bleep.text.Markdown
 import app.bleep.data.stopped
 import androidx.compose.foundation.content.hasMediaType
 import android.graphics.BitmapFactory
@@ -482,7 +483,7 @@ private fun QuoteChip(app: Hub, key: String, at: Int, quote: Quoted) = Row(
 ) {
     Sign(Icons.Quote, color = look.blue, size = 17.dp)
     Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Words(quote.text.replace('\n', ' '), style = Type.note, color = look.soft, lines = 1)
+        Words(remember(quote.text) { Markdown.plain(quote.text) }, style = Type.note, color = look.soft, lines = 1)
         Words(quote.note.ifBlank { "Add a note" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
     }
     IconButton(Icons.Cross, "Take the quote away", { app.takeAway(key, "Quote") { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
@@ -498,7 +499,7 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
         app.draft(key) { it.copy(quotes = it.quotes.mapIndexed { i, q -> if (i == at) q.copy(note = words) else q }) }
     }
     // Only Cancel throws away what was typed.
-    Question(layer, "About this part", quote.text.take(400), "Keep", ::keep, onLeave = ::keep) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
+    Question(layer, "About this part", remember(quote.text) { Markdown.plain(quote.text) }, "Keep", ::keep, onLeave = ::keep) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
 }
 
 // --- The + window ------------------------------------------------------------------------------------
