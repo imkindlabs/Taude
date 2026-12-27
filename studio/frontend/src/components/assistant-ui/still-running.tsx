@@ -7,9 +7,9 @@ import "@/i18n/en/surfaces";
 import { useAuiState } from "@assistant-ui/react";
 import { ComputerTerminal01Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type FC, useCallback, useEffect, useState } from "react";
+import { type FC, useCallback, useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { type BuiltWebsite, openBuiltWebsite } from "@/features/browser";
+import { type BuiltWebsite, openBuiltWebsite, refreshBuiltWebsites } from "@/features/browser";
 import { type StillRunning, formatTaskDuration, stillRunning } from "@/features/chat";
 import { useT } from "@/i18n";
 import { StopTaskButton } from "./background-task-panel";
@@ -45,10 +45,24 @@ function useStillRunning(threadId: string | null | undefined, answering: boolean
   return { ...now, again };
 }
 
+/** The pages of `sites` beside the chat load again after an answer that changed files. */
+function useFreshPages(sites: readonly BuiltWebsite[], answering: boolean) {
+  const changed = useAuiState(({ thread }) => {
+    const last = thread.messages.at(-1);
+    return last?.role === "assistant" && last.content.some((part) => part.type === "tool-call" && part.toolName === "edit_file");
+  });
+  const before = useRef(answering);
+  useEffect(() => {
+    if (before.current && !answering && changed) refreshBuiltWebsites(sites);
+    before.current = answering;
+  }, [answering, changed, sites]);
+}
+
 export const StillRunningStrip: FC<{ threadId?: string | null }> = ({ threadId }) => {
   const t = useT();
   const answering = useAuiState(({ thread }) => thread.isRunning);
   const { tasks, sites, again } = useStillRunning(threadId, answering);
+  useFreshPages(sites, answering);
   if (answering || tasks.length === 0) return null;
   return (
     <div className="still-running" data-slot="still-running">

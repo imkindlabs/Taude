@@ -6,6 +6,7 @@
 import { authFetch } from "@/features/auth/api";
 import { openExternalLink } from "@/lib/open-link";
 import { localOriginGranted, openAllowedLocalTab, useNativeBrowser } from "./native-support";
+import { nativeAction } from "./native-view";
 import { currentEntry, useBrowserStore } from "./store";
 import { type BuiltWebsite, builtAddress, readWebsites } from "./website-address";
 
@@ -37,4 +38,14 @@ export async function openLocalLink(url: string): Promise<void> {
     // It still opens, only not here.
   }
   openExternalLink(url);
+}
+
+/** Shown anew once the model has changed files: a page that does not watch them would go on showing the old one. */
+export function refreshBuiltWebsites(sites: readonly BuiltWebsite[], chat = useBrowserStore.getState().chat): void {
+  for (const tab of useBrowserStore.getState().tabs) {
+    const entry = currentEntry(tab);
+    if (tab.chat !== chat || entry?.kind !== "web") continue;
+    const page = tab.displayUrl ?? entry.url;
+    if (/^https?:/i.test(page) && builtAddress(page, sites)) nativeAction(tab.id, "reload");
+  }
 }

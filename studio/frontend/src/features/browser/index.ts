@@ -12,7 +12,7 @@ import type { SandboxHtmlTarget } from "@/components/assistant-ui/sandbox-html-o
 import { type FileViewMode, type OpenFileInput, chatTabs, useBrowserStore } from "./store";
 import { type SurfaceTarget, surfaceOpenKey } from "./surfaces";
 
-export { openBuiltWebsite } from "./built-websites";
+export { openBuiltWebsite, refreshBuiltWebsites } from "./built-websites";
 export { type BuiltWebsite, readWebsites } from "./website-address";
 export { ClearBrowsingDataDialog } from "./clear-data-dialog";
 export { BrowserToggleButton } from "./browser-toggle";
