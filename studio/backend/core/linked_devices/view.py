@@ -264,6 +264,8 @@ def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool
         quotes += _passages(attachment) or []
     if quotes:
         view["quotes"] = quotes
+    if metadata.get("spoken") is True:
+        view["spoken"] = True
     if running:
         view["running"] = True
         if fold is not None and fold.status:

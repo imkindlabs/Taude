@@ -87,6 +87,15 @@ class Turn(_Body):
     wait: bool = False
     # A new chat that is never written down.
     private: bool = False
+    # Said in a call, and the answer will be read aloud.
+    spoken: bool = False
+
+
+# Goes with the message and not in front of the chat: a changed beginning would make the model read all of it again.
+SPOKEN = (
+    "<voice_call>\nThis was said on a voice call and your answer is read aloud. Talk the way people speak: one to "
+    "three short sentences, unless more is asked for. No headings, lists, tables, code, links or emoji.\n</voice_call>"
+)
 
 
 def chosen_settings(choice: Any) -> dict[str, Any]:
@@ -246,7 +255,7 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
             "role": "user",
             "content": [{"type": "text", "text": text}] if text else [],
             "attachments": attachments,
-            "metadata": {"device": True},
+            "metadata": {"device": True, **({"spoken": True} if turn.spoken else {})},
             # The order of a chat is by time, and a phone's turn is always the newest.
             "createdAt": max(now, newest + 1),
         }
@@ -466,6 +475,19 @@ def _effort(turn: Turn, settings: dict) -> Optional[str]:
     return "off" if level == "none" else level
 
 
+def _thinking(turn: Turn, settings: dict, levels: list[str]) -> Optional[str]:
+    """How hard to think about this one. On a call nobody waits for that, so it is as little as the model can."""
+    if turn.spoken:
+        return levels[0] if levels else None
+    return _effort(turn, settings)
+
+
+def _with_note(content: Any, note: str) -> Any:
+    if isinstance(content, str):
+        return f"{content}\n\n{note}".strip()
+    return [*content, {"type": "text", "text": note}]
+
+
 def loaded_model() -> Optional[dict]:
     """The model that would answer now, with what it can do."""
     from core.scheduled_tasks.scheduler import _sole_kept_model
@@ -531,7 +553,8 @@ def build_payload(
         fields.update(
             model = connection[1], provider_id = connection[0], external_model = connection[1]
         )
-        fields.update(_reasoning_fields(_effort(turn, settings), True))
+        levels = efforts.connection_stops(provider["provider_type"], connection[1]) if turn.spoken else []
+        fields.update(_reasoning_fields(_thinking(turn, settings, levels), True))
         tools, sees = True, True
         # Studio runs the tools here, so the folder lock holds for a connection too.
         fields["run_tools_locally"] = True
@@ -542,7 +565,7 @@ def build_payload(
         if loaded is None:
             raise TurnRefused("no_model", "No model is running on the computer.")
         fields["model"] = wanted or loaded["id"]
-        fields.update(_reasoning_fields(_effort(turn, settings), False, loaded["thinking"]))
+        fields.update(_reasoning_fields(_thinking(turn, settings, loaded["efforts"]), False, loaded["thinking"]))
         fields.update({k: v for k, v in _chat_sampling(settings).items() if v is not None})
         if settings.get("seed") is not None:
             fields["seed"] = settings["seed"]
@@ -565,6 +588,8 @@ def build_payload(
         sees_pictures = sees,
         keep_thinking = settings.get("preserveThinking") is True,
     )
+    if turn.spoken and messages and messages[-1]["role"] == "user":
+        messages[-1] = {**messages[-1], "content": _with_note(messages[-1]["content"], SPOKEN)}
     instructions = _instructions(thread, project, settings, timezone)
     if instructions:
         messages.insert(0, {"role": "system", "content": instructions})

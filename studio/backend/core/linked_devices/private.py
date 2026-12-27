@@ -202,7 +202,7 @@ async def start_turn(
     question = {
         "id": turn.messageId, "threadId": chat.id, "parentId": before[-1]["id"] if before else None,
         "role": "user", "content": [{"type": "text", "text": text}] if text else [],
-        "attachments": attachments, "metadata": {}, "createdAt": now,
+        "attachments": attachments, "metadata": {"spoken": True} if turn.spoken else {}, "createdAt": now,
     }
     return await _answer(
         chat, turn, [*before, question], app, subject, level = level, timezone = timezone

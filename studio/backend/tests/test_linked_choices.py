@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from core.linked_devices import overview, turns
+from core.linked_devices.view import message_view
 from routes import linked_devices as routes
 from storage import linked_devices_db as devices
 from storage import studio_db
@@ -172,3 +173,55 @@ def test_only_a_trusted_phone_changes_what_runs_later(method, path):
 
     assert access.may("full", method, path)
     assert not access.may("chat", method, path) and not access.may("watch", method, path)
+
+
+# --- A voice call ---------------------------------------------------------------------------------
+
+
+def loaded(monkeypatch, *levels):
+    monkeypatch.setattr(
+        turns, "loaded_model",
+        lambda: {
+            "id": "qwen", "tools": True, "vision": True, "efforts": list(levels),
+            "thinking": {"supports_reasoning": bool(levels), "reasoning_style": "enable_thinking_effort", "reasoning_effort_levels": ["low", "medium", "high"]},
+        },
+    )
+    monkeypatch.setattr("core.scheduled_tasks.scheduler._model_is_loaded", lambda _model: True)
+
+
+def asked(one):
+    thread, message = turns.save_user_message(one)
+    return thread, turns.build_payload(
+        one, thread, studio_db.list_chat_messages(thread["id"]), message["id"], timezone = "UTC", level = "full"
+    )
+
+
+def test_what_is_said_on_a_call_gets_a_short_answer_at_once(monkeypatch):
+    loaded(monkeypatch, "off", "low", "high")
+    thread, fields = asked(turn(spoken = True, effort = "high"))
+    assert fields["messages"][-1] == {"role": "user", "content": f"Hi\n\n{turns.SPOKEN}"}
+    assert fields["enable_thinking"] is False
+    # The effort chosen for the chat is still there when the call is over, and so is the message as it was said.
+    assert overview.thread_head(studio_db.get_chat_thread(thread["id"]), None)["effort"] == "high"
+    saved = studio_db.list_chat_messages(thread["id"])[-1]
+    assert saved["content"] == [{"type": "text", "text": "Hi"}]
+    assert message_view(saved)["spoken"] is True
+
+    _thread, fields = asked(turn(2, threadId = thread["id"]))
+    assert fields["messages"][-1]["content"] == "Hi" and fields["enable_thinking"] is True
+    assert turns.SPOKEN not in str(fields["messages"])
+
+
+def test_a_model_that_always_thinks_does_it_as_little_as_it_can(monkeypatch):
+    loaded(monkeypatch, "low", "medium", "high")
+    assert asked(turn(spoken = True, effort = "high"))[1]["reasoning_effort"] == "low"
+
+
+def test_a_model_that_never_thinks_is_not_told_to(monkeypatch):
+    loaded(monkeypatch)
+    assert not {"enable_thinking", "reasoning_effort"} & set(asked(turn(spoken = True))[1])
+
+
+def test_the_note_stands_beside_a_picture():
+    content = turns._with_note([{"type": "image_url", "image_url": {"url": "data:"}}], "note")
+    assert content[-1] == {"type": "text", "text": "note"} and len(content) == 2
