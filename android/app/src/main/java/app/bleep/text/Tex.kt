@@ -26,6 +26,11 @@ object Tex {
     private const val UP_FROM = "0123456789+-=()abcdefghijklmnoprstuvwxyzABDEGHIJKLMNOPRTUVW"
     private const val UP_TO = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂ"
 
+    fun sign(name: String): String? = NAMES[name]
+
+    /** A letter as the sign of a set: R becomes ℝ. */
+    fun set(letter: Char): String = SETS[letter] ?: letter.toString()
+
     fun plain(tex: String): String = Reader(tex).all().replace(Regex(" {3,}"), "  ").trim()
 
     private class Reader(private val s: String) {

@@ -5,7 +5,10 @@ package app.bleep
 
 import app.bleep.data.ImageState
 import app.bleep.data.Machine
+import app.bleep.data.Model
 import app.bleep.data.Models
+import app.bleep.data.Running
+import app.bleep.data.settle
 import app.bleep.line.Line
 import app.bleep.ui.diffLines
 import org.junit.Assert.assertEquals
@@ -22,6 +25,19 @@ class PagesTest {
         val models = read<Models>("""{"models":[{"id":"external::ab::small","name":"small","loaded":true,"sees":true,"from":"Mine","kind":"llama_cpp","efforts":[]}],"now":null}""")
         assertEquals("Mine", models.models.single().from)
         assertNull(models.now)
+    }
+
+    @Test
+    fun `a model that was picked and then taken away does not leave a chat stuck`() {
+        val far = Model("external::a::one", "one", loaded = true, from = "A")
+        val here = Model("own", "own", loaded = false)
+        val running = Running("own")
+        assertEquals(far, Models(listOf(far, here)).settle(far.id, running))
+        assertNull(Models(listOf(here)).settle(far.id, running))
+        assertNull(Models(listOf(far, here)).settle(here.id, Running("other")))
+        assertEquals(far, Models(listOf(far, here)).settle("external::gone::x", null))
+        assertEquals("external::b::two", Models().settle("external::b::two", null)?.id)
+        assertNull(Models(listOf(far, far.copy(id = "external::a::two"))).settle(null, null))
     }
 
     @Test

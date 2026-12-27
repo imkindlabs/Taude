@@ -3,6 +3,14 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.Placeholder
+import app.bleep.text.Mark
+import app.bleep.text.Formula
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -83,8 +91,11 @@ fun BlockView(block: Block, modifier: Modifier = Modifier, growing: Boolean = fa
             color, growing,
         )
         is Block.Code -> CodeBox(block.text, block.language, modifier)
-        is Block.Maths -> Box(modifier.fillMaxWidth().keepsDrag().horizontalScroll(rememberScrollState()), Alignment.Center) {
-            Words(block.text, Modifier.padding(vertical = 4.dp, horizontal = 8.dp), style.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = style.fontSize * 1.1f), color, align = TextAlign.Center)
+        is Block.Maths -> {
+            val term = remember(block.text) { Formula.read(block.text) }
+            Box(modifier.fillMaxWidth().keepsDrag().horizontalScroll(rememberScrollState()), Alignment.Center) {
+                FormulaView(block.text, term, style.fontSize * 1.12f, color, Modifier.padding(vertical = 6.dp, horizontal = 8.dp))
+            }
         }
         is Block.Items -> Column(modifier, Arrangement.spacedBy(if (block.loose) 10.dp else 5.dp)) {
             block.items.forEachIndexed { i, item -> ItemView(item, growing && i == block.items.lastIndex, style, color) }
@@ -124,7 +135,24 @@ private const val FADE = 16
 fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.body, color: Color = look.ink, growing: Boolean = false) {
     val colors = look
     val context = LocalContext.current
-    val whole = remember(rich, colors) { rich.shown(colors) { openLink(context, it) } }
+    // Formulas that need more than letters in a row are drawn in their place.
+    val pixels = with(LocalDensity.current) { style.fontSize.toPx() }
+    val most = with(LocalDensity.current) { 300.dp.toPx() }
+    val density = LocalDensity.current
+    val drawn = remember(rich, pixels) {
+        rich.marks.filter { it.kind == Kind.MATHS }.mapNotNull { mark ->
+            val term = Formula.read(mark.link)
+            val plain = rich.text.substring(mark.start, mark.end)
+            if (Formula.isFlat(term) && '^' !in plain && '_' !in plain) return@mapNotNull null
+            val (wide, tall) = formulaRoom(term, pixels)
+            if (wide > most) null else Triple(mark, term, with(density) { Placeholder(wide.toSp(), tall.toSp(), PlaceholderVerticalAlign.TextCenter) })
+        }
+    }
+    val pictures = remember(drawn, style, color) {
+        drawn.associate { (mark, term, room) -> "f${mark.start}" to InlineTextContent(room) { Box(Modifier.fillMaxSize(), Alignment.Center) { FormulaView(mark.link, term, style.fontSize, color, open = false) } } }
+    }
+    val inPlace = remember(drawn) { drawn.map { it.first } }
+    val whole = remember(rich, colors, inPlace) { rich.shown(colors, inPlace = inPlace) { openLink(context, it) } }
     val length = rich.text.length
     val aim by rememberUpdatedState(length)
     var seen by remember { mutableFloatStateOf(if (growing) (length - 40).coerceAtLeast(0).toFloat() else Float.MAX_VALUE) }
@@ -149,22 +177,33 @@ fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.
     }
     val text = if (seen >= length + FADE) whole else remember(whole, seen.toInt()) {
         buildAnnotatedString {
-            append(whole)
+            // What is behind code must not show before the code itself.
+            append(rich.shown(colors, upTo = seen.toInt(), inPlace = inPlace) { openLink(context, it) })
             val clear = (seen - FADE).toInt().coerceIn(0, length)
             for (i in clear until minOf(length, seen.toInt())) addStyle(SpanStyle(color = color.copy(alpha = ((seen - i) / FADE).coerceIn(0.05f, 1f))), i, i + 1)
             if (seen < length) addStyle(SpanStyle(color = Color.Transparent), seen.toInt(), length)
         }
     }
-    BasicText(text, modifier, style.copy(color = color))
+    BasicText(text, modifier, style.copy(color = color), inlineContent = pictures)
 }
 
-fun Rich.shown(colors: Colors, open: (String) -> Unit): AnnotatedString = buildAnnotatedString {
-    append(text)
+fun Rich.shown(colors: Colors, upTo: Int = Int.MAX_VALUE, inPlace: List<Mark> = emptyList(), open: (String) -> Unit): AnnotatedString = buildAnnotatedString {
+    var at = 0
+    // What stands in for a drawn formula is exactly as long as its text, so no mark has to move.
+    for (mark in inPlace) if (mark.start >= at && mark.start < upTo) {
+        append(text.substring(at, mark.start))
+        appendInlineContent("f${mark.start}", text.substring(mark.start, mark.end))
+        at = mark.end
+    }
+    append(text.substring(at))
     for (mark in marks) when (mark.kind) {
         Kind.BOLD -> addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), mark.start, mark.end)
         Kind.ITALIC -> addStyle(SpanStyle(fontStyle = FontStyle.Italic), mark.start, mark.end)
         Kind.STRIKE -> addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = colors.soft), mark.start, mark.end)
-        Kind.CODE -> addStyle(SpanStyle(fontFamily = Mono, fontSize = 14.sp, background = colors.raised, fontFeatureSettings = "calt 0, liga 0"), mark.start, mark.end)
+        Kind.CODE -> {
+            addStyle(SpanStyle(fontFamily = Mono, fontSize = 14.sp, fontFeatureSettings = "calt 0, liga 0"), mark.start, mark.end)
+            if (upTo > mark.start) addStyle(SpanStyle(background = colors.raised), mark.start, minOf(mark.end, upTo))
+        }
         Kind.MATHS -> addStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontStyle = FontStyle.Italic), mark.start, mark.end)
         Kind.LINK -> addLink(
             LinkAnnotation.Clickable(mark.link, TextLinkStyles(SpanStyle(color = colors.blue, textDecoration = TextDecoration.Underline))) { open(mark.link) },
@@ -264,7 +303,8 @@ private fun TableView(table: Block.Table, modifier: Modifier, style: TextStyle) 
     val line = look.line
     val columns = table.head.size
     val small = style.copy(fontSize = style.fontSize * 0.92f, lineHeight = style.lineHeight * 0.9f)
-    Box(modifier.boxed(Color.Transparent, line, SmallBox).keepsDrag().horizontalScroll(rememberScrollState())) {
+    // The frame is as wide as the table and no wider.
+    Box(modifier) { Box(Modifier.boxed(Color.Transparent, line, SmallBox).keepsDrag().horizontalScroll(rememberScrollState())) {
         Layout(
             content = {
                 table.head.forEach { RichText(it, Modifier.padding(12.dp, 9.dp), small.copy(fontWeight = FontWeight.SemiBold)) }
@@ -295,7 +335,7 @@ private fun TableView(table: Block.Table, modifier: Modifier, style: TextStyle) 
                 }
             }
         }
-    }
+    } }
 }
 
 /** How the person likes to read code. */

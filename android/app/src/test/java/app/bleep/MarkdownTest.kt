@@ -31,7 +31,7 @@ class MarkdownTest {
     @Test
     fun moneyIsNotMaths() {
         assertEquals("from $5 to $10" to emptyList<String>(), marks("from $5 to $10"))
-        assertEquals("so xₙ² = r/100" to listOf("MATHS:xₙ² = r/100"), marks("so \$x_n^2 = \\frac{r}{100}\$"))
+        assertEquals("so xₙ² = r/100" to listOf("MATHS:xₙ² = r/100→x_n^2 = \\frac{r}{100}"), marks("so \$x_n^2 = \\frac{r}{100}\$"))
         assertEquals("(1 + r/100)ⁿ", Tex.plain("\\left(1 + \\frac{r}{100}\\right)^n"))
         assertEquals("∑ₖ₌₁ⁿ k = n(n+1)/2", Tex.plain("\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}").replace("(n(n+1))/2", "n(n+1)/2"))
         assertEquals("√(a + b) ≤ ℝ", Tex.plain("\\sqrt{a + b} \\le \\mathbb{R}"))

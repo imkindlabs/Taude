@@ -8,6 +8,7 @@ data class Rich(val text: String, val marks: List<Mark> = emptyList())
 
 enum class Kind { BOLD, ITALIC, STRIKE, CODE, LINK, MATHS }
 
+/** [link] is where a link goes, and for a formula how it was written. */
 data class Mark(val kind: Kind, val start: Int, val end: Int, val link: String = "")
 
 sealed interface Block {
@@ -258,7 +259,7 @@ object Markdown {
             when {
                 c == '\\' && s.startsWith("\\(", i) -> {
                     val end = s.indexOf("\\)", i + 2)
-                    if (end > 0) { mark(Kind.MATHS, Tex.plain(s.substring(i + 2, end))); i = end + 2; continue }
+                    if (end > 0) { s.substring(i + 2, end).let { mark(Kind.MATHS, Tex.plain(it), link = it) }; i = end + 2; continue }
                 }
                 c == '\\' && i + 1 < s.length && s[i + 1] in "\\`*_{}[]()#+-.!|~$<>\"'" -> { out.append(s[i + 1]); i += 2; continue }
                 c == '`' -> {
@@ -276,7 +277,7 @@ object Markdown {
                     val end = s.indexOf('$', i + 1)
                     // "$5 or $10" is money: maths ends on a mark that touches its text and no number follows.
                     if (end > i + 1 && !s[end - 1].isWhitespace() && s.getOrNull(end + 1)?.isDigit() != true && '\n' !in s.substring(i, end)) {
-                        mark(Kind.MATHS, Tex.plain(s.substring(i + 1, end))); i = end + 1; continue
+                        s.substring(i + 1, end).let { mark(Kind.MATHS, Tex.plain(it), link = it) }; i = end + 1; continue
                     }
                 }
                 c == '~' && s.startsWith("~~", i) -> {
