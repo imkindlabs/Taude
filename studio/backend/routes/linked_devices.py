@@ -389,6 +389,71 @@ def switch_skill(name: str, body: SkillSwitch, _device: dict = Depends(_this_dev
     return {"name": name, "on": changed["enabled"]}
 
 
+def _told() -> dict:
+    from core import chat_memory
+    from utils.device_sync_settings import get_client_preferences
+
+    everywhere = get_client_preferences().get("globalSystemPrompt")
+    text = everywhere.get("systemPrompt") if isinstance(everywhere, dict) else None
+    known = chat_memory.read()
+    return {
+        "text": text if isinstance(text, str) else "",
+        "memory": {
+            "on": chat_memory.enabled(),
+            "revision": known["revision"],
+            "facts": [
+                {"key": key, "text": entry["value"]}
+                for key, entry in sorted(
+                    known["entries"].items(), key = lambda item: -item[1]["updated_at"]
+                )
+            ],
+        },
+    }
+
+
+@device_router.get("/instructions")
+def instructions(_device: dict = Depends(_this_device)) -> dict:
+    """What every chat is told first, and what the model remembers of the person."""
+    return _told()
+
+
+class Instructions(_Body):
+    text: Optional[Annotated[str, Field(max_length = 20_000)]] = None
+    memory: Optional[StrictBool] = None
+    # One remembered thing, or "*" for all of them. The revision is the one the phone has seen.
+    forget: Optional[Annotated[str, Field(pattern = r"^(\*|[a-z][a-z0-9_]{0,63})$")]] = None
+    revision: Optional[Annotated[int, Field(strict = True, ge = 0)]] = None
+
+
+@device_router.put("/instructions")
+def change_instructions(body: Instructions, _device: dict = Depends(_this_device)) -> dict:
+    from core import chat_memory
+    from storage import studio_db
+    from utils.device_sync_settings import get_client_preferences, update_client_preferences
+
+    if body.forget is not None:
+        try:
+            if body.revision is None:
+                raise ValueError("Read it before changing it.")
+            if body.forget == "*":
+                chat_memory.clear(None, body.revision)
+            else:
+                chat_memory.update(None, body.forget, None, body.revision)
+        except ValueError:
+            raise HTTPException(
+                status_code = 409,
+                detail = {"code": "changed", "message": "It remembered something new meanwhile. Look again."},
+            ) from None
+    if body.text is not None:
+        everywhere = get_client_preferences().get("globalSystemPrompt")
+        everywhere = everywhere if isinstance(everywhere, dict) else {}
+        # The names a text fills in ({{…}}) are set on the desktop and stay as they are.
+        update_client_preferences({"globalSystemPrompt": {**everywhere, "systemPrompt": body.text.strip()}})
+    if body.memory is not None:
+        studio_db.upsert_app_settings({"learned_memory_enabled": body.memory}, read_back = False)
+    return _told()
+
+
 class LoadRequest(_Body):
     model: Annotated[str, Field(min_length = 1, max_length = 1000)]
 

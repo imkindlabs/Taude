@@ -121,3 +121,54 @@ def test_apps_are_told_by_name_only(monkeypatch):
     told = routes.connectors(None, {})
     assert told["connectors"] == [{"id": "mail", "name": "Mail", "on": True}, {"id": "wiki", "name": "Wiki", "on": False}]
     assert told["usual"] == [] and "secret" not in str(told)
+
+
+def test_what_every_chat_is_told():
+    from core import chat_memory
+    from utils.device_sync_settings import get_client_preferences, update_client_preferences
+
+    update_client_preferences({"globalSystemPrompt": {"systemPrompt": "Be kind.", "systemVariables": "x=1"}, "spellcheck": False})
+    chat_memory.update(None, "likes", "Short answers", 0)
+    told = routes.instructions({})
+    assert told["text"] == "Be kind." and told["memory"]["facts"] == [{"key": "likes", "text": "Short answers"}]
+
+    told = routes.change_instructions(routes.Instructions(text = "  Talk short.\n", memory = True), {})
+    assert told["text"] == "Talk short." and told["memory"]["on"] is True
+    # What the desktop keeps beside it is not lost.
+    kept = get_client_preferences()
+    assert kept["globalSystemPrompt"] == {"systemPrompt": "Talk short.", "systemVariables": "x=1"}
+    assert kept["spellcheck"] is False
+    assert routes.change_instructions(routes.Instructions(text = ""), {})["text"] == ""
+
+
+def test_what_it_remembers_can_be_forgotten():
+    from core import chat_memory
+
+    now = chat_memory.update(None, "likes", "Short answers", chat_memory.read()["revision"])
+    now = chat_memory.update(None, "works_at", "A bakery", now)
+    # An old picture of it must not decide.
+    with pytest.raises(routes.HTTPException) as late:
+        routes.change_instructions(routes.Instructions(forget = "likes", revision = now - 1), {})
+    assert late.value.status_code == 409
+    told = routes.change_instructions(routes.Instructions(forget = "likes", revision = now), {})
+    assert [f["key"] for f in told["memory"]["facts"]] == ["works_at"]
+    told = routes.change_instructions(routes.Instructions(forget = "*", revision = told["memory"]["revision"]), {})
+    assert told["memory"]["facts"] == []
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/api/linked/instructions"),
+        ("PUT", "/api/linked/instructions"),
+        ("POST", "/api/scheduled-tasks"),
+        ("PATCH", "/api/scheduled-tasks/t1"),
+        ("DELETE", "/api/scheduled-tasks/t1"),
+        ("POST", "/api/scheduled-tasks/t1/run"),
+    ],
+)
+def test_only_a_trusted_phone_changes_what_runs_later(method, path):
+    from core.linked_devices import access
+
+    assert access.may("full", method, path)
+    assert not access.may("chat", method, path) and not access.may("watch", method, path)
