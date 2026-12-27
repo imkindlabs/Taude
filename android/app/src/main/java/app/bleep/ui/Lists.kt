@@ -471,7 +471,7 @@ private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, pr
         val feel = touch
         val here = now.kind == Place.CHAT && now.id == chat.id
         Row(
-            Modifier.fillMaxWidth().animateItem().clip(SmallBox).background(if (here) look.raised else androidx.compose.ui.graphics.Color.Transparent)
+            Modifier.fillMaxWidth().animateItem().clip(SmallBox).background(if (here) (if (look.dark) look.raised else look.card) else androidx.compose.ui.graphics.Color.Transparent)
                 .combinedClickable(onLongClick = { feel.hold(); app.stage.open { RowMenu(app, it, chat) } }) { onOpen(chat) }
                 .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

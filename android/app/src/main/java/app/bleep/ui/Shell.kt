@@ -411,6 +411,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home) {
         place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reach == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
         remote == null -> TwoLines(if (place.tab == Tabs.COMPUTER) "Computer" else "", null)
+        place.tab == Tabs.FILES -> TwoLines("Files", if (reach == Reach.HERE) name else state)
         place.tab == Tabs.CHAT -> if (reach != Reach.HERE) TwoLines(name, state, reach)
         else -> TwoLines(if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) name else tabName(place.tab), state, if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) reach else null) {
             app.stage.open { layer -> ComputersSheet(app, layer) }

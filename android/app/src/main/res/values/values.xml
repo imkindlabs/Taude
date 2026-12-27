@@ -6,7 +6,7 @@
     <string name="new_chat">New chat</string>
     <string name="new_code">New session</string>
     <string name="computer">Computer</string>
-    <color name="ground">#EFEEEC</color>
+    <color name="ground">#E9E7E4</color>
     <color name="logo">#FF1420</color>
     <style name="Start" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ground</item>

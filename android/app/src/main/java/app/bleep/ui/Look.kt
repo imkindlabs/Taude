@@ -76,13 +76,14 @@ val Dark = Colors(
 
 val Light = Colors(
     dark = false,
-    ground = Color(0xFFEFEEEC), page = Color(0xFFFEFEFD), queue = Color(0xFFF7F6F5), card = Color(0xFFFFFFFF),
-    raised = Color(0xFFF1F0EE), pressed = Color(0xFFE2E0DD), line = Color(0xFFDDDAD6),
+    // White boxes have to stand out from the page, so the page itself is not white.
+    ground = Color(0xFFE9E7E4), page = Color(0xFFF6F5F2), queue = Color(0xFFEFEDEA), card = Color(0xFFFFFFFF),
+    raised = Color(0xFFEAE8E4), pressed = Color(0xFFDDDAD5), line = Color(0xFFDAD6D1),
     ink = Color(0xFF0F1114), soft = Color(0xFF66615C), faint = Color(0xFF908A84), inkOnInk = Color(0xFFFEFEFD),
     blue = Color(0xFF1D64C8), blueFill = Color(0xFF2F74D8), blueWash = Color(0xFFE4EDFA),
     send = Color(0xFFCC4B45), warn = Color(0xFFCE4035), warnWash = Color(0xFFFBE9E7), logo = Color(0xFFFF1420),
     green = Color(0xFF1F9A4C), purple = Color(0xFF6F5BD0), amber = Color(0xFFA9730A),
-    added = Color(0xFFE3F5E7), removed = Color(0xFFFCE8E7), code = Color(0xFFF6F5F3),
+    added = Color(0xFFE3F5E7), removed = Color(0xFFFCE8E7), code = Color(0xFFFDFCFB),
     words = Colors.Code(Color(0xFFB0306A), Color(0xFF2F7D32), Color(0xFF1D5FBF), Color(0xFF8A837D), Color(0xFF93610A)),
 )
 
