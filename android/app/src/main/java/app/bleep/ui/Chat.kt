@@ -465,6 +465,7 @@ private fun NowLine(bit: Bit.Now) {
         else -> {}
     }
     val step = bit.step
+    val doing = bit.message.doing
     val began = remember(bit.message.id) { maxOf(bit.message.at.takeIf { it > 0 } ?: System.currentTimeMillis(), 0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -477,12 +478,15 @@ private fun NowLine(bit: Bit.Now) {
         step?.t == Part.TOOL -> poseFor(step.name)
         step?.t == Part.THINK -> "think"
         bit.writing -> "talk"
+        doing?.what == "sum" -> "work"
         else -> "load"
     }
     val words = when {
         step?.t == Part.TOOL -> stepTitle(step)
         step?.t == Part.THINK -> "Thinking"
         bit.writing -> "Writing"
+        doing?.what == "sum" -> "Summing up older messages"
+        doing?.what == "read" -> "Reading the chat"
         bit.message.parts.isEmpty() -> "Getting ready"
         else -> "Going on"
     }
@@ -492,6 +496,8 @@ private fun NowLine(bit: Bit.Now) {
             Words(it, style = Type.small, color = look.soft, lines = 1)
         }
         val seconds = now - began
+        val share = doing?.share?.takeIf { step == null && !bit.writing }
+        if (share != null) Words(" · $share %", style = Type.small.copy(fontFeatureSettings = "tnum"), color = look.soft, lines = 1)
         if (seconds > 2000) Words(" · ${lasted(seconds)}", style = Type.small.copy(fontFeatureSettings = "tnum"), color = look.faint, lines = 1)
     }
 }

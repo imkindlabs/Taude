@@ -37,6 +37,7 @@ private data class Op(
     val ids: List<String> = emptyList(),
     val queue: List<Waiting> = emptyList(),
     val model: Running? = null,
+    val doing: Doing? = null,
 )
 
 /** The line and this phone no longer agree on what is shown. The chat is asked for whole again. */
@@ -84,6 +85,7 @@ fun Talk.take(line: String): Talk {
             val part = message.parts.getOrNull(op.i) ?: throw OutOfStep()
             message.copy(parts = message.parts.replaced(op.i, part.copy(x = part.x + op.x)))
         }
+        "doing" -> changed(op.id) { it.copy(doing = op.doing) }
         "order" -> {
             val known = messages.associateBy { it.id }
             copy(messages = op.ids.map { known[it] ?: throw OutOfStep() })

@@ -186,10 +186,16 @@ data class Message(
     val status: String? = null,
     val failed: Boolean = false,
     val spoken: Boolean = false,
+    val doing: Doing? = null,
 ) {
     val mine get() = role == "user"
     val text get() = parts.filter { it.t == Part.TEXT }.joinToString("\n\n") { it.x }
 }
+
+/** What happens before the next words come: older messages are summed up, or the chat is read, so far by [share] percent. */
+@Immutable
+@Serializable
+data class Doing(val what: String = "", val share: Int? = null)
 
 @Immutable
 @Serializable

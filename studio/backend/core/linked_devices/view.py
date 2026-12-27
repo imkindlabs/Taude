@@ -245,6 +245,21 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
     return {key: value for key, value in out.items() if value not in (None, "")}
 
 
+# Reading less than this is over before anyone could see it.
+_WORTH_SHOWING_TOKENS = 1000
+
+
+def _doing(progress: dict) -> Optional[dict]:
+    """What happens before the next words come. While they come, the words say enough."""
+    if progress.get("phase") == "compacting":
+        return {"what": "sum"}
+    total, done, known = (progress.get(k) or 0 for k in ("total", "processed", "cached"))
+    if progress.get("phase") != "prefill" or total - known < _WORTH_SHOWING_TOKENS:
+        return None
+    # Counted without what the model still knew from before, or it would start in the middle.
+    return {"what": "read", "share": max(0, min(100, 100 * (done - known) // (total - known)))}
+
+
 def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool = False) -> dict:
     metadata = message.get("metadata") if isinstance(message.get("metadata"), dict) else {}
     body = _parts(message, running)
@@ -271,8 +286,9 @@ def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool
         view["running"] = True
         if fold is not None and fold.status:
             view["status"] = fold.status
-        if fold is not None and fold.progress:
-            view["progress"] = fold.progress
+        doing = _doing(fold.progress) if fold is not None and fold.progress else None
+        if doing:
+            view["doing"] = doing
     elif metadata.get("generationStatus") == "failed":
         view["failed"] = True
     return view
@@ -296,8 +312,8 @@ def changes(before: dict, after: dict) -> list[dict]:
     """The smallest ops that turn one view of a message into the next: growing text is only added to."""
     if before == after:
         return []
-    rest_before = {k: v for k, v in before.items() if k != "parts"}
-    rest_after = {k: v for k, v in after.items() if k != "parts"}
+    rest_before = {k: v for k, v in before.items() if k not in ("parts", "doing")}
+    rest_after = {k: v for k, v in after.items() if k not in ("parts", "doing")}
     old, new = before["parts"], after["parts"]
     if rest_before != rest_after or len(new) < len(old):
         return [{"op": "message", "message": after}]
@@ -312,6 +328,8 @@ def changes(before: dict, after: dict) -> list[dict]:
                 if grown
                 else {"op": "part", "id": after["id"], "i": index, "part": part}
             )
+    if before.get("doing") != after.get("doing"):
+        ops.append({"op": "doing", "id": after["id"], "doing": after.get("doing")})
     return ops
 
 

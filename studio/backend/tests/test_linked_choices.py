@@ -9,7 +9,7 @@ import pytest
 
 from core.linked_devices import overview, turns
 from core.linked_devices.folding import RunFold
-from core.linked_devices.view import message_view
+from core.linked_devices.view import changes, message_view
 from routes import linked_devices as routes
 from storage import linked_devices_db as devices
 from storage import studio_db
@@ -311,3 +311,20 @@ def test_how_full_a_chat_is_comes_from_the_totals_when_nothing_better_is_known()
     assert message_view(counted, fold = fold)["info"]["used"] == 40_000
     fold.context = {"context_tokens": 39_000}
     assert message_view(counted, fold = fold)["info"]["used"] == 39_000
+
+
+def test_the_phone_hears_what_happens_before_the_first_word_in_small_messages():
+    message = {"id": "a", "threadId": "t", "role": "assistant", "content": [], "createdAt": 1}
+    fold, views = RunFold(), [message_view(message, running = True)]
+
+    def doing(**progress):
+        fold.progress = progress
+        views.append(message_view(message, fold = fold, running = True))
+        return views[-1].get("doing"), changes(views[-2], views[-1])
+
+    assert doing(phase = "compacting") == ({"what": "sum"}, [{"op": "doing", "id": "a", "doing": {"what": "sum"}}])
+    # What the model still knew does not count, or it would begin at 80.
+    assert doing(phase = "prefill", total = 20_000, cached = 16_000, processed = 17_000)[0] == {"what": "read", "share": 25}
+    assert doing(phase = "prefill", total = 20_000, cached = 19_500, processed = 19_600)[0] is None
+    # While words come, their count is no news.
+    assert doing(phase = "decode", tokens = 12, tok_per_s = 40) == (None, [])
