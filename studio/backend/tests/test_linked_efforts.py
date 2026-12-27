@@ -180,6 +180,44 @@ def test_the_turn_sends_a_level_the_model_has(monkeypatch, tmp_path):
     assert (sent("low"), sent("max"), sent("off")) == ("high", "max", "none")
 
 
+def test_a_long_chat_is_shortened_as_the_desktop_would(monkeypatch, tmp_path):
+    from storage import providers_db, studio_db
+
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    row = {"id": "c1", "provider_type": "llama_cpp", "base_url": "http://127.0.0.1:9/v1", "is_enabled": True}
+    everywhere: dict = {}
+    monkeypatch.setattr(providers_db, "get_provider", lambda _id: row)
+    monkeypatch.setattr(studio_db, "list_chat_settings", lambda: everywhere)
+
+    def sent(**own):
+        turn = turns.Turn(messageId = "message-1", runId = "run-number-1", text = "Hi", model = "external::c1::GLM-9")
+        saved = [{"id": "message-1", "role": "user", "content": [{"type": "text", "text": "Hi"}], "createdAt": 1}]
+        thread = {"id": "t1", "modelId": "external::c1::GLM-9", "settings": own}
+        payload = turns.build_payload(turn, thread, saved, "message-1", timezone = "UTC", level = "full")
+        return {k: v for k, v in payload.items() if k.startswith(("compact", "context_o"))}
+
+    # The server's own window decides when, unless something was chosen.
+    assert sent() == {"context_overflow": "truncate_oldest"}
+    row.update(auto_compact_tokens = 60_000, compaction_mode = "rolling")
+    assert sent() == {
+        "context_overflow": "truncate_oldest", "compaction_mode": "rolling",
+        "compaction_threshold": 60_000, "compaction_uncapped": True,
+    }
+    # The nearest choice counts: everywhere, the connection, its model, the model, this chat.
+    shares = []
+    for choose in (
+        lambda: everywhere.update(autoCompactPercent = 50),
+        lambda: row.update(auto_compact_percent = 60),
+        lambda: row.update(auto_compact_percent_by_model = {"GLM-9": 65}),
+        lambda: everywhere.update(autoCompactPercentByModel = {"external::c1::GLM-9": 70}),
+    ):
+        choose()
+        shares.append(sent()["compaction_percent"])
+    assert shares == [50, 60, 65, 70] and sent(autoCompactPercent = 75)["compaction_percent"] == 75
+    everywhere["autoCompactEnabled"] = False
+    assert sent() == {"compaction_mode": "rolling"}
+
+
 def test_a_server_that_loads_its_model_is_starting():
     loading = Server(ON_OFF, health = 503)
     asyncio.run(servers.ask([loading.row()]))

@@ -289,6 +289,37 @@ def _settings(thread: dict, model: Optional[str]) -> dict:
     return merged
 
 
+def _when_full(thread: dict, settings: dict, model: str, connection: Optional[dict] = None) -> dict:
+    """What happens once a chat outgrows its model, chosen in the same order as in the desktop window."""
+    from storage import studio_db
+
+    mode = (connection or {}).get("compaction_mode")
+    fields: dict[str, Any] = {"compaction_mode": mode} if mode in ("rolling", "checkpoint") else {}
+    if settings.get("autoCompactEnabled") is False:
+        # A connection never cuts by itself, so there is nothing to forbid.
+        return fields if connection else {"context_overflow": "error"}
+    fields["context_overflow"] = "truncate_oldest"
+    own = thread.get("settings")
+    by_model = studio_db.list_chat_settings().get("autoCompactPercentByModel")
+    shares = [
+        own.get("autoCompactPercent") if isinstance(own, dict) else None,
+        by_model.get(thread.get("modelId") or model) if isinstance(by_model, dict) else None,
+    ]
+    if connection:
+        shares += [
+            (connection.get("auto_compact_percent_by_model") or {}).get(model),
+            connection.get("auto_compact_percent"),
+        ]
+    shares.append(settings.get("autoCompactPercent"))
+    share = next((s for s in shares if type(s) is int and 10 <= s <= 100), None)
+    tokens = (connection or {}).get("auto_compact_tokens")
+    if share is not None:
+        fields["compaction_percent"] = share
+    elif type(tokens) is int and tokens >= 1000:
+        fields.update(compaction_threshold = tokens, compaction_uncapped = True)
+    return fields
+
+
 def _instructions(thread: dict, project: Optional[dict], settings: dict, timezone: str) -> str:
     from core.agents_md import agents_md_text
     from core.scheduled_tasks.scheduler import _resolve_prompt_variables
@@ -559,6 +590,7 @@ def build_payload(
         effort = efforts.fit(_thinking(turn, settings, levels), levels, efforts.connection_usual(*about))
         fields.update(_reasoning_fields(effort, True))
         tools, sees = True, True
+        fields.update(_when_full(thread, settings, connection[1], provider))
         # Studio runs the tools here, so the folder lock holds for a connection too.
         fields["run_tools_locally"] = True
     else:
@@ -574,12 +606,7 @@ def build_payload(
             fields["seed"] = settings["seed"]
         if isinstance(settings.get("maxTokens"), int):
             fields["max_tokens"] = settings["maxTokens"]
-        if settings.get("autoCompactEnabled") is False:
-            fields["context_overflow"] = "error"
-        else:
-            fields["context_overflow"] = "truncate_oldest"
-            if isinstance(settings.get("autoCompactPercent"), int):
-                fields["compaction_percent"] = settings["autoCompactPercent"]
+        fields.update(_when_full(thread, settings, fields["model"]))
         tools, sees = loaded["tools"], loaded["vision"]
         if turn.attachments and any(a.data for a in turn.attachments) and not sees:
             raise TurnRefused("no_vision", "This model can't see pictures.")
