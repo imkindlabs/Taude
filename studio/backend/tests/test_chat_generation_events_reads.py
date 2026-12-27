@@ -101,7 +101,7 @@ def test_chunk_only_batches_do_not_parse_the_request(running_run, monkeypatch):
 def test_run_frames_match_encoding_the_parsed_run(running_run):
     runs_db.append_events("run-1", running_run, [("tool.status", {"name": "web"})])
     runs_db.finish_run("run-1", worker_token = running_run, status = "completed", finish_reason = "stop")
-    run = runs_db.get_run("run-1")
+    run = runs_db.get_window_run("run-1")
     state, run_json = runs_db.get_run_frame("run-1")
     assert run_json == json.dumps(run, ensure_ascii = False, separators = (",", ":"))
     assert state == runs_db.get_run_state("run-1")
@@ -251,10 +251,42 @@ def test_concurrent_followers_never_miss_a_commit(running_run, monkeypatch):
 
 
 def test_run_frame_without_json1_encodes_the_parsed_run(running_run, monkeypatch):
-    monkeypatch.setattr(runs_db, "_SPLICE_OK_SQL", "json_valid_missing({0})")
+    expected = runs_db.get_window_run("run-1")
+    monkeypatch.setattr(runs_db, "_WINDOW_REQUEST_SQL", "json_valid_missing(request_json) AS splice_ok")
     state, run_json = runs_db.get_run_frame("run-1")
-    assert run_json == json.dumps(
-        runs_db.get_run("run-1"), ensure_ascii = False, separators = (",", ":")
-    )
+    assert run_json == json.dumps(expected, ensure_ascii = False, separators = (",", ":"))
     assert state == runs_db.get_run_state("run-1")
-    assert runs_db._SPLICE_OK_SQL == "0"
+    assert runs_db._WINDOW_REQUEST_SQL == "request_json, 0 AS splice_ok"
+
+
+@pytest.mark.parametrize("json1", [True, False])
+@pytest.mark.parametrize(
+    ("last", "kept"),
+    [
+        ({"role": "user", "content": "go on"}, []),
+        ({"role": "assistant", "content": 'Half a "sentence"\n漢 1.0'}, None),
+    ],
+)
+def test_a_window_is_not_sent_the_chat_it_asked_with(running_run, monkeypatch, json1, last, kept):
+    messages = [{"role": "user", "content": "x" * 5000}, {"role": "assistant", "content": "y" * 5000}, last]
+    request = {"model": "local", "messages": messages, "tools": [{"n": 1}], "research_handoff": {"a": 1}}
+    conn = runs_db._connect()
+    try:
+        conn.execute(
+            "UPDATE chat_generation_runs SET request_json=? WHERE id='run-1'",
+            (json.dumps(request, ensure_ascii = False, separators = (",", ":")),),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    if not json1:
+        monkeypatch.setattr(runs_db, "_WINDOW_REQUEST_SQL", "request_json, 0 AS splice_ok")
+    expected = {**request, "messages": [last] if kept is None else kept}
+    thread_id = runs_db.get_run("run-1")["threadId"]
+    _state, frame = runs_db.get_run_frame("run-1")
+    assert json.loads(frame)["requestPayload"] == expected
+    assert runs_db.get_window_run("run-1")["requestPayload"] == expected
+    assert [run["requestPayload"] for run in runs_db.list_active(thread_id)] == [expected]
+    # The producer still gets all of it.
+    assert runs_db.get_run("run-1")["requestPayload"] == request
+    assert runs_db.request_cancel("run-1")["requestPayload"] == expected

@@ -380,7 +380,7 @@ def _timezone_headers(request: Request) -> dict[str, str]:
 
 
 def _require_run(run_id: str) -> dict[str, Any]:
-    run = db.get_run(run_id)
+    run = db.get_window_run(run_id)
     if run is None:
         raise HTTPException(status_code = 404, detail = "Chat generation run not found")
     return run
@@ -413,7 +413,7 @@ def _watch_unattended(request: Request, run_id: str) -> None:
     account = current_account()
 
     def settled() -> bool:
-        run = run_as(account, db.get_run, run_id)
+        run = run_as(account, db.get_window_run, run_id)
         return run is None or run["status"] in db.TERMINAL_STATUSES or bool(run["cancelRequested"])
 
     async def cancel() -> None:

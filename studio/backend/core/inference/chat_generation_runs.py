@@ -875,7 +875,7 @@ class ChatGenerationSupervisor:
                 raise held_cancel
             if failure is not None:
                 raise failure
-            current = await asyncio.to_thread(db.get_run, run_id)
+            current = await asyncio.to_thread(db.get_window_run, run_id)
             if current is None:
                 return
             if run_id in self._shutdown_runs:

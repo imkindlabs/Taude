@@ -394,6 +394,42 @@ def _run_from_row(row: sqlite3.Row) -> dict[str, Any]:
     return _run_fields(row, _loads(row["request_json"], {}))
 
 
+# What a window reads of a run: all but the chat it was asked with, which the window has already and
+# which is megabytes in a long one. Only a half-finished answer that the run goes on with stays.
+_WINDOW_COLUMNS = (
+    "id, thread_id, user_message_id, assistant_message_id, request_hash, status, cancel_requested, "
+    "last_event_seq, finish_reason, error_message, created_at, updated_at, started_at, completed_at"
+)
+_WINDOW_REQUEST_SQL = """CASE WHEN json_valid(request_json) THEN json_replace(request_json, '$.messages', json(
+        CASE WHEN json_extract(request_json, '$.messages[#-1].role') = 'assistant'
+             THEN json_array(json_extract(request_json, '$.messages[#-1]')) ELSE '[]' END))
+    ELSE request_json END AS request_json, json_valid(request_json) AS splice_ok"""
+
+
+def _window_rows(conn: sqlite3.Connection, where: str, params: tuple) -> list[sqlite3.Row]:
+    """Rows for _run_fields without the chat. splice_ok: request_json is one line of valid JSON."""
+    global _WINDOW_REQUEST_SQL
+    query = f"SELECT {_WINDOW_COLUMNS}, {{}} FROM chat_generation_runs WHERE {where}"
+    try:
+        return conn.execute(query.format(_WINDOW_REQUEST_SQL), params).fetchall()
+    except sqlite3.OperationalError as exc:
+        # SQLite built without JSON1: _window_run takes the chat out instead.
+        if "json_" not in str(exc):
+            raise
+        _WINDOW_REQUEST_SQL = "request_json, 0 AS splice_ok"
+        return conn.execute(query.format(_WINDOW_REQUEST_SQL), params).fetchall()
+
+
+def _window_run(row: sqlite3.Row) -> dict[str, Any]:
+    run = _run_from_row(row)
+    request = run["requestPayload"]
+    messages = request.get("messages") if isinstance(request, dict) else None
+    if isinstance(messages, list):
+        goes_on = [m for m in messages[-1:] if isinstance(m, dict) and m.get("role") == "assistant"]
+        run["requestPayload"] = {**request, "messages": goes_on}
+    return run
+
+
 def _run_json_from_row(row: sqlite3.Row) -> str:
     """json.dumps(_run_from_row(row), ensure_ascii=False, separators=(",", ":")) without parsing
     request_json: canonical_request's output is a fixed point of loads then dumps with these options."""
@@ -620,7 +656,7 @@ def create_run(
             ):
                 raise ChatGenerationConflictError("Run ID is already bound to another request")
             conn.commit()
-            return _run_from_row(existing), False
+            return _window_run(_window_rows(conn, "id=?", (run_id,))[0]), False
         tombstone = conn.execute(
             "SELECT 1 FROM app_settings WHERE key=?",
             (f"{_RUN_TOMBSTONE_PREFIX}{run_id}",),
@@ -741,9 +777,9 @@ def create_run(
                 ) from exc
             raise
         _append_events_locked(conn, run_id, [("run.created", {"status": "queued"})])
-        row = conn.execute("SELECT * FROM chat_generation_runs WHERE id=?", (run_id,)).fetchone()
+        row = _window_rows(conn, "id=?", (run_id,))[0]
         _commit(conn, notify = True, run_id = run_id)
-        return _run_from_row(row), True
+        return _window_run(row), True
     except Exception:
         conn.rollback()
         raise
@@ -765,6 +801,16 @@ def get_run(run_id: str, owner_subject: str | None = None) -> dict[str, Any] | N
                 (run_id, owner_subject),
             ).fetchone()
         return _run_from_row(row) if row is not None else None
+    finally:
+        conn.close()
+
+
+def get_window_run(run_id: str) -> dict[str, Any] | None:
+    """get_run without the chat it was asked with."""
+    conn = _connect()
+    try:
+        rows = _window_rows(conn, "id=?", (run_id,))
+        return _window_run(rows[0]) if rows else None
     finally:
         conn.close()
 
@@ -808,19 +854,15 @@ def events_are_gone(run_id: str, after: int) -> bool:
 
 
 def get_run_frame(run_id: str) -> tuple[dict[str, Any], str] | None:
-    """get_run_state fields plus get_run row as compact JSON text, without parsing request_json; an
-    invalid request_json is re-encoded so the route never splices unparseable or frame-splitting
+    """get_run_state fields plus get_window_run as compact JSON text, without parsing request_json;
+    an invalid request_json is re-encoded so the route never splices unparseable or frame-splitting
     text."""
     conn = _connect()
     try:
-        row = _execute_splice(
-            conn,
-            "SELECT *, {} AS splice_ok FROM chat_generation_runs WHERE id=?",
-            "request_json",
-            (run_id,),
-        ).fetchone()
-        if row is None:
+        rows = _window_rows(conn, "id=?", (run_id,))
+        if not rows:
             return None
+        row = rows[0]
         state = {
             "status": row["status"],
             "lastEventSeq": int(row["last_event_seq"]),
@@ -828,7 +870,7 @@ def get_run_frame(run_id: str) -> tuple[dict[str, Any], str] | None:
         }
         if row["splice_ok"]:
             return state, _run_json_from_row(row)
-        return state, json.dumps(_run_from_row(row), ensure_ascii = False, separators = (",", ":"))
+        return state, json.dumps(_window_run(row), ensure_ascii = False, separators = (",", ":"))
     finally:
         conn.close()
 
@@ -909,14 +951,12 @@ def get_progress(run_id: str) -> tuple[int | None, int] | None:
 def list_active(thread_id: str) -> list[dict[str, Any]]:
     conn = _connect()
     try:
-        rows = conn.execute(
-            """SELECT * FROM chat_generation_runs
-               WHERE thread_id=?
-                 AND status IN ('queued','running','cancelling')
-               ORDER BY created_at, id""",
+        rows = _window_rows(
+            conn,
+            "thread_id=? AND status IN ('queued','running','cancelling') ORDER BY created_at, id",
             (thread_id,),
-        ).fetchall()
-        return [_run_from_row(row) for row in rows]
+        )
+        return [_window_run(row) for row in rows]
     finally:
         conn.close()
 
@@ -1016,7 +1056,7 @@ def request_cancel(run_id: str, owner_subject: str | None = None) -> dict[str, A
             ).fetchone()
         if status in TERMINAL_STATUSES or status == "cancelling":
             conn.commit()
-            return _run_from_row(row)
+            return _window_run(_window_rows(conn, "id=?", (run_id,))[0])
         updated = now_ms()
         if status == "queued":
             conn.execute(
@@ -1040,12 +1080,9 @@ def request_cancel(run_id: str, owner_subject: str | None = None) -> dict[str, A
             )
             _append_events_locked(conn, run_id, [("run.cancelling", {"status": "cancelling"})])
             _sync_assistant_status_locked(conn, run_id, "cancelling")
-        updated_row = conn.execute(
-            "SELECT * FROM chat_generation_runs WHERE id=?",
-            (run_id,),
-        ).fetchone()
+        updated_row = _window_rows(conn, "id=?", (run_id,))[0]
         _commit(conn, notify = True, run_id = run_id)
-        return _run_from_row(updated_row)
+        return _window_run(updated_row)
     except Exception:
         conn.rollback()
         raise

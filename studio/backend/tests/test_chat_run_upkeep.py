@@ -72,7 +72,7 @@ def _events(run_id):
 @pytest.mark.parametrize("status", ["completed", "failed"])
 def test_the_copy_of_the_chat_goes_when_the_answer_ends(status):
     started = _start("r", enable_thinking = True)
-    assert started["requestPayload"]["messages"]
+    assert runs.get_run("r")["requestPayload"]["messages"]
     ended = _end("r", status)
     assert ended["requestPayload"] == {"model": "m", "enable_thinking": True, "messages": []}
     # The hash stays, so asking for the same run again still finds it.
@@ -82,7 +82,9 @@ def test_the_copy_of_the_chat_goes_when_the_answer_ends(status):
 
 def test_it_goes_for_a_stopped_answer_and_after_a_crash_too():
     _start("queued")
-    assert runs.request_cancel("queued")["requestPayload"]["messages"] == []
+    assert runs.get_run("queued")["requestPayload"]["messages"]
+    runs.request_cancel("queued")
+    assert runs.get_run("queued")["requestPayload"]["messages"] == []
     _start("crashed")
     runs.reconcile_runs()
     assert runs.get_run("crashed")["requestPayload"]["messages"] == []
