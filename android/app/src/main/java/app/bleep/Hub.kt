@@ -18,6 +18,8 @@ import app.bleep.data.DraftFile
 import app.bleep.data.DraftPicture
 import app.bleep.data.Files
 import app.bleep.data.Home
+import app.bleep.data.isConnection
+import app.bleep.data.settle
 import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
@@ -225,9 +227,15 @@ class Hub(val app: Application) {
                 (told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: some,
                 word("level"), System.currentTimeMillis(),
             )
-            savedComputers.update { all -> all.filter { it.id != computer.id } + computer }
+            // Linked again: the old entry for the same computer would only stand there as a dead twin.
+            val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) }
+            savedComputers.update { all -> all.filter { it.id != computer.id && it !in before } + computer }
             withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
             withContext(Dispatchers.Main) { use(computer) }
+            before.forEach { old ->
+                remoteOf(old).forget()
+                synchronized(remotes) { remotes.remove(old.id) }
+            }
             return@withContext computer
         }
         throw problem
@@ -400,7 +408,7 @@ class Hub(val app: Application) {
                     out.draft.pictures.map { Attached(it.name, it.type, data = Base64.getEncoder().encodeToString(File(it.file).readBytes())) } +
                         out.draft.files.map { Attached(it.name, it.type, text = it.text) }
                 }
-                val began = source.send(out.turn.copy(attachments = attached))
+                val began = source.send(out.turn.copy(attachments = attached, model = modelFor(out, source)))
                 change(id) { it.copy(sent = true) }
                 if (began.waiting && out.atOnce) source.sendNow(out.thread, listOf(id))
                 out.turn.model?.let { model -> picks.update { all -> if (all[out.thread] == model) all - out.thread else all } }
@@ -424,6 +432,19 @@ class Hub(val app: Application) {
             }
         }
         delivering[id] = job
+    }
+
+    /** The picked model when it can still answer, and the running one when it can't. */
+    private fun modelFor(out: Outgoing, source: Source): String? {
+        val own = source.talk(out.thread).value.head?.model?.takeIf(::isConnection)
+        val wanted = out.turn.model ?: own
+        val running = source.home.value.model ?: source.models.value.now
+        val settled = source.models.value.settle(wanted, running)
+        return when {
+            settled == null -> if (wanted == null) null else running?.id
+            settled.id == own && out.turn.model == null -> null
+            else -> settled.id
+        }
     }
 
     private fun change(id: String, to: (Outgoing) -> Outgoing) =

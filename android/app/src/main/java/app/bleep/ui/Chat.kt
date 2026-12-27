@@ -245,6 +245,7 @@ private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
             deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.")
+            loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "Your computer no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
         }

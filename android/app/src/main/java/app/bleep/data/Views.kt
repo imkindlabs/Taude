@@ -64,7 +64,7 @@ data class Project(
 
 @Immutable
 @Serializable
-data class Home(val threads: List<Row> = emptyList(), val projects: List<Project> = emptyList())
+data class Home(val threads: List<Row> = emptyList(), val projects: List<Project> = emptyList(), val model: Running? = null)
 
 @Immutable
 @Serializable
@@ -187,6 +187,24 @@ data class Running(
 
 @Serializable
 data class Models(val models: List<Model> = emptyList(), val now: Running? = null)
+
+fun isConnection(model: String) = model.startsWith("external::")
+
+/**
+ * The model from the list that answers when [wanted] was picked some time ago. Null means the one that
+ * runs on the computer. A provider taken away or a model stopped there must not leave a chat stuck.
+ */
+fun Models.settle(wanted: String?, running: Running?): Model? {
+    val own = models.firstOrNull { it.id == wanted }
+    return when {
+        own != null && (own.loaded || own.from != null) -> own
+        // The list is not here yet: believe what was picked.
+        models.isEmpty() && wanted != null && isConnection(wanted) -> Model(wanted, wanted.substringAfterLast("::"), loaded = true, from = "")
+        running?.id != null -> null
+        // With only one to choose from there is nothing to ask.
+        else -> models.singleOrNull { it.loaded }
+    }
+}
 
 @Serializable
 data class DeviceSelf(val id: String = "", val name: String = "", val level: String = "watch")

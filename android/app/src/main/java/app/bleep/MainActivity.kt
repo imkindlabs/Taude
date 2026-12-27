@@ -48,6 +48,8 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Before the first picture, so nothing jumps; the colours of the signs follow with the look.
+        enableEdgeToEdge()
         locked = hub.settings.value.lock && savedInstanceState == null
         setContent {
             val settings by hub.settings.collectAsStateWithLifecycle()

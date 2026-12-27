@@ -3,6 +3,8 @@
 
 package app.bleep.data
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
 import app.bleep.line.Answer
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -75,14 +78,32 @@ class Remote(
     /** Follows the list for as long as the caller wants it, through every loss of connection. */
     override suspend fun watchHome() = keepAsking { heard ->
         refreshMe()
+        // The models may take a while on a computer that just started; the chats do not wait for them.
+        coroutineScope { launch { lookForModels() }; followHome(heard) }
+    }
+
+    private suspend fun followHome(heard: () -> Unit) {
         var kept = System.currentTimeMillis()
         line.follow("/api/linked/live").collect { text ->
             heard()
-            shownHome.update { it.take(text) }
+            val before = shownHome.value.model
+            val now = shownHome.updateAndGet { it.take(text) }.model
+            if (now != before) {
+                shownMe.update { it?.copy(model = now) }
+                if (now?.id != before?.id) lookForModels()
+            }
             if (System.currentTimeMillis() - kept > KEEP_EVERY_MS) {
                 kept = System.currentTimeMillis()
                 keepHome()
             }
+        }
+    }
+
+    private suspend fun lookForModels() {
+        try {
+            refreshModels()
+        } catch (_: Refused) {
+            // The list is worth following without them.
         }
     }
 

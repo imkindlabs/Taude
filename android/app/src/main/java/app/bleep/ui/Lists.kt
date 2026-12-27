@@ -301,7 +301,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
         listOf("Needs you" to needs, "Working" to work, "Pinned" to pinned).filter { it.second.isNotEmpty() } + byKind
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
-        if (reach == Reach.AWAY) item("away") { AwayNote(app) }
+        if (reach == Reach.AWAY || reach == Reach.UNLINKED) item("away") { AwayNote(app) }
         if (archivedShown) item("archived") { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Words("Archived", Modifier.weight(1f), Type.head); Tap("Back to all") { archivedShown = false } } }
         groups.forEach { (name, rows) ->
             item("h-$name", "heading") { Heading(name, Modifier.animateItem()) }
@@ -336,6 +336,13 @@ private fun ChosenBar(app: Hub, all: List<Chat>) {
 fun AwayNote(app: Hub) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val computer = remote?.computer?.collectAsStateWithLifecycle()?.value ?: return
+    val reach = reachNow()
+    if (reach == Reach.UNLINKED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {
+        Words("${computer.name} no longer knows this phone", style = Type.label, color = look.warn)
+        Words("The link was removed there. What this phone has kept can still be read.", Modifier.padding(top = 4.dp), Type.small)
+        WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
+    }
+    if (reach != Reach.AWAY) return
     Row(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Sign(Icons.WifiOff, color = look.soft, size = 18.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {

@@ -117,12 +117,7 @@ fun ComputerPage(app: Hub) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp),
         Arrangement.spacedBy(20.dp),
     ) {
-        if (reach == Reach.AWAY) AwayNote(app)
-        if (reach == Reach.UNLINKED) Column(Modifier.boxed(look.warnWash, look.warnWash).padding(14.dp)) {
-            Words("${computer.name} no longer knows this phone", style = Type.label, color = look.warn)
-            Words("Someone removed the link on the computer. You can link it again with a new code.", Modifier.padding(top = 4.dp), Type.small)
-            WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
-        }
+        AwayNote(app)
         val running = me?.model ?: models.now
         Group(title = "Running now") {
             Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 72.dp).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {

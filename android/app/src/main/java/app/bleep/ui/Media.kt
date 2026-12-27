@@ -221,7 +221,7 @@ fun FilesPage(app: Hub) {
     }
     val folders = home.projects.filter { it.code }.sortedByDescending { it.at }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
-        if (reach == Reach.AWAY) item { AwayNote(app) }
+        if (reach == Reach.AWAY || reach == Reach.UNLINKED) item { AwayNote(app) }
         if (folders.isNotEmpty()) item { Heading("Projects") }
         items(folders, { "p-${it.id}" }) { project ->
             FileRow(Icons.Folder, project.name, project.branch ?: project.folder) { app.stage.open { ProjectFilesSheet(app, it, project.id, project.name) } }

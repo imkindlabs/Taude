@@ -249,6 +249,12 @@ async def _off_loop(work: Any, *args: Any) -> Any:
     return await asyncio.to_thread(work, *args)
 
 
+def _loaded_model() -> Optional[dict]:
+    from core.linked_devices import turns
+
+    return turns.loaded_model()
+
+
 async def follow_home(device_id: str) -> AsyncIterator[bytes]:
     """The list, then only what changes. A phone that listens here counts as someone watching the
     runs, so a question waits for its owner's answer instead of running out of time."""
@@ -258,6 +264,9 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
     follower = f"device:{device_id}:{run_subscribers.new_follower_token()}"
     before: Optional[dict] = None
     seen: Any = None
+    # Nothing is loaded and nothing was said yet are two different things.
+    not_said = object()
+    model: Any = not_said
     spoke = time.monotonic()
     followed: set[str] = set()
     try:
@@ -275,6 +284,11 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
                 for op in ops:
                     spoke = time.monotonic()
                     yield line(op)
+            running = await _off_loop(_loaded_model)
+            if model is not_said or running != model:
+                model = running
+                spoke = time.monotonic()
+                yield line({"op": "model", "model": model})
             if time.monotonic() - spoke >= _ALIVE_EVERY_SECONDS:
                 spoke = time.monotonic()
                 yield line({"op": "alive"})

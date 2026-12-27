@@ -92,6 +92,8 @@ import app.bleep.data.Draft
 import app.bleep.data.DraftPicture
 import app.bleep.data.Home
 import app.bleep.data.Model
+import app.bleep.data.isConnection
+import app.bleep.data.settle
 import app.bleep.data.Part
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
@@ -228,9 +230,7 @@ fun choiceFor(app: Hub, place: Place, head: ThreadHead?): Choice {
     val running = remote?.me?.collectAsStateWithLifecycle()?.value?.model ?: models?.now
     val open = place.kind == Place.CHAT
     val wanted = if (open) picks[place.id] ?: head?.model?.takeIf(::isConnection) else settings.model
-    val model = models?.models?.firstOrNull { it.id == wanted } ?: wanted?.takeIf(::isConnection)?.let { Model(it, modelName(it)) }
-        // With only one to choose from there is nothing to ask.
-        ?: models?.models?.singleOrNull { it.loaded }?.takeIf { running?.id == null }
+    val model = models?.settle(wanted, running)
     val levels = model?.efforts ?: running?.efforts ?: emptyList()
     val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
     return Choice(
@@ -240,13 +240,12 @@ fun choiceFor(app: Hub, place: Place, head: ThreadHead?): Choice {
     ).let { if (model == null && running?.id == null) Choice(null, "Choose a model", emptyList(), null, false, false) else it }
 }
 
-fun isConnection(id: String) = id.startsWith("external::")
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val colors = look
     val feel = touch
+    val keys = androidx.compose.ui.platform.LocalFocusManager.current
     val frame = LocalFrame.current
     val density = LocalDensity.current
     val remote by app.remote.collectAsStateWithLifecycle()
@@ -282,6 +281,8 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             app.act { app.sourceOf(place.id)?.answer(ask.id, false) }
             app.send(place, atOnce = true)
         } else app.send(place, atOnce = now)
+        // The answer needs the room the keyboard takes.
+        keys.clearFocus()
     }
 
     val box = rememberAnchor()

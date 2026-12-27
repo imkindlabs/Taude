@@ -36,6 +36,7 @@ private data class Op(
     val x: String = "",
     val ids: List<String> = emptyList(),
     val queue: List<Waiting> = emptyList(),
+    val model: Running? = null,
 )
 
 /** The line and this phone no longer agree on what is shown. The chat is asked for whole again. */
@@ -45,7 +46,8 @@ class OutOfStep : IllegalStateException("The change does not fit what is shown")
 fun Home.take(line: String): Home {
     val op = Line.json.decodeFromString<Op>(line)
     return when (op.op) {
-        "home" -> Home(op.threads, op.projects)
+        "home" -> Home(op.threads, op.projects, model)
+        "model" -> copy(model = op.model)
         "projects" -> copy(projects = op.projects)
         "gone" -> copy(threads = threads.filter { it.id != op.id })
         "row" -> {

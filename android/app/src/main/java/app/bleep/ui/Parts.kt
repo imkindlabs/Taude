@@ -191,8 +191,9 @@ fun WideButton(
         Look3.WARN -> colors.warn
         Look3.BLUE -> colors.blue
     }
+    val ground by animateColorAsState(if (enabled) fill else fill.copy(alpha = fill.alpha * if (kind == Look3.MAIN) 0.3f else 0.6f), tween(160), label = "ground")
     Row(
-        modifier.heightIn(min = height).clip(SmallBox).background(fill).dim(enabled, 0.4f)
+        modifier.heightIn(min = height).clip(SmallBox).background(ground).dim(enabled, 0.5f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         Arrangement.Center, Alignment.CenterVertically,
     ) {
