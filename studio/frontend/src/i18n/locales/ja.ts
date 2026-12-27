@@ -7798,6 +7798,8 @@ export const ja = {
     addConnectors: "アプリを連携",
     addSkill: "新しいスキル",
     compactHint: "古いメッセージを要約して空きを作ります",
+    stillRunning: "まだ実行中",
+    openWebsite: "ウェブサイトを開く",
     addFilesAndMore: "ファイルなどを追加",
     uploadAudio: "音声をアップロード",
     chatWithFiles: "ファイルとチャット",

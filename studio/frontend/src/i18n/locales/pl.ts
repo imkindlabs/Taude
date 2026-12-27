@@ -8322,6 +8322,8 @@ export const pl = {
     addConnectors: "Połącz aplikacje",
     addSkill: "Nowa umiejętność",
     compactHint: "Podsumuj starsze wiadomości, aby zwolnić miejsce",
+    stillRunning: "Nadal działa",
+    openWebsite: "Otwórz stronę",
     addFilesAndMore: "Dodaj pliki i nie tylko",
     uploadAudio: "Prześlij audio",
     chatWithFiles: "Czat z plikami",

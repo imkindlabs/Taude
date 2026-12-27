@@ -8264,6 +8264,8 @@ export const tr = {
     addConnectors: "Uygulama bağla",
     addSkill: "Yeni beceri",
     compactHint: "Yer açmak için eski mesajları özetle",
+    stillRunning: "Hâlâ çalışıyor",
+    openWebsite: "Web sitesini aç",
     addFilesAndMore: "Dosya ve daha fazlasını ekle",
     uploadAudio: "Ses yükle",
     chatWithFiles: "Dosyalarla sohbet",

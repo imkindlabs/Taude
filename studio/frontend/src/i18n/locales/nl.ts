@@ -8326,6 +8326,8 @@ export const nl = {
     addConnectors: "Apps koppelen",
     addSkill: "Nieuwe skill",
     compactHint: "Vat oudere berichten samen om ruimte te maken",
+    stillRunning: "Loopt nog",
+    openWebsite: "Website openen",
     addFilesAndMore: "Bestanden en meer toevoegen",
     uploadAudio: "Audio uploaden",
     chatWithFiles: "Chatten met bestanden",

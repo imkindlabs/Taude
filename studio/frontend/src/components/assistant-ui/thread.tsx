@@ -55,6 +55,7 @@ import { AutoReadAloud } from "@/components/assistant-ui/auto-read-aloud";
 import { VoiceShortcuts } from "@/components/assistant-ui/voice-shortcuts";
 import { SelectionQuoteLayer } from "@/components/assistant-ui/selection-quote-layer";
 import { ComposerQuoteChips } from "@/components/assistant-ui/composer-quote-chips";
+import { StillRunningStrip } from "./still-running";
 import { createAnnotationsFile } from "@/features/chat/utils/document-annotations";
 import { settledQuotes, useSelectionQuotes } from "@/features/chat/quotes/selection-quotes-store";
 import { CompactionDivider } from "@/components/assistant-ui/compaction-divider";
@@ -3578,6 +3579,7 @@ const ComposerAnimated: FC<{
       <ToolCallsPausedNotice />
       <SandboxNeededNotice />
       <StartingModelNotice />
+      <StillRunningStrip key={threadId} threadId={threadId} />
       <div className="relative z-10 w-full">
         <Composer
           disabled={disabled}

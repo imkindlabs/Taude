@@ -7896,6 +7896,8 @@ export const ru = {
     addConnectors: "Подключить приложения",
     addSkill: "Новый навык",
     compactHint: "Кратко пересказать старые сообщения, чтобы освободить место",
+    stillRunning: "Ещё работает",
+    openWebsite: "Открыть сайт",
     addFilesAndMore: "Добавить файлы и не только",
     uploadAudio: "Загрузить аудио",
     chatWithFiles: "Чат с файлами",

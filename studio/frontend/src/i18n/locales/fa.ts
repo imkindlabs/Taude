@@ -8238,6 +8238,8 @@ export const fa = {
     addConnectors: "اتصال برنامه‌ها",
     addSkill: "مهارت جدید",
     compactHint: "خلاصه کردن پیام‌های قدیمی‌تر برای باز شدن جا",
+    stillRunning: "هنوز در حال اجرا",
+    openWebsite: "باز کردن وب‌سایت",
     addFilesAndMore: "افزودن فایل و موارد دیگر",
     uploadAudio: "بارگذاری فایل صوتی",
     chatWithFiles: "گفتگو با فایل‌ها",

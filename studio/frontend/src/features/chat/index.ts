@@ -12,10 +12,12 @@ export {
   backgroundTaskSummary,
   formatTaskDuration,
   formatTaskDurationLong,
+  stillRunning,
   stopBackgroundTask,
   useBackgroundTask,
   type BackgroundTask,
   type BackgroundTaskLookup,
+  type StillRunning,
 } from "./background-tasks";
 export {
   createMcpServer,

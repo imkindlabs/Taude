@@ -7865,6 +7865,8 @@ export const ar = {
     addConnectors: "ربط تطبيقات",
     addSkill: "مهارة جديدة",
     compactHint: "تلخيص الرسائل الأقدم لتوفير مساحة",
+    stillRunning: "لا يزال يعمل",
+    openWebsite: "فتح الموقع",
     addFilesAndMore: "إضافة ملفات والمزيد",
     uploadAudio: "رفع ملف صوتي",
     chatWithFiles: "المحادثة مع الملفات",

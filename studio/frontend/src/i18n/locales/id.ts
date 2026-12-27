@@ -8268,6 +8268,8 @@ export const id = {
     addConnectors: "Hubungkan aplikasi",
     addSkill: "Skill baru",
     compactHint: "Ringkas pesan lama agar ada ruang",
+    stillRunning: "Masih berjalan",
+    openWebsite: "Buka situs web",
     addFilesAndMore: "Tambah file dan lainnya",
     uploadAudio: "Unggah audio",
     chatWithFiles: "Chat dengan file",

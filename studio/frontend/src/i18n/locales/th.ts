@@ -7984,6 +7984,8 @@ export const th = {
     addConnectors: "เชื่อมต่อแอป",
     addSkill: "สกิลใหม่",
     compactHint: "สรุปข้อความเก่าเพื่อเพิ่มพื้นที่ว่าง",
+    stillRunning: "ยังทำงานอยู่",
+    openWebsite: "เปิดเว็บไซต์",
     addFilesAndMore: "เพิ่มไฟล์และอื่นๆ",
     uploadAudio: "อัปโหลดเสียง",
     chatWithFiles: "แชทกับไฟล์",

@@ -7920,6 +7920,8 @@ export const zhTW = {
     addConnectors: "連結應用程式",
     addSkill: "新增技能",
     compactHint: "摘要較早的訊息以騰出空間",
+    stillRunning: "仍在執行",
+    openWebsite: "開啟網站",
     addFilesAndMore: "新增檔案等項目",
     uploadAudio: "上傳音訊",
     chatWithFiles: "與檔案聊天",

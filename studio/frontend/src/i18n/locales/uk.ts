@@ -8312,6 +8312,8 @@ export const uk = {
     addConnectors: "Підключити застосунки",
     addSkill: "Нова навичка",
     compactHint: "Стисло переказати старі повідомлення, щоб звільнити місце",
+    stillRunning: "Ще працює",
+    openWebsite: "Відкрити сайт",
     addFilesAndMore: "Додати файли й не тільки",
     uploadAudio: "Вивантажити аудіо",
     chatWithFiles: "Чат із файлами",

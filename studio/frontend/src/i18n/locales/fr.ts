@@ -7959,6 +7959,8 @@ export const fr = {
     addConnectors: "Connecter des applications",
     addSkill: "Nouvelle compétence",
     compactHint: "Résumer les anciens messages pour libérer de la place",
+    stillRunning: "Toujours en cours",
+    openWebsite: "Ouvrir le site web",
     addFilesAndMore: "Ajouter des fichiers et plus",
     uploadAudio: "Importer un audio",
     chatWithFiles: "Discuter avec des fichiers",

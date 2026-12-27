@@ -2,6 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { isLoopbackUrl } from "./address";
+import { openLocalLink } from "./built-websites";
+import { useNativeBrowser } from "./native-support";
 import { browserPanelAvailable, panelViewsAvailable } from "./panel-availability";
 import { REACT_PREVIEW_KEY_PREFIX, REACT_PREVIEW_TYPE } from "./react-preview-type";
 import { useBrowserPrefsStore } from "./prefs-store";
@@ -10,6 +12,8 @@ import type { SandboxHtmlTarget } from "@/components/assistant-ui/sandbox-html-o
 import { type FileViewMode, type OpenFileInput, chatTabs, useBrowserStore } from "./store";
 import { type SurfaceTarget, surfaceOpenKey } from "./surfaces";
 
+export { openBuiltWebsite } from "./built-websites";
+export { type BuiltWebsite, readWebsites } from "./website-address";
 export { ClearBrowsingDataDialog } from "./clear-data-dialog";
 export { BrowserToggleButton } from "./browser-toggle";
 export { SurfaceTabIdContext } from "./surface-tab-context";
@@ -69,8 +73,13 @@ export type { PinnedPage } from "./pinned-pages-store";
 
 export function openUrlInBrowser(url: string): boolean {
   if (!browserPanelAvailable() || !useBrowserPrefsStore.getState().openLinksInBrowser) return false;
-  // A local page opens in the panel only when typed there (browser-panel.tsx): its links go to the default browser.
-  if (isLoopbackUrl(url)) return false;
+  // Of this computer's own pages a link opens only a website that is being built here. Every other one goes to
+  // the default browser, and in the panel it has to be typed (browser-panel.tsx).
+  if (isLoopbackUrl(url)) {
+    if (!useNativeBrowser.getState().enabled) return false;
+    void openLocalLink(url);
+    return true;
+  }
   useBrowserStore.getState().openUrl(url);
   return true;
 }

@@ -7383,6 +7383,89 @@ html.dark .translate-page .hub-tab-toggle-pill {
 	color: #1a1a1a;
 }
 
+/* Over the message box: what still runs behind the answers, and the websites it serves. */
+.still-running {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(6px * var(--ui-space-scale, 1));
+	padding-bottom: calc(8px * var(--ui-space-scale, 1));
+}
+
+.still-running-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: calc(7px * var(--ui-space-scale, 1));
+	max-width: calc(260px * var(--ui-space-scale, 1));
+	height: calc(30px * var(--ui-space-scale, 1));
+	padding-inline: calc(10px * var(--ui-space-scale, 1));
+	border: 1px solid var(--border);
+	border-radius: calc(8px * var(--ui-space-scale, 1));
+	background-color: var(--card);
+	color: var(--foreground);
+	font-size: calc(12.5px * var(--ui-font-scale, 1));
+	cursor: pointer;
+	transition: background-color 120ms;
+}
+
+.still-running-chip svg {
+	flex-shrink: 0;
+	width: calc(15px * var(--ui-space-scale, 1));
+	height: calc(15px * var(--ui-space-scale, 1));
+	color: var(--muted-foreground);
+}
+
+.still-running-chip:hover,
+.still-running-chip[data-state="open"] {
+	background-color: color-mix(in srgb, var(--foreground) calc(8% * var(--contrast-wash-gain, 1)), var(--card));
+}
+
+.still-running-chip[data-on],
+.still-running-chip[data-on] svg {
+	color: var(--switched-on);
+}
+
+.still-running-chip[data-on] {
+	border-color: transparent;
+	background-color: color-mix(in srgb, var(--switched-on-fill) calc(20% * var(--contrast-wash-gain, 1)), var(--card));
+}
+
+.still-running-chip[data-on]:hover {
+	background-color: color-mix(in srgb, var(--switched-on-fill) calc(32% * var(--contrast-wash-gain, 1)), var(--card));
+}
+
+.still-running-count {
+	color: var(--muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.still-running-list {
+	width: min(calc(420px * var(--ui-space-scale, 1)), 90vw);
+	padding: calc(6px * var(--ui-space-scale, 1));
+}
+
+.still-running-row {
+	display: flex;
+	align-items: center;
+	gap: calc(10px * var(--ui-space-scale, 1));
+	padding-inline-start: calc(8px * var(--ui-space-scale, 1));
+	min-height: calc(34px * var(--ui-space-scale, 1));
+}
+
+.still-running-command {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--font-mono);
+	font-size: calc(12px * var(--ui-font-scale, 1));
+}
+
+.still-running-time {
+	color: var(--muted-foreground);
+	font-size: calc(12px * var(--ui-font-scale, 1));
+	font-variant-numeric: tabular-nums;
+}
+
 /* Pictures of a waiting message: a small hand of cards that lies flat and spreads when you reach for it. */
 .queued-pictures {
 	--size: calc(26px * var(--ui-space-scale, 1));

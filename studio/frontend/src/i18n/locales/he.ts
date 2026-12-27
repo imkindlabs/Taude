@@ -7953,6 +7953,8 @@ export const he = {
     addConnectors: "חיבור אפליקציות",
     addSkill: "מיומנות חדשה",
     compactHint: "סיכום הודעות ישנות כדי לפנות מקום",
+    stillRunning: "עדיין פועל",
+    openWebsite: "פתיחת האתר",
     addFilesAndMore: "הוספת קבצים ועוד",
     uploadAudio: "העלאת אודיו",
     chatWithFiles: "צ'אט עם קבצים",

@@ -7836,6 +7836,8 @@ export const ko = {
     addConnectors: "앱 연결",
     addSkill: "새 스킬",
     compactHint: "이전 메시지를 요약해 공간을 확보합니다",
+    stillRunning: "아직 실행 중",
+    openWebsite: "웹사이트 열기",
     addFilesAndMore: "파일 등 추가",
     uploadAudio: "오디오 업로드",
     chatWithFiles: "파일과 채팅",

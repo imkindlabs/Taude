@@ -7931,6 +7931,8 @@ export const en = {
     addConnectors: "Connect apps",
     addSkill: "Add skill",
     compactHint: "Sum up older messages to make room",
+    stillRunning: "Still running",
+    openWebsite: "Open the website",
     addFilesAndMore: "Add files and more",
     uploadAudio: "Upload audio",
     chatWithFiles: "Chat with files",

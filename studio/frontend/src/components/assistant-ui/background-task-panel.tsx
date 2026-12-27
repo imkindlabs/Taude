@@ -58,7 +58,7 @@ function TailPane({ text }: { text: string }) {
   );
 }
 
-function StopTaskButton({
+export function StopTaskButton({
   task,
   onStopped,
 }: {

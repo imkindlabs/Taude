@@ -8362,6 +8362,8 @@ export const es419 = {
     addConnectors: "Conectar apps",
     addSkill: "Nueva skill",
     compactHint: "Resume los mensajes anteriores para liberar espacio",
+    stillRunning: "Sigue en ejecución",
+    openWebsite: "Abrir el sitio web",
     addFilesAndMore: "Agregar archivos y más",
     uploadAudio: "Subir audio",
     chatWithFiles: "Chatear con archivos",

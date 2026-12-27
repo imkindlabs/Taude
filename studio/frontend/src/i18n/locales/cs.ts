@@ -8288,6 +8288,8 @@ export const cs = {
     addConnectors: "Propojit aplikace",
     addSkill: "Nová dovednost",
     compactHint: "Shrne starší zprávy, aby uvolnil místo",
+    stillRunning: "Stále běží",
+    openWebsite: "Otevřít web",
     addFilesAndMore: "Přidat soubory a další",
     uploadAudio: "Nahrát zvuk",
     chatWithFiles: "Chat se soubory",

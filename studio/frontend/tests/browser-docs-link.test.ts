@@ -21,8 +21,8 @@ test("the browser suggests neutral sites, and each can be hidden", () => {
   assert.match(page, /hideSuggestion\(siteKey\(site\.url\)\)/);
 });
 
-test("a link to a local address never opens in the panel, which only shows local pages typed there", () => {
+test("of the local addresses a link opens only a website that is being built here", () => {
   const index = readSrc("features/browser/index.ts");
   const body = index.slice(index.indexOf("export function openUrlInBrowser("), index.indexOf("export function openUrlInBrowserPanel("));
-  assert.match(body, /if \(isLoopbackUrl\(url\)\) return false;\s+useBrowserStore\.getState\(\)\.openUrl\(url\);/);
+  assert.match(body, /if \(isLoopbackUrl\(url\)\) \{\s+if \(!useNativeBrowser\.getState\(\)\.enabled\) return false;\s+void openLocalLink\(url\);\s+return true;\s+\}\s+useBrowserStore\.getState\(\)\.openUrl\(url\);/);
 });

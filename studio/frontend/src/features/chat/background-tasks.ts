@@ -3,6 +3,7 @@
 
 // eslint-disable-next-line no-restricted-imports -- Avoid the auth barrel's React login page.
 import { authFetch } from "@/features/auth/api";
+import { type BuiltWebsite, readWebsites } from "@/features/browser/website-address";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatTaskDuration } from "./background-task-text";
 
@@ -66,6 +67,16 @@ export async function fetchBackgroundTask(
     throw new Error(`Background task request failed (${response.status})`);
   }
   return fromApi(await response.json());
+}
+
+/** What still runs behind the answers of a chat, and the websites it serves. */
+export type StillRunning = { tasks: BackgroundTask[]; sites: BuiltWebsite[] };
+
+export async function stillRunning(threadId: string): Promise<StillRunning> {
+  const response = await authFetch(`/api/inference/tool-tasks/by-thread?thread_id=${encodeURIComponent(threadId)}`);
+  if (!response.ok) throw new Error(`Background task request failed (${response.status})`);
+  const raw = (await response.json()) as { tasks?: Record<string, unknown>[] };
+  return { tasks: (raw.tasks ?? []).map(fromApi), sites: readWebsites(raw) };
 }
 
 export async function stopBackgroundTask(taskId: string): Promise<void> {

@@ -7939,6 +7939,8 @@ export const it = {
     addConnectors: "Collega app",
     addSkill: "Nuova competenza",
     compactHint: "Riassume i messaggi meno recenti per fare spazio",
+    stillRunning: "Ancora in esecuzione",
+    openWebsite: "Apri il sito web",
     addFilesAndMore: "Aggiungi file e altro",
     uploadAudio: "Carica audio",
     chatWithFiles: "Chatta con i file",

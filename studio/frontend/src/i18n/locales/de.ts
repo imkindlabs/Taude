@@ -7947,6 +7947,8 @@ export const de = {
     addConnectors: "Apps verbinden",
     addSkill: "Neue Fähigkeit",
     compactHint: "Ältere Nachrichten zusammenfassen, um Platz zu schaffen",
+    stillRunning: "Läuft noch",
+    openWebsite: "Website öffnen",
     addFilesAndMore: "Dateien und mehr hinzufügen",
     uploadAudio: "Audio hochladen",
     chatWithFiles: "Mit Dateien chatten",
