@@ -4227,6 +4227,8 @@ export const fa = {
       nextMessage: "پیشنهاد پیام بعدی شما",
       nextMessageDescription: "پس از هر پاسخ، حدسی خاکستری در کادر خالی پیام می‌آید و Tab آن را برمی‌دارد. با مدل‌های همین رایانه کار می‌کند و یک تا دو ثانیه طول می‌کشد.",
       nextMessageHint: "پیشنهاد: {text}. برای استفاده Tab را بزنید.",
+      recap: "یادآوری کن گفتگو به کجا رسیده",
+      recapDescription: "وقتی پنج دقیقه نباشی، خطی زیر آخرین پاسخ می‌گوید چه انجام شده و قدم بعدی چیست. با مدل‌های روی همین رایانه کار می‌کند.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8708,6 +8710,7 @@ export const fa = {
     next: "بعدی",
     scrollToBottom: "رفتن به پایین",
     newLine: "جدید",
+    recap: "خلاصه",
     newRepliesOne: "1 پاسخ جدید",
     newRepliesMany: "{count} پاسخ جدید",
     cancelled: "لغو شد.",

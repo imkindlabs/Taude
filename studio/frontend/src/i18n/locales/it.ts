@@ -3800,6 +3800,8 @@ export const it = {
       nextMessage: "Suggerisci il prossimo messaggio",
       nextMessageDescription: "Dopo una risposta, nella casella vuota compare un'ipotesi grigia; Tab la accetta. Funziona con i modelli su questo computer e richiede uno o due secondi.",
       nextMessageHint: "Suggerimento: {text}. Premi Tab per usarlo.",
+      recap: "Ricordami a che punto è una chat",
+      recapDescription: "Quando manchi da cinque minuti, una riga sotto l'ultima risposta dice cosa è stato fatto e cosa viene dopo. Funziona con i modelli su questo computer.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8420,6 +8422,7 @@ export const it = {
     next: "Successivo",
     scrollToBottom: "Scorri in fondo",
     newLine: "Nuovo",
+    recap: "Riepilogo",
     newRepliesOne: "1 nuova risposta",
     newRepliesMany: "{count} nuove risposte",
     cancelled: "Annullato.",

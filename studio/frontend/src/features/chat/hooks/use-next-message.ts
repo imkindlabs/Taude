@@ -2,23 +2,13 @@
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
 import { useAui } from "@assistant-ui/react";
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { authFetch } from "@/features/auth";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { askAboutChat } from "../api/last-turn-api";
 import { useChatPreferencesStore } from "../stores/chat-preferences-store";
 import { lastWords } from "../utils/last-words";
 
 /** Time for a queued message to go out first. */
 const SETTLE_MS = 400;
-
-async function guess(threadId: string, reply: string, thought: string, signal: AbortSignal): Promise<string | null> {
-  const response = await authFetch("/api/inference/next-message", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ thread_id: threadId, reply, thought }),
-    signal,
-  });
-  return response.ok ? ((await response.json()) as { text: string | null }).text : null;
-}
 
 /** A guess at the user's next message, once an answer has finished and nothing has been typed. */
 export function useNextMessage({
@@ -28,7 +18,7 @@ export function useNextMessage({
 }: { threadId: string | null; working: boolean; empty: boolean }): {
   text: string | null;
   take: () => void;
-  onKey: (event: KeyboardEvent<HTMLElement>) => void;
+  onKey: (event: KeyboardEvent) => void;
 } {
   const aui = useAui();
   const on = useChatPreferencesStore((state) => state.suggestNextMessage);
@@ -49,9 +39,9 @@ export function useNextMessage({
     const timer = setTimeout(async () => {
       const last = aui.thread().getState().messages.at(-1);
       if (!stillEmpty.current || last?.role !== "assistant" || last.status?.type !== "complete") return;
-      const { reply, thought } = lastWords(last.content);
-      if (!reply) return;
-      const text = await guess(threadId, reply, thought, controller.signal).catch(() => null);
+      const words = lastWords(last.content);
+      const said = await askAboutChat("next-message", threadId, words, controller.signal).catch(() => null);
+      const text = said?.text;
       if (text && !controller.signal.aborted) setFound({ threadId, text });
     }, SETTLE_MS);
     return () => {
@@ -67,8 +57,8 @@ export function useNextMessage({
     setFound(null);
   }, [aui, text]);
   const onKey = useCallback(
-    (event: KeyboardEvent<HTMLElement>) => {
-      if (!text || event.nativeEvent.isComposing) return;
+    (event: KeyboardEvent) => {
+      if (!text || event.isComposing) return;
       // The buttons beside the text keep their own keys.
       if (!(event.target instanceof HTMLTextAreaElement)) return;
       if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;

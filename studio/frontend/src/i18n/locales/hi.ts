@@ -4022,6 +4022,8 @@ export const hi = {
       nextMessage: "आपका अगला संदेश सुझाएँ",
       nextMessageDescription: "जवाब के बाद खाली संदेश बॉक्स में एक धूसर अनुमान दिखता है; Tab उसे ले लेता है। यह इस कंप्यूटर के मॉडलों के साथ चलता है और एक-दो सेकंड लेता है।",
       nextMessageHint: "सुझाव: {text}। इस्तेमाल करने के लिए Tab दबाएँ।",
+      recap: "याद दिलाएं कि चैट कहां पहुंची",
+      recapDescription: "जब आप पांच मिनट दूर रहते हैं, तो आखिरी जवाब के नीचे एक पंक्ति बताती है कि क्या हुआ और आगे क्या है। यह इस कंप्यूटर के मॉडल के साथ काम करता है।",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8347,6 +8349,7 @@ export const hi = {
     next: "आगे",
     scrollToBottom: "सबसे नीचे जाएँ",
     newLine: "नया",
+    recap: "सारांश",
     newRepliesOne: "1 नया जवाब",
     newRepliesMany: "{count} नए जवाब",
     cancelled: "रद्द किया गया।",

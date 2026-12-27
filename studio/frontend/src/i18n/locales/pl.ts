@@ -4282,6 +4282,8 @@ export const pl = {
       nextMessage: "Podpowiadaj następną wiadomość",
       nextMessageDescription: "Po odpowiedzi w pustym polu pojawia się szara propozycja; Tab ją wstawia. Działa z modelami na tym komputerze i zajmuje im sekundę lub dwie.",
       nextMessageHint: "Propozycja: {text}. Naciśnij Tab, aby jej użyć.",
+      recap: "Przypomnij, na czym stanął czat",
+      recapDescription: "Gdy nie ma Cię pięć minut, wiersz pod ostatnią odpowiedzią mówi, co zrobiono i co dalej. Działa z modelami na tym komputerze.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8796,6 +8798,7 @@ export const pl = {
     next: "Dalej",
     scrollToBottom: "Przewiń na dół",
     newLine: "Nowe",
+    recap: "Podsumowanie",
     newRepliesOne: "1 nowa odpowiedź",
     newRepliesMany: "Nowe odpowiedzi: {count}",
     cancelled: "Anulowano.",

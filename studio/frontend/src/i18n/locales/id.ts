@@ -4243,6 +4243,8 @@ export const id = {
       nextMessage: "Sarankan pesan Anda berikutnya",
       nextMessageDescription: "Setelah jawaban, tebakan abu-abu muncul di kotak pesan yang kosong; Tab memakainya. Berfungsi dengan model di komputer ini dan butuh satu atau dua detik.",
       nextMessageHint: "Saran: {text}. Tekan Tab untuk memakainya.",
+      recap: "Ingatkan sampai mana chat ini",
+      recapDescription: "Setelah Anda pergi lima menit, satu baris di bawah jawaban terakhir memberi tahu apa yang sudah selesai dan apa berikutnya. Berfungsi dengan model di komputer ini.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8742,6 +8744,7 @@ export const id = {
     next: "Berikutnya",
     scrollToBottom: "Gulir ke bawah",
     newLine: "Baru",
+    recap: "Ringkasan",
     newRepliesOne: "1 balasan baru",
     newRepliesMany: "{count} balasan baru",
     cancelled: "Dibatalkan.",

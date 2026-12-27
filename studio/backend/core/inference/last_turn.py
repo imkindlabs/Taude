@@ -9,6 +9,7 @@ it costs a second or two, and the user's next message finds that memory as it wa
 import json
 import re
 import threading
+import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -21,8 +22,23 @@ _KEPT_CHARS = 8_000_000
 _REPLY_CHARS = 60_000
 
 _NOTE = "[Note from the app, not from the user]\n"
+
+
+@dataclass(frozen = True)
+class Question:
+    """``thought`` and ``start`` begin the reply for the model. So it neither thinks nor chats, and no
+    setting changes: some templates write those into the very first line, and with another one the whole
+    chat would be read again."""
+
+    text: str
+    thought: str
+    start: str
+    ends: tuple[str, ...]
+    room: int
+
+
 _QUESTIONS = {
-    "next": (
+    "next": Question(
         _NOTE + "Guess what this user types next. It is shown as a grey suggestion in their message box.\n"
         "- Write it as the user, to you: their language, their tone, 2 to 12 words.\n"
         "- If you asked a question, answer it the way they most likely would. If you left something undone, "
@@ -30,19 +46,27 @@ _QUESTIONS = {
         "- Never write an error message, a name, a number or a fact that is not in this chat.\n"
         "- If they said goodbye, or you only answered a simple question, write NONE.\n"
         "Write only the message or NONE.",
+        "If they are done, are only being polite, or asked one simple thing, it is NONE. Otherwise only their "
+        "next message, in their words, on one line. I can't promise things for them that I don't know.",
+        '"',
+        ('"', "\n"),
         40,
     ),
+    "recap": Question(
+        _NOTE + "The user was away and comes back to this chat now. Remind them where it stands.\n"
+        "- One or two short sentences, at most 35 words, in the language they write in.\n"
+        "- First what they wanted and what is done or found. Then the one thing that comes next, or what you "
+        "need from them.\n"
+        "- Say plainly if something failed or was not checked. Use only what is in this chat.\n"
+        "- No greeting, no list, no headline, no markdown.\n"
+        "Write only the reminder.",
+        "One line: what they wanted, where it stands, what comes next. In their language, nothing made up.",
+        # A quotation mark would make it quote them.
+        "→",
+        ("\n",),
+        110,
+    ),
 }
-
-# The reply is begun for the model, with this for a thought and an opening quotation mark. So it neither
-# thinks nor chats, and no setting changes: some templates write those into the very first line, and with
-# another one the whole chat would be read again.
-_THOUGHT = (
-    "If they are done, are only being polite, or asked one simple thing, it is NONE. Otherwise only their "
-    "next message, in their words, on one line. I can't promise things for them that I don't know."
-)
-_BEGUN = {"role": "assistant", "reasoning_content": _THOUGHT, "content": '"'}
-_ENDS = ['"', "\n"]
 
 # What the text a model reads is made of; everything else in a request only says how to answer.
 _PROMPT_KEYS = ("model", "tools", "chat_template_kwargs", "reasoning_effort")
@@ -74,7 +98,9 @@ class LastTurn:
 _turns: dict[Any, LastTurn] = {}
 # How often in a row a model's guess came to nothing or cost too much; at 2 it is left alone.
 _tries: dict[tuple[str, Any], int] = {}
-_READ_AGAIN = 6_000
+# So much read with next to nothing kept means that the first line changed.
+_READ_AGAIN, _KEPT = 6_000, 512
+_PATIENCE_S = 3.0
 _lock = threading.Lock()
 
 
@@ -115,7 +141,7 @@ def _size(value: Any) -> int:
     return 0
 
 
-def _body(turn: LastTurn, reply: str, thought: str, question: str, room: int) -> Optional[dict]:
+def _body(turn: LastTurn, reply: str, thought: str, question: Question) -> Optional[dict]:
     from core.inference.chat_template_helpers import neutralize_control_markup_in_messages
 
     sent = turn.payload
@@ -128,17 +154,21 @@ def _body(turn: LastTurn, reply: str, thought: str, question: str, room: int) ->
     if thought:
         answer["reasoning_content"] = thought[:_REPLY_CHARS]
     added = neutralize_control_markup_in_messages(
-        [answer, {"role": "user", "content": question}], None, getattr(turn.backend, "markup_profile", None)
+        [answer, {"role": "user", "content": question.text}], None, getattr(turn.backend, "markup_profile", None)
     )
     body = {key: sent[key] for key in _PROMPT_KEYS if sent.get(key) is not None}
     body.update(
-        messages = [*messages, *added, _BEGUN],
+        messages = [
+            *messages,
+            *added,
+            {"role": "assistant", "reasoning_content": question.thought, "content": question.start},
+        ],
         continue_final_message = True,
         add_generation_prompt = False,
-        stop = _ENDS,
+        stop = list(question.ends),
         stream = True,
         temperature = 0.2,
-        max_tokens = room,
+        max_tokens = question.room,
     )
     if body.get("tools"):
         # Left in, or the text before the chat would change and all of it be read again.
@@ -157,19 +187,33 @@ def give_up(thread_id: str) -> None:
         turn.asked.set()
 
 
+class Busy(Exception):
+    """Some chat is being answered."""
+
+
+def _wait_for_quiet() -> None:
+    """The run that was just seen to finish is still being put away for a moment."""
+    from state import active_generations
+
+    until = time.monotonic() + _PATIENCE_S
+    while active_generations.active_thread_ids():
+        if time.monotonic() > until:
+            raise Busy
+        time.sleep(0.1)
+
+
 def ask(kind: str, thread_id: str, reply: str, thought: str = "") -> Optional[str]:
-    """The model's short answer, or None where it has none, is busy, or something else came up."""
+    """The model's short answer, or None where it has none or something else came up."""
     import httpx
 
     from core.inference.llama_cpp import LlamaCppBackend
-    from state import active_generations
 
     turn = find(thread_id)
-    if turn is None or not reply.strip() or active_generations.active_thread_ids():
+    if turn is None or not reply.strip():
         return None
+    _wait_for_quiet()
     where = turn.where()
-    question, room = _QUESTIONS[kind]
-    body = _body(turn, reply, thought, question, room) if where else None
+    body = _body(turn, reply, thought, _QUESTIONS[kind]) if where else None
     if body is None:
         return None
     url, headers = where
@@ -197,6 +241,8 @@ def ask(kind: str, thread_id: str, reply: str, thought: str = "") -> Optional[st
     if stop.is_set():
         return None
     _learn(turn, url, said, timings)
+    if kind == "recap":
+        return tidy_recap(said)
     guess = tidy(said)
     return None if guess and _plain(guess) in _asked_before(turn) else guess
 
@@ -219,10 +265,11 @@ def _asked_before(turn: LastTurn) -> set[str]:
 
 def _learn(turn: LastTurn, url: str, said: str, timings: dict) -> None:
     """Stops asking a model for which a guess is not cheap: one that says nothing, or that has to read the
-    whole chat again for it."""
+    whole chat again for it. Reading the last turn again is not held against it: a template that drops
+    earlier thoughts makes the user's next message do the same."""
     model = (url, turn.payload.get("model"))
     read, kept = timings.get("prompt_n") or 0, timings.get("cache_n") or 0
-    reads_again = read > _READ_AGAIN and kept < read
+    reads_again = read > _READ_AGAIN and kept < _KEPT
     _tries[model] = 0 if said.strip() and not reads_again else _tries.get(model, 0) + (2 if reads_again else 1)
     if _tries[model] >= 2:
         logger.info("No more guesses from this model: read %d tokens, kept %d, said %d", read, kept, len(said))
@@ -243,3 +290,13 @@ def tidy(said: str) -> Optional[str]:
     if re.fullmatch(r"\W*none\W*", text, re.IGNORECASE) or not 2 <= len(text) <= 140 or "<" in text:
         return None
     return text
+
+
+def tidy_recap(said: str) -> Optional[str]:
+    """One or two whole sentences, or None where nothing useful was said."""
+    text = re.sub(r"\s+", " ", said.replace("**", "").replace("`", "")).strip(" →" + _QUOTES)
+    ends = [match.end() for match in re.finditer(r"[.!?…](?=\s|$)|[。！？]", text)]
+    if ends and ends[-1] < len(text):
+        # Cut off in the middle of a sentence.
+        text = text[: ends[-1]]
+    return text if ends and 12 <= len(text) <= 420 and "<" not in text else None

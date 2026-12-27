@@ -527,6 +527,8 @@ export function ChatTab() {
     (state) => state.setFoldToolActivityIntoThinking,
   );
   const suggestNextMessage = useChatPreferencesStore((state) => state.suggestNextMessage);
+  const recapWhenBack = useChatPreferencesStore((state) => state.recapWhenBack);
+  const setRecapWhenBack = useChatPreferencesStore((state) => state.setRecapWhenBack);
   const setSuggestNextMessage = useChatPreferencesStore((state) => state.setSuggestNextMessage);
   const followUpQuestions = useChatPreferencesStore(
     (state) => state.followUpQuestions,
@@ -817,6 +819,9 @@ export function ChatTab() {
             onCheckedChange={setSuggestNextMessage}
             aria-label={t("settings.chat.nextMessage")}
           />
+        </SettingsRow>
+        <SettingsRow label={t("settings.chat.recap")} description={t("settings.chat.recapDescription")}>
+          <Switch checked={recapWhenBack} onCheckedChange={setRecapWhenBack} aria-label={t("settings.chat.recap")} />
         </SettingsRow>
         <SettingsRow
           label={t("settings.chat.keepRunningWhenTabClosed")}

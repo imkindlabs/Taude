@@ -4011,6 +4011,8 @@ export const ar = {
       nextMessage: "اقتراح رسالتك التالية",
       nextMessageDescription: "بعد كل إجابة يظهر تخمين رمادي في مربع الرسالة الفارغ، ومفتاح Tab يأخذه. يعمل مع النماذج على هذا الحاسوب ويستغرق ثانية أو ثانيتين.",
       nextMessageHint: "اقتراح: {text}. اضغط Tab لاستخدامه.",
+      recap: "ذكّرني أين وصلت المحادثة",
+      recapDescription: "عندما تغيب خمس دقائق، يظهر سطر تحت آخر إجابة يقول ما تم وما الخطوة التالية. يعمل مع النماذج الموجودة على هذا الكمبيوتر.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8327,6 +8329,7 @@ export const ar = {
     next: "التالي",
     scrollToBottom: "التمرير إلى الأسفل",
     newLine: "جديد",
+    recap: "ملخص",
     newRepliesOne: "رد جديد واحد",
     newRepliesMany: "ردود جديدة: {count}",
     cancelled: "أُلغي.",

@@ -4060,6 +4060,8 @@ export const de = {
       nextMessage: "Nächste Nachricht vorschlagen",
       nextMessageDescription: "Nach einer Antwort steht eine graue Vermutung im leeren Nachrichtenfeld; Tab übernimmt sie. Das geht mit Modellen auf diesem Computer und dauert ein bis zwei Sekunden.",
       nextMessageHint: "Vorschlag: {text}. Mit Tab übernehmen.",
+      recap: "Erinnern, wo ein Chat steht",
+      recapDescription: "Wenn du fünf Minuten weg warst, sagt eine Zeile unter der letzten Antwort, was erledigt ist und was als Nächstes kommt. Das geht mit Modellen auf diesem Computer.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8433,6 +8435,7 @@ export const de = {
     next: "Weiter",
     scrollToBottom: "Nach unten scrollen",
     newLine: "Neu",
+    recap: "Stand",
     newRepliesOne: "1 neue Antwort",
     newRepliesMany: "{count} neue Antworten",
     cancelled: "Abgebrochen.",

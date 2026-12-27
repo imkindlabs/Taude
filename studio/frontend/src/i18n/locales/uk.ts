@@ -4270,6 +4270,8 @@ export const uk = {
       nextMessage: "Пропонувати наступне повідомлення",
       nextMessageDescription: "Після відповіді в порожньому полі з'являється сіра здогадка; Tab вставляє її. Працює з моделями на цьому комп'ютері й займає секунду-дві.",
       nextMessageHint: "Пропозиція: {text}. Натисніть Tab, щоб вставити.",
+      recap: "Нагадувати, на чому зупинився чат",
+      recapDescription: "Якщо вас не було п'ять хвилин, рядок під останньою відповіддю скаже, що зроблено і що далі. Працює з моделями на цьому комп'ютері.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8784,6 +8786,7 @@ export const uk = {
     next: "Наступний",
     scrollToBottom: "Прокрутити донизу",
     newLine: "Нове",
+    recap: "Підсумок",
     newRepliesOne: "1 нова відповідь",
     newRepliesMany: "Нових відповідей: {count}",
     cancelled: "Скасовано.",

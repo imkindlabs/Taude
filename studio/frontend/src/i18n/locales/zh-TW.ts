@@ -4079,6 +4079,8 @@ export const zhTW = {
       nextMessage: "建議您的下一則訊息",
       nextMessageDescription: "回答結束後，空白的訊息框裡會出現灰色的猜測，按 Tab 即可採用。適用於這台電腦上的模型，需要一兩秒。",
       nextMessageHint: "建議：{text}。按 Tab 採用。",
+      recap: "提醒我聊天進行到哪裡",
+      recapDescription: "離開五分鐘後，最後一則回答下方會有一行說明已完成什麼、接下來做什麼。適用於這台電腦上的模型。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8355,6 +8357,7 @@ export const zhTW = {
     next: "下一個",
     scrollToBottom: "捲動到底部",
     newLine: "新訊息",
+    recap: "回顧",
     newRepliesOne: "1 則新回覆",
     newRepliesMany: "{count} 則新回覆",
     cancelled: "已取消。",

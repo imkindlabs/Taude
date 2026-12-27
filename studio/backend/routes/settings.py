@@ -5880,6 +5880,7 @@ class ChatPrefsPayload(BaseModel):
     generationStatsUpdates: Optional[Literal["settled", "realtime"]] = None
     followUpQuestions: Optional[bool] = None
     suggestNextMessage: Optional[bool] = None
+    recapWhenBack: Optional[bool] = None
 
 
 _PlusMenuId = Annotated[str, Field(max_length = 64)]

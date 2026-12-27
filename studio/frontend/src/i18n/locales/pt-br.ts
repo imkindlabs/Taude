@@ -4033,6 +4033,8 @@ export const ptBR = {
       nextMessage: "Sugerir sua próxima mensagem",
       nextMessageDescription: "Depois de uma resposta, um palpite cinza aparece na caixa vazia; Tab o usa. Funciona com modelos neste computador e leva um ou dois segundos.",
       nextMessageHint: "Sugestão: {text}. Pressione Tab para usar.",
+      recap: "Lembrar em que pé está um chat",
+      recapDescription: "Quando você fica cinco minutos fora, uma linha abaixo da última resposta diz o que foi feito e o que vem a seguir. Funciona com modelos neste computador.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8376,6 +8378,7 @@ export const ptBR = {
     next: "Próximo",
     scrollToBottom: "Rolar até o fim",
     newLine: "Novo",
+    recap: "Resumo",
     newRepliesOne: "1 nova resposta",
     newRepliesMany: "{count} novas respostas",
     cancelled: "Cancelado.",

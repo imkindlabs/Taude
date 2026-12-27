@@ -3991,6 +3991,8 @@ export const ko = {
       nextMessage: "다음 메시지 제안",
       nextMessageDescription: "답변이 끝나면 빈 입력란에 회색 추측이 나타나며 Tab으로 넣을 수 있습니다. 이 컴퓨터의 모델에서 작동하며 1~2초가 걸립니다.",
       nextMessageHint: "제안: {text}. 사용하려면 Tab을 누르세요.",
+      recap: "채팅이 어디까지 왔는지 알려주기",
+      recapDescription: "5분 동안 자리를 비우면 마지막 답변 아래 한 줄로 끝난 일과 다음 할 일을 알려줍니다. 이 컴퓨터에 있는 모델에서 작동합니다.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8282,6 +8284,7 @@ export const ko = {
     next: "다음",
     scrollToBottom: "맨 아래로 스크롤",
     newLine: "새 메시지",
+    recap: "요약",
     newRepliesOne: "새 답변 1개",
     newRepliesMany: "새 답변 {count}개",
     cancelled: "취소되었습니다.",

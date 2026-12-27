@@ -139,6 +139,29 @@ def test_a_model_that_reads_the_whole_chat_again_is_asked_once(server):
     assert len(handler.bodies) == 1
 
 
+def test_reading_the_last_turn_again_is_not_held_against_a_model(server):
+    backend, handler = server
+    handler.timings = {"prompt_n": 30_000, "cache_n": 2_400}
+    for _ in range(3):
+        last_turn.note(backend, "t1", sent())
+        assert last_turn.ask("next", "t1", "Fixed.") == "run the tests"
+
+
+def test_a_run_that_is_just_being_put_away_is_waited_for(server, monkeypatch):
+    from state import active_generations
+
+    backend, handler = server
+    left = [["t1"], ["t1"]]
+    monkeypatch.setattr(active_generations, "active_thread_ids", lambda: left.pop() if left else [])
+    last_turn.note(backend, "t1", sent())
+    assert last_turn.ask("next", "t1", "Fixed.") == "run the tests"
+    monkeypatch.setattr(active_generations, "active_thread_ids", lambda: ["t2"])
+    monkeypatch.setattr(last_turn, "_PATIENCE_S", 0.2)
+    with pytest.raises(last_turn.Busy):
+        last_turn.ask("recap", "t1", "Fixed.")
+    assert len(handler.bodies) == 1
+
+
 def test_a_long_answer_that_is_read_once_is_fine(server):
     backend, handler = server
     handler.timings = {"prompt_n": 7_000, "cache_n": 40_000}
@@ -196,6 +219,16 @@ def test_only_a_plain_line_is_shown(said, shown):
     assert last_turn.tidy(said) == shown
 
 
+def test_a_recap_is_a_whole_sentence_or_nothing(server):
+    backend, handler = server
+    handler.said = ["→ The total is **fixed** in `cart.py`; the tests were not run.", " Next: run them, or te"]
+    last_turn.note(backend, "t1", sent())
+    assert last_turn.ask("recap", "t1", "Fixed.") == "The total is fixed in cart.py; the tests were not run."
+    assert handler.bodies[0]["stop"] == ["\n"] and handler.bodies[0]["messages"][-1]["content"] == "→"
+    assert last_turn.tidy_recap("→ Fixed") is None and last_turn.tidy_recap("") is None
+    assert last_turn.tidy_recap("合計を直しました。次はテストです。") == "合計を直しました。次はテストです。"
+
+
 def test_another_account_s_chat_is_not_asked_about(server, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
@@ -211,6 +244,12 @@ def test_another_account_s_chat_is_not_asked_about(server, monkeypatch):
     client = TestClient(app)
     ask = lambda: client.post("/api/inference/next-message", json = {"thread_id": "t1", "reply": "Fixed."}).json()
     monkeypatch.setattr(route.studio_db, "get_chat_thread", lambda id: None)
-    assert ask() == {"text": None} and not handler.bodies
+    assert ask() == {"text": None, "busy": False} and not handler.bodies
     monkeypatch.setattr(route.studio_db, "get_chat_thread", lambda id: {"id": id})
-    assert ask() == {"text": "run the tests"}
+    assert ask() == {"text": "run the tests", "busy": False}
+
+    def busy(*_args):
+        raise last_turn.Busy
+
+    monkeypatch.setattr(last_turn, "ask", busy)
+    assert ask() == {"text": None, "busy": True}

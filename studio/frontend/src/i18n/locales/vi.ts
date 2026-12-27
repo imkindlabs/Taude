@@ -4241,6 +4241,8 @@ export const vi = {
       nextMessage: "Gợi ý tin nhắn tiếp theo",
       nextMessageDescription: "Sau câu trả lời, một phỏng đoán màu xám hiện trong ô tin nhắn trống; nhấn Tab để dùng. Hoạt động với mô hình trên máy này và mất một hai giây.",
       nextMessageHint: "Gợi ý: {text}. Nhấn Tab để dùng.",
+      recap: "Nhắc tôi cuộc trò chuyện đang tới đâu",
+      recapDescription: "Khi bạn vắng mặt năm phút, một dòng dưới câu trả lời cuối cho biết việc gì đã xong và việc gì tiếp theo. Dùng được với các mô hình trên máy tính này.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8738,6 +8740,7 @@ export const vi = {
     next: "Tiếp",
     scrollToBottom: "Cuộn xuống cuối",
     newLine: "Mới",
+    recap: "Tóm tắt",
     newRepliesOne: "1 câu trả lời mới",
     newRepliesMany: "{count} câu trả lời mới",
     cancelled: "Đã hủy.",

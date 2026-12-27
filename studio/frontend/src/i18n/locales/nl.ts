@@ -4285,6 +4285,8 @@ export const nl = {
       nextMessage: "Je volgende bericht voorstellen",
       nextMessageDescription: "Na een antwoord staat er een grijze gok in het lege berichtvak; Tab neemt die over. Werkt met modellen op deze computer en kost ze een à twee seconden.",
       nextMessageHint: "Voorstel: {text}. Druk op Tab om het te gebruiken.",
+      recap: "Herinner me waar een chat staat",
+      recapDescription: "Als je vijf minuten weg was, zegt een regel onder het laatste antwoord wat er gedaan is en wat er nu komt. Dit werkt met modellen op deze computer.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8809,6 +8811,7 @@ export const nl = {
     next: "Volgende",
     scrollToBottom: "Naar beneden scrollen",
     newLine: "Nieuw",
+    recap: "Stand",
     newRepliesOne: "1 nieuw antwoord",
     newRepliesMany: "{count} nieuwe antwoorden",
     cancelled: "Geannuleerd.",

@@ -4110,6 +4110,8 @@ export const th = {
       nextMessage: "แนะนำข้อความถัดไปของคุณ",
       nextMessageDescription: "หลังคำตอบ จะมีคำเดาสีเทาในกล่องข้อความที่ว่าง กด Tab เพื่อใช้ ใช้ได้กับโมเดลในคอมพิวเตอร์นี้และใช้เวลาหนึ่งถึงสองวินาที",
       nextMessageHint: "คำแนะนำ: {text} กด Tab เพื่อใช้",
+      recap: "เตือนว่าแชตถึงไหนแล้ว",
+      recapDescription: "เมื่อคุณไม่อยู่ห้านาที บรรทัดใต้คำตอบล่าสุดจะบอกว่าทำอะไรไปแล้วและต้องทำอะไรต่อ ใช้ได้กับโมเดลในคอมพิวเตอร์เครื่องนี้",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8445,6 +8447,7 @@ export const th = {
     next: "ถัดไป",
     scrollToBottom: "เลื่อนไปล่างสุด",
     newLine: "ใหม่",
+    recap: "สรุป",
     newRepliesOne: "คำตอบใหม่ 1 รายการ",
     newRepliesMany: "คำตอบใหม่ {count} รายการ",
     cancelled: "ยกเลิกแล้ว",

@@ -3957,6 +3957,8 @@ export const zhCN = {
       nextMessage: "建议您的下一条消息",
       nextMessageDescription: "回答结束后，空的消息框里会出现灰色的猜测，按 Tab 即可采用。适用于本机上的模型，需要一两秒。",
       nextMessageHint: "建议：{text}。按 Tab 采用。",
+      recap: "提醒我聊天进行到哪里",
+      recapDescription: "离开五分钟后，最后一条回答下方会有一行说明已完成什么、接下来做什么。适用于这台电脑上的模型。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8181,6 +8183,7 @@ export const zhCN = {
     next: "下一个",
     scrollToBottom: "滚动到底部",
     newLine: "新消息",
+    recap: "回顾",
     newRepliesOne: "1 条新回复",
     newRepliesMany: "{count} 条新回复",
     cancelled: "已取消。",

@@ -4260,6 +4260,8 @@ export const cs = {
       nextMessage: "Navrhovat další zprávu",
       nextMessageDescription: "Po odpovědi se v prázdném poli objeví šedý odhad; Tab ho převezme. Funguje s modely v tomto počítači a trvá jim to sekundu či dvě.",
       nextMessageHint: "Návrh: {text}. Použijete ho klávesou Tab.",
+      recap: "Připomenout, kde chat skončil",
+      recapDescription: "Když jste pět minut pryč, řádek pod poslední odpovědí řekne, co je hotové a co následuje. Funguje s modely v tomto počítači.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8758,6 +8760,7 @@ export const cs = {
     next: "Další",
     scrollToBottom: "Posunout dolů",
     newLine: "Nové",
+    recap: "Shrnutí",
     newRepliesOne: "1 nová odpověď",
     newRepliesMany: "Nové odpovědi: {count}",
     cancelled: "Zrušeno.",

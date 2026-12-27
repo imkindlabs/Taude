@@ -100,6 +100,9 @@ export interface ChatPreferencesState {
   /** A grey guess in the empty message box after an answer. */
   suggestNextMessage: boolean;
   setSuggestNextMessage: (value: boolean) => void;
+  /** A line under the last answer about where the chat stands, for a user who was away. */
+  recapWhenBack: boolean;
+  setRecapWhenBack: (value: boolean) => void;
   pastedTextMinChars: number;
   setPastedTextMinChars: (value: number) => void;
   autoScrollWhileGenerating: boolean;
@@ -195,6 +198,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       setFollowUpQuestions: (followUpQuestions) => set({ followUpQuestions }),
       suggestNextMessage: true,
       setSuggestNextMessage: (suggestNextMessage) => set({ suggestNextMessage }),
+      recapWhenBack: true,
+      setRecapWhenBack: (recapWhenBack) => set({ recapWhenBack }),
       pastedTextMinChars: PASTED_TEXT_DEFAULT_MIN_CHARS,
       setPastedTextMinChars: (pastedTextMinChars) =>
         set({ pastedTextMinChars }),
@@ -267,6 +272,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
             saved?.foldToolActivityIntoThinking ?? false,
           followUpQuestions: saved?.followUpQuestions === true,
           suggestNextMessage: saved?.suggestNextMessage !== false,
+          recapWhenBack: saved?.recapWhenBack !== false,
           pastedTextMinChars: normalisePastedTextMinChars(
             saved?.pastedTextMinChars,
           ),

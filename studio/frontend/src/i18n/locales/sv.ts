@@ -4161,6 +4161,8 @@ export const sv = {
       nextMessage: "Föreslå ditt nästa meddelande",
       nextMessageDescription: "Efter ett svar står en grå gissning i den tomma rutan; Tab tar den. Fungerar med modeller på den här datorn och tar dem en sekund eller två.",
       nextMessageHint: "Förslag: {text}. Tryck på Tab för att använda det.",
+      recap: "Påminn mig om var en chatt står",
+      recapDescription: "När du varit borta i fem minuter säger en rad under det senaste svaret vad som är gjort och vad som kommer härnäst. Det fungerar med modeller på den här datorn.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8584,6 +8586,7 @@ export const sv = {
     next: "Nästa",
     scrollToBottom: "Rulla längst ned",
     newLine: "Nytt",
+    recap: "Läget",
     newRepliesOne: "1 nytt svar",
     newRepliesMany: "{count} nya svar",
     cancelled: "Avbrutet.",

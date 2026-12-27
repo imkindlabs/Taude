@@ -4074,6 +4074,8 @@ export const he = {
       nextMessage: "הצעה להודעה הבאה שלך",
       nextMessageDescription: "אחרי תשובה מופיע ניחוש אפור בתיבת ההודעה הריקה, ו-Tab לוקח אותו. פועל עם מודלים במחשב הזה ולוקח להם שנייה או שתיים.",
       nextMessageHint: "הצעה: {text}. יש ללחוץ Tab כדי להשתמש בה.",
+      recap: "להזכיר לי איפה הצ'אט עומד",
+      recapDescription: "אחרי חמש דקות של היעדרות, שורה מתחת לתשובה האחרונה אומרת מה נעשה ומה הצעד הבא. זה עובד עם מודלים במחשב הזה.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8412,6 +8414,7 @@ export const he = {
     next: "הבא",
     scrollToBottom: "גלול לתחתית",
     newLine: "חדש",
+    recap: "תקציר",
     newRepliesOne: "תשובה חדשה אחת",
     newRepliesMany: "{count} תשובות חדשות",
     cancelled: "בוטל.",

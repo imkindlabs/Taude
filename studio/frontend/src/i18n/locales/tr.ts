@@ -4241,6 +4241,8 @@ export const tr = {
       nextMessage: "Sonraki mesajınızı öner",
       nextMessageDescription: "Yanıttan sonra boş mesaj kutusunda gri bir tahmin belirir; Tab onu alır. Bu bilgisayardaki modellerle çalışır ve bir iki saniye sürer.",
       nextMessageHint: "Öneri: {text}. Kullanmak için Tab'a basın.",
+      recap: "Sohbetin nerede kaldığını hatırlat",
+      recapDescription: "Beş dakika uzakta kaldığınızda, son yanıtın altındaki bir satır nelerin yapıldığını ve sırada ne olduğunu söyler. Bu bilgisayardaki modellerle çalışır.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8736,6 +8738,7 @@ export const tr = {
     next: "Sonraki",
     scrollToBottom: "En alta kaydır",
     newLine: "Yeni",
+    recap: "Özet",
     newRepliesOne: "1 yeni yanıt",
     newRepliesMany: "{count} yeni yanıt",
     cancelled: "İptal edildi.",

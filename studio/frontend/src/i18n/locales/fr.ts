@@ -4058,6 +4058,8 @@ export const fr = {
       nextMessage: "Suggérer votre prochain message",
       nextMessageDescription: "Après une réponse, une proposition grise apparaît dans la zone vide ; Tab la reprend. Fonctionne avec les modèles de cet ordinateur et leur prend une à deux secondes.",
       nextMessageHint: "Suggestion : {text}. Appuyez sur Tab pour l'utiliser.",
+      recap: "Me rappeler où en est un chat",
+      recapDescription: "Après cinq minutes d'absence, une ligne sous la dernière réponse dit ce qui est fait et ce qui vient ensuite. Fonctionne avec les modèles sur cet ordinateur.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8445,6 +8447,7 @@ export const fr = {
     next: "Suivant",
     scrollToBottom: "Aller en bas",
     newLine: "Nouveau",
+    recap: "Récap",
     newRepliesOne: "1 nouvelle réponse",
     newRepliesMany: "{count} nouvelles réponses",
     cancelled: "Annulé.",

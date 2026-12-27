@@ -4033,6 +4033,8 @@ export const en = {
       nextMessage: "Suggest your next message",
       nextMessageDescription: "After an answer, a grey guess stands in the empty message box; Tab takes it. It works with models on this computer and takes them a second or two.",
       nextMessageHint: "Suggestion: {text}. Press Tab to use it.",
+      recap: "Remind me where a chat stands",
+      recapDescription: "When you've been away for five minutes, a line under the last answer says what was done and what comes next. It works with models on this computer.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8394,6 +8396,7 @@ export const en = {
     next: "Next",
     scrollToBottom: "Scroll to bottom",
     newLine: "New",
+    recap: "Recap",
     newRepliesOne: "1 new reply",
     newRepliesMany: "{count} new replies",
     cancelled: "Cancelled.",

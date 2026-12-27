@@ -8,6 +8,7 @@ import { installLocalStorageFake, readSrc, registerBundlerResolver } from "./hel
 registerBundlerResolver();
 installLocalStorageFake();
 const { lastWords } = await import("../src/features/chat/utils/last-words.ts");
+const { AWAY_MS, answerToRecap, awayIn } = await import("../src/features/chat/utils/recap.ts");
 
 test("only what came after the last tool call is the answer", () => {
   const parts = [
@@ -29,6 +30,31 @@ test("a turn that ends with a tool call has nothing to guess from", () => {
 
 test("keys pass through while there is no guess, and while a word is being composed", () => {
   const hook = readSrc("features/chat/hooks/use-next-message.ts");
-  assert.match(hook, /if \(!text \|\| event\.nativeEvent\.isComposing\) return;/);
+  assert.match(hook, /if \(!text \|\| event\.isComposing\) return;/);
   assert.match(hook, /event\.shiftKey \|\| event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey\) return;/);
+});
+
+const user = (id: string) => ({ id, role: "user", content: [{ type: "text" }] });
+const answer = (id: string, status: string, ...types: string[]) => ({
+  id,
+  role: "assistant",
+  status: { type: status },
+  content: types.map((type) => ({ type })),
+});
+
+test("a recap is for a finished answer with some history or work behind it", () => {
+  assert.equal(answerToRecap([]), null);
+  assert.equal(answerToRecap([user("u"), answer("a", "complete", "text")]), null, "one glance explains it");
+  assert.equal(answerToRecap([user("u"), answer("a", "complete", "tool-call", "text")]), "a");
+  const longer = [user("u"), answer("a", "complete", "text"), user("v")];
+  assert.equal(answerToRecap([...longer, answer("b", "complete", "text")]), "b");
+  assert.equal(answerToRecap([...longer, answer("b", "running", "text")]), null);
+  assert.equal(answerToRecap([...longer, answer("b", "incomplete", "text")]), null);
+  assert.equal(answerToRecap(longer), null);
+});
+
+test("it is asked for once the user has shown no sign for five minutes", () => {
+  assert.equal(awayIn(1_000, 1_000), AWAY_MS);
+  assert.equal(awayIn(1_000, 1_000 + AWAY_MS - 5), 5);
+  assert.equal(awayIn(1_000, 1_000 + 2 * AWAY_MS), 0);
 });

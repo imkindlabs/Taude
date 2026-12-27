@@ -3983,6 +3983,8 @@ export const ja = {
       nextMessage: "次のメッセージを提案",
       nextMessageDescription: "回答のあと、空のメッセージ欄に灰色の予測が出ます。Tabで入力できます。このコンピューターのモデルで動作し、1～2秒かかります。",
       nextMessageHint: "提案: {text}。Tabキーで使えます。",
+      recap: "チャットの進み具合を知らせる",
+      recapDescription: "5分間離れていると、最後の回答の下に、済んだことと次にすることが1行で表示されます。このコンピューター上のモデルで使えます。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8244,6 +8246,7 @@ export const ja = {
     next: "次へ",
     scrollToBottom: "一番下までスクロール",
     newLine: "新着",
+    recap: "まとめ",
     newRepliesOne: "新しい返信 1 件",
     newRepliesMany: "新しい返信 {count} 件",
     cancelled: "キャンセルしました。",

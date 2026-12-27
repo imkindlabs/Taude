@@ -230,6 +230,7 @@ import {
 } from "@/features/chat";
 import { markAutomaticRunStart } from "@/components/assistant-ui/automatic-run-start";
 import { NewLine, NewLineKeeper } from "@/components/assistant-ui/new-line";
+import { Recap, RecapKeeper } from "@/components/assistant-ui/recap";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
@@ -2930,6 +2931,7 @@ export const Thread: FC<{
             >
               <ThreadScrollToBottom />
               <NewLineKeeper />
+              <RecapKeeper />
             </ThreadPrimitive.ViewportFooter>
           </AuiIf>
 
@@ -6712,7 +6714,6 @@ const Composer: FC<{
             <div
               ref={editorRef}
               className="unsloth-composer-editor"
-              onKeyDownCapture={nextMessage.onKey}
               style={
                 {
                   "--composer-editor-height": `${composerText.length === 0 ? minEditorHeight : Math.max(minEditorHeight, editorHeight)}px`,
@@ -6720,7 +6721,12 @@ const Composer: FC<{
               }
             >
               {nextMessage.text ? (
-                <NextMessage id={`${inputId}-guess`} text={nextMessage.text} onTake={nextMessage.take} />
+                <NextMessage
+                  id={`${inputId}-guess`}
+                  text={nextMessage.text}
+                  onTake={nextMessage.take}
+                  onKey={nextMessage.onKey}
+                />
               ) : null}
               <ComposerPrimitive.Input
                 id={inputId}
@@ -9258,6 +9264,7 @@ const AssistantMessage: FC = () => {
       </div>
       </WindowedMessageBody>
       </CharacterReplyFrame>
+      <Recap messageId={messageId} />
 
       {/* Trailing stop so Shift+Tab enters the action bar; the root's onFocus mounts it. */}
       <span

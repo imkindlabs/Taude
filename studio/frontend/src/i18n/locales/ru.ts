@@ -4030,6 +4030,8 @@ export const ru = {
       nextMessage: "Предлагать следующее сообщение",
       nextMessageDescription: "После ответа в пустом поле появляется серая догадка; Tab вставляет её. Работает с моделями на этом компьютере и занимает у них одну-две секунды.",
       nextMessageHint: "Предложение: {text}. Нажмите Tab, чтобы вставить.",
+      recap: "Напоминать, на чём остановился чат",
+      recapDescription: "Если вас не было пять минут, строка под последним ответом скажет, что сделано и что дальше. Работает с моделями на этом компьютере.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {
@@ -8371,6 +8373,7 @@ export const ru = {
     next: "Следующий",
     scrollToBottom: "Прокрутить вниз",
     newLine: "Новое",
+    recap: "Итог",
     newRepliesOne: "1 новый ответ",
     newRepliesMany: "Новых ответов: {count}",
     cancelled: "Отменено.",

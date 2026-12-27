@@ -1,14 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
-import type { ReactElement } from "react";
+import { type ReactElement, useEffect, useRef } from "react";
 import { useT } from "@/i18n";
 
 /** The guess stands where the typed text will: grey, with the key that takes it. */
-export function NextMessage({ id, text, onTake }: { id: string; text: string; onTake: () => void }): ReactElement {
+export function NextMessage({
+  id,
+  text,
+  onTake,
+  onKey,
+}: { id: string; text: string; onTake: () => void; onKey: (event: KeyboardEvent) => void }): ReactElement {
   const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  // Before the message box's own keys, and only while a guess stands in it.
+  useEffect(() => {
+    const editor = ref.current?.parentElement;
+    editor?.addEventListener("keydown", onKey, true);
+    return () => editor?.removeEventListener("keydown", onKey, true);
+  }, [onKey]);
   return (
-    <div className="unsloth-composer-guess pointer-events-none absolute inset-y-0 start-0 flex max-w-full items-start gap-2 py-1 ps-0.5 text-ui-15 font-[450] leading-6">
+    <div
+      ref={ref}
+      className="unsloth-composer-guess pointer-events-none absolute inset-y-0 start-0 flex max-w-full items-start gap-2 py-1 ps-0.5 text-ui-15 font-[450] leading-6"
+    >
       <span id={id} className="sr-only" role="status">
         {t("settings.chat.nextMessageHint", { text })}
       </span>
