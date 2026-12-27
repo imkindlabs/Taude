@@ -53,8 +53,9 @@ object Tabs {
     const val IMAGES = "images"
     const val FILES = "files"
     const val COMPUTER = "computer"
+    const val TASKS = "tasks"
 
-    val ALL = listOf(CHAT, CODE, IMAGES, FILES, COMPUTER)
+    val ALL = listOf(CHAT, CODE, IMAGES, FILES, TASKS, COMPUTER)
     val DEFAULT = listOf(CHAT, CODE, IMAGES, COMPUTER)
     const val FEWEST = 2
 

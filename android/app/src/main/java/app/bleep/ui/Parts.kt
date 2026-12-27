@@ -81,6 +81,13 @@ fun joined(first: Boolean, last: Boolean): RoundedCornerShape {
     return RoundedCornerShape(topStart = a, bottomStart = a, topEnd = z, bottomEnd = z)
 }
 
+/** The same for things that stand under each other. */
+fun joinedDown(first: Boolean, last: Boolean): RoundedCornerShape {
+    val a = if (first) 14.dp else 0.dp
+    val z = if (last) 14.dp else 0.dp
+    return RoundedCornerShape(topStart = a, topEnd = a, bottomStart = z, bottomEnd = z)
+}
+
 /** Pressing lights a thing up at once and lets it go softly. */
 data class PressLight(private val light: Color) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = Node(interactionSource, light)

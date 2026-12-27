@@ -330,6 +330,7 @@ private fun PageBody(app: Hub, place: Place, home: Home) {
         place.tab == Tabs.CODE -> CodePage(app, home, place)
         place.tab == Tabs.IMAGES -> ImagesPage(app)
         place.tab == Tabs.FILES -> FilesPage(app)
+        place.tab == Tabs.TASKS -> TasksPage(app)
         else -> if (place.private) PrivateStart(app, place) else ChatStart()
     }
 }
@@ -492,6 +493,7 @@ fun tabName(tab: String) = when (tab) {
     Tabs.CODE -> "Code"
     Tabs.IMAGES -> "Images"
     Tabs.FILES -> "Files"
+    Tabs.TASKS -> "Scheduled"
     Tabs.COMPUTER -> "Computer"
     else -> "Chat"
 }
@@ -500,6 +502,7 @@ fun tabIcon(tab: String): ImageVector = when (tab) {
     Tabs.CODE -> Icons.Code
     Tabs.IMAGES -> Icons.Images
     Tabs.FILES -> Icons.Files
+    Tabs.TASKS -> Icons.Clock
     Tabs.COMPUTER -> Icons.Computer
     else -> Icons.Chat
 }
@@ -575,6 +578,7 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
             )
         }
         place.tab == Tabs.IMAGES -> ImagesActions(app)
+        place.tab == Tabs.TASKS -> TasksActions(app)
     }
 }
 
@@ -743,6 +747,7 @@ private fun TabSign(tab: String, chosen: Float) = Box(Modifier.size(24.dp)) {
             Tabs.CODE -> Icons.CodeOn to Icons.CodeCut
             Tabs.IMAGES -> Icons.ImagesOn to Icons.ImagesCut
             Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
+            Tabs.TASKS -> Icons.ClockOn to Icons.ClockCut
             Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
             else -> Icons.ChatOn to Icons.ChatCut
         }
