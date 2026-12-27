@@ -868,6 +868,7 @@ def test_a_managed_refit_recalls_with_the_first_branch_it_saw(monkeypatch):
         branch = None,
         tool_loop = False,
         refits = None,
+        last_cuts = None,
     ):
         seen.append((list(branch), tool_loop, refits))
         return messages, None, 64

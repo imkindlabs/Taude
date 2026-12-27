@@ -145,6 +145,55 @@ def test_turns_between_compactions_resend_the_prompt_the_provider_cached(
     assert len(kept) < len(pairs)
 
 
+def test_the_cut_of_the_answers_before_is_looked_up_once_an_answer(archive_ready, monkeypatch):
+    from core.inference import llama_cpp
+    from storage import studio_db
+
+    chat = _chat()
+    _persist(THREAD, chat)
+    _, truncation, _ = ri._fit_external_context(chat, _payload(THREAD))
+    reply = {"role": "assistant", "content": "answer"}
+    studio_db.upsert_chat_message(
+        {
+            "id": f"{THREAD}-reply",
+            "threadId": THREAD,
+            "role": "assistant",
+            "content": [{"type": "text", "text": "answer"}],
+            "metadata": {"custom": {"contextTruncation": truncation}},
+            "createdAt": 100,
+        }
+    )
+    chat = [*chat, reply, {"role": "user", "content": "And the ward on floor two?"}]
+    asked = []
+    details = llama_cpp._sticky_compaction_details
+    monkeypatch.setattr(
+        llama_cpp,
+        "_sticky_compaction_details",
+        lambda *a, **k: asked.append(1) or details(*a, **k),
+    )
+    call = {"id": "call_1", "type": "function", "function": {"name": "t", "arguments": "{}"}}
+    memory = {}
+
+    def fit(last_cuts):
+        # What an earlier call handed back would change what the next one has room for.
+        llama_cpp._STICKY_RECALL.clear()
+        return ri._fit_external_context(
+            chat, _payload(THREAD), tool_loop = True, last_cuts = last_cuts
+        )
+
+    for step in range(4):
+        fresh, kept = fit(None), fit(memory)
+        assert kept[1]["dropped_messages"] == fresh[1]["dropped_messages"] > 0
+        assert kept[0] == fresh[0]
+        chat = [
+            *chat,
+            {"role": "assistant", "content": "", "tool_calls": [{**call, "id": f"call_{step}"}]},
+            {"role": "tool", "tool_call_id": f"call_{step}", "content": "result"},
+        ]
+    # Each time without the memory, and once with it.
+    assert len(asked) == 5
+
+
 def test_a_later_tool_pass_keeps_the_cut_its_turn_compacted_to(archive_ready, monkeypatch):
     import collections
 

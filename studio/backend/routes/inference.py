@@ -34468,13 +34468,15 @@ def _fit_external_context(
     unsummarised: Optional[list[dict]] = None,
     summary_covered: int = 0,
     refits: Optional[dict] = None,
+    last_cuts: Optional[dict] = None,
 ) -> tuple[list[dict], Optional[dict], Optional[int]]:
     """``branch`` is the client's request when ``messages`` is a tool loop's conversation: recall
     queries the user's turn, not a controller re-prompt, and still filters on the loop's turns.
     ``can_reset`` lets the fit start a checkpoint epoch, which /compact needs; ``replays_manual``
     replays a /compact epoch on a request that may not start one. ``unsummarised`` is ``messages``
     before a summary replaced its oldest turns.
-    ``refits``: one request's recall-refit memory; later tool passes keep its cut, so dropped turns stay dropped."""
+    ``refits``: one request's recall-refit memory; later tool passes keep its cut, so dropped turns stay dropped.
+    ``last_cuts``: one request's memory of where the answers before it had cut."""
     from core.inference import cloud_compaction
     from core.inference.context_window import (
         _ATTACHMENT_FIT_MARGIN,
@@ -34510,17 +34512,31 @@ def _fit_external_context(
     recap = {}
     has_summary_branch = bool(summary_covered and unsummarised is not None)
     sticky_branch = unsummarised if has_summary_branch else messages
+
+    def last_cut(can_reset: bool) -> tuple[int, bool, bool]:
+        """Where the answers before this one cut. That does not change while this one goes on, and
+        finding it reads and compares the whole chat."""
+        asked = (policy, ratio, can_reset, has_summary_branch)
+        known = last_cuts.get(asked) if last_cuts is not None else None
+        if known is None:
+            found = _sticky_compaction_details(
+                thread_id,
+                sticky_branch,
+                context_policy = policy,
+                can_reset = can_reset,
+                compaction_headroom_ratio = ratio,
+                allow_summary_boundary = has_summary_branch,
+                recap = recap,
+            )
+            if last_cuts is not None and found[0]:
+                last_cuts[asked] = (found, dict(recap))
+            return found
+        recap.update(known[1])
+        return known[0]
+
     if (can_reset or replays_manual) and first_pass:
         # Read before the fits check: a /compact epoch replays while the chat still fits.
-        sticky, sticky_is_checkpoint, sticky_manual = _sticky_compaction_details(
-            thread_id,
-            sticky_branch,
-            context_policy = policy,
-            can_reset = can_reset,
-            compaction_headroom_ratio = ratio,
-            allow_summary_boundary = has_summary_branch,
-            recap = recap,
-        )
+        sticky, sticky_is_checkpoint, sticky_manual = last_cut(can_reset)
         if has_summary_branch and sticky:
             sticky = max(0, sticky - summary_covered)
     if (
@@ -34531,15 +34547,7 @@ def _fit_external_context(
         return messages, None, max_tokens
     if not (can_reset or replays_manual) and first_pass:
         # Recall below is inline and rolling (every evicting fit), so a checkpoint reset may not start.
-        sticky, sticky_is_checkpoint, _ = _sticky_compaction_details(
-            thread_id,
-            sticky_branch,
-            context_policy = policy,
-            can_reset = False,
-            compaction_headroom_ratio = ratio,
-            allow_summary_boundary = has_summary_branch,
-            recap = recap,
-        )
+        sticky, sticky_is_checkpoint, _ = last_cut(False)
         if has_summary_branch and sticky:
             sticky = max(0, sticky - summary_covered)
     anchors = (
@@ -34864,6 +34872,7 @@ async def _finish_external_compaction(
     branch: Optional[list[dict]] = None,
     tool_loop: bool = False,
     ask_in_place: Optional[Callable[[list[dict], int, float], Any]] = None,
+    last_cuts: Optional[dict] = None,
 ) -> tuple[list[dict], Optional[dict], Optional[int]]:
     """Summarise what the plan asked for (falling back to eviction when the call fails), then
     let the evicting fit catch whatever still does not fit. ``ask_in_place`` sends a request the
@@ -35044,6 +35053,7 @@ async def _finish_external_compaction(
             count_tokens = count,
             unsummarised = plan.messages,
             summary_covered = summary_covered,
+            last_cuts = last_cuts,
         )
         current = fitted
         if evicted and not plan.summarise:
@@ -35697,6 +35707,7 @@ async def _proxy_to_external_provider(
                     )
             written = []
             refits = {}
+            last_cuts = {}
             checkpoint_pass = {}
             codex_usage = None
             if studio_tool_payloads and _codex_window:
@@ -35747,6 +35758,7 @@ async def _proxy_to_external_provider(
                             can_reset = checkpoint and payload.tool_choice != "none",
                             replays_manual = checkpoint,
                             refits = refits,
+                            last_cuts = last_cuts,
                             count_tokens = _external_token_counter(fit_payload, tools, codex_usage),
                         )
                         if refused is None or (
@@ -35777,6 +35789,7 @@ async def _proxy_to_external_provider(
                         tools = tools,
                         branch = chat_messages,
                         tool_loop = bool(policy),
+                        last_cuts = last_cuts,
                     )
                     if plan.record:
                         written.append(plan.record)
@@ -36469,6 +36482,7 @@ async def _proxy_to_external_provider(
     # Managed local engines keep the evicting fit, with its /compact checkpoint epochs.
     _checkpoint_pass: dict = {}
     _recall_refits: dict = {}
+    _last_cuts: dict = {}
     # Set when the server refused the recall tool: its turns are refit with inline recall.
     _recall_withdrawn = False
     _first_payload = _evicting_payload
@@ -36495,6 +36509,7 @@ async def _proxy_to_external_provider(
             can_reset = not _rolling_only and not _calls_disabled and _model_can_reset,
             replays_manual = not _rolling_only,
             refits = _recall_refits,
+            last_cuts = _last_cuts,
             count_tokens = _external_token_counter(_first_payload, tools, _usage_anchor),
         )
         if _first_payload.compact_context:
@@ -36598,6 +36613,7 @@ async def _proxy_to_external_provider(
                 ask_in_place = (
                     _ask_in_place if provider_type in cloud_compaction.IN_PLACE_PROVIDERS else None
                 ),
+                last_cuts = _last_cuts,
             )
             if plan.record is not None:
                 _written_summaries.append(plan.record)
