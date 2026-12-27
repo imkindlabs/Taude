@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.input.TextFieldState
@@ -64,6 +65,7 @@ import app.bleep.data.changes
 import app.bleep.data.commitDiff
 import app.bleep.data.commitFiles
 import app.bleep.data.diff
+import app.bleep.data.fileText
 import app.bleep.data.git
 import app.bleep.data.gitDo
 import app.bleep.data.log
@@ -78,42 +80,16 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
-/** Lines of a change, with their numbers in the old and the new file. */
-class DiffLine(val kind: Char, val old: Int?, val new: Int?, val text: String)
-
-fun diffLines(diff: String): List<DiffLine> {
-    val out = ArrayList<DiffLine>()
-    var old = 0
-    var new = 0
-    var inside = false
-    for (line in diff.trimEnd('\n').split("\n")) {
-        val hunk = Regex("^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@ ?(.*)").find(line)
-        when {
-            hunk != null -> {
-                old = hunk.groupValues[1].toInt()
-                new = hunk.groupValues[2].toInt()
-                if (inside) out += DiffLine('@', null, null, hunk.groupValues[3])
-                inside = true
-            }
-            !inside -> {}
-            line.startsWith("+") -> out += DiffLine('+', null, new++, line.drop(1))
-            line.startsWith("-") -> out += DiffLine('-', old++, null, line.drop(1))
-            line.startsWith("\\") -> {}
-            else -> out += DiffLine(' ', old++, new++, line.drop(1))
-        }
-    }
-    return out
-}
-
 fun openChanges(app: Hub, place: app.bleep.nav.Place) {
     val project = app.remote.value?.talk(place.id)?.value?.head?.project ?: return
     if (project.code) app.stage.open { ChangesSheet(app, it, project.id, project.name) }
 }
 
-private fun refusal(no: Refused): String = when (no.code) {
+fun refusal(no: Refused): String = when (no.code) {
     "replying" -> "Wait until the model is done in this project."
     "busy" -> "Something else is using this folder. Try again in a moment."
     "changed" -> "The files changed meanwhile. Look at them again first."
+    "github" -> no.message ?: "GitHub said no."
     "identity" -> "Git doesn't know your name yet. Set it once in Bleep on your computer."
     "auth" -> "GitHub didn't accept the sign-in on your computer."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
@@ -123,7 +99,7 @@ private fun refusal(no: Refused): String = when (no.code) {
 
 private sealed interface Look2 {
     data object All : Look2
-    data class File(val path: String, val sha: String?) : Look2
+    data class File(val change: Change, val sha: String?) : Look2
     data class One(val commit: Commit) : Look2
     data object Branches : Look2
 }
@@ -159,7 +135,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
     }
     val goBack: (() -> Unit)? = if (at == Look2.All) null else ({ back() })
     when (val shown = at) {
-        is Look2.File -> Sheet(layer, shown.path.substringAfterLast('/'), full = true, onBack = goBack) { DiffView(app, project, shown.path, shown.sha) }
+        is Look2.File -> Sheet(layer, shown.change.path.substringAfterLast('/'), full = true, onBack = goBack) { FileView(app, project, shown.change, shown.sha) }
         is Look2.One -> Sheet(layer, shown.commit.subject, full = true, onBack = goBack) { CommitView(app, project, shown.commit) { open(Look2.File(it, shown.commit.sha)) } }
         Look2.Branches -> Sheet(layer, "Branches", full = true, onBack = goBack) { BranchList(app, project) { back(); tries++ } }
         Look2.All -> Sheet(layer, name, full = true, actions = {
@@ -168,6 +144,12 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
         }) {
             val changes = now
             if (changes?.repo == true) TwoWay("Now (${changes.changes.size})", "Before", past, { past = it }, Modifier.padding(horizontal = 16.dp))
+            if (changes != null && !past && changes.changes.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Words(if (changes.changes.size == 1) "1 file" else "${changes.changes.size} files", style = Type.small, color = look.soft)
+                Counts(changes.changes.sumOf { it.added ?: 0 }, changes.changes.sumOf { it.removed ?: 0 })
+                Spacer(Modifier.weight(1f))
+                Tap("Read them all") { app.stage.open { DiffSheet(app, it, project, branch = false) } }
+            }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                 when {
                     problem != null -> item { Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) } }
@@ -180,17 +162,17 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
                     }
                     changes.changes.isEmpty() -> item { Empty(Icons.Tick, "Everything is saved", "New changes show up here as soon as files change.", Modifier.padding(top = 60.dp)) }
                     else -> items(changes.changes, { it.path }) { change ->
-                        ChangeRow(change, if (state?.writable == true && remote?.mayAll == true) change.path !in left else null, { if (change.path in left) left -= change.path else left += change.path }) { open(Look2.File(change.path, null)) }
+                        ChangeRow(change, if (state?.writable == true && remote?.mayAll == true) change.path !in left else null, { if (change.path in left) left -= change.path else left += change.path }) { open(Look2.File(change, null)) }
                     }
                 }
             }
-            if (!past && state?.writable == true && remote?.mayAll == true && changes != null) SaveBox(app, project, state!!, changes.changes.filter { it.path !in left }) { left.clear(); tries++ }
+            if (!past && state?.writable == true && remote?.mayAll == true && changes != null) SaveBox(app, project, state!!, changes.changes.filter { it.path !in left }) { left.clear(); tries++; lookAtWorkAgain() }
             SheetEnd()
         }
     }
 }
 
-private fun signOf(change: Change): Pair<String, (Colors) -> Color> = when (change.status) {
+fun signOf(change: Change): Pair<String, (Colors) -> Color> = when (change.status) {
     "added", "untracked" -> "New" to { it.green }
     "deleted" -> "Gone" to { it.warn }
     "renamed" -> "Moved" to { it.blue }
@@ -217,8 +199,8 @@ private fun ChangeRow(change: Change, taken: Boolean?, onTake: () -> Unit, onCli
 
 @Composable
 fun Counts(added: Int?, removed: Int?) {
-    if ((added ?: 0) > 0) Words("+$added", Modifier.padding(start = 8.dp), Type.note.copy(fontFeatureSettings = "tnum"), look.green)
-    if ((removed ?: 0) > 0) Words("−$removed", Modifier.padding(start = 6.dp), Type.note.copy(fontFeatureSettings = "tnum"), look.warn)
+    if ((added ?: 0) > 0) Words("+$added", Modifier.padding(start = 8.dp), Type.small.copy(fontFeatureSettings = "tnum"), look.green)
+    if ((removed ?: 0) > 0) Words("−$removed", Modifier.padding(start = 6.dp), Type.small.copy(fontFeatureSettings = "tnum"), look.warn)
 }
 
 @Composable
@@ -269,7 +251,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
 
 private fun run2(app: Hub, work: suspend () -> Unit) = app.scope.launchSafely(work, { app.stage.say(it) }) {}
 
-private fun CoroutineScope.launchSafely(work: suspend () -> Unit, told: (String) -> Unit, end: () -> Unit) = launch {
+fun CoroutineScope.launchSafely(work: suspend () -> Unit, told: (String) -> Unit, end: () -> Unit) = launch {
     try {
         work()
     } catch (gone: CancellationException) {
@@ -284,12 +266,12 @@ private fun CoroutineScope.launchSafely(work: suspend () -> Unit, told: (String)
 }
 
 @Composable
-private fun ColumnScope.CommitView(app: Hub, project: String, commit: Commit, onFile: (String) -> Unit) {
+private fun ColumnScope.CommitView(app: Hub, project: String, commit: Commit, onFile: (Change) -> Unit) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val found by produceState<Changes?>(null, commit.sha) { value = runCatching { remote?.commitFiles(project, commit.sha) }.getOrNull() }
     Words("${commit.author} · ${ago(commit.date * 1000)} · ${commit.sha.take(7)}", Modifier.padding(start = 20.dp, bottom = 8.dp), Type.note, look.soft)
     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-        items(found?.changes ?: emptyList()) { ChangeRow(it, null, {}) { onFile(it.path) } }
+        items(found?.changes ?: emptyList()) { ChangeRow(it, null, {}) { onFile(it) } }
     }
     SheetEnd()
 }
@@ -312,34 +294,15 @@ private fun ColumnScope.BranchList(app: Hub, project: String, onDone: () -> Unit
     SheetEnd()
 }
 
-/** One file's change. Green and red stripes at the side say what came and went, also without the colours. */
+/** One file's change. */
 @Composable
-private fun ColumnScope.DiffView(app: Hub, project: String, path: String, sha: String?) {
+private fun ColumnScope.FileView(app: Hub, project: String, change: Change, sha: String?) {
     val remote by app.remote.collectAsStateWithLifecycle()
-    var note by remember(path) { mutableStateOf("Loading") }
-    val colors = look
-    val lines by produceState<List<Pair<DiffLine, AnnotatedString>>?>(null, path, sha, remote, colors) {
-        val got = try { if (sha == null) remote?.diff(project, path) else remote?.commitDiff(project, sha, path) } catch (gone: CancellationException) { throw gone } catch (no: java.io.IOException) { note = no.message ?: "Not loaded"; null } ?: return@produceState
-        if (got.binary) { note = "This is not a text file."; return@produceState }
-        value = diffLines(got.diff).map { it to coloured(it.text, path.substringAfterLast('.', ""), colors) }
-        if (value.isNullOrEmpty()) { note = "Only its name or its rights changed."; value = null }
-    }
-    val across = rememberScrollState()
-    val wrap = LocalReading.current.wrap
-    Words(path, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp), Type.tiny.copy(fontFamily = Mono), look.soft)
-    val shown = lines
-    if (shown == null) Words(note, Modifier.weight(1f).padding(20.dp), Type.small, look.soft)
-    else LazyColumn(Modifier.weight(1f).fillMaxWidth().background(look.code).keepsDrag(), contentPadding = PaddingValues(vertical = 8.dp)) {
-        items(shown.size) { i ->
-            val (line, text) = shown[i]
-            if (line.kind == '@') Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(look.card).padding(horizontal = 14.dp, vertical = 5.dp)) { Words(line.text.ifBlank { "Further down" }, style = Type.tiny.copy(fontFamily = Mono), color = look.soft, lines = 1) }
-            else Row(Modifier.fillMaxWidth().background(when (line.kind) { '+' -> look.added; '-' -> look.removed; else -> Color.Transparent }).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                Box(Modifier.width(3.dp).fillMaxHeight().background(when (line.kind) { '+' -> look.green; '-' -> look.warn; else -> Color.Transparent }))
-                Words("${line.new ?: line.old}", Modifier.width(44.dp).padding(end = 8.dp), Type.code.copy(fontSize = 11.sp), look.faint, 1, androidx.compose.ui.text.style.TextAlign.End)
-                Words(if (line.kind == ' ') " " else line.kind.toString(), Modifier.width(14.dp), Type.code, when (line.kind) { '+' -> look.green; '-' -> look.warn; else -> look.faint })
-                BasicText(text, if (wrap) Modifier.padding(end = 10.dp) else Modifier.horizontalScroll(across), Type.code.copy(color = look.ink), softWrap = wrap)
-            }
-        }
-    }
+    DiffList(
+        app, remember(change) { listOf(change) }, rememberLazyListState(),
+        { path -> if (sha == null) remote?.diff(project, path) else remote?.commitDiff(project, sha, path) },
+        // Of an older step only the change itself is at hand.
+        if (sha == null) ({ path -> remote?.fileText(project, path)?.text.orEmpty() }) else null,
+    )
     SheetEnd()
 }

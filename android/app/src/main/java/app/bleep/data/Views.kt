@@ -25,6 +25,29 @@ data class Ask(
     val paths: JsonObject? = null,
 )
 
+/** A pull request on GitHub. */
+@Immutable
+@Serializable
+data class Pull(
+    val number: Int = 0,
+    val state: String = OPEN,
+    val added: Int? = null,
+    val removed: Int? = null,
+    val title: String = "",
+    val url: String = "",
+    val head: String? = null,
+    val base: String? = null,
+    val sha: String? = null,
+    val repository: String = "",
+) {
+    companion object {
+        const val OPEN = "open"
+        const val DRAFT = "draft"
+        const val MERGED = "merged"
+        const val CLOSED = "closed"
+    }
+}
+
 @Immutable
 @Serializable
 data class Row(
@@ -44,6 +67,7 @@ data class Row(
     val waiting: Int = 0,
     /** Somebody stopped its last answer, here or on the computer. */
     val stopped: Boolean = false,
+    val pull: Pull? = null,
 ) {
     companion object {
         const val IDLE = "idle"

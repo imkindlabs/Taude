@@ -20,6 +20,8 @@ data class Settings(
     val sendAtOnce: Boolean = false,
     val showThinking: Boolean = false,
     val wrapCode: Boolean = false,
+    /** Plus and minus next to the numbers of changed lines. */
+    val signs: Boolean = false,
     val codeSize: Int = 13,
     val tellDone: Boolean = true,
     val tellAsk: Boolean = true,
@@ -33,7 +35,8 @@ data class Settings(
     val mode: String = "auto",
     val search: Boolean = false,
     val project: String? = null,
-    val groupByProject: Boolean = false,
+    /** How the list of sessions is grouped: date, status, project or none. */
+    val group: String = "date",
     /** The computer in use, or [Direct.KEY] for chats on this phone. */
     val source: String? = null,
 )

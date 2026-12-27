@@ -8,10 +8,15 @@ import app.bleep.data.ImageState
 import app.bleep.data.Machine
 import app.bleep.data.Model
 import app.bleep.data.Models
+import app.bleep.data.Pull
+import app.bleep.data.Row
 import app.bleep.data.Running
 import app.bleep.data.settle
 import app.bleep.line.Line
-import app.bleep.ui.diffLines
+import app.bleep.ui.Piece
+import app.bleep.ui.diffPieces
+import app.bleep.ui.grouped
+import app.bleep.ui.opened
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -78,10 +83,37 @@ class PagesTest {
         assertEquals(4.0, state.defaults?.steps!!, 0.0)
     }
 
+    private fun said(pieces: List<Piece>) = pieces.map { if (it is Piece.Same) "same ${it.from}..${it.to ?: ""} ${it.shift}" else (it as Piece.Shown).line.run { "$kind $old $new $text" } }
+
     @Test
-    fun `lines of a change keep their numbers`() {
-        val lines = diffLines("diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1,3 +1,3 @@\n one\n-two\n+zwei\n three\n@@ -20 +20,2 @@ fun x()\n twenty\n+more\n\\ No newline at end of file\n")
-        assertEquals(listOf("  1 1 one", "- 2 null two", "+ null 2 zwei", "  3 3 three", "@ null null fun x()", "  20 20 twenty", "+ null 21 more"), lines.map { "${it.kind} ${it.old} ${it.new} ${it.text}" })
-        assertTrue(diffLines("").isEmpty())
+    fun `lines of a change keep their numbers, and what is left out is counted`() {
+        val change = "diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -12,2 +12,2 @@\n one\n-two\n+zwei\n@@ -20 +20,4 @@ fun x()\n+more\n a\n b\n c\n"
+        assertEquals(listOf("same 1..11 0", "  12 12 one", "- 13 null two", "+ null 13 zwei", "same 14..19 0", "+ null 20 more", "  20 21 a", "  21 22 b", "  22 23 c", "same 24.. -1"), said(diffPieces(change)))
+        assertTrue(diffPieces("").isEmpty())
+        // A new file has nothing before it, and a line put at the top none either.
+        assertEquals(listOf("+ null 1 hi"), said(diffPieces("@@ -0,0 +1,1 @@\n+hi")))
+    }
+
+    @Test
+    fun `lines that stayed the same open next to the change first`() {
+        val file = List(200) { "line ${it + 1}" }
+        val top = listOf<Piece>(Piece.Same(1, 150, 2)).opened(0, file)
+        assertEquals("same 1..110 2", said(top).first())
+        assertEquals("  113 111 line 111", said(top)[1])
+        val end = listOf<Piece>(Piece.Same(100, null, 0)).opened(0, file)
+        assertEquals("  100 100 line 100", said(end).first())
+        assertEquals("same 140.. 0", said(end).last())
+        assertEquals(6, listOf<Piece>(Piece.Same(14, 19, 0)).opened(0, file).size)
+        // The file ended where git stopped showing it.
+        assertTrue(listOf<Piece>(Piece.Same(201, null, 0)).opened(0, file).isEmpty())
+    }
+
+    @Test
+    fun `what needs somebody stands first, however the rest is grouped`() {
+        val rows = listOf(Row("a", state = Row.ASK), Row("b", pull = Pull(1, Pull.MERGED)), Row("c", pull = Pull(2)), Row("d", state = Row.WORK), Row("e", pinned = true, project = "p"), Row("f", project = "p"))
+        fun by(how: String) = grouped(rows, how, mapOf("p" to "shop")).map { (name, list) -> name + list.joinToString("") { it.id } }
+        assertEquals(listOf("Needs youa", "Workingd", "Pull request openc", "Mergedb", "Doneef"), by("status"))
+        assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Otherbc", "shopf"), by("project"))
+        assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Recentbcf"), by("none"))
     }
 }

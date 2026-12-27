@@ -207,6 +207,8 @@ fun ChatPage(app: Hub, place: Place) {
             }
         }
     }
+    val project = talk.head?.project?.takeIf { it.code }
+    val work = workOf(app, thread, project, talk.run != null || mine.isNotEmpty())
     val page = look.page
     val under = with(density) { frame.covered.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
@@ -229,10 +231,11 @@ fun ChatPage(app: Hub, place: Place) {
                 Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading what was before" else "There is more before this", style = Type.note, color = look.soft) }
             }
             items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit -> BitView(app, place, bit, talk.head?.mode, widest) }
+            if (work != null && project != null && !shown.isNullOrEmpty()) item("work", "work") { WorkChip(app, thread, project, work) }
         }
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))
         AnimatedVisibility(
-            away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomCenter).padding(bottom = under - 8.dp),
+            away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomCenter).padding(bottom = (under - 8.dp).coerceAtLeast(0.dp)),
             enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.8f), exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
         ) {
             Box {

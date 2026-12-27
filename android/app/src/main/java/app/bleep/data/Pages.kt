@@ -3,6 +3,7 @@
 
 package app.bleep.data
 
+import app.bleep.line.Line
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.put
@@ -37,7 +38,7 @@ data class FileHits(val results: List<FileHit> = emptyList())
 data class Change(val path: String, val status: String = "modified", val oldPath: String? = null, val added: Int? = null, val removed: Int? = null)
 
 @Serializable
-data class Changes(val repo: Boolean = false, val branch: String? = null, val changes: List<Change> = emptyList(), val truncated: Boolean = false)
+data class Changes(val repo: Boolean = false, val branch: String? = null, val base: String? = null, val changes: List<Change> = emptyList(), val truncated: Boolean = false)
 
 @Serializable
 data class Diff(val diff: String = "", val binary: Boolean = false, val truncated: Boolean = false)
@@ -115,20 +116,66 @@ data class LibraryItem(
 @Serializable
 data class Library(val items: List<LibraryItem> = emptyList())
 
+/** What the work in a chat's folder comes to, and the pull request it went into. */
+@Serializable
+data class Work(
+    val repo: Boolean = false,
+    val branch: String? = null,
+    val base: String? = null,
+    val files: Int = 0,
+    val added: Int = 0,
+    val removed: Int = 0,
+    /** Files that are not saved yet. */
+    val changed: Int = 0,
+    val head: String? = null,
+    val repository: String? = null,
+    val pull: Pull? = null,
+    /** Why no pull request can be opened: main, no_github, not_connected, nothing_saved. */
+    val why: String? = null,
+    val ready: Ready? = null,
+) {
+    /** What a new pull request would start with. */
+    @Serializable
+    data class Ready(val title: String = "", val text: String = "", val url: String = "", val sends: Boolean = false)
+}
+
 private fun project(id: String) = "/api/chat/projects/${id.inPath()}"
 
 suspend fun Remote.machine(): Machine = ask("GET", "/api/linked/machine")
 suspend fun Remote.files(project: String, path: String): FileList = ask("GET", "${project(project)}/files?path=${path.inQuery()}")
 suspend fun Remote.findFiles(project: String, words: String): FileHits = ask("GET", "${project(project)}/files/search?q=${words.inQuery()}")
 suspend fun Remote.fileText(project: String, path: String) = call("GET", "${project(project)}/files/content?path=${path.inQuery()}")
-suspend fun Remote.changes(project: String): Changes = ask("GET", "${project(project)}/changes")
-suspend fun Remote.diff(project: String, path: String): Diff = ask("GET", "${project(project)}/changes/diff?path=${path.inQuery()}")
+suspend fun Remote.changes(project: String, branch: Boolean = false): Changes = ask("GET", "${project(project)}/changes?counts=true&scope=${if (branch) "branch" else "uncommitted"}")
+suspend fun Remote.diff(project: String, path: String, branch: Boolean = false): Diff = ask("GET", "${project(project)}/changes/diff?path=${path.inQuery()}&scope=${if (branch) "branch" else "uncommitted"}")
 suspend fun Remote.git(project: String): GitState = ask("GET", "${project(project)}/git")
 suspend fun Remote.log(project: String, skip: Int = 0): Log = ask("GET", "${project(project)}/git/log?skip=$skip&limit=40")
 suspend fun Remote.commitFiles(project: String, sha: String): Changes = ask("GET", "${project(project)}/git/commits/$sha")
 suspend fun Remote.commitDiff(project: String, sha: String, path: String): Diff = ask("GET", "${project(project)}/git/commits/$sha/diff?path=${path.inQuery()}")
 suspend fun Remote.branches(project: String): Branches = ask("GET", "${project(project)}/git/branches")
 suspend fun Remote.gitDo(project: String, what: String, body: String = "{}") = call("POST", "${project(project)}/git/$what", body)
+suspend fun Remote.work(project: String, thread: String): Work = ask("GET", "${project(project)}/git/pull-request?thread_id=${thread.inQuery()}")
+
+suspend fun Remote.openPull(project: String, thread: String, work: Work, title: String, text: String, draft: Boolean): Pull = Line.json.decodeFromString(
+    call("POST", "${project(project)}/git/pull-request", body {
+        put("title", title)
+        put("text", text)
+        put("base", work.base)
+        put("head", work.head)
+        put("url", work.ready?.url)
+        put("draft", draft)
+        put("thread_id", thread)
+    }).text,
+)
+
+suspend fun Remote.mergePull(project: String, pull: Pull, method: String): Pull = Line.json.decodeFromString(
+    call("POST", "${project(project)}/git/pull-request/merge", body {
+        put("repository", pull.repository)
+        put("number", pull.number)
+        put("sha", pull.sha)
+        put("method", method)
+    }).text,
+)
+
 suspend fun Remote.imageState(): ImageState = ask("GET", "/api/inference/images/status")
 suspend fun Remote.imageJobs(): ImageJobs = ask("GET", "/api/inference/images/queue")
 suspend fun Remote.gallery(skip: Int): Gallery = ask("GET", "/api/inference/images/gallery?limit=60&offset=$skip")
