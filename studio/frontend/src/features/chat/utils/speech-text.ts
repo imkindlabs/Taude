@@ -13,6 +13,7 @@ import { defaultRehypePlugins } from "streamdown";
 import { normalizeEscapedInlineMath } from "../../../lib/escaped-inline-math.ts";
 import { preprocessLaTeX } from "../../../lib/latex.ts";
 import { stripAudioPlayerTags } from "./audio-player-tag.ts";
+import { blockAsWords, codeAsWords, proseAsWords } from "./spoken-words.ts";
 
 // Tags the chat renders; any other `<tag>` (`Vec<T>`, `<script>`) stays on the page as text.
 const SCHEMA_TAGS = new Set(
@@ -50,8 +51,17 @@ function removeTtsEmojis(text: string): string {
     : cleaned;
 }
 
-/** The words a markdown reply shows, for read-aloud: voices speak raw markup ("asterisk asterisk", #12547). */
+// A longer table is there to be looked at.
+const SPOKEN_ROWS = 6;
+
+/** The words of a markdown reply, for read-aloud: voices speak raw markup ("asterisk asterisk", #12547). Code and
+ *  long tables are passed over, as somebody telling you about it would, unless there is nothing else to say. */
 export function markdownToSpeechText(markdown: string): string {
+  const told = spokenBlocks(markdown, true);
+  return /[\p{L}\p{N}]/u.test(told) ? proseAsWords(told) : spokenBlocks(markdown, false);
+}
+
+function spokenBlocks(markdown: string, told: boolean): string {
   const reply = stripAudioPlayerTags(markdown);
   let root: Root;
   try {
@@ -71,6 +81,7 @@ export function markdownToSpeechText(markdown: string): string {
       node,
       node.type === "footnoteDefinition" ? notes : out,
       false,
+      told,
     );
   }
   return removeTtsEmojis(
@@ -82,6 +93,7 @@ function collectBlocks(
   node: RootContent,
   out: string[],
   inList: boolean,
+  told: boolean,
 ): void {
   switch (node.type) {
     case "paragraph":
@@ -92,12 +104,13 @@ function collectBlocks(
       out.push(sentence(inline(node)));
       return;
     case "code":
-      out.push(node.value);
+      out.push(told ? sentence(blockAsWords(node.value)) : node.value);
       return;
     case "math":
       out.push(mathToSpeech(node.value));
       return;
     case "table":
+      if (told && node.children.length > SPOKEN_ROWS) return;
       for (const row of node.children) {
         const cells = row.children.map((cell) => removeTtsEmojis(inline(cell)));
         if (cells.some((cell) => cell.trim())) {
@@ -120,12 +133,12 @@ function collectBlocks(
     case "yaml":
       return;
     case "listItem":
-      for (const child of node.children) collectBlocks(child, out, true);
+      for (const child of node.children) collectBlocks(child, out, true, told);
       return;
     default:
       if ("children" in node) {
         for (const child of node.children) {
-          collectBlocks(child as RootContent, out, inList);
+          collectBlocks(child as RootContent, out, inList, told);
         }
       }
   }
@@ -134,8 +147,9 @@ function collectBlocks(
 function inline(node: Nodes): string {
   switch (node.type) {
     case "text":
-    case "inlineCode":
       return node.value;
+    case "inlineCode":
+      return codeAsWords(node.value);
     case "inlineMath":
       return mathToSpeech(node.value);
     case "break":

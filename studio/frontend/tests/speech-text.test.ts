@@ -35,11 +35,42 @@ test("links and images read as their text, not their URLs", () => {
   );
 });
 
-test("code keeps its content but drops the fences", () => {
+test("a short command is read, a longer block passed over, unless it is all there is", () => {
   assert.equal(
     markdownToSpeechText("Run this:\n\n```bash\npip install unsloth\n```"),
-    "Run this:\npip install unsloth",
+    "Run this:\npip install unsloth.",
   );
+  const block = "```python\nfor i in range(3):\n    print(i)\n```";
+  assert.equal(markdownToSpeechText(`Here it is.\n\n${block}\n\nIt counts to two.`), "Here it is.\nIt counts to two.");
+  assert.equal(markdownToSpeechText(block), "for i in range(3):\n    print(i)");
+});
+
+test("code in a sentence is said as somebody would name it", () => {
+  const cases: [string, string][] = [
+    ["I changed `src/shop/cart.py:14-20`.", "I changed cart.py."],
+    ["`C:\\LLM\\app\\user_store.ts` is new.", "user store dot ts is new."],
+    ["`parseUserInput()` and `user_total` stay.", "parse user input and user total stay."],
+    ["It is on `fix/sweet-gates`.", "It is on sweet gates."],
+    ["Type `/rewind` first.", "Type /rewind first."],
+  ];
+  for (const [written, said] of cases) assert.equal(markdownToSpeechText(written), said);
+  assert.doesNotMatch(markdownToSpeechText("It's commit `cf22118` now."), /cf22118/);
+});
+
+test("addresses are named by their site, and signs and units are words in English only", () => {
+  assert.equal(markdownToSpeechText("See https://www.github.com/ada/shop/pull/170?x=1 for more."), "See github dot com for more.");
+  assert.equal(
+    markdownToSpeechText("It is ~3× faster now (120 ms → 40 ms) and writes 47 tok/s."),
+    "It is about 3 times faster now (120 milliseconds to 40 milliseconds) and writes 47 tokens per second.",
+  );
+  assert.equal(markdownToSpeechText("This is in `cart.py`, e.g. version 2.7.3."), "This is in cart dot py, e.g. version 2.7.3.");
+  assert.equal(markdownToSpeechText("Jetzt nur noch 40 ms → schneller."), "Jetzt nur noch 40 ms → schneller.");
+});
+
+test("a table of a few rows is read, a long one is there to be looked at", () => {
+  const table = (rows: number) => `| A | B |\n|---|---|\n${"| 1 | 2 |\n".repeat(rows)}`;
+  assert.equal(markdownToSpeechText(`Look:\n\n${table(2)}`), "Look:\nA, B.\n1, 2.\n1, 2.");
+  assert.equal(markdownToSpeechText(`Look:\n\n${table(9)}`), "Look:");
 });
 
 test("blockquotes, rules, tables and html are read as plain text", () => {
