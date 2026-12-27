@@ -6,7 +6,7 @@ import type { Level, LinkedDevice } from "./api";
 export const LEVELS: { id: Level; name: string; text: string }[] = [
   { id: "watch", name: "Look", text: "Read chats and watch the model work." },
   { id: "chat", name: "Chat", text: "Also write messages and answer the model's questions." },
-  { id: "full", name: "Everything", text: "Also start and stop models, commit and push." },
+  { id: "full", name: "Everything", text: "Also start and stop models, commit, push and open the websites you are building." },
 ];
 
 const MINUTE = 60_000;
