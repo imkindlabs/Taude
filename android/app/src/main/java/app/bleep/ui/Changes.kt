@@ -26,8 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +51,9 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,10 +69,12 @@ import app.bleep.data.branches
 import app.bleep.data.changes
 import app.bleep.data.commitDiff
 import app.bleep.data.commitFiles
+import app.bleep.data.commitWords
 import app.bleep.data.diff
 import app.bleep.data.fileText
 import app.bleep.data.git
 import app.bleep.data.gitDo
+import app.bleep.data.gitName
 import app.bleep.data.log
 import app.bleep.line.Line
 import app.bleep.line.Refused
@@ -90,10 +97,11 @@ fun refusal(no: Refused): String = when (no.code) {
     "busy" -> "Something else is using this folder. Try again in a moment."
     "changed" -> "The files changed meanwhile. Look at them again first."
     "github" -> no.message ?: "GitHub said no."
-    "identity" -> "Git doesn't know your name yet. Set it once in Bleep on your computer."
+    "identity" -> "Git needs a name and a real e-mail address."
     "auth" -> "GitHub didn't accept the sign-in on your computer."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
     "conflicts" -> "Both sides changed the same lines. Solve that on your computer."
+    "no_model", "not_loaded" -> "No model is running on your computer."
     else -> no.message ?: "That didn't work."
 }
 
@@ -229,12 +237,17 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
         if (chosen.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Field(words, "What changed, in a few words", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
-                IconButton(Icons.Pen, "Suggest words", { run2(app) { remote?.gitDo(project, "draft", body { put("paths", paths) })?.let { answer -> Line.json.decodeFromString<JsonObject>(answer.text)["text"]?.let { (it as? JsonPrimitive)?.contentOrNull }?.let(words::setTextAndPlaceCursorAtEnd) } } }, Modifier.padding(start = 4.dp), color = look.soft)
+                var thinking by remember { mutableStateOf(false) }
+                IconButton(Icons.Spark, if (thinking) "The model is thinking of words" else "Suggest words", {
+                    thinking = true
+                    app.scope.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
+                }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             if (chosen.isNotEmpty()) WideButton(if (busy) "Saving" else if (chosen.size == 1) "Save 1 file" else "Save ${chosen.size} files", {
-                run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Saved") }
+                fun save() = run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Saved") }
+                if (state.identity) save() else app.stage.open { NameSheet(app, it, project) { save() } }
             }, Modifier.weight(1f), Look3.MAIN, !busy && words.text.isNotBlank() && state.replying.isEmpty(), height = 44.dp)
             if (state.remote != null && state.incoming > 0) WideButton("Get ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
             if (state.remote != null && state.ahead > 0 && state.branch != null && state.head != null && state.remoteUrl != null) WideButton(if (chosen.isEmpty()) "Send ${state.ahead} to GitHub" else "Send ${state.ahead}", {
@@ -248,6 +261,40 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
         if (chosen.isEmpty() && (state.remote == null || state.ahead == 0 && state.incoming == 0)) Words(if (state.remote == null) "Nothing to save. This project has no GitHub address." else "Nothing to save or send.", Modifier.padding(4.dp), Type.note, look.soft)
     }
 }
+
+/** Git puts a name on every saved step. It is asked once, at the moment it is needed, and then the saving goes on. */
+@Composable
+private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val name = remember { TextFieldState() }
+    val mail = remember { TextFieldState() }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    fun ready() = name.text.isNotBlank() && MAIL.matches(mail.text.trim())
+    fun keep() {
+        if (!ready() || busy) return
+        busy = true
+        problem = null
+        app.scope.launchSafely({
+            remote?.gitName(project, name.text.toString().trim(), mail.text.toString().trim())
+            layer.close()
+            then()
+        }, { problem = it }) { busy = false }
+    }
+    Sheet(layer, "Your name on this work") {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
+            Words("Every saved step says who made it. Your computer's git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
+            Field(name, "Name", Modifier.fillMaxWidth(), options = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next), fill = look.card)
+            Field(mail, "E-mail", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), onDone = { keep() }, fill = look.card)
+            Words("Both can be seen by everyone who can see the project on GitHub. This is only for this project.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
+            problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
+            WideButton(if (busy) "Saving" else "Keep it and save", { keep() }, Modifier.fillMaxWidth(), Look3.MAIN, ready() && !busy)
+        }
+        SheetEnd()
+    }
+}
+
+private val MAIL = Regex("""[^\s@<>]+@[^\s@<>]+""")
 
 private fun run2(app: Hub, work: suspend () -> Unit) = app.scope.launchSafely(work, { app.stage.say(it) }) {}
 

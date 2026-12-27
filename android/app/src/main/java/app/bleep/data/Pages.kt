@@ -153,7 +153,16 @@ suspend fun Remote.commitFiles(project: String, sha: String): Changes = ask("GET
 suspend fun Remote.commitDiff(project: String, sha: String, path: String): Diff = ask("GET", "${project(project)}/git/commits/$sha/diff?path=${path.inQuery()}")
 suspend fun Remote.branches(project: String): Branches = ask("GET", "${project(project)}/git/branches")
 suspend fun Remote.gitDo(project: String, what: String, body: String = "{}") = call("POST", "${project(project)}/git/$what", body)
+suspend fun Remote.gitName(project: String, name: String, mail: String) = call("PUT", "${project(project)}/git/identity", body { put("name", name); put("email", mail) })
 suspend fun Remote.work(project: String, thread: String): Work = ask("GET", "${project(project)}/git/pull-request?thread_id=${thread.inQuery()}")
+
+/** A name for the changes in these files, from the model that answers new chats. */
+suspend fun Remote.commitWords(project: String, paths: List<String>, model: String?): String = Line.json.decodeFromString<Words>(
+    call("POST", "/api/linked/words", body { put("project", project); put("paths", kotlinx.serialization.json.JsonArray(paths.map { kotlinx.serialization.json.JsonPrimitive(it) })); put("model", model) }).text,
+).text
+
+@Serializable
+private data class Words(val text: String = "")
 
 suspend fun Remote.openPull(project: String, thread: String, work: Work, title: String, text: String, draft: Boolean): Pull = Line.json.decodeFromString(
     call("POST", "${project(project)}/git/pull-request", body {

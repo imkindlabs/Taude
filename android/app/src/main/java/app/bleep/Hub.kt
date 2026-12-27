@@ -463,6 +463,10 @@ class Hub(val app: Application) {
         delivering[id] = job
     }
 
+    /** The model a new chat would get, by its name; null is the one that runs on the computer. */
+    fun modelForNew(source: Source): String? =
+        source.models.value.settle(settings.value.model, source.home.value.model ?: source.models.value.now, fresh = true)?.id
+
     /** The picked model when it can still answer, and the running one when it can't. */
     private fun modelFor(out: Outgoing, source: Source): String? {
         val own = source.talk(out.thread).value.head?.model?.takeIf(::isConnection)
