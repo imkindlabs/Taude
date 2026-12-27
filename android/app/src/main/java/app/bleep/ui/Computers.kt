@@ -247,12 +247,13 @@ private fun Gauge(name: String, used: Double, total: Double, note: String?) = Co
 fun ComputersSheet(app: Hub, layer: Layer) {
     val all by app.computers.collectAsStateWithLifecycle()
     val now by app.remote.collectAsStateWithLifecycle()
+    val reach = now?.reach?.collectAsStateWithLifecycle()?.value
     Sheet(layer, "Computers") {
         Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(16.dp)) {
             Group {
                 all.forEach { computer ->
                     val here = computer.id == now?.id
-                    Line(computer.name, detail = if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}" else null, icon = Icons.Computer, color = if (here) look.blue else look.ink,
+                    Line(computer.name, detail = if (here && reach == Reach.HERE) "Connected" else if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}" else null, icon = Icons.Computer, color = if (here) look.blue else look.ink,
                         onClick = { app.use(computer); layer.close() }, end = { if (here) Sign(Icons.Tick, color = look.blue, size = 18.dp) })
                 }
                 Line("Link another computer", icon = Icons.Plus, value = "", onClick = { layer.close(); app.stage.open { LinkSheet(app, it) } })
