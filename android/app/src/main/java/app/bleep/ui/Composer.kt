@@ -3,23 +3,24 @@
 
 package app.bleep.ui
 
-import app.bleep.text.Markdown
-import app.bleep.data.stopped
-import androidx.compose.foundation.content.hasMediaType
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -29,6 +30,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.content.MediaType
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +73,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -78,6 +81,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -86,6 +90,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
@@ -94,8 +99,6 @@ import app.bleep.data.Draft
 import app.bleep.data.DraftPicture
 import app.bleep.data.Home
 import app.bleep.data.Model
-import app.bleep.data.isConnection
-import app.bleep.data.settle
 import app.bleep.data.Part
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
@@ -105,7 +108,11 @@ import app.bleep.data.Talk
 import app.bleep.data.ThreadHead
 import app.bleep.data.Waiting
 import app.bleep.data.body
+import app.bleep.data.isConnection
+import app.bleep.data.settle
+import app.bleep.data.stopped
 import app.bleep.nav.Place
+import app.bleep.text.Markdown
 import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -157,7 +164,10 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
         AnimatedVisibility(ask != null, enter = expandVertically(spring(0.85f, 500f), Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
             last?.let { AskCard(app, it, place.id, talk.head?.project?.name, null, Modifier.padding(bottom = 8.dp)) }
         }
-        if (!open && place.tab == Tabs.CODE || place.kind == Place.PROJECT) ProjectChips(app, place, home)
+        if (!open && place.tab == Tabs.CODE || place.kind == Place.PROJECT) {
+            // Where the work happens belongs to a message, so it comes with writing one.
+            AnimatedVisibility(LocalFrame.current.writing, enter = expandVertically(spring(0.9f, 500f), Alignment.Bottom) + fadeIn(), exit = shrinkVertically(spring(0.95f, 600f), Alignment.Bottom) + fadeOut()) { ProjectChips(app, place, home) }
+        }
         Composer(app, place, talk, ask)
     }
 }
@@ -283,8 +293,10 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val starting by app.starting.collectAsStateWithLifecycle()
     val mayWrite = remote?.mayWrite != false
     val ears = rememberEars(app)
-    val folded = frame.reading && draft.empty && ask == null && !focused && !ears.on
-    val fold by animateFloatAsState(if (folded) 1f else 0f, spring(0.92f, 520f), label = "fold")
+    // One line until something is written, then the words get a line of their own.
+    val wide = focused || !draft.empty || ask != null || ears.on
+    val grown by animateFloatAsState(if (wide) 1f else 0f, spring(0.92f, 480f), label = "grown")
+    LaunchedEffect(focused || !draft.empty || ears.on) { frame.writing = focused || !draft.empty || ears.on }
     val context = LocalContext.current
 
     val box = rememberAnchor()
@@ -318,42 +330,31 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         keys.clearFocus()
     }
 
-    Column(
-        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line).writesInto(focus, mayWrite)
-            .contentReceiver { content ->
-                if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
-                content.consume { item ->
-                    val uri = item.uri ?: return@consume false
-                    app.act { val picture = app.takePicture(uri); app.draft(key) { it.copy(pictures = it.pictures + picture) } }
-                    true
+    fun keepWords() {
+        feel.tick()
+        ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) } }
+    }
+    val hint = when {
+        !mayWrite -> "This phone may only look"
+        ears.on -> "Listening"
+        ask != null -> "Or say what to do instead"
+        working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
+        open -> "Reply"
+        place.tab == Tabs.CODE -> "Start a session"
+        else -> "Ask anything"
+    }
+    Layout(
+        content = {
+            // Over the words: what goes with the message.
+            Column {
+                Attachments(app, key, draft)
+                if (choice.connection.not() && !choice.sees && draft.pictures.isNotEmpty()) {
+                    Words("${choice.name} can't see pictures. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
                 }
-            }
-            .padding(4.dp),
-    ) {
-        // Everything over the row of buttons: it folds away while the person reads.
-        Column(
-            Modifier.fillMaxWidth().clipToBounds().layout { item, room ->
-                val placed = item.measure(room)
-                val tall = (placed.height * (1f - fold)).roundToInt()
-                layout(placed.width, tall) { placed.place(0, tall - placed.height) }
-            }.graphicsLayer { alpha = 1f - fold },
-        ) {
-            Attachments(app, key, draft)
-            if (choice.connection.not() && !choice.sees && draft.pictures.isNotEmpty()) {
-                Words("${choice.name} can't see pictures. Choose a model that can.", Modifier.padding(horizontal = 12.dp, vertical = 4.dp), Type.note, colors.warn)
-            }
-            val hint = when {
-                !mayWrite -> "This phone may only look"
-                ears.on -> "Listening"
-                ask != null -> "Or say what to do instead"
-                working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
-                open -> "Reply"
-                place.tab == Tabs.CODE -> "Start a session"
-                else -> "Ask anything"
             }
             BasicTextField(
                 text,
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp).focusRequester(focus)
+                Modifier.focusRequester(focus)
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) frame.reading = false }
                     .onPreviewKeyEvent {
                         // Only a real keyboard sends with Enter; on the screen it makes a new line.
@@ -366,67 +367,102 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 lineLimits = TextFieldLineLimits.MultiLine(1, 7),
                 decorator = TextFieldDecorator { inner ->
                     Box {
-                        if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink)
+                        if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink, lines = if (wide) Int.MAX_VALUE else 1)
                         inner()
                     }
                 },
             )
-        }
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (ears.on) {
-                Slot { IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }) }
-                Wave(ears, Modifier.weight(1f).height(28.dp).padding(horizontal = 8.dp))
-                Slot { IconButton(Icons.Tick, "Keep the text", { feel.tick(); ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) } } }) }
-            } else {
-                Slot { IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, enabled = mayWrite, iconSize = 22.dp) }
-                val name = rememberAnchor()
-                Row(
-                    Modifier.weight(1f).height(40.dp).anchor(name).clip(SmallBox).clickable(role = Role.Button) {
-                        app.stage.open { ModelWindow(app, it, box, place) }
-                    }.padding(horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lines = 1)
-                    if (choice.stopped != null) Words(if (starting?.id == choice.stopped.id) "Starting" else "Not running", Modifier.padding(start = 6.dp), Type.small, colors.soft, 1)
-                    if (choice.effort != null) {
-                        val highest = choice.levels.size > 2 && choice.effort == choice.levels.last()
-                        Words(effortName(choice.effort, choice.levels), Modifier.padding(start = 6.dp), Type.small, if (highest) colors.logo else colors.soft, 1)
-                    }
-                }
-                Slot { IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, enabled = mayWrite) }
-            }
-            AnimatedVisibility(working, enter = fadeIn() + scaleIn(initialScale = 0.7f), exit = fadeOut() + scaleOut(targetScale = 0.7f)) {
-                Slot {
+            if (ears.on) IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }, fill = colors.raised)
+            else IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, fill = colors.raised, enabled = mayWrite, iconSize = 22.dp)
+            if (ears.on) Wave(ears, Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 6.dp)) else ModelName(app, place, choice, starting?.id, wide, grown, box)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (ears.on) IconButton(Icons.Tick, "Keep the text", ::keepWords, fill = colors.raised)
+                else IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
+                AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                     Box(
-                        Modifier.size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
+                        Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
                             feel.catch()
                             app.act { run?.let { app.sourceOf(place.id)?.stop(place.id, it) } }
                         }.semantics { contentDescription = "Stop" },
                         Alignment.Center,
-                    ) { Box(Modifier.size(12.dp).clip(RoundedCornerShape(2.dp)).background(if (run != null) colors.ink else colors.faint)) }
+                    ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(if (run != null) colors.ink else colors.faint)) }
+                }
+                val ready = (!draft.empty || ears.on) && mayWrite
+                AnimatedVisibility(ready || (wide && !working), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                    val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
+                    Box(
+                        Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
+                            enabled = ready, role = Role.Button,
+                            onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
+                            onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
+                        ) {
+                            if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()
+                        }.semantics { contentDescription = "Send" },
+                        Alignment.Center,
+                    ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
                 }
             }
-            // While reading there is nothing to send, so its place goes to the name.
-            val sendWidth = 48.dp * (1f - fold)
-            if (sendWidth > 2.dp) Box(Modifier.width(sendWidth).height(48.dp).graphicsLayer { alpha = 1f - fold }, Alignment.Center) {
-                val ready = (!draft.empty || ears.on) && mayWrite
-                Box(
-                    Modifier.size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.send.copy(alpha = 0.35f)).combinedClickable(
-                        enabled = ready, role = Role.Button,
-                        onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
-                        onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
-                    ) {
-                        if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()
-                    }.semantics { contentDescription = "Send" },
-                    Alignment.Center,
-                ) { Sign(Icons.ArrowUp, color = Color.White.copy(alpha = if (ready) 1f else 0.7f)) }
-            }
+        },
+        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line, MessageBox).writesInto(focus, mayWrite)
+            .contentReceiver { content ->
+                if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
+                content.consume { item ->
+                    val uri = item.uri ?: return@consume false
+                    app.act { val picture = app.takePicture(uri); app.draft(key) { it.copy(pictures = it.pictures + picture) } }
+                    true
+                }
+            },
+    ) { items, room ->
+        fun between(from: Float, to: Float) = from + (to - from) * grown
+        val whole = room.maxWidth
+        val free = Constraints(maxWidth = whole)
+        val pad = 8.dp.roundToPx()
+        val line = 56.dp.roundToPx()
+        val over = items[0].measure(free)
+        val add = items[2].measure(free)
+        val tail = items[4].measure(free)
+        val left = pad + add.width
+        val right = whole - pad - tail.width
+        // At rest the name stands behind the words, in a chat with little room for it.
+        val name = items[3].measure(Constraints(maxWidth = between(minOf(right - left, whole * 2 / 5).toFloat(), (right - left - 12.dp.roundToPx()).toFloat()).roundToInt().coerceAtLeast(0)))
+        val nameAt = between((right - name.width - 4.dp.roundToPx()).toFloat(), (left + 6.dp.roundToPx()).toFloat())
+        val edge = 16.dp.roundToPx()
+        val restAt = left + 10.dp.roundToPx()
+        val words = items[1].measure(
+            between((nameAt - restAt - 6.dp.roundToPx()).coerceAtLeast(0f), (whole - 2 * edge).toFloat()).roundToInt().coerceAtLeast(0).let { Constraints(minWidth = it, maxWidth = it) },
+        )
+        val top = 14.dp.roundToPx()
+        val high = between(maxOf(line, words.height + pad).toFloat(), (over.height + top + words.height + 6.dp.roundToPx() + line).toFloat()).roundToInt()
+        val row = high - line
+        layout(whole, high) {
+            over.place(0, 0)
+            words.place(between(restAt.toFloat(), edge.toFloat()).roundToInt(), between((high - words.height) / 2f, (over.height + top).toFloat()).roundToInt())
+            add.place(pad, row + (line - add.height) / 2)
+            name.place(nameAt.roundToInt(), row + (line - name.height) / 2)
+            tail.place(right, row + (line - tail.height) / 2)
         }
     }
 }
 
+private val MessageBox = RoundedCornerShape(20.dp)
+
+/** The model that answers is always in sight; how hard it thinks joins it while something is written. */
 @Composable
-private fun Slot(content: @Composable () -> Unit) = Box(Modifier.size(48.dp), Alignment.Center) { content() }
+private fun ModelName(app: Hub, place: Place, choice: Choice, starting: String?, wide: Boolean, grown: Float, box: Anchor) = Row(
+    Modifier.height(40.dp).clip(SmallBox).background(look.raised.copy(alpha = look.raised.alpha * grown)).clickable(role = Role.Button) {
+        app.stage.open { ModelWindow(app, it, box, place) }
+    }.padding(horizontal = 6.dp + 7.dp * grown),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lerp(look.soft, look.ink, grown), 1)
+    AnimatedVisibility(wide, enter = fadeIn() + expandHorizontally(), exit = fadeOut(tween(90)) + shrinkHorizontally()) {
+        if (choice.stopped != null) Words(if (starting == choice.stopped.id) "Starting" else "Not running", Modifier.padding(start = 6.dp), Type.small, look.soft, 1)
+        else if (choice.effort != null) {
+            val highest = choice.levels.size > 2 && choice.effort == choice.levels.last()
+            Words(effortName(choice.effort, choice.levels), Modifier.padding(start = 6.dp), Type.small, if (highest) look.logo else look.soft, 1)
+        }
+    }
+}
 
 @Composable
 fun loaded(file: String): ImageBitmap? = produceState<ImageBitmap?>(null, file) {
@@ -441,7 +477,7 @@ fun loaded(file: String): ImageBitmap? = produceState<ImageBitmap?>(null, file) 
 @Composable
 private fun Attachments(app: Hub, key: String, draft: Draft) {
     if (draft.pictures.isEmpty() && draft.files.isEmpty() && draft.quotes.isEmpty()) return
-    Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp), Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp), Arrangement.spacedBy(6.dp)) {
         draft.quotes.forEachIndexed { i, quote -> QuoteChip(app, key, i, quote) }
         if (draft.pictures.isNotEmpty() || draft.files.isNotEmpty()) Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
             draft.pictures.forEach { picture -> PictureChip(app, key, picture) }
