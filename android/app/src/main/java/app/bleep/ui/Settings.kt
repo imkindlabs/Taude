@@ -190,7 +190,7 @@ private fun SafePage(app: Hub, settings: Settings) {
     val context = LocalContext.current
     val can = remember { BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS }
     Group(note = if (can) null else "Set a screen lock on your phone first.") {
-        SwitchLine("Lock Bleep", settings.lock, { on -> app.set { it.copy(lock = on) } }, "Asks for your finger, face or code when you come back", Icons.Finger, can)
+        SwitchLine("Lock Bleep", settings.lock, { on -> app.set { it.copy(lock = on) } }, "Asks for your finger, face or code when you were away for a minute", Icons.Finger, can)
     }
     Group(note = "Your chats stay on the computer. This only clears the copies on this phone.") {
         Line("Delete copies on this phone", icon = Icons.Eraser, value = "", onClick = {

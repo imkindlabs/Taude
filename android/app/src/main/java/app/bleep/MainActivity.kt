@@ -3,6 +3,8 @@
 
 package app.bleep
 
+import android.os.SystemClock
+import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -43,14 +45,13 @@ import app.bleep.ui.look
 class MainActivity : FragmentActivity() {
     private val hub get() = (application as BleepApp).hub
     private var locked by mutableStateOf(false)
-    private var leftAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         // Before the first picture, so nothing jumps; the colours of the signs follow with the look.
         enableEdgeToEdge()
-        locked = hub.settings.value.lock && savedInstanceState == null
+        locked = hub.settings.value.lock && !hub.unlocked
         setContent {
             val settings by hub.settings.collectAsStateWithLifecycle()
             Look(settings.look, settings.haptics) {
@@ -58,6 +59,13 @@ class MainActivity : FragmentActivity() {
                 LaunchedEffect(dark) {
                     val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                     enableEdgeToEdge(style, style)
+                }
+                LaunchedEffect(settings.lock) {
+                    // The picture among the recent apps stays empty as well.
+                    val secret = android.view.WindowManager.LayoutParams.FLAG_SECURE
+                    window.setFlags(if (settings.lock) secret else 0, secret)
+                    // Whoever switches it on is already in.
+                    if (settings.lock && !locked) hub.unlocked = true
                 }
                 CompositionLocalProvider(LocalHub provides hub) {
                     if (locked) {
@@ -86,31 +94,42 @@ class MainActivity : FragmentActivity() {
         hub.inFront.value = true
         hub.nudge()
         // A quick look at another app does not lock.
-        if (hub.settings.value.lock && leftAt > 0 && System.currentTimeMillis() - leftAt > 60_000) locked = true
-        window.setFlags(
-            if (hub.settings.value.lock) android.view.WindowManager.LayoutParams.FLAG_SECURE else 0,
-            android.view.WindowManager.LayoutParams.FLAG_SECURE,
-        )
+        if (hub.settings.value.lock && hub.leftAt > 0 && SystemClock.elapsedRealtime() - hub.leftAt > LOCK_AFTER_MS) {
+            hub.unlocked = false
+            locked = true
+        }
     }
 
     override fun onStop() {
         super.onStop()
         if (isChangingConfigurations) return
-        leftAt = System.currentTimeMillis()
+        hub.leftAt = SystemClock.elapsedRealtime()
         hub.inFront.value = false
         hub.leaving()
     }
 
     private fun unlock() {
+        if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) {
+            // Taking the phone's own lock away already asked for its code; now there is none left to ask for.
+            hub.set { it.copy(lock = false) }
+            open()
+            hub.stage.say("Your phone has no screen lock any more, so Bleep's lock is off")
+            return
+        }
         val ask = BiometricPrompt(this, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                locked = false
+                open()
             }
         })
         ask.authenticate(
             BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Bleep")
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL).build(),
         )
+    }
+
+    private fun open() {
+        hub.unlocked = true
+        locked = false
     }
 
     /** What other apps, notifications and shortcuts hand over. */
@@ -139,5 +158,6 @@ class MainActivity : FragmentActivity() {
         const val OPEN = "app.bleep.OPEN"
         const val CODE = "app.bleep.CODE"
         const val TAB = "app.bleep.TAB"
+        private const val LOCK_AFTER_MS = 60_000L
     }
 }

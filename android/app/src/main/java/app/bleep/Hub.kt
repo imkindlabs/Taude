@@ -133,6 +133,10 @@ class Hub(val app: Application) {
     /** True while the app is on screen. */
     val inFront = MutableStateFlow(false)
 
+    /** Only as long as this process lives: an app the phone brings back from sleep is locked again. */
+    @Volatile var unlocked = false
+    @Volatile var leftAt = 0L
+
     val notes by lazy { Notes(this) }
 
     /** Something in the background wants to keep hearing from the computer. */
