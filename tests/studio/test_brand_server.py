@@ -78,10 +78,10 @@ def test_an_older_build_leaves_nothing_behind(tmp_path):
         (root / "studio/dist").mkdir(parents = True)
         for name in names:
             (root / "studio/dist" / name).write_text(root.name)
-    assert brand_server.drop_leftovers(built, source) == 1
+    assert rename.drop_leftovers(built, source) == 1
     assert [path.name for path in (built / "studio/dist").iterdir()] == ["same.js"]
     assert len(list((source / "studio/dist").iterdir())) == 2
-    assert brand_server.drop_leftovers(tmp_path / "never built", source) == 0
+    assert rename.drop_leftovers(tmp_path / "never built", source) == 0
 
 
 def test_the_server_and_the_interface_share_one_name():
