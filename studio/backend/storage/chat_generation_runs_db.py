@@ -17,6 +17,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 
+from storage.chat_run_upkeep import forget_messages_locked
 from storage.studio_db import get_connection, insert_server_chat_message, on_wal_keeper_closed
 from utils.account_context import current_account_id
 from utils.paths import studio_db_path
@@ -252,9 +253,15 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+# Every worker thread keeps a connection, and each would fill SQLite's 2 MB with pages it hardly asks for
+# again: a hundred megabytes in a chat that goes on for hours. The system caches the file anyway.
+_POOLED_CACHE_KIB = 256
+
+
 def _prepare_connection() -> tuple[sqlite3.Connection, bool]:
     """Returns False while the lease ALTER is blocked, so the next call retries instead of skipping it."""
     conn = get_connection(check_same_thread = False)
+    conn.execute(f"PRAGMA cache_size=-{_POOLED_CACHE_KIB}")
     db_path = _database_path(conn)
     if db_path in _schema_ready:
         return conn, True
@@ -781,6 +788,25 @@ def get_run_state(run_id: str) -> dict[str, Any] | None:
         conn.close()
 
 
+def events_are_gone(run_id: str, after: int) -> bool:
+    """Whether the rest of an ended run was tidied away (storage/chat_run_upkeep.py)."""
+    conn = _connect()
+    try:
+        return (
+            conn.execute(
+                """SELECT 1 FROM chat_generation_runs r
+                   WHERE r.id = ? AND r.status IN ('completed','failed','cancelled')
+                     AND r.last_event_seq > ?
+                     AND NOT EXISTS (SELECT 1 FROM chat_generation_events e
+                                     WHERE e.run_id = r.id AND e.seq > ?)""",
+                (run_id, after, after),
+            ).fetchone()
+            is not None
+        )
+    finally:
+        conn.close()
+
+
 def get_run_frame(run_id: str) -> tuple[dict[str, Any], str] | None:
     """get_run_state fields plus get_run row as compact JSON text, without parsing request_json; an
     invalid request_json is re-encoded so the route never splices unparseable or frame-splitting
@@ -1005,6 +1031,7 @@ def request_cancel(run_id: str, owner_subject: str | None = None) -> dict[str, A
                 [("run.cancelled", {"status": "cancelled", "finishReason": "cancelled"})],
             )
             _sync_assistant_status_locked(conn, run_id, "cancelled")
+            forget_messages_locked(conn, run_id)
         else:
             conn.execute(
                 """UPDATE chat_generation_runs
@@ -1071,6 +1098,7 @@ def finish_run(
             (status, finish_reason, error, completed, completed, run_id),
         )
         _sync_assistant_status_locked(conn, run_id, status, quote_cut)
+        forget_messages_locked(conn, run_id)
         updated = conn.execute(
             "SELECT * FROM chat_generation_runs WHERE id=?",
             (run_id,),
@@ -1211,6 +1239,7 @@ def reconcile_runs(
             )
             # Marks the assistant message incomplete, which releases the frontend's generating state.
             _sync_assistant_status_locked(conn, run_id, status)
+            forget_messages_locked(conn, run_id)
             settled.append(str(run_id))
         _commit(conn, notify = bool(settled))
         return settled

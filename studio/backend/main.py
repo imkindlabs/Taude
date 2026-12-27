@@ -1142,6 +1142,11 @@ async def lifespan(app: FastAPI):
 
     _unattended_runs.start()
 
+    # What finished answers leave behind would otherwise grow with the square of a chat's length.
+    from storage import chat_run_upkeep as _chat_run_upkeep
+
+    _chat_run_upkeep.start()
+
     reap_hub_orphan_workers()
     try:
         from hub.utils.download_manifest import migrate_ordinary_v2_manifests_for_downgrade
@@ -1328,6 +1333,10 @@ async def lifespan(app: FastAPI):
     from state import unattended_runs as _unattended_runs
 
     await _unattended_runs.stop()
+
+    from storage import chat_run_upkeep as _chat_run_upkeep
+
+    await _chat_run_upkeep.stop()
     await _stop_start_files()
 
     _research_supervisor = getattr(app.state, "research_supervisor", None)

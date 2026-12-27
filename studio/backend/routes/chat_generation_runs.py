@@ -580,6 +580,9 @@ async def chat_generation_events(
 ):
     _require_run_exists(run_id)
     cursor = _event_cursor(after, last_event_id)
+    if db.events_are_gone(run_id, cursor):
+        # Or a window that slept through the end would ask again for ever. The chat has the answer.
+        raise HTTPException(status_code = 410, detail = "This answer is saved in its chat")
     wait_for_events = db.wait_for_events
     if policy.installation_has_managed_accounts():
         # run_in_executor does not copy ContextVars, unlike asyncio.to_thread.

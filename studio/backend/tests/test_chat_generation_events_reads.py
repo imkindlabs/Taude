@@ -91,7 +91,8 @@ def test_chunk_only_batches_do_not_parse_the_request(running_run, monkeypatch):
         if frame["type"] == "chunk":
             assert "run" not in frame
         else:
-            assert len(frame["run"]["requestPayload"]["messages"]) == 20
+            # The run has ended, so its copy of the chat is gone (storage/chat_run_upkeep.py).
+            assert frame["run"]["requestPayload"]["messages"] == []
     # Ownership and opening checks read only the state; each run-event batch (3) splices the stored text.
     assert full_reads == []
     assert len(frame_reads) == 3
