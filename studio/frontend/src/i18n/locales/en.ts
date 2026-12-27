@@ -2241,24 +2241,24 @@ export const en = {
           description: "Mark every chat as read",
         },
         goToRecentChat1: {
-          label: "Go to recent chat 1",
-          description: "Open the first chat under Recents",
+          label: "Go to chat 1",
+          description: "Open chat 1 in the sidebar. Hold the keys to see the numbers.",
         },
         goToRecentChat2: {
-          label: "Go to recent chat 2",
-          description: "Open the second chat under Recents",
+          label: "Go to chat 2",
+          description: "Open chat 2 in the sidebar. Hold the keys to see the numbers.",
         },
         goToRecentChat3: {
-          label: "Go to recent chat 3",
-          description: "Open the third chat under Recents",
+          label: "Go to chat 3",
+          description: "Open chat 3 in the sidebar. Hold the keys to see the numbers.",
         },
         goToRecentChat4: {
-          label: "Go to recent chat 4",
-          description: "Open the fourth chat under Recents",
+          label: "Go to chat 4",
+          description: "Open chat 4 in the sidebar. Hold the keys to see the numbers.",
         },
         goToRecentChat5: {
-          label: "Go to recent chat 5",
-          description: "Open the fifth chat under Recents",
+          label: "Go to chat 5",
+          description: "Open chat 5 in the sidebar. Hold the keys to see the numbers.",
         },
         goToRecentChat6: {
           label: "Go to chat 6",

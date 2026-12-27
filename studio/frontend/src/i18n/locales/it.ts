@@ -1970,24 +1970,24 @@ export const it = {
           description: "Segna ogni chat come letta",
         },
         goToRecentChat1: {
-          label: "Vai alla chat recente 1",
-          description: "Apri la chat 1 in Recenti",
+          label: "Vai alla chat 1",
+          description: "Apri la chat 1 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         goToRecentChat2: {
-          label: "Vai alla chat recente 2",
-          description: "Apri la chat 2 in Recenti",
+          label: "Vai alla chat 2",
+          description: "Apri la chat 2 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         goToRecentChat3: {
-          label: "Vai alla chat recente 3",
-          description: "Apri la chat 3 in Recenti",
+          label: "Vai alla chat 3",
+          description: "Apri la chat 3 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         goToRecentChat4: {
-          label: "Vai alla chat recente 4",
-          description: "Apri la chat 4 in Recenti",
+          label: "Vai alla chat 4",
+          description: "Apri la chat 4 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         goToRecentChat5: {
-          label: "Vai alla chat recente 5",
-          description: "Apri la chat 5 in Recenti",
+          label: "Vai alla chat 5",
+          description: "Apri la chat 5 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         goToRecentChat6: {
           label: "Vai alla chat 6",

@@ -2245,24 +2245,24 @@ export const fr = {
           description: "Marquer toutes les discussions comme lues",
         },
         goToRecentChat1: {
-          label: "Aller à la discussion récente 1",
-          description: "Ouvrir la discussion 1 sous Récents",
+          label: "Aller au chat 1",
+          description: "Ouvrir le chat 1 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         goToRecentChat2: {
-          label: "Aller à la discussion récente 2",
-          description: "Ouvrir la discussion 2 sous Récents",
+          label: "Aller au chat 2",
+          description: "Ouvrir le chat 2 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         goToRecentChat3: {
-          label: "Aller à la discussion récente 3",
-          description: "Ouvrir la discussion 3 sous Récents",
+          label: "Aller au chat 3",
+          description: "Ouvrir le chat 3 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         goToRecentChat4: {
-          label: "Aller à la discussion récente 4",
-          description: "Ouvrir la discussion 4 sous Récents",
+          label: "Aller au chat 4",
+          description: "Ouvrir le chat 4 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         goToRecentChat5: {
-          label: "Aller à la discussion récente 5",
-          description: "Ouvrir la discussion 5 sous Récents",
+          label: "Aller au chat 5",
+          description: "Ouvrir le chat 5 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         goToRecentChat6: {
           label: "Aller au chat 6",

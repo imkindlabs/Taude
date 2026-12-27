@@ -2381,24 +2381,24 @@ export const pl = {
           description: "Oznacz wszystkie czaty jako przeczytane",
         },
         goToRecentChat1: {
-          label: "Przejdź do ostatniego czatu 1",
-          description: "Otwórz pierwszy czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 1",
+          description: "Otwórz czat 1 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         goToRecentChat2: {
-          label: "Przejdź do ostatniego czatu 2",
-          description: "Otwórz drugi czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 2",
+          description: "Otwórz czat 2 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         goToRecentChat3: {
-          label: "Przejdź do ostatniego czatu 3",
-          description: "Otwórz trzeci czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 3",
+          description: "Otwórz czat 3 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         goToRecentChat4: {
-          label: "Przejdź do ostatniego czatu 4",
-          description: "Otwórz czwarty czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 4",
+          description: "Otwórz czat 4 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         goToRecentChat5: {
-          label: "Przejdź do ostatniego czatu 5",
-          description: "Otwórz piąty czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 5",
+          description: "Otwórz czat 5 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         goToRecentChat6: {
           label: "Przejdź do czatu 6",

@@ -2386,24 +2386,24 @@ export const nl = {
           description: "Elke chat als gelezen markeren",
         },
         goToRecentChat1: {
-          label: "Naar recente chat 1",
-          description: "De eerste chat onder Recent openen",
+          label: "Naar chat 1",
+          description: "Chat 1 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         goToRecentChat2: {
-          label: "Naar recente chat 2",
-          description: "De tweede chat onder Recent openen",
+          label: "Naar chat 2",
+          description: "Chat 2 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         goToRecentChat3: {
-          label: "Naar recente chat 3",
-          description: "De derde chat onder Recent openen",
+          label: "Naar chat 3",
+          description: "Chat 3 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         goToRecentChat4: {
-          label: "Naar recente chat 4",
-          description: "De vierde chat onder Recent openen",
+          label: "Naar chat 4",
+          description: "Chat 4 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         goToRecentChat5: {
-          label: "Naar recente chat 5",
-          description: "De vijfde chat onder Recent openen",
+          label: "Naar chat 5",
+          description: "Chat 5 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         goToRecentChat6: {
           label: "Naar chat 6",

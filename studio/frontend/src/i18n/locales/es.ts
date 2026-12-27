@@ -2241,24 +2241,24 @@ export const es = {
           description: "Marcar todos los chats como leídos",
         },
         goToRecentChat1: {
-          label: "Ir al chat reciente 1",
-          description: "Abrir el chat 1 de Recientes",
+          label: "Ir al chat 1",
+          description: "Abrir el chat 1 de la barra lateral. Mantén pulsadas las teclas para ver los números.",
         },
         goToRecentChat2: {
-          label: "Ir al chat reciente 2",
-          description: "Abrir el chat 2 de Recientes",
+          label: "Ir al chat 2",
+          description: "Abrir el chat 2 de la barra lateral. Mantén pulsadas las teclas para ver los números.",
         },
         goToRecentChat3: {
-          label: "Ir al chat reciente 3",
-          description: "Abrir el chat 3 de Recientes",
+          label: "Ir al chat 3",
+          description: "Abrir el chat 3 de la barra lateral. Mantén pulsadas las teclas para ver los números.",
         },
         goToRecentChat4: {
-          label: "Ir al chat reciente 4",
-          description: "Abrir el chat 4 de Recientes",
+          label: "Ir al chat 4",
+          description: "Abrir el chat 4 de la barra lateral. Mantén pulsadas las teclas para ver los números.",
         },
         goToRecentChat5: {
-          label: "Ir al chat reciente 5",
-          description: "Abrir el chat 5 de Recientes",
+          label: "Ir al chat 5",
+          description: "Abrir el chat 5 de la barra lateral. Mantén pulsadas las teclas para ver los números.",
         },
         goToRecentChat6: {
           label: "Ir al chat 6",

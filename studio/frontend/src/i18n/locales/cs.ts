@@ -2371,24 +2371,24 @@ export const cs = {
           description: "Označit všechny chaty jako přečtené",
         },
         goToRecentChat1: {
-          label: "Přejít na nedávný chat 1",
-          description: "Otevřít první chat v části Nedávné",
+          label: "Přejít na chat 1",
+          description: "Otevřít chat 1 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         goToRecentChat2: {
-          label: "Přejít na nedávný chat 2",
-          description: "Otevřít druhý chat v části Nedávné",
+          label: "Přejít na chat 2",
+          description: "Otevřít chat 2 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         goToRecentChat3: {
-          label: "Přejít na nedávný chat 3",
-          description: "Otevřít třetí chat v části Nedávné",
+          label: "Přejít na chat 3",
+          description: "Otevřít chat 3 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         goToRecentChat4: {
-          label: "Přejít na nedávný chat 4",
-          description: "Otevřít čtvrtý chat v části Nedávné",
+          label: "Přejít na chat 4",
+          description: "Otevřít chat 4 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         goToRecentChat5: {
-          label: "Přejít na nedávný chat 5",
-          description: "Otevřít pátý chat v části Nedávné",
+          label: "Přejít na chat 5",
+          description: "Otevřít chat 5 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         goToRecentChat6: {
           label: "Přejít na chat 6",

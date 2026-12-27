@@ -2313,24 +2313,24 @@ export const sv = {
           description: "Markera varje chatt som läst",
         },
         goToRecentChat1: {
-          label: "Gå till senaste chatt 1",
-          description: "Öppna första chatten under Senaste",
+          label: "Gå till chatt 1",
+          description: "Öppna chatt 1 i sidofältet. Håll in tangenterna för att se numren.",
         },
         goToRecentChat2: {
-          label: "Gå till senaste chatt 2",
-          description: "Öppna andra chatten under Senaste",
+          label: "Gå till chatt 2",
+          description: "Öppna chatt 2 i sidofältet. Håll in tangenterna för att se numren.",
         },
         goToRecentChat3: {
-          label: "Gå till senaste chatt 3",
-          description: "Öppna tredje chatten under Senaste",
+          label: "Gå till chatt 3",
+          description: "Öppna chatt 3 i sidofältet. Håll in tangenterna för att se numren.",
         },
         goToRecentChat4: {
-          label: "Gå till senaste chatt 4",
-          description: "Öppna fjärde chatten under Senaste",
+          label: "Gå till chatt 4",
+          description: "Öppna chatt 4 i sidofältet. Håll in tangenterna för att se numren.",
         },
         goToRecentChat5: {
-          label: "Gå till senaste chatt 5",
-          description: "Öppna femte chatten under Senaste",
+          label: "Gå till chatt 5",
+          description: "Öppna chatt 5 i sidofältet. Håll in tangenterna för att se numren.",
         },
         goToRecentChat6: {
           label: "Gå till chatt 6",

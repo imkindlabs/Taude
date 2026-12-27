@@ -2244,24 +2244,24 @@ export const de = {
           description: "Jeden Chat als gelesen markieren",
         },
         goToRecentChat1: {
-          label: "Zu letztem Chat 1 wechseln",
-          description: "Chat 1 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 1 wechseln",
+          description: "Chat 1 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         goToRecentChat2: {
-          label: "Zu letztem Chat 2 wechseln",
-          description: "Chat 2 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 2 wechseln",
+          description: "Chat 2 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         goToRecentChat3: {
-          label: "Zu letztem Chat 3 wechseln",
-          description: "Chat 3 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 3 wechseln",
+          description: "Chat 3 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         goToRecentChat4: {
-          label: "Zu letztem Chat 4 wechseln",
-          description: "Chat 4 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 4 wechseln",
+          description: "Chat 4 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         goToRecentChat5: {
-          label: "Zu letztem Chat 5 wechseln",
-          description: "Chat 5 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 5 wechseln",
+          description: "Chat 5 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         goToRecentChat6: {
           label: "Zu Chat 6 wechseln",

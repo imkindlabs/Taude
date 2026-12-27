@@ -2238,24 +2238,24 @@ export const ptBR = {
           description: "Marcar todos os chats como lidos",
         },
         goToRecentChat1: {
-          label: "Ir para o chat recente 1",
-          description: "Abrir o chat 1 em Recentes",
+          label: "Ir para o chat 1",
+          description: "Abrir o chat 1 da barra lateral. Segure as teclas para ver os números.",
         },
         goToRecentChat2: {
-          label: "Ir para o chat recente 2",
-          description: "Abrir o chat 2 em Recentes",
+          label: "Ir para o chat 2",
+          description: "Abrir o chat 2 da barra lateral. Segure as teclas para ver os números.",
         },
         goToRecentChat3: {
-          label: "Ir para o chat recente 3",
-          description: "Abrir o chat 3 em Recentes",
+          label: "Ir para o chat 3",
+          description: "Abrir o chat 3 da barra lateral. Segure as teclas para ver os números.",
         },
         goToRecentChat4: {
-          label: "Ir para o chat recente 4",
-          description: "Abrir o chat 4 em Recentes",
+          label: "Ir para o chat 4",
+          description: "Abrir o chat 4 da barra lateral. Segure as teclas para ver os números.",
         },
         goToRecentChat5: {
-          label: "Ir para o chat recente 5",
-          description: "Abrir o chat 5 em Recentes",
+          label: "Ir para o chat 5",
+          description: "Abrir o chat 5 da barra lateral. Segure as teclas para ver os números.",
         },
         goToRecentChat6: {
           label: "Ir para o chat 6",

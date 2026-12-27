@@ -2368,24 +2368,24 @@ export const id = {
           description: "Tandai setiap chat sebagai sudah dibaca",
         },
         goToRecentChat1: {
-          label: "Buka chat terbaru 1",
-          description: "Buka chat pertama di Terbaru",
+          label: "Buka obrolan 1",
+          description: "Buka obrolan 1 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         goToRecentChat2: {
-          label: "Buka chat terbaru 2",
-          description: "Buka chat kedua di Terbaru",
+          label: "Buka obrolan 2",
+          description: "Buka obrolan 2 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         goToRecentChat3: {
-          label: "Buka chat terbaru 3",
-          description: "Buka chat ketiga di Terbaru",
+          label: "Buka obrolan 3",
+          description: "Buka obrolan 3 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         goToRecentChat4: {
-          label: "Buka chat terbaru 4",
-          description: "Buka chat keempat di Terbaru",
+          label: "Buka obrolan 4",
+          description: "Buka obrolan 4 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         goToRecentChat5: {
-          label: "Buka chat terbaru 5",
-          description: "Buka chat kelima di Terbaru",
+          label: "Buka obrolan 5",
+          description: "Buka obrolan 5 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         goToRecentChat6: {
           label: "Buka obrolan 6",

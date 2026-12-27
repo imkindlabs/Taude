@@ -2366,24 +2366,24 @@ export const tr = {
           description: "Her sohbeti okundu olarak işaretleyin",
         },
         goToRecentChat1: {
-          label: "Son sohbet 1'e git",
-          description: "Son Kullanılanlar altındaki ilk sohbeti açın",
+          label: "Sohbet 1 aç",
+          description: "Kenar çubuğundaki 1. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         goToRecentChat2: {
-          label: "Son sohbet 2'ye git",
-          description: "Son Kullanılanlar altındaki ikinci sohbeti açın",
+          label: "Sohbet 2 aç",
+          description: "Kenar çubuğundaki 2. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         goToRecentChat3: {
-          label: "Son sohbet 3'e git",
-          description: "Son Kullanılanlar altındaki üçüncü sohbeti açın",
+          label: "Sohbet 3 aç",
+          description: "Kenar çubuğundaki 3. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         goToRecentChat4: {
-          label: "Son sohbet 4'e git",
-          description: "Son Kullanılanlar altındaki dördüncü sohbeti açın",
+          label: "Sohbet 4 aç",
+          description: "Kenar çubuğundaki 4. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         goToRecentChat5: {
-          label: "Son sohbet 5'e git",
-          description: "Son Kullanılanlar altındaki beşinci sohbeti açın",
+          label: "Sohbet 5 aç",
+          description: "Kenar çubuğundaki 5. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         goToRecentChat6: {
           label: "Sohbet 6 aç",

@@ -2223,24 +2223,24 @@ export const ja = {
           description: "すべてのチャットを既読にします",
         },
         goToRecentChat1: {
-          label: "最近のチャット 1 へ移動",
-          description: "「最近」の 1 番目のチャットを開きます",
+          label: "チャット 1 へ移動",
+          description: "サイドバーの 1 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         goToRecentChat2: {
-          label: "最近のチャット 2 へ移動",
-          description: "「最近」の 2 番目のチャットを開きます",
+          label: "チャット 2 へ移動",
+          description: "サイドバーの 2 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         goToRecentChat3: {
-          label: "最近のチャット 3 へ移動",
-          description: "「最近」の 3 番目のチャットを開きます",
+          label: "チャット 3 へ移動",
+          description: "サイドバーの 3 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         goToRecentChat4: {
-          label: "最近のチャット 4 へ移動",
-          description: "「最近」の 4 番目のチャットを開きます",
+          label: "チャット 4 へ移動",
+          description: "サイドバーの 4 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         goToRecentChat5: {
-          label: "最近のチャット 5 へ移動",
-          description: "「最近」の 5 番目のチャットを開きます",
+          label: "チャット 5 へ移動",
+          description: "サイドバーの 5 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         goToRecentChat6: {
           label: "チャット 6 へ移動",

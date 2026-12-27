@@ -2219,24 +2219,24 @@ export const zhCN = {
           description: "将所有聊天标记为已读",
         },
         goToRecentChat1: {
-          label: "转到最近聊天 1",
-          description: "打开“最近”中的第 1 个聊天",
+          label: "转到聊天 1",
+          description: "打开侧边栏中的第 1 个聊天。按住按键可查看编号。",
         },
         goToRecentChat2: {
-          label: "转到最近聊天 2",
-          description: "打开“最近”中的第 2 个聊天",
+          label: "转到聊天 2",
+          description: "打开侧边栏中的第 2 个聊天。按住按键可查看编号。",
         },
         goToRecentChat3: {
-          label: "转到最近聊天 3",
-          description: "打开“最近”中的第 3 个聊天",
+          label: "转到聊天 3",
+          description: "打开侧边栏中的第 3 个聊天。按住按键可查看编号。",
         },
         goToRecentChat4: {
-          label: "转到最近聊天 4",
-          description: "打开“最近”中的第 4 个聊天",
+          label: "转到聊天 4",
+          description: "打开侧边栏中的第 4 个聊天。按住按键可查看编号。",
         },
         goToRecentChat5: {
-          label: "转到最近聊天 5",
-          description: "打开“最近”中的第 5 个聊天",
+          label: "转到聊天 5",
+          description: "打开侧边栏中的第 5 个聊天。按住按键可查看编号。",
         },
         goToRecentChat6: {
           label: "转到聊天 6",

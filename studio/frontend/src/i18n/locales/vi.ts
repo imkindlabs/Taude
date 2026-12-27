@@ -2371,24 +2371,24 @@ export const vi = {
           description: "Đánh dấu mọi cuộc trò chuyện là đã đọc",
         },
         goToRecentChat1: {
-          label: "Đi tới cuộc trò chuyện gần đây 1",
-          description: "Mở cuộc trò chuyện đầu tiên trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 1",
+          description: "Mở cuộc trò chuyện 1 trong thanh bên. Giữ phím để xem số.",
         },
         goToRecentChat2: {
-          label: "Đi tới cuộc trò chuyện gần đây 2",
-          description: "Mở cuộc trò chuyện thứ hai trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 2",
+          description: "Mở cuộc trò chuyện 2 trong thanh bên. Giữ phím để xem số.",
         },
         goToRecentChat3: {
-          label: "Đi tới cuộc trò chuyện gần đây 3",
-          description: "Mở cuộc trò chuyện thứ ba trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 3",
+          description: "Mở cuộc trò chuyện 3 trong thanh bên. Giữ phím để xem số.",
         },
         goToRecentChat4: {
-          label: "Đi tới cuộc trò chuyện gần đây 4",
-          description: "Mở cuộc trò chuyện thứ tư trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 4",
+          description: "Mở cuộc trò chuyện 4 trong thanh bên. Giữ phím để xem số.",
         },
         goToRecentChat5: {
-          label: "Đi tới cuộc trò chuyện gần đây 5",
-          description: "Mở cuộc trò chuyện thứ năm trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 5",
+          description: "Mở cuộc trò chuyện 5 trong thanh bên. Giữ phím để xem số.",
         },
         goToRecentChat6: {
           label: "Đi tới cuộc trò chuyện 6",

@@ -2222,24 +2222,24 @@ export const ko = {
           description: "모든 채팅을 읽음으로 표시합니다",
         },
         goToRecentChat1: {
-          label: "최근 채팅 1(으)로 이동",
-          description: "최근 항목의 1번째 채팅을 엽니다",
+          label: "채팅 1(으)로 이동",
+          description: "사이드바의 1번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         goToRecentChat2: {
-          label: "최근 채팅 2(으)로 이동",
-          description: "최근 항목의 2번째 채팅을 엽니다",
+          label: "채팅 2(으)로 이동",
+          description: "사이드바의 2번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         goToRecentChat3: {
-          label: "최근 채팅 3(으)로 이동",
-          description: "최근 항목의 3번째 채팅을 엽니다",
+          label: "채팅 3(으)로 이동",
+          description: "사이드바의 3번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         goToRecentChat4: {
-          label: "최근 채팅 4(으)로 이동",
-          description: "최근 항목의 4번째 채팅을 엽니다",
+          label: "채팅 4(으)로 이동",
+          description: "사이드바의 4번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         goToRecentChat5: {
-          label: "최근 채팅 5(으)로 이동",
-          description: "최근 항목의 5번째 채팅을 엽니다",
+          label: "채팅 5(으)로 이동",
+          description: "사이드바의 5번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         goToRecentChat6: {
           label: "채팅 6(으)로 이동",

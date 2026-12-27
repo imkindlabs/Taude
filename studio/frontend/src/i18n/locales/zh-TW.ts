@@ -2280,24 +2280,24 @@ export const zhTW = {
           description: "將所有聊天標示為已讀",
         },
         goToRecentChat1: {
-          label: "前往最近的聊天 1",
-          description: "開啟「最近項目」下的第一個聊天",
+          label: "前往聊天 1",
+          description: "開啟側邊欄的第 1 個聊天。按住按鍵可查看編號。",
         },
         goToRecentChat2: {
-          label: "前往最近的聊天 2",
-          description: "開啟「最近項目」下的第二個聊天",
+          label: "前往聊天 2",
+          description: "開啟側邊欄的第 2 個聊天。按住按鍵可查看編號。",
         },
         goToRecentChat3: {
-          label: "前往最近的聊天 3",
-          description: "開啟「最近項目」下的第三個聊天",
+          label: "前往聊天 3",
+          description: "開啟側邊欄的第 3 個聊天。按住按鍵可查看編號。",
         },
         goToRecentChat4: {
-          label: "前往最近的聊天 4",
-          description: "開啟「最近項目」下的第四個聊天",
+          label: "前往聊天 4",
+          description: "開啟側邊欄的第 4 個聊天。按住按鍵可查看編號。",
         },
         goToRecentChat5: {
-          label: "前往最近的聊天 5",
-          description: "開啟「最近項目」下的第五個聊天",
+          label: "前往聊天 5",
+          description: "開啟側邊欄的第 5 個聊天。按住按鍵可查看編號。",
         },
         goToRecentChat6: {
           label: "前往聊天 6",
