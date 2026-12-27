@@ -464,6 +464,38 @@ test("the global system prompt is saved to the account and follows it to another
   assert.deepEqual(puts, []);
 });
 
+test("coming back to the window takes over what a phone changed, but never over an edit of its own", async () => {
+  freshBrowser();
+  account = { ...empty, saved: true, globalSystemPrompt: { systemPrompt: "Be kind." } };
+  const stop = startClientPreferencesSync();
+  await settle();
+  const prompt = () => useGlobalSystemPromptStore.getState().systemPrompt;
+  assert.equal(prompt(), "Be kind.");
+
+  account = { ...empty, saved: true, globalSystemPrompt: { systemPrompt: "Talk short." }, timeFormat: "24h" };
+  fireWindowEvent("focus");
+  await settle();
+  assert.equal(prompt(), "Be kind.", "clicking between windows asks nothing");
+  await elapse(6000);
+  fireWindowEvent("focus");
+  await settle();
+  assert.equal(prompt(), "Talk short.");
+  assert.equal(getTimeFormat(), "24h");
+
+  // Typed here and not sent yet: the account's older text must not win.
+  await elapse(6000);
+  useGlobalSystemPromptStore.getState().setGlobalSystemPrompt({ systemPrompt: "Mine.", systemVariables: "" });
+  fireWindowEvent("focus");
+  await settle();
+  assert.equal(prompt(), "Mine.");
+  await settle();
+  stop();
+  assert.deepEqual(puts, [{ globalSystemPrompt: { systemPrompt: "Mine." } }]);
+  fireWindowEvent("focus");
+  await elapse(6000);
+  assert.equal(prompt(), "Mine.");
+});
+
 test("a global system prompt saved before syncing is uploaded once", async () => {
   freshBrowser();
   useGlobalSystemPromptStore.getState().setGlobalSystemPrompt({

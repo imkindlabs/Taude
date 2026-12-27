@@ -47,6 +47,8 @@ import {
 } from "../lib/client-prefs-pending";
 
 const PUSH_DEBOUNCE_MS = 800;
+// Coming back to the window looks for what a phone or another window changed, but not at every click between windows.
+const LOOK_AGAIN_MS = 5000;
 
 type Prefs = Record<string, unknown>;
 
@@ -257,10 +259,47 @@ export function startClientPreferencesSync(): () => void {
     });
   });
 
+  const known: Partial<Record<keyof Pending, string>> = {};
+  let resting: ReturnType<typeof setTimeout> | undefined;
+  const rest = () => {
+    resting = setTimeout(() => {
+      resting = undefined;
+    }, LOOK_AGAIN_MS);
+  };
+  rest();
+  const lookAgain = () => {
+    if (!loaded || cancelled || resting !== undefined) return;
+    rest();
+    const seen = edits;
+    void saving
+      .then(loadClientPreferences)
+      .then((remote) => {
+        // An edit made meanwhile is newer than what came back.
+        if (cancelled || switched() || edits !== seen) return;
+        const shared = readPending();
+        applying = true;
+        for (const section of PENDING_SECTIONS) {
+          const value = remote[all[section].field];
+          if (value == null || touched[section] || shared[section]) continue;
+          const text = JSON.stringify(value);
+          if (known[section] === text) continue;
+          known[section] = text;
+          all[section].apply(value);
+          last[section] = all[section].read();
+        }
+        applying = false;
+      })
+      .catch(() => {
+        applying = false;
+      });
+  };
+  window.addEventListener("focus", lookAgain);
+
   void loadClientPreferences()
     .then((remote) => {
       if (cancelled || switched()) return;
       loaded = true;
+      for (const section of PENDING_SECTIONS) known[section] = JSON.stringify(remote[all[section].field]);
       applying = true;
       // Another window of this account may have marked fields since this one started.
       const shared = readPending();
@@ -316,6 +355,8 @@ export function startClientPreferencesSync(): () => void {
   return () => {
     cancelled = true;
     clearTimeout(timer);
+    clearTimeout(resting);
+    window.removeEventListener("focus", lookAgain);
     for (const stop of stops) stop();
   };
 }
