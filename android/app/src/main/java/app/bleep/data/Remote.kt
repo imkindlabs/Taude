@@ -149,13 +149,18 @@ class Remote(
                 return@withContext
             } catch (_: OutOfStep) {
                 continue
-            } catch (_: NotReached) {
-                shownReach.value = Reach.AWAY
+            } catch (gone: NotReached) {
+                lost(gone)
             }
             if (until()) return@withContext
             withTimeoutOrNull(wait) { nudges.first { it != nudge } }
             wait = min(wait * 2, LONGEST_WAIT_MS)
         }
+    }
+
+    private fun lost(why: NotReached) {
+        shownReach.value = Reach.AWAY
+        if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "lost", why)
     }
 
     private fun here() {
@@ -281,7 +286,7 @@ class Remote(
     private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>): Answer = try {
         line.ask(method, path, body, headers).also { if (shownReach.value != Reach.HERE) here() }
     } catch (gone: NotReached) {
-        shownReach.value = Reach.AWAY
+        lost(gone)
         throw gone
     } catch (gone: NotLinked) {
         shownReach.value = Reach.UNLINKED

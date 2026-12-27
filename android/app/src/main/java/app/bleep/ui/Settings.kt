@@ -152,8 +152,11 @@ private fun ChatsPage(app: Hub, settings: Settings) {
         Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
-    Group(title = "Speaking", note = if (phoneCan) null else "This phone can't write down speech without the internet, so your computer does it.") {
-        Several("Who listens", listOf("computer" to "Your computer", "phone" to "This phone"), if (phoneCan) settings.ears else "computer", "Either way nothing leaves your own devices.") { value -> if (phoneCan || value == "computer") app.set { it.copy(ears = value) } }
+    // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
+    if (phoneCan) Group(title = "Speaking") {
+        Several("Who listens", listOf("computer" to "Your computer", "phone" to "This phone"), settings.ears, "Either way nothing leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
+    } else Group(title = "Speaking") {
+        Line("Your computer listens", detail = "What you say goes there, sealed, and nowhere else.", icon = Icons.Mic)
     }
 }
 
@@ -165,7 +168,7 @@ private fun TellPage(app: Hub, settings: Settings) {
         may = it
         if (!it) context.startActivity(Intent(Phone.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Phone.EXTRA_APP_PACKAGE, context.packageName))
     }
-    if (!may) Column(Modifier.boxed(look.card, look.line).padding(14.dp)) {
+    if (!may) Column(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(14.dp)) {
         Words("Your phone doesn't let Bleep notify you yet.", style = Type.small)
         WideButton("Allow", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.padding(top = 12.dp), Look3.MAIN, height = 44.dp)
     }

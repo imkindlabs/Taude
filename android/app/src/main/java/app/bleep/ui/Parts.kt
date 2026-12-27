@@ -160,7 +160,7 @@ fun IconButton(
     ) { Sign(icon, Modifier.dim(enabled, 0.35f), color, iconSize) }
 }
 
-enum class Look3 { MAIN, PLAIN, WARN, BLUE }
+enum class Look3 { MAIN, PLAIN, WARN, BLUE, CARD }
 
 /**
  * Pale while it can't be used. The layer is always there: when one comes and goes with `Modifier.alpha`,
@@ -182,12 +182,13 @@ fun WideButton(
     val fill = when (kind) {
         Look3.MAIN -> colors.ink
         Look3.PLAIN -> colors.raised
+        Look3.CARD -> colors.card
         Look3.WARN -> colors.warnWash
         Look3.BLUE -> colors.blueWash
     }
     val ink = when (kind) {
         Look3.MAIN -> colors.inkOnInk
-        Look3.PLAIN -> colors.ink
+        Look3.PLAIN, Look3.CARD -> colors.ink
         Look3.WARN -> colors.warn
         Look3.BLUE -> colors.blue
     }

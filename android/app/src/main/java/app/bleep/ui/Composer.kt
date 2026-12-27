@@ -138,6 +138,14 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     val talk = talkOf(remote, if (open) place.id else "")
     val ask = talk.asking()
     val waiting = talk.queue
+    // Nothing can be said in a chat that is gone.
+    if (talk.deleted) {
+        if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Words("This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            WideButton("New chat", { app.go(Place(place.tab)) }, height = 40.dp)
+        }
+        return
+    }
     var last by remember(place.id) { mutableStateOf<Ask?>(null) }
     if (ask != null) last = ask
     Column {

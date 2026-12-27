@@ -154,6 +154,8 @@ fun BleepScreen(app: Hub) {
     }
     LaunchedEffect(places.now) {
         frame.reading = false
+        // Going somewhere is for looking around; a tap on the box brings the keyboard back.
+        focus.clearFocus()
         if (frame.menu.open) frame.menu.set(false)
     }
 
@@ -170,11 +172,6 @@ fun BleepScreen(app: Hub) {
                 scope.launch { frame.menu.set(!frame.menu.open) }
             }
 
-            if (open > 0f) {
-                Box(Modifier.width(menuWidth).fillMaxHeight().graphicsLayer { translationX = (open - 1f) * 48.dp.toPx(); alpha = 0.4f + 0.6f * open }) {
-                    SideMenu(home, places, onClose = shut)
-                }
-            }
             val drag = object : Sideways {
                 override fun begins(right: Boolean): Boolean {
                     if (app.stage.covered) return false
@@ -196,33 +193,41 @@ fun BleepScreen(app: Hub) {
                     scope.launch { frame.menu.set(to, speed / menuPx) }
                 }
             }
-            Box(
-                Modifier.fillMaxSize().sideways(drag).graphicsLayer {
-                    translationX = open * menuPx
-                    val small = 1f - 0.07f * open
-                    scaleX = small
-                    scaleY = small
-                    transformOrigin = TransformOrigin(0f, 0.5f)
-                    clip = open > 0f
-                    shape = RoundedCornerShape((20 * open).dp)
-                }.background(look.ground),
-            ) {
-                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                    Header(app, places, home, onMenu = toggle)
-                    Box(
-                        Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(look.page),
-                    ) {
-                        Pages(app, places, enabled = !app.stage.covered && open == 0f) { place -> PageBody(app, place, home) }
-                        Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
-                        Hairline()
+            // Around both: what lies in front would otherwise take every touch meant for the menu.
+            Box(Modifier.fillMaxSize().sideways(drag)) {
+                if (open > 0f) {
+                    Box(Modifier.width(menuWidth).fillMaxHeight().graphicsLayer { translationX = (open - 1f) * 48.dp.toPx(); alpha = 0.4f + 0.6f * open }) {
+                        SideMenu(home, places, onClose = shut)
                     }
                 }
-                if (open > 0f) {
-                    Box(
-                        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f * open))
-                            .pointerInput(Unit) { detectTapGestures { shut() } }
-                            .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
-                    )
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        translationX = open * menuPx
+                        val small = 1f - 0.07f * open
+                        scaleX = small
+                        scaleY = small
+                        transformOrigin = TransformOrigin(0f, 0.5f)
+                        clip = open > 0f
+                        shape = RoundedCornerShape((20 * open).dp)
+                    }.background(look.ground),
+                ) {
+                    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+                        Header(app, places, home, onMenu = toggle)
+                        Box(
+                            Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(look.page),
+                        ) {
+                            Pages(app, places, enabled = !app.stage.covered && open == 0f) { place -> PageBody(app, place, home) }
+                            Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
+                            Hairline()
+                        }
+                    }
+                    if (open > 0f) {
+                        Box(
+                            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f * open))
+                                .pointerInput(Unit) { detectTapGestures { shut() } }
+                                .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
+                        )
+                    }
                 }
             }
             BackHandler(frame.menu.open) { shut() }

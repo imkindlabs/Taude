@@ -165,6 +165,9 @@ fun ChatPage(app: Hub, place: Place) {
         }
     }
     LaunchedEffect(mine.lastOrNull()?.turn?.messageId) { if (mine.isNotEmpty()) follow = true }
+    // Left behind, a chat that is gone is not found again with an arrow.
+    val gone by rememberUpdatedState(talk.deleted)
+    DisposableEffect(thread) { onDispose { if (gone && app.places.value.now.id != thread) app.forgetPlace(thread) } }
     val words = talk.messages.lastOrNull()?.let { it.id to it.parts.size }
     LaunchedEffect(words) { if (!follow && placed) fresh = true }
     val away by remember { derivedStateOf { list.toEnd().let { it == null || it > 240 } } }
@@ -244,7 +247,7 @@ private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
     val reach = reachNow()
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
-            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.")
+            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.") { WideButton("New chat", { app.go(Place(app.places.value.now.tab)) }) }
             loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "Your computer no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
