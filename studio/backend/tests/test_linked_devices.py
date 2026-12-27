@@ -747,3 +747,60 @@ def test_how_the_computer_is_doing():
     assert now["disk"]["free"] <= now["disk"]["total"]
     # Nothing in it names the person, the folders or what is open.
     assert set(now) == {"memory", "app", "busy", "cards", "disk"}
+
+
+def test_a_phone_hears_which_model_is_running(monkeypatch):
+    """Said once at the start, also when it is none, and then only when it changes."""
+    from core.linked_devices import overview
+    from storage import studio_db
+
+    running = [None, None, {"id": "a"}, {"id": "a"}, None]
+    monkeypatch.setattr(overview, "_loaded_model", lambda: running.pop(0) if len(running) > 1 else running[0])
+    monkeypatch.setattr(overview, "_HOME_EVERY_SECONDS", 0)
+    monkeypatch.setattr(overview, "active_runs", lambda: [])
+    monkeypatch.setattr(overview, "home", lambda watch: {})
+    monkeypatch.setattr(overview, "_home_ops", lambda before, after: [])
+    monkeypatch.setattr(studio_db, "get_chat_history_revisions", lambda ids: (1, {}))
+
+    async def listen():
+        said = []
+        lines = overview.follow_home("phone")
+        async for text in lines:
+            op = json.loads(text)
+            if op["op"] == "model":
+                said.append(op["model"])
+            if len(said) == 3:
+                await lines.aclose()
+                return said
+
+    assert asyncio.run(asyncio.wait_for(listen(), 10)) == [None, {"id": "a"}, None]
+
+
+def test_an_idle_line_is_let_go_by_the_phone_first(monkeypatch):
+    """A message sent on a line the computer has just closed would be lost on its way."""
+    import pathlib
+    import re
+    import socket
+    import threading
+
+    async def app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 404, "headers": [(b"content-length", b"0")]})
+        await send({"type": "http.response.body", "body": b""})
+
+    loop = asyncio.new_event_loop()
+    threading.Thread(target = loop.run_forever, daemon = True).start()
+    door = socket.create_server(("127.0.0.1", 0))
+    monkeypatch.setattr(link, "_servers", {})
+    try:
+        link._serve(app, loop, "test", app, [door])
+        server, future, _ = link._servers["test"]
+        kept = server.config.timeout_keep_alive
+        server.should_exit = True
+        future.result(10)
+    finally:
+        loop.call_soon_threadsafe(loop.stop)
+    phone = pathlib.Path(link.__file__).parents[4] / "android/app/src/main/java/app/bleep/line/Line.kt"
+    if not phone.exists():
+        pytest.skip("the phone app is not part of this copy")
+    there = int(re.search(r"ConnectionPool\(\d+, (\d+), TimeUnit\.SECONDS\)", phone.read_text(encoding = "utf-8"))[1])
+    assert there + 10 <= kept

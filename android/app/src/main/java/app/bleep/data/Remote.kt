@@ -135,11 +135,13 @@ class Remote(
 
     private suspend fun keepAsking(until: () -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit) = withContext(Dispatchers.Default) {
         var wait = FIRST_WAIT_MS
+        var cuts = 0
         while (!until()) {
             val nudge = nudges.value
             try {
                 follow {
                     wait = FIRST_WAIT_MS
+                    cuts = 0
                     if (shownReach.value != Reach.HERE) here()
                 }
             } catch (gone: CancellationException) {
@@ -150,7 +152,8 @@ class Remote(
             } catch (_: OutOfStep) {
                 continue
             } catch (gone: NotReached) {
-                lost(gone)
+                // A line that was open a moment ago gets one quiet try before anybody is told.
+                if (++cuts > 1 || shownReach.value != Reach.HERE) lost(gone)
             }
             if (until()) return@withContext
             withTimeoutOrNull(wait) { nudges.first { it != nudge } }
@@ -196,7 +199,8 @@ class Remote(
 
     // --- Asking --------------------------------------------------------------------------------------
 
-    override suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn))
+    // The message carries its own id, so the computer takes it once even when it arrives twice.
+    override suspend fun send(turn: Turn): Started = ask("POST", "/api/linked/turn", Line.json.encodeToString(turn), again = true)
 
     override suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started =
         ask("POST", "/api/linked/threads/${thread.inPath()}/retry", body {
@@ -272,21 +276,22 @@ class Remote(
         files.deleteAll("talk-$id-")
     }
 
-    suspend inline fun <reified T> ask(method: String, path: String, body: String = ""): T =
+    suspend inline fun <reified T> ask(method: String, path: String, body: String = "", again: Boolean = method == "GET"): T =
         try {
-            Line.json.decodeFromString<T>(call(method, path, body).text)
+            Line.json.decodeFromString<T>(call(method, path, body, again).text)
         } catch (odd: kotlinx.serialization.SerializationException) {
             // Never shown with what was in it: it may be somebody's chat.
             if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "$path is not what was expected", odd)
             throw Refused(0, "odd", "Your computer answered something this app doesn't know. Is one of the two older?")
         }
 
-    suspend fun call(method: String, path: String, body: String = ""): Answer = call(method, path, body.toByteArray(), emptyMap())
+    suspend fun call(method: String, path: String, body: String = "", again: Boolean = method == "GET"): Answer = call(method, path, body.toByteArray(), emptyMap(), again)
 
-    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>): Answer = try {
-        line.ask(method, path, body, headers).also { if (shownReach.value != Reach.HERE) here() }
+    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>, again: Boolean = method == "GET"): Answer = try {
+        line.ask(method, path, body, headers, again).also { if (shownReach.value != Reach.HERE) here() }
     } catch (gone: NotReached) {
-        lost(gone)
+        // One question that was cut off does not mean the computer is gone.
+        if (!gone.there) lost(gone)
         throw gone
     } catch (gone: NotLinked) {
         shownReach.value = Reach.UNLINKED

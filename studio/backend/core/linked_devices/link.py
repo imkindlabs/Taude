@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 
 SETTING = "linked_devices"
 PORTS = (8461, 18461, 28461)
+KEEP_IDLE_SECONDS = 75
 _START_SECONDS = 10.0
 _TUNNEL_SECONDS = 60.0
 _MOVED_SECONDS = 20.0
@@ -83,6 +84,8 @@ def _serve(app: Any, loop: Any, name: str, gate: DeviceGate, sockets: list) -> N
 
     host, port = sockets[0].getsockname()[:2]
     config = _listener_config(gate, host, port)
+    # Longer than a device keeps an idle connection, so it never asks on one that was just closed here.
+    config.timeout_keep_alive = KEEP_IDLE_SECONDS
     server = uvicorn.Server(config)
     server.install_signal_handlers = lambda: None  # type: ignore[method-assign]
     future = asyncio.run_coroutine_threadsafe(server.serve(sockets = sockets), loop)

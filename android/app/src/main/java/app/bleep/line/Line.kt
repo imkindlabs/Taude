@@ -28,6 +28,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -38,8 +39,12 @@ import okio.BufferedSink
 /** The computer answered, and the answer was no. [code] is a word the app can act on. */
 class Refused(val status: Int, val code: String, message: String) : IOException(message)
 
-/** No address of the computer answered: it is off, asleep or somewhere else. */
-class NotReached(cause: Throwable? = null) : IOException("The computer can't be reached", cause)
+/**
+ * No address of the computer answered: it is off, asleep or somewhere else. With [there] it does answer,
+ * and only this one question was cut off on its way.
+ */
+class NotReached(cause: Throwable? = null, val there: Boolean = false) :
+    IOException(if (there) "That was cut off on its way. Try again." else "The computer can't be reached", cause)
 
 /** The computer answered, but does not know this phone: it was removed there. */
 class NotLinked : IOException("This phone is no longer linked")
@@ -73,11 +78,12 @@ class Line(
     @Volatile
     private var skew = 0L
 
-    suspend fun ask(method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap()): Answer = withContext(Dispatchers.IO) {
+    /** [again] is for a question the computer takes only once however often it comes, such as a message with its own id. */
+    suspend fun ask(method: String, path: String, body: ByteArray = NOTHING, headers: Map<String, String> = emptyMap(), again: Boolean = method == "GET"): Answer = withContext(Dispatchers.IO) {
         var status = 0
         var told = emptyMap<String, String>()
         val out = java.io.ByteArrayOutputStream()
-        exchange(method, path, body, headers, stream = false, { s, h -> status = s; told = h }) { out.write(it) }
+        exchange(method, path, body, headers, stream = false, again, { s, h -> status = s; told = h }) { out.write(it) }
         val answer = Answer(status, told, out.toByteArray())
         if (status !in 200..299 && status != 304) throw refusal(status, answer.text)
         answer
@@ -87,7 +93,7 @@ class Line(
     fun follow(path: String): Flow<String> = flow {
         val held = java.io.ByteArrayOutputStream()
         val lines = ArrayDeque<String>()
-        exchange("GET", path, NOTHING, emptyMap(), stream = true, { status, _ -> if (status !in 200..299) throw refusal(status, "") }) { data ->
+        exchange("GET", path, NOTHING, emptyMap(), stream = true, mayRepeat = true, { status, _ -> if (status !in 200..299) throw refusal(status, "") }) { data ->
             var from = 0
             for (i in data.indices) {
                 if (data[i] != '\n'.code.toByte()) continue
@@ -107,6 +113,7 @@ class Line(
         body: ByteArray,
         headers: Map<String, String>,
         stream: Boolean,
+        mayRepeat: Boolean,
         onHead: suspend (Int, Map<String, String>) -> Unit,
         onData: suspend (ByteArray) -> Unit,
     ) {
@@ -119,8 +126,10 @@ class Line(
                 currentCoroutineContext().ensureActive()
                 // It may have moved to another address. Asked again only when nothing can have been done yet.
                 best = null
-                if (turn == 0 && (method == "GET" || problem is java.net.ConnectException || problem is java.net.UnknownHostException)) return@repeat
-                throw NotReached(problem)
+                // The other idle connections are as old as this one, and a phone that slept does not know it.
+                http.connectionPool.evictAll()
+                if (turn == 0 && (mayRepeat || problem is java.net.ConnectException || problem is java.net.UnknownHostException)) return@repeat
+                throw NotReached(problem, there = find() != null)
             }
             var again = false
             response.use {
@@ -276,6 +285,8 @@ class Line(
                 .readTimeout(120, TimeUnit.SECONDS)
                 // A question must reach the computer once at most; Line decides what is asked again.
                 .retryOnConnectionFailure(false)
+                // Shorter than the computer keeps them, so a question never goes out on one it just closed.
+                .connectionPool(ConnectionPool(5, 50, TimeUnit.SECONDS))
                 .followRedirects(false)
                 .build()
         }
