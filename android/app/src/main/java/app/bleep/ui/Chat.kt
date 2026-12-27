@@ -469,7 +469,10 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
         if (bit.sources.isNotEmpty()) Row(Modifier.padding(vertical = 4.dp)) {
             Chip(Icons.Globe, if (bit.sources.size == 1) "1 source" else "${bit.sources.size} sources", { app.stage.open { SourcesSheet(it, bit.sources) } })
         }
-        if (message.info?.incomplete != null) Words(incomplete(message.info.incomplete), Modifier.padding(vertical = 4.dp), Type.note, look.soft)
+        if (message.info?.incomplete != null) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Words(incomplete(message.info.incomplete), Modifier.weight(1f, fill = false), Type.note, look.soft)
+            if (bit.last && may) Tap("Go on") { say(app, place, "Go on where you stopped.") }
+        }
         if (bit.last && mode == "plan" && may) Row(Modifier.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Do this plan", {
                 app.act {

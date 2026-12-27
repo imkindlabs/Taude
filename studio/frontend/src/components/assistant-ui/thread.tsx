@@ -8396,13 +8396,20 @@ const MessageError: FC = () => {
   const error = useAuiState(({ message }) =>
     message.status?.type === "incomplete" ? String(message.status.error ?? "") : "",
   );
+  // An answer that failed while nobody watched has no error of this window's own, only what the server noted.
+  const noted = useAuiState(({ message }) => {
+    const custom = message.metadata?.custom as Record<string, unknown> | undefined;
+    return typeof custom?.generationError === "string" ? custom.generationError : undefined;
+  });
   const refusedBy = useExternalProvidersStore((s) =>
     remoteToolsRefusalConnection(error, s.providers),
   );
   return (
     <MessagePrimitive.Error>
       <ErrorPrimitive.Root className="aui-message-error-root mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-destructive/10 p-3 text-destructive text-sm dark:bg-destructive/5 dark:text-red-200">
-        <ErrorPrimitive.Message className="aui-message-error-message min-w-0 flex-1 whitespace-pre-wrap break-words" />
+        <ErrorPrimitive.Message className="aui-message-error-message min-w-0 flex-1 whitespace-pre-wrap break-words">
+          {error ? undefined : noted}
+        </ErrorPrimitive.Message>
         {refusedBy && (
           <button
             type="button"

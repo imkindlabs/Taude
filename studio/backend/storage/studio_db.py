@@ -4770,8 +4770,8 @@ def _safe_generation_assistant_update(
     if run_status in _GENERATION_TERMINAL_STATUSES:
         # Terminal settlement adds timing but must keep every field the producer persisted (incl. incomplete).
         for key in stored:
-            # The server's own note about words it wrote itself (core/inference/reply_fill.py).
-            if key not in incoming and key != "generationFilled":
+            # The server's own notes: words it wrote itself (core/inference/reply_fill.py), and why a run failed.
+            if key not in incoming and key not in ("generationFilled", "generationError"):
                 return False
         if incoming.get("incomplete") != stored.get("incomplete"):
             return False

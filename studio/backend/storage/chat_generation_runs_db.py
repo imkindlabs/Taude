@@ -530,6 +530,9 @@ def _commit(
                 slot.changed.notify_all()
 
 
+CLOSED_WHILE_WRITING = "Bleep was closed or restarted while this was being written."
+
+
 def _sync_assistant_status_locked(
     conn: sqlite3.Connection,
     run_id: str,
@@ -537,7 +540,7 @@ def _sync_assistant_status_locked(
     quote_cut: bool = False,
 ) -> None:
     row = conn.execute(
-        """SELECT r.assistant_message_id, r.finish_reason, m.metadata_json
+        """SELECT r.assistant_message_id, r.finish_reason, r.error_message, m.metadata_json
            FROM chat_generation_runs r
            LEFT JOIN chat_messages m ON m.id=r.assistant_message_id
            WHERE r.id=?""",
@@ -559,6 +562,10 @@ def _sync_assistant_status_locked(
         metadata["incomplete"] = {"reason": "cancelled"}
     elif status == "failed":
         metadata["incomplete"] = {"reason": "interrupted"}
+        # Whoever opens the chat later was not there when it happened.
+        why = CLOSED_WHILE_WRITING if row["finish_reason"] == "interrupted" else row["error_message"]
+        if why:
+            metadata["generationError"] = str(why)[:600]
     elif status == "completed":
         if row["finish_reason"] == "length":
             metadata["incomplete"] = {"reason": "length"}

@@ -1065,12 +1065,15 @@ def test_a_cut_off_answer_says_why():
         before = reply
     conn = studio_db.get_connection()
     conn.execute("UPDATE chat_generation_runs SET finish_reason = 'error' WHERE id = 'r1'")
+    runs._sync_assistant_status_locked(conn, "r1", "failed")
+    # A reply from before the message itself said why.
+    conn.execute("UPDATE chat_messages SET metadata_json = json_remove(metadata_json, '$.generationError') WHERE id = 'a0'")
     conn.commit()
     conn.close()
     messages, active = overview.thread_views("t", overview.RunWatch())
     assert active is None
     said = {m["id"]: m["info"]["error"] for m in messages if m.get("failed")}
-    assert said == {"a0": overview.CLOSED, "a1": "The model ran out of memory"}
+    assert said == {"a0": runs.CLOSED_WHILE_WRITING, "a1": "The model ran out of memory"}
 
 
 def test_a_quiet_line_speaks_as_often_as_the_phone_asked(monkeypatch):
