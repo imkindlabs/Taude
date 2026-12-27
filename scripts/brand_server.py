@@ -114,13 +114,24 @@ def server_files(root: Path):
                 yield path
 
 
+def drop_leftovers(built: Path, source: Path = ROOT) -> int:
+    """Take out of an earlier build what the source no longer has. The build only ever adds, and every build of the
+    interface gives its files new names, so each package would carry all the older ones along."""
+    gone = [path for path in built.rglob("*") if path.is_file() and not (source / path.relative_to(built)).exists()]
+    for path in gone:
+        path.unlink()
+    return len(gone)
+
+
 class BuildPy(build_py):
     """The usual copy into the package, then the new name. An editable install keeps upstream's wording."""
 
     def run(self):
-        super().run()
         if getattr(self, "editable_mode", False):
+            super().run()
             return
+        drop_leftovers(Path(self.build_lib).resolve())
+        super().run()
         name = brand_name()
         changed = sum(rename_file(path, name) for path in server_files(Path(self.build_lib).resolve()))
         self.announce(f"{OLD} -> {name}: {changed} files", level = 2)

@@ -72,6 +72,18 @@ def test_the_build_uses_it():
     assert "include scripts/brand_server.py" in (ROOT / "MANIFEST.in").read_text(encoding = "utf-8")
 
 
+def test_an_older_build_leaves_nothing_behind(tmp_path):
+    source, built = tmp_path / "source", tmp_path / "built"
+    for root, names in ((source, ("index-new.js", "same.js")), (built, ("index-old.js", "same.js"))):
+        (root / "studio/dist").mkdir(parents = True)
+        for name in names:
+            (root / "studio/dist" / name).write_text(root.name)
+    assert brand_server.drop_leftovers(built, source) == 1
+    assert [path.name for path in (built / "studio/dist").iterdir()] == ["same.js"]
+    assert len(list((source / "studio/dist").iterdir())) == 2
+    assert brand_server.drop_leftovers(tmp_path / "never built", source) == 0
+
+
 def test_the_server_and_the_interface_share_one_name():
     assert brand.BRAND_NAME == rename.brand_name()
     config = (ROOT / "studio/src-tauri/tauri.conf.json").read_text(encoding = "utf-8")
