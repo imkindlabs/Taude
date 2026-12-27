@@ -33,7 +33,20 @@ def _project(home, **extra):
 
 
 def _write(path, text):
-    path.write_text(text, encoding = "utf-8")
+    path.write_text(text, encoding = "utf-8", newline = "\n")
+
+
+def test_the_file_of_the_folder_is_named_for_the_person_too(home, monkeypatch):
+    assert agents_md.folder_file(None) == ""
+    assert agents_md.folder_file(_project(home)) == ""
+    _write(home / "proj/AGENTS.md", "Not in the folder the chat works in.")
+    assert agents_md.folder_file(_project(home)) == ""
+    _write(home / "proj/sandbox/CLAUDE.md", "Use pnpm.")
+    assert agents_md.folder_file(_project(home)) == "CLAUDE.md"
+    _write(home / "proj/sandbox/AGENTS.md", "Use npm.")
+    assert agents_md.folder_file(_project(home)) == "AGENTS.md"
+    monkeypatch.setenv("UNSLOTH_STUDIO_AGENTS_MD", "0")
+    assert agents_md.folder_file(_project(home)) == ""
 
 
 def test_nothing_on_disk_reads_as_empty(home):

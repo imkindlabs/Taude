@@ -6,6 +6,8 @@ import { create } from "zustand";
 interface ProjectSettingsDialogState {
   projectId: string | null;
   showFolder: boolean;
+  /** Opened to write the instructions, so the cursor goes there and not to the name. */
+  writeInstructions?: boolean;
 }
 
 export const useProjectSettingsDialogStore = create<ProjectSettingsDialogState>(() => ({
@@ -14,7 +16,11 @@ export const useProjectSettingsDialogStore = create<ProjectSettingsDialogState>(
 }));
 
 export function openProjectSettings(projectId: string, showFolder = false): void {
-  useProjectSettingsDialogStore.setState({ projectId, showFolder });
+  useProjectSettingsDialogStore.setState({ projectId, showFolder, writeInstructions: false });
+}
+
+export function openProjectInstructions(projectId: string): void {
+  useProjectSettingsDialogStore.setState({ projectId, showFolder: false, writeInstructions: true });
 }
 
 export function closeProjectSettings(): void {

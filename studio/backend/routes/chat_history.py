@@ -496,6 +496,7 @@ class ProjectFileDiff(BaseModel):
 
 class ChatAgentsMd(BaseModel):
     text: str = ""
+    folder_file: str = ""
 
 
 class ChatProjectDeleted(ChatProject):
@@ -1726,9 +1727,9 @@ def get_project(
 def get_agents_md(
     project_id: Optional[str] = Query(None), current_subject: str = Depends(get_current_subject)
 ):
-    from core.agents_md import agents_md_text
+    from core.agents_md import agents_md_text, folder_file
     project = get_chat_project(project_id) if project_id else None
-    return ChatAgentsMd(text = agents_md_text(project))
+    return ChatAgentsMd(text = agents_md_text(project), folder_file = folder_file(project))
 
 
 @router.patch("/projects/{project_id}", response_model = ChatProject)

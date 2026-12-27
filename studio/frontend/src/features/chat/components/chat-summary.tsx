@@ -46,6 +46,7 @@ import { useFinishedSteps, useRunningActivityLine } from "./activity";
 import { useFilesProjectId, useFilesProjectTurns } from "./chat-files-menu";
 import { openChanges, useGitState } from "./git-common";
 import { Counts } from "./edits";
+import { ProjectSection } from "./project-rows";
 import { useTaskList } from "./task-list";
 import { openAppsPage } from "@/features/connectors";
 
@@ -252,7 +253,7 @@ export function SummaryViewAll({ label, onClick }: { label: string; onClick: () 
   );
 }
 
-function afterClose(close: () => void, run: () => void) {
+export function afterClose(close: () => void, run: () => void) {
   close();
   window.setTimeout(run, 120);
 }
@@ -505,6 +506,7 @@ export function ChatSummaryPage({
     <div data-chat-summary="">
       <ActivitySection onClose={onClose} />
       <GitSection onClose={onClose} />
+      <ProjectSection onClose={onClose} />
       <SummarySection
         id="outputs"
         label={t("chatFiles.summary.outputs")}

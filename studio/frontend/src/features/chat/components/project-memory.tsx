@@ -39,14 +39,14 @@ const MODE_KEYS = {
 } as const;
 const SHOWN_FACTS = 3;
 
-function openMemorySettings(projectId?: string) {
+export function openMemorySettings(projectId?: string) {
   useSettingsDialogStore.getState().openDialog("personalization", {
     scrollTarget: "chat-memory",
     ...(projectId ? { memoryScope: { projectId } } : {}),
   });
 }
 
-function useLearnedMemory(projectId?: string): [LearnedMemory | null, () => void] {
+export function useLearnedMemory(projectId?: string): [LearnedMemory | null, () => void] {
   const [memory, setMemory] = useState<LearnedMemory | null>(null);
   const [round, setRound] = useState(0);
   // Reread once Settings closes, where memories are edited.

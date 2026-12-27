@@ -215,6 +215,17 @@ def _capped(sources: list[tuple[tuple[Path, ...], Optional[Path]]], limit: int) 
     return "\n\n".join(sections)
 
 
+def folder_file(project: Optional[dict]) -> str:
+    """The name of the file in the folder a chat works in that its model is told of; "" if none."""
+    if not agents_md_enabled():
+        return ""
+    for candidates, confine in _project_sources(project):
+        path = _first(candidates, confine, max_agents_md_bytes())[0] if confine else None
+        if path is not None:
+            return path.name
+    return ""
+
+
 def agents_md_text(project: Optional[dict]) -> str:
     """Global then project AGENTS.md, capped separately at max_agents_md_bytes(); "" if none."""
     if not agents_md_enabled():

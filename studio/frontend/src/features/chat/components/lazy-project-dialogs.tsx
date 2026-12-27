@@ -98,7 +98,7 @@ export function NewProjectDialog(
 }
 
 export function ProjectSettingsDialog({ onDelete }: { onDelete: (project: ProjectRecord) => void }) {
-  const { projectId, showFolder } = useProjectSettingsDialogStore();
+  const { projectId, showFolder, writeInstructions } = useProjectSettingsDialogStore();
   const { projects } = useChatProjects();
   const project = projectId ? projects.find(({ id }) => id === projectId) : undefined;
   const Dialog = useLoadedDialog(projectSettingsDialog, projectId !== null, closeProjectSettings);
@@ -107,6 +107,7 @@ export function ProjectSettingsDialog({ onDelete }: { onDelete: (project: Projec
       key={project.id}
       project={project}
       showFolder={showFolder}
+      writeInstructions={writeInstructions}
       onClose={closeProjectSettings}
       onDelete={() => onDelete(project)}
     />

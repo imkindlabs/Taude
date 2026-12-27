@@ -186,14 +186,22 @@ export function ProjectSettingsPanel({ project, showFolder = false, onDelete, cl
   );
 }
 
-export function ProjectSettingsDialog({ onClose, onDelete, ...panel }: Omit<Parameters<typeof ProjectSettingsPanel>[0], "className"> & {
+export function ProjectSettingsDialog({ onClose, onDelete, writeInstructions, ...panel }: Omit<Parameters<typeof ProjectSettingsPanel>[0], "className"> & {
   onClose: () => void;
+  writeInstructions?: boolean;
 }) {
   const t = useT();
   return (
     <Dialog open={true} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          const field = writeInstructions && (event.currentTarget as HTMLElement).querySelector("textarea");
+          if (!field) return;
+          event.preventDefault();
+          field.focus();
+          field.setSelectionRange(field.value.length, field.value.length);
+        }}
         className="corner-squircle dialog-soft-surface grid-cols-[minmax(0,1fr)] sm:max-w-2xl"
       >
         <DialogHeader>
