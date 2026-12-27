@@ -87,13 +87,15 @@ def _tool(part: dict, running: bool) -> dict:
     if pictures:
         view["pictures"] = pictures[:12]
     if outcome:
-        view["state"] = "denied"
-    elif running and part.get("toolApprovalId") and part.get("result") is None:
-        # An answer that was stopped waits for nobody, though its message still names the question.
-        view["state"] = "ask"
-        view["ask"] = part["toolApprovalId"]
-        if isinstance(part.get("sandboxPaths"), dict):
-            view["paths"] = part["sandboxPaths"]
+        # Stopped, too late or nobody there: the step did not run, but no person said no to it.
+        view["state"] = "denied" if outcome == "denied" else "skipped"
+    elif part.get("toolApprovalId") and part.get("result") is None:
+        # The id goes as soon as somebody allows it, so an ended answer that still has one never ran it.
+        view["state"] = "ask" if running else "skipped"
+        if running:
+            view["ask"] = part["toolApprovalId"]
+            if isinstance(part.get("sandboxPaths"), dict):
+                view["paths"] = part["sandboxPaths"]
     elif part.get("result") is None:
         view["state"] = "run" if running else "stopped"
     else:

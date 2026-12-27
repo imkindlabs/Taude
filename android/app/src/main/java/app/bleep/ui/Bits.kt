@@ -128,15 +128,15 @@ class Bits {
     }
 }
 
-/** "Ran 4 commands, changed 2 files": what a group of steps came to. What was denied never happened, and what waits for an answer has not yet. */
+/** "Ran 4 commands, changed 2 files": what a group of steps came to. What was denied or skipped never happened, and what waits for an answer has not yet. */
 fun stepWords(parts: List<Part>, thought: Double?): StepWords {
     val all = parts.filter { it.t == Part.TOOL }
-    val tools = all.filter { it.state != "denied" && it.state != "ask" }
+    val tools = all.filter { it.state != "denied" && it.state != "ask" && it.state != "skipped" }
     fun some(n: Int, one: String, many: String) = if (n == 1) one else "$n $many"
     val said = buildList {
         val ran = tools.count { it.name == "terminal" || it.name == "python" }
         if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
-        val changed = tools.filter { it.name == "edit_file" && it.state != "failed" }.mapNotNull { it.arg("path") }.distinct().size
+        val changed = tools.filter { it.name == "edit_file" && it.state != "failed" && it.state != "stopped" }.mapNotNull { it.arg("path") }.distinct().size
         if (changed > 0) add("changed ${some(changed, "a file", "files")}")
         val searched = tools.count { it.name == "web_search" }
         if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
@@ -145,6 +145,8 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, uses) -> add("used $name${if (uses.size > 1) " ${uses.size} times" else ""}") }
         val rest = tools.count { !it.name.startsWith("mcp__") && it.name !in KNOWN }
         if (rest > 0) add("took ${some(rest, "one more step", "more steps")}")
+        if (all.any { it.state == "skipped" }) add("skipped ${stepNoun(all, "skipped")}")
+        if (tools.any { it.name == "edit_file" && it.state == "stopped" }) add("stopped a change")
         if (isEmpty() && all.isEmpty() && parts.any { it.t == Part.THINK }) add(if (thought != null && thought >= 1) "thought for ${lasted((thought * 1000).toLong())}" else "thought about it")
     }
     return StepWords(said.joinToString(", ").replaceFirstChar { it.uppercase() }, tools.count { it.state == "failed" }, all.count { it.state == "denied" })

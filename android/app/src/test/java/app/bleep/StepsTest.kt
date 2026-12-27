@@ -37,6 +37,13 @@ class StepsTest {
     }
 
     @Test
+    fun `what a stop came before was skipped, not run and not denied`() {
+        assertEquals(StepWords("Skipped a command", 0, 0), stepWords(listOf(step("terminal", "skipped")), null))
+        assertEquals(StepWords("Ran a command, skipped a change", 0, 0), stepWords(listOf(step("terminal"), step("edit_file", "skipped", "a.py")), null))
+        assertEquals(StepWords("Stopped a change", 0, 0), stepWords(listOf(step("edit_file", "stopped", "a.py")), null))
+    }
+
+    @Test
     fun `a failed change changed nothing, a failed command did run`() {
         assertEquals(StepWords("", 1, 0), stepWords(listOf(step("edit_file", "failed", "a.py")), null))
         assertEquals(StepWords("Ran a command", 1, 0), stepWords(listOf(step("terminal", "failed")), null))

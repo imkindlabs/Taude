@@ -93,6 +93,7 @@ private fun stateWords(part: Part) = when (part.state) {
     "failed" -> "Failed"
     "denied" -> "Denied"
     "stopped" -> "Stopped"
+    "skipped" -> "Skipped"
     "ask" -> "Waits for you"
     "run" -> "Going on"
     else -> null

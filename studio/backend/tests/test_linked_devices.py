@@ -956,4 +956,18 @@ def test_a_stopped_answer_asks_nothing_any_more():
     [waiting] = view.message_view(message, running = True)["parts"]
     assert (waiting["state"], waiting["ask"]) == ("ask", "ask-0001")
     [over] = view.message_view(message)["parts"]
-    assert over["state"] == "stopped" and "ask" not in over
+    assert over["state"] == "skipped" and "ask" not in over
+
+
+@pytest.mark.parametrize(
+    ("outcome", "state"),
+    [("denied", "denied"), ("cancelled", "skipped"), ("expired", "skipped"), ("unattended", "skipped")],
+)
+def test_only_a_person_denies_a_step(outcome, state):
+    from core.linked_devices import view
+
+    part = {
+        "type": "tool-call", "toolCallId": "c0", "toolName": "terminal", "args": {"command": "dir"},
+        "result": "Not run.", "provenance": {"approval_outcome": outcome},
+    }
+    assert view._tool(part, running = False)["state"] == state
