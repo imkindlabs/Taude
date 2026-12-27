@@ -72,14 +72,16 @@ export { PinnedPageRow, usePinnedPages } from "./pinned-page-row";
 export type { PinnedPage } from "./pinned-pages-store";
 
 export function openUrlInBrowser(url: string): boolean {
-  if (!browserPanelAvailable() || !useBrowserPrefsStore.getState().openLinksInBrowser) return false;
-  // Of this computer's own pages a link opens only a website that is being built here. Every other one goes to
-  // the default browser, and in the panel it has to be typed (browser-panel.tsx).
+  if (!browserPanelAvailable()) return false;
+  // Of this computer's own pages a link opens only a website that is being built here, whatever the setting
+  // says about links to the web. Every other one goes to the default browser, and in the panel it has to be
+  // typed (browser-panel.tsx).
   if (isLoopbackUrl(url)) {
     if (!useNativeBrowser.getState().enabled) return false;
     void openLocalLink(url);
     return true;
   }
+  if (!useBrowserPrefsStore.getState().openLinksInBrowser) return false;
   useBrowserStore.getState().openUrl(url);
   return true;
 }
