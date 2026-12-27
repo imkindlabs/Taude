@@ -296,6 +296,18 @@ class Remote(
             Line.json.decodeFromString<JsonObject>(it.text)["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
         }
 
+    private var voicesSeen: Pair<Long, List<NaturalVoice>>? = null
+
+    /** The natural voices the computer has downloaded. They rarely change, so they are not asked for before every sentence. */
+    suspend fun voices(fresh: Boolean = false): List<NaturalVoice> {
+        voicesSeen?.takeIf { !fresh && System.currentTimeMillis() - it.first < VOICES_MS }?.let { return it.second }
+        return ask<NaturalVoices>("GET", "/api/linked/voices").voices.also { voicesSeen = System.currentTimeMillis() to it }
+    }
+
+    /** [text] as a sound file, read by one of those voices. */
+    suspend fun read(text: String, voice: String?, language: String?): ByteArray =
+        call("POST", "/api/linked/speak", body { put("text", text); put("voice", voice); put("language", language) }, again = true, patience = SOON * 2).body
+
     suspend fun bytes(path: String): Answer = call("GET", path)
 
     suspend fun unlink() {
@@ -345,6 +357,7 @@ class Remote(
         const val KEEP_EVERY_MS = 30_000L
         /** Seconds for what the computer answers at once. */
         const val SOON = 12
+        const val VOICES_MS = 300_000L
     }
 }
 

@@ -259,6 +259,14 @@ suspend fun Remote.remember(on: Boolean): Told = ask("PUT", "/api/linked/instruc
 /** One thing by its key, or all of them with "*". */
 suspend fun Remote.forget(key: String, revision: Int): Told = ask("PUT", "/api/linked/instructions", body { put("forget", key); put("revision", revision) })
 
+/** A voice on the computer that reads aloud. The [english] ones speak nothing else; the others speak 31 languages. */
+@Immutable
+@Serializable
+data class NaturalVoice(val id: String, val name: String = "", val woman: Boolean = false, val english: Boolean = false)
+
+@Serializable
+data class NaturalVoices(val voices: List<NaturalVoice> = emptyList())
+
 // --- Commands behind the answers -----------------------------------------------------------------------
 
 @Immutable

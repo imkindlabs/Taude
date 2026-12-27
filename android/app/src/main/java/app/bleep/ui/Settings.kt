@@ -40,6 +40,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,13 +51,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.BuildConfig
 import app.bleep.Hub
+import app.bleep.data.NaturalVoice
 import app.bleep.data.Settings
 import app.bleep.data.Tabs
 import app.bleep.nav.Place
+import java.io.IOException
 
 private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "safe" to "Privacy", "about" to "About Bleep")
 
@@ -194,6 +200,11 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     Group(title = "After an answer") {
         SwitchLine("Offer what to say next", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "When it ends with an offer, one tap says yes", Icons.Spark)
     }
+    val remote by app.remote.collectAsStateWithLifecycle()
+    Group(title = "Reading aloud") {
+        Several("Who reads", listOf("computer" to "Your computer", "phone" to "This phone"), settings.mouth, "Your computer's voice sounds natural. The phone reads whenever that one can't.") { value -> app.set { it.copy(mouth = value) } }
+        if (settings.mouth == "computer") Line("Voice", detail = "Pick one, or listen to them first", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
+    }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
     // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
     if (phoneCan) Group(title = "Speaking") {
@@ -202,6 +213,53 @@ private fun ChatsPage(app: Hub, settings: Settings) {
         Line("Your computer listens", detail = "What you say goes there, sealed, and nowhere else.", icon = Icons.Mic)
     }
 }
+
+/** The natural voices on the computer. Each one can be heard first; none ever starts by itself. */
+@Composable
+private fun VoicesSheet(app: Hub, layer: Layer) {
+    val context = LocalContext.current
+    val settings by app.settings.collectAsStateWithLifecycle()
+    var voices by remember { mutableStateOf<List<NaturalVoice>?>(null) }
+    var wrong by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        try {
+            voices = app.remote.value?.voices(fresh = true).orEmpty()
+        } catch (no: IOException) {
+            wrong = no.message
+        }
+    }
+    DisposableEffect(Unit) { onDispose { if (Speaker.now?.startsWith(SAMPLE) == true) Speaker.stop() } }
+    Sheet(layer, "Voice") {
+        val there = voices
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(20.dp)) {
+            when {
+                wrong != null -> Words(wrong.orEmpty(), Modifier.padding(8.dp), Type.small, look.soft)
+                there == null -> Words("Asking your computer", Modifier.padding(8.dp), Type.small, look.soft)
+                there.isEmpty() -> Words("Your computer has no natural voice yet. Download one there: Settings, then Voice. Until then this phone reads with its own.", Modifier.padding(8.dp), Type.small, look.soft)
+                else -> {
+                    val now = there.firstOrNull { it.id == settings.voice } ?: there.first()
+                    there.groupBy { it.english }.forEach { (english, some) ->
+                        Group(title = if (english) "English" else "31 languages, English too") {
+                            some.forEach { voice ->
+                                val sample = SAMPLE + voice.id
+                                val playing = Speaker.now == sample
+                                Line(voice.name, detail = if (voice.woman) "Woman" else "Man", onClick = { app.set { it.copy(voice = voice.id) } }, end = {
+                                    if (voice == now) Sign(Icons.Tick, Modifier.semantics { contentDescription = "Chosen" }, look.blue, 18.dp)
+                                    IconButton(if (playing) Icons.Pause else Icons.Play, if (playing) "Stop" else "Listen to ${voice.name}", {
+                                        Speaker.toggle(app, context, sample, "The tests pass now, and the total is right again. What should we do next?", voice.id)
+                                    }, color = if (playing) look.blue else look.soft)
+                                })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        SheetEnd()
+    }
+}
+
+private const val SAMPLE = "voice-"
 
 @Composable
 private fun TellPage(app: Hub, settings: Settings) {

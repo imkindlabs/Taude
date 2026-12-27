@@ -106,7 +106,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
         private set
 
     private val began = System.currentTimeMillis()
-    private val mouth = Mouth(context)
+    private val mouth = Mouth(context, app.scope) { app.reader() }
     private var whole: Job? = null
     private var step: Job? = null
     private var away = false
@@ -230,6 +230,8 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
         place = app.places.value.now
         words = ""
         val source = app.sourceOf(thread) ?: return
+        // The answer will be in the language of the question, and the computer may be back by now.
+        if (!silent) mouth.can(said)
         val sentences = Sentences("The code is in the chat.")
         var asked = false
         combine(source.talk(thread), app.outgoing) { talk, going -> talk to going.firstOrNull { it.turn.messageId == mine }?.problem }.first { (talk, problem) ->

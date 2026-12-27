@@ -42,6 +42,7 @@ import app.bleep.line.Refused
 import app.bleep.nav.Place
 import app.bleep.nav.Places
 import app.bleep.ui.Aim
+import app.bleep.ui.Reader
 import app.bleep.ui.Stage
 import java.io.File
 import java.io.IOException
@@ -74,6 +75,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -656,6 +658,13 @@ class Hub(val app: Application) {
         withContext(Dispatchers.Main) { forgetSites() }
         File(app.cacheDir, "seen").deleteRecursively()
         stage.say("Deleted")
+    }
+
+    /** The computer's natural voice, or null when the phone has to read by itself. [voice] is one to listen to. */
+    suspend fun reader(voice: String? = null): Reader? {
+        val source = remote.value?.takeIf { it.mayWrite && it.reach.value == Reach.HERE && (voice != null || settings.value.mouth == "computer") } ?: return null
+        val there = withTimeoutOrNull(2_000) { try { source.voices() } catch (_: IOException) { null } }
+        return if (there.isNullOrEmpty()) null else { text, language -> source.read(text, voice ?: settings.value.voice, language) }
     }
 
     // --- Doing things --------------------------------------------------------------------------------

@@ -199,6 +199,9 @@ data class Message(
 ) {
     val mine get() = role == "user"
     val text get() = parts.filter { it.t == Part.TEXT }.joinToString("\n\n") { it.x }
+
+    /** What was said after the last step; the notes between the steps are not read aloud. */
+    val said get() = parts.drop(parts.indexOfLast { it.t == Part.TOOL } + 1).filter { it.t == Part.TEXT }.joinToString("\n\n") { it.x }.ifBlank { text }
 }
 
 /** What happens before the next words come: older messages are summed up, or the chat is read, so far by [share] percent. */

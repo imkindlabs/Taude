@@ -559,7 +559,7 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
                     Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin this answer" else "Pin this answer", if (pinned) look.blue else look.soft) { app.act { app.remote.value?.pin(place.id, bit.question, !pinned) } }
                 }
                 val speaking = Speaker.now == message.id
-                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.text) }
+                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.said) }
                 if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -708,7 +708,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
             Line("Choose words", icon = Icons.Select, onClick = { selecting = true })
             if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
-            Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.text) }, value = "")
+            Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.said) }, value = "")
             if (remote?.mayWrite == true && !place.private) Line("New chat from here", icon = Icons.Fork, value = "", onClick = { layer.close(); fork(app, place, message.id) })
         }
         SheetEnd()

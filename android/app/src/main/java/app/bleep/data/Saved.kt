@@ -33,6 +33,10 @@ data class Settings(
     val tellAsk: Boolean = true,
     /** Who writes down what is said: phone or computer. */
     val ears: String = "computer",
+    /** Who reads aloud: computer or phone. */
+    val mouth: String = "computer",
+    /** The computer's voice this phone likes best; null is the one downloaded last. */
+    val voice: String? = null,
     /** Stay connected in the background even when nothing runs. */
     val stayConnected: Boolean = false,
     // What a new chat starts with.
