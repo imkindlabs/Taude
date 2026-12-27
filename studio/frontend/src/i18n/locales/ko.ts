@@ -7668,6 +7668,14 @@ export const ko = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "메뉴",
+      file: "파일",
+      view: "보기",
+      go: "이동",
+      actualSize: "실제 크기",
+      fullscreen: "전체 화면",
+    },
     navigation: "사이드바 및 페이지 탐색",
     collapseSidebar: "사이드바 접기",
     expandSidebar: "사이드바 펼치기",

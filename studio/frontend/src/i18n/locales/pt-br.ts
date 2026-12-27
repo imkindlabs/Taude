@@ -7731,6 +7731,14 @@ export const ptBR = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "Arquivo",
+      view: "Exibir",
+      go: "Ir",
+      actualSize: "Tamanho real",
+      fullscreen: "Tela cheia",
+    },
     navigation: "Barra lateral e navegação de páginas",
     collapseSidebar: "Recolher barra lateral",
     expandSidebar: "Expandir barra lateral",

@@ -7832,6 +7832,14 @@ export const en = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "File",
+      view: "View",
+      go: "Go",
+      actualSize: "Actual size",
+      fullscreen: "Full screen",
+    },
     navigation: "Sidebar and page navigation",
     collapseSidebar: "Collapse sidebar",
     expandSidebar: "Expand sidebar",

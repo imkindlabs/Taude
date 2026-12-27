@@ -7630,6 +7630,14 @@ export const ja = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "メニュー",
+      file: "ファイル",
+      view: "表示",
+      go: "移動",
+      actualSize: "実際のサイズ",
+      fullscreen: "全画面表示",
+    },
     navigation: "サイドバーとページのナビゲーション",
     collapseSidebar: "サイドバーを折りたたむ",
     expandSidebar: "サイドバーを展開",

@@ -8153,6 +8153,14 @@ export const nl = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "Bestand",
+      view: "Weergave",
+      go: "Ga",
+      actualSize: "Ware grootte",
+      fullscreen: "Volledig scherm",
+    },
     navigation: "Zijbalk- en paginanavigatie",
     collapseSidebar: "Zijbalk samenvouwen",
     expandSidebar: "Zijbalk uitvouwen",

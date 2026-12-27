@@ -8091,6 +8091,14 @@ export const tr = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menü",
+      file: "Dosya",
+      view: "Görünüm",
+      go: "Git",
+      actualSize: "Gerçek boyut",
+      fullscreen: "Tam ekran",
+    },
     navigation: "Kenar çubuğu ve sayfa gezintisi",
     collapseSidebar: "Kenar çubuğunu daralt",
     expandSidebar: "Kenar çubuğunu genişlet",

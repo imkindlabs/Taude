@@ -7771,6 +7771,14 @@ export const it = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "File",
+      view: "Vista",
+      go: "Vai",
+      actualSize: "Dimensioni reali",
+      fullscreen: "Schermo intero",
+    },
     navigation: "Barra laterale e navigazione tra le pagine",
     collapseSidebar: "Comprimi la barra laterale",
     expandSidebar: "Espandi la barra laterale",

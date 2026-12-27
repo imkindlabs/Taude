@@ -7750,6 +7750,14 @@ export const zhTW = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "選單",
+      file: "檔案",
+      view: "檢視",
+      go: "前往",
+      actualSize: "實際大小",
+      fullscreen: "全螢幕",
+    },
     navigation: "側邊欄與頁面導覽",
     collapseSidebar: "收合側邊欄",
     expandSidebar: "展開側邊欄",

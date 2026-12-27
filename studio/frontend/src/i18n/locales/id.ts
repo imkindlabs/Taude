@@ -8095,6 +8095,14 @@ export const id = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "File",
+      view: "Tampilan",
+      go: "Buka",
+      actualSize: "Ukuran sebenarnya",
+      fullscreen: "Layar penuh",
+    },
     navigation: "Bilah sisi dan navigasi halaman",
     collapseSidebar: "Ciutkan bilah sisi",
     expandSidebar: "Luaskan bilah sisi",

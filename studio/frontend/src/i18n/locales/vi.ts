@@ -8094,6 +8094,14 @@ export const vi = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "Tệp",
+      view: "Xem",
+      go: "Đi tới",
+      actualSize: "Kích thước thực",
+      fullscreen: "Toàn màn hình",
+    },
     navigation: "Thanh bên và điều hướng trang",
     collapseSidebar: "Thu gọn thanh bên",
     expandSidebar: "Mở rộng thanh bên",

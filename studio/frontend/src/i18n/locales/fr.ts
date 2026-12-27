@@ -7791,6 +7791,14 @@ export const fr = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "Fichier",
+      view: "Affichage",
+      go: "Aller",
+      actualSize: "Taille réelle",
+      fullscreen: "Plein écran",
+    },
     navigation: "Barre latérale et navigation",
     collapseSidebar: "Réduire la barre latérale",
     expandSidebar: "Développer la barre latérale",

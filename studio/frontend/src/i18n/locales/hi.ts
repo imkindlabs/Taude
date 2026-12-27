@@ -7710,6 +7710,14 @@ export const hi = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "मेन्यू",
+      file: "फ़ाइल",
+      view: "देखें",
+      go: "जाएँ",
+      actualSize: "वास्तविक आकार",
+      fullscreen: "पूरी स्क्रीन",
+    },
     navigation: "साइडबार और पेज नेविगेशन",
     collapseSidebar: "साइडबार छोटा करें",
     expandSidebar: "साइडबार बड़ा करें",

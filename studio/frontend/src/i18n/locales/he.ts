@@ -7784,6 +7784,14 @@ export const he = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "תפריט",
+      file: "קובץ",
+      view: "תצוגה",
+      go: "מעבר",
+      actualSize: "גודל אמיתי",
+      fullscreen: "מסך מלא",
+    },
     navigation: "סרגל צד וניווט בין דפים",
     collapseSidebar: "כווץ את סרגל הצד",
     expandSidebar: "הרחב את סרגל הצד",

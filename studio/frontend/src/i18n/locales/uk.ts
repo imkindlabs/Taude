@@ -8139,6 +8139,14 @@ export const uk = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Меню",
+      file: "Файл",
+      view: "Вигляд",
+      go: "Перехід",
+      actualSize: "Справжній розмір",
+      fullscreen: "На весь екран",
+    },
     navigation: "Бічна панель і навігація сторінками",
     collapseSidebar: "Згорнути бічну панель",
     expandSidebar: "Розгорнути бічну панель",

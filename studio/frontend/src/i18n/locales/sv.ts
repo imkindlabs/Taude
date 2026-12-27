@@ -7938,6 +7938,14 @@ export const sv = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Meny",
+      file: "Arkiv",
+      view: "Visa",
+      go: "Gå",
+      actualSize: "Verklig storlek",
+      fullscreen: "Helskärm",
+    },
     navigation: "Sidofält och sidnavigering",
     collapseSidebar: "Fäll ihop sidofältet",
     expandSidebar: "Fäll ut sidofältet",

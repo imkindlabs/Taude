@@ -7779,6 +7779,14 @@ export const de = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menü",
+      file: "Datei",
+      view: "Ansicht",
+      go: "Gehe zu",
+      actualSize: "Originalgröße",
+      fullscreen: "Vollbild",
+    },
     navigation: "Seitenleiste und Seitennavigation",
     collapseSidebar: "Seitenleiste einklappen",
     expandSidebar: "Seitenleiste ausklappen",

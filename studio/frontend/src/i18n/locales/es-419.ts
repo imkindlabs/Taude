@@ -8189,6 +8189,14 @@ export const es419 = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menú",
+      file: "Archivo",
+      view: "Ver",
+      go: "Ir",
+      actualSize: "Tamaño real",
+      fullscreen: "Pantalla completa",
+    },
     navigation: "Barra lateral y navegación de páginas",
     collapseSidebar: "Contraer barra lateral",
     expandSidebar: "Expandir barra lateral",

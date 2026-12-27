@@ -7697,6 +7697,14 @@ export const ar = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "القائمة",
+      file: "ملف",
+      view: "عرض",
+      go: "انتقال",
+      actualSize: "الحجم الفعلي",
+      fullscreen: "ملء الشاشة",
+    },
     navigation: "الشريط الجانبي والتنقّل بين الصفحات",
     collapseSidebar: "طي الشريط الجانبي",
     expandSidebar: "توسيع الشريط الجانبي",

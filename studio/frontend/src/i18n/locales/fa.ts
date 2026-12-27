@@ -8066,6 +8066,14 @@ export const fa = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "منو",
+      file: "فایل",
+      view: "نما",
+      go: "رفتن",
+      actualSize: "اندازهٔ واقعی",
+      fullscreen: "تمام‌صفحه",
+    },
     navigation: "نوار کناری و پیمایش صفحه",
     collapseSidebar: "جمع کردن نوار کناری",
     expandSidebar: "باز کردن نوار کناری",

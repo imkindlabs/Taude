@@ -7728,6 +7728,14 @@ export const ru = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Меню",
+      file: "Файл",
+      view: "Вид",
+      go: "Переход",
+      actualSize: "Исходный размер",
+      fullscreen: "Полный экран",
+    },
     navigation: "Боковая панель и навигация по страницам",
     collapseSidebar: "Свернуть боковую панель",
     expandSidebar: "Развернуть боковую панель",

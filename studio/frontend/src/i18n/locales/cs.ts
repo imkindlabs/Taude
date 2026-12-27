@@ -8117,6 +8117,14 @@ export const cs = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Nabídka",
+      file: "Soubor",
+      view: "Zobrazení",
+      go: "Přejít",
+      actualSize: "Skutečná velikost",
+      fullscreen: "Celá obrazovka",
+    },
     navigation: "Postranní panel a navigace na stránce",
     collapseSidebar: "Sbalit postranní panel",
     expandSidebar: "Rozbalit postranní panel",

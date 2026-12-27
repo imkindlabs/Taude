@@ -6840,18 +6840,10 @@ export function AppSidebar() {
               active={false}
               onClick={() => openNewChat(null)}
             />
-            {/* Search sits in the header when the brand row is shown (mac/web).
-                Hide this row there, but keep it in the collapsed rail. On custom
-                titlebars (win/linux) there's no header button, so keep the row. */}
             <NavItem
               icon={Search01Icon}
               label={t("shell.navigation.search")}
               active={false}
-              className={
-                showSidebarHeader
-                  ? "hidden group-data-[collapsible=icon]:block"
-                  : undefined
-              }
               onClick={() => {
                 useChatSearchStore.getState().open();
                 closeMobileIfOpen();

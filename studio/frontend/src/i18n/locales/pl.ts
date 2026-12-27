@@ -8150,6 +8150,14 @@ export const pl = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "Menu",
+      file: "Plik",
+      view: "Widok",
+      go: "Idź",
+      actualSize: "Rzeczywisty rozmiar",
+      fullscreen: "Pełny ekran",
+    },
     navigation: "Pasek boczny i nawigacja strony",
     collapseSidebar: "Zwiń pasek boczny",
     expandSidebar: "Rozwiń pasek boczny",

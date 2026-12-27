@@ -7578,6 +7578,14 @@ export const zhCN = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "菜单",
+      file: "文件",
+      view: "视图",
+      go: "前往",
+      actualSize: "实际大小",
+      fullscreen: "全屏",
+    },
     navigation: "侧边栏和页面导航",
     collapseSidebar: "收起侧边栏",
     expandSidebar: "展开侧边栏",

@@ -1446,9 +1446,9 @@ test("the sidebar hints render the bound chord, not the shipped default", async 
       `app-sidebar still hard-codes ${literal}`,
     );
   }
-  // Search sits in the icon row above the sidebar.
-  const titlebar = readFileSync(new URL("../src/components/tauri/window-titlebar.tsx", import.meta.url), "utf8");
-  assert.ok(titlebar.includes('useShortcutLabel("searchChats")'));
+  // The menu above the sidebar lists shortcuts with the keys they have now.
+  const menu = readFileSync(new URL("../src/components/tauri/window-menu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /<Entry keys=\{useShortcutLabel\(id\)\}/);
   assert.ok(APP_SIDEBAR.includes('useShortcutLabel("openSettings")'));
   assert.ok(APP_SIDEBAR.includes("{settingsShortcutLabel && ("));
 });

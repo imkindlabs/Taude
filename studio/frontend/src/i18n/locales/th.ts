@@ -7814,6 +7814,14 @@ export const th = {
     },
   },
   desktopShell: {
+    menu: {
+      title: "เมนู",
+      file: "ไฟล์",
+      view: "มุมมอง",
+      go: "ไปที่",
+      actualSize: "ขนาดจริง",
+      fullscreen: "เต็มหน้าจอ",
+    },
     navigation: "แถบด้านข้างและการนำทางหน้า",
     collapseSidebar: "ยุบแถบด้านข้าง",
     expandSidebar: "ขยายแถบด้านข้าง",

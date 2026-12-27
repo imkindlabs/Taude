@@ -26,8 +26,8 @@ test("mac titlebar navigation shifts buttons with centered glyphs", async () => 
     titlebar,
     /const iconClass = customTitlebar\s*\?\s*"size-\[18px\]"\s*:\s*"size-icon !size-\[calc\(var\(--icon-size\)\+1px\)\]";/,
   );
-  // Collapse, search, back and forward.
-  assert.equal(titlebar.split("className={iconClass}").length - 1, 4);
+  // Collapse, back and forward.
+  assert.equal(titlebar.split("className={iconClass}").length - 1, 3);
 });
 
 test("mac chat and media headers share the lowered control row", async () => {

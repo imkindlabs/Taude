@@ -24,6 +24,13 @@ function sync(
     .catch(() => undefined);
 }
 
+/** What the menu in the window offers right now; the Mac menu bar is told through `sync`. */
+let offered: Partial<Record<AppMenuAction, (() => void) | null>> = {};
+
+export function offeredMenuAction(action: AppMenuAction): (() => void) | null {
+  return offered[action] ?? null;
+}
+
 /** Enables only items with a handler; all disabled while `ready` is false. */
 export function useAppMenuActions(
   handlers: Record<AppMenuAction, (() => void) | null>,
@@ -32,6 +39,7 @@ export function useAppMenuActions(
   const latest = useRef<Partial<typeof handlers>>(handlers);
   useEffect(() => {
     latest.current = ready ? handlers : {};
+    offered = latest.current;
   });
   const enabled = ready
     ? (Object.keys(handlers) as AppMenuAction[]).filter((action) => handlers[action]).join(",")
