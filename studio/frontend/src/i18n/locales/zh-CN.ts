@@ -1286,6 +1286,7 @@ export const zhCN = {
       fix: "修复",
     },
     navigation: {
+      newSession: "新会话",
       showForks: "显示分支",
       hideForks: "隐藏分支",
       newChat: "新聊天",
@@ -7810,6 +7811,8 @@ export const zhCN = {
     workspace: {
       label: "工作区",
       host: "Unsloth 主机",
+      newChatIn: "在此新建聊天",
+      newSessionIn: "在此新建会话",
       hostTitle: "运行 Unsloth 的机器，此聊天的工具在这里工作",
       noProject: "不在项目中工作",
       openFolder: "打开文件夹…",

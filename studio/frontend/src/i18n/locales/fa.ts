@@ -1381,6 +1381,7 @@ export const fa = {
       fix: "رفع",
     },
     navigation: {
+      newSession: "نشست تازه",
       showForks: "نمایش انشعاب‌ها",
       hideForks: "پنهان کردن انشعاب‌ها",
       newChat: "گفتگوی جدید",
@@ -8299,6 +8300,8 @@ export const fa = {
     workspace: {
       label: "فضای کاری",
       host: "میزبان Unsloth",
+      newChatIn: "گفت‌وگوی تازه در",
+      newSessionIn: "نشست تازه در",
       hostTitle: "دستگاهی که Unsloth را اجرا می‌کند و ابزارهای این گفتگو روی آن کار می‌کنند",
       noProject: "بدون پروژه کار کن",
       openFolder: "باز کردن پوشه…",

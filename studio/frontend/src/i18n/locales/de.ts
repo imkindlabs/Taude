@@ -1295,6 +1295,7 @@ export const de = {
       fix: "Beheben",
     },
     navigation: {
+      newSession: "Neue Sitzung",
       showForks: "Abzweigungen zeigen",
       hideForks: "Abzweigungen ausblenden",
       newChat: "Neuer Chat",
@@ -8011,6 +8012,8 @@ export const de = {
     workspace: {
       label: "Arbeitsbereich",
       host: "Unsloth-Host",
+      newChatIn: "Neuer Chat in",
+      newSessionIn: "Neue Sitzung in",
       hostTitle: "Der Rechner, auf dem Unsloth läuft und auf dem die Tools dieses Chats arbeiten",
       noProject: "Nicht in einem Projekt arbeiten",
       openFolder: "Ordner öffnen…",

@@ -1032,6 +1032,7 @@ export const it = {
       fix: "Correggi",
     },
     navigation: {
+      newSession: "Nuova sessione",
       showForks: "Mostra diramazioni",
       hideForks: "Nascondi diramazioni",
       newChat: "Nuova chat",
@@ -8003,6 +8004,8 @@ export const it = {
     workspace: {
       label: "Area di lavoro",
       host: "Host di Unsloth",
+      newChatIn: "Nuova chat in",
+      newSessionIn: "Nuova sessione in",
       hostTitle: "Il computer che esegue Unsloth, dove operano gli strumenti di questa chat",
       noProject: "Non lavorare in un progetto",
       openFolder: "Apri cartella…",

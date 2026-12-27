@@ -6821,7 +6821,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <NavItem
               icon={PencilEdit02Icon}
-              label={workspaceMode === "code" ? "New session" : t("shell.navigation.newChat")}
+              label={t(workspaceMode === "code" ? "shell.navigation.newSession" : "shell.navigation.newChat")}
               trailing={
                 <ChatRecordingBadge
                   chatId=""

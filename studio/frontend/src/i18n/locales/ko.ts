@@ -1288,6 +1288,7 @@ export const ko = {
       fix: "수정",
     },
     navigation: {
+      newSession: "새 세션",
       showForks: "포크 표시",
       hideForks: "포크 숨기기",
       newChat: "새 채팅",
@@ -7900,6 +7901,8 @@ export const ko = {
     workspace: {
       label: "작업 공간",
       host: "Unsloth 호스트",
+      newChatIn: "다음에서 새 채팅",
+      newSessionIn: "다음에서 새 세션",
       hostTitle: "Unsloth를 실행하는 컴퓨터로, 이 채팅의 도구가 작동하는 곳입니다",
       noProject: "프로젝트 없이 작업",
       openFolder: "폴더 열기…",

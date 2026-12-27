@@ -1289,6 +1289,7 @@ export const ar = {
       fix: "إصلاح",
     },
     navigation: {
+      newSession: "جلسة جديدة",
       showForks: "إظهار التفرعات",
       hideForks: "إخفاء التفرعات",
       newChat: "محادثة جديدة",
@@ -7929,6 +7930,8 @@ export const ar = {
     workspace: {
       label: "مساحة العمل",
       host: "مضيف Unsloth",
+      newChatIn: "محادثة جديدة في",
+      newSessionIn: "جلسة جديدة في",
       hostTitle: "الجهاز الذي يشغّل Unsloth، حيث تعمل أدوات هذه المحادثة",
       noProject: "لا تعمل في مشروع",
       openFolder: "فتح مجلد…",

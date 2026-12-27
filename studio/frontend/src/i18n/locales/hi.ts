@@ -1293,6 +1293,7 @@ export const hi = {
       fix: "ठीक करें",
     },
     navigation: {
+      newSession: "नया सेशन",
       showForks: "फ़ोर्क दिखाएं",
       hideForks: "फ़ोर्क छिपाएं",
       newChat: "नई चैट",
@@ -7942,6 +7943,8 @@ export const hi = {
     workspace: {
       label: "वर्कस्पेस",
       host: "Unsloth होस्ट",
+      newChatIn: "इसमें नई चैट",
+      newSessionIn: "इसमें नया सेशन",
       hostTitle: "वह मशीन जिस पर Unsloth चल रहा है, जहाँ इस चैट के टूल काम करते हैं",
       noProject: "किसी प्रोजेक्ट में काम न करें",
       openFolder: "फ़ोल्डर खोलें…",

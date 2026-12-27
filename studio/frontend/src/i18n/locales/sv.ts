@@ -1343,6 +1343,7 @@ export const sv = {
       fix: "Åtgärda",
     },
     navigation: {
+      newSession: "Ny session",
       showForks: "Visa förgreningar",
       hideForks: "Dölj förgreningar",
       newChat: "Ny chatt",
@@ -8170,6 +8171,8 @@ export const sv = {
     workspace: {
       label: "Arbetsyta",
       host: "Unsloth-värd",
+      newChatIn: "Ny chatt i",
+      newSessionIn: "Ny session i",
       hostTitle: "Datorn som kör Unsloth, där den här chattens verktyg arbetar",
       noProject: "Arbeta inte i ett projekt",
       openFolder: "Öppna mapp…",

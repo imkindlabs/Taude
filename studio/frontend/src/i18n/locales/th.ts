@@ -1337,6 +1337,7 @@ export const th = {
       fix: "แก้ไข",
     },
     navigation: {
+      newSession: "เซสชันใหม่",
       showForks: "แสดงแชตที่แยกออกมา",
       hideForks: "ซ่อนแชตที่แยกออกมา",
       newChat: "แชทใหม่",
@@ -8046,6 +8047,8 @@ export const th = {
     workspace: {
       label: "พื้นที่ทำงาน",
       host: "โฮสต์ Unsloth",
+      newChatIn: "แชตใหม่ใน",
+      newSessionIn: "เซสชันใหม่ใน",
       hostTitle: "เครื่องที่รัน Unsloth ซึ่งเป็นที่ที่เครื่องมือของแชตนี้ทำงาน",
       noProject: "ไม่ทำงานในโปรเจกต์",
       openFolder: "เปิดโฟลเดอร์…",

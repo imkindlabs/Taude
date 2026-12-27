@@ -4,12 +4,18 @@
 import "@/i18n/en/surfaces";
 import {
   DropdownMenu,
+  DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useIsAccountOwner } from "@/features/auth";
+import { triggerShortcut } from "@/features/settings/hooks/use-shortcut";
 import { isLoopbackUrl } from "@/features/browser/address";
 import { useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
@@ -39,6 +45,7 @@ import { useChatProjects } from "../hooks/use-chat-projects";
 import { useStudioDevice } from "../hooks/use-studio-device";
 import { useInDetachedChat } from "../runtime-provider";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import type { ProjectRecord } from "../types";
 import { BranchMenu } from "./branch-menu";
 import { openProjectFolderFiles } from "./chat-files-menu";
@@ -123,6 +130,63 @@ export function useIsNewChat(): boolean {
   return emptyThread && !openingChat;
 }
 
+/** The computer that does the work, seen from another one, and a new chat on it. */
+function DeviceMenu({ name, icon, projects, projectId, onPick, onOpenFolder }: {
+  name: string;
+  icon: typeof LaptopIcon;
+  projects: readonly ProjectRecord[];
+  projectId: string | null | undefined;
+  onPick: (projectId: string) => void;
+  onOpenFolder: (() => void) | null;
+}) {
+  const t = useT();
+  const code = useWorkspaceModeStore((state) => state.mode === "code");
+  const recent = [...projects].sort((x, y) => y.updatedAt - x.updatedAt);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild={true}>
+        <button type="button" className={ROW_BUTTON} title={t("chatComposer.workspace.hostTitle")}>
+          <HugeiconsIcon icon={icon} strokeWidth={1.75} className={ROW_ICON} />
+          <span className={DEVICE_NAME}>{name}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="pill-menu-items w-56">
+        <DropdownMenuLabel className="truncate px-3 pb-1 pt-2 font-normal text-muted-foreground">{name}</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => setTimeout(() => triggerShortcut("newChat"), 0)}>
+          {t(code ? "shell.navigation.newSession" : "shell.navigation.newChat")}
+        </DropdownMenuItem>
+        {recent.length > 0 || onOpenFolder ? (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              {t(code ? "chatComposer.workspace.newSessionIn" : "chatComposer.workspace.newChatIn")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="pill-menu-items w-64">
+              <div className="max-h-72 overflow-y-auto overscroll-contain">
+                {recent.map((project) => (
+                  <DropdownMenuItem key={project.id} onSelect={() => onPick(project.id)}>
+                    <PickerIcon icon={ProjectIcon} />
+                    <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                    {project.id === projectId ? <Tick /> : null}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              {onOpenFolder ? (
+                <>
+                  {recent.length > 0 ? <DropdownMenuSeparator /> : null}
+                  <DropdownMenuItem onSelect={onOpenFolder}>
+                    <PickerIcon icon={FolderSearchIcon} />
+                    {t("chatComposer.workspace.openFolder")}
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function ComposerWorkspaceRow() {
   const t = useT();
   const projectId = useChatProjectScope();
@@ -154,7 +218,7 @@ export function ComposerWorkspaceRow() {
     },
   });
 
-  if (detached || incognito || (!isNew && !project)) return null;
+  if (detached || incognito || (AT_THE_COMPUTER && !isNew && !project)) return null;
   const deviceName = device?.name || t("chatComposer.workspace.host");
   const branch =
     project?.workingFolderStatus === "ok" ? project.workingFolderBranch : null;
@@ -175,14 +239,14 @@ export function ComposerWorkspaceRow() {
 
   // Said only to somebody who sits at another computer: at this one there is nothing to tell apart.
   const devicePill = AT_THE_COMPUTER ? null : (
-    <span className={ROW_LABEL} title={t("chatComposer.workspace.hostTitle")}>
-      <HugeiconsIcon
-        icon={DeviceIcon}
-        strokeWidth={1.75}
-        className={ROW_ICON}
-      />
-      <span className={DEVICE_NAME}>{deviceName}</span>
-    </span>
+    <DeviceMenu
+      name={deviceName}
+      icon={DeviceIcon}
+      projects={projects}
+      projectId={projectId}
+      onPick={(id) => void start(id)}
+      onOpenFolder={canChoose ? () => void change(true) : null}
+    />
   );
 
   const projectPill = isNew ? (
@@ -306,7 +370,7 @@ export function ComposerWorkspaceRow() {
         </PickerMenu>
       </DropdownMenu>
     </span>
-  ) : (
+  ) : !project ? null : (
     <button
       type="button"
       data-composer-project-files=""

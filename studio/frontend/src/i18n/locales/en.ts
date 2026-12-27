@@ -1294,6 +1294,7 @@ export const en = {
       fix: "Fix",
     },
     navigation: {
+      newSession: "New session",
       showForks: "Show forks",
       hideForks: "Hide forks",
       newChat: "New chat",
@@ -7994,6 +7995,8 @@ export const en = {
     workspace: {
       label: "Workspace",
       host: "Unsloth host",
+      newChatIn: "New chat in",
+      newSessionIn: "New session in",
       hostTitle: "The machine running Unsloth, where this chat's tools work",
       noProject: "Don't work in a project",
       openFolder: "Open folder…",

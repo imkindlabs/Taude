@@ -1389,6 +1389,7 @@ export const id = {
       fix: "Perbaiki",
     },
     navigation: {
+      newSession: "Sesi baru",
       showForks: "Tampilkan cabang",
       hideForks: "Sembunyikan cabang",
       newChat: "Chat baru",
@@ -8329,6 +8330,8 @@ export const id = {
     workspace: {
       label: "Ruang kerja",
       host: "Host Unsloth",
+      newChatIn: "Obrolan baru di",
+      newSessionIn: "Sesi baru di",
       hostTitle: "Mesin yang menjalankan Unsloth, tempat alat obrolan ini bekerja",
       noProject: "Jangan bekerja di proyek",
       openFolder: "Buka folder…",

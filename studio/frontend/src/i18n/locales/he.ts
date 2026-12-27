@@ -1324,6 +1324,7 @@ export const he = {
       fix: "תיקון",
     },
     navigation: {
+      newSession: "סשן חדש",
       showForks: "הצגת פיצולים",
       hideForks: "הסתרת פיצולים",
       newChat: "צ'אט חדש",
@@ -8016,6 +8017,8 @@ export const he = {
     workspace: {
       label: "סביבת עבודה",
       host: "מארח Unsloth",
+      newChatIn: "צ'אט חדש ב",
+      newSessionIn: "סשן חדש ב",
       hostTitle: "המחשב שמריץ את Unsloth, שבו פועלים הכלים של הצ'אט הזה",
       noProject: "לא לעבוד בפרויקט",
       openFolder: "פתיחת תיקייה…",

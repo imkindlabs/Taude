@@ -1388,6 +1388,7 @@ export const vi = {
       fix: "Sửa",
     },
     navigation: {
+      newSession: "Phiên mới",
       showForks: "Hiện nhánh",
       hideForks: "Ẩn nhánh",
       newChat: "Cuộc trò chuyện mới",
@@ -8326,6 +8327,8 @@ export const vi = {
     workspace: {
       label: "Không gian làm việc",
       host: "Máy chủ Unsloth",
+      newChatIn: "Trò chuyện mới trong",
+      newSessionIn: "Phiên mới trong",
       hostTitle: "Máy đang chạy Unsloth, nơi các công cụ của cuộc trò chuyện này hoạt động",
       noProject: "Không làm việc trong dự án",
       openFolder: "Mở thư mục…",

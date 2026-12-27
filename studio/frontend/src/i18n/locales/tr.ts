@@ -1383,6 +1383,7 @@ export const tr = {
       fix: "Düzelt",
     },
     navigation: {
+      newSession: "Yeni oturum",
       showForks: "Dalları göster",
       hideForks: "Dalları gizle",
       newChat: "Yeni sohbet",
@@ -8325,6 +8326,8 @@ export const tr = {
     workspace: {
       label: "Çalışma alanı",
       host: "Unsloth ana makinesi",
+      newChatIn: "Şurada yeni sohbet",
+      newSessionIn: "Şurada yeni oturum",
       hostTitle: "Unsloth'u çalıştıran ve bu sohbetin araçlarının çalıştığı makine",
       noProject: "Bir projede çalışma",
       openFolder: "Klasör aç…",

@@ -1333,6 +1333,7 @@ export const zhTW = {
       fix: "修正",
     },
     navigation: {
+      newSession: "新工作階段",
       showForks: "顯示分支",
       hideForks: "隱藏分支",
       newChat: "新聊天",
@@ -7982,6 +7983,8 @@ export const zhTW = {
     workspace: {
       label: "工作區",
       host: "Unsloth 主機",
+      newChatIn: "在此新增聊天",
+      newSessionIn: "在此新增工作階段",
       hostTitle: "執行 Unsloth 的機器，此聊天的工具在這裡運作",
       noProject: "不在專案中工作",
       openFolder: "開啟資料夾…",

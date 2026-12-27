@@ -1395,6 +1395,7 @@ export const uk = {
       fix: "Виправити",
     },
     navigation: {
+      newSession: "Новий сеанс",
       showForks: "Показати відгалуження",
       hideForks: "Сховати відгалуження",
       newChat: "Новий чат",
@@ -8373,6 +8374,8 @@ export const uk = {
     workspace: {
       label: "Робочий простір",
       host: "Хост Unsloth",
+      newChatIn: "Новий чат у",
+      newSessionIn: "Новий сеанс у",
       hostTitle: "Комп'ютер, на якому запущено Unsloth і де працюють інструменти цього чату",
       noProject: "Працювати без проєкту",
       openFolder: "Відкрити папку…",

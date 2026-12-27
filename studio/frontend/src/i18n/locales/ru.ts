@@ -1293,6 +1293,7 @@ export const ru = {
       fix: "Исправить",
     },
     navigation: {
+      newSession: "Новый сеанс",
       showForks: "Показать ответвления",
       hideForks: "Скрыть ответвления",
       newChat: "Новый чат",
@@ -7960,6 +7961,8 @@ export const ru = {
     workspace: {
       label: "Рабочее пространство",
       host: "Хост Unsloth",
+      newChatIn: "Новый чат в",
+      newSessionIn: "Новый сеанс в",
       hostTitle: "Компьютер, на котором запущен Unsloth и где работают инструменты этого чата",
       noProject: "Работать без проекта",
       openFolder: "Открыть папку…",

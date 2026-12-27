@@ -1294,6 +1294,7 @@ export const es = {
       fix: "Corregir",
     },
     navigation: {
+      newSession: "Nueva sesión",
       showForks: "Mostrar bifurcaciones",
       hideForks: "Ocultar bifurcaciones",
       newChat: "Nuevo chat",
@@ -8008,6 +8009,8 @@ export const es = {
     workspace: {
       label: "Espacio de trabajo",
       host: "Host de Unsloth",
+      newChatIn: "Nuevo chat en",
+      newSessionIn: "Nueva sesión en",
       hostTitle: "El equipo que ejecuta Unsloth, donde funcionan las herramientas de este chat",
       noProject: "No trabajar en un proyecto",
       openFolder: "Abrir carpeta…",

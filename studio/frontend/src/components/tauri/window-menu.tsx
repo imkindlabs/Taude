@@ -84,7 +84,7 @@ function FileEntries() {
   const code = useWorkspaceModeStore((state) => state.mode === "code");
   return (
     <>
-      <Shortcut id="newChat">{code ? "New session" : undefined}</Shortcut>
+      <Shortcut id="newChat">{t(code ? "shell.navigation.newSession" : "shell.navigation.newChat")}</Shortcut>
       <Shortcut id="newTemporaryChat" />
       <DropdownMenuSeparator />
       <Action action="open-folder">{t("chatComposer.workspace.openFolder")}</Action>

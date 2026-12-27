@@ -1290,6 +1290,7 @@ export const ja = {
       fix: "修正",
     },
     navigation: {
+      newSession: "新しいセッション",
       showForks: "フォークを表示",
       hideForks: "フォークを隠す",
       newChat: "新規チャット",
@@ -7862,6 +7863,8 @@ export const ja = {
     workspace: {
       label: "ワークスペース",
       host: "Unsloth ホスト",
+      newChatIn: "次で新しいチャット",
+      newSessionIn: "次で新しいセッション",
       hostTitle: "Unsloth を実行しているマシン。このチャットのツールはここで動作します",
       noProject: "プロジェクトを使わない",
       openFolder: "フォルダーを開く…",

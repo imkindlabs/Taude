@@ -1396,6 +1396,7 @@ export const pl = {
       fix: "Napraw",
     },
     navigation: {
+      newSession: "Nowa sesja",
       showForks: "Pokaż rozgałęzienia",
       hideForks: "Ukryj rozgałęzienia",
       newChat: "Nowy czat",
@@ -8383,6 +8384,8 @@ export const pl = {
     workspace: {
       label: "Obszar roboczy",
       host: "Host Unsloth",
+      newChatIn: "Nowy czat w",
+      newSessionIn: "Nowa sesja w",
       hostTitle: "Komputer, na którym działa Unsloth i na którym pracują narzędzia tego czatu",
       noProject: "Nie pracuj w projekcie",
       openFolder: "Otwórz folder…",

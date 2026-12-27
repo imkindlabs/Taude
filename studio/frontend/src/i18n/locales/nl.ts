@@ -1400,6 +1400,7 @@ export const nl = {
       fix: "Oplossen",
     },
     navigation: {
+      newSession: "Nieuwe sessie",
       showForks: "Vertakkingen tonen",
       hideForks: "Vertakkingen verbergen",
       newChat: "Nieuwe chat",
@@ -8387,6 +8388,8 @@ export const nl = {
     workspace: {
       label: "Werkruimte",
       host: "Unsloth-host",
+      newChatIn: "Nieuwe chat in",
+      newSessionIn: "Nieuwe sessie in",
       hostTitle: "De machine waarop Unsloth draait, waar de tools van deze chat werken",
       noProject: "Niet in een project werken",
       openFolder: "Map openen…",

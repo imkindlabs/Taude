@@ -1390,6 +1390,7 @@ export const cs = {
       fix: "Opravit",
     },
     navigation: {
+      newSession: "Nová relace",
       showForks: "Zobrazit větve",
       hideForks: "Skrýt větve",
       newChat: "Nový chat",
@@ -8349,6 +8350,8 @@ export const cs = {
     workspace: {
       label: "Pracovní prostor",
       host: "Hostitel Studia",
+      newChatIn: "Nový chat v",
+      newSessionIn: "Nová relace v",
       hostTitle: "Počítač, na kterém běží Unsloth a kde pracují nástroje tohoto chatu",
       noProject: "Nepracovat v projektu",
       openFolder: "Otevřít složku…",

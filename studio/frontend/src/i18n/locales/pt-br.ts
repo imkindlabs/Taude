@@ -1293,6 +1293,7 @@ export const ptBR = {
       fix: "Corrigir",
     },
     navigation: {
+      newSession: "Nova sessão",
       showForks: "Mostrar bifurcações",
       hideForks: "Ocultar bifurcações",
       newChat: "Novo chat",
@@ -7963,6 +7964,8 @@ export const ptBR = {
     workspace: {
       label: "Espaço de trabalho",
       host: "Host do Unsloth",
+      newChatIn: "Novo chat em",
+      newSessionIn: "Nova sessão em",
       hostTitle: "A máquina que executa o Unsloth, onde as ferramentas deste chat funcionam",
       noProject: "Não trabalhar em um projeto",
       openFolder: "Abrir pasta…",
