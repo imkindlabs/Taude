@@ -36,7 +36,7 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}/queue/{_ID}"),
     (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),
-    (FULL, "POST", r"/api/linked/(load|unload)"),
+    (FULL, "POST", r"/api/linked/(load|unload|words)"),
     # Reading what Chat already serves.
     (WATCH, "GET", rf"{_CHATS}/projects(/{_ID}(/(files(/(search|content))?|changes(/diff)?))?)?"),
     (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|pull-request|commits/{_ID}(/diff)?))?"),
@@ -54,6 +54,8 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "POST", rf"{_STUDIO}/images/queue/{_ID}/cancel"),
     (FULL, "DELETE", rf"{_STUDIO}/(images|video|audio)/gallery/{_ID}"),
     (FULL, "POST", rf"{_CHATS}/projects/{_ID}/git/(commit|undo-commit|push|pull|fetch|update|switch|draft|discard|restore|pull-request(/merge)?)"),
+    # The name on saved steps, for this one project and never for all of the computer's git.
+    (FULL, "PUT", rf"{_CHATS}/projects/{_ID}/git/identity"),
     (FULL, "POST", rf"/api/scheduled-tasks/{_ID}/run"),
     (FULL, "PATCH", rf"/api/scheduled-tasks/{_ID}"),
 )

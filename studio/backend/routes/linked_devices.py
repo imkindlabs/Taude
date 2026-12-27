@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, link, machine, overview, pairing, queue, turns, view
+from core.linked_devices import access, efforts, link, machine, overview, pairing, queue, short, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -407,6 +407,31 @@ async def turn(
     return {
         "threadId": body.threadId, "messageId": body.messageId, "runId": body.runId, "waiting": True
     }
+
+
+class WordsRequest(_Body):
+    project: Id
+    paths: Annotated[list[Annotated[str, Field(min_length = 1, max_length = 4096)]], Field(min_length = 1, max_length = 500)]
+    model: Optional[Annotated[str, Field(max_length = 400)]] = None
+
+
+@device_router.post("/words")
+async def words(
+    body: WordsRequest,
+    request: Request,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """What to call the changes in these files, in the words of the model."""
+    from routes import project_git as git_routes
+
+    changes = await asyncio.to_thread(git_routes.draft, body.project, git_routes.DraftRequest(paths = body.paths))
+    asked = f"<diff>\n{changes['text']}\n</diff>\n\n{short.COMMIT_ASK}"
+    try:
+        reply = await short.ask(body.model, short.COMMIT, asked, 400, request, current_subject)
+    except turns.TurnRefused as refused:
+        raise _refuse(refused) from None
+    return {"text": short.commit_words(reply)}
 
 
 class SendNowRequest(_Body):

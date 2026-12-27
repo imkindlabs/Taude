@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from core.linked_devices import access, box, folding, gate, link, pairing, queue, turns, view
+from core.linked_devices import access, box, folding, gate, link, pairing, queue, short, turns, view
 from storage import linked_devices_db as devices
 
 ASK_KEY = "735106a538c7ae52724f3121e051b15622c8154029921ee841ce0061d638f125"
@@ -234,6 +234,10 @@ def test_a_wrong_clock_is_told_the_time(linked):
         ("full", "POST", "/api/chat/projects/p1/git/pull-request", True),
         ("full", "POST", "/api/chat/projects/p1/git/pull-request/merge", True),
         ("chat", "POST", "/api/chat/projects/p1/git/push", False),
+        ("chat", "PUT", "/api/chat/projects/p1/git/identity", False),
+        ("full", "PUT", "/api/chat/projects/p1/git/identity", True),
+        ("chat", "POST", "/api/linked/words", False),
+        ("full", "POST", "/api/linked/words", True),
         ("full", "POST", "/api/chat/projects/p1/git/worktrees", False),
     ],
 )
@@ -742,6 +746,91 @@ def test_the_effort_bar_shows_only_levels_the_model_has(monkeypatch):
     assert efforts.connection_stops("openai", "Big") == ["low", "high", "xhigh"]
     assert efforts.connection_stops("openai", "small") == []
     assert efforts.connection_stops("openai", "never heard of it") == []
+
+
+@pytest.mark.parametrize(
+    "reply, words",
+    [
+        ("This commit will close tickets from the corner.", "Close tickets from the corner"),
+        ("```\nCommit message: **Add an undo**\n\nIt waits five seconds.\n```", "Add an undo\n\nIt waits five seconds."),
+        ('"Fix the total"', "Fix the total"),
+        ("  \n", ""),
+    ],
+)
+def test_a_suggested_commit_name_is_only_the_name(reply, words):
+    assert short.commit_words(reply) == words
+
+
+def _short_model(monkeypatch, answer, levels = ("off", "high")):
+    """The real chat route's own signature, with a made-up answer behind it."""
+    from unittest.mock import create_autospec
+
+    from routes import inference
+
+    route = create_autospec(inference.openai_chat_completions, side_effect = answer)
+    monkeypatch.setattr(inference, "openai_chat_completions", route)
+    monkeypatch.setattr(
+        turns, "loaded_model",
+        lambda: {
+            "id": "local", "efforts": list(levels),
+            "thinking": {"supports_reasoning": True, "reasoning_style": "enable_thinking"},
+        },
+    )
+    return route
+
+
+def test_a_short_text_is_asked_from_the_running_model_without_thinking(monkeypatch):
+    async def answer(payload, _request, _subject):
+        return {"choices": [{"message": {"content": "This commit will fix the total."}}]}
+
+    route = _short_model(monkeypatch, answer)
+    said = asyncio.run(short.ask(None, short.COMMIT, "a diff", 400, object(), "unsloth"))
+    payload = route.call_args.args[0]
+    assert short.commit_words(said) == "Fix the total"
+    assert (payload.model, payload.stream, payload.max_tokens) == ("local", False, 400)
+    assert payload.enable_thinking is False
+    assert [m.role for m in payload.messages] == ["system", "user"]
+
+
+def test_a_model_that_always_thinks_gets_room_for_it(monkeypatch):
+    async def answer(payload, _request, _subject):
+        return {"choices": [{"message": {"content": "<think>hm</think>Fix it"}}]}
+
+    route = _short_model(monkeypatch, answer, levels = ("low", "high"))
+    assert asyncio.run(short.ask(None, "s", "w", 400, object(), "unsloth")) == "Fix it"
+    assert route.call_args.args[0].max_tokens == 4000
+
+
+@pytest.mark.parametrize("content", ["", None, "<think>only thoughts</think>"])
+def test_no_words_from_the_model_is_said_as_such(monkeypatch, content):
+    async def answer(payload, _request, _subject):
+        return {"choices": [{"message": {"content": content}}]}
+
+    _short_model(monkeypatch, answer)
+    with pytest.raises(turns.TurnRefused) as refused:
+        asyncio.run(short.ask(None, "s", "w", 400, object(), "unsloth"))
+    assert refused.value.code == "no_answer"
+
+
+def test_an_error_behind_the_short_text_does_not_reach_the_phone(monkeypatch):
+    from fastapi import HTTPException
+
+    async def answer(payload, _request, _subject):
+        raise HTTPException(status_code = 502, detail = "https://key@somewhere said no")
+
+    _short_model(monkeypatch, answer)
+    with pytest.raises(turns.TurnRefused) as refused:
+        asyncio.run(short.ask(None, "s", "w", 400, object(), "unsloth"))
+    assert refused.value.message == "The model didn't answer."
+
+
+def test_thinking_is_not_part_of_a_short_answer():
+    reply = {"choices": [{"message": {"content": "<think>\nhm\n</think>\n\nFix the total"}}]}
+
+    class Sent:
+        body = json.dumps(reply).encode()
+
+    assert short.text_of(Sent()) == "Fix the total"
 
 
 @pytest.mark.parametrize("worktree", [False, True])
