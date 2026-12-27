@@ -2227,8 +2227,20 @@ export const ko = {
           description: "최근 항목의 5번째 채팅을 엽니다",
         },
         goToRecentChat6: {
-          label: "최근 채팅 6(으)로 이동",
-          description: "최근 항목의 6번째 채팅을 엽니다",
+          label: "채팅 6(으)로 이동",
+          description: "사이드바의 6번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
+        },
+        goToRecentChat7: {
+          label: "채팅 7(으)로 이동",
+          description: "사이드바의 7번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
+        },
+        goToRecentChat8: {
+          label: "채팅 8(으)로 이동",
+          description: "사이드바의 8번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
+        },
+        goToRecentChat9: {
+          label: "채팅 9(으)로 이동",
+          description: "사이드바의 9번째 채팅을 엽니다. 키를 누르고 있으면 번호가 보입니다.",
         },
         switchToChat: {
           label: "채팅으로 전환",

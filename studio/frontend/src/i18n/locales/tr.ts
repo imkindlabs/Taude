@@ -2371,8 +2371,20 @@ export const tr = {
           description: "Son Kullanılanlar altındaki beşinci sohbeti açın",
         },
         goToRecentChat6: {
-          label: "Son sohbet 6'ya git",
-          description: "Son Kullanılanlar altındaki altıncı sohbeti açın",
+          label: "Sohbet 6 aç",
+          description: "Kenar çubuğundaki 6. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
+        },
+        goToRecentChat7: {
+          label: "Sohbet 7 aç",
+          description: "Kenar çubuğundaki 7. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
+        },
+        goToRecentChat8: {
+          label: "Sohbet 8 aç",
+          description: "Kenar çubuğundaki 8. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
+        },
+        goToRecentChat9: {
+          label: "Sohbet 9 aç",
+          description: "Kenar çubuğundaki 9. sohbeti açın. Numaraları görmek için tuşları basılı tutun.",
         },
         switchToChat: {
           label: "Sohbet'e geç",

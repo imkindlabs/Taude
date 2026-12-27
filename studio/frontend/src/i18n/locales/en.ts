@@ -2246,8 +2246,20 @@ export const en = {
           description: "Open the fifth chat under Recents",
         },
         goToRecentChat6: {
-          label: "Go to recent chat 6",
-          description: "Open the sixth chat under Recents",
+          label: "Go to chat 6",
+          description: "Open chat 6 in the sidebar. Hold the keys to see the numbers.",
+        },
+        goToRecentChat7: {
+          label: "Go to chat 7",
+          description: "Open chat 7 in the sidebar. Hold the keys to see the numbers.",
+        },
+        goToRecentChat8: {
+          label: "Go to chat 8",
+          description: "Open chat 8 in the sidebar. Hold the keys to see the numbers.",
+        },
+        goToRecentChat9: {
+          label: "Go to chat 9",
+          description: "Open chat 9 in the sidebar. Hold the keys to see the numbers.",
         },
         switchToChat: {
           label: "Switch to Chat",

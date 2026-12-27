@@ -2285,8 +2285,20 @@ export const zhTW = {
           description: "開啟「最近項目」下的第五個聊天",
         },
         goToRecentChat6: {
-          label: "前往最近的聊天 6",
-          description: "開啟「最近項目」下的第六個聊天",
+          label: "前往聊天 6",
+          description: "開啟側邊欄的第 6 個聊天。按住按鍵可查看編號。",
+        },
+        goToRecentChat7: {
+          label: "前往聊天 7",
+          description: "開啟側邊欄的第 7 個聊天。按住按鍵可查看編號。",
+        },
+        goToRecentChat8: {
+          label: "前往聊天 8",
+          description: "開啟側邊欄的第 8 個聊天。按住按鍵可查看編號。",
+        },
+        goToRecentChat9: {
+          label: "前往聊天 9",
+          description: "開啟側邊欄的第 9 個聊天。按住按鍵可查看編號。",
         },
         switchToChat: {
           label: "切換到聊天",

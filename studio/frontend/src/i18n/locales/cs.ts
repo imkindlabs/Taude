@@ -2376,8 +2376,20 @@ export const cs = {
           description: "Otevřít pátý chat v části Nedávné",
         },
         goToRecentChat6: {
-          label: "Přejít na nedávný chat 6",
-          description: "Otevřít šestý chat v části Nedávné",
+          label: "Přejít na chat 6",
+          description: "Otevřít chat 6 v postranním panelu. Podržením kláves se zobrazí čísla.",
+        },
+        goToRecentChat7: {
+          label: "Přejít na chat 7",
+          description: "Otevřít chat 7 v postranním panelu. Podržením kláves se zobrazí čísla.",
+        },
+        goToRecentChat8: {
+          label: "Přejít na chat 8",
+          description: "Otevřít chat 8 v postranním panelu. Podržením kláves se zobrazí čísla.",
+        },
+        goToRecentChat9: {
+          label: "Přejít na chat 9",
+          description: "Otevřít chat 9 v postranním panelu. Podržením kláves se zobrazí čísla.",
         },
         switchToChat: {
           label: "Přejít na Chat",

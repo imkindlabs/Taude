@@ -208,7 +208,9 @@ export const useChatNavigationStore = create<ChatNavigationState>(
 );
 
 /** A pinned project chat is drawn twice; the first wins so the walk does not stop twice. */
-export function visibleChatItems(state: ChatNavigationState): SidebarItem[] {
+export function visibleChatItems(
+  state: Pick<ChatNavigationState, "pinnedItems" | "projectItems" | "recentItems">,
+): SidebarItem[] {
   const seen = new Set<string>();
   const out: SidebarItem[] = [];
   for (const item of [
@@ -243,11 +245,12 @@ export function countUnreadRows(state: ChatNavigationState): number {
   return rows + hidden.size;
 }
 
-export function recentChatItemAtSlot(
+/** The chats as the sidebar shows them from the top, whichever list they stand in. */
+export function chatItemAtSlot(
   state: ChatNavigationState,
   slot: number,
 ): SidebarItem | null {
-  return state.recentItems[slot - 1] ?? null;
+  return visibleChatItems(state)[slot - 1] ?? null;
 }
 
 export function adjacentChatItem(

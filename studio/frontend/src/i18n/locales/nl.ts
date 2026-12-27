@@ -2391,8 +2391,20 @@ export const nl = {
           description: "De vijfde chat onder Recent openen",
         },
         goToRecentChat6: {
-          label: "Naar recente chat 6",
-          description: "De zesde chat onder Recent openen",
+          label: "Naar chat 6",
+          description: "Chat 6 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
+        },
+        goToRecentChat7: {
+          label: "Naar chat 7",
+          description: "Chat 7 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
+        },
+        goToRecentChat8: {
+          label: "Naar chat 8",
+          description: "Chat 8 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
+        },
+        goToRecentChat9: {
+          label: "Naar chat 9",
+          description: "Chat 9 in de zijbalk openen. Houd de toetsen ingedrukt om de nummers te zien.",
         },
         switchToChat: {
           label: "Naar Chat",

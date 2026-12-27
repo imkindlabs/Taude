@@ -2386,8 +2386,20 @@ export const pl = {
           description: "Otwórz piąty czat w sekcji Ostatnie",
         },
         goToRecentChat6: {
-          label: "Przejdź do ostatniego czatu 6",
-          description: "Otwórz szósty czat w sekcji Ostatnie",
+          label: "Przejdź do czatu 6",
+          description: "Otwórz czat 6 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
+        },
+        goToRecentChat7: {
+          label: "Przejdź do czatu 7",
+          description: "Otwórz czat 7 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
+        },
+        goToRecentChat8: {
+          label: "Przejdź do czatu 8",
+          description: "Otwórz czat 8 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
+        },
+        goToRecentChat9: {
+          label: "Przejdź do czatu 9",
+          description: "Otwórz czat 9 z paska bocznego. Przytrzymaj klawisze, aby zobaczyć numery.",
         },
         switchToChat: {
           label: "Przełącz na Czat",

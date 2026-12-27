@@ -2224,8 +2224,20 @@ export const zhCN = {
           description: "打开“最近”中的第 5 个聊天",
         },
         goToRecentChat6: {
-          label: "转到最近聊天 6",
-          description: "打开“最近”中的第 6 个聊天",
+          label: "转到聊天 6",
+          description: "打开侧边栏中的第 6 个聊天。按住按键可查看编号。",
+        },
+        goToRecentChat7: {
+          label: "转到聊天 7",
+          description: "打开侧边栏中的第 7 个聊天。按住按键可查看编号。",
+        },
+        goToRecentChat8: {
+          label: "转到聊天 8",
+          description: "打开侧边栏中的第 8 个聊天。按住按键可查看编号。",
+        },
+        goToRecentChat9: {
+          label: "转到聊天 9",
+          description: "打开侧边栏中的第 9 个聊天。按住按键可查看编号。",
         },
         switchToChat: {
           label: "切换到聊天",

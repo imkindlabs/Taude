@@ -2228,8 +2228,20 @@ export const ja = {
           description: "「最近」の 5 番目のチャットを開きます",
         },
         goToRecentChat6: {
-          label: "最近のチャット 6 へ移動",
-          description: "「最近」の 6 番目のチャットを開きます",
+          label: "チャット 6 へ移動",
+          description: "サイドバーの 6 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
+        },
+        goToRecentChat7: {
+          label: "チャット 7 へ移動",
+          description: "サイドバーの 7 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
+        },
+        goToRecentChat8: {
+          label: "チャット 8 へ移動",
+          description: "サイドバーの 8 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
+        },
+        goToRecentChat9: {
+          label: "チャット 9 へ移動",
+          description: "サイドバーの 9 番目のチャットを開きます。キーを押し続けると番号が表示されます。",
         },
         switchToChat: {
           label: "チャットへ切り替え",

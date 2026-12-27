@@ -2376,8 +2376,20 @@ export const vi = {
           description: "Mở cuộc trò chuyện thứ năm trong mục Gần đây",
         },
         goToRecentChat6: {
-          label: "Đi tới cuộc trò chuyện gần đây 6",
-          description: "Mở cuộc trò chuyện thứ sáu trong mục Gần đây",
+          label: "Đi tới cuộc trò chuyện 6",
+          description: "Mở cuộc trò chuyện 6 trong thanh bên. Giữ phím để xem số.",
+        },
+        goToRecentChat7: {
+          label: "Đi tới cuộc trò chuyện 7",
+          description: "Mở cuộc trò chuyện 7 trong thanh bên. Giữ phím để xem số.",
+        },
+        goToRecentChat8: {
+          label: "Đi tới cuộc trò chuyện 8",
+          description: "Mở cuộc trò chuyện 8 trong thanh bên. Giữ phím để xem số.",
+        },
+        goToRecentChat9: {
+          label: "Đi tới cuộc trò chuyện 9",
+          description: "Mở cuộc trò chuyện 9 trong thanh bên. Giữ phím để xem số.",
         },
         switchToChat: {
           label: "Chuyển sang Trò chuyện",

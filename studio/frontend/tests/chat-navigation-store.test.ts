@@ -8,7 +8,7 @@ import {
   adjacentChatItem,
   nextAttentionChatItem,
   countUnreadRows,
-  recentChatItemAtSlot,
+  chatItemAtSlot,
   useChatNavigationStore,
   visibleChatItems,
 } from "../src/features/chat/stores/chat-navigation-store.ts";
@@ -141,7 +141,9 @@ test("the other navigation selectors read the published lists", () => {
     visibleChatItems(store()).map((item) => item.id),
     ["A", "B", "C", "D"],
   );
-  assert.equal(recentChatItemAtSlot(store(), 2)?.id, "B");
+  assert.equal(chatItemAtSlot(store(), 2)?.id, "B");
+  assert.equal(chatItemAtSlot(store(), 4)?.id, "D");
+  assert.equal(chatItemAtSlot(store(), 5), null);
   assert.equal(adjacentChatItem(store(), 1)?.id, "B");
   assert.equal(adjacentChatItem(store(), -1)?.id, "D");
   assert.equal(nextAttentionChatItem(store()), null);

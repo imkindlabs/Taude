@@ -2318,8 +2318,20 @@ export const sv = {
           description: "Öppna femte chatten under Senaste",
         },
         goToRecentChat6: {
-          label: "Gå till senaste chatt 6",
-          description: "Öppna sjätte chatten under Senaste",
+          label: "Gå till chatt 6",
+          description: "Öppna chatt 6 i sidofältet. Håll in tangenterna för att se numren.",
+        },
+        goToRecentChat7: {
+          label: "Gå till chatt 7",
+          description: "Öppna chatt 7 i sidofältet. Håll in tangenterna för att se numren.",
+        },
+        goToRecentChat8: {
+          label: "Gå till chatt 8",
+          description: "Öppna chatt 8 i sidofältet. Håll in tangenterna för att se numren.",
+        },
+        goToRecentChat9: {
+          label: "Gå till chatt 9",
+          description: "Öppna chatt 9 i sidofältet. Håll in tangenterna för att se numren.",
         },
         switchToChat: {
           label: "Växla till Chatt",

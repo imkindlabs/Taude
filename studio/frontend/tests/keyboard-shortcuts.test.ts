@@ -486,6 +486,8 @@ test("no default takes a chord the browser owns without a reason", () => {
     "Mod+KeyP",
     "Mod+Alt+KeyR",
     "Mod+Shift+KeyT",
+    // Tab switching in a browser; the app's own window has no tabs, and there the numbers open chats.
+    ...Array.from({ length: 9 }, (_, at) => `Mod+Digit${at + 1}`),
   ]);
   for (const def of SHORTCUT_DEFS) {
     for (const slot of SHORTCUT_SLOTS) {
@@ -1536,8 +1538,8 @@ test("every action has a useShortcut call site", async () => {
 
 // The call-site test accepts numbered slots on the template alone, so tie the loop to the registry.
 test("the Recents loop registers every numbered slot the registry declares", () => {
-  const slots = /const RECENT_SLOT_NUMBERS = \[([\d, ]+)\] as const;/.exec(APP_SIDEBAR);
-  assert.ok(slots, "RECENT_SLOT_NUMBERS is no longer a literal list");
+  const slots = /const CHAT_SLOTS = \[([\d, ]+)\] as const;/.exec(readFileSync(new URL("../src/hooks/use-held-chat-keys.ts", import.meta.url), "utf8"));
+  assert.ok(slots, "CHAT_SLOTS is no longer a literal list");
   assert.deepEqual(
     slots[1].split(",").map((n) => `goToRecentChat${n.trim()}`),
     SHORTCUT_DEFS.map((def) => def.id).filter((id) =>

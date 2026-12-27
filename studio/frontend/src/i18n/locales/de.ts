@@ -2249,8 +2249,20 @@ export const de = {
           description: "Chat 5 unter „Zuletzt“ öffnen",
         },
         goToRecentChat6: {
-          label: "Zu letztem Chat 6 wechseln",
-          description: "Chat 6 unter „Zuletzt“ öffnen",
+          label: "Zu Chat 6 wechseln",
+          description: "Chat 6 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
+        },
+        goToRecentChat7: {
+          label: "Zu Chat 7 wechseln",
+          description: "Chat 7 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
+        },
+        goToRecentChat8: {
+          label: "Zu Chat 8 wechseln",
+          description: "Chat 8 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
+        },
+        goToRecentChat9: {
+          label: "Zu Chat 9 wechseln",
+          description: "Chat 9 der Seitenleiste öffnen. Tasten gedrückt halten, um die Nummern zu sehen.",
         },
         switchToChat: {
           label: "Zu Chat wechseln",

@@ -2250,8 +2250,20 @@ export const fr = {
           description: "Ouvrir la discussion 5 sous Récents",
         },
         goToRecentChat6: {
-          label: "Aller à la discussion récente 6",
-          description: "Ouvrir la discussion 6 sous Récents",
+          label: "Aller au chat 6",
+          description: "Ouvrir le chat 6 de la barre latérale. Maintenez les touches pour voir les numéros.",
+        },
+        goToRecentChat7: {
+          label: "Aller au chat 7",
+          description: "Ouvrir le chat 7 de la barre latérale. Maintenez les touches pour voir les numéros.",
+        },
+        goToRecentChat8: {
+          label: "Aller au chat 8",
+          description: "Ouvrir le chat 8 de la barre latérale. Maintenez les touches pour voir les numéros.",
+        },
+        goToRecentChat9: {
+          label: "Aller au chat 9",
+          description: "Ouvrir le chat 9 de la barre latérale. Maintenez les touches pour voir les numéros.",
         },
         switchToChat: {
           label: "Aller à Discussion",

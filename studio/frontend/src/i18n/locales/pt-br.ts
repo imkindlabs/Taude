@@ -2243,8 +2243,20 @@ export const ptBR = {
           description: "Abrir o chat 5 em Recentes",
         },
         goToRecentChat6: {
-          label: "Ir para o chat recente 6",
-          description: "Abrir o chat 6 em Recentes",
+          label: "Ir para o chat 6",
+          description: "Abrir o chat 6 da barra lateral. Segure as teclas para ver os números.",
+        },
+        goToRecentChat7: {
+          label: "Ir para o chat 7",
+          description: "Abrir o chat 7 da barra lateral. Segure as teclas para ver os números.",
+        },
+        goToRecentChat8: {
+          label: "Ir para o chat 8",
+          description: "Abrir o chat 8 da barra lateral. Segure as teclas para ver os números.",
+        },
+        goToRecentChat9: {
+          label: "Ir para o chat 9",
+          description: "Abrir o chat 9 da barra lateral. Segure as teclas para ver os números.",
         },
         switchToChat: {
           label: "Ir para Chat",

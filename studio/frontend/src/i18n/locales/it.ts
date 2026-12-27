@@ -1984,8 +1984,20 @@ export const it = {
           description: "Apri la chat 5 in Recenti",
         },
         goToRecentChat6: {
-          label: "Vai alla chat recente 6",
-          description: "Apri la chat 6 in Recenti",
+          label: "Vai alla chat 6",
+          description: "Apri la chat 6 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
+        },
+        goToRecentChat7: {
+          label: "Vai alla chat 7",
+          description: "Apri la chat 7 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
+        },
+        goToRecentChat8: {
+          label: "Vai alla chat 8",
+          description: "Apri la chat 8 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
+        },
+        goToRecentChat9: {
+          label: "Vai alla chat 9",
+          description: "Apri la chat 9 della barra laterale. Tieni premuti i tasti per vedere i numeri.",
         },
         switchToChat: {
           label: "Vai a Chat",

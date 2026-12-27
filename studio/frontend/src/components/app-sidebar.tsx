@@ -124,6 +124,7 @@ import { createNavigationNonce } from "@/lib/navigation-nonce";
 import { chatLink } from "@/features/deep-links";
 import { copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
 import { isTauri } from "@/lib/api-base";
+import { CHAT_SLOTS, useHeldChatKeys } from "@/hooks/use-held-chat-keys";
 import { useTauriRepairController } from "@/hooks/tauri-repair-context";
 import { useFullInstallUpgrade } from "@/hooks/use-full-install-upgrade";
 import { useWebUpdateCheck } from "@/hooks/use-web-update-check";
@@ -307,7 +308,8 @@ import {
   countUnreadRows,
   nextAttentionChatItem,
   openChatItemById,
-  recentChatItemAtSlot,
+  chatItemAtSlot,
+  visibleChatItems,
   useChatNavigationStore,
 } from "@/features/chat/stores/chat-navigation-store";
 import { SectionNameDialog } from "@/features/chat/components/section-name-dialog";
@@ -443,7 +445,6 @@ const CharacterChatMark = lazy(() =>
   import("@/features/characters/sidebar-mark").then((m) => ({ default: m.CharacterChatMark })),
 );
 
-const RECENT_SLOT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
 
 const NAV_TAG =
   "shrink-0 rounded-md bg-switched-on/10 px-2 py-1 text-ui-10 leading-none font-semibold text-switched-on";
@@ -2756,6 +2757,15 @@ export function AppSidebar() {
     attentionItemIds,
     activeThreadId,
   ]);
+  const heldKeys = useHeldChatKeys();
+  const chatKeys = useMemo(() => {
+    if (!heldKeys) return null;
+    const lists = { pinnedItems: upToPinnedChatItems, projectItems: belowPinnedChatItems, recentItems: visibleRecentItems };
+    return new Map(visibleChatItems(lists).flatMap((item, at) => {
+      const key = heldKeys.get(at + 1);
+      return key ? [[item.id, key] as const] : [];
+    }));
+  }, [heldKeys, upToPinnedChatItems, belowPinnedChatItems, visibleRecentItems]);
   const chordTargetRef = useRef<string | null>(null);
   const lastRecentId = visibleRecentItems[visibleRecentItems.length - 1]?.id;
   const loadMoreRecents = recentsPages?.hasMore ? recentsPages.loadMore : undefined;
@@ -5003,11 +5013,11 @@ export function AppSidebar() {
   // Slots register as <Shortcut> elements: a loop of hooks would break the rules of hooks.
   const slotShortcuts = (
     <>
-      {RECENT_SLOT_NUMBERS.map((slot) => (
+      {CHAT_SLOTS.map((slot) => (
         <Shortcut
           key={`recent-${slot}`}
           id={`goToRecentChat${slot}` as ShortcutId}
-          onTrigger={() => goToChat((s) => recentChatItemAtSlot(s, slot))}
+          onTrigger={() => goToChat((s) => chatItemAtSlot(s, slot))}
         />
       ))}
     </>
@@ -6166,6 +6176,9 @@ export function AppSidebar() {
     const twoSigns = pull?.checks === "failed";
     const besidePull =
       pull && (twoSigns ? "right-[calc(54px*var(--ui-space-scale,1))]" : "right-[calc(36px*var(--ui-space-scale,1))]");
+    const chatKey = chatKeys?.get(item.id);
+    // While the numbers show, the marks step aside for them.
+    const besideKey = chatKey && "mr-[calc(20px*var(--ui-space-scale,1))]";
     const itemClass = cn(
       variant === "project"
         ? "group/project-chat-item relative"
@@ -6245,7 +6258,7 @@ export function AppSidebar() {
               aria-busy={(isGenerating && !awaitingApproval) || undefined}
               isActive={activeThreadId === item.id}
               data-selected={selectedChatIds.has(item.id) ? "true" : undefined}
-              className={buttonClass}
+              className={cn(buttonClass, chatKey && "pr-[calc(36px*var(--ui-space-scale,1))]!")}
               aria-expanded={isHead ? !forksFolded : undefined}
               onKeyDown={(event) => {
                 if (isHead && event.key === (forksFolded ? "ArrowRight" : "ArrowLeft")) toggleForks(item.id);
@@ -6293,6 +6306,11 @@ export function AppSidebar() {
                 <span className="sr-only"> {translate("shell.navigation.chatUnread")}</span>
               ) : null}
             </SidebarMenuButton>
+            {chatKey ? (
+              <kbd data-chat-key="" aria-hidden={true} className="pointer-events-none absolute right-3 top-1/2 z-10 flex size-[calc(17px*var(--ui-space-scale,1))] -translate-y-1/2 items-center justify-center rounded-[4px] bg-black pt-px font-sans text-ui-12p5 leading-none font-semibold text-white tabular-nums">
+                {chatKey}
+              </kbd>
+            ) : null}
             {showWorkSpinner ? (
               // Anchored, not laid out: right-4 matches the nav spinner column regardless of pr-16.
               <span
@@ -6303,6 +6321,7 @@ export function AppSidebar() {
                   "[@media(pointer:coarse)]:right-16",
                   besidePull,
                   markFade,
+                  besideKey,
                 )}
               >
                 {awaitingApproval ? (
@@ -6330,6 +6349,7 @@ export function AppSidebar() {
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex size-3.5 -translate-y-1/2 items-center justify-center text-muted-foreground transition-opacity [@media(pointer:coarse)]:right-16",
                   besidePull,
                   markFade,
+                  besideKey,
                 )}
               >
                 <HugeiconsIcon icon={PauseIcon} strokeWidth={2} className="size-3.5" />
@@ -6342,6 +6362,7 @@ export function AppSidebar() {
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex size-3.5 -translate-y-1/2 items-center justify-center text-switched-on transition-opacity",
                   besidePull,
                   markFade,
+                  besideKey,
                 )}
                 aria-hidden
               >
@@ -6357,6 +6378,7 @@ export function AppSidebar() {
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 gap-1 transition-opacity [@media(pointer:coarse)]:right-16",
                   markFade,
+                  besideKey,
                 )}
               >
                 <PullFailed pull={pull} className="size-3.5" />
@@ -6370,6 +6392,7 @@ export function AppSidebar() {
                 className={cn(
                   "pointer-events-none absolute right-2 top-1/2 z-10 flex size-4 -translate-y-1/2 items-center justify-center text-muted-foreground transition-opacity",
                   markFade,
+                  besideKey,
                 )}
               >
                 <HugeiconsIcon icon={Clock01Icon} strokeWidth={1.75} className="size-3.5" />
@@ -6383,6 +6406,7 @@ export function AppSidebar() {
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 text-muted-foreground transition-opacity [@media(pointer:coarse)]:hidden",
                   markFade,
+                  besideKey,
                 )}
               >
                 <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-3.5" />

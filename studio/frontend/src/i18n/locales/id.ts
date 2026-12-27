@@ -2373,8 +2373,20 @@ export const id = {
           description: "Buka chat kelima di Terbaru",
         },
         goToRecentChat6: {
-          label: "Buka chat terbaru 6",
-          description: "Buka chat keenam di Terbaru",
+          label: "Buka obrolan 6",
+          description: "Buka obrolan 6 di bilah samping. Tahan tombol untuk melihat nomornya.",
+        },
+        goToRecentChat7: {
+          label: "Buka obrolan 7",
+          description: "Buka obrolan 7 di bilah samping. Tahan tombol untuk melihat nomornya.",
+        },
+        goToRecentChat8: {
+          label: "Buka obrolan 8",
+          description: "Buka obrolan 8 di bilah samping. Tahan tombol untuk melihat nomornya.",
+        },
+        goToRecentChat9: {
+          label: "Buka obrolan 9",
+          description: "Buka obrolan 9 di bilah samping. Tahan tombol untuk melihat nomornya.",
         },
         switchToChat: {
           label: "Beralih ke Chat",

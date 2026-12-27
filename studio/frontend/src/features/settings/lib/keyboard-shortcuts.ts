@@ -28,6 +28,9 @@ export type ShortcutId =
   | "goToRecentChat4"
   | "goToRecentChat5"
   | "goToRecentChat6"
+  | "goToRecentChat7"
+  | "goToRecentChat8"
+  | "goToRecentChat9"
   | "switchToChat"
   | "switchToProjects"
   | "switchToHub"
@@ -128,9 +131,11 @@ function def(
   };
 }
 
-/** ⌘1-9 would read better but is browser tab switching. */
-const RECENT_SLOT_DEFS: ShortcutDef[] = Array.from({ length: 6 }, (_, i) =>
-  def(`goToRecentChat${i + 1}` as ShortcutId, `Mod+Alt+Digit${i + 1}`),
+/** ⌘1-9 is tab switching in a browser, which keeps it; the app's own window gets it. */
+const RECENT_SLOT_DEFS: ShortcutDef[] = Array.from({ length: 9 }, (_, i) =>
+  def(`goToRecentChat${i + 1}` as ShortcutId, `Mod+Alt+Digit${i + 1}`, {
+    defaultAlternateBinding: `Mod+Digit${i + 1}`,
+  }),
 );
 
 const WORKSPACE_IDS = [

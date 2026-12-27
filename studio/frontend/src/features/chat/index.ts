@@ -186,7 +186,7 @@ export {
   countUnreadRows,
   nextAttentionChatItem,
   openChatItemById,
-  recentChatItemAtSlot,
+  chatItemAtSlot,
   useChatNavigationStore,
   visibleChatItems,
 } from "./stores/chat-navigation-store";
