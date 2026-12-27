@@ -65,3 +65,36 @@ export function foldIsActive(
 ): boolean {
   return foldToolsIntoThinking && toolVisibility !== "expanded";
 }
+
+type ViewSettings = {
+  thinkingVisibility: DisplayVisibility;
+  toolVisibility: DisplayVisibility;
+  foldToolActivityIntoThinking: boolean;
+};
+
+/** One choice for how much of the model's work a chat shows; each stands for the three settings. */
+export const VIEW_LEVELS = {
+  normal: { thinkingVisibility: "auto", toolVisibility: "collapsed", foldToolActivityIntoThinking: false },
+  focus: { thinkingVisibility: "collapsed", toolVisibility: "collapsed", foldToolActivityIntoThinking: true },
+  thinking: { thinkingVisibility: "expanded", toolVisibility: "collapsed", foldToolActivityIntoThinking: false },
+  everything: { thinkingVisibility: "expanded", toolVisibility: "expanded", foldToolActivityIntoThinking: false },
+} as const satisfies Record<string, ViewSettings>;
+
+export type ViewLevel = keyof typeof VIEW_LEVELS;
+
+export const VIEW_LEVEL_NAMES = Object.keys(VIEW_LEVELS) as [ViewLevel, ViewLevel, ViewLevel, ViewLevel];
+
+/** Null when the three settings are a mix of their own. */
+export function viewLevelOf(now: ViewSettings): ViewLevel | null {
+  const folds = foldIsActive(now.foldToolActivityIntoThinking, now.toolVisibility);
+  return (
+    VIEW_LEVEL_NAMES.find((name) => {
+      const level = VIEW_LEVELS[name];
+      return (
+        level.thinkingVisibility === now.thinkingVisibility &&
+        level.toolVisibility === now.toolVisibility &&
+        level.foldToolActivityIntoThinking === folds
+      );
+    }) ?? null
+  );
+}

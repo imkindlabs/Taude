@@ -4284,6 +4284,22 @@ export const zhTW = {
       },
       visibilityKeywords:
         "收合 展開 開啟 關閉 推理 思考 工具呼叫 工具活動 摺疊 群組 串流 collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming",
+      view: {
+        step: "{count} 個步驟",
+        steps: "{count} 個步驟",
+        label: "聊天顯示的內容",
+        menu: "檢視",
+        normal: "一般",
+        normalHint: "模型思考時展開思考過程，工具呼叫保持摺疊。",
+        focus: "專注",
+        focusHint: "只顯示回答，所有工作摺疊成一行。",
+        thinking: "思考",
+        thinkingHint: "思考過程保持展開，工具呼叫保持摺疊。",
+        everything: "全部",
+        everythingHint: "思考過程和每個工具呼叫都保持展開。",
+        own: "自訂",
+        ownHint: "由你自己組合下方的設定。",
+      },
       thinking: {
         visibility: "思考",
         visibilityDescription:

@@ -3991,6 +3991,22 @@ export const it = {
       },
       visibilityKeywords:
         "comprimi compresso espandi espanso aperto chiuso ragionamento chiamate agli strumenti attività raggruppa streaming",
+      view: {
+        step: "{count} passaggio",
+        steps: "{count} passaggi",
+        label: "Cosa mostra una chat",
+        menu: "Vista",
+        normal: "Normale",
+        normalHint: "Il ragionamento si apre mentre il modello pensa; gli strumenti restano chiusi.",
+        focus: "Concentrazione",
+        focusHint: "Solo le risposte; tutto il lavoro si chiude in una riga.",
+        thinking: "Ragionamento",
+        thinkingHint: "Il ragionamento resta aperto; gli strumenti restano chiusi.",
+        everything: "Tutto",
+        everythingHint: "Il ragionamento e ogni strumento restano aperti.",
+        own: "Personale",
+        ownHint: "La tua combinazione delle impostazioni qui sotto.",
+      },
       thinking: {
         visibility: "Ragionamento",
         visibilityDescription:

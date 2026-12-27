@@ -39,9 +39,11 @@ import {
   Download01Icon,
   Edit03Icon,
   LayerIcon,
+  LeftToRightListBulletIcon,
   PinIcon,
   PinOffIcon,
   PlusSignIcon,
+  Tick02Icon,
   ViewIcon,
   ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
@@ -58,8 +60,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useChatPreferencesStore } from "../stores/chat-preferences-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { formatWakeTime, sleepPresets } from "../utils/chat-sleep";
+import { VIEW_LEVELS, VIEW_LEVEL_NAMES, viewLevelOf } from "../utils/display-visibility";
 import {
   type ActiveChatMenu,
   useActiveChatMenuStore,
@@ -142,6 +146,38 @@ function SleepSubmenu({ sleep }: { sleep: NonNullable<ActiveChatMenu["sleep"]> }
         ) : null}
         <DropdownMenuSeparator className="mx-3" />
         <DropdownMenuItem onSelect={sleep.custom}>{t("shell.sleep.custom")}</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+/** How much of the model's work the chat shows; Settings > Chat has the same choice. */
+function ViewSubmenu() {
+  const t = useT();
+  const now = useChatPreferencesStore(viewLevelOf);
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="gap-2.5">
+        <HugeiconsIcon icon={LeftToRightListBulletIcon} strokeWidth={1.75} className={ICON} />
+        {t("settings.chat.view.menu")}
+        <span className="ms-auto truncate ps-3 text-muted-foreground">{t(`settings.chat.view.${now ?? "own"}`)}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className={cn(MENU, "w-80")}>
+        {VIEW_LEVEL_NAMES.map((level) => (
+          <DropdownMenuItem
+            key={level}
+            role="menuitemradio"
+            aria-checked={now === level}
+            className="items-start gap-2 py-2"
+            onSelect={() => useChatPreferencesStore.setState(VIEW_LEVELS[level])}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block">{t(`settings.chat.view.${level}`)}</span>
+              <span className="block text-ui-12 text-muted-foreground">{t(`settings.chat.view.${level}Hint`)}</span>
+            </span>
+            {now === level ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" /> : null}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
@@ -368,6 +404,7 @@ function ChatMenuItems({
         {t("library.chats.menu.fork")}
       </Item>
       <PermissionSubmenu />
+      <ViewSubmenu />
       <DropdownMenuSeparator className="mx-3" />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className="gap-2.5">

@@ -125,6 +125,7 @@ test("Thinking and tools groups the visibility rows out of Display", () => {
   assert.deepEqual(
     labels(section("settings.chat.groups.thinkingTools.title")),
     [
+      "settings.chat.view.label",
       "settings.chat.thinking.visibility",
       "settings.chat.tools.visibility",
       "settings.chat.tools.foldIntoThinking",

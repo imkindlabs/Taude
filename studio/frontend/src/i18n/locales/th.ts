@@ -4313,6 +4313,22 @@ export const th = {
       },
       visibilityKeywords:
         "ยุบ ขยาย เปิด ปิด การให้เหตุผล การคิด การเรียกใช้เครื่องมือ กิจกรรมเครื่องมือ พับ จัดกลุ่ม collapse expand reasoning thinking tool calls fold group streaming",
+      view: {
+        step: "{count} ขั้นตอน",
+        steps: "{count} ขั้นตอน",
+        label: "สิ่งที่แชทแสดง",
+        menu: "มุมมอง",
+        normal: "ปกติ",
+        normalHint: "ส่วนการคิดจะเปิดขณะโมเดลคิด ส่วนการเรียกเครื่องมือยังพับไว้",
+        focus: "โฟกัส",
+        focusHint: "แสดงเฉพาะคำตอบ งานทั้งหมดพับเป็นบรรทัดเดียว",
+        thinking: "การคิด",
+        thinkingHint: "ส่วนการคิดเปิดไว้ ส่วนการเรียกเครื่องมือยังพับไว้",
+        everything: "ทั้งหมด",
+        everythingHint: "ส่วนการคิดและการเรียกเครื่องมือทุกครั้งเปิดไว้",
+        own: "กำหนดเอง",
+        ownHint: "การผสมการตั้งค่าด้านล่างของคุณเอง",
+      },
       thinking: {
         visibility: "การคิด",
         visibilityDescription:

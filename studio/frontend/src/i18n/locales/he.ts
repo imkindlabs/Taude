@@ -4276,6 +4276,22 @@ export const he = {
       },
       visibilityKeywords:
         "collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming כיווץ הרחבה חשיבה כלים",
+      view: {
+        step: "שלב {count}",
+        steps: "{count} שלבים",
+        label: "מה צ'אט מציג",
+        menu: "תצוגה",
+        normal: "רגיל",
+        normalHint: "החשיבה נפתחת בזמן שהמודל חושב; קריאות לכלים נשארות מקופלות.",
+        focus: "מיקוד",
+        focusHint: "רק התשובות; כל העבודה מתקפלת לשורה אחת.",
+        thinking: "חשיבה",
+        thinkingHint: "החשיבה נשארת פתוחה; קריאות לכלים נשארות מקופלות.",
+        everything: "הכול",
+        everythingHint: "החשיבה וכל קריאה לכלי נשארות פתוחות.",
+        own: "שילוב אישי",
+        ownHint: "השילוב שלך מההגדרות שלמטה.",
+      },
       thinking: {
         visibility: "חשיבה",
         visibilityDescription:

@@ -10907,3 +10907,14 @@ html.webkit-cpu-paint .holiday-glint { display: none; }
 html {
 	tab-size: var(--code-tab-size, 4);
 }
+
+/* The Focus view (steps-fold.tsx): a finished answer without the work before it. A step with a picture stays. */
+.aui-assistant-message-content[data-steps="folded"]
+	> :is(
+		[data-slot="reasoning-root"],
+		[data-slot="tool-group-root"],
+		[data-slot="tool-fallback-root"]:not(:has(img, video)),
+		[data-chat-text-part]
+	):has(~ [data-chat-text-part]) {
+	display: none;
+}

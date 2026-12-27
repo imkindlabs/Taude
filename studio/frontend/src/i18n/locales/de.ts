@@ -4252,6 +4252,22 @@ export const de = {
       },
       visibilityKeywords:
         "einklappen eingeklappt ausklappen ausgeklappt offen geschlossen Denken Reasoning Tool-Aufrufe Tool-Aktivität gruppieren Streaming",
+      view: {
+        step: "{count} Schritt",
+        steps: "{count} Schritte",
+        label: "Was ein Chat zeigt",
+        menu: "Ansicht",
+        normal: "Normal",
+        normalHint: "Das Nachdenken öffnet sich, während das Modell nachdenkt; Werkzeugaufrufe bleiben eingeklappt.",
+        focus: "Fokus",
+        focusHint: "Nur die Antworten; alle Arbeit klappt in eine Zeile ein.",
+        thinking: "Nachdenken",
+        thinkingHint: "Das Nachdenken bleibt offen; Werkzeugaufrufe bleiben eingeklappt.",
+        everything: "Alles",
+        everythingHint: "Nachdenken und jeder Werkzeugaufruf bleiben offen.",
+        own: "Eigene",
+        ownHint: "Deine eigene Mischung der Einstellungen unten.",
+      },
       thinking: {
         visibility: "Denken",
         visibilityDescription:

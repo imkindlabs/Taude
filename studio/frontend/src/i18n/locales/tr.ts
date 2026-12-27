@@ -4454,6 +4454,22 @@ export const tr = {
       },
       visibilityKeywords:
         "daralt daraltılmış genişlet genişletilmiş açık kapalı akıl yürütme düşünme araç çağrıları araç etkinliği katla grupla akış",
+      view: {
+        step: "{count} adım",
+        steps: "{count} adım",
+        label: "Bir sohbet ne gösterir",
+        menu: "Görünüm",
+        normal: "Normal",
+        normalHint: "Model düşünürken düşünme açılır; araç çağrıları katlı kalır.",
+        focus: "Odak",
+        focusHint: "Yalnızca yanıtlar; tüm çalışma tek satıra katlanır.",
+        thinking: "Düşünme",
+        thinkingHint: "Düşünme açık kalır; araç çağrıları katlı kalır.",
+        everything: "Her şey",
+        everythingHint: "Düşünme ve her araç çağrısı açık kalır.",
+        own: "Kendi karışımın",
+        ownHint: "Aşağıdaki ayarların kendi karışımın.",
+      },
       thinking: {
         visibility: "Düşünme",
         visibilityDescription:

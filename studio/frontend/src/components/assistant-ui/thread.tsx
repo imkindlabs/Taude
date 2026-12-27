@@ -140,6 +140,7 @@ import { ToolFallback } from "@/components/assistant-ui/tool-fallback";
 import { ConnectAppToolUI } from "@/components/assistant-ui/tool-ui-connect-app";
 import { AskUserToolUI } from "@/components/assistant-ui/tool-ui-ask-user";
 import { settledRound } from "@/components/assistant-ui/settled-round";
+import { useStepsFold } from "@/components/assistant-ui/steps-fold";
 import { ToolGroup } from "@/components/assistant-ui/tool-group";
 import { CodeExecutionToolUI } from "@/components/assistant-ui/tool-ui-code-execution";
 import {
@@ -9107,6 +9108,7 @@ const AssistantMessage: FC = () => {
   const editingId = useChatRuntimeStore((s) => s.editingMessageId);
   const setEditingId = useChatRuntimeStore((s) => s.setEditingMessageId);
   const isEditing = editingId === messageId;
+  const stepsFold = useStepsFold();
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -9175,7 +9177,10 @@ const AssistantMessage: FC = () => {
       <NewLine messageId={messageId} part={null} />
       <CharacterReplyFrame>
       <WindowedMessageBody enabled={!isEditing && messageContent !== null && !researchRunId}>
-      <div className="aui-assistant-message-content wrap-break-word min-w-0 text-[#0f1114] dark:text-foreground leading-relaxed">
+      <div
+        className="aui-assistant-message-content wrap-break-word min-w-0 text-[#0f1114] dark:text-foreground leading-relaxed"
+        data-steps={isEditing ? undefined : stepsFold.attribute}
+      >
         {isEditing ? (
           // Same surface as a prompt's EditComposer, at the reply's full width. Bottom gap is padding:
           // index.css zeroes the margin-bottom of the reply's last descendants.
@@ -9213,6 +9218,7 @@ const AssistantMessage: FC = () => {
                 <CancelledIndicator />
                 <DiffusionCanvas />
 
+                {stepsFold.line}
                 <PartsWithRoundTail>
                   <MessagePrimitive.Parts
                     components={ASSISTANT_PART_COMPONENTS}

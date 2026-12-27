@@ -23,6 +23,8 @@ import {
   useChatRuntimeStore,
   usePlusMenuPrefsStore,
 } from "@/features/chat";
+import { SegmentedControl } from "@/components/segmented-control";
+import { VIEW_LEVELS, type ViewLevel, viewLevelOf } from "@/features/chat/utils/display-visibility";
 import { PASTED_TEXT_THRESHOLD_CHOICES } from "@/features/chat/utils/pasted-text";
 import { plusMenuAtDefaults } from "@/features/chat/stores/plus-menu-prefs-store";
 import { refreshContextUsage } from "@/features/chat/utils/refresh-context-usage";
@@ -530,6 +532,7 @@ export function ChatTab() {
   const setFollowUpQuestions = useChatPreferencesStore(
     (state) => state.setFollowUpQuestions,
   );
+  const viewLevel = useChatPreferencesStore(viewLevelOf);
   // Fold cannot coexist with always expanded; the stored fold preference is kept so it comes back.
   const foldBlockedByAlwaysExpanded = toolVisibility === "expanded";
   const pastedTextMinChars = useChatPreferencesStore(
@@ -840,6 +843,25 @@ export function ChatTab() {
       </SettingsSection>
 
       <SettingsSection title={t("settings.chat.groups.thinkingTools.title")}>
+        <SettingsRow
+          label={t("settings.chat.view.label")}
+          description={t(`settings.chat.view.${viewLevel ?? "own"}Hint`)}
+        >
+          <SegmentedControl<ViewLevel | "own">
+            // None is marked while the three settings below are a mix of their own.
+            value={viewLevel ?? "own"}
+            options={[
+              { value: "normal", label: t("settings.chat.view.normal") },
+              { value: "focus", label: t("settings.chat.view.focus") },
+              { value: "thinking", label: t("settings.chat.view.thinking") },
+              { value: "everything", label: t("settings.chat.view.everything") },
+            ]}
+            onValueChange={(value) => value !== "own" && useChatPreferencesStore.setState(VIEW_LEVELS[value])}
+            ariaLabel={t("settings.chat.view.label")}
+            size="compact"
+            className="w-auto shrink-0 [&>label]:flex-auto"
+          />
+        </SettingsRow>
         <SettingsRow
           label={t("settings.chat.thinking.visibility")}
           description={t("settings.chat.thinking.visibilityDescription")}

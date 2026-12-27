@@ -4505,6 +4505,22 @@ export const es419 = {
       },
       visibilityKeywords:
         "contraer contraído expandir expandido abierto cerrado razonamiento pensamiento llamadas a herramientas actividad agrupar transmisión collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming",
+      view: {
+        step: "{count} paso",
+        steps: "{count} pasos",
+        label: "Qué muestra un chat",
+        menu: "Vista",
+        normal: "Normal",
+        normalHint: "El razonamiento se abre mientras el modelo piensa; las herramientas quedan plegadas.",
+        focus: "Enfoque",
+        focusHint: "Solo las respuestas; todo el trabajo se pliega en una línea.",
+        thinking: "Razonamiento",
+        thinkingHint: "El razonamiento queda abierto; las herramientas, plegadas.",
+        everything: "Todo",
+        everythingHint: "El razonamiento y cada herramienta quedan abiertos.",
+        own: "Propia",
+        ownHint: "Tu propia mezcla de los ajustes de abajo.",
+      },
       thinking: {
         visibility: "Razonamiento",
         visibilityDescription:

@@ -4181,6 +4181,22 @@ export const ko = {
       },
       visibilityKeywords:
         "접기 접힘 펼치기 펼침 열기 닫기 사고 과정 추론 도구 호출 도구 활동 그룹 스트리밍",
+      view: {
+        step: "{count}단계",
+        steps: "{count}단계",
+        label: "채팅에 표시할 내용",
+        menu: "보기",
+        normal: "보통",
+        normalHint: "모델이 생각하는 동안 생각이 열리고 도구 호출은 접혀 있습니다.",
+        focus: "집중",
+        focusHint: "답변만 표시하고 모든 작업은 한 줄로 접습니다.",
+        thinking: "생각",
+        thinkingHint: "생각은 열려 있고 도구 호출은 접혀 있습니다.",
+        everything: "모두",
+        everythingHint: "생각과 모든 도구 호출이 열려 있습니다.",
+        own: "사용자 조합",
+        ownHint: "아래 설정을 직접 조합한 상태입니다.",
+      },
       thinking: {
         visibility: "사고 과정",
         visibilityDescription:

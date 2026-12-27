@@ -4225,6 +4225,22 @@ export const en = {
       },
       visibilityKeywords:
         "collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming",
+      view: {
+        step: "{count} step",
+        steps: "{count} steps",
+        label: "What a chat shows",
+        menu: "View",
+        normal: "Normal",
+        normalHint: "Thinking opens while the model thinks; tool calls stay folded.",
+        focus: "Focus",
+        focusHint: "Only the answers; all work folds into one line.",
+        thinking: "Thinking",
+        thinkingHint: "Thinking stays open; tool calls stay folded.",
+        everything: "Everything",
+        everythingHint: "Thinking and every tool call stay open.",
+        own: "Own mix",
+        ownHint: "Your own mix of the settings below.",
+      },
       thinking: {
         visibility: "Thinking",
         visibilityDescription:

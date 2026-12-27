@@ -4145,6 +4145,22 @@ export const zhCN = {
       },
       visibilityKeywords:
         "折叠 展开 打开 关闭 思考 推理 工具调用 工具活动 分组 流式",
+      view: {
+        step: "{count} 个步骤",
+        steps: "{count} 个步骤",
+        label: "聊天显示的内容",
+        menu: "视图",
+        normal: "普通",
+        normalHint: "模型思考时展开思考过程，工具调用保持折叠。",
+        focus: "专注",
+        focusHint: "只显示回答，所有工作折叠成一行。",
+        thinking: "思考",
+        thinkingHint: "思考过程保持展开，工具调用保持折叠。",
+        everything: "全部",
+        everythingHint: "思考过程和每个工具调用都保持展开。",
+        own: "自定义",
+        ownHint: "由你自己组合下方的设置。",
+      },
       thinking: {
         visibility: "思考过程",
         visibilityDescription:

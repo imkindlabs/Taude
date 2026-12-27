@@ -4173,6 +4173,22 @@ export const ja = {
       },
       visibilityKeywords:
         "折りたたむ 展開 開く 閉じる 思考 推論 ツール呼び出し ツールの動作 グループ ストリーミング",
+      view: {
+        step: "{count} ステップ",
+        steps: "{count} ステップ",
+        label: "チャットに表示する内容",
+        menu: "表示",
+        normal: "標準",
+        normalHint: "モデルが考えている間だけ思考が開き、ツール呼び出しは閉じたままです。",
+        focus: "集中",
+        focusHint: "回答だけを表示し、作業は 1 行にまとめます。",
+        thinking: "思考",
+        thinkingHint: "思考は開いたまま、ツール呼び出しは閉じたままです。",
+        everything: "すべて",
+        everythingHint: "思考もすべてのツール呼び出しも開いたままです。",
+        own: "独自",
+        ownHint: "下の設定を自分で組み合わせています。",
+      },
       thinking: {
         visibility: "思考",
         visibilityDescription:

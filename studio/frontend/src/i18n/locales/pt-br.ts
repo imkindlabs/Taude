@@ -4222,6 +4222,22 @@ export const ptBR = {
       },
       visibilityKeywords:
         "recolher recolhido expandir expandido aberto fechado raciocínio pensamento chamadas de ferramentas atividade agrupar streaming",
+      view: {
+        step: "{count} etapa",
+        steps: "{count} etapas",
+        label: "O que um chat mostra",
+        menu: "Exibição",
+        normal: "Normal",
+        normalHint: "O raciocínio abre enquanto o modelo pensa; as ferramentas ficam recolhidas.",
+        focus: "Foco",
+        focusHint: "Só as respostas; todo o trabalho se recolhe em uma linha.",
+        thinking: "Raciocínio",
+        thinkingHint: "O raciocínio fica aberto; as ferramentas ficam recolhidas.",
+        everything: "Tudo",
+        everythingHint: "O raciocínio e cada ferramenta ficam abertos.",
+        own: "Própria",
+        ownHint: "Sua própria combinação das opções abaixo.",
+      },
       thinking: {
         visibility: "Raciocínio",
         visibilityDescription:

@@ -4456,6 +4456,22 @@ export const id = {
       },
       visibilityKeywords:
         "collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming ciutkan luaskan penalaran berpikir panggilan alat",
+      view: {
+        step: "{count} langkah",
+        steps: "{count} langkah",
+        label: "Yang ditampilkan obrolan",
+        menu: "Tampilan",
+        normal: "Normal",
+        normalHint: "Pemikiran terbuka saat model berpikir; panggilan alat tetap terlipat.",
+        focus: "Fokus",
+        focusHint: "Hanya jawaban; semua pekerjaan terlipat menjadi satu baris.",
+        thinking: "Pemikiran",
+        thinkingHint: "Pemikiran tetap terbuka; panggilan alat tetap terlipat.",
+        everything: "Semuanya",
+        everythingHint: "Pemikiran dan setiap panggilan alat tetap terbuka.",
+        own: "Campuran sendiri",
+        ownHint: "Campuran Anda sendiri dari setelan di bawah.",
+      },
       thinking: {
         visibility: "Berpikir",
         visibilityDescription:

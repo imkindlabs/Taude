@@ -4453,6 +4453,22 @@ export const vi = {
       },
       visibilityKeywords:
         "collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming thu gọn mở rộng suy luận suy nghĩ lệnh gọi công cụ nhóm",
+      view: {
+        step: "{count} bước",
+        steps: "{count} bước",
+        label: "Nội dung cuộc trò chuyện hiển thị",
+        menu: "Chế độ xem",
+        normal: "Bình thường",
+        normalHint: "Phần suy nghĩ mở khi mô hình đang nghĩ; lệnh gọi công cụ vẫn thu gọn.",
+        focus: "Tập trung",
+        focusHint: "Chỉ câu trả lời; mọi công việc thu gọn thành một dòng.",
+        thinking: "Suy nghĩ",
+        thinkingHint: "Phần suy nghĩ luôn mở; lệnh gọi công cụ vẫn thu gọn.",
+        everything: "Tất cả",
+        everythingHint: "Phần suy nghĩ và mọi lệnh gọi công cụ luôn mở.",
+        own: "Tự chọn",
+        ownHint: "Kết hợp riêng của bạn từ các cài đặt bên dưới.",
+      },
       thinking: {
         visibility: "Suy nghĩ",
         visibilityDescription:

@@ -4498,6 +4498,22 @@ export const nl = {
       },
       visibilityKeywords:
         "samenvouwen samengevouwen uitvouwen uitgevouwen open gesloten redeneren denken toolaanroepen toolactiviteit groeperen streamen collapse expand reasoning thinking tool calls fold group",
+      view: {
+        step: "{count} stap",
+        steps: "{count} stappen",
+        label: "Wat een chat laat zien",
+        menu: "Weergave",
+        normal: "Normaal",
+        normalHint: "Het denken opent terwijl het model denkt; toolaanroepen blijven ingeklapt.",
+        focus: "Focus",
+        focusHint: "Alleen de antwoorden; al het werk klapt in tot één regel.",
+        thinking: "Denken",
+        thinkingHint: "Het denken blijft open; toolaanroepen blijven ingeklapt.",
+        everything: "Alles",
+        everythingHint: "Het denken en elke toolaanroep blijven open.",
+        own: "Eigen mix",
+        ownHint: "Je eigen mix van de instellingen hieronder.",
+      },
       thinking: {
         visibility: "Denken",
         visibilityDescription:

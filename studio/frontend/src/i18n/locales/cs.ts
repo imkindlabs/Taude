@@ -4471,6 +4471,22 @@ export const cs = {
       },
       visibilityKeywords:
         "sbalit sbaleno rozbalit rozbaleno otevřeno zavřeno uvažování přemýšlení volání nástrojů aktivita nástrojů seskupit collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming",
+      view: {
+        step: "{count} krok",
+        steps: "Kroky: {count}",
+        label: "Co chat ukazuje",
+        menu: "Zobrazení",
+        normal: "Normální",
+        normalHint: "Přemýšlení se otevře, když model přemýšlí; volání nástrojů zůstanou sbalená.",
+        focus: "Soustředění",
+        focusHint: "Jen odpovědi; veškerá práce se sbalí do jednoho řádku.",
+        thinking: "Přemýšlení",
+        thinkingHint: "Přemýšlení zůstane otevřené; volání nástrojů sbalená.",
+        everything: "Vše",
+        everythingHint: "Přemýšlení i každé volání nástroje zůstanou otevřené.",
+        own: "Vlastní",
+        ownHint: "Vaše vlastní kombinace nastavení níže.",
+      },
       thinking: {
         visibility: "Přemýšlení",
         visibilityDescription:

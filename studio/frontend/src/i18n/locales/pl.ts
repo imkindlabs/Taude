@@ -4497,6 +4497,22 @@ export const pl = {
       },
       visibilityKeywords:
         "collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming zwiń rozwiń rozumowanie myślenie wywołania narzędzi grupuj",
+      view: {
+        step: "{count} krok",
+        steps: "Kroki: {count}",
+        label: "Co pokazuje czat",
+        menu: "Widok",
+        normal: "Zwykły",
+        normalHint: "Myślenie otwiera się, gdy model myśli; wywołania narzędzi pozostają zwinięte.",
+        focus: "Skupienie",
+        focusHint: "Tylko odpowiedzi; cała praca zwija się do jednego wiersza.",
+        thinking: "Myślenie",
+        thinkingHint: "Myślenie pozostaje otwarte; wywołania narzędzi zwinięte.",
+        everything: "Wszystko",
+        everythingHint: "Myślenie i każde wywołanie narzędzia pozostają otwarte.",
+        own: "Własny",
+        ownHint: "Twoje własne połączenie ustawień poniżej.",
+      },
       thinking: {
         visibility: "Myślenie",
         visibilityDescription:

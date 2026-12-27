@@ -4214,6 +4214,22 @@ export const hi = {
       },
       visibilityKeywords:
         "संक्षिप्त समेटें विस्तृत खोलें बंद रीज़निंग थिंकिंग टूल कॉल टूल गतिविधि समूह स्ट्रीमिंग",
+      view: {
+        step: "{count} चरण",
+        steps: "{count} चरण",
+        label: "चैट क्या दिखाए",
+        menu: "दृश्य",
+        normal: "सामान्य",
+        normalHint: "मॉडल के सोचते समय सोच खुलती है; टूल कॉल बंद रहते हैं।",
+        focus: "फ़ोकस",
+        focusHint: "सिर्फ़ जवाब; सारा काम एक पंक्ति में सिमट जाता है।",
+        thinking: "सोच",
+        thinkingHint: "सोच खुली रहती है; टूल कॉल बंद रहते हैं।",
+        everything: "सब कुछ",
+        everythingHint: "सोच और हर टूल कॉल खुले रहते हैं।",
+        own: "अपना मेल",
+        ownHint: "नीचे की सेटिंग का आपका अपना मेल।",
+      },
       thinking: {
         visibility: "थिंकिंग",
         visibilityDescription:

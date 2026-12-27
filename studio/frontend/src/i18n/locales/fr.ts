@@ -4250,6 +4250,22 @@ export const fr = {
       },
       visibilityKeywords:
         "replier replié déplier déplié ouvert fermé réflexion raisonnement appels d'outils activité des outils regrouper streaming",
+      view: {
+        step: "{count} étape",
+        steps: "{count} étapes",
+        label: "Ce qu'affiche une discussion",
+        menu: "Affichage",
+        normal: "Normal",
+        normalHint: "La réflexion s'ouvre pendant que le modèle réfléchit ; les outils restent repliés.",
+        focus: "Concentration",
+        focusHint: "Seulement les réponses ; tout le travail tient sur une ligne.",
+        thinking: "Réflexion",
+        thinkingHint: "La réflexion reste ouverte ; les outils restent repliés.",
+        everything: "Tout",
+        everythingHint: "La réflexion et chaque appel d'outil restent ouverts.",
+        own: "Personnel",
+        ownHint: "Votre propre mélange des réglages ci-dessous.",
+      },
       thinking: {
         visibility: "Réflexion",
         visibilityDescription:

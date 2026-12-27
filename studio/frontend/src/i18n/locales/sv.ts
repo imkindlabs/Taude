@@ -4366,6 +4366,22 @@ export const sv = {
       },
       visibilityKeywords:
         "fäll ihop hopfälld fäll ut utfälld öppen stängd resonemang tänkande verktygsanrop verktygsaktivitet vik gruppera strömning collapse collapsed expand expanded open closed reasoning thinking tool calls tool activity fold group streaming",
+      view: {
+        step: "{count} steg",
+        steps: "{count} steg",
+        label: "Vad en chatt visar",
+        menu: "Vy",
+        normal: "Normal",
+        normalHint: "Tänkandet öppnas medan modellen tänker; verktygsanrop förblir hopfällda.",
+        focus: "Fokus",
+        focusHint: "Bara svaren; allt arbete fälls ihop till en rad.",
+        thinking: "Tänkande",
+        thinkingHint: "Tänkandet förblir öppet; verktygsanrop förblir hopfällda.",
+        everything: "Allt",
+        everythingHint: "Tänkandet och varje verktygsanrop förblir öppna.",
+        own: "Egen mix",
+        ownHint: "Din egen mix av inställningarna nedan.",
+      },
       thinking: {
         visibility: "Resonemang",
         visibilityDescription:

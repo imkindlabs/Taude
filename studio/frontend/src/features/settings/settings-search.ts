@@ -191,6 +191,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.chat.firstTokenLabel",
     "settings.chat.autoScroll",
     "settings.chat.replyNotification",
+    "settings.chat.view.label",
     "settings.chat.thinking.visibility",
     "settings.chat.tools.visibility",
     "settings.chat.tools.foldIntoThinking",
@@ -612,6 +613,7 @@ export const SETTINGS_SEARCH_KEYWORDS: Partial<
   "settings.chat.firstTokenLabel": "settings.chat.firstTokenKeywords",
   "settings.chat.toolResultLimit": "settings.chat.toolResultLimitKeywords",
   // match action verbs omitted from these descriptive labels.
+  "settings.chat.view.label": "settings.chat.visibilityKeywords",
   "settings.chat.thinking.visibility": "settings.chat.visibilityKeywords",
   "settings.chat.tools.visibility": "settings.chat.visibilityKeywords",
   "settings.chat.tools.foldIntoThinking": "settings.chat.visibilityKeywords",
