@@ -343,7 +343,7 @@ function useBottomFade(ref: RefObject<HTMLElement | null>, content: string) {
 const TAB =
   "relative flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-3.5 text-ui-14 font-medium text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 const LIST_ROW =
-  "h-9 cursor-pointer break-inside-avoid rounded-md py-0 text-ui-14 data-[checked=true]:font-medium data-[checked=true]:text-control-accent";
+  "h-9 cursor-pointer break-inside-avoid rounded-md py-0 text-ui-14 data-[checked=true]:font-medium data-[checked=true]:text-switched-on";
 const CONTROL_HOVER =
   "hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]";
 const FOOTER_ICON = cn("size-9 shrink-0", CONTROL_HOVER);

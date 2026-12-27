@@ -145,7 +145,7 @@ export function CommandBlock({ command }: { command: string }) {
       >
         <HugeiconsIcon
           icon={copied ? Tick02Icon : Copy01Icon}
-          className={cn("size-3.5", copied && "text-control-accent")}
+          className={cn("size-3.5", copied && "text-switched-on")}
           strokeWidth={2}
         />
       </button>

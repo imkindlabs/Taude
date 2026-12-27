@@ -291,7 +291,7 @@ const ShortcutRow = memo(function ShortcutRow({
         onBlur={stopRecording}
         placeholder={t("settings.keyboardShortcuts.recording")}
         aria-label={`${t("settings.keyboardShortcuts.edit")}: ${label}`}
-        className="h-[calc(36px*var(--ui-space-scale,1))] w-[calc(13rem*var(--ui-space-scale,1))] min-w-0 rounded-xl border border-control-accent bg-background px-3 text-ui-13p5 text-foreground caret-transparent outline-none placeholder:text-foreground"
+        className="h-[calc(36px*var(--ui-space-scale,1))] w-[calc(13rem*var(--ui-space-scale,1))] min-w-0 rounded-xl border border-switched-on bg-background px-3 text-ui-13p5 text-foreground caret-transparent outline-none placeholder:text-foreground"
       />
       <button
         type="button"

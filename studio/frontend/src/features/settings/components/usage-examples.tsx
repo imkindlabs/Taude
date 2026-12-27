@@ -1044,7 +1044,7 @@ export function UsageExamples({
             >
               <HugeiconsIcon
                 icon={copiedAgent ? Tick02Icon : Copy01Icon}
-                className={cn("size-3.5", copiedAgent && "text-control-accent")}
+                className={cn("size-3.5", copiedAgent && "text-switched-on")}
               />
             </button>
           </div>

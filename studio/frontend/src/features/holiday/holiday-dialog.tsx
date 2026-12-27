@@ -105,11 +105,11 @@ function Toggle({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       data-state={state}
-      className="relative inline-flex h-[calc(20px*var(--ui-space-scale,1))] w-[calc(34px*var(--ui-space-scale,1))] shrink-0 items-center rounded-md p-[calc(2px*var(--ui-space-scale,1))] transition-[background-color] duration-200 ease-out data-[state=checked]:bg-control-accent data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)] dark:data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)]"
+      className="relative inline-flex h-[calc(20px*var(--ui-space-scale,1))] w-[calc(34px*var(--ui-space-scale,1))] shrink-0 items-center rounded-md p-[calc(2px*var(--ui-space-scale,1))] transition-[background-color] duration-200 ease-out data-[state=checked]:bg-switched-on-fill data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)] dark:data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)]"
     >
       <span
         data-state={state}
-        className="block size-[calc(16px*var(--ui-space-scale,1))] rounded-full bg-white transition-transform duration-200 ease-out data-[state=checked]:translate-x-[calc(14px*var(--ui-space-scale,1))] data-[state=checked]:bg-control-accent-foreground motion-reduce:transition-none"
+        className="block size-[calc(16px*var(--ui-space-scale,1))] rounded-full bg-white transition-transform duration-200 ease-out data-[state=checked]:translate-x-[calc(14px*var(--ui-space-scale,1))] data-[state=checked]:bg-switched-on-fill-foreground motion-reduce:transition-none"
       />
     </span>
   );
