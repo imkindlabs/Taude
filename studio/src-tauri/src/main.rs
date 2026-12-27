@@ -2479,6 +2479,8 @@ fn main() {
     windows_error_boxes::turn_off();
 
     let mut context = tauri::generate_context!();
+    let identifier = studio_home::identifier(&context.config().identifier);
+    context.config_mut().identifier = identifier;
     let config_dir = dirs::config_dir().map(|dir| dir.join(&context.config().identifier));
     // Read before the webview starts: a changed setting applies on the next launch.
     let gpu_setting = gpu_rendering::launch_setting(config_dir.as_deref());

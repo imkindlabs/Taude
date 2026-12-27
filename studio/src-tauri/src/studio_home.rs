@@ -14,6 +14,8 @@ const POINTER_FILE: &str = "desktop_studio_home";
 
 pub(crate) const STUDIO_HOME_ENV: &str = "UNSLOTH_STUDIO_HOME";
 
+const ASKED_HOME_ENV: &str = "BLEEP_HOME";
+
 /// Marks UNSLOTH_STUDIO_HOME as the desktop's choice; install.ps1 --tauri refuses any other.
 pub(crate) const DESKTOP_CHOSEN_HOME_ENV: &str = "UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME";
 
@@ -44,7 +46,36 @@ pub(crate) fn chosen_root_for_home(home: &Path) -> Option<PathBuf> {
 }
 
 pub(crate) fn studio_root_for_home(home: &Path) -> PathBuf {
-    picked_root_for_home(home).unwrap_or_else(|| default_root_for_home(home))
+    asked_root(std::env::var_os(ASKED_HOME_ENV))
+        .or_else(|| picked_root_for_home(home))
+        .unwrap_or_else(|| default_root_for_home(home))
+}
+
+/// A folder named for this one start: a copy on a stick, or a new version tried beside the old one.
+fn asked_root(asked: Option<std::ffi::OsString>) -> Option<PathBuf> {
+    asked.map(PathBuf::from).filter(|root| root.is_absolute())
+}
+
+/// Such a copy also keeps its own window settings and sign-in, and runs beside the usual one: all of that
+/// goes by the app's identifier.
+pub(crate) fn identifier(usual: &str) -> String {
+    identifier_of(usual, asked_root(std::env::var_os(ASKED_HOME_ENV)).as_deref())
+}
+
+fn identifier_of(usual: &str, asked: Option<&Path>) -> String {
+    let Some(root) = asked else {
+        return usual.to_string();
+    };
+    let text = root.to_string_lossy().replace('/', "\\");
+    // FNV-1a: the same folder has to give the same name with every version of the app.
+    let mark = text
+        .trim_end_matches('\\')
+        .to_lowercase()
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325_u64, |sum, byte| {
+            (sum ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+    format!("{usual}.at-{mark:016x}")
 }
 
 pub(crate) fn studio_root() -> Option<PathBuf> {
@@ -264,6 +295,25 @@ mod tests {
         ));
         fs::create_dir_all(&home).unwrap();
         home
+    }
+
+    #[test]
+    fn a_folder_named_for_one_start_comes_first_and_must_be_a_full_path() {
+        let root = std::env::temp_dir().join("bleep-elsewhere");
+        assert_eq!(asked_root(Some(root.clone().into())), Some(root));
+        assert_eq!(asked_root(Some("elsewhere".into())), None);
+        assert_eq!(asked_root(Some("".into())), None);
+        assert_eq!(asked_root(None), None);
+    }
+
+    #[test]
+    fn a_copy_in_a_folder_of_its_own_has_a_name_of_its_own() {
+        let usual = "app.bleep.desktop";
+        let one = identifier_of(usual, Some(Path::new("D:\\Bleep")));
+        assert_eq!(identifier_of(usual, None), usual);
+        assert_ne!(one, usual);
+        assert_eq!(one, identifier_of(usual, Some(Path::new("d:/bleep/"))));
+        assert_ne!(one, identifier_of(usual, Some(Path::new("D:\\Other"))));
     }
 
     #[test]
