@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -462,7 +463,8 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     val ime = WindowInsets.ime.getBottom(density)
     val typing = ime > nav
     val barWanted = place.kind != Place.SETTINGS && !typing && !(frame.reading && place.kind == Place.CHAT) &&
-        !(settings.roomyChats && place.kind == Place.CHAT)
+        // Held sideways a phone has little height, and all of it is for reading.
+        !((settings.roomyChats || LocalConfiguration.current.screenHeightDp < 480) && place.kind == Place.CHAT)
     val bar by animateFloatAsState(if (barWanted) 1f else 0f, spring(0.95f, 700f), label = "bar")
     val page = look.page
     Column(

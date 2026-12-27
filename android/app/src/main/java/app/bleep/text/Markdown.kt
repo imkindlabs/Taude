@@ -261,7 +261,7 @@ object Markdown {
             when {
                 c == '\\' && s.startsWith("\\(", i) -> {
                     val end = s.indexOf("\\)", i + 2)
-                    if (end > 0) { s.substring(i + 2, end).let { mark(Kind.MATHS, Tex.plain(it), link = it) }; i = end + 2; continue }
+                    if (end > 0) { s.substring(i + 2, end).let { mark(Kind.MATHS, inOnePiece(Tex.plain(it)), link = it) }; i = end + 2; continue }
                 }
                 c == '\\' && i + 1 < s.length && s[i + 1] in "\\`*_{}[]()#+-.!|~$<>\"'" -> { out.append(s[i + 1]); i += 2; continue }
                 c == '`' -> {
@@ -279,7 +279,7 @@ object Markdown {
                     val end = s.indexOf('$', i + 1)
                     // "$5 or $10" is money: maths ends on a mark that touches its text and no number follows.
                     if (end > i + 1 && !s[end - 1].isWhitespace() && s.getOrNull(end + 1)?.isDigit() != true && '\n' !in s.substring(i, end)) {
-                        s.substring(i + 1, end).let { mark(Kind.MATHS, Tex.plain(it), link = it) }; i = end + 1; continue
+                        s.substring(i + 1, end).let { mark(Kind.MATHS, inOnePiece(Tex.plain(it)), link = it) }; i = end + 1; continue
                     }
                 }
                 c == '~' && s.startsWith("~~", i) -> {
@@ -408,3 +408,6 @@ object Markdown {
         return -1
     }
 }
+
+/** A short formula never breaks over two lines. */
+private fun inOnePiece(maths: String) = if (maths.length <= 24) maths.replace(' ', '\u00A0') else maths
