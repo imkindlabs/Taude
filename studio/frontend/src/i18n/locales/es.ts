@@ -1378,6 +1378,7 @@ export const es = {
         models: "Modelos",
       },
       recents: "Recientes",
+      needsAttention: "Requiere tu atención",
       actions: "Acciones",
       newChat: "Nuevo chat",
       newTemporaryChat: "Nuevo chat temporal",

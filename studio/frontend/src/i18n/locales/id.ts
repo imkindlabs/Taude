@@ -1476,6 +1476,7 @@ export const id = {
         models: "Model",
       },
       recents: "Terbaru",
+      needsAttention: "Perlu perhatian",
       actions: "Tindakan",
       newChat: "Chat baru",
       newTemporaryChat: "Chat sementara baru",

@@ -1372,6 +1372,7 @@ export const ko = {
         models: "모델",
       },
       recents: "최근 항목",
+      needsAttention: "확인 필요",
       actions: "작업",
       newChat: "새 채팅",
       newTemporaryChat: "새 임시 채팅",

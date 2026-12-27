@@ -1377,6 +1377,7 @@ export const ptBR = {
         models: "Modelos",
       },
       recents: "Recentes",
+      needsAttention: "Precisa de atenção",
       actions: "Ações",
       newChat: "Novo chat",
       newTemporaryChat: "Novo chat temporário",

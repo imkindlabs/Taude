@@ -1482,6 +1482,7 @@ export const uk = {
         models: "Моделі",
       },
       recents: "Нещодавні",
+      needsAttention: "Потребує уваги",
       actions: "Дії",
       newChat: "Новий чат",
       newTemporaryChat: "Новий тимчасовий чат",

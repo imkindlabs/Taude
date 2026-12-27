@@ -1423,6 +1423,7 @@ export const th = {
         models: "โมเดล",
       },
       recents: "ล่าสุด",
+      needsAttention: "ต้องดูแล",
       actions: "การดำเนินการ",
       newChat: "แชทใหม่",
       newTemporaryChat: "แชทชั่วคราวใหม่",

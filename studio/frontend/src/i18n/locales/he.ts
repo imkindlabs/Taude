@@ -1408,6 +1408,7 @@ export const he = {
         models: "מודלים",
       },
       recents: "אחרונים",
+      needsAttention: "דורש תשומת לב",
       actions: "פעולות",
       newChat: "צ'אט חדש",
       newTemporaryChat: "צ'אט זמני חדש",

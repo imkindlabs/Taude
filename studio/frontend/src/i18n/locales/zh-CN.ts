@@ -1370,6 +1370,7 @@ export const zhCN = {
         models: "模型",
       },
       recents: "最近",
+      needsAttention: "需要处理",
       actions: "操作",
       newChat: "新聊天",
       newTemporaryChat: "新建临时聊天",

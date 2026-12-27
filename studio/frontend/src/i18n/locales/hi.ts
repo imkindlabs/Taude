@@ -1377,6 +1377,7 @@ export const hi = {
         models: "मॉडल",
       },
       recents: "हाल के",
+      needsAttention: "ध्यान चाहिए",
       actions: "क्रियाएँ",
       newChat: "नई चैट",
       newTemporaryChat: "नई अस्थायी चैट",

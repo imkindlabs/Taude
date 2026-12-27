@@ -1475,6 +1475,7 @@ export const vi = {
         models: "Mô hình",
       },
       recents: "Gần đây",
+      needsAttention: "Cần chú ý",
       actions: "Thao tác",
       newChat: "Cuộc trò chuyện mới",
       newTemporaryChat: "Cuộc trò chuyện tạm thời mới",

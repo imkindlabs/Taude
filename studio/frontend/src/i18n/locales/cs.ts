@@ -1478,6 +1478,7 @@ export const cs = {
         models: "Modely",
       },
       recents: "Nedávné",
+      needsAttention: "Vyžaduje pozornost",
       actions: "Akce",
       newChat: "Nový chat",
       newTemporaryChat: "Nový dočasný chat",

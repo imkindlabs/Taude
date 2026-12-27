@@ -1373,6 +1373,7 @@ export const ar = {
         models: "النماذج",
       },
       recents: "العناصر الأخيرة",
+      needsAttention: "تحتاج إلى انتباهك",
       actions: "الإجراءات",
       newChat: "محادثة جديدة",
       newTemporaryChat: "محادثة مؤقتة جديدة",

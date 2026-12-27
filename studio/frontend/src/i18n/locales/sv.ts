@@ -1427,6 +1427,7 @@ export const sv = {
         models: "Modeller",
       },
       recents: "Senaste",
+      needsAttention: "Behöver uppmärksamhet",
       actions: "Åtgärder",
       newChat: "Ny chatt",
       newTemporaryChat: "Ny tillfällig chatt",

@@ -9,6 +9,8 @@ import {
   CHAT_SEARCH_TABS,
   type ChatSearchKind,
   type ChatSearchRow,
+  attentionRows,
+  chatState,
   filterRows,
   recentRows,
   stepTab,
@@ -200,4 +202,27 @@ test("the open project's files come first under Files, and only those that fit w
   // The files menu is large, and the search window is part of what loads first.
   assert.match(DIALOG, /import\("\.\/chat-files-menu"\)/);
   assert.doesNotMatch(DIALOG, /from "\.\/chat-files-menu"/);
+});
+
+test("a chat that waits for an OK says so first, then that it works, then that its answer is unread", () => {
+  const now = { approvals: new Set(["a"]), unread: new Set(["a", "b", "c"]), running: { a: true, b: true } };
+  assert.equal(chatState(["a"], now), "approval");
+  assert.equal(chatState(["b"], now), "working", "an answer still being written is not there to be read");
+  assert.equal(chatState(["c"], now), "unread");
+  assert.equal(chatState(["d"], now), null);
+  assert.equal(chatState(["d", "a"], now), "approval", "a comparison speaks for both its chats");
+});
+
+test("Needs attention lists questions before unread answers, and leaves working chats in Recents", () => {
+  const chats = [row("chats", "old question", 1), row("chats", "new answer", 9), row("chats", "answer", 5), row("chats", "busy", 8)];
+  const states = new Map([
+    ["chats:old question", "approval"],
+    ["chats:new answer", "unread"],
+    ["chats:answer", "unread"],
+    ["chats:busy", "working"],
+  ] as const);
+  assert.deepEqual(attentionRows(chats, states).map((r) => r.title), ["old question", "new answer", "answer"]);
+  assert.equal(attentionRows(chats, states, 2).length, 2);
+  // A chat is listed once: two rows with one key would both light up.
+  assert.match(DIALOG, /chats: rows\.chats\.filter\(\(row\) => !listed\.has\(row\.key\)\)/);
 });

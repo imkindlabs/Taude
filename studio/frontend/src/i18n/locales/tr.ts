@@ -1471,6 +1471,7 @@ export const tr = {
         models: "Modeller",
       },
       recents: "Son kullanılanlar",
+      needsAttention: "İlgilenmen gerekiyor",
       actions: "Eylemler",
       newChat: "Yeni sohbet",
       newTemporaryChat: "Yeni geçici sohbet",

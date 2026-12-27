@@ -1374,6 +1374,7 @@ export const ja = {
         models: "モデル",
       },
       recents: "最近",
+      needsAttention: "要対応",
       actions: "アクション",
       newChat: "新規チャット",
       newTemporaryChat: "新しい一時チャット",

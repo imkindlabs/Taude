@@ -1419,6 +1419,7 @@ export const zhTW = {
         models: "模型",
       },
       recents: "最近項目",
+      needsAttention: "需要處理",
       actions: "動作",
       newChat: "新聊天",
       newTemporaryChat: "新臨時聊天",

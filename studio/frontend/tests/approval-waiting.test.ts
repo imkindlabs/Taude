@@ -218,8 +218,8 @@ test("the sidebar watches once and swaps the row spinner for the approval mark",
 });
 
 test("the approval mark is a static amber disc with a glyph, apart from the unread dot", () => {
-  const sidebar = readSrc("components/app-sidebar.tsx");
-  const component = /function ApprovalMark\([\s\S]*?\n\}\n/.exec(sidebar)?.[0] ?? "";
+  const source = readSrc("features/chat/components/approval-mark.tsx");
+  const component = /function ApprovalMark\([\s\S]*?\n\}\n/.exec(source)?.[0] ?? "";
   assert.ok(component, "ApprovalMark not found");
   assert.match(component, /<svg[^>]*aria-hidden="true"/);
   // Amber in both themes, never the accent the unread dot uses.

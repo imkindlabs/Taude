@@ -1488,6 +1488,7 @@ export const nl = {
         models: "Modellen",
       },
       recents: "Recent",
+      needsAttention: "Vraagt aandacht",
       actions: "Acties",
       newChat: "Nieuwe chat",
       newTemporaryChat: "Nieuwe tijdelijke chat",

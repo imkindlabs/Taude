@@ -1377,6 +1377,7 @@ export const ru = {
         models: "Модели",
       },
       recents: "Недавние",
+      needsAttention: "Требует внимания",
       actions: "Действия",
       newChat: "Новый чат",
       newTemporaryChat: "Новый временный чат",

@@ -1379,6 +1379,7 @@ export const fr = {
         models: "Modèles",
       },
       recents: "Récents",
+      needsAttention: "Attention requise",
       actions: "Actions",
       newChat: "Nouvelle discussion",
       newTemporaryChat: "Nouvelle discussion temporaire",

@@ -1484,6 +1484,7 @@ export const pl = {
         models: "Modele",
       },
       recents: "Ostatnie",
+      needsAttention: "Wymaga uwagi",
       actions: "Działania",
       newChat: "Nowy czat",
       newTemporaryChat: "Nowy czat tymczasowy",

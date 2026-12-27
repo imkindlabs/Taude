@@ -1468,6 +1468,7 @@ export const fa = {
         models: "مدل‌ها",
       },
       recents: "اخیر",
+      needsAttention: "نیازمند توجه",
       actions: "اقدامات",
       newChat: "گفتگوی جدید",
       newTemporaryChat: "گفتگوی موقت جدید",

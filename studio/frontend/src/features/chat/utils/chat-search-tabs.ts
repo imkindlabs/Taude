@@ -24,6 +24,34 @@ export interface ChatSearchRow {
   haystack: string;
 }
 
+/** What a chat is doing or waiting for. The first two wait for the person. */
+export type ChatState = "approval" | "unread" | "working";
+
+export function chatState(
+  threadIds: readonly string[],
+  now: {
+    approvals: ReadonlySet<string>;
+    unread: ReadonlySet<string>;
+    running: Readonly<Record<string, boolean>>;
+  },
+): ChatState | null {
+  const working = threadIds.some((id) => now.running[id]);
+  if (threadIds.some((id) => now.approvals.has(id))) return "approval";
+  if (working) return "working";
+  return threadIds.some((id) => now.unread.has(id)) ? "unread" : null;
+}
+
+/** Chats that wait for the person: questions first, then answers nobody has read, newest first. */
+export function attentionRows<T extends ChatSearchRow>(
+  chats: readonly T[],
+  states: ReadonlyMap<string, ChatState>,
+  limit = ALL_TAB_GROUP_LIMIT,
+): T[] {
+  const of = (state: ChatState) =>
+    chats.filter((row) => states.get(row.key) === state).sort((a, b) => b.time - a.time);
+  return [...of("approval"), ...of("unread")].slice(0, limit);
+}
+
 export const ALL_TAB_GROUP_LIMIT = 5;
 export const RECENT_ROW_LIMIT = 5;
 

@@ -34,6 +34,7 @@ import { MessageCircleIcon, TestTubeOutlineIcon, TrashIcon } from "@/lib/hugeico
 import { cn } from "@/lib/utils";
 import {
   Cancel01Icon,
+  CodeIcon,
   DashboardCircleIcon,
   ArchiveIcon,
   ArrowUpRight01Icon,
@@ -88,9 +89,16 @@ import {
   libraryTime,
   useChatSearchSources,
 } from "../hooks/use-chat-search-sources";
+import { useChatNavigationStore } from "../stores/chat-navigation-store";
+import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useChatSearchStore } from "../stores/chat-search-store";
+import { isCodeProject } from "../stores/workspace-mode-store";
+import { useApprovalWaitingStore } from "../utils/approval-waiting";
 import { useChatRowActionsStore } from "../stores/chat-row-actions-store";
+import type { ProjectRecord } from "../types";
 import { usePinnedProjectsStore } from "../stores/pinned-projects-store";
+import { ApprovalMark } from "./approval-mark";
+import { getSidebarItemThreadIds } from "./chat-row-menu";
 import { isCompactChatSearchList } from "../utils/chat-search-list-height";
 import {
   ALL_TAB_GROUP_LIMIT,
@@ -99,6 +107,9 @@ import {
   type ChatSearchKind,
   type ChatSearchRow,
   type ChatSearchTab,
+  type ChatState,
+  attentionRows,
+  chatState,
   filterRows,
   haystackMatches,
   queryTokens,
@@ -128,6 +139,8 @@ type RowIcon = IconSvgElement | LucideIcon;
 interface Row extends ChatSearchRow {
   icon: RowIcon;
   meta?: string;
+  /** The project a chat is in, after its title. */
+  place?: string;
   /** Not a runnable model (embedder, STT, probe); listed only when queried. */
   hidden?: boolean;
   open: () => void;
@@ -182,6 +195,16 @@ interface MenuEntry {
 }
 
 const SEARCH_SURFACE = ".chat-search-surface";
+
+const STATE_LABELS: Record<ChatState, TranslationKey> = {
+  approval: "shell.navigation.chatAwaitingApproval",
+  unread: "shell.navigation.chatUnread",
+  working: "shell.navigation.chatGenerating",
+};
+
+// A closed window follows no chat.
+const NO_IDS: ReadonlySet<string> = new Set();
+const NONE_RUNNING: Record<string, boolean> = {};
 
 export function ChatSearchDialog() {
   const t = useT();
@@ -333,11 +356,12 @@ export function ChatSearchDialog() {
     };
   }, [projects, threads, sources, cachedRows, localRows, navigate, t]);
 
+  const projectById = useMemo(() => new Map(projects.map((project) => [project.id, project])), [projects]);
   const matchAll = useCallback(
     (search: string): Record<ChatSearchKind, Row[]> => ({
       chats: selectVisibleChats(chats, search).flatMap((tier) =>
         tier
-          .map((item) => chatRow(item, t, navigate))
+          .map((item) => chatRow(item, projectById.get(item.projectId ?? ""), t, navigate))
           .sort((a, b) => b.time - a.time),
       ),
       projects: filterRows(rowsByKind.projects, search),
@@ -356,7 +380,7 @@ export function ChatSearchDialog() {
         search,
       ),
     }),
-    [chats, rowsByKind, projectFiles, t, navigate],
+    [chats, rowsByKind, projectFiles, projectById, t, navigate],
   );
   const matched = useMemo(() => matchAll(activeQuery), [matchAll, activeQuery]);
 
@@ -367,6 +391,23 @@ export function ChatSearchDialog() {
       available[action.id] &&
       haystackMatches(foldSearchText(t(action.labelKey)), queryTokens(query)),
   );
+
+  const threadById = useMemo(
+    () => new Map(threads.map((thread) => [thread.id, thread])),
+    [threads],
+  );
+  const approvals = useApprovalWaitingStore((s) => (isOpen ? s.threadIds : NO_IDS));
+  const unread = useChatNavigationStore((s) => (isOpen ? s.unreadThreadIds : NO_IDS));
+  const running = useChatRuntimeStore((s) => (isOpen ? s.runningByThreadId : NONE_RUNNING));
+  const states = useMemo(() => {
+    const byKey = new Map<string, ChatState>();
+    for (const item of items) {
+      const thread = threadById.get(item.id);
+      const state = chatState(thread ? getSidebarItemThreadIds(thread) : [item.id], { approvals, unread, running });
+      if (state) byKey.set(`chat:${item.id}`, state);
+    }
+    return byKey;
+  }, [items, threadById, approvals, unread, running]);
 
   const groupsFor = (
     rows: Record<ChatSearchKind, Row[]>,
@@ -379,7 +420,18 @@ export function ChatSearchDialog() {
             heading: t(`shell.search.tabs.${kind}`),
             rows: rows[kind].slice(0, ALL_TAB_GROUP_LIMIT),
           }))
-        : [{ heading: t("shell.search.recents"), rows: recentRows(rows) }];
+        : waitingAndRecent(rows);
+  const waitingAndRecent = (rows: Record<ChatSearchKind, Row[]>) => {
+    const waiting = attentionRows(rows.chats, states);
+    const listed = new Set(waiting.map((row) => row.key));
+    return [
+      { heading: t("shell.search.needsAttention"), rows: waiting },
+      {
+        heading: t("shell.search.recents"),
+        rows: recentRows({ ...rows, chats: rows.chats.filter((row) => !listed.has(row.key)) }),
+      },
+    ];
+  };
   const groups = groupsFor(matched, hasQuery);
   const showActions = tab === "all" && visibleActions.length > 0;
   const rowCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
@@ -392,10 +444,6 @@ export function ChatSearchDialog() {
   ]);
 
   const current = moved && shownKeys.has(selected) ? selected : firstKey;
-  const threadById = useMemo(
-    () => new Map(threads.map((thread) => [thread.id, thread])),
-    [threads],
-  );
 
   // Rename and Delete open dialogs, which must wait for this one to unmount.
   const afterClose = (action: () => void) => () => {
@@ -617,10 +665,13 @@ export function ChatSearchDialog() {
                 <CommandGroup
                   key={group.heading ?? tab}
                   heading={group.heading}
-                  className="p-0"
+                  className="p-0 not-first:mt-2"
                 >
                   {group.rows.map((row) => {
-                    const when = row.meta ?? t(`shell.search.when.${whenKey(row.time)}`);
+                    const state = states.get(row.key);
+                    const when = state
+                      ? t(STATE_LABELS[state])
+                      : (row.meta ?? t(`shell.search.when.${whenKey(row.time)}`));
                     return (
                       <CommandPrimitive.Item
                         key={row.key}
@@ -634,9 +685,16 @@ export function ChatSearchDialog() {
                         }}
                         className={ROW_CLASS}
                       >
-                        <RowGlyph icon={row.icon} />
+                        <span className="relative">
+                          <RowGlyph icon={row.icon} />
+                          {state === "approval" && <ApprovalMark className="absolute -top-1 -right-1 size-2.5" />}
+                          {state === "unread" && (
+                            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-(--switched-on)" />
+                          )}
+                        </span>
                         <span className="min-w-0 flex-1 truncate text-ui-14">
                           {row.title}
+                          {row.place && <span className="text-muted-foreground"> · {row.place}</span>}
                         </span>
                         <span
                           className={cn(
@@ -780,6 +838,7 @@ function downloadedModelRows(
 
 function chatRow(
   item: ChatSearchItem,
+  project: ProjectRecord | undefined,
   t: ReturnType<typeof useT>,
   navigate: ReturnType<typeof useNavigate>,
 ): Row {
@@ -794,8 +853,11 @@ function chatRow(
         ? LayoutTwoColumnIcon
         : item.isFork
           ? GitBranchIcon
-          : MessageCircleIcon,
+          : isCodeProject(project)
+            ? CodeIcon
+            : MessageCircleIcon,
     meta: item.type === "compare" ? t("shell.search.compare") : undefined,
+    place: project?.name,
     open: () =>
       navigate({
         to: "/chat",
