@@ -246,6 +246,7 @@ fun Line(
     enabled: Boolean = true,
     onHold: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    start: (@Composable () -> Unit)? = null,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val press = when {
@@ -258,7 +259,10 @@ fun Line(
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
+        if (start != null) {
+            start()
+            Spacer(Modifier.width(14.dp))
+        } else if (icon != null) {
             Sign(icon, color = if (color == look.ink) look.soft else color)
             Spacer(Modifier.width(14.dp))
         }

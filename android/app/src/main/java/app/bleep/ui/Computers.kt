@@ -154,11 +154,12 @@ fun ComputerPage(app: Hub) {
             here.forEach { model ->
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
+                    start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id }), size = 30.dp) },
                     end = { if (model.loaded) Words("Running", style = Type.note, color = look.green) else if (source.mayAll) Words("Start", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
             }
         }
         val far = models.models.filter { it.from != null }.groupBy { it.from.orEmpty() }
-        if (far.isNotEmpty()) Group(title = "Connected with an API key") { far.forEach { (name, all) -> Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }) } }
+        if (far.isNotEmpty()) Group(title = "Connected with an API key") { far.forEach { (name, all) -> Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }) } }
         Group(title = "Link") {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })

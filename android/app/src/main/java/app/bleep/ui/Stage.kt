@@ -244,6 +244,7 @@ fun WindowRow(
     chosen: Boolean = false,
     warn: Boolean = false,
     enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
     end: (@Composable () -> Unit)? = null,
 ) {
     val color = when {
@@ -257,7 +258,10 @@ fun WindowRow(
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }.padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
+        if (start != null) {
+            start()
+            Spacer(Modifier.width(12.dp))
+        } else if (icon != null) {
             Sign(icon, color = if (chosen || warn) color else look.soft, size = 19.dp)
             Spacer(Modifier.width(12.dp))
         }
