@@ -7946,6 +7946,7 @@ export const de = {
     toolsAndAttachments: "Werkzeuge und Anhänge",
     addConnectors: "Apps verbinden",
     addSkill: "Neue Fähigkeit",
+    compactHint: "Ältere Nachrichten zusammenfassen, um Platz zu schaffen",
     addFilesAndMore: "Dateien und mehr hinzufügen",
     uploadAudio: "Audio hochladen",
     chatWithFiles: "Mit Dateien chatten",

@@ -8263,6 +8263,7 @@ export const tr = {
     toolsAndAttachments: "Araçlar ve ekler",
     addConnectors: "Uygulama bağla",
     addSkill: "Yeni beceri",
+    compactHint: "Yer açmak için eski mesajları özetle",
     addFilesAndMore: "Dosya ve daha fazlasını ekle",
     uploadAudio: "Ses yükle",
     chatWithFiles: "Dosyalarla sohbet",

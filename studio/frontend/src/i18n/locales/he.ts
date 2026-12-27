@@ -7952,6 +7952,7 @@ export const he = {
     toolsAndAttachments: "כלים וקבצים מצורפים",
     addConnectors: "חיבור אפליקציות",
     addSkill: "מיומנות חדשה",
+    compactHint: "סיכום הודעות ישנות כדי לפנות מקום",
     addFilesAndMore: "הוספת קבצים ועוד",
     uploadAudio: "העלאת אודיו",
     chatWithFiles: "צ'אט עם קבצים",

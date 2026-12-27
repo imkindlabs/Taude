@@ -8267,6 +8267,7 @@ export const id = {
     toolsAndAttachments: "Alat dan lampiran",
     addConnectors: "Hubungkan aplikasi",
     addSkill: "Skill baru",
+    compactHint: "Ringkas pesan lama agar ada ruang",
     addFilesAndMore: "Tambah file dan lainnya",
     uploadAudio: "Unggah audio",
     chatWithFiles: "Chat dengan file",

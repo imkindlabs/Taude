@@ -7745,6 +7745,7 @@ export const zhCN = {
     toolsAndAttachments: "工具和附件",
     addConnectors: "连接应用",
     addSkill: "新建技能",
+    compactHint: "总结较早的消息以腾出空间",
     addFilesAndMore: "添加文件等",
     uploadAudio: "上传音频",
     chatWithFiles: "与文件聊天",

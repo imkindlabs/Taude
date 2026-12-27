@@ -226,7 +226,8 @@ test("both + menus are small, and stand at the message box's edge", async () => 
     const src = readSrc(file);
     assert.match(src, /usePlusMenuPlacement\(plusRef, /);
     assert.match(src, /avoidCollisions=\{!placement\}/);
-    assert.match(src, /style=\{plusPanelStyle\(placement, plusWidth\)\}/);
+    // Only the list of commands is wider: each of them says what it does.
+    assert.match(src, /style=\{plusPanelStyle\(placement, (commandRows \? Math\.max\(plusWidth, 55\) : )?plusWidth\)\}/);
   }
   assert.match(readSrc("components/assistant-ui/plus-menu-parts.tsx"), /closest<HTMLElement>\(COMPOSER_SURFACE\)/);
   const rows = readSrc("components/assistant-ui/plus-menu-rows.tsx");
@@ -249,7 +250,7 @@ test("typing in the + panel searches it, and a pick takes the query back out of 
   assert.match(parts, /const PASTE_SKILL = \/\(\?:\^\|\\s\)\(:\[a-z\]\{2\}\)\$\/;/);
   assert.match(parts, /if \(before && \(data === "\/" \|\| !\/\\s\$\/\.test\(before\)\)\) return;/);
   assert.match(parts, /if \(atGone\) onCloseRef\.current\(\);/);
-  assert.match(parts, /if \(COMMAND\.test\(textRef\.current\)\) return onCloseRef\.current\(\);/);
+  assert.match(parts, /if \(isSlashCommand\(textRef\.current\)\) return onCloseRef\.current\(\);/);
   // On the document, checked against the current node: dictation remounts the textarea.
   assert.match(parts, /document\.addEventListener\("input", onInput, true\);/);
   assert.match(parts, /if \(!input \|\| event\.target !== input\) return;/);

@@ -8237,6 +8237,7 @@ export const fa = {
     toolsAndAttachments: "ابزارها و پیوست‌ها",
     addConnectors: "اتصال برنامه‌ها",
     addSkill: "مهارت جدید",
+    compactHint: "خلاصه کردن پیام‌های قدیمی‌تر برای باز شدن جا",
     addFilesAndMore: "افزودن فایل و موارد دیگر",
     uploadAudio: "بارگذاری فایل صوتی",
     chatWithFiles: "گفتگو با فایل‌ها",

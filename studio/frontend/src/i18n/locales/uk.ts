@@ -8311,6 +8311,7 @@ export const uk = {
     toolsAndAttachments: "Інструменти та вкладення",
     addConnectors: "Підключити застосунки",
     addSkill: "Нова навичка",
+    compactHint: "Стисло переказати старі повідомлення, щоб звільнити місце",
     addFilesAndMore: "Додати файли й не тільки",
     uploadAudio: "Вивантажити аудіо",
     chatWithFiles: "Чат із файлами",

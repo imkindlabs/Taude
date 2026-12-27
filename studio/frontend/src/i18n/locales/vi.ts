@@ -8264,6 +8264,7 @@ export const vi = {
     toolsAndAttachments: "Công cụ và tệp đính kèm",
     addConnectors: "Kết nối ứng dụng",
     addSkill: "Kỹ năng mới",
+    compactHint: "Tóm tắt tin nhắn cũ để có thêm chỗ",
     addFilesAndMore: "Thêm tệp và nội dung khác",
     uploadAudio: "Tải âm thanh lên",
     chatWithFiles: "Trò chuyện với tệp",

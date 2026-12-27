@@ -7797,6 +7797,7 @@ export const ja = {
     toolsAndAttachments: "ツールと添付ファイル",
     addConnectors: "アプリを連携",
     addSkill: "新しいスキル",
+    compactHint: "古いメッセージを要約して空きを作ります",
     addFilesAndMore: "ファイルなどを追加",
     uploadAudio: "音声をアップロード",
     chatWithFiles: "ファイルとチャット",

@@ -8106,6 +8106,7 @@ export const sv = {
     toolsAndAttachments: "Verktyg och bilagor",
     addConnectors: "Anslut appar",
     addSkill: "Ny färdighet",
+    compactHint: "Sammanfatta äldre meddelanden för att ge plats",
     addFilesAndMore: "Lägg till filer med mera",
     uploadAudio: "Ladda upp ljud",
     chatWithFiles: "Chatta med filer",

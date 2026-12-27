@@ -7983,6 +7983,7 @@ export const th = {
     toolsAndAttachments: "เครื่องมือและไฟล์แนบ",
     addConnectors: "เชื่อมต่อแอป",
     addSkill: "สกิลใหม่",
+    compactHint: "สรุปข้อความเก่าเพื่อเพิ่มพื้นที่ว่าง",
     addFilesAndMore: "เพิ่มไฟล์และอื่นๆ",
     uploadAudio: "อัปโหลดเสียง",
     chatWithFiles: "แชทกับไฟล์",

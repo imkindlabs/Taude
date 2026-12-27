@@ -7938,6 +7938,7 @@ export const it = {
     toolsAndAttachments: "Strumenti e allegati",
     addConnectors: "Collega app",
     addSkill: "Nuova competenza",
+    compactHint: "Riassume i messaggi meno recenti per fare spazio",
     addFilesAndMore: "Aggiungi file e altro",
     uploadAudio: "Carica audio",
     chatWithFiles: "Chatta con i file",

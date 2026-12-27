@@ -7877,6 +7877,7 @@ export const hi = {
     toolsAndAttachments: "टूल और अटैचमेंट",
     addConnectors: "ऐप्स कनेक्ट करें",
     addSkill: "नया कौशल",
+    compactHint: "जगह बनाने के लिए पुराने संदेशों का सारांश बनाएँ",
     addFilesAndMore: "फ़ाइलें और अन्य चीज़ें जोड़ें",
     uploadAudio: "ऑडियो अपलोड करें",
     chatWithFiles: "फ़ाइलों के साथ चैट",

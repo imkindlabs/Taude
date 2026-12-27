@@ -148,7 +148,9 @@ import {
 import { KnowledgeBaseToolUI } from "@/components/assistant-ui/tool-ui-knowledge-base";
 import { ReadSkillToolUI } from "@/components/assistant-ui/tool-ui-read-skill";
 import { PlusFileRows, pickProjectFile, usePlusProjectFiles } from "@/components/assistant-ui/plus-menu-files";
+import { PlusCommandRows } from "@/components/assistant-ui/plus-menu-commands";
 import { PlusAddSkillRow, PlusSkillRows, usePlusSkillMatches } from "@/components/assistant-ui/plus-menu-skills";
+import { type SlashCommand, matchingCommands } from "@/components/assistant-ui/slash-commands";
 import {
   contextReportBranch,
   isContextCommand,
@@ -7919,7 +7921,21 @@ const ComposerToolsMenu: FC<{
         ) : null}
       </>
     );
-  const noResults = !!query && groups.length === 0 && skillMatches.length === 0 && !skillsPending && !imagePickerOpen && !connectors && !addSkillShown && !projectFileRows && !projectFiles.pending;
+  const runCommand = (command: SlashCommand) => {
+    // Through the box, so a picked command meets the same checks as a typed one.
+    afterPlusPanelCloses(() => {
+      setPlusText(`/${command}`);
+      requestAnimationFrame(() => {
+        inputRef.current?.form?.requestSubmit();
+        // One that was turned down has said why; it isn't left behind as a message.
+        requestAnimationFrame(() => {
+          if (aui.composer().getState().text === `/${command}`) aui.composer().setText("");
+        });
+      });
+    });
+  };
+  const commandRows = search.commanding && matchingCommands(query).length > 0 ? <PlusCommandRows query={query} onRun={runCommand} /> : null;
+  const noResults = !!query && !commandRows && groups.length === 0 && skillMatches.length === 0 && !skillsPending && !imagePickerOpen && !connectors && !addSkillShown && !projectFileRows && !projectFiles.pending;
   usePlusCloseOnNoResults(noResults, () => setPlusMenuOpen(false));
   return (
     <>
@@ -7963,7 +7979,8 @@ const ComposerToolsMenu: FC<{
         alignOffset={placement?.alignOffset ?? 0}
         // Pinned over the composer: a flip would land it on the composer, so it scrolls instead.
         avoidCollisions={!placement}
-        style={plusPanelStyle(placement, plusWidth)}
+        // Wide enough for what each command does.
+        style={plusPanelStyle(placement, commandRows ? Math.max(plusWidth, 55) : plusWidth)}
         className="unsloth-plus-menu composer-plus-menu w-[calc(420px*var(--ui-space-scale,1))]"
         ref={search.contentRef}
         data-plus-quiet={noResults ? "" : undefined}
@@ -7982,6 +7999,17 @@ const ComposerToolsMenu: FC<{
       >
         {imagePickerOpen ? <CreateImageModelPicker onClose={() => setPlusMenuOpen(false)} /> : (
         <PlusMenuQueryContext.Provider value={query}>
+        {commandRows ? (
+          <>
+            {commandRows}
+            {skillMatches.length > 0 ? (
+              <PlusMenuGroup>
+                <PlusSkillRows skills={skillMatches} inputRef={inputRef} setText={setPlusText} />
+              </PlusMenuGroup>
+            ) : null}
+          </>
+        ) : (
+          <>
         {projectFiles.first ? projectFileRows : null}
         <PlusMenuRows
             groups={groups}
@@ -7991,6 +8019,8 @@ const ComposerToolsMenu: FC<{
             row={(key) => (key in contextualRows ? contextualRows[key].node : panelNodes[key as PlusMenuItemId])}
           />
         {projectFiles.first ? null : projectFileRows}
+          </>
+        )}
         </PlusMenuQueryContext.Provider>
         )}
       </DropdownMenuContent>

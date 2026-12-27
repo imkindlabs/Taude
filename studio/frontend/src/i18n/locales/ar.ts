@@ -7864,6 +7864,7 @@ export const ar = {
     toolsAndAttachments: "الأدوات والمرفقات",
     addConnectors: "ربط تطبيقات",
     addSkill: "مهارة جديدة",
+    compactHint: "تلخيص الرسائل الأقدم لتوفير مساحة",
     addFilesAndMore: "إضافة ملفات والمزيد",
     uploadAudio: "رفع ملف صوتي",
     chatWithFiles: "المحادثة مع الملفات",

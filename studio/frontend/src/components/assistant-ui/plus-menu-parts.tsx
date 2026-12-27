@@ -29,6 +29,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { plusSearchMatches } from "./plus-search-match";
+import { isSlashCommand } from "./slash-commands";
 
 export function PlusItemText({
   label,
@@ -285,7 +286,6 @@ const COMPOSER_SURFACE_SELECTOR = ".unsloth-composer-surface";
 
 /** Typing in the composer searches the open panel; a pick takes the query back out. */
 const PASTE_SKILL = /(?:^|\s)(:[a-z]{2})$/;
-const COMMAND = /^\/(skills|context|compact|rewind)\s*$/i;
 
 export function usePlusMenuSearch(
   open: boolean,
@@ -381,7 +381,7 @@ export function usePlusMenuSearch(
     () => {
       const list = rows();
       const wanted = query.toLowerCase();
-      const text = (row: HTMLElement) => row.textContent?.trim().toLowerCase() ?? "";
+      const text = (row: HTMLElement) => row.textContent?.trim().toLowerCase().replace(/^\//, "") ?? "";
       return list.find((row) => text(row).startsWith(wanted)) ?? list.find((row) => text(row).includes(wanted)) ?? list[0] ?? null;
     },
     [query, rows],
@@ -472,7 +472,7 @@ export function usePlusMenuSearch(
         moved.current = true;
         setActive(list[next]);
       } else if (event.key === "Enter" && !event.shiftKey) {
-        if (COMMAND.test(textRef.current)) return onCloseRef.current();
+        if (isSlashCommand(textRef.current)) return onCloseRef.current();
         (current ?? (query ? list[0] : undefined))?.click();
       } else if (event.key === "Tab" && !event.shiftKey && (current || query)) {
         (current ?? list[0])?.click();
@@ -628,7 +628,7 @@ export function usePlusMenuSearch(
     };
   }, [open, query]);
 
-  return { query, viaAt, pasting: viaAt && trigger.current === ":", highlightFirst, onKeyDown, reset, restoreDraft, contentRef, contentProps };
+  return { query, viaAt, commanding: viaAt && trigger.current === "/", pasting: viaAt && trigger.current === ":", highlightFirst, onKeyDown, reset, restoreDraft, contentRef, contentProps };
 }
 
 export { PLUS_MENU_SECTIONS, plusHeadingLabel, plusMenuGroups, plusRowSegments } from "@/features/chat/stores/plus-menu-prefs-store";

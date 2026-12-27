@@ -7898,6 +7898,7 @@ export const ptBR = {
     toolsAndAttachments: "Ferramentas e anexos",
     addConnectors: "Conectar apps",
     addSkill: "Nova habilidade",
+    compactHint: "Resume as mensagens antigas para liberar espaço",
     addFilesAndMore: "Adicionar arquivos e mais",
     uploadAudio: "Enviar áudio",
     chatWithFiles: "Conversar com arquivos",

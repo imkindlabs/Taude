@@ -7930,6 +7930,7 @@ export const en = {
     toolsAndAttachments: "Tools and attachments",
     addConnectors: "Connect apps",
     addSkill: "Add skill",
+    compactHint: "Sum up older messages to make room",
     addFilesAndMore: "Add files and more",
     uploadAudio: "Upload audio",
     chatWithFiles: "Chat with files",

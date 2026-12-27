@@ -8287,6 +8287,7 @@ export const cs = {
     toolsAndAttachments: "Nástroje a přílohy",
     addConnectors: "Propojit aplikace",
     addSkill: "Nová dovednost",
+    compactHint: "Shrne starší zprávy, aby uvolnil místo",
     addFilesAndMore: "Přidat soubory a další",
     uploadAudio: "Nahrát zvuk",
     chatWithFiles: "Chat se soubory",
