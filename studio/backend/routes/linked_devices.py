@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
 from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, servers, short, turns, view
+from core.linked_devices.visits import NoSite, visits
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -431,6 +432,59 @@ def stop_background(thread_id: str, task_id: str, _device: dict = Depends(_this_
         raise HTTPException(status_code = 404, detail = {"code": "no_task", "message": "It is over already."})
     task.stop("user")
     return _behind(task, 0)
+
+
+@device_router.get("/websites")
+def websites(_device: dict = Depends(_this_device)) -> dict:
+    """What is being built here and can be looked at from the phone."""
+    from core.inference import websites as known
+
+    return {
+        "sites": [
+            {
+                key: value
+                for key, value in {
+                    "port": site.port,
+                    "title": site.title,
+                    "page": site.page,
+                    "thread": site.thread,
+                    "project": site.project,
+                }.items()
+                if value
+            }
+            for site in known.current(fresh = True)
+        ]
+    }
+
+
+def _no_site(gone: NoSite) -> HTTPException:
+    return HTTPException(status_code = 404, detail = {"code": "no_site", "message": str(gone)})
+
+
+@device_router.post("/websites/{port}/visits/{visit}")
+async def visit_website(
+    port: int, visit: str, request: Request, device: dict = Depends(_this_device)
+) -> StreamingResponse:
+    from core.inference import websites as known
+
+    first = await request.body()
+    try:
+        site = await asyncio.to_thread(known.on_port, port)
+        if site is None:
+            raise NoSite("That website is not running any more.")
+        answers = await visits.begin(device["id"], visit, site.address, first)
+    except NoSite as gone:
+        raise _no_site(gone) from None
+    return StreamingResponse(answers, media_type = "application/octet-stream")
+
+
+@device_router.post("/websites/visits/{visit}", status_code = 204)
+async def say_to_website(visit: str, request: Request, device: dict = Depends(_this_device)) -> Response:
+    try:
+        await visits.say(device["id"], visit, await request.body())
+    except NoSite as gone:
+        raise _no_site(gone) from None
+    return Response(status_code = 204)
 
 
 def _told() -> dict:

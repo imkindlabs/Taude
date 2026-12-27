@@ -42,6 +42,9 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),
     (FULL, "POST", r"/api/linked/(load|unload|words)"),
+    # A website that is being built here can do whatever its maker lets it, so it takes the highest level.
+    (FULL, "GET", r"/api/linked/websites"),
+    (FULL, "POST", rf"/api/linked/websites/(\d{{1,5}}/)?visits/{_ID}"),
     # What every chat on the computer is told, and what it remembers of the person: not for a guest's phone.
     (FULL, "GET", r"/api/linked/instructions"),
     (FULL, "PUT", r"/api/linked/instructions"),
