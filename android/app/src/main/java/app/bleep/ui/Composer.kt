@@ -184,9 +184,21 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
             // Where the work happens belongs to a message, so it comes with writing one.
             AnimatedVisibility(LocalFrame.current.writing, enter = expandVertically(spring(0.9f, 500f), Alignment.Bottom) + fadeIn(), exit = shrinkVertically(spring(0.95f, 600f), Alignment.Bottom) + fadeOut()) { ProjectChips(app, place, home) }
         }
-        Composer(app, place, talk, ask)
+        val call = Call.now?.takeIf { it.place.sameAs(place) }
+        if (call != null) {
+            val key = app.draftKey(place)
+            val drafts by app.drafts.collectAsStateWithLifecycle()
+            CallBox(
+                app, call, key, drafts[key] ?: Draft(), choiceFor(app, place, talk),
+                { at -> app.stage.open { PlusWindow(app, it, at, place, key, talk.head) } }, { at -> app.stage.open { ModelWindow(app, it, at, place) } },
+            )
+        } else Composer(app, place, talk, ask)
     }
 }
+
+/** What goes along with the next thing said. */
+@Composable
+fun CallAttachments(app: Hub, key: String, draft: Draft) = Attachments(app, key, draft)
 
 // --- What waits --------------------------------------------------------------------------------------
 
@@ -318,6 +330,19 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val context = LocalContext.current
 
     val box = rememberAnchor()
+    val call = rememberCalling(app, place)
+    fun talk() {
+        feel.tick()
+        keys.clearFocus()
+        val stopped = choice.stopped
+        when {
+            choice.id != null -> call()
+            starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
+            stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
+            remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone may not start one.")
+            else -> app.stage.open { layer -> StartModel(app, layer, stopped) { if (app.places.value.now == place) call() } }
+        }
+    }
     fun send(other: Boolean = false) {
         if (app.draft(key).empty) return
         // Nothing can answer: say so here, before the message leaves the box.
@@ -414,7 +439,12 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(if (run != null) colors.ink else colors.faint)) }
                 }
                 val ready = (!draft.empty || ears.on) && mayWrite
-                AnimatedVisibility(ready || (wide && !working && next == null), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                // Code is read and not listened to, so only a chat can be talked with.
+                val talks = place.tab == Tabs.CHAT && !ready && !working && mayWrite && ask == null && remote != null
+                AnimatedVisibility(talks, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                    IconButton(Icons.Talk, "Talk", { talk() }, Modifier.padding(start = 6.dp), color = colors.inkOnInk, fill = colors.ink, iconSize = 21.dp)
+                }
+                AnimatedVisibility(ready || (wide && !working && next == null && !talks), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                     val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
                     Box(
                         Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(

@@ -3,7 +3,6 @@
 
 package app.bleep.ui
 
-import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -342,6 +341,8 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
         files.forEach { FileChip(it) }
     }) { app.stage.open { MessageSheet(app, it, place, message.id) } }
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // It was said in a call and not written.
+        if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Spoken" }, look.faint, 17.dp)
         Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
         if (remote?.mayWrite == true) Small(Icons.Pencil, "Change and send again") { app.stage.open { EditSheet(app, it, place, bit) } }
         Words("(${ago(message.at)})", Modifier.padding(start = 6.dp), Type.tiny, look.soft)
@@ -479,7 +480,7 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
                 Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
                 Small(Icons.Share, "Share") { shareText(context, message.text) }
                 val speaking = Speaker.now == message.id
-                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(context, message.id, message.text) }
+                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.text) }
                 if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
             }
             Spacer(Modifier.weight(1f))
@@ -608,7 +609,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
             Line("Choose words", icon = Icons.Select, onClick = { selecting = true })
             if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
-            Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(context, message.id, message.text) }, value = "")
+            Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.text) }, value = "")
             if (remote?.mayWrite == true && !place.private) Line("Go on in a new chat from here", icon = Icons.Fork, value = "", onClick = {
                 layer.close()
                 app.act {
@@ -639,44 +640,6 @@ private fun SourcesSheet(layer: Layer, sources: List<Part>) {
             }
         }
         SheetEnd()
-    }
-}
-
-/** Reads aloud with the phone's own voice. */
-object Speaker {
-    var now by mutableStateOf<String?>(null)
-        private set
-    private var voice: TextToSpeech? = null
-
-    fun toggle(context: android.content.Context, id: String, text: String) {
-        if (now == id) return stop()
-        stop()
-        now = id
-        val plain = text.replace(Regex("```[\\s\\S]*?```"), " ").replace(Regex("[*_`#>|]"), "").replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1")
-        fun speak(with: TextToSpeech) {
-            val pieces = plain.split(Regex("(?<=[.!?])\\s+|\\n+")).filter { it.isNotBlank() }
-            pieces.forEachIndexed { i, piece -> with.speak(piece.take(3500), if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, if (i == pieces.lastIndex) "$id-end" else "$id-$i") }
-            if (pieces.isEmpty()) now = null
-        }
-        val ready = voice
-        if (ready != null) return speak(ready)
-        lateinit var made: TextToSpeech
-        made = TextToSpeech(context.applicationContext) { state ->
-            if (state != TextToSpeech.SUCCESS) now = null else {
-                voice = made
-                made.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-                    override fun onStart(id: String?) {}
-                    override fun onDone(id: String?) { if (id?.endsWith("-end") == true && id.startsWith(now.orEmpty())) now = null }
-                    @Deprecated("Deprecated in Java") override fun onError(id: String?) { now = null }
-                })
-                if (now == id) speak(made)
-            }
-        }
-    }
-
-    fun stop() {
-        voice?.stop()
-        now = null
     }
 }
 

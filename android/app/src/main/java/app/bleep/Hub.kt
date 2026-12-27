@@ -374,12 +374,14 @@ class Hub(val app: Application) {
                 connectors = if (fresh) set.connectors else null,
             ),
         )
-        val out = Outgoing(turn, thread, draft, System.currentTimeMillis(), atOnce = atOnce)
+        // What was said in a call never stood in the box, but it is part of the message all the same.
+        val whole = if (turn.text == draft.text.trim()) draft else draft.copy(text = turn.text)
+        val out = Outgoing(turn, thread, whole, System.currentTimeMillis(), atOnce = atOnce)
         sending.update { it + out }
         draft(key) { Draft() }
         // Its empty page is not a place to come back to.
         if (place.private) { if (fresh) walked.update { it.replace(Place(place.tab, Place.CHAT, thread, "Private chat")) } }
-        else if (fresh) go(Place(place.tab, Place.CHAT, thread, draft.text.trim().lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
+        else if (fresh) go(Place(place.tab, Place.CHAT, thread, turn.text.lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
         scope.launch { deliver(out) }
         return thread
     }

@@ -183,6 +183,7 @@ data class Message(
     val run: String? = null,
     val status: String? = null,
     val failed: Boolean = false,
+    val spoken: Boolean = false,
 ) {
     val mine get() = role == "user"
     val text get() = parts.filter { it.t == Part.TEXT }.joinToString("\n\n") { it.x }
@@ -300,6 +301,8 @@ data class Turn(
     val wait: Boolean = false,
     val private: Boolean = false,
     val connectors: List<String>? = null,
+    /** Said in a call: the answer is short and read aloud. */
+    val spoken: Boolean = false,
 )
 
 @Serializable

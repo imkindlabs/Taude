@@ -44,6 +44,7 @@ import java.nio.ByteOrder
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -168,51 +169,18 @@ class Ears(private val app: Hub, private val context: Context) {
         if (loud.size > 64) loud.removeAt(0)
     }
 
-    @SuppressLint("MissingPermission")
     private fun record() {
         sound.reset()
         val words = LiveWords(RATE) { app.remote.value?.hear(wave(it), "audio/wav").orEmpty() }
         live = words
         write(words)
         recording = app.scope.launch(Dispatchers.IO) {
-            val size = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE / 5)
-            val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size * 2)
-            try {
-                if (mic.state != AudioRecord.STATE_INITIALIZED) {
-                    withContext(Dispatchers.Main) { on = false; app.stage.say("The microphone is in use.") }
-                    return@launch
-                }
-                mic.startRecording()
-                val piece = ShortArray(RATE / 15)
-                // A test phone has no microphone: a debug build can be given a recording to hear instead.
-                val spoken = if (BuildConfig.DEBUG) java.io.File(context.filesDir, "say.wav").takeIf { it.exists() }?.inputStream()?.buffered()?.also { it.skip(44) } else null
-                val bytes = ByteArray(piece.size * 2)
-                suspend fun read(): Int {
-                    if (spoken == null) return mic.read(piece, 0, piece.size)
-                    delay(1000L / 15)
-                    val got = spoken.read(bytes).coerceAtLeast(0) / 2
-                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(piece, 0, got)
-                    piece.fill(0, got)
-                    return piece.size
-                }
-                val raw = ByteBuffer.allocate(piece.size * 2).order(ByteOrder.LITTLE_ENDIAN)
-                while (isActive && sound.size() < RATE * 2 * MOST_SECONDS) {
-                    val n = read()
-                    if (n <= 0) break
-                    raw.clear()
-                    var sum = 0.0
-                    for (i in 0 until n) {
-                        raw.putShort(piece[i])
-                        sum += piece[i].toDouble() * piece[i]
-                    }
-                    sound.write(raw.array(), 0, n * 2)
-                    val volume = (sqrt(sum / n) / 4000).toFloat()
-                    withContext(Dispatchers.Main) { level(sqrt(volume)) }
-                }
-            } finally {
-                runCatching { mic.stop() }
-                mic.release()
+            val free = listenIn(context) { raw, volume ->
+                sound.write(raw, 0, raw.size)
+                withContext(Dispatchers.Main) { level(loudness(volume)) }
+                sound.size() < RATE * 2 * MOST_SECONDS
             }
+            if (!free) withContext(Dispatchers.Main) { on = false; app.stage.say("The microphone is in use.") }
         }
     }
 
@@ -279,15 +247,66 @@ class Ears(private val app: Hub, private val context: Context) {
         dropPhone()
     }
 
-    private fun wave(raw: ByteArray): ByteArray = ByteBuffer.allocate(44 + raw.size).order(ByteOrder.LITTLE_ENDIAN)
-        .put("RIFF".toByteArray()).putInt(36 + raw.size).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
-        .putInt(RATE).putInt(RATE * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(raw.size).put(raw).array()
+    private companion object { const val MOST_SECONDS = 300 }
+}
 
-    private companion object {
-        const val RATE = 16_000
-        const val MOST_SECONDS = 300
+// --- The microphone ------------------------------------------------------------------------------------
+
+/** Values a second, 16 bit, one channel: what speech models are made for. */
+const val RATE = 16_000
+
+fun wave(raw: ByteArray): ByteArray = ByteBuffer.allocate(44 + raw.size).order(ByteOrder.LITTLE_ENDIAN)
+    .put("RIFF".toByteArray()).putInt(36 + raw.size).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+    .putInt(RATE).putInt(RATE * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(raw.size).put(raw).array()
+
+/** A volume as 0..1, the way ears take it. */
+fun loudness(volume: Double) = sqrt(volume / 4000).toFloat().coerceIn(0f, 1f)
+
+/** How many recordings a debug build has been given to hear, see [listenIn]. */
+var spokenTo = 0
+
+/**
+ * Hands over what the microphone hears, fifteen pieces a second with how loud each is, until [piece] says
+ * false. The answer is false when the microphone can't be had.
+ */
+@SuppressLint("MissingPermission")
+suspend fun listenIn(context: Context, file: String = "say.wav", piece: suspend (ByteArray, Double) -> Boolean): Boolean {
+    val size = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE / 5)
+    val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size * 2)
+    // A test phone has no microphone: a debug build can be given a recording to hear instead.
+    val spoken = if (BuildConfig.DEBUG) java.io.File(context.filesDir, file).takeIf { it.exists() }?.inputStream()?.buffered()?.also { it.skip(44) } else null
+    try {
+        if (mic.state != AudioRecord.STATE_INITIALIZED) return false
+        mic.startRecording()
+        val some = ShortArray(RATE / PIECES)
+        val raw = ByteArray(some.size * 2)
+        val values = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        while (currentCoroutineContext().isActive) {
+            val n = if (spoken == null) mic.read(some, 0, some.size) else {
+                delay(1000L / PIECES)
+                raw.fill(0)
+                spoken.read(raw)
+                values.position(0)
+                values.get(some)
+                some.size
+            }
+            if (n <= 0) return false
+            values.position(0)
+            values.put(some, 0, n)
+            var sum = 0.0
+            for (i in 0 until n) sum += some[i].toDouble() * some[i]
+            if (!piece(raw.copyOf(n * 2), sqrt(sum / n))) break
+        }
+        return true
+    } finally {
+        spoken?.close()
+        runCatching { mic.stop() }
+        mic.release()
     }
 }
+
+/** Pieces a second. */
+const val PIECES = 15
 
 @Composable
 fun rememberEars(app: Hub): Ears {

@@ -182,6 +182,8 @@ fun BleepScreen(app: Hub) {
         // Going somewhere is for looking around; a tap on the box brings the keyboard back.
         focus.clearFocus()
         frame.shrunk = 0f
+        // A call belongs to the chat it is in, and nobody should be heard after walking away from it.
+        Call.now?.let { if (!it.place.sameAs(places.now)) it.finish() }
         if (frame.menu.open) frame.menu.set(false)
     }
 
@@ -593,16 +595,20 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     val nav = WindowInsets.navigationBars.getBottom(density)
     val ime = WindowInsets.ime.getBottom(density)
     val typing = ime > nav
-    val barWanted = place.kind != Place.SETTINGS && !typing && !(frame.reading && place.kind == Place.CHAT) &&
+    val call = Call.now?.takeIf { it.place.sameAs(place) }
+    val light = callLight(call)
+    val barWanted = place.kind != Place.SETTINGS && call == null && !typing && !(frame.reading && place.kind == Place.CHAT) &&
         // Held sideways a phone has little height, and all of it is for reading.
         !((settings.roomyChats || LocalConfiguration.current.screenHeightDp < 480) && place.kind == Place.CHAT)
     val bar by animateFloatAsState(if (barWanted) 1f else 0f, spring(0.95f, 700f), label = "bar")
     val page = look.page
+    val glow = look.glow
     Column(
         modifier.fillMaxWidth().onSizeChanged { if (!frame.reading) frame.covered = it.height }
             .drawWithContent {
                 // The page fades away under the box instead of ending at an edge.
                 drawRect(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.6f to page.copy(alpha = 0.9f), 1f to page, startY = 0f, endY = 30.dp.toPx()))
+                if (light > 0.005f) drawRect(Brush.verticalGradient(0f to glow.copy(alpha = 0f), 0.45f to glow.copy(alpha = 0.22f * light), 1f to glow.copy(alpha = 0.75f * light)))
                 drawContent()
             }
             .padding(bottom = with(density) { maxOf(nav, ime).toDp() }),
