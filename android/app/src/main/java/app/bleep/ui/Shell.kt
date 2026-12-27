@@ -247,7 +247,7 @@ fun BleepScreen(app: Hub) {
                 ) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                         val large = largeName(places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { LocalConfiguration.current.screenHeightDp >= 480 }
-                        Header(app, places, home, large, onMenu = toggle)
+                        Header(app, places, tabs, home, large, onMenu = toggle)
                         LargeName(large, frame)
                         Box(
                             Modifier.fillMaxSize().then(if (large != null) Modifier.nestedScroll(shrinking(frame)) else Modifier)
@@ -437,7 +437,7 @@ private fun shrinking(frame: Frame): NestedScrollConnection {
 }
 
 @Composable
-private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu: () -> Unit) = Box(Modifier.fillMaxWidth().height(headerHeight())) {
+private fun Header(app: Hub, places: Places, tabs: List<String>, home: Home, large: String?, onMenu: () -> Unit) = Box(Modifier.fillMaxWidth().height(headerHeight())) {
     LaunchedEffect(places.now) { chosenChats.clear() }
     val here = rememberAnchor()
     var again by remember { mutableStateOf<Again?>(null) }
@@ -447,15 +447,22 @@ private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu:
     }
     if (chosenChats.isNotEmpty()) return@Box ChoosingHeader(app, home)
     Row(Modifier.fillMaxSize().anchor(here).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
+        // A main page has the menu, and what is opened out of one has the way back. A chat has both:
+        // the menu is where the other chats are, as the list is for a session.
+        val inside = places.now.kind != Place.START || places.now.tab !in tabs
+        val chat = places.now.kind == Place.CHAT && places.now.tab == Tabs.CHAT
+        Pill(Modifier) {
+            Sliding(!inside || chat) { IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 23.dp) }
+            Sliding(inside && (!chat || places.canGoBack)) { Arrow(app, places, forward = false) { again = it } }
+        }
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
         Pill(Modifier.padding(start = 8.dp)) {
-            Arrows(app, places) { again = it }
+            Sliding(places.canGoForward) { Arrow(app, places, forward = true) { again = it } }
             HeaderActions(app, places.now, home)
         }
     }
-    // The next page may have more buttons, and then something else stands under the thumb. A quick second tap still means the same.
+    // On the next page something else may stand under the thumb. A quick second tap still means the same.
     again?.let { last ->
         val density = LocalDensity.current
         Box(
@@ -489,48 +496,25 @@ private fun Pill(modifier: Modifier, buttons: @Composable () -> Unit) = Layout(b
     layout(wide, high) { all.forEachIndexed { i, part -> part.placeRelative(starts[i], (high - part.height) / 2) } }
 }
 
-/**
- * Back and forward, on the side of the thumb, and only the one that leads somewhere.
- * After a tap on one of them nothing moves for a moment: the other would come up right under the thumb,
- * and the next tap would undo the last.
- */
 @Composable
-private fun Arrows(app: Hub, places: Places, onTap: (Again) -> Unit) {
-    val can = places.canGoBack to places.canGoForward
-    var shown by remember { mutableStateOf(can) }
-    var tapped by remember { mutableStateOf(false) }
-    LaunchedEffect(places) {
-        if (tapped) delay(REST)
-        tapped = false
-        shown = can
-    }
-    listOf(false to shown.first, true to shown.second).forEach { (forward, there) ->
-        AnimatedVisibility(there, enter = expandHorizontally(expandFrom = Alignment.Start) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()) {
-            Arrow(app, places, forward) { spot ->
-                tapped = true
-                onTap(Again(forward, spot))
-            }
-        }
-    }
-}
-
-private const val REST = 900L
+private fun Sliding(there: Boolean, button: @Composable () -> Unit) =
+    AnimatedVisibility(there, enter = expandHorizontally(expandFrom = Alignment.Start) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()) { button() }
 
 /** How high the buttons in the header are. */
 val KEY = 46.dp
 
+/** Back or forward. Held, it shows the places that lie that way. */
 @Composable
-private fun Arrow(app: Hub, places: Places, forward: Boolean, onTap: (Rect) -> Unit) {
-    val can = if (forward) places.canGoForward else places.canGoBack
+private fun Arrow(app: Hub, places: Places, forward: Boolean, onTap: (Again) -> Unit) {
     val feel = touch
     val at = rememberAnchor()
     IconButton(
-        if (forward) Icons.ChevronRight else Icons.ChevronLeft, if (forward) "Forward" else "Back",
-        { onTap(at.bounds); if (forward) app.forward() else app.back() },
-        Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), enabled = can, size = KEY, wide = 42.dp, iconSize = 22.dp,
+        if (forward) Icons.ArrowRight else Icons.ArrowLeft, if (forward) "Forward" else "Back",
+        { onTap(Again(forward, at.bounds)); if (forward) app.forward() else app.out() },
+        Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 23.dp,
         onHold = {
             feel.hold()
-            app.stage.open { layer -> PlacesWindow(app, layer, at, forward) }
+            if (forward || places.canGoBack) app.stage.open { layer -> PlacesWindow(app, layer, at, forward) }
         },
     )
 }
@@ -540,17 +524,18 @@ private fun PlacesWindow(app: Hub, layer: Layer, at: Anchor, forward: Boolean) {
     val places by app.places.collectAsStateWithLifecycle()
     val list = if (forward) places.ahead else places.behind
     Window(layer, at.bounds, 272.dp, "Places") {
-        list.take(10).forEachIndexed { i, place ->
+        // A page one came by several times is listed once, where it lies nearest.
+        list.withIndex().distinctBy { (_, place) -> Triple(place.tab.takeIf { place.kind != Place.SETTINGS }, place.kind, place.id) }.take(10).forEach { (i, place) ->
             WindowRow(placeName(place), {
                 layer.close()
                 if (forward) app.forward(i + 1) else app.back(i + 1)
-            }, tabIcon(place.tab))
+            }, if (place.kind == Place.SETTINGS) Icons.Settings else tabIcon(place.tab))
         }
     }
 }
 
 private fun placeName(place: Place) = when (place.kind) {
-    Place.SETTINGS -> "Settings"
+    Place.SETTINGS -> settingsTitle(place.id) ?: "Settings"
     Place.START -> if (place.tab == Tabs.CHAT) "New chat" else tabName(place.tab)
     else -> place.title.ifBlank { tabName(place.tab) }
 }

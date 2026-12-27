@@ -383,7 +383,7 @@ fun Sheet(
             // The name stands in the middle, whatever is beside it.
             Layout(
                 content = {
-                    Box { if (onBack != null) IconButton(Icons.ChevronLeft, "Back", onBack, size = 44.dp, iconSize = 23.dp) else IconButton(Icons.Cross, "Close", { layer.close() }, size = 44.dp, iconSize = 23.dp) }
+                    Box { if (onBack != null) IconButton(Icons.ArrowLeft, "Back", onBack, size = 44.dp, iconSize = 23.dp) else IconButton(Icons.Cross, "Close", { layer.close() }, size = 44.dp, iconSize = 23.dp) }
                     Words(title, Modifier.semantics { heading() }, Type.title, lines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
                     Row(verticalAlignment = Alignment.CenterVertically) { actions() }
                 },

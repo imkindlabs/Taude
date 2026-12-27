@@ -273,6 +273,9 @@ class Hub(val app: Application) {
 
     fun go(place: Place) = walked.update { it.go(place) }
     fun back(steps: Int = 1) = walked.update { it.back(steps) }
+
+    /** Out of what is open: to where one came from, or to the page it belongs to when it was opened from outside. */
+    fun out() = walked.update { if (it.canGoBack) it.back() else it.replace(Place(it.now.tab)) }
     fun forward(steps: Int = 1) = walked.update { it.forward(steps) }
     fun rename(id: String, title: String) = walked.update { it.rename(id, title) }
     fun forgetPlace(id: String) = walked.update { it.forget(id) }

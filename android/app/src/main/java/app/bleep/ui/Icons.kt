@@ -28,11 +28,11 @@ private fun icon(lines: String, fills: String = "") = lazy(LazyThreadSafetyMode.
 object Icons {
     val Menu by icon("M4 9H20 M4 15H14")
     val Stop by icon("", "M7.5 6h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1 -1.5 1.5h-9a1.5 1.5 0 0 1 -1.5 -1.5v-9a1.5 1.5 0 0 1 1.5 -1.5Z")
-    val ChevronLeft by icon("M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18")
     val ChevronRight by icon("M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18")
     val ChevronDown by icon("M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9")
     val ChevronUp by icon("M17.9998 15C17.9998 15 13.5809 9.00001 11.9998 9C10.4187 8.99999 5.99985 15 5.99985 15")
     val ArrowUp by icon("M12 5.5V19 M18 11C18 11 13.5811 5.00001 12 5C10.4188 4.99999 6 11 6 11")
+    val ArrowLeft by icon("M19.5 12H5 M10 6.5C10 6.5 4.5 10.5 4.5 12C4.5 13.5 10 17.5 10 17.5")
     val ArrowRight by icon("M4.5 12H19 M14 6.5C14 6.5 19.5 10.5 19.5 12C19.5 13.5 14 17.5 14 17.5")
     val ArrowDown by icon("M12 18.502V5.00195 M18 13.002C18 13.002 13.5811 19.0019 12 19.002C10.4188 19.002 6 13.002 6 13.002")
     val Search by icon("M17 17L21 21 M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z")

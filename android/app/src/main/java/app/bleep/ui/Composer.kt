@@ -659,7 +659,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
     Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Add") {
         if (page == PlusPage.APPS) {
-            WindowRow("Connectors", { page = PlusPage.MAIN }, Icons.ChevronLeft)
+            WindowRow("Connectors", { page = PlusPage.MAIN }, Icons.ArrowLeft)
             WindowLine()
             val all = apps?.connectors
             when {
@@ -677,7 +677,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                 }
             }
         } else if (page == PlusPage.MODES) {
-            WindowRow("Permission", { page = PlusPage.MAIN }, Icons.ChevronLeft)
+            WindowRow("Permission", { page = PlusPage.MAIN }, Icons.ArrowLeft)
             WindowLine()
             MODES.forEach { (value, name, note) ->
                 WindowRow(name, {
