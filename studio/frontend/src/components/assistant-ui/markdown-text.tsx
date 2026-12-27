@@ -114,6 +114,7 @@ import {
   requestFullHighlight,
 } from "./use-reasoning-highlight";
 import { MAX_HIGHLIGHT_CHARS } from "@/lib/markdown-plugins";
+import { NewLine } from "./new-line";
 import { markdownBlockFallback } from "./markdown-block-fallback";
 import { createCodePlugin } from "./code-plugin";
 import { getCodeFilename } from "./code-filename";
@@ -1703,6 +1704,7 @@ function MarkdownTextRenderer({
       value={messageHasRenderableRenderHtmlTool}
     >
       <SearchImagesContext.Provider value={searchImages}>
+        <NewLine messageId={messageId} part={filePartIndex} />
         <div data-status={statusType} data-chat-text-part={filePartIndex} className="min-w-0 max-w-full">
           <Streamdown
             key={`${messageId}:${incrementalCache.renderGeneration}:${renderKey}:${sandboxScopeKey}:${cut}`}

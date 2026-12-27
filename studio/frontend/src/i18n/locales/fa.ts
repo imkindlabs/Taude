@@ -8647,6 +8647,7 @@ export const fa = {
     previous: "قبلی",
     next: "بعدی",
     scrollToBottom: "رفتن به پایین",
+    newLine: "جدید",
     newRepliesOne: "1 پاسخ جدید",
     newRepliesMany: "{count} پاسخ جدید",
     cancelled: "لغو شد.",

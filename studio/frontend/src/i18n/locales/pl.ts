@@ -8735,6 +8735,7 @@ export const pl = {
     previous: "Wstecz",
     next: "Dalej",
     scrollToBottom: "Przewiń na dół",
+    newLine: "Nowe",
     newRepliesOne: "1 nowa odpowiedź",
     newRepliesMany: "Nowe odpowiedzi: {count}",
     cancelled: "Anulowano.",

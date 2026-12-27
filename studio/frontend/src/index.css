@@ -7378,6 +7378,31 @@ html.dark .translate-page .hub-tab-toggle-pill {
 }
 
 /* Over the message box: what still runs behind the answers, and the websites it serves. */
+/* Above the first answer that came while the chat or the window was out of sight. */
+.new-line {
+	display: flex;
+	align-items: center;
+	gap: calc(12px * var(--ui-space-scale, 1));
+	margin-block: calc(4px * var(--ui-space-scale, 1)) calc(14px * var(--ui-space-scale, 1));
+	color: var(--switched-on);
+	font-size: calc(12.5px * var(--ui-font-scale, 1));
+	font-weight: 500;
+	user-select: none;
+}
+
+.aui-assistant-message-content .new-line {
+	margin-top: calc(14px * var(--ui-space-scale, 1));
+}
+
+.new-line::before,
+.new-line::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: currentColor;
+	opacity: 0.45;
+}
+
 .still-running {
 	display: flex;
 	flex-wrap: wrap;

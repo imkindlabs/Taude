@@ -8310,6 +8310,7 @@ export const ru = {
     previous: "Предыдущий",
     next: "Следующий",
     scrollToBottom: "Прокрутить вниз",
+    newLine: "Новое",
     newRepliesOne: "1 новый ответ",
     newRepliesMany: "Новых ответов: {count}",
     cancelled: "Отменено.",

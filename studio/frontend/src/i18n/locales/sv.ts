@@ -8523,6 +8523,7 @@ export const sv = {
     previous: "Föregående",
     next: "Nästa",
     scrollToBottom: "Rulla längst ned",
+    newLine: "Nytt",
     newRepliesOne: "1 nytt svar",
     newRepliesMany: "{count} nya svar",
     cancelled: "Avbrutet.",

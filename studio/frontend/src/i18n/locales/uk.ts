@@ -8723,6 +8723,7 @@ export const uk = {
     previous: "Попередній",
     next: "Наступний",
     scrollToBottom: "Прокрутити донизу",
+    newLine: "Нове",
     newRepliesOne: "1 нова відповідь",
     newRepliesMany: "Нових відповідей: {count}",
     cancelled: "Скасовано.",

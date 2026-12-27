@@ -228,6 +228,7 @@ import {
   priorPassTiming,
 } from "@/features/chat";
 import { markAutomaticRunStart } from "@/components/assistant-ui/automatic-run-start";
+import { NewLine, NewLineKeeper } from "@/components/assistant-ui/new-line";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
@@ -2925,6 +2926,7 @@ export const Thread: FC<{
               }
             >
               <ThreadScrollToBottom />
+              <NewLineKeeper />
             </ThreadPrimitive.ViewportFooter>
           </AuiIf>
 
@@ -9170,6 +9172,7 @@ const AssistantMessage: FC = () => {
       onFocus={focusReveal.onFocus}
       onBlur={focusReveal.onBlur}
     >
+      <NewLine messageId={messageId} part={null} />
       <CharacterReplyFrame>
       <WindowedMessageBody enabled={!isEditing && messageContent !== null && !researchRunId}>
       <div className="aui-assistant-message-content wrap-break-word min-w-0 text-[#0f1114] dark:text-foreground leading-relaxed">

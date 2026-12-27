@@ -10,6 +10,7 @@ import {
 } from "../src/components/assistant-ui/automatic-run-start.ts";
 import {
   type ReadMark,
+  firstNew,
   markRead,
   newReplies,
 } from "../src/components/assistant-ui/new-replies.ts";
@@ -158,4 +159,25 @@ test("an automatic run is marked only while it starts", async () => {
   assert.equal(isAutomaticRunStart("t"), true);
   await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(isAutomaticRunStart("t"), false);
+});
+
+test("the New line goes above an answer nobody saw, and inside one that was half read", () => {
+  const at = 1_000;
+  const question = { id: "u1", role: "user", createdAt: new Date(at - 10), content: [text("hi")] };
+  const answer = (...content: Part[]) => ({ id: "a1", role: "assistant", createdAt: new Date(at - 5), content });
+  const done = answer(thinking, text("First I look."), search, text("Here it is."));
+  assert.deepEqual(firstNew(markRead("t", [question], at), [question, { ...done, createdAt: new Date(at + 5) }]), {
+    messageId: "a1",
+    part: null,
+  });
+  // The answer had begun, but had not said anything yet.
+  assert.deepEqual(firstNew(markRead("t", [question, answer(thinking)], at), [question, done]), {
+    messageId: "a1",
+    part: null,
+  });
+  assert.deepEqual(firstNew(markRead("t", [question, answer(thinking, text("First I look."))], at), [question, done]), {
+    messageId: "a1",
+    part: 3,
+  });
+  assert.equal(firstNew(markRead("t", [question, done], at), [question, done]), null);
 });

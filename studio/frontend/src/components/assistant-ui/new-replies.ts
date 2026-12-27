@@ -67,6 +67,27 @@ export function markRead(
   };
 }
 
+/** Where the unread part begins: above a whole answer, or above one text in an answer that was half read. */
+export interface NewFrom {
+  readonly messageId: string;
+  readonly part: number | null;
+}
+
+export function firstNew(
+  mark: ReadMark,
+  messages: readonly ReplyMessage[],
+): NewFrom | null {
+  const index = newReplies(mark, messages).at(-1);
+  if (index === undefined) return null;
+  const message = messages[index];
+  const halfRead =
+    mark.lastAnswers > 0 && (message.id === mark.lastId || index === mark.lastIndex);
+  return {
+    messageId: message.id,
+    part: halfRead ? answerStarts(message)[mark.lastAnswers] : null,
+  };
+}
+
 export function newReplies(
   mark: ReadMark,
   messages: readonly ReplyMessage[],

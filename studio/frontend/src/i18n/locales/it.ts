@@ -8359,6 +8359,7 @@ export const it = {
     previous: "Precedente",
     next: "Successivo",
     scrollToBottom: "Scorri in fondo",
+    newLine: "Nuovo",
     newRepliesOne: "1 nuova risposta",
     newRepliesMany: "{count} nuove risposte",
     cancelled: "Annullato.",

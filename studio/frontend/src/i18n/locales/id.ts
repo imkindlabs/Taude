@@ -8681,6 +8681,7 @@ export const id = {
     previous: "Sebelumnya",
     next: "Berikutnya",
     scrollToBottom: "Gulir ke bawah",
+    newLine: "Baru",
     newRepliesOne: "1 balasan baru",
     newRepliesMany: "{count} balasan baru",
     cancelled: "Dibatalkan.",

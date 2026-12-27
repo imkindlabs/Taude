@@ -8294,6 +8294,7 @@ export const zhTW = {
     previous: "上一個",
     next: "下一個",
     scrollToBottom: "捲動到底部",
+    newLine: "新訊息",
     newRepliesOne: "1 則新回覆",
     newRepliesMany: "{count} 則新回覆",
     cancelled: "已取消。",

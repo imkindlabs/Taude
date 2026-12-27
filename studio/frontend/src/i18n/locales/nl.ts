@@ -8748,6 +8748,7 @@ export const nl = {
     previous: "Vorige",
     next: "Volgende",
     scrollToBottom: "Naar beneden scrollen",
+    newLine: "Nieuw",
     newRepliesOne: "1 nieuw antwoord",
     newRepliesMany: "{count} nieuwe antwoorden",
     cancelled: "Geannuleerd.",

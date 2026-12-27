@@ -8120,6 +8120,7 @@ export const zhCN = {
     previous: "上一个",
     next: "下一个",
     scrollToBottom: "滚动到底部",
+    newLine: "新消息",
     newRepliesOne: "1 条新回复",
     newRepliesMany: "{count} 条新回复",
     cancelled: "已取消。",

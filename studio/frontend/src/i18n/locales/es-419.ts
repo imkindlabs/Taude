@@ -8779,6 +8779,7 @@ export const es419 = {
     previous: "Anterior",
     next: "Siguiente",
     scrollToBottom: "Ir al final",
+    newLine: "Nuevo",
     newRepliesOne: "1 respuesta nueva",
     newRepliesMany: "{count} respuestas nuevas",
     cancelled: "Cancelado.",

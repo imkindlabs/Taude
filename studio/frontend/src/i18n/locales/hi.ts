@@ -8286,6 +8286,7 @@ export const hi = {
     previous: "पिछला",
     next: "आगे",
     scrollToBottom: "सबसे नीचे जाएँ",
+    newLine: "नया",
     newRepliesOne: "1 नया जवाब",
     newRepliesMany: "{count} नए जवाब",
     cancelled: "रद्द किया गया।",

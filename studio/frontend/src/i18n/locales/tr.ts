@@ -8675,6 +8675,7 @@ export const tr = {
     previous: "Önceki",
     next: "Sonraki",
     scrollToBottom: "En alta kaydır",
+    newLine: "Yeni",
     newRepliesOne: "1 yeni yanıt",
     newRepliesMany: "{count} yeni yanıt",
     cancelled: "İptal edildi.",

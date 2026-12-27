@@ -8351,6 +8351,7 @@ export const he = {
     previous: "הקודם",
     next: "הבא",
     scrollToBottom: "גלול לתחתית",
+    newLine: "חדש",
     newRepliesOne: "תשובה חדשה אחת",
     newRepliesMany: "{count} תשובות חדשות",
     cancelled: "בוטל.",

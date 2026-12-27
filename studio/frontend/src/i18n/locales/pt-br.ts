@@ -8315,6 +8315,7 @@ export const ptBR = {
     previous: "Anterior",
     next: "Próximo",
     scrollToBottom: "Rolar até o fim",
+    newLine: "Novo",
     newRepliesOne: "1 nova resposta",
     newRepliesMany: "{count} novas respostas",
     cancelled: "Cancelado.",

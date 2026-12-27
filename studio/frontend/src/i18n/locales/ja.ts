@@ -8183,6 +8183,7 @@ export const ja = {
     previous: "前へ",
     next: "次へ",
     scrollToBottom: "一番下までスクロール",
+    newLine: "新着",
     newRepliesOne: "新しい返信 1 件",
     newRepliesMany: "新しい返信 {count} 件",
     cancelled: "キャンセルしました。",
