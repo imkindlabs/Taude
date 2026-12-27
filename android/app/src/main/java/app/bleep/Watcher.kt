@@ -91,6 +91,12 @@ class Notes(private val hub: Hub) {
     private fun askFor(row: Row, home: Home, quiet: Boolean) {
         val ask = row.ask ?: return
         val remote = hub.remote.value ?: return
+        if (shut) {
+            val note = base(ASK, row).setSilent(quiet).setContentTitle("Bleep needs your answer")
+                .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
+            runCatching { manager.notify(ask.id, ASK_ID, note.build()) }
+            return
+        }
         val wish = wishOf(ask.tool, ask.args, ask.paths)
         val short = !ask.cut && ask.paths == null && '\n' !in wish.text && wish.text.length <= 60 && wish.dangers.isEmpty()
         val lines = listOf(wish.text) + wish.dangers
@@ -100,7 +106,7 @@ class Notes(private val hub: Hub) {
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             // What it is about stays private on a locked phone.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(NotificationCompat.Builder(app, ASK).setSmallIcon(R.drawable.sign).setContentTitle("Bleep needs your answer").build())
+            .setPublicVersion(hidden(ASK, "Bleep needs your answer"))
         if (remote.mayWrite) {
             note.addAction(NotificationCompat.Action.Builder(null, "Deny", press(Pressed.DENY, ask.id, ask.id.hashCode())).build())
             if (short) note.addAction(NotificationCompat.Action.Builder(null, "Allow", press(Pressed.ALLOW, ask.id, ask.id.hashCode() + 1)).setAuthenticationRequired(true).build())
@@ -109,10 +115,23 @@ class Notes(private val hub: Hub) {
         runCatching { manager.notify(ask.id, ASK_ID, note.build()) }
     }
 
+    /** What a locked phone shows when its owner hides private content. */
+    private fun hidden(channel: String, words: String): Notification =
+        NotificationCompat.Builder(app, channel).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo)).setContentTitle(words).build()
+
+    /** Whoever locks the app does not want its chats read from the notifications either. */
+    private val shut get() = hub.settings.value.lock
+
     private fun done(row: Row) {
+        if (shut) {
+            val note = base(DONE, row).setContentTitle(if (row.state == Row.FAILED) "An answer failed" else "An answer is done")
+            runCatching { manager.notify(row.id, DONE_ID, note.build()) }
+            return
+        }
         val note = base(DONE, row).setContentText(if (row.state == Row.FAILED) "This answer failed" else row.line.trim().ifBlank { "The answer is done" })
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (row.state == Row.FAILED) "This answer failed" else row.line.trim()))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(hidden(DONE, if (row.state == Row.FAILED) "An answer failed" else "An answer is done"))
         runCatching { manager.notify(row.id, DONE_ID, note.build()) }
     }
 
@@ -126,7 +145,9 @@ class Notes(private val hub: Hub) {
         if (first == null) return builder.setContentTitle(if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(
             PendingIntent.getActivity(app, 1, Intent(app, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
         ).build()
-        builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waits for your answer" else doing(first)).setContentIntent(open(first))
+        if (shut) builder.setContentTitle(if (rows.all { it.ask != null }) "Bleep waits for you" else "Bleep is working")
+        else builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waits for your answer" else doing(first))
+        builder.setContentIntent(open(first))
         // Nothing moves while everything waits for the person.
         if (rows.any { it.ask == null }) builder.setProgress(0, 0, true)
         if (rows.size == 1 && hub.remote.value?.mayWrite == true) builder.addAction(NotificationCompat.Action.Builder(null, "Stop", press(Pressed.STOP, first.run.orEmpty(), 7)).build())
