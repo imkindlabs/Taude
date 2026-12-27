@@ -272,5 +272,23 @@ data class Behind(
 @Serializable
 data class BehindList(val tasks: List<Behind> = emptyList())
 
+/** A website that is being built on the computer. */
+@Serializable
+data class Website(
+    val port: Int,
+    val title: String = "",
+    /** False for what a page talks to and nobody looks at, such as the server behind it. */
+    val page: Boolean = false,
+    val thread: String? = null,
+    val project: String? = null,
+)
+
+@Serializable
+data class Websites(val sites: List<Website> = emptyList())
+
+suspend fun Remote.websites(): List<Website> = ask<Websites>("GET", "/api/linked/websites").sites
+suspend fun Remote.visit(port: Int, id: String, first: ByteArray, onOpen: () -> Unit, onData: suspend (ByteArray) -> Unit) = line.visit("/api/linked/websites/$port/visits/$id", first, onOpen, onData)
+suspend fun Remote.say(id: String, more: ByteArray) = line.say("/api/linked/websites/visits/$id", more)
+
 suspend fun Remote.behind(thread: String): List<Behind> = ask<BehindList>("GET", "/api/linked/threads/${thread.inPath()}/background").tasks
 suspend fun Remote.stopBehind(thread: String, task: String) = call("POST", "/api/linked/threads/${thread.inPath()}/background/${task.inPath()}/stop")

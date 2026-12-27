@@ -159,7 +159,8 @@ fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.
         drawn.associate { (mark, term, room) -> "f${mark.start}" to InlineTextContent(room) { Box(Modifier.fillMaxSize(), Alignment.Center) { FormulaView(mark.link, term, style.fontSize, color, open = false) } } }
     }
     val inPlace = remember(drawn) { drawn.map { it.first } }
-    val whole = remember(rich, colors, inPlace) { rich.shown(colors, inPlace = inPlace) { openLink(context, it) } }
+    val app = hub
+    val whole = remember(rich, colors, inPlace) { rich.shown(colors, inPlace = inPlace) { follow(app, context, it) } }
     val length = rich.text.length
     val aim by rememberUpdatedState(length)
     var seen by remember { mutableFloatStateOf(if (growing) (length - 40).coerceAtLeast(0).toFloat() else Float.MAX_VALUE) }
@@ -185,7 +186,7 @@ fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.
     val text = if (seen >= length + FADE) whole else remember(whole, seen.toInt()) {
         buildAnnotatedString {
             // What is behind code must not show before the code itself.
-            append(rich.shown(colors, upTo = seen.toInt(), inPlace = inPlace) { openLink(context, it) })
+            append(rich.shown(colors, upTo = seen.toInt(), inPlace = inPlace) { follow(app, context, it) })
             val clear = (seen - FADE).toInt().coerceIn(0, length)
             for (i in clear until minOf(length, seen.toInt())) addStyle(SpanStyle(color = color.copy(alpha = ((seen - i) / FADE).coerceIn(0.05f, 1f))), i, i + 1)
             if (seen < length) addStyle(SpanStyle(color = Color.Transparent), seen.toInt(), length)
@@ -250,6 +251,9 @@ fun Rich.shown(colors: Colors, upTo: Int = Int.MAX_VALUE, inPlace: List<Mark> = 
             if (mark.start > 0 && text[mark.start - 1] != '\n') addStyle(gap, mark.start - 1, mark.start)
             if (!halves) addStyle(gap, mark.end - 1, mark.end)
             else if (mark.end < text.length && text[mark.end] != '\n') addStyle(gap, mark.end, mark.end + 1)
+            // Models like to write the address of a website as code. It opens all the same.
+            val said = text.substring(mark.start, mark.end)
+            if (LocalPage.of(said) != null) addLink(LinkAnnotation.Clickable(said, TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))) { open(said) }, mark.start, mark.end)
         }
         Kind.MATHS -> addStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontStyle = FontStyle.Italic), mark.start, mark.end)
         Kind.LINK -> addLink(

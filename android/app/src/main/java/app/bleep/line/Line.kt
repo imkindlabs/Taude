@@ -17,6 +17,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -116,6 +117,27 @@ class Line(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * A visit to a website on the computer: [first] is what the phone's browser says, and [onData] gets what comes
+     * back for as long as the website keeps the connection. The computer speaks at least every quarter of a minute.
+     */
+    suspend fun visit(path: String, first: ByteArray, onOpen: () -> Unit, onData: suspend (ByteArray) -> Unit) = withContext(Dispatchers.IO) {
+        val pieces = Pieces()
+        val wrong = java.io.ByteArrayOutputStream()
+        var status = 0
+        exchange("POST", path, first, emptyMap(), silence = 35, mayRepeat = false, { s, _ -> status = s }, visits) { data ->
+            if (status != 200) wrong.write(data)
+            else for (piece in pieces.feed(data)) if (piece.isEmpty()) onOpen() else onData(piece)
+        }
+        if (status != 200) throw refusal(status, wrong.toString("UTF-8"))
+    }
+
+    suspend fun say(path: String, more: ByteArray) = withContext(Dispatchers.IO) {
+        var status = 0
+        exchange("POST", path, more, emptyMap(), silence = 35, mayRepeat = false, { s, _ -> status = s }, visits) {}
+        if (status !in 200..299) throw refusal(status, "")
+    }
+
     private suspend fun exchange(
         method: String,
         path: String,
@@ -124,13 +146,15 @@ class Line(
         silence: Int,
         mayRepeat: Boolean,
         onHead: suspend (Int, Map<String, String>) -> Unit,
+        over: OkHttpClient = http,
         onData: suspend (ByteArray) -> Unit,
     ) {
         repeat(2) { turn ->
             val place = best ?: find() ?: throw NotReached()
             val salt = Box.randomBytes(Box.SALT_BYTES)
+            var asked: Call? = null
             val response = try {
-                call(place, Sealed(who, salt, head(method, path, headers), body), silence)
+                call(place, Sealed(who, salt, head(method, path, headers), body), silence, over) { asked = it }
             } catch (problem: IOException) {
                 currentCoroutineContext().ensureActive()
                 // It may have moved to another address. Asked again only when nothing can have been done yet.
@@ -141,14 +165,16 @@ class Line(
                 throw NotReached(problem, there = find() != null)
             }
             var again = false
-            response.use {
+            // Reading waits for the computer's next word. Who leaves meanwhile does not wait for it.
+            val leaves = currentCoroutineContext().job.onLeaving { asked?.cancel() }
+            try { response.use {
                 if (it.code == 404) throw NotLinked()
                 if (it.code != 200) {
                     best = null
                     throw NotReached()
                 }
                 again = !read(it, salt, onHead, onData)
-            }
+            } } finally { leaves.dispose() }
             if (!again) return
         }
         throw Refused(425, "clock", "This phone's clock is wrong.")
@@ -232,10 +258,10 @@ class Line(
         false
     }
 
-    private suspend fun call(place: String, sealed: Sealed?, silence: Int, over: OkHttpClient = http): Response {
+    private suspend fun call(place: String, sealed: Sealed?, silence: Int, over: OkHttpClient = http, onCall: (Call) -> Unit = {}): Response {
         val request = Request.Builder().url(place + PATH).post(sealed ?: Empty).build()
         val client = if (silence > 0) over.newBuilder().readTimeout(silence.toLong(), TimeUnit.SECONDS).build() else over
-        return client.newCall(request).await()
+        return client.newCall(request).also(onCall).await()
     }
 
     private fun refusal(status: Int, text: String): Refused {
@@ -289,6 +315,14 @@ class Line(
         private val NOTHING = ByteArray(0)
         private val BYTES = "application/octet-stream".toMediaType()
 
+        /** A page opens many connections and keeps some: they must not stand in the way of the chats. */
+        private val visits: OkHttpClient by lazy {
+            client.newBuilder()
+                .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 128; maxRequestsPerHost = 128 })
+                .connectionPool(ConnectionPool(12, 50, TimeUnit.SECONDS))
+                .build()
+        }
+
         val client: OkHttpClient by lazy {
             OkHttpClient.Builder()
                 .connectTimeout(6, TimeUnit.SECONDS)
@@ -303,6 +337,10 @@ class Line(
         }
     }
 }
+
+/** Runs [act] as soon as the job is told to stop, not only when it has. */
+@OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
+private fun kotlinx.coroutines.Job.onLeaving(act: () -> Unit) = invokeOnCompletion(onCancelling = true, invokeImmediately = true) { if (it != null) act() }
 
 internal suspend fun Call.await(): Response = suspendCancellableCoroutine { waiting ->
     waiting.invokeOnCancellation { cancel() }

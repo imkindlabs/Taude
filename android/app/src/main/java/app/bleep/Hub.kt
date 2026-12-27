@@ -31,6 +31,7 @@ import app.bleep.data.body
 import app.bleep.data.isConnection
 import app.bleep.data.settle
 import app.bleep.line.Box
+import app.bleep.ui.forgetSites
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
 import app.bleep.line.LinkCode
@@ -198,6 +199,7 @@ class Hub(val app: Application) {
     suspend fun forget(computer: Computer, tellIt: Boolean) {
         val remote = remoteOf(computer)
         if (tellIt) remote.unlink() else remote.forget()
+        withContext(Dispatchers.Main) { forgetSites() }
         synchronized(remotes) { remotes.remove(computer.id) }
         savedComputers.update { all -> all.filter { it.id != computer.id } }
         withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
@@ -631,6 +633,7 @@ class Hub(val app: Application) {
 
     suspend fun clearCopies() = withContext(Dispatchers.IO) {
         synchronized(remotes) { remotes.values.toList() }.forEach { it.forget() }
+        withContext(Dispatchers.Main) { forgetSites() }
         File(app.cacheDir, "seen").deleteRecursively()
         stage.say("Deleted")
     }

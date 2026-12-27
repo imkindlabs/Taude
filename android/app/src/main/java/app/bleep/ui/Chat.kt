@@ -458,7 +458,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
 
 /** What happens now: the mascot, words, and how long it has been going. The only thing that moves. */
 @Composable
-private fun NowLine(bit: Bit.Now) {
+fun NowLine(bit: Bit.Now) {
     when (reachNow()) {
         Reach.AWAY -> return Waiting()
         Reach.UNLINKED -> return
