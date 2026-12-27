@@ -8018,7 +8018,6 @@ export const th = {
       noProject: "ไม่ทำงานในโปรเจกต์",
       openFolder: "เปิดโฟลเดอร์…",
       browse: "เรียกดูไฟล์ใน {name}",
-      workIn: "ทำงานใน",
       searchProjects: "ค้นหาโปรเจกต์…",
       noMatches: "ไม่พบรายการที่ตรงกัน",
       folderMissing: "ไม่พบโฟลเดอร์",

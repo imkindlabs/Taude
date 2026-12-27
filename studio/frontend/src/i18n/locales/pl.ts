@@ -8355,7 +8355,6 @@ export const pl = {
       noProject: "Nie pracuj w projekcie",
       openFolder: "Otwórz folder…",
       browse: "Przeglądaj pliki w {name}",
-      workIn: "Pracuj w",
       searchProjects: "Szukaj projektów…",
       noMatches: "Brak wyników",
       folderMissing: "Nie znaleziono folderu",

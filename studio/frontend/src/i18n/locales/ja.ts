@@ -7834,7 +7834,6 @@ export const ja = {
       noProject: "プロジェクトを使わない",
       openFolder: "フォルダーを開く…",
       browse: "{name} のファイルを参照",
-      workIn: "作業場所",
       searchProjects: "プロジェクトを検索…",
       noMatches: "一致なし",
       folderMissing: "フォルダーが見つかりません",

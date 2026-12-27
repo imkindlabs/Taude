@@ -8301,7 +8301,6 @@ export const id = {
       noProject: "Jangan bekerja di proyek",
       openFolder: "Buka folder…",
       browse: "Jelajahi file di {name}",
-      workIn: "Bekerja di",
       searchProjects: "Cari proyek…",
       noMatches: "Tidak ada hasil",
       folderMissing: "Folder tidak ditemukan",

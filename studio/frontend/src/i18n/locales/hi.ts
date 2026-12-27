@@ -7914,7 +7914,6 @@ export const hi = {
       noProject: "किसी प्रोजेक्ट में काम न करें",
       openFolder: "फ़ोल्डर खोलें…",
       browse: "{name} में फ़ाइलें ब्राउज़ करें",
-      workIn: "यहाँ काम करें",
       searchProjects: "प्रोजेक्ट खोजें…",
       noMatches: "कोई मेल नहीं",
       folderMissing: "फ़ोल्डर नहीं मिला",

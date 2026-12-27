@@ -7988,7 +7988,6 @@ export const he = {
       noProject: "לא לעבוד בפרויקט",
       openFolder: "פתיחת תיקייה…",
       browse: "עיון בקבצים ב-{name}",
-      workIn: "עבודה ב",
       searchProjects: "חיפוש פרויקטים…",
       noMatches: "אין התאמות",
       folderMissing: "התיקייה לא נמצאה",

@@ -7954,7 +7954,6 @@ export const zhTW = {
       noProject: "不在專案中工作",
       openFolder: "開啟資料夾…",
       browse: "瀏覽 {name} 中的檔案",
-      workIn: "工作位置",
       searchProjects: "搜尋專案…",
       noMatches: "無相符項目",
       folderMissing: "找不到資料夾",

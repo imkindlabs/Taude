@@ -7932,7 +7932,6 @@ export const ru = {
       noProject: "Работать без проекта",
       openFolder: "Открыть папку…",
       browse: "Просмотреть файлы в {name}",
-      workIn: "Работать в",
       searchProjects: "Поиск проектов…",
       noMatches: "Ничего не найдено",
       folderMissing: "Папка не найдена",

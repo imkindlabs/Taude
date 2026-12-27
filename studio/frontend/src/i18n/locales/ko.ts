@@ -7872,7 +7872,6 @@ export const ko = {
       noProject: "프로젝트 없이 작업",
       openFolder: "폴더 열기…",
       browse: "{name}의 파일 찾아보기",
-      workIn: "작업 위치",
       searchProjects: "프로젝트 검색…",
       noMatches: "일치 항목 없음",
       folderMissing: "폴더를 찾을 수 없음",

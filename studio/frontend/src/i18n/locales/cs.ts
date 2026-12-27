@@ -8321,7 +8321,6 @@ export const cs = {
       noProject: "Nepracovat v projektu",
       openFolder: "Otevřít složku…",
       browse: "Procházet soubory v {name}",
-      workIn: "Pracovat v",
       searchProjects: "Hledat projekty…",
       noMatches: "Žádné shody",
       folderMissing: "Složka nenalezena",

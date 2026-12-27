@@ -8359,7 +8359,6 @@ export const nl = {
       noProject: "Niet in een project werken",
       openFolder: "Map openen…",
       browse: "Bestanden in {name} bekijken",
-      workIn: "Werken in",
       searchProjects: "Projecten zoeken…",
       noMatches: "Geen resultaten",
       folderMissing: "Map niet gevonden",

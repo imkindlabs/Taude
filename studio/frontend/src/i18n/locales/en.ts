@@ -7966,7 +7966,6 @@ export const en = {
       noProject: "Don't work in a project",
       openFolder: "Open folder…",
       browse: "Browse files in {name}",
-      workIn: "Work in",
       searchProjects: "Search projects…",
       noMatches: "No matches",
       folderMissing: "Folder not found",

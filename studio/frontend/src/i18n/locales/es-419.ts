@@ -8395,7 +8395,6 @@ export const es419 = {
       noProject: "No trabajar en un proyecto",
       openFolder: "Abrir carpeta…",
       browse: "Explorar archivos en {name}",
-      workIn: "Trabajar en",
       searchProjects: "Buscar proyectos…",
       noMatches: "Sin resultados",
       folderMissing: "No se encontró la carpeta",

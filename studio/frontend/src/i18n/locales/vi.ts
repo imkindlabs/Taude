@@ -8298,7 +8298,6 @@ export const vi = {
       noProject: "Không làm việc trong dự án",
       openFolder: "Mở thư mục…",
       browse: "Duyệt tệp trong {name}",
-      workIn: "Làm việc trong",
       searchProjects: "Tìm dự án…",
       noMatches: "Không có kết quả",
       folderMissing: "Không tìm thấy thư mục",

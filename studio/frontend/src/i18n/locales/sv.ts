@@ -8142,7 +8142,6 @@ export const sv = {
       noProject: "Arbeta inte i ett projekt",
       openFolder: "Öppna mapp…",
       browse: "Bläddra bland filer i {name}",
-      workIn: "Arbeta i",
       searchProjects: "Sök projekt…",
       noMatches: "Inga träffar",
       folderMissing: "Mappen hittades inte",

@@ -7983,7 +7983,6 @@ export const de = {
       noProject: "Nicht in einem Projekt arbeiten",
       openFolder: "Ordner öffnen…",
       browse: "Dateien in {name} durchsuchen",
-      workIn: "Arbeiten in",
       searchProjects: "Projekte suchen…",
       noMatches: "Keine Treffer",
       folderMissing: "Ordner nicht gefunden",

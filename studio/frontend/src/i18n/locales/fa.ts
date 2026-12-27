@@ -8271,7 +8271,6 @@ export const fa = {
       noProject: "بدون پروژه کار کن",
       openFolder: "باز کردن پوشه…",
       browse: "مرور فایل‌ها در {name}",
-      workIn: "کار در",
       searchProjects: "جستجوی پروژه‌ها…",
       noMatches: "موردی پیدا نشد",
       folderMissing: "پوشه پیدا نشد",

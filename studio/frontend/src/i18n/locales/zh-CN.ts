@@ -7782,7 +7782,6 @@ export const zhCN = {
       noProject: "不在项目中工作",
       openFolder: "打开文件夹…",
       browse: "浏览 {name} 中的文件",
-      workIn: "工作位置",
       searchProjects: "搜索项目…",
       noMatches: "无匹配项",
       folderMissing: "找不到文件夹",

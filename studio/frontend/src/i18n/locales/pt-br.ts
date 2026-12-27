@@ -7935,7 +7935,6 @@ export const ptBR = {
       noProject: "Não trabalhar em um projeto",
       openFolder: "Abrir pasta…",
       browse: "Navegar pelos arquivos em {name}",
-      workIn: "Trabalhar em",
       searchProjects: "Buscar projetos…",
       noMatches: "Nenhum resultado",
       folderMissing: "Pasta não encontrada",

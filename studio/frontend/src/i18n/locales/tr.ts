@@ -8297,7 +8297,6 @@ export const tr = {
       noProject: "Bir projede çalışma",
       openFolder: "Klasör aç…",
       browse: "{name} içindeki dosyalara göz at",
-      workIn: "Çalışma yeri",
       searchProjects: "Proje ara…",
       noMatches: "Eşleşme yok",
       folderMissing: "Klasör bulunamadı",

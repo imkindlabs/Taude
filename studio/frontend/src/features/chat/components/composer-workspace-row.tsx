@@ -10,7 +10,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useIsAccountOwner } from "@/features/auth";
+import { isLoopbackUrl } from "@/features/browser/address";
 import { useT } from "@/i18n";
+import { isTauri } from "@/lib/api-base";
 import { ProjectIcon } from "@/lib/project-icon";
 import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
@@ -62,6 +64,8 @@ const ROW_LABEL =
 const SEARCH_FROM = 6;
 const DEVICE_NAME =
   "composer-device-name min-w-0 max-w-[calc(150px*var(--ui-space-scale,1))] truncate";
+
+const AT_THE_COMPUTER = isTauri || isLoopbackUrl(window.location.origin);
 
 const HALF_STROKE = 0.5;
 
@@ -135,7 +139,6 @@ export function ComposerWorkspaceRow() {
     side: "bottom",
     alignOffset: 0,
   });
-  const deviceTrigger = useRef<HTMLButtonElement | null>(null);
   const projectTrigger = useRef<HTMLButtonElement | null>(null);
   const project = projectId
     ? projects.find((entry) => entry.id === projectId)
@@ -170,41 +173,8 @@ export function ComposerWorkspaceRow() {
   const DeviceIcon =
     device && device.platform !== "mac" ? ComputerIcon : LaptopIcon;
 
-  const devicePill = isNew ? (
-    <DropdownMenu
-      onOpenChange={(open) =>
-        open && setPlacement(placeMenu(deviceTrigger.current))
-      }
-    >
-      <DropdownMenuTrigger asChild={true}>
-        <button
-          type="button"
-          ref={deviceTrigger}
-          data-composer-device-picker=""
-          title={t("chatComposer.workspace.hostTitle")}
-          className={PILL}
-        >
-          <HugeiconsIcon
-            icon={DeviceIcon}
-            strokeWidth={1.75}
-            className={ROW_ICON}
-          />
-          <span className={DEVICE_NAME}>{deviceName}</span>
-        </button>
-      </DropdownMenuTrigger>
-      <PickerMenu trigger={deviceTrigger} placement={placement}>
-        <Note>{t("chatComposer.workspace.workIn")}</Note>
-        <DropdownMenuItem
-          data-device-row=""
-          title={t("chatComposer.workspace.hostTitle")}
-        >
-          <PickerIcon icon={DeviceIcon} />
-          <span className="min-w-0 flex-1 truncate">{deviceName}</span>
-          <Tick />
-        </DropdownMenuItem>
-      </PickerMenu>
-    </DropdownMenu>
-  ) : (
+  // Said only to somebody who sits at another computer: at this one there is nothing to tell apart.
+  const devicePill = AT_THE_COMPUTER ? null : (
     <span className={ROW_LABEL} title={t("chatComposer.workspace.hostTitle")}>
       <HugeiconsIcon
         icon={DeviceIcon}

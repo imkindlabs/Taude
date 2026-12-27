@@ -7975,7 +7975,6 @@ export const it = {
       noProject: "Non lavorare in un progetto",
       openFolder: "Apri cartella…",
       browse: "Sfoglia i file in {name}",
-      workIn: "Lavora in",
       searchProjects: "Cerca progetti…",
       noMatches: "Nessun risultato",
       folderMissing: "Cartella non trovata",

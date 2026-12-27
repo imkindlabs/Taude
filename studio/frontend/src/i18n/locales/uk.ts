@@ -8345,7 +8345,6 @@ export const uk = {
       noProject: "Працювати без проєкту",
       openFolder: "Відкрити папку…",
       browse: "Переглянути файли в {name}",
-      workIn: "Працювати в",
       searchProjects: "Пошук проєктів…",
       noMatches: "Нічого не знайдено",
       folderMissing: "Папку не знайдено",

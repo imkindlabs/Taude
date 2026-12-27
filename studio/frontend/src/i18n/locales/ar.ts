@@ -7901,7 +7901,6 @@ export const ar = {
       noProject: "لا تعمل في مشروع",
       openFolder: "فتح مجلد…",
       browse: "تصفح الملفات في {name}",
-      workIn: "العمل في",
       searchProjects: "ابحث في المشاريع…",
       noMatches: "لا نتائج",
       folderMissing: "المجلد غير موجود",
