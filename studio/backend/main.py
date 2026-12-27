@@ -1110,6 +1110,12 @@ async def lifespan(app: FastAPI):
         except Exception as exc:
             _lifespan_log.warning("chat generation orphan reconciliation failed: %s", exc)
 
+        # Not waited for: the words are safe in their runs, and starting must stay quick.
+        from core.inference.reply_fill import fill_all
+        threading.Thread(
+            target = _run_as, args = (_account, fill_all), name = "fill-replies", daemon = True
+        ).start()
+
         # Each account has its own rag.db, so its stuck ingestion jobs are only visible from inside it.
         try:
             from storage.rag_db import reconcile_orphaned_ingestion_jobs

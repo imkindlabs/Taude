@@ -18,6 +18,7 @@ from typing import Any, AsyncIterator, Iterator
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 
+from core.inference import reply_fill
 from core.inference.llama_keepwarm import InferenceActivityReservation
 from core.inference.sse import SSEDecoder
 from core.training.account_jobs import sweepable_job_accounts
@@ -571,6 +572,7 @@ class ChatGenerationSupervisor:
         self._tasks.pop(run_id, None)
         self._cleanup_registration(run_id)
         self._shutdown_runs.discard(run_id)
+        reply_fill.fill_later(run_id)
         if task.cancelled():
             return
         try:

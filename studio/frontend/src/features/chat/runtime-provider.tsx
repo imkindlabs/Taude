@@ -1479,7 +1479,12 @@ function scheduleGenerationRecovery(
   const recovery = (async () => {
     let cursor = Number(metadata.generationSeq ?? 0);
     if (!Number.isSafeInteger(cursor) || cursor < 0) cursor = 0;
-    const stored = generationRawContent(storedMessage.content);
+    // Words the server wrote because no window was there: they are for reading only, the run is replayed in full.
+    const stored = generationRawContent(
+      metadata.generationFilled === true && !(Number(metadata.generationSeq) > 0)
+        ? []
+        : storedMessage.content,
+    );
     const restartEmptyReplay = stored.raw.length === 0 && stored.carried.length === 0;
     if (restartEmptyReplay) cursor = 0;
     const carried = stored.carried;
