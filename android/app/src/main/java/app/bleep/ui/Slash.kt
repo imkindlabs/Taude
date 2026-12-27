@@ -109,7 +109,12 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
             if (here != null) {
                 if (here.code) has("diff", "See the changed files") { app.stage.open { ChangesSheet(app, it, here.id, here.name) } }
                 has("files", "Look through the files of the project") { app.stage.open { ProjectFilesSheet(app, it, here.id, here.name) } }
-                if (remote?.mayAll == true) has("site", "Open the website you are building") { app.stage.open { SitesSheet(app, it, place.id) } }
+                if (remote?.mayAll == true) has("site", "Open the website you are building") {
+                    app.act {
+                        val own = remote?.websites().orEmpty().filter { it.page && it.thread == place.id }
+                        if (own.size == 1) openSite(app, LocalPage(own[0].port)) else app.stage.open { SitesSheet(app, it, place.id) }
+                    }
+                }
                 has("tasks", "See what runs in the background") { app.stage.open { BehindSheet(app, it, place.id) } }
             }
             if (full != null) has("context", "See how full this chat is") { app.stage.open { ContextSheet(it, full.first, full.second, talk.messages.size) } }
