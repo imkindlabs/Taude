@@ -126,7 +126,7 @@ export function ComposerFooter({ side }: { side: "top" | "bottom" }): ReactEleme
       <div className="flex min-w-0 flex-1 items-start">
         <ComposerWorkspaceRow />
         {detached || !asksFirst ? null : (
-          <div className={cn("flex shrink-0 items-center text-ui-13 text-muted-foreground first:ps-[calc(6px*var(--ui-space-scale,1))]", line)}>
+          <div className={cn("composer-permission flex shrink-0 items-center text-ui-13 text-muted-foreground first:ps-[calc(6px*var(--ui-space-scale,1))]", line)}>
             <PermissionModeComposerPill side={side} underBox={true} />
           </div>
         )}

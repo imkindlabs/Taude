@@ -61,7 +61,7 @@ const ROW_LABEL =
   "flex h-[calc(24px*var(--ui-space-scale,1))] min-w-0 items-center gap-1.5 px-1.5";
 const SEARCH_FROM = 6;
 const DEVICE_NAME =
-  "min-w-0 max-w-[calc(150px*var(--ui-space-scale,1))] truncate";
+  "composer-device-name min-w-0 max-w-[calc(150px*var(--ui-space-scale,1))] truncate";
 
 const HALF_STROKE = 0.5;
 
@@ -362,6 +362,7 @@ export function ComposerWorkspaceRow() {
       aria-label={t("chatComposer.workspace.label")}
       ref={rowRef}
       data-composer-workspace=""
+      data-new={isNew ? "" : undefined}
       className={cn(
         "relative z-20 flex min-w-0 items-center gap-1 px-[calc(6px*var(--ui-space-scale,1))] text-ui-13 text-muted-foreground",
         isNew

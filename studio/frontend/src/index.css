@@ -4299,6 +4299,29 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
+	/* In a narrow chat a name goes as a whole: squeezed, each would end as a single letter. */
+	.composer-footer {
+		container: composer-footer / inline-size;
+	}
+
+	@container composer-footer (max-width: 35rem) {
+		.composer-device-name {
+			display: none;
+		}
+	}
+
+	@container composer-footer (max-width: 31rem) {
+		[data-composer-workspace]:not([data-new]) .truncate {
+			display: none;
+		}
+	}
+
+	@container composer-footer (max-width: 24rem) {
+		.composer-permission .truncate {
+			display: none;
+		}
+	}
+
 	/* The model under the message box, at the folder row's size. */
 	.composer-footer .composer-model-chip {
 		@apply rounded-[7px] px-2 py-0 text-ui-13;
