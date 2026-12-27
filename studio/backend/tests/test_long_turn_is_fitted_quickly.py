@@ -95,7 +95,11 @@ def test_a_long_turn_is_counted_a_few_times_only(can_fit):
 def _tokens_as_before(messages, dense_ascii):
     total = 0
     for message in messages:
-        text = json.dumps(message, ensure_ascii = False)
+        try:
+            text = json.dumps(message, ensure_ascii = False)
+        except TypeError:
+            total += 1
+            continue
         wide = len(text) - cw._ascii_count(text)
         if dense_ascii:
             total += max(1, wide + (len(text) - wide) // 2)
@@ -111,12 +115,52 @@ def test_the_count_is_the_same_and_holds_no_text(dense):
         messages = _turn(6, 1500, seed)
         for _again in range(2):
             assert cw.estimate_messages_tokens_conservative(messages, dense_ascii = dense) == _tokens_as_before(messages, dense)
-    assert len(cw._CONSERVATIVE_TOKENS) <= cw._CONSERVATIVE_TOKENS_MAX
-    assert all(type(part) in (int, bool) for key in cw._CONSERVATIVE_TOKENS for part in key)
+            assert cw.estimate_messages_tokens(messages) == sum(
+                max(1, len(json.dumps(message, ensure_ascii = False)) // 4) for message in messages
+            )
+    assert all(type(key) is int for key in cw._COUNTED)
+
+
+@pytest.mark.parametrize("dense", [False, True])
+def test_messages_that_look_alike_are_counted_each_for_itself(dense):
+    odd = [
+        {"role": "user", "content": [{"type": "text", "text": "a" * 90}, {"n": 1, "yes": True, "no": None}]},
+        {"role": "user", "content": [{"type": "text", "text": "a" * 90}, {"n": True, "yes": 1, "no": None}]},
+        {"role": "user", "content": [{"type": "text", "text": "a" * 90}, {"n": 1.0, "yes": "True"}]},
+        {"role": "user", "content": ["漢" * 90, ["漢" * 90]]},
+        {"role": "user", "content": ["漢" * 90, "漢" * 90]},
+        {"role": "user", "content": {}},
+        {"role": "user", "content": []},
+        {"role": "user", "content": object()},
+        {"role": "user", "content": {"a", "b"}},
+    ]
+    for _again in range(2):
+        for message in odd:
+            assert cw.estimate_messages_tokens_conservative([message], dense_ascii = dense) == _tokens_as_before([message], dense)
+    assert len({cw.message_key(message) for message in odd[:7]}) == 7
+    assert cw.message_key(odd[7]) is None
+
+
+def test_a_message_is_the_same_in_whatever_order_it_was_put_together():
+    call = {"id": "c", "type": "function", "function": {"name": "terminal", "arguments": "{}"}}
+    turned = {"function": {"arguments": "{}", "name": "terminal"}, "type": "function", "id": "c"}
+    assert cw.message_key({"role": "assistant", "content": None, "tool_calls": [call]}) == cw.message_key(
+        {"tool_calls": [turned], "content": None, "role": "assistant"}
+    )
+    assert cw.message_key({"tool_calls": [call, {"id": "d"}]}) != cw.message_key({"tool_calls": [{"id": "d"}, call]})
+    assert cw.message_key({"a": "b"}) != cw.message_key({"b": "a"})
+
+
+def test_a_message_changed_in_place_is_counted_again():
+    message = {"role": "tool", "content": "x" * 4000}
+    before = cw.estimate_messages_tokens_conservative([message])
+    message["content"] = "short"
+    assert cw.estimate_messages_tokens_conservative([message]) < before
 
 
 def test_what_is_remembered_is_limited(monkeypatch):
-    monkeypatch.setattr(cw, "_CONSERVATIVE_TOKENS_MAX", 5)
-    cw._CONSERVATIVE_TOKENS.clear()
-    cw.estimate_messages_tokens_conservative([{"role": "user", "content": str(n)} for n in range(40)])
-    assert len(cw._CONSERVATIVE_TOKENS) == 5
+    monkeypatch.setattr(cw, "_COUNTED_MAX", 8)
+    monkeypatch.setattr(cw, "_COUNTED", {})
+    for n in range(40):
+        cw.estimate_messages_tokens_conservative([{"role": "user", "content": str(n)}])
+        assert len(cw._COUNTED) <= 8

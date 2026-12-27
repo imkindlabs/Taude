@@ -8,9 +8,9 @@ from __future__ import annotations
 import json
 import os
 import bisect
+import itertools
 import re
 import threading
-from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any, Optional
 
@@ -144,11 +144,68 @@ def _read_data_url_dimensions(url: str) -> Optional[tuple[int, int]]:
     return (int(width), int(height)) if width > 0 and height > 0 else None
 
 
-def estimate_message_tokens(message: dict) -> int:
+_PLAIN = frozenset({str, int, float, bool, type(None)})
+
+
+def _shape(value: Any) -> Any:
+    kind = type(value)
+    if kind is str:
+        # Python keeps the hash of a text with it: asked again, it costs nothing however long the text is.
+        return hash(value)
+    if kind is dict:
+        # In whatever order: a message comes from the window, from the database and from the loop itself.
+        kinds = list(map(type, value.values()))
+        if _PLAIN.issuperset(kinds):
+            # Most messages end here. With the kinds, as 1 and True are the same to Python and not in JSON.
+            return "d", frozenset(zip(value, kinds, value.values()))
+        return "d", frozenset([(_shape(name), _shape(item)) for name, item in value.items()])
+    if kind is list or kind is tuple:
+        return "l", *[_shape(item) for item in value]
+    if value is None or kind is int or kind is float or kind is bool:
+        return kind.__name__, value
+    raise TypeError(kind.__name__)
+
+
+def message_key(message: Any) -> Optional[int]:
+    """Stands for a message, for as long as this program runs. None for one of other things than JSON."""
     try:
-        return max(1, len(json.dumps(message, ensure_ascii = False)) // 4)
+        return hash(_shape(message))
+    except TypeError:
+        return None
+
+
+# A long chat is counted again and again while it is fitted, at each step of an answer, and nearly all of it
+# stays the same. No text is kept. Room for all messages of a chat of days: asked in order, one more than fits
+# would find nothing.
+_COUNTED: dict[int, int] = {}
+_COUNTED_MAX = 100_000
+_COUNTED_LOCK = threading.Lock()
+
+
+def _counted(kind: str, message: Any, count: Callable[[str], int]) -> int:
+    """``count`` of the message's JSON, at least 1."""
+    key = message_key(message)
+    if key is not None:
+        key = hash((kind, key))
+        known = _COUNTED.get(key)
+        if known is not None:
+            return known
+    try:
+        text = json.dumps(message, ensure_ascii = False)
     except Exception:
         return 1
+    tokens = max(1, count(text))
+    if key is not None:
+        with _COUNTED_LOCK:
+            if len(_COUNTED) >= _COUNTED_MAX:
+                for old in list(itertools.islice(_COUNTED, _COUNTED_MAX // 4)):
+                    del _COUNTED[old]
+            _COUNTED[key] = tokens
+    return tokens
+
+
+def estimate_message_tokens(message: dict) -> int:
+    return _counted("plain", message, lambda text: len(text) // 4)
 
 
 def estimate_message_tokens_without_unpriced_media(message: dict) -> int:
@@ -170,16 +227,12 @@ def _ascii_count(text: str) -> int:
 
 def estimate_messages_tokens_dense(messages: list[dict]) -> int:
     """Charge non-ASCII per char (else 2.1x CJK undercount); eviction must not be pessimistic."""
-    total = 0
-    for message in messages:
-        try:
-            text = json.dumps(message, ensure_ascii = False)
-        except Exception:
-            total += 1
-            continue
-        dense = len(text) - _ascii_count(text)
-        total += max(1, dense + (len(text) - dense) // 4)
-    return total
+    return sum(_counted("dense", message, _dense_tokens) for message in messages)
+
+
+def _dense_tokens(text: str) -> int:
+    dense = len(text) - _ascii_count(text)
+    return dense + (len(text) - dense) // 4
 
 
 # Base64/hex/minified JSON run 1.1-2.8 chars/token vs 3.3 for English; 64 since base64 wraps at 76.
@@ -189,48 +242,27 @@ _DENSE_RUN_CHARS_PER_TOKEN = 2
 # From the start of a word only: tried from each of its letters, every short word cost its square.
 _DENSE_RUN_RE = re.compile(r"(?<!\S)\S{%d,}" % _DENSE_RUN_CHARS)
 
-# A long turn is counted again and again while it is fitted, and nearly all of it stays the same.
-# Remembered by hash, so that no text is kept.
-_CONSERVATIVE_TOKENS: "OrderedDict[tuple[int, int, bool], int]" = OrderedDict()
-_CONSERVATIVE_TOKENS_MAX = 8192
-_CONSERVATIVE_TOKENS_LOCK = threading.Lock()
 
-
-def _conservative_tokens(text: str, dense_ascii: bool) -> int:
-    key = (hash(text), len(text), dense_ascii)
-    with _CONSERVATIVE_TOKENS_LOCK:
-        known = _CONSERVATIVE_TOKENS.get(key)
-        if known is not None:
-            _CONSERVATIVE_TOKENS.move_to_end(key)
-            return known
+def _conservative_tokens(text: str) -> int:
     wide = len(text) - _ascii_count(text)
-    if dense_ascii:
-        tokens = max(1, wide + (len(text) - wide) // _DENSE_RUN_CHARS_PER_TOKEN)
-    else:
-        # ASCII only: a run of CJK is already charged a token a character above.
-        runs = sum(_ascii_count(match.group(0)) for match in _DENSE_RUN_RE.finditer(text))
-        plain = len(text) - wide - runs
-        tokens = max(1, wide + runs // _DENSE_RUN_CHARS_PER_TOKEN + plain // 4)
-    with _CONSERVATIVE_TOKENS_LOCK:
-        _CONSERVATIVE_TOKENS[key] = tokens
-        while len(_CONSERVATIVE_TOKENS) > _CONSERVATIVE_TOKENS_MAX:
-            _CONSERVATIVE_TOKENS.popitem(last = False)
-    return tokens
+    # ASCII only: a run of CJK is already charged a token a character above.
+    runs = sum(_ascii_count(match.group(0)) for match in _DENSE_RUN_RE.finditer(text))
+    plain = len(text) - wide - runs
+    return wide + runs // _DENSE_RUN_CHARS_PER_TOKEN + plain // 4
+
+
+def _dense_ascii_tokens(text: str) -> int:
+    wide = len(text) - _ascii_count(text)
+    return wide + (len(text) - wide) // _DENSE_RUN_CHARS_PER_TOKEN
 
 
 def estimate_messages_tokens_conservative(
     messages: list[dict], *, dense_ascii: bool = False
 ) -> int:
     """Long unbroken runs are charged as blobs; ``dense_ascii`` charges all ASCII that way."""
-    total = 0
-    for message in messages:
-        try:
-            text = json.dumps(message, ensure_ascii = False)
-        except Exception:
-            total += 1
-            continue
-        total += _conservative_tokens(text, dense_ascii)
-    return total
+    if dense_ascii:
+        return sum(_counted("dense_ascii", message, _dense_ascii_tokens) for message in messages)
+    return sum(_counted("conservative", message, _conservative_tokens) for message in messages)
 
 
 def group_turns(messages: list[dict]) -> list[list[dict]]:
