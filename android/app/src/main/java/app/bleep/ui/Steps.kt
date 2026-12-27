@@ -51,6 +51,13 @@ import app.bleep.text.Markdown
 fun StepsLine(app: Hub, place: Place, bit: Bit.Steps) {
     val colors = look
     val text = buildAnnotatedString {
+        if (bit.words.text.isBlank()) {
+            // Nothing happened, so that is all there is to say.
+            val said = listOf("denied", "failed").filter { state -> bit.parts.any { it.t == Part.TOOL && it.state == state } }
+                .joinToString(", ") { state -> stepNoun(bit.parts, state).let { if (state == "denied") "denied $it" else "$it failed" } }
+            if (said.isEmpty()) append("Waits for you") else withStyle(SpanStyle(color = colors.warn)) { append(said.replaceFirstChar { it.uppercase() }) }
+            return@buildAnnotatedString
+        }
         if (bit.words.failed > 0) withStyle(SpanStyle(color = colors.warn)) { append(if (bit.words.failed == 1) "1 failed" else "${bit.words.failed} failed") }
         if (bit.words.denied > 0) {
             if (length > 0) append(" · ")
