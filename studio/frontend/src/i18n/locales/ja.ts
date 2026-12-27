@@ -4349,6 +4349,21 @@ export const ja = {
       storageClearFailed: "ストレージの消去に失敗しました。{count} 件のチャットが残っている可能性があります。もう一度お試しください。",
       failedToClearChats: "チャットの消去に失敗しました",
     },
+    code: {
+      title: "コード",
+      branches: "ブランチ",
+      prefix: "ブランチの接頭辞",
+      prefixDescription: "モデルが作るブランチの前に付きます。例: {example}",
+      prefixNone: "なし",
+      copies: "別のコピー (worktrees)",
+      copiesDescription: "チャットが専用のブランチで作業するときの2つ目のフォルダーの場所です。",
+      copiesBeside: "プロジェクトの隣",
+      copiesInside: "プロジェクトの中",
+      pulls: "プルリクエスト",
+      archiveDone: "プルリクエストが終わったらチャットをアーカイブ",
+      archiveDoneDescription: "マージまたはクローズされたとき。ピン留めとお気に入りのチャットは残ります。",
+      archivedDone: "プルリクエストが終わり、チャットをアーカイブしました: {name}",
+    },
     data: {
       library: {
         defaultSort: "既定",

@@ -4653,6 +4653,21 @@ export const tr = {
         "Bir depolama temizleme işlemi başarısız oldu; {count} sohbet kalmış olabilir. Lütfen yeniden deneyin.",
       failedToClearChats: "Sohbetler temizlenemedi",
     },
+    code: {
+      title: "Kod",
+      branches: "Dallar",
+      prefix: "Dal ön eki",
+      prefixDescription: "Modelin oluşturduğu dalların başına eklenir, örneğin {example}.",
+      prefixNone: "Yok",
+      copies: "Ayrı kopyalar (worktrees)",
+      copiesDescription: "Bir sohbet kendi dalında çalışırken ikinci klasörün yeri.",
+      copiesBeside: "Projenin yanında",
+      copiesInside: "Projenin içinde",
+      pulls: "Çekme istekleri",
+      archiveDone: "Çekme isteği bitince sohbeti arşivle",
+      archiveDoneDescription: "Birleştirildiğinde veya kapatıldığında. Sabitlenen ve favori sohbetler kalır.",
+      archivedDone: "Çekme isteği bitti, sohbet arşivlendi: {name}",
+    },
     data: {
       library: {
         defaultSort: "Varsayılan",

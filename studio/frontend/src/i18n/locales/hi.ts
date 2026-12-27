@@ -4401,6 +4401,21 @@ export const hi = {
         "एक स्टोरेज साफ़ करना विफल रहा; {count} चैट शेष रह सकती हैं। कृपया पुनः प्रयास करें।",
       failedToClearChats: "चैट साफ़ करने में विफल",
     },
+    code: {
+      title: "कोड",
+      branches: "ब्रांच",
+      prefix: "ब्रांच का उपसर्ग",
+      prefixDescription: "मॉडल की बनाई ब्रांच के आगे लगता है, जैसे {example}।",
+      prefixNone: "कोई नहीं",
+      copies: "अलग कॉपियाँ (worktrees)",
+      copiesDescription: "जब कोई चैट अपनी अलग ब्रांच पर काम करे, तो दूसरा फ़ोल्डर कहाँ बने।",
+      copiesBeside: "प्रोजेक्ट के बगल में",
+      copiesInside: "प्रोजेक्ट के अंदर",
+      pulls: "पुल रिक्वेस्ट",
+      archiveDone: "पुल रिक्वेस्ट पूरी होने पर चैट को संग्रहित करें",
+      archiveDoneDescription: "जब वह मर्ज या बंद हो जाए। पिन की गई और पसंदीदा चैट बनी रहती हैं।",
+      archivedDone: "पुल रिक्वेस्ट पूरी, चैट संग्रहित: {name}",
+    },
     data: {
       library: {
         defaultSort: "डिफ़ॉल्ट",

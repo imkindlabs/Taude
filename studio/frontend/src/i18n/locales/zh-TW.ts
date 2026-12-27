@@ -4468,6 +4468,21 @@ export const zhTW = {
         "清除儲存空間失敗；可能仍剩下 {count} 個聊天。請重試。",
       failedToClearChats: "無法清除聊天",
     },
+    code: {
+      title: "程式碼",
+      branches: "分支",
+      prefix: "分支前綴",
+      prefixDescription: "加在模型建立的分支名稱前面，例如 {example}。",
+      prefixNone: "無",
+      copies: "獨立副本 (worktrees)",
+      copiesDescription: "聊天在自己的分支上工作時，第二個資料夾放在哪裡。",
+      copiesBeside: "專案旁邊",
+      copiesInside: "專案內部",
+      pulls: "提取要求",
+      archiveDone: "提取要求完成後封存聊天",
+      archiveDoneDescription: "合併或關閉後封存。釘選和收藏的聊天會保留。",
+      archivedDone: "提取要求已完成，聊天已封存：{name}",
+    },
     data: {
       library: {
         defaultSort: "預設",

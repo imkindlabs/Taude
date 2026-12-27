@@ -4502,6 +4502,21 @@ export const th = {
         "การล้างพื้นที่จัดเก็บล้มเหลว อาจยังเหลือแชทอยู่ {count} รายการ โปรดลองอีกครั้ง",
       failedToClearChats: "ล้างแชทไม่สำเร็จ",
     },
+    code: {
+      title: "โค้ด",
+      branches: "แบรนช์",
+      prefix: "คำนำหน้าแบรนช์",
+      prefixDescription: "ใส่ไว้หน้าแบรนช์ที่โมเดลสร้าง เช่น {example}",
+      prefixNone: "ไม่มี",
+      copies: "สำเนาแยก (worktrees)",
+      copiesDescription: "ตำแหน่งของโฟลเดอร์ที่สองเมื่อแชททำงานบนแบรนช์ของตัวเอง",
+      copiesBeside: "ข้างโปรเจกต์",
+      copiesInside: "ภายในโปรเจกต์",
+      pulls: "Pull request",
+      archiveDone: "เก็บแชทเข้าคลังเมื่อ pull request เสร็จสิ้น",
+      archiveDoneDescription: "เมื่อรวมหรือปิดแล้ว แชทที่ปักหมุดและแชทโปรดจะยังอยู่",
+      archivedDone: "Pull request เสร็จแล้ว เก็บแชทเข้าคลัง: {name}",
+    },
     data: {
       library: {
         defaultSort: "ค่าเริ่มต้น",

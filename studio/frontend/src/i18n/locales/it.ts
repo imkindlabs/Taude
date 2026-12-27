@@ -4179,6 +4179,21 @@ export const it = {
         "Un'operazione di cancellazione non è riuscita; {count} chat potrebbero rimanere. Riprova.",
       failedToClearChats: "Cancellazione delle chat non riuscita",
     },
+    code: {
+      title: "Codice",
+      branches: "Branch",
+      prefix: "Prefisso dei branch",
+      prefixDescription: "Va davanti ai branch creati da un modello, come {example}.",
+      prefixNone: "Nessuno",
+      copies: "Copie separate (worktrees)",
+      copiesDescription: "Dove va la seconda cartella quando una chat lavora su un branch proprio.",
+      copiesBeside: "Accanto al progetto",
+      copiesInside: "Dentro il progetto",
+      pulls: "Pull request",
+      archiveDone: "Archivia una chat quando la sua pull request è finita",
+      archiveDoneDescription: "Quando viene unita o chiusa. Le chat fissate e preferite restano.",
+      archivedDone: "Pull request finita, chat archiviata: {name}",
+    },
     data: {
       library: {
         defaultSort: "Predefinito",

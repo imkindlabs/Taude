@@ -4463,6 +4463,21 @@ export const he = {
         "ניקוי האחסון נכשל; ייתכן ש-{count} צ'אטים נותרו. אנא נסה שוב.",
       failedToClearChats: "ניקוי הצ'אטים נכשל",
     },
+    code: {
+      title: "קוד",
+      branches: "ענפים",
+      prefix: "קידומת ענף",
+      prefixDescription: "מופיעה לפני הענפים שמודל יוצר, למשל {example}.",
+      prefixNone: "ללא",
+      copies: "עותקים נפרדים (worktrees)",
+      copiesDescription: "היכן תהיה התיקייה השנייה כשצ'אט עובד על ענף משלו.",
+      copiesBeside: "ליד הפרויקט",
+      copiesInside: "בתוך הפרויקט",
+      pulls: "בקשות משיכה",
+      archiveDone: "העברת צ'אט לארכיון כשבקשת המשיכה שלו הסתיימה",
+      archiveDoneDescription: "כשהיא מוזגה או נסגרה. צ'אטים מוצמדים ומועדפים נשארים.",
+      archivedDone: "בקשת המשיכה הסתיימה והצ'אט הועבר לארכיון: {name}",
+    },
     data: {
       library: {
         defaultSort: "ברירת מחדל",

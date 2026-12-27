@@ -4669,6 +4669,21 @@ export const cs = {
         "Vymazání úložiště se nezdařilo; chaty, které možná zůstaly: {count}. Zkuste to prosím znovu.",
       failedToClearChats: "Chaty se nepodařilo vymazat",
     },
+    code: {
+      title: "Kód",
+      branches: "Větve",
+      prefix: "Předpona větve",
+      prefixDescription: "Přidá se před větve, které vytvoří model, například {example}.",
+      prefixNone: "Žádná",
+      copies: "Oddělené kopie (worktrees)",
+      copiesDescription: "Kam přijde druhá složka, když chat pracuje na vlastní větvi.",
+      copiesBeside: "Vedle projektu",
+      copiesInside: "Uvnitř projektu",
+      pulls: "Pull requesty",
+      archiveDone: "Archivovat chat, když je jeho pull request hotový",
+      archiveDoneDescription: "Po sloučení nebo zavření. Připnuté a oblíbené chaty zůstanou.",
+      archivedDone: "Pull request je hotový, chat archivován: {name}",
+    },
     data: {
       library: {
         defaultSort: "Výchozí",

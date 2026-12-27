@@ -13,6 +13,7 @@ export const OWNER_ONLY_SETTINGS_TABS: ReadonlySet<SettingsTab> = new Set<Settin
   "remote-lan",
   "agents",
   "computer-use",
+  "code",
   "debugging",
 ]);
 

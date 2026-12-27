@@ -4694,6 +4694,21 @@ export const pl = {
         "Czyszczenie pamięci nie powiodło się; mogą pozostać czaty (liczba: {count}). Spróbuj ponownie.",
       failedToClearChats: "Nie udało się wyczyścić czatów",
     },
+    code: {
+      title: "Kod",
+      branches: "Gałęzie",
+      prefix: "Przedrostek gałęzi",
+      prefixDescription: "Dodawany przed gałęziami tworzonymi przez model, na przykład {example}.",
+      prefixNone: "Brak",
+      copies: "Osobne kopie (worktrees)",
+      copiesDescription: "Gdzie trafia drugi folder, gdy czat pracuje na własnej gałęzi.",
+      copiesBeside: "Obok projektu",
+      copiesInside: "W projekcie",
+      pulls: "Pull requesty",
+      archiveDone: "Archiwizuj czat, gdy jego pull request jest zakończony",
+      archiveDoneDescription: "Po scaleniu lub zamknięciu. Przypięte i ulubione czaty zostają.",
+      archivedDone: "Pull request zakończony, czat zarchiwizowany: {name}",
+    },
     data: {
       library: {
         defaultSort: "Domyślnie",

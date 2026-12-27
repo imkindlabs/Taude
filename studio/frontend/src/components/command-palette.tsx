@@ -185,6 +185,7 @@ const SETTINGS_TAB_LABELS: Partial<Record<SettingsTab, TranslationKey>> = {
   "keyboard-shortcuts": "settings.tabs.keyboardShortcuts",
   browser: "browser.settingsTitle",
   "computer-use": "computerUse.settings.title",
+  code: "settings.code.title",
   debugging: "settings.tabs.debugging",
   about: "settings.tabs.about",
 };

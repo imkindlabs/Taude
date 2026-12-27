@@ -24,7 +24,7 @@ import { resumesThought } from "@/features/model-picker";
 import { isNpuModelId } from "@/features/npu";
 import { useShortcutLabel } from "@/features/settings";
 import type { ShortcutId } from "@/features/settings";
-import { openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { openPullDialog, usePullOf } from "@/features/github/pull-requests";
 import { PullSign } from "@/features/github/pull-sign";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import { StarPointedIcon, TrashIcon } from "@/lib/hugeicons-derived";
@@ -33,6 +33,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   ArchiveIcon,
+  ArchiveRestoreIcon,
   BubbleChatTemporaryIcon,
   Cancel01Icon,
   Clock01Icon,
@@ -290,7 +291,7 @@ function ChatMenuItems({
   onAddScheduledTask: () => void;
 }) {
   const t = useT();
-  const pull = usePulls((state) => state.byThread[menu.item.id]);
+  const pull = usePullOf(menu.item.id);
   const preStreamRunActive = useSyncExternalStore(
     subscribePreStreamRunReservations,
     () => hasPreStreamRunReservation([menu.item.id]),
@@ -538,8 +539,12 @@ function ChatMenuItems({
       <OpenChatFolderItem item={menu.item} />
       <UploadToChatFolderItem item={menu.item} />
       <DropdownMenuSeparator className="mx-3" />
-      <Item icon={ArchiveIcon} onSelect={menu.archive} shortcut="archiveChat">
-        {t("settings.data.library.archive")}
+      <Item
+        icon={menu.archived ? ArchiveRestoreIcon : ArchiveIcon}
+        onSelect={menu.archive}
+        shortcut={menu.archived ? undefined : "archiveChat"}
+      >
+        {t(menu.archived ? "settings.data.library.unarchive" : "settings.data.library.archive")}
       </Item>
       <Item icon={TrashIcon} onSelect={menu.remove} destructive={true}>
         {t("common.delete")}

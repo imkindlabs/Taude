@@ -39,8 +39,11 @@ export interface Work {
 
 export const isLive = (pull: Pull) => pull.state === "open" || pull.state === "draft";
 
-/** The pull request each chat's work went into. */
-export const usePulls = create<{ byThread: Readonly<Record<string, Pull>> }>(() => ({ byThread: {} }));
+/** The pull request each chat's work went into; null until the server has said. */
+export const usePulls = create<{ byThread: Readonly<Record<string, Pull>> | null }>(() => ({ byThread: null }));
+
+export const usePullOf = (threadId: string | null | undefined): Pull | undefined =>
+  usePulls((state) => (threadId ? state.byThread?.[threadId] : undefined));
 
 const LOOK_AGAIN_MS = 5 * 60_000;
 let counted: number | undefined;
@@ -57,7 +60,7 @@ export async function loadPulls(ended?: string): Promise<void> {
  *  GitHub does not tell when somebody merges. */
 export function notePulls(count: number | undefined): void {
   if (count === undefined) return;
-  const old = Date.now() - lookedAt > LOOK_AGAIN_MS && Object.values(usePulls.getState().byThread).some(isLive);
+  const old = Date.now() - lookedAt > LOOK_AGAIN_MS && Object.values(usePulls.getState().byThread ?? {}).some(isLive);
   if (count === counted && !old) return;
   counted = count;
   void loadPulls().catch(() => undefined);

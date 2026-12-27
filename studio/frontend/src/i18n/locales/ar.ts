@@ -4391,6 +4391,21 @@ export const ar = {
         "فشل مسح أحد مواقع التخزين؛ وقد تبقى محادثات، وعددها {count}. يُرجى إعادة المحاولة.",
       failedToClearChats: "فشل مسح المحادثات",
     },
+    code: {
+      title: "الكود",
+      branches: "الفروع",
+      prefix: "بادئة الفرع",
+      prefixDescription: "توضع أمام الفروع التي ينشئها النموذج، مثل {example}.",
+      prefixNone: "بلا",
+      copies: "نسخ منفصلة (worktrees)",
+      copiesDescription: "مكان المجلد الثاني عندما تعمل محادثة على فرع خاص بها.",
+      copiesBeside: "بجانب المشروع",
+      copiesInside: "داخل المشروع",
+      pulls: "طلبات السحب",
+      archiveDone: "أرشفة المحادثة عند انتهاء طلب السحب الخاص بها",
+      archiveDoneDescription: "عند دمجه أو إغلاقه. تبقى المحادثات المثبتة والمفضلة.",
+      archivedDone: "انتهى طلب السحب وأُرشفت المحادثة: {name}",
+    },
     data: {
       library: {
         defaultSort: "الافتراضي",

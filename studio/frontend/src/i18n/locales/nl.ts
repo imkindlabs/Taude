@@ -4695,6 +4695,21 @@ export const nl = {
         "Wissen van de opslag mislukt; mogelijk resteren {count} chats. Probeer het opnieuw.",
       failedToClearChats: "Kan chats niet wissen",
     },
+    code: {
+      title: "Code",
+      branches: "Branches",
+      prefix: "Branchvoorvoegsel",
+      prefixDescription: "Komt voor de branches die een model maakt, zoals {example}.",
+      prefixNone: "Geen",
+      copies: "Aparte kopieën (worktrees)",
+      copiesDescription: "Waar de tweede map komt als een chat op een eigen branch werkt.",
+      copiesBeside: "Naast het project",
+      copiesInside: "In het project",
+      pulls: "Pull requests",
+      archiveDone: "Chat archiveren als de pull request klaar is",
+      archiveDoneDescription: "Als die is samengevoegd of gesloten. Vastgezette en favoriete chats blijven staan.",
+      archivedDone: "Pull request klaar, chat gearchiveerd: {name}",
+    },
     data: {
       library: {
         defaultSort: "Standaard",

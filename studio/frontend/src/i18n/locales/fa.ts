@@ -4635,6 +4635,21 @@ export const fa = {
         "پاک کردن فضای ذخیره‌سازی ناموفق بود؛ ممکن است {count} گفتگو باقی مانده باشد. لطفاً دوباره تلاش کنید.",
       failedToClearChats: "پاک کردن گفتگوها انجام نشد",
     },
+    code: {
+      title: "کد",
+      branches: "شاخه‌ها",
+      prefix: "پیشوند شاخه",
+      prefixDescription: "جلوی شاخه‌هایی می‌آید که مدل می‌سازد، مانند {example}.",
+      prefixNone: "هیچ",
+      copies: "نسخه‌های جدا (worktrees)",
+      copiesDescription: "وقتی گفتگو روی شاخهٔ خودش کار می‌کند، پوشهٔ دوم کجا برود.",
+      copiesBeside: "کنار پروژه",
+      copiesInside: "داخل پروژه",
+      pulls: "درخواست‌های ادغام",
+      archiveDone: "بایگانی گفتگو پس از پایان درخواست ادغام آن",
+      archiveDoneDescription: "وقتی ادغام یا بسته شود. گفتگوهای سنجاق‌شده و دلخواه می‌مانند.",
+      archivedDone: "درخواست ادغام تمام شد و گفتگو بایگانی شد: {name}",
+    },
     data: {
       library: {
         defaultSort: "پیش‌فرض",

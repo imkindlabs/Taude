@@ -454,6 +454,13 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.sandbox.terminal",
   ],
   "web-search": ["settings.tabs.webSearch"],
+  code: [
+    "settings.code.branches",
+    "settings.code.prefix",
+    "settings.code.copies",
+    "settings.code.pulls",
+    "settings.code.archiveDone",
+  ],
   "computer-use": [
     "computerUse.settings.title",
     "computerUse.settings.control",

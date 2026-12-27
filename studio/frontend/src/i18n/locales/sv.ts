@@ -4560,6 +4560,21 @@ export const sv = {
         "En lagringsrensning misslyckades; {count} chattar kan återstå. Försök igen.",
       failedToClearChats: "Det gick inte att rensa chattarna",
     },
+    code: {
+      title: "Kod",
+      branches: "Grenar",
+      prefix: "Grenprefix",
+      prefixDescription: "Sätts framför grenar som en modell skapar, till exempel {example}.",
+      prefixNone: "Inget",
+      copies: "Separata kopior (worktrees)",
+      copiesDescription: "Var den andra mappen hamnar när en chatt arbetar på en egen gren.",
+      copiesBeside: "Bredvid projektet",
+      copiesInside: "Inuti projektet",
+      pulls: "Pull requests",
+      archiveDone: "Arkivera en chatt när dess pull request är klar",
+      archiveDoneDescription: "När den har slagits samman eller stängts. Fästa chattar och favoriter blir kvar.",
+      archivedDone: "Pull request klar, chatten arkiverad: {name}",
+    },
     data: {
       library: {
         defaultSort: "Standard",

@@ -4325,6 +4325,21 @@ export const zhCN = {
         "某个存储位置清除失败；可能仍有 {count} 个聊天保留。请重试。",
       failedToClearChats: "清除聊天失败",
     },
+    code: {
+      title: "代码",
+      branches: "分支",
+      prefix: "分支前缀",
+      prefixDescription: "加在模型创建的分支名前面，例如 {example}。",
+      prefixNone: "无",
+      copies: "独立副本 (worktrees)",
+      copiesDescription: "聊天在自己的分支上工作时，第二个文件夹放在哪里。",
+      copiesBeside: "项目旁边",
+      copiesInside: "项目内部",
+      pulls: "拉取请求",
+      archiveDone: "拉取请求完成后归档聊天",
+      archiveDoneDescription: "合并或关闭后归档。置顶和收藏的聊天会保留。",
+      archivedDone: "拉取请求已完成，聊天已归档：{name}",
+    },
     data: {
       library: {
         defaultSort: "默认",

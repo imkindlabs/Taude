@@ -34,6 +34,23 @@ function normaliseArchiveUnusedDays(value: unknown): ArchiveUnusedDays {
   return ARCHIVE_UNUSED_DAYS.find((days) => days === value) ?? 0;
 }
 
+/** Beside the project's folder, or in a folder of its own inside it. */
+export type SeparateCopies = "beside" | "inside";
+
+const PREFIX_CHARS = 40;
+
+/** What git and the server take as the first part of a branch name. */
+export function cleanBranchPrefix(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\p{L}\p{N}_/-]/gu, "")
+    .replace(/\/{2,}/g, "/")
+    .slice(0, PREFIX_CHARS)
+    .replace(/^[/-]+|\/+$/g, "");
+}
+
 export interface ChatPreferencesState {
   shareComposerDraft: boolean;
   setShareComposerDraft: (value: boolean) => void;
@@ -52,6 +69,14 @@ export interface ChatPreferencesState {
   /** Days without a new message after which a chat is archived; 0 is never. */
   archiveUnusedDays: ArchiveUnusedDays;
   setArchiveUnusedDays: (value: ArchiveUnusedDays) => void;
+  /** In front of the branches a model makes: `bleep` gives `bleep/fix-login`. Empty is none. */
+  branchPrefix: string;
+  setBranchPrefix: (value: string) => void;
+  separateCopies: SeparateCopies;
+  setSeparateCopies: (value: SeparateCopies) => void;
+  /** Archive a chat once its pull request is merged or closed. */
+  archiveAfterPull: boolean;
+  setArchiveAfterPull: (value: boolean) => void;
   showResponseModel: boolean;
   setShowResponseModel: (value: boolean) => void;
   showLinkPreviews: boolean;
@@ -134,6 +159,12 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
         set({ alwaysDeleteChatFiles }),
       archiveUnusedDays: 0,
       setArchiveUnusedDays: (archiveUnusedDays) => set({ archiveUnusedDays }),
+      branchPrefix: "",
+      setBranchPrefix: (value) => set({ branchPrefix: cleanBranchPrefix(value) }),
+      separateCopies: "beside",
+      setSeparateCopies: (separateCopies) => set({ separateCopies }),
+      archiveAfterPull: false,
+      setArchiveAfterPull: (archiveAfterPull) => set({ archiveAfterPull }),
       showResponseModel: false,
       setShowResponseModel: (showResponseModel) => set({ showResponseModel }),
       showLinkPreviews: true,
@@ -206,6 +237,9 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           confirmDeleteChats: saved?.confirmDeleteChats ?? true,
           alwaysDeleteChatFiles: saved?.alwaysDeleteChatFiles ?? false,
           archiveUnusedDays: normaliseArchiveUnusedDays(saved?.archiveUnusedDays),
+          branchPrefix: cleanBranchPrefix(saved?.branchPrefix),
+          separateCopies: saved?.separateCopies === "inside" ? "inside" : "beside",
+          archiveAfterPull: saved?.archiveAfterPull === true,
           showResponseModel: saved?.showResponseModel ?? false,
           showLinkPreviews: saved?.showLinkPreviews !== false,
           replyTimes: saved?.replyTimes !== false,

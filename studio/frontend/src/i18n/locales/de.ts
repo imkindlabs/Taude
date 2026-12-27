@@ -4442,6 +4442,21 @@ export const de = {
         "Das Löschen aus dem Speicher ist fehlgeschlagen; möglicherweise verbleiben {count} Chats. Bitte erneut versuchen.",
       failedToClearChats: "Chats konnten nicht gelöscht werden",
     },
+    code: {
+      title: "Code",
+      branches: "Branches",
+      prefix: "Branch-Präfix",
+      prefixDescription: "Steht vor den Branches, die ein Modell anlegt, zum Beispiel {example}.",
+      prefixNone: "Keins",
+      copies: "Getrennte Kopien (Worktrees)",
+      copiesDescription: "Wohin der zweite Ordner kommt, wenn ein Chat auf einem eigenen Branch arbeitet.",
+      copiesBeside: "Neben dem Projekt",
+      copiesInside: "Im Projekt",
+      pulls: "Pull-Requests",
+      archiveDone: "Chat archivieren, wenn sein Pull-Request erledigt ist",
+      archiveDoneDescription: "Sobald er zusammengeführt oder geschlossen ist. Angeheftete Chats und Favoriten bleiben.",
+      archivedDone: "Pull-Request erledigt, Chat archiviert: {name}",
+    },
     data: {
       library: {
         defaultSort: "Standard",

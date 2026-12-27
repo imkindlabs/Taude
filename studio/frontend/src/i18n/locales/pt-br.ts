@@ -4409,6 +4409,21 @@ export const ptBR = {
         "Falha ao limpar o armazenamento; {count} chats podem ter restado. Por favor, tente novamente.",
       failedToClearChats: "Falha ao limpar os chats",
     },
+    code: {
+      title: "Código",
+      branches: "Branches",
+      prefix: "Prefixo de branch",
+      prefixDescription: "Fica antes das branches que um modelo cria, como {example}.",
+      prefixNone: "Nenhum",
+      copies: "Cópias separadas (worktrees)",
+      copiesDescription: "Onde fica a segunda pasta quando um chat trabalha em uma branch própria.",
+      copiesBeside: "Ao lado do projeto",
+      copiesInside: "Dentro do projeto",
+      pulls: "Pull requests",
+      archiveDone: "Arquivar um chat quando o pull request dele terminar",
+      archiveDoneDescription: "Quando for mesclado ou fechado. Chats fixados e favoritos ficam.",
+      archivedDone: "Pull request terminado, chat arquivado: {name}",
+    },
     data: {
       library: {
         defaultSort: "Padrão",

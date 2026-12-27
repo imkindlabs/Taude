@@ -30,6 +30,7 @@ export const SETTINGS_TABS = [
   "keyboard-shortcuts",
   "browser",
   "computer-use",
+  "code",
   "debugging",
   "about",
 ] as const;

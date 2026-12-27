@@ -3,6 +3,7 @@
 
 import json
 import subprocess
+from pathlib import Path
 
 import httpx
 import pytest
@@ -415,3 +416,37 @@ def test_the_window_hears_of_pull_requests(github, branch):
     told = client.get("/api/chat/pulls").json()["t1"]
     assert (told["number"], told["state"], told["added"]) == (made["number"], "open", 3)
     assert "looked_at" not in told
+
+
+# --- Settings > Code ----------------------------------------------------------------------------
+
+
+def choose(**changes):
+    from utils.device_sync_settings import update_client_preferences
+
+    update_client_preferences({"chat": changes})
+
+
+def test_a_model_s_branch_gets_the_prefix(github, branch):
+    assert "Created fix-login" in ask(branch, "create_branch", branch = "fix-login")
+    choose(branchPrefix = "bleep")
+    assert "Created bleep/fix-prices" in ask(branch, "create_branch", branch = "fix-prices")
+    # A name that has a first part of its own stays as it was asked for.
+    assert "Created docs/readme" in ask(branch, "create_branch", branch = "docs/readme")
+
+
+def test_a_separate_copy_goes_where_the_setting_says(github, branch):
+    with project_git.writing(str(branch)) as repo:
+        beside = Path(project_git.add_worktree(repo, "one")["path"])
+    assert beside.parent == branch.parent / f"{branch.name}-worktrees"
+    choose(separateCopies = "inside")
+    before = project_git.state(str(branch))["changed"]
+    with project_git.writing(str(branch)) as repo:
+        inside = [Path(project_git.add_worktree(repo, name)["path"]) for name in ("two", "three")]
+    assert [path.parent for path in inside] == [branch / ".bleep" / "worktrees"] * 2
+    assert project_git.state(str(branch))["changed"] == before, "the copies must not show up as changes"
+    assert project_git.state(str(inside[0]))["branch"] == "two"
+    for left, path in ((True, inside[0]), (False, inside[1])):
+        with project_git.writing(str(path)) as repo:
+            project_git.remove_worktree(repo)
+        assert not path.exists() and (branch / ".bleep").exists() == left

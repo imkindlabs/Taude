@@ -378,9 +378,10 @@ def _pull(call: _Call) -> str:
 
 
 def _create_branch(call: _Call) -> str:
-    from core import project_git
+    from core import code_choices, project_git
+    name = code_choices.with_prefix(call.needed("branch", "What is it called?"))
     with call.writing() as repo:
-        made = project_git.switch(repo, call.needed("branch", "What is it called?"), create = True)
+        made = project_git.switch(repo, name, create = True)
     return f"Created {made['branch']} and switched to it."
 
 

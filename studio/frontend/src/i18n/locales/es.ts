@@ -4432,6 +4432,21 @@ export const es = {
         "Falló un borrado del almacenamiento; pueden quedar {count} chats. Inténtalo de nuevo.",
       failedToClearChats: "No se pudieron borrar los chats",
     },
+    code: {
+      title: "Código",
+      branches: "Ramas",
+      prefix: "Prefijo de rama",
+      prefixDescription: "Va delante de las ramas que crea un modelo, como {example}.",
+      prefixNone: "Ninguno",
+      copies: "Copias separadas (worktrees)",
+      copiesDescription: "Dónde va la segunda carpeta cuando un chat trabaja en su propia rama.",
+      copiesBeside: "Junto al proyecto",
+      copiesInside: "Dentro del proyecto",
+      pulls: "Pull requests",
+      archiveDone: "Archivar un chat cuando termine su pull request",
+      archiveDoneDescription: "Cuando se fusiona o se cierra. Los chats fijados y favoritos se quedan.",
+      archivedDone: "Pull request terminada, chat archivado: {name}",
+    },
     data: {
       library: {
         defaultSort: "Predeterminado",

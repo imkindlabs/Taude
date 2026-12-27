@@ -4413,6 +4413,21 @@ export const en = {
         "A storage clear failed; {count} chats may remain. Please retry.",
       failedToClearChats: "Failed to clear chats",
     },
+    code: {
+      title: "Code",
+      branches: "Branches",
+      prefix: "Branch prefix",
+      prefixDescription: "Put in front of the branches a model makes, as in {example}.",
+      prefixNone: "None",
+      copies: "Separate copies (worktrees)",
+      copiesDescription: "Where the second folder goes when a chat works on a branch of its own.",
+      copiesBeside: "Next to the project",
+      copiesInside: "Inside the project",
+      pulls: "Pull requests",
+      archiveDone: "Archive a chat when its pull request is done",
+      archiveDoneDescription: "When it is merged or closed. Pinned and favorite chats stay.",
+      archivedDone: "Pull request done, chat archived: {name}",
+    },
     data: {
       library: {
         defaultSort: "Default",

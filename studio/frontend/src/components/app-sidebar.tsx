@@ -67,6 +67,9 @@ import {
 import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-chats";
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
+import { useArchiveMerged } from "@/features/chat/hooks/use-archive-merged";
+import { useArchivedItem } from "@/features/chat/hooks/use-archived-item";
+import { unarchiveChatItem } from "@/features/chat/hooks/use-chat-sidebar-items";
 import { useArchiveUnused } from "@/features/chat/hooks/use-archive-unused";
 import { openExternalLink } from "@/lib/open-link";
 import { type Pull, openPullDialog, usePulls } from "@/features/github/pull-requests";
@@ -2213,8 +2216,9 @@ export function AppSidebar() {
       undefined
     : undefined;
   useArchiveUnused(activeThreadId);
+  useArchiveMerged(pinnedIdSet, activeThreadId);
   const pullByThread = usePulls((s) => s.byThread);
-  const pullOf = (item: SidebarItem): Pull | undefined => pullByThread[item.id];
+  const pullOf = (item: SidebarItem): Pull | undefined => pullByThread?.[item.id];
   const openPull = (item: SidebarItem, pull: Pull) =>
     item.projectId
       ? openPullDialog({ projectId: item.projectId, threadId: item.id })
@@ -4703,10 +4707,14 @@ export function AppSidebar() {
     return () => setOpenChatItem(null);
   }, []);
 
-  const activeChatItem = useMemo(
+  const listedActiveItem = useMemo(
     () => allChatItems.find((item) => item.id === activeThreadId) ?? null,
     [allChatItems, activeThreadId],
   );
+  const archivedActiveItem = useArchivedItem(
+    !listedActiveItem && chatRowLists.active?.loaded && !unsavedActiveId ? activeThreadId : undefined,
+  );
+  const activeChatItem = listedActiveItem ?? archivedActiveItem;
   const withActiveChat = (fn: (item: SidebarItem) => void) => {
     if (!activeChatItem) {
       toast.info("Open a chat first");
@@ -4877,7 +4885,8 @@ export function AppSidebar() {
         copyMarkdown: () => void copyChatItemAsMarkdown(item),
         copySessionId: () => void copyChatSessionId(item),
         copyLink: () => void copyLinkToChat(item),
-        archive: () => void handleArchiveThread(item),
+        archived: !listedActiveItem,
+        archive: () => void (listedActiveItem ? handleArchiveThread(item) : unarchiveChatItem(item)),
         sleep: sleepSupported
           ? {
               generating: item.type === "single" && generating,

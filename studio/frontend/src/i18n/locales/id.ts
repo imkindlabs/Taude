@@ -4653,6 +4653,21 @@ export const id = {
         "Penghapusan penyimpanan gagal; {count} chat mungkin tersisa. Silakan coba lagi.",
       failedToClearChats: "Gagal menghapus chat",
     },
+    code: {
+      title: "Kode",
+      branches: "Cabang",
+      prefix: "Awalan cabang",
+      prefixDescription: "Diletakkan di depan cabang yang dibuat model, seperti {example}.",
+      prefixNone: "Tidak ada",
+      copies: "Salinan terpisah (worktrees)",
+      copiesDescription: "Letak folder kedua saat obrolan bekerja di cabangnya sendiri.",
+      copiesBeside: "Di samping proyek",
+      copiesInside: "Di dalam proyek",
+      pulls: "Pull request",
+      archiveDone: "Arsipkan obrolan saat pull request-nya selesai",
+      archiveDoneDescription: "Saat digabung atau ditutup. Obrolan yang disematkan dan favorit tetap ada.",
+      archivedDone: "Pull request selesai, obrolan diarsipkan: {name}",
+    },
     data: {
       library: {
         defaultSort: "Default",

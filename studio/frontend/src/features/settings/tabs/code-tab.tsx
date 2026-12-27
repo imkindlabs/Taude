@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import { type ReactElement, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { cleanBranchPrefix, type SeparateCopies, useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
+import { useT } from "@/i18n";
+import { SettingsRow } from "../components/settings-row";
+import { SettingsSection } from "../components/settings-section";
+
+export function CodeTab(): ReactElement {
+  const t = useT();
+  const { separateCopies, setSeparateCopies, archiveAfterPull, setArchiveAfterPull } = useChatPreferencesStore();
+  return (
+    <div className="flex flex-col gap-6">
+      <SettingsSection title={t("settings.code.branches")}>
+        <BranchPrefix />
+        <SettingsRow label={t("settings.code.copies")} description={t("settings.code.copiesDescription")}>
+          <Select value={separateCopies} onValueChange={(value) => setSeparateCopies(value as SeparateCopies)}>
+            <SelectTrigger size="sm" aria-label={t("settings.code.copies")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="beside">{t("settings.code.copiesBeside")}</SelectItem>
+              <SelectItem value="inside">{t("settings.code.copiesInside")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+      </SettingsSection>
+      <SettingsSection title={t("settings.code.pulls")}>
+        <SettingsRow label={t("settings.code.archiveDone")} description={t("settings.code.archiveDoneDescription")}>
+          <Switch
+            checked={archiveAfterPull}
+            onCheckedChange={setArchiveAfterPull}
+            aria-label={t("settings.code.archiveDone")}
+          />
+        </SettingsRow>
+      </SettingsSection>
+    </div>
+  );
+}
+
+function BranchPrefix() {
+  const t = useT();
+  const saved = useChatPreferencesStore((state) => state.branchPrefix);
+  const save = useChatPreferencesStore((state) => state.setBranchPrefix);
+  const [text, setText] = useState(saved);
+  const keep = () => {
+    save(text);
+    setText(cleanBranchPrefix(text));
+  };
+  return (
+    <SettingsRow
+      label={t("settings.code.prefix")}
+      description={t("settings.code.prefixDescription", { example: `${cleanBranchPrefix(text) || "bleep"}/fix-login` })}
+    >
+      <Input
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={keep}
+        onKeyDown={(event) => event.key === "Enter" && keep()}
+        placeholder={t("settings.code.prefixNone")}
+        maxLength={40}
+        spellCheck={false}
+        aria-label={t("settings.code.prefix")}
+        className="h-8 w-44"
+      />
+    </SettingsRow>
+  );
+}

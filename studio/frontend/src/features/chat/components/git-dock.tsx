@@ -12,7 +12,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { isLive, openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { isLive, openPullDialog, usePullOf } from "@/features/github/pull-requests";
 import { PullSign } from "@/features/github/pull-sign";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -343,7 +343,7 @@ function SyncButton({
   const step = syncStep(state);
   const { branch, head, ahead, behind, incoming } = state;
   const threadId = useChatRuntimeStore((store) => store.activeThreadId);
-  const pull = usePulls((store) => (threadId ? store.byThread[threadId] : undefined));
+  const pull = usePullOf(threadId);
   if (!step && pull && pull.head === branch && (isLive(pull) || (pull.state === "merged" && pull.sha === state.head)))
     return (
       <Button

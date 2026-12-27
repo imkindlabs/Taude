@@ -4650,6 +4650,21 @@ export const vi = {
         "Xóa bộ nhớ lưu trữ thất bại; có thể còn lại {count} cuộc trò chuyện. Vui lòng thử lại.",
       failedToClearChats: "Không thể xóa cuộc trò chuyện",
     },
+    code: {
+      title: "Mã",
+      branches: "Nhánh",
+      prefix: "Tiền tố nhánh",
+      prefixDescription: "Đặt trước các nhánh do mô hình tạo, ví dụ {example}.",
+      prefixNone: "Không có",
+      copies: "Bản sao riêng (worktrees)",
+      copiesDescription: "Nơi đặt thư mục thứ hai khi một cuộc trò chuyện làm việc trên nhánh riêng.",
+      copiesBeside: "Bên cạnh dự án",
+      copiesInside: "Bên trong dự án",
+      pulls: "Pull request",
+      archiveDone: "Lưu trữ cuộc trò chuyện khi pull request của nó hoàn tất",
+      archiveDoneDescription: "Khi được hợp nhất hoặc đóng. Cuộc trò chuyện đã ghim và yêu thích vẫn ở lại.",
+      archivedDone: "Pull request đã xong, đã lưu trữ cuộc trò chuyện: {name}",
+    },
     data: {
       library: {
         defaultSort: "Mặc định",

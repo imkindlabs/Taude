@@ -32,6 +32,7 @@ import {
   CancelCircleIcon,
   CloudIcon,
   ComputerTerminal01Icon,
+  SourceCodeIcon,
   DatabaseSettingIcon,
   EnergyRectangleIcon,
   InternetIcon,
@@ -103,6 +104,7 @@ const TAB_LOADERS = {
   resources: () =>
     import("./tabs/resources-tab").then((m) => ({ default: m.ResourcesTab })),
   chat: () => import("./tabs/chat-tab").then((m) => ({ default: m.ChatTab })),
+  code: () => import("./tabs/code-tab").then((m) => ({ default: m.CodeTab })),
   characters: () =>
     import("./tabs/characters-tab").then((m) => ({ default: m.CharactersTab })),
   assistants: () =>
@@ -315,6 +317,11 @@ const TABS: TabDef[] = [
     icon: MessageCircleIcon,
   },
   {
+    id: "code",
+    labelKey: "settings.code.title",
+    icon: SourceCodeIcon,
+  },
+  {
     id: "personalization",
     labelKey: "settings.tabs.personalization",
     icon: PersonalizationIcon,
@@ -435,6 +442,7 @@ export const SETTINGS_NAV_GROUPS: {
       "appearance",
       "resources",
       "chat",
+      "code",
       "personalization",
       "voice",
       "web-search",
@@ -785,6 +793,7 @@ export function SettingsDialog() {
     appearance: null,
     resources: null,
     chat: null,
+    code: null,
     characters: null,
     assistants: null,
     personalization: null,

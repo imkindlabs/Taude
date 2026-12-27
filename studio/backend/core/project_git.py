@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from typing import Iterable, Optional
 from urllib.parse import unquote
 
-from core import project_files
+from core import code_choices, project_files
 from core.project_files import ProjectPathError, _hidden_name, _worktree_args, relative_parts
 
 LOCAL_SECONDS = 120.0
@@ -1413,6 +1413,32 @@ def _main_folder(repo: Repo) -> str:
     return os.path.dirname(repo.common)
 
 
+_INSIDE = (".bleep", "worktrees")
+
+
+def _leave_out(folder: str) -> None:
+    """Keeps copies inside a project out of its commits, without touching the project's own rules."""
+    try:
+        with open(os.path.join(folder, ".gitignore"), "x", encoding = "utf-8") as rule:
+            rule.write("*\n")
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        raise GitRefused("failed", str(exc)) from exc
+
+
+def _tidy(folder: str) -> None:
+    """Takes away the folder the copies were in once the last one is gone."""
+    with suppress(OSError):
+        if os.path.normcase(folder).endswith(os.path.normcase(os.path.join(*_INSIDE))):
+            if os.listdir(folder) != [".gitignore"]:
+                return
+            os.remove(os.path.join(folder, ".gitignore"))
+            os.rmdir(folder)
+            folder = os.path.dirname(folder)
+        os.rmdir(folder)
+
+
 def add_worktree(repo: Repo, branch: str) -> dict:
     _checkout_ready(repo)
     branch = _checked_name(repo, branch)
@@ -1423,7 +1449,8 @@ def add_worktree(repo: Repo, branch: str) -> dict:
         _run(repo, "worktree", "remove", there)
     main = _main_folder(repo)
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", branch).strip(".-")[:60] or "worktree"
-    parent = f"{main}-worktrees"
+    inside = code_choices.copies_inside()
+    parent = os.path.join(main, *_INSIDE) if inside else f"{main}-worktrees"
     path = os.path.join(parent, slug)
     number = 2
     while os.path.lexists(path):
@@ -1434,6 +1461,8 @@ def add_worktree(repo: Repo, branch: str) -> dict:
         os.makedirs(parent, exist_ok = True)
     except OSError as exc:
         raise GitRefused("failed", str(exc)) from exc
+    if inside:
+        _leave_out(parent)
     start = "HEAD"
     remote = _push_remote(repo, branch)
     if new and remote and _ref_exists(repo, f"refs/remotes/{remote}/{branch}"):
@@ -1467,10 +1496,7 @@ def remove_worktree(repo: Repo, forget_branch: Optional[str] = None) -> None:
     _run(main, "worktree", "remove", repo.root, timeout = CHECKOUT_SECONDS)
     if forget_branch:
         _run(main, "branch", "-q", "-D", "--", forget_branch, check = False)
-    try:
-        os.rmdir(os.path.dirname(repo.root))
-    except OSError:
-        pass
+    _tidy(os.path.dirname(repo.root))
 
 
 def _read(

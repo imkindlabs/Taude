@@ -4365,6 +4365,21 @@ export const ko = {
         "저장소 지우기에 실패했습니다. {count}개의 채팅이 남아 있을 수 있습니다. 다시 시도하세요.",
       failedToClearChats: "채팅 지우기에 실패했습니다",
     },
+    code: {
+      title: "코드",
+      branches: "브랜치",
+      prefix: "브랜치 접두사",
+      prefixDescription: "모델이 만드는 브랜치 앞에 붙습니다. 예: {example}",
+      prefixNone: "없음",
+      copies: "별도 사본(worktrees)",
+      copiesDescription: "채팅이 자체 브랜치에서 작업할 때 두 번째 폴더가 놓일 위치입니다.",
+      copiesBeside: "프로젝트 옆",
+      copiesInside: "프로젝트 안",
+      pulls: "풀 리퀘스트",
+      archiveDone: "풀 리퀘스트가 끝나면 채팅 보관",
+      archiveDoneDescription: "병합되거나 닫힐 때입니다. 고정한 채팅과 즐겨찾기 채팅은 남습니다.",
+      archivedDone: "풀 리퀘스트가 끝나 채팅을 보관했습니다: {name}",
+    },
     data: {
       library: {
         defaultSort: "기본값",

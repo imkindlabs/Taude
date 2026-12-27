@@ -4441,6 +4441,21 @@ export const fr = {
         "Un effacement du stockage a échoué ; {count} discussions peuvent rester. Veuillez réessayer.",
       failedToClearChats: "Échec de l'effacement des discussions",
     },
+    code: {
+      title: "Code",
+      branches: "Branches",
+      prefix: "Préfixe de branche",
+      prefixDescription: "Placé devant les branches créées par un modèle, comme {example}.",
+      prefixNone: "Aucun",
+      copies: "Copies séparées (worktrees)",
+      copiesDescription: "Emplacement du second dossier quand une discussion travaille sur sa propre branche.",
+      copiesBeside: "À côté du projet",
+      copiesInside: "Dans le projet",
+      pulls: "Pull requests",
+      archiveDone: "Archiver une discussion quand sa pull request est terminée",
+      archiveDoneDescription: "Une fois fusionnée ou fermée. Les discussions épinglées et favorites restent.",
+      archivedDone: "Pull request terminée, discussion archivée : {name}",
+    },
     data: {
       library: {
         defaultSort: "Par défaut",

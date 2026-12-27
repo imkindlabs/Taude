@@ -13,7 +13,7 @@ import { useBrowserStore } from "@/features/browser";
 import { triggerShortcut } from "@/features/settings";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { useT } from "@/i18n";
-import { isLive, openPullDialog, usePulls } from "@/features/github/pull-requests";
+import { isLive, openPullDialog, usePullOf } from "@/features/github/pull-requests";
 import { PullSign } from "@/features/github/pull-sign";
 import { openLink } from "@/lib/open-link";
 import { cn } from "@/lib/utils";
@@ -440,7 +440,7 @@ function GitSection({ onClose }: { onClose: () => void }) {
   const known = projects.find(({ id }) => id === projectId)?.workingFolderBranch;
   const { state } = useGitState(known ? projectId : null, String(turns));
   const threadId = useChatRuntimeStore((store) => store.activeThreadId);
-  const pull = usePulls((store) => (threadId ? store.byThread[threadId] : undefined));
+  const pull = usePullOf(threadId);
   const branch = state?.branch ?? known;
   if (!branch) return null;
   const counts = [
