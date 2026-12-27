@@ -239,8 +239,9 @@ def _details(metadata: dict, fold: Optional[RunFold], running: bool) -> dict:
             out["thought"] = out["thought"] or sum(fold.reasoning_durations)
         if fold.error:
             out["error"] = fold.error[:600]
-        if fold.context:
-            out["used"] = fold.context.get("context_tokens") or out["used"]
+        # A model server of one's own says no more than its totals.
+        size = (fold.context or {}).get("context_tokens") or used.get("context_tokens")
+        out["used"] = size or out["used"] or used.get("total_tokens")
     return {key: value for key, value in out.items() if value not in (None, "")}
 
 

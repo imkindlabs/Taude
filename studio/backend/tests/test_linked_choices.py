@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from core.linked_devices import overview, turns
+from core.linked_devices.folding import RunFold
 from core.linked_devices.view import message_view
 from routes import linked_devices as routes
 from storage import linked_devices_db as devices
@@ -299,3 +300,14 @@ def test_a_search_shows_words_and_still_finds_marked_names():
     assert _around(saved, ["balance"]) == "Year · Balance See __init__ and kwargs."
     assert "`**kwargs`" in _around(saved, ["**kwargs"])
     assert _around(saved, ["type"]) is None
+
+
+def test_how_full_a_chat_is_comes_from_the_totals_when_nothing_better_is_known():
+    message = {"id": "a", "threadId": "t", "role": "assistant", "content": [], "createdAt": 1}
+    fold = RunFold()
+    fold.usage = {"prompt_tokens": 41_200, "completion_tokens": 900, "total_tokens": 42_100}
+    assert message_view(message, fold = fold)["info"]["used"] == 42_100
+    counted = {**message, "metadata": {"contextUsage": {"contextTokens": 40_000}}}
+    assert message_view(counted, fold = fold)["info"]["used"] == 40_000
+    fold.context = {"context_tokens": 39_000}
+    assert message_view(counted, fold = fold)["info"]["used"] == 39_000
