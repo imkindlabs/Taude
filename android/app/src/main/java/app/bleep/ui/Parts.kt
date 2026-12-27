@@ -111,8 +111,15 @@ fun Words(
     align: TextAlign = TextAlign.Unspecified,
 ) = BasicText(
     text, modifier, style.copy(color = color, textAlign = align), maxLines = lines,
-    overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+    overflow = when {
+        lines == Int.MAX_VALUE -> TextOverflow.Clip
+        // "Plan the trip (2)": the end is what tells a branch from its chat.
+        lines == 1 && text.endsWith(')') && NUMBERED.containsMatchIn(text) -> TextOverflow.MiddleEllipsis
+        else -> TextOverflow.Ellipsis
+    },
 )
+
+private val NUMBERED = Regex(""" \(\d{1,3}\)$""")
 
 @Composable
 fun Words(

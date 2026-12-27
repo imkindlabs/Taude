@@ -3,6 +3,10 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -134,7 +138,8 @@ val stage: Stage @Composable get() = LocalStage.current
 @Composable
 fun Staged(on: Stage, content: @Composable () -> Unit) = androidx.compose.runtime.CompositionLocalProvider(LocalStage provides on) {
     Box(Modifier.fillMaxSize()) {
-        content()
+        // A real keyboard stays with what lies on top and never reaches the page under it.
+        Box(Modifier.fillMaxSize().focusProperties { onEnter = { if (on.covered) cancelFocusChange() } }.focusGroup()) { content() }
         on.layers.toList().forEach { layer -> key(layer) { layer.content(layer) } }
         NoticeBox(on, Modifier.align(Alignment.TopCenter))
     }
@@ -274,6 +279,7 @@ fun WindowTitle(text: String) = Words(text, Modifier.padding(start = 16.dp, top 
  * A sheet from the bottom. It opens as high as its content, at most half the screen, and can be pulled to
  * full height or down to close. The hand can let go anywhere.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Sheet(
     layer: Layer,
@@ -294,7 +300,9 @@ fun Sheet(
         var tall by remember { mutableFloatStateOf(0f) }
         // How much of the sheet shows, in pixels.
         val shown = remember { Animatable(0f) }
-        val rest = if (full) whole else minOf(tall, screen * 0.58f)
+        // The keyboard comes on top of that, or it would lie over the buttons at the end.
+        val keyboard = WindowInsets.imeAnimationTarget.getBottom(density)
+        val rest = if (full) whole else minOf(tall, screen * 0.58f + keyboard, whole)
         LaunchedEffect(layer.open, rest, whole) {
             if (!layer.open) {
                 shown.animateTo(0f, spring(1f, 900f))

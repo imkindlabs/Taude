@@ -3,6 +3,8 @@
 
 package app.bleep.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.SizeTransform
 import app.bleep.data.ThreadProject
 import app.bleep.data.Picture
@@ -280,6 +282,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, wide: andro
     is Bit.Now -> NowLine(bit)
     is Bit.End -> EndLine(app, place, bit, mode)
     is Bit.Wrong -> WrongCard(app, place, bit)
+    is Bit.Open -> OpenLine(app, place, bit)
 }
 
 // --- What the person wrote ---------------------------------------------------------------------------
@@ -383,8 +386,10 @@ fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, c
 @Composable
 private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
     val text = remember { TextFieldState(bit.message.text) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Sheet(layer, "Change and send again") {
-        Field(text, "Your message", Modifier.fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
+        Field(text, "Your message", Modifier.weight(1f, fill = false).focusRequester(focus).fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
         Words("The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
         WideButton("Send", {
             layer.close()
@@ -484,6 +489,20 @@ fun again(app: Hub, place: Place, question: String) = app.act {
 
 /** Sends [words] without touching what stands in the box. */
 fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(words))
+
+/** Comes a moment late: between a message and its answer the chat looks like this too. */
+@Composable
+private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(1_500); late = true }
+    AnimatedVisibility(late && remote?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Words("Not answered yet", Modifier.weight(1f, fill = false), Type.small, look.soft)
+            Tap("Answer now") { again(app, place, bit.question) }
+        }
+    }
+}
 
 @Composable
 private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {

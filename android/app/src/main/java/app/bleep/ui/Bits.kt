@@ -29,6 +29,8 @@ sealed interface Bit {
     data class Plan(override val key: String, val items: List<Todo>) : Bit
     data class Now(val message: Message, val step: Part?, val writing: Boolean) : Bit { override val key get() = "now-${message.id}" }
     data class End(val message: Message, val question: String?, val last: Boolean, val sources: List<Part>) : Bit { override val key get() = "end-${message.id}" }
+    /** The chat ends with a question nobody answered: branched there, or cut off before the first word. */
+    data class Open(val question: String) : Bit { override val key get() = "open-$question" }
     data class Wrong(val message: Message, val question: String?, val text: String, val last: Boolean) : Bit { override val key get() = "wrong-${message.id}" }
 }
 
@@ -60,7 +62,9 @@ class Bits {
         val known = talk.messages.mapTo(HashSet()) { it.id }
         val waiting = talk.queue.mapTo(HashSet()) { it.id }
         // One that has to wait anyway shows in the queue as soon as the computer has it.
-        going.filter { it.turn.messageId !in known && it.turn.messageId !in waiting }.forEach { out += Bit.Going(it) }
+        val leaving = going.filter { it.turn.messageId !in known && it.turn.messageId !in waiting }
+        leaving.forEach { out += Bit.Going(it) }
+        if (leaving.isEmpty() && talk.run == null && talk.queue.isEmpty()) talk.messages.lastOrNull()?.takeIf { it.mine }?.let { out += Bit.Open(it.id) }
         return out
     }
 
