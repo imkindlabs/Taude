@@ -88,7 +88,8 @@ def _tool(part: dict, running: bool) -> dict:
         view["pictures"] = pictures[:12]
     if outcome:
         view["state"] = "denied"
-    elif part.get("toolApprovalId") and part.get("result") is None:
+    elif running and part.get("toolApprovalId") and part.get("result") is None:
+        # An answer that was stopped waits for nobody, though its message still names the question.
         view["state"] = "ask"
         view["ask"] = part["toolApprovalId"]
         if isinstance(part.get("sandboxPaths"), dict):

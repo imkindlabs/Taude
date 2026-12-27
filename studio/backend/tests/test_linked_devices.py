@@ -938,3 +938,22 @@ def test_the_list_says_that_an_answer_was_stopped():
     # The way chat_generation_runs_db marks it.
     assert row({"incomplete": {"reason": "cancelled"}})["stopped"] is True
     assert "stopped" not in row({"incomplete": {"reason": "length"}})
+
+
+def test_a_stopped_answer_asks_nothing_any_more():
+    from core.linked_devices import view
+
+    message = {
+        "id": "answer-0001", "threadId": "chat-0001", "role": "assistant", "createdAt": 1,
+        "metadata": {"incomplete": {"reason": "cancelled"}},
+        "content": [
+            {
+                "type": "tool-call", "toolCallId": "c0", "toolName": "terminal",
+                "args": {"command": "type cart.py"}, "toolApprovalId": "ask-0001",
+            }
+        ],
+    }
+    [waiting] = view.message_view(message, running = True)["parts"]
+    assert (waiting["state"], waiting["ask"]) == ("ask", "ask-0001")
+    [over] = view.message_view(message)["parts"]
+    assert over["state"] == "stopped" and "ask" not in over
