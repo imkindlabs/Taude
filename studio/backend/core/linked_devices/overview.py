@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any, AsyncIterator, Optional
 
@@ -360,6 +360,20 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
     return {key: value for key, value in head.items() if value is not None}
 
 
+CLOSED = "Bleep on your computer was closed or restarted while this was being written."
+
+
+@lru_cache(maxsize = 200)
+def _why_failed(run_id: str) -> Optional[str]:
+    """What a finished run wrote down about its end. The message itself only says that there was one."""
+    from storage import chat_generation_runs_db as runs
+
+    run = runs.get_run(run_id)
+    if run is None:
+        return None
+    return CLOSED if run.get("finishReason") == "interrupted" else run.get("error")
+
+
 def thread_views(thread_id: str, watch: RunWatch) -> tuple[list[dict], Optional[dict]]:
     """The branch on screen, oldest first, and the run still writing to it."""
     from core.scheduled_tasks.scheduler import _shown_branch
@@ -380,6 +394,11 @@ def thread_views(thread_id: str, watch: RunWatch) -> tuple[list[dict], Optional[
         if fold is not None:
             message = {**message, "content": fold.content() or message.get("content")}
         shown = view.message_view(message, fold = fold, running = running)
+        if shown.get("failed") and "error" not in shown.get("info", {}):
+            of = (message.get("metadata") or {}).get("generationRunId")
+            why = _why_failed(of) if isinstance(of, str) else None
+            if why:
+                shown["info"] = {**shown.get("info", {}), "error": why[:600]}
         if running:
             # What a phone names to stop it.
             shown["run"] = active["id"]

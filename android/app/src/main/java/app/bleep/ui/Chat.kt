@@ -543,7 +543,11 @@ private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.
         Words("This answer failed", Modifier.padding(start = 10.dp), Type.label, look.warn)
     }
     Words(bit.text, Modifier.padding(top = 6.dp), Type.small, lines = 8)
-    if (bit.question != null && remote?.mayWrite == true) WideButton("Try again", { again(app, place, bit.question) }, Modifier.padding(top = 12.dp), height = 44.dp)
+    if (bit.question != null && remote?.mayWrite == true) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
+        // What it already wrote or did stays in the chat, so it can pick up from there.
+        if (bit.last && bit.message.parts.any { it.t == Part.TEXT && it.x.isNotBlank() || it.t == Part.TOOL }) WideButton("Go on", { say(app, place, "Go on where you stopped.") }, kind = Look3.MAIN, height = 44.dp)
+        WideButton("Try again", { again(app, place, bit.question) }, height = 44.dp)
+    }
 }
 
 @Composable

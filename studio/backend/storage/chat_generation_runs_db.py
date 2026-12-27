@@ -1157,7 +1157,7 @@ def wait_for_events(
 
 
 def reconcile_runs(
-    *, error: str = "Unsloth restarted during generation", stale_after_ms: int | None = None
+    *, error: str = "Bleep restarted during generation", stale_after_ms: int | None = None
 ) -> list[str]:
     """Without stale_after_ms all active runs settle, else only stale-lease runs; partial output survives since content and event log are never rewritten."""
     conn = _connect()
@@ -1214,5 +1214,5 @@ def reconcile_runs(
         conn.close()
 
 
-def reconcile_orphaned_runs(error: str = "Unsloth restarted during generation") -> int:
+def reconcile_orphaned_runs(error: str = "Bleep restarted during generation") -> int:
     return len(reconcile_runs(error = error))

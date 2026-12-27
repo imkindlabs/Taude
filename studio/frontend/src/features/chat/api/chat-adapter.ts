@@ -8155,7 +8155,7 @@ export function createOpenAIStreamAdapter(
                 throw new ChatGenerationTerminalError(
                   "failed",
                   generationRun?.error ||
-                    "The Unsloth backend restarted during generation.",
+                    "Bleep restarted while this was being written.",
                 );
               }
               if (generationStatus === "cancelled" && !runSignal.aborted) {

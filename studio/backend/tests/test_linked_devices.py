@@ -1044,6 +1044,35 @@ def test_a_phone_hears_which_model_is_running(monkeypatch):
     assert asyncio.run(asyncio.wait_for(listen(), 10)) == [None, {"id": "a"}, None]
 
 
+def test_a_cut_off_answer_says_why():
+    from core.linked_devices import overview
+    from storage import chat_generation_runs_db as runs
+    from storage import studio_db
+
+    studio_db.upsert_chat_thread({"id": "t", "title": "T", "modelType": "base", "createdAt": 1, "updatedAt": 1})
+    before = None
+    for number in range(2):
+        asked, reply = f"u{number}", f"a{number}"
+        studio_db.upsert_chat_message(
+            {"id": asked, "threadId": "t", "parentId": before, "role": "user",
+             "content": [{"type": "text", "text": "Hi"}], "createdAt": 10 * number + 1}
+        )
+        runs.create_run(
+            run_id = f"r{number}", owner_subject = "unsloth", thread_id = "t", user_message_id = asked,
+            assistant_message_id = reply, request_payload = {"messages": [{"role": "user", "content": "Hi"}]},
+        )
+        runs.reconcile_runs(error = "The model ran out of memory")
+        before = reply
+    conn = studio_db.get_connection()
+    conn.execute("UPDATE chat_generation_runs SET finish_reason = 'error' WHERE id = 'r1'")
+    conn.commit()
+    conn.close()
+    messages, active = overview.thread_views("t", overview.RunWatch())
+    assert active is None
+    said = {m["id"]: m["info"]["error"] for m in messages if m.get("failed")}
+    assert said == {"a0": overview.CLOSED, "a1": "The model ran out of memory"}
+
+
 def test_a_quiet_line_speaks_as_often_as_the_phone_asked(monkeypatch):
     from core.linked_devices import overview
     from routes import linked_devices as routes

@@ -44,8 +44,9 @@ class Bits {
         override fun removeEldestEntry(eldest: Map.Entry<String, List<Block>>) = size > 400
     }
 
-    private fun blocks(text: String, writing: Boolean): List<Block> =
-        if (writing) Markdown.read(text, true) else read.getOrPut(text) { Markdown.read(text) }
+    /** [cut]: nothing comes any more, but the last formula or table is as unfinished as while it was written. */
+    private fun blocks(text: String, writing: Boolean, cut: Boolean): List<Block> =
+        if (writing) Markdown.read(text, true) else read.getOrPut(if (cut) "$text\u0000" else text) { Markdown.read(text, cut) }
 
     fun of(talk: Talk, going: List<Outgoing>): List<Bit> {
         val out = ArrayList<Bit>()
@@ -87,7 +88,7 @@ class Bits {
                 part.t == Part.TEXT -> if (part.x.isNotBlank()) {
                     close()
                     val writing = message.running && i == message.parts.lastIndex
-                    val all = blocks(part.x, writing)
+                    val all = blocks(part.x, writing, i == message.parts.lastIndex && (message.failed || message.info?.incomplete != null))
                     all.forEachIndexed { b, block -> out += Bit.Prose("${message.id}-$i-$b", message.id, block, writing && b == all.lastIndex) }
                 }
                 part.t == Part.THINK -> if (part.x.isNotBlank()) steps += part
