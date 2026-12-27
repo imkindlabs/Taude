@@ -200,7 +200,7 @@ export function StudioPage(): ReactElement {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="-ml-1 rounded-full text-muted-foreground"
+                    className="-ml-1 rounded-md text-muted-foreground"
                     onClick={clearHistorySelection}
                     aria-label={t("studio.backToHistory")}
                   >

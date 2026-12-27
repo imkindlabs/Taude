@@ -21,7 +21,7 @@ const PLUGINS = { math } satisfies NonNullable<
 const components: NonNullable<ComponentProps<typeof Streamdown>["components"]> =
   {
     a: ({ children }) => (
-      <span className="text-primary underline">{children}</span>
+      <span className="text-switched-on underline">{children}</span>
     ),
     img: ({ alt }) => (
       <span className="text-muted-foreground">[{alt || "image"}]</span>

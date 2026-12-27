@@ -397,7 +397,7 @@ function QuickEdit({ thread }: { thread: ThreadScene }) {
     <details className="group/quick rounded-xl bg-muted/50 px-3 py-2 dark:bg-card">
       <DisclosureSummary
         className="text-ui-13 font-medium text-nav-fg"
-        value={saved ? <span className="text-ui-12 text-primary">{t("characters.panel.saved")}</span> : null}
+        value={saved ? <span className="text-ui-12 text-switched-on">{t("characters.panel.saved")}</span> : null}
       >
         {t("characters.panel.quickEdit", { name: target.name })}
       </DisclosureSummary>

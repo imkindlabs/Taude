@@ -24,7 +24,7 @@ export const CLIP_ICON_COLUMN = "size-[calc(40px*var(--ui-space-scale,1))]";
 export const CLIPS_TOP_ROW = "grid w-full gap-2.5 rounded-xl bg-wash-6 p-3";
 
 export const CLIP_PLAY_BUTTON =
-  "shrink-0 rounded-full border-transparent bg-background text-foreground shadow-sm hover:bg-background hover:text-foreground dark:bg-wash-12 dark:hover:bg-wash-18 [&_svg]:fill-current [&_svg.lucide-play]:ml-0.5";
+  "shrink-0 rounded-md border-transparent bg-background text-foreground shadow-sm hover:bg-background hover:text-foreground dark:bg-wash-12 dark:hover:bg-wash-18 [&_svg]:fill-current [&_svg.lucide-play]:ml-0.5";
 
 export const CLIP_ROW =
   "group relative flex items-center gap-1 rounded-lg ps-3 transition-colors hover:bg-wash-3 hover:[--clip-row-duration:0] has-[[aria-haspopup=menu]:focus-visible]:[--clip-row-duration:0] has-[[aria-expanded=true]]:[--clip-row-duration:0]";
@@ -51,7 +51,7 @@ export const CLIPS_LIST =
   "hover-scrollbar mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto border-t border-wash-6 pt-2";
 
 export const CLIPS_HEADER_LINK =
-  "me-1 inline-flex shrink-0 items-center gap-1.5 rounded-full text-ui-12 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "me-1 inline-flex shrink-0 items-center gap-1.5 rounded-md text-ui-12 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function ClipsDeleteAll({
   noun,
@@ -167,7 +167,7 @@ export function ClipsCard({
         <div className="flex min-w-0 flex-1 items-center gap-2 text-ui-14 font-medium text-foreground">
           <h2 className="min-w-0 truncate">{title}</h2>
           {count ? (
-            <span className="shrink-0 rounded-full bg-wash-8 px-2 py-0.5 text-ui-11 font-normal tabular-nums text-muted-foreground">
+            <span className="shrink-0 rounded-md bg-wash-8 px-2 py-0.5 text-ui-11 font-normal tabular-nums text-muted-foreground">
               {count}
               {countMore ? "+" : ""}
             </span>

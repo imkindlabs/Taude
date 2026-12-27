@@ -98,9 +98,9 @@ function StatusPill({
       // Hides CommandItem's trailing ml-auto tick, which would otherwise centre the pill.
       data-slot="command-shortcut"
       className={cn(
-        "ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-ui-11 font-normal",
+        "ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-ui-11 font-normal",
         active
-          ? "bg-primary/12 text-primary"
+          ? "bg-switched-on/12 text-switched-on"
           : "bg-muted/80 text-muted-foreground",
       )}
     >
@@ -407,7 +407,7 @@ export function CommandPaletteSpotlight({
             <HugeiconsIcon icon={MessageCircleIcon} strokeWidth={1.75} />
             <span>{t("shell.commandPalette.switchChatModel")}</span>
             {modelPickerLabel && (
-              <CommandShortcut className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background">
+              <CommandShortcut className="inline-flex h-6 items-center rounded-md bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background">
                 {modelPickerLabel}
               </CommandShortcut>
             )}
@@ -432,7 +432,7 @@ export function CommandPaletteSpotlight({
           <HugeiconsIcon icon={McpServerIcon} strokeWidth={1.75} />
           <span>{t("settings.connectors.manageApps")}</span>
           {mcpServersLabel && (
-            <CommandShortcut className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background">
+            <CommandShortcut className="inline-flex h-6 items-center rounded-md bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background">
               {mcpServersLabel}
             </CommandShortcut>
           )}

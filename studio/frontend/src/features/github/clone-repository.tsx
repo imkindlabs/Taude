@@ -71,7 +71,7 @@ export function CloneRepository({ onOpen }: { onOpen: (projectId: string) => Pro
       <Button
         type="button"
         variant="outline"
-        className="rounded-full px-5"
+        className="rounded-md px-5"
         onClick={() => (connected ? setOpen(true) : openGitHubDialog())}
       >
         <HugeiconsIcon icon={GithubIcon} strokeWidth={1.9} className="size-4" />

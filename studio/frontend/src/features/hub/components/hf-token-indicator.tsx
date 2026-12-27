@@ -47,7 +47,7 @@ export function HfTokenIndicator({
             onClick={onOpenSettings}
             aria-label={ariaLabel}
             className={cn(
-              "hub-menu-trigger field-soft inline-flex h-9 w-full items-center justify-between gap-2 rounded-full py-0 pl-1.5 pr-3 text-ui-12p5 font-medium text-foreground transition-colors",
+              "hub-menu-trigger field-soft inline-flex h-9 w-full items-center justify-between gap-2 rounded-md py-0 pl-1.5 pr-3 text-ui-12p5 font-medium text-foreground transition-colors",
               PICKER_FOCUS_VISIBLE_CLASS,
             )}
           >
@@ -55,7 +55,7 @@ export function HfTokenIndicator({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "inline-flex size-6 items-center justify-center rounded-full transition-colors",
+                  "inline-flex size-6 items-center justify-center rounded-md transition-colors",
                   hasToken
                     ? "bg-verified/15 text-verified"
                     : "bg-[color-mix(in_oklab,var(--foreground)_calc(7%*var(--contrast-wash-gain,1)),transparent)] text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.07*var(--contrast-wash-gain,1)))]",
@@ -107,7 +107,7 @@ export function HfTokenIndicator({
           aria-label={ariaLabel}
           className={cn(
             // Solid circle reads optically larger than the flat HTTP/Xet box, so keep it 22px.
-            "group relative inline-flex h-[calc(22px*var(--ui-space-scale,1))] w-[calc(22px*var(--ui-space-scale,1))] shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "group relative inline-flex h-[calc(22px*var(--ui-space-scale,1))] w-[calc(22px*var(--ui-space-scale,1))] shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             hasToken
               ? "text-muted-foreground hover:text-foreground/80"
               : "text-destructive-foreground",

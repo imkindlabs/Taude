@@ -661,7 +661,7 @@ export function DebuggingTab() {
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="min-w-0 truncate">{source.label}</span>
                         {source.isCurrent ? (
-                          <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px font-sans text-ui-10 font-medium text-primary">
+                          <span className="shrink-0 rounded-sm bg-switched-on/10 px-1.5 py-px font-sans text-ui-10 font-medium text-switched-on">
                             {t("settings.debugging.currentSession")}
                           </span>
                         ) : null}
@@ -681,7 +681,7 @@ export function DebuggingTab() {
             <div
               role="radiogroup"
               aria-label={t("settings.debugging.mode")}
-              className="hub-tab-toggle inline-flex h-8 items-center whitespace-nowrap rounded-full"
+              className="hub-tab-toggle inline-flex h-8 items-center whitespace-nowrap rounded-md"
             >
               {MODES.map((candidate) => {
                 const active = candidate === mode;
@@ -694,7 +694,7 @@ export function DebuggingTab() {
                     aria-checked={active}
                     onClick={() => setMode(candidate)}
                     className={cn(
-                      "relative flex h-8 items-center rounded-full px-3 text-xs font-medium transition-colors",
+                      "relative flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors",
                       active
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground",
@@ -765,12 +765,12 @@ export function DebuggingTab() {
             {notice ? null : (
               <span
                 className={cn(
-                  "inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-xs font-medium",
+                  "inline-flex h-5 items-center gap-1.5 rounded-md px-2 text-xs font-medium",
                   staleSession
                     ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                     : mode === "manual" || holding
                       ? "bg-muted text-muted-foreground"
-                      : "bg-primary/10 text-primary",
+                      : "bg-switched-on/10 text-switched-on",
                 )}
               >
                 <span
@@ -871,7 +871,7 @@ export function DebuggingTab() {
               variant="dark"
               onClick={scrollToBottom}
               data-testid="debug-log-jump-to-latest"
-              className="absolute right-4 bottom-3 rounded-full pr-2.5 pl-2 shadow-md"
+              className="absolute right-4 bottom-3 rounded-md pr-2.5 pl-2 shadow-md"
             >
               <ArrowDownIcon strokeWidth={2} />
               {t("settings.debugging.jumpToLatest")}
@@ -957,7 +957,7 @@ export function DebuggingTab() {
                   type="button"
                   data-testid="debug-log-export-note"
                   aria-label={t("settings.debugging.exportMaskedNote")}
-                  className="flex size-8 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex size-8 shrink-0 cursor-help items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <HugeiconsIcon
                     strokeWidth={1.75}

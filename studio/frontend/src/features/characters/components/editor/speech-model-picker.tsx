@@ -45,7 +45,7 @@ export function SpeechModelPicker({ value, residentId, placeholder, onPick }: Sp
       loaded={Boolean(value && residentId?.toLowerCase() === value.toLowerCase())}
       onValueChange={pick}
       variant="muted"
-      className="h-9 max-w-72 rounded-full"
+      className="h-9 max-w-72 rounded-md"
       task={["text-to-speech", "text-to-audio"]}
       catalog={AUDIO_CATALOG}
       communityModelPolicy="search-only"

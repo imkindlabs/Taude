@@ -3018,7 +3018,7 @@ export function ChatProvidersSettings({
                     <button
                       type="button"
                       onClick={() => setShowApiKey((visible) => !visible)}
-                      className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       aria-label={showApiKey ? "Hide API key" : "Show API key"}
                       aria-pressed={showApiKey}
                     >
@@ -3724,7 +3724,7 @@ export function ChatProvidersSettings({
         </div>
         {/* Top edge on the h1's cap top (text-xl at leading 1.4; Hellix: 0.322em). */}
         <div className="mt-[calc(var(--text-xl)*0.322)] flex min-w-0 flex-wrap items-center gap-2">
-          <label className="flex h-9 shrink-0 items-center gap-4 rounded-full border border-border/60 px-3.5 text-xs font-medium text-foreground">
+          <label className="flex h-9 shrink-0 items-center gap-4 rounded-md border border-border/60 px-3.5 text-xs font-medium text-foreground">
             <span>Enable model providers</span>
             <Switch
               className="scale-[0.88]"
@@ -3819,17 +3819,17 @@ export function ChatProvidersSettings({
                   )}
                   badges={
                     <>
-                      <span className="shrink-0 rounded-full border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
+                      <span className="shrink-0 rounded-sm border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
                         {provider.models.length}{" "}
                         {provider.models.length === 1 ? "model" : "models"}
                       </span>
                       {isDecisionConnection(provider) ? (
-                        <span className="shrink-0 rounded-full border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
+                        <span className="shrink-0 rounded-sm border border-switched-on/15 bg-switched-on/8 px-1.5 py-0.5 text-ui-10 leading-none text-switched-on">
                           {t("settings.apiKeys.decisionApi.title")}
                         </span>
                       ) : null}
                       {provider.shared ? (
-                        <span className="shrink-0 rounded-full border border-border/70 px-1.5 py-0.5 text-ui-10 leading-none text-muted-foreground">
+                        <span className="shrink-0 rounded-sm border border-border/70 px-1.5 py-0.5 text-ui-10 leading-none text-muted-foreground">
                           {provider.sharedByOwner ? "Shared by owner" : "Shared"}
                         </span>
                       ) : null}

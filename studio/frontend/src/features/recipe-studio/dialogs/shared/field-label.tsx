@@ -31,7 +31,7 @@ export function FieldLabel({
           <TooltipTrigger asChild={true}>
             <button
               type="button"
-              className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground/80 transition hover:text-foreground"
+              className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground/80 transition hover:text-foreground"
               aria-label={`More info: ${label}`}
               title={`More info about ${label}`}
             >

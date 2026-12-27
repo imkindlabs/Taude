@@ -110,7 +110,7 @@ export function RecipeStudioHeader({
             <button
               type="button"
               onClick={() => setEditingWorkflowName(true)}
-              className="max-w-[min(22rem,50vw)] truncate text-sm font-semibold text-foreground hover:text-primary"
+              className="max-w-[min(22rem,50vw)] truncate text-sm font-semibold text-foreground hover:text-switched-on"
               title={workflowName}
               aria-label={`Edit recipe name: ${workflowName}`}
             >

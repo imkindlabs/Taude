@@ -153,8 +153,8 @@ export const ModelsToolbar = memo(function ModelsToolbar({
   const mobile = useIsMobile();
   const viewPillId = useId();
   const tabClass = mobile
-    ? "h-10 flex-1 rounded-full px-3 text-ui-13"
-    : "h-9 flex-1 rounded-full px-3 text-ui-12p5";
+    ? "h-10 flex-1 rounded-md px-3 text-ui-13"
+    : "h-9 flex-1 rounded-md px-3 text-ui-12p5";
   // Recent searches surface while the empty search field is focused, only on
   // Discover (on-device search is a local filter and isn't recorded).
   const recentSearches = useRecentSearches();
@@ -222,7 +222,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               <span className="size-1.5 rounded-full bg-format-mlx" />
             )}
             {option.value === "unsloth" && (
-              <span className="size-1.5 rounded-full bg-primary" />
+              <span className="size-1.5 rounded-full bg-switched-on-fill" />
             )}
           </span>
           {option.label}
@@ -306,7 +306,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
         data-tour="hub-tabs"
         className={cn(
           "hub-menu-trigger relative col-span-full inline-flex w-full shrink-0 items-center lg:w-[calc(340px*var(--ui-space-scale,1))]",
-          mobile ? "hub-tab-toggle h-10 rounded-full" : "hub-tab-toggle h-9 rounded-full",
+          mobile ? "hub-tab-toggle h-10 rounded-md" : "hub-tab-toggle h-9 rounded-md",
         )}
         role="radiogroup"
         aria-label="View"
@@ -396,7 +396,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                 : "Search all models"
           }
           className={cn(
-            "field-soft h-9 rounded-full !border-0 pl-10 text-ui-13 max-md:h-10 max-md:text-base placeholder:text-muted-foreground/80 focus-visible:!ring-0",
+            "field-soft h-9 rounded-md !border-0 pl-10 text-ui-13 max-md:h-10 max-md:text-base placeholder:text-muted-foreground/80 focus-visible:!ring-0",
             hasTrailing ? "pr-10" : "pr-4",
           )}
         />
@@ -407,7 +407,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
             // Keep focus on the input so clearing reveals recent searches.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onQueryChange("")}
-            className="absolute right-2.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground"
+            className="absolute right-2.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:text-foreground"
           >
             <HugeiconsIcon
               icon={Cancel01Icon}
@@ -455,7 +455,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
           onDevice={onDeviceFilters}
           className={cn(
             triggerBase,
-            "relative inline-flex size-9 shrink-0 items-center justify-center rounded-full p-0 max-md:size-10",
+            "relative inline-flex size-9 shrink-0 items-center justify-center rounded-md p-0 max-md:size-10",
           )}
         />
         <div className="col-span-full flex min-w-0 items-center gap-2 md:contents">
@@ -468,7 +468,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                   aria-label="Model folders"
                   className={cn(
                     triggerBase,
-                    "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-full p-0 max-md:size-10",
+                    "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-md p-0 max-md:size-10",
                   )}
                 >
                   <HugeiconsIcon
@@ -494,7 +494,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                   aria-label="Free up space"
                   className={cn(
                     triggerBase,
-                    "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-full p-0 max-md:size-10",
+                    "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-md p-0 max-md:size-10",
                   )}
                 >
                   <HugeiconsIcon

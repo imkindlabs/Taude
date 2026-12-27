@@ -144,7 +144,7 @@ export function ClipCard({
             aria-label="Download audio clip"
             disabled={!onDownload}
             onClick={onDownload ?? undefined}
-            className="rounded-full text-muted-foreground"
+            className="rounded-md text-muted-foreground"
           >
             <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-4" />
           </Button>

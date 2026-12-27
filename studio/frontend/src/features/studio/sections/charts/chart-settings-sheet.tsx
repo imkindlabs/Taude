@@ -191,7 +191,7 @@ export function ChartSettingsSheet(): ReactElement {
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
         onClick={() => setOpen(true)}
         aria-label={t("studio.charts.openSettings")}
       >

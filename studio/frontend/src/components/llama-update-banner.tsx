@@ -534,7 +534,7 @@ export function LlamaUpdateBanner({
                 ? t("runtimeUpdate.hideUpdates", { components: label })
                 : t("runtimeUpdate.hideUpdate", { component: label })
             }
-            className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             data-testid="llama-update-close-button"
           >
             <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -559,7 +559,7 @@ export function LlamaUpdateBanner({
             {applying ? null : (
               <button
                 type="button"
-                className="-mx-1 mt-1 block rounded-full px-1 text-xs font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground/70"
+                className="-mx-1 mt-1 block rounded-sm px-1 text-xs font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground/70"
                 onClick={() =>
                   setDetailsVersion(detailsOpen ? null : detailsKey)
                 }
@@ -607,7 +607,7 @@ export function LlamaUpdateBanner({
             data-testid="llama-update-progress"
           >
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-switched-on-fill"
               style={{ width: `${Math.max(displayProgress * 100, 2)}%` }}
             />
           </div>
@@ -617,7 +617,7 @@ export function LlamaUpdateBanner({
               <Button
                 size="sm"
                 variant="ghost"
-                className="-ml-2 mr-auto h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-muted-foreground hover:text-foreground"
+                className="-ml-2 mr-auto h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-muted-foreground hover:text-foreground"
                 onClick={handleSkip}
                 data-testid="llama-update-skip-button"
               >
@@ -627,7 +627,7 @@ export function LlamaUpdateBanner({
             <Button
               size="sm"
               variant="ghost"
-              className="h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
+              className="h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-foreground"
               onClick={snooze}
               data-testid="llama-update-snooze-button"
             >
@@ -637,7 +637,7 @@ export function LlamaUpdateBanner({
               size="sm"
               variant="primary"
               // align the pill edge with the card padding.
-              className="-mr-1 h-auto whitespace-nowrap rounded-full px-3 py-2 text-ui-13"
+              className="-mr-1 h-auto whitespace-nowrap rounded-md px-3 py-2 text-ui-13"
               onClick={handleUpdate}
               data-testid="llama-update-button"
             >
@@ -714,7 +714,7 @@ function SkippedNotice({
           ref={undoRef}
           size="sm"
           variant="ghost"
-          className="h-auto shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-ui-13 font-medium text-foreground"
+          className="h-auto shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-ui-13 font-medium text-foreground"
           onClick={onUndo}
           data-testid="llama-update-undo-skip"
         >
@@ -725,7 +725,7 @@ function SkippedNotice({
           onClick={onExpire}
           aria-label={t("common.close")}
           // Sonner's toast close button, as Toaster styles it (index.css [data-close-button]).
-          className="absolute top-[calc(11px*var(--ui-space-scale,1))] right-3 flex size-5 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-[calc(11px*var(--ui-space-scale,1))] right-3 flex size-5 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="llama-update-skipped-close"
         >
           <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" className="size-3" strokeWidth={2.25} />

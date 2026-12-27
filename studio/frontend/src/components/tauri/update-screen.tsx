@@ -123,7 +123,7 @@ export function UpdateScreen({
           </div>
 
           <div className="mb-10 flex w-full flex-col items-center gap-2">
-            {!isError && <Spinner className="size-6 text-primary" />}
+            {!isError && <Spinner className="size-6 text-switched-on" />}
             <p
               className={
                 isError
@@ -159,7 +159,7 @@ export function UpdateScreen({
                   className="sr-only"
                 />
                 <motion.div
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-full bg-switched-on-fill"
                   initial={{ width: 0 }}
                   animate={{ width: `${downloadProgress}%` }}
                   transition={{ duration: 0.3 }}

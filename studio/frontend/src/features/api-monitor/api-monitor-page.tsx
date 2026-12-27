@@ -407,7 +407,7 @@ function CopyButton({
         aria-label={label}
         onClick={() => void copy(value)}
         className={cn(
-          "size-7 shrink-0 rounded-full p-0",
+          "size-7 shrink-0 rounded-md p-0",
           revealOnHover &&
             !copied &&
             "opacity-0 group-hover/copy:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
@@ -480,7 +480,7 @@ function Banner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          className="-my-0.5 shrink-0 rounded-full p-0.5 opacity-70 transition-opacity hover:opacity-100"
+          className="-my-0.5 shrink-0 rounded-md p-0.5 opacity-70 transition-opacity hover:opacity-100"
         >
           <HugeiconsIcon
             icon={Cancel01Icon}
@@ -539,7 +539,7 @@ function RequestRowMenu({
         <button
           type="button"
           aria-label="Request options"
-          className="flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 transition-[opacity,color] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover/req:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+          className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-[opacity,color] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover/req:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
         >
           <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-4" />
         </button>
@@ -863,7 +863,7 @@ function RequestDetail({
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-ui-11 font-medium capitalize",
+              "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-ui-11 font-medium capitalize",
               INSET,
               statusTextClass(entry.status),
             )}
@@ -1050,7 +1050,7 @@ function QuickStart({
         variant="outline"
         size="sm"
         onClick={openApiSettings}
-        className="gap-1.5 rounded-full"
+        className="gap-1.5 rounded-md"
       >
         <HugeiconsIcon
           icon={PlusSignIcon}
@@ -1432,7 +1432,7 @@ export function ApiMonitorPage(): ReactElement {
         disabled={
           ejecting || modelLoading || (model.active && !canEditSettings)
         }
-        className="size-7 shrink-0 rounded-full p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
+        className="size-7 shrink-0 rounded-md p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
       >
         <HugeiconsIcon
           icon={Settings01Icon}
@@ -1452,7 +1452,7 @@ export function ApiMonitorPage(): ReactElement {
         aria-label={`Reload ${servedName(model)}`}
         onClick={() => void reload.reloadServed(model)}
         disabled={reloadBusy || !reload.canReload(model)}
-        className="size-7 shrink-0 rounded-full p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
+        className="size-7 shrink-0 rounded-md p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
       >
         <HugeiconsIcon
           icon={ReloadIcon}
@@ -1476,7 +1476,7 @@ export function ApiMonitorPage(): ReactElement {
         aria-label={`Eject ${servedName(model)}`}
         onClick={() => void ejectServed(model)}
         disabled={ejecting || modelLoading}
-        className="size-7 shrink-0 rounded-full p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
+        className="size-7 shrink-0 rounded-md p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
       >
         <HugeiconsIcon
           icon={RemoveCircleIcon}
@@ -1495,7 +1495,7 @@ export function ApiMonitorPage(): ReactElement {
         aria-label={`API example for ${servedName(model)}`}
         aria-haspopup="dialog"
         onClick={() => setExampleModel(model)}
-        className="size-7 shrink-0 rounded-full p-0 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 dark:hover:bg-chat-icon-bg-hover [@media(hover:none)]:opacity-100"
+        className="size-7 shrink-0 rounded-md p-0 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 dark:hover:bg-chat-icon-bg-hover [@media(hover:none)]:opacity-100"
       >
         <HugeiconsIcon icon={CodeIcon} strokeWidth={1.75} className="size-4" />
       </Button>
@@ -1552,10 +1552,10 @@ export function ApiMonitorPage(): ReactElement {
               <ContextUsageChip
                 ringFirst={true}
                 pinOnClick={true}
-                hoverClassName="rounded-full transition-colors group-hover:bg-muted dark:group-hover:bg-chat-icon-bg-hover"
+                hoverClassName="rounded-md transition-colors group-hover:bg-muted dark:group-hover:bg-chat-icon-bg-hover"
                 padX={2}
                 fitContent={true}
-                className="-mx-2 -my-1 h-6 font-sans text-ui-12 tabular-nums [--icon-size:--spacing(3.5)] [&>button]:rounded-full"
+                className="-mx-2 -my-1 h-6 font-sans text-ui-12 tabular-nums [--icon-size:--spacing(3.5)] [&>button]:rounded-md"
                 used={used}
                 total={windowSize}
                 promptTokens={last?.prompt_tokens ?? undefined}
@@ -1644,7 +1644,7 @@ export function ApiMonitorPage(): ReactElement {
               </h1>
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-ui-12 font-medium text-foreground",
+                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-ui-12 font-medium text-foreground",
                   INSET,
                 )}
               >
@@ -1672,7 +1672,7 @@ export function ApiMonitorPage(): ReactElement {
               size="icon"
               onClick={openApiSettings}
               aria-label="API settings"
-              className="size-8 rounded-full text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground dark:hover:bg-[color-mix(in_oklab,var(--foreground)_calc(14%*var(--contrast-wash-gain,1)),transparent)]"
+              className="size-8 rounded-md text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground dark:hover:bg-[color-mix(in_oklab,var(--foreground)_calc(14%*var(--contrast-wash-gain,1)),transparent)]"
             >
               <HugeiconsIcon
                 icon={Settings01Icon}
@@ -1737,7 +1737,7 @@ export function ApiMonitorPage(): ReactElement {
                     (served.length > 0 &&
                       !served.some((model) => reload.canReload(model)))
                   }
-                  className="gap-1.5 rounded-full"
+                  className="gap-1.5 rounded-md"
                 >
                   <HugeiconsIcon
                     icon={ReloadIcon}
@@ -1765,7 +1765,7 @@ export function ApiMonitorPage(): ReactElement {
                       : ejectServed(served[0]))
                   }
                   disabled={ejecting || modelLoading || served.length === 0}
-                  className="gap-1.5 rounded-full"
+                  className="gap-1.5 rounded-md"
                 >
                   <HugeiconsIcon
                     icon={RemoveCircleIcon}
@@ -1980,7 +1980,7 @@ export function ApiMonitorPage(): ReactElement {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setStatusFilter(option.value)}
                     className={cn(
-                      "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-heading text-ui-14 text-foreground/80 transition-colors hover:text-foreground",
+                      "flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3.5 font-heading text-ui-14 text-foreground/80 transition-colors hover:text-foreground",
                       active &&
                         "bg-white font-medium text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:shadow-none",
                     )}
@@ -2008,7 +2008,7 @@ export function ApiMonitorPage(): ReactElement {
               >
                 <SelectTrigger
                   aria-label="Filter by model"
-                  className="h-9 max-w-64 rounded-full"
+                  className="h-9 max-w-64 rounded-md"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -2041,7 +2041,7 @@ export function ApiMonitorPage(): ReactElement {
                   aria-pressed={paused}
                   onClick={() => setPaused(!paused)}
                   className={cn(
-                    "rounded-full",
+                    "rounded-md",
                     paused &&
                       "bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-500",
                   )}
@@ -2065,7 +2065,7 @@ export function ApiMonitorPage(): ReactElement {
                   onClick={refresh}
                   disabled={refreshing}
                   aria-label="Refresh"
-                  className="rounded-full"
+                  className="rounded-md"
                 >
                   <HugeiconsIcon
                     icon={Refresh01Icon}
@@ -2085,7 +2085,7 @@ export function ApiMonitorPage(): ReactElement {
                     void clear();
                   }}
                   aria-label="Clear log"
-                  className="rounded-full text-red-500/80 hover:text-red-500 dark:text-red-400/80 dark:hover:text-red-400"
+                  className="rounded-md text-red-500/80 hover:text-red-500 dark:text-red-400/80 dark:hover:text-red-400"
                 >
                   <HugeiconsIcon
                     icon={TrashIcon}
@@ -2154,7 +2154,7 @@ export function ApiMonitorPage(): ReactElement {
                         setStatusFilter("all");
                         setModelFilter(ALL_MODELS);
                       }}
-                      className="rounded-full"
+                      className="rounded-md"
                     >
                       Clear filters
                     </Button>

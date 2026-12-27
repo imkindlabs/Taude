@@ -74,7 +74,7 @@ export function EffortButton(): ReactElement | null {
         side="top"
         align="end"
         sideOffset={8}
-        className="w-[calc(288px*var(--ui-space-scale,1))] gap-0 rounded-[14px] p-4"
+        className="w-[calc(288px*var(--ui-space-scale,1))] gap-0 rounded-xl p-4"
         // The bar, not the question mark, so the arrow keys work at once and no tip pops up.
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -95,7 +95,7 @@ export function EffortButton(): ReactElement | null {
                 <button
                   type="button"
                   aria-label="What effort does"
-                  className="cursor-default rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="cursor-default rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={1.75} className="size-4" />
                 </button>

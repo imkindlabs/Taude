@@ -809,7 +809,7 @@ export const InventoryRow = memo(function InventoryRow({
     deletableRepoId || (pinId && !localMenuRow) ? (
       <ModelRowMenu
         ariaLabel={`More options for ${deletableRepoId ?? rowModelId}`}
-        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
+        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-md opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         pin={pinMenu}
         items={configureItems}
         cachePath={
@@ -871,7 +871,7 @@ export const InventoryRow = memo(function InventoryRow({
     ) : isDataset && row.kind === "local" && row.datasetSource === "upload" ? (
       <ModelRowMenu
         ariaLabel={`More options for ${title}`}
-        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
+        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-md opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         del={{
           title: "Delete uploaded dataset?",
           description: (
@@ -889,7 +889,7 @@ export const InventoryRow = memo(function InventoryRow({
     ) : localActionPath && row.kind === "local" ? (
       <ModelRowMenu
         ariaLabel={`More options for ${rowModelId}`}
-        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
+        buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-md opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         pin={pinMenu}
         onReveal={() => revealLocalModel(localActionPath, row.loadId)}
         items={configureItems}

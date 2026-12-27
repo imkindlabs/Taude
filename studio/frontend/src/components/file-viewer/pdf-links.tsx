@@ -87,7 +87,7 @@ export function PdfLinks({ pdf, index, height, onGoTo }: { pdf: LinkedPdf; index
                 () => undefined,
               );
           }}
-          className="pointer-events-auto absolute rounded-[2px] outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring in-[.browser-annotating]:pointer-events-none"
+          className="pointer-events-auto absolute rounded-[2px] outline-none hover:bg-switched-on/10 focus-visible:ring-2 focus-visible:ring-ring in-[.browser-annotating]:pointer-events-none"
           style={box}
         />
       ))}

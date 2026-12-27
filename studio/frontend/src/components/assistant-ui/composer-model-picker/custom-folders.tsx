@@ -33,7 +33,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 const ICON_BUTTON =
-  "grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8";
+  "grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8";
 
 function Hint({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -175,7 +175,7 @@ export function useCustomFolders({
         return (
           <div
             key={folder.id}
-            className="group/folder flex h-[calc(28px*var(--ui-space-scale,1))] shrink-0 max-md:h-9 items-center gap-2 rounded-full pr-[calc(6px*var(--ui-space-scale,1))] pl-3 hover:bg-sidebar-accent"
+            className="group/folder flex h-[calc(28px*var(--ui-space-scale,1))] shrink-0 max-md:h-9 items-center gap-2 rounded-md pr-[calc(6px*var(--ui-space-scale,1))] pl-3 hover:bg-sidebar-accent"
           >
             <HugeiconsIcon
               icon={Folder02Icon}
@@ -232,7 +232,7 @@ export function useCustomFolders({
                 type="button"
                 onClick={() => void add(p)}
                 disabled={busy}
-                className="flex h-[calc(24px*var(--ui-space-scale,1))] max-w-full items-center gap-1 rounded-full border border-dashed border-border px-2.5 font-mono text-ui-11 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-40"
+                className="flex h-[calc(24px*var(--ui-space-scale,1))] max-w-full items-center gap-1 rounded-md border border-dashed border-border px-2.5 font-mono text-ui-11 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-40"
               >
                 <HugeiconsIcon
                   icon={PlusSignIcon}
@@ -250,7 +250,7 @@ export function useCustomFolders({
           type="button"
           onClick={() => void browse()}
           disabled={busy}
-          className="mx-1 flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-full border border-dashed border-border pl-3 text-left text-ui-12 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-40"
+          className="mx-1 flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-md border border-dashed border-border pl-3 text-left text-ui-12 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-40"
         >
           <HugeiconsIcon
             icon={PlusSignIcon}

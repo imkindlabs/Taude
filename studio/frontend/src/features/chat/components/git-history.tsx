@@ -124,7 +124,7 @@ function Graph({
 }
 
 const CHIP =
-  "flex h-[calc(20px*var(--ui-space-scale,1))] min-w-0 items-center gap-1 rounded-full px-2 text-ui-11";
+  "flex h-[calc(20px*var(--ui-space-scale,1))] min-w-0 items-center gap-1 rounded-md px-2 text-ui-11";
 const REF_LOOK = {
   head: {
     icon: null,
@@ -223,7 +223,7 @@ const CommitRow = memo(function CommitRow({
       data-commit={commit.sha}
       data-menu={menu || undefined}
       className={cn(
-        "group/commit flex items-center gap-2 rounded-full ps-1.5 pe-2.5 transition-colors hover:bg-accent data-menu:bg-accent",
+        "group/commit flex items-center gap-2 rounded-md ps-1.5 pe-2.5 transition-colors hover:bg-accent data-menu:bg-accent",
         ROW_HEIGHT,
       )}
     >
@@ -238,7 +238,7 @@ const CommitRow = memo(function CommitRow({
         type="button"
         onClick={() => onPick(commit)}
         onMouseEnter={titleWhenCut(commit.subject)}
-        className="flex h-full min-w-[40%] flex-1 cursor-pointer items-center rounded-full px-1 text-start text-ui-13 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
+        className="flex h-full min-w-[40%] flex-1 cursor-pointer items-center rounded-sm px-1 text-start text-ui-13 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
       >
         <span dir="auto" className="min-w-0 flex-1 truncate">
           {commit.pull

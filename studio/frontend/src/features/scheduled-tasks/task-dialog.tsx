@@ -193,12 +193,12 @@ const SKILL_FILTER_FROM = 10;
 
 // Dark mode separates by fill, not outline: a white wash on the card surface, no borders or dividers.
 const CARD =
-  "flex flex-col divide-y divide-border overflow-hidden rounded-[20px] border border-border dark:divide-y-0 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]";
+  "flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border dark:divide-y-0 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]";
 const BARE_SELECT =
   "-mr-1.5 h-9 w-auto gap-1.5 border-none bg-transparent px-3.5 text-ui-15 text-muted-foreground shadow-none hover:text-foreground focus-visible:ring-1 dark:bg-transparent";
 const NUMBER_FIELD = "w-15 pl-3 pr-7 text-center text-ui-15 tabular-nums shadow-none dark:[color-scheme:dark]";
 const STEPPER =
-  "flex h-7 shrink-0 items-center rounded-full border border-border bg-background p-0.5 transition-colors has-[input:focus-visible]:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:has-[input:focus-visible]:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]";
+  "flex h-7 shrink-0 items-center rounded-md border border-border bg-background p-0.5 transition-colors has-[input:focus-visible]:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:has-[input:focus-visible]:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]";
 const STEP_BUTTON =
   "relative after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] flex aspect-square h-full cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] hover:text-foreground active:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] disabled:cursor-default disabled:bg-transparent disabled:opacity-35 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:active:bg-[rgb(255_255_255_/_calc(0.15*var(--contrast-wash-gain,1)))] [-webkit-tap-highlight-color:transparent]";
 
@@ -407,9 +407,9 @@ function WeekdayToggles({
             disabled={disabled}
             onClick={() => onToggle(day)}
             className={cn(
-              "h-8 min-w-11 cursor-pointer rounded-full px-2.5 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+              "h-8 min-w-11 cursor-pointer rounded-md px-2.5 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
               on
-                ? "bg-primary text-primary-foreground"
+                ? "bg-switched-on-fill text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:text-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:text-foreground/75",
             )}
           >

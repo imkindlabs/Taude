@@ -86,7 +86,7 @@ function HeatSwatch({ level, title }: { level: HeatLevel | null; title?: string 
           ? "bg-transparent"
           : level === 0
             ? "bg-muted-foreground/12"
-            : "bg-primary",
+            : "bg-switched-on-fill",
       )}
       style={level ? { opacity: HEAT_OPACITY[level] } : undefined}
     />
@@ -364,7 +364,7 @@ export function TokenActivityCard({ daily }: { daily: ProfileStatsDay[] }) {
         since: firstShown ? sinceFormatter.format(parseDayKey(firstShown)) : "",
       })}
       action={
-        <div className="hub-tab-toggle inline-flex h-8 w-fit items-center rounded-full">
+        <div className="hub-tab-toggle inline-flex h-8 w-fit items-center rounded-md">
           {MODES.map((option) => (
             <button
               key={option}
@@ -372,7 +372,7 @@ export function TokenActivityCard({ daily }: { daily: ProfileStatsDay[] }) {
               onClick={() => setMode(option)}
               aria-pressed={mode === option}
               className={cn(
-                "relative inline-flex h-8 items-center rounded-full px-3 text-ui-13 font-medium transition-colors",
+                "relative inline-flex h-8 items-center rounded-md px-3 text-ui-13 font-medium transition-colors",
                 mode === option
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",

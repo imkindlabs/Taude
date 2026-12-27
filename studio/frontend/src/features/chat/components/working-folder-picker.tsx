@@ -259,7 +259,7 @@ export function WorkingFolderPicker({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-md"
               aria-label={t("projectDialog.workingFolder.copyPath")}
               title={t("projectDialog.workingFolder.copyPath")}
               onClick={() => {

@@ -333,7 +333,7 @@ export function SortablePromptItems({
                 }
               }}
               className={cn(
-                "mt-1.5 flex h-7 w-5 shrink-0 touch-none items-center justify-center rounded-full text-muted-foreground/30 hover:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring outline-none transition-colors",
+                "mt-1.5 flex h-7 w-5 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground/30 hover:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring outline-none transition-colors",
                 isDragging ? "cursor-grabbing text-muted-foreground" : "cursor-grab",
               )}
             >
@@ -364,7 +364,7 @@ export function SortablePromptItems({
                   setUids((prev) => prev.filter((_, idx) => idx !== i));
                 }}
                 disabled={items.length <= minItems}
-                className="mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                className="mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 title="Remove"
               >
                 <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />

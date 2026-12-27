@@ -97,7 +97,7 @@ export function LibraryToolbar({
           disabled={disabled}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="h-10 rounded-full ps-9"
+          className="h-10 rounded-md ps-9"
         />
       </div>
       <DropdownMenu>
@@ -105,7 +105,7 @@ export function LibraryToolbar({
           <Button
             variant="picker"
             disabled={disabled}
-            className="h-10 gap-2 rounded-full"
+            className="h-10 gap-2 rounded-md"
             aria-label={t("settings.data.library.filterSort")}
           >
             <HugeiconsIcon icon={FilterMailIcon} className="size-4 shrink-0 -translate-y-[0.5px]" />
@@ -166,7 +166,7 @@ export function LibraryToolbar({
             <Button
               variant="picker"
               disabled={disabled}
-              className="h-10 max-w-full gap-2 rounded-full"
+              className="h-10 max-w-full gap-2 rounded-md"
               aria-label={t("settings.data.library.filterProject")}
             >
               <HugeiconsIcon icon={ProjectIcon} className="size-4 shrink-0" />

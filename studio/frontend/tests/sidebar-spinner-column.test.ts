@@ -26,7 +26,7 @@ test("nav and Recents spinners land on one trailing column", async () => {
 
   const navRow = grab(
     APP_SIDEBAR,
-    /className="(sidebar-nav-btn h-\[33px\] rounded-full[^"]*)"/,
+    /className="(sidebar-nav-btn h-\[33px\] rounded-md[^"]*)"/,
     "NavItem row",
   );
   const navSpinner = grab(

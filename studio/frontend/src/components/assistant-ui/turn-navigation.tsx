@@ -722,7 +722,7 @@ const TurnRail: FC<{ viewportRef: RefObject<HTMLElement | null> }> = ({
               className={cn(
                 "h-[var(--rail-line,2px)] w-6 origin-left scale-x-[0.333] rounded-full transition-[scale] duration-150 ease-out group-data-[dist=0]:scale-x-100 group-data-[dist=1]:scale-x-[0.667] group-data-[dist=2]:scale-x-[0.417] motion-reduce:transition-none",
                 isBookmarked
-                  ? "bg-primary"
+                  ? "bg-switched-on-fill"
                   : "bg-muted-foreground opacity-30 group-data-[in-view]:opacity-100 group-data-[dist=0]:bg-foreground group-data-[dist=0]:opacity-100",
               )}
             />

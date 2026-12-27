@@ -188,7 +188,7 @@ export function LlmGeneralTab({
               <p className="flex items-start gap-2">
                 <HugeiconsIcon
                   icon={ChevronRightStandardIcon}
-                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  className="mt-0.5 size-3.5 shrink-0 text-switched-on"
                 />
                 <span>Add a Provider connection step in AI generation → Setup.</span>
               </p>
@@ -197,7 +197,7 @@ export function LlmGeneralTab({
               <p className="flex items-start gap-2">
                 <HugeiconsIcon
                   icon={ChevronRightStandardIcon}
-                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  className="mt-0.5 size-3.5 shrink-0 text-switched-on"
                 />
                 <span>Add a Model preset step, connect it, then choose it below.</span>
               </p>

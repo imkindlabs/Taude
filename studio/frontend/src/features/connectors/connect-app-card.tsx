@@ -18,7 +18,7 @@ function Connected({ name }: { name: string }) {
   const t = useT();
   return (
     <p className="flex items-center gap-2 text-sm" data-connect-app-done="">
-      <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4 text-primary" />
+      <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4 text-switched-on" />
       {name} · {t("settings.connectors.connected")}
     </p>
   );

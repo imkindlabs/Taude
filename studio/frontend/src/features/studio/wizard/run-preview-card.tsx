@@ -465,7 +465,7 @@ export function RunPreviewCard({
         </h2>
         <span
           className={cn(
-            "inline-flex h-5 items-center rounded-full px-2 text-ui-10 font-medium tracking-nav",
+            "inline-flex h-5 items-center rounded-md px-2 text-ui-10 font-medium tracking-nav",
             isReady
               ? "bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] text-foreground/90 dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
               : "bg-[color-mix(in_oklab,var(--foreground)_calc(3%*var(--contrast-wash-gain,1)),transparent)] text-muted-foreground/70 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]",

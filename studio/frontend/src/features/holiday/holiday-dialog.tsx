@@ -71,7 +71,7 @@ function Row({
       onClick={onClick}
       className="flex min-h-[calc(64px*var(--ui-space-scale,1))] w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-2.5 text-left outline-none transition-colors hover:bg-accent focus-visible:bg-accent"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-switched-on/12 text-switched-on">
         <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -89,7 +89,7 @@ function Row({
 
 function ArrowBadge() {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-switched-on-fill text-primary-foreground">
       <HugeiconsIcon
         icon={ChevronRightStandardIcon}
         className="size-4 translate-x-px rtl:-translate-x-px rtl:rotate-180"
@@ -105,7 +105,7 @@ function Toggle({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       data-state={state}
-      className="relative inline-flex h-[calc(20px*var(--ui-space-scale,1))] w-[calc(34px*var(--ui-space-scale,1))] shrink-0 items-center rounded-full p-[calc(2px*var(--ui-space-scale,1))] transition-[background-color] duration-200 ease-out data-[state=checked]:bg-control-accent data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)] dark:data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)]"
+      className="relative inline-flex h-[calc(20px*var(--ui-space-scale,1))] w-[calc(34px*var(--ui-space-scale,1))] shrink-0 items-center rounded-md p-[calc(2px*var(--ui-space-scale,1))] transition-[background-color] duration-200 ease-out data-[state=checked]:bg-control-accent data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)] dark:data-[state=unchecked]:bg-[color-mix(in_oklab,var(--foreground)_11%,transparent)]"
     >
       <span
         data-state={state}
@@ -148,9 +148,9 @@ function ThemeGrid({ ids }: { ids: readonly HolidayThemeId[] }) {
               aria-pressed={selected}
               onClick={() => pickHolidayTheme(id)}
               className={cn(
-                "flex min-w-0 cursor-pointer items-center gap-2 rounded-full border py-1.5 pr-3 pl-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-w-0 cursor-pointer items-center gap-2 rounded-md border py-1.5 pr-3 pl-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
                 selected
-                  ? "border-primary ring-1 ring-primary"
+                  ? "border-switched-on ring-1 ring-switched-on"
                   : "border-border",
               )}
             >
@@ -430,7 +430,7 @@ export function HolidayDialog({
                     removeHoliday();
                     onOpenChange(false);
                   }}
-                  className="cursor-pointer text-primary underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+                  className="cursor-pointer text-switched-on underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
                 >
                   {t("holiday.removeNow")}
                 </button>
@@ -443,7 +443,7 @@ export function HolidayDialog({
                   type="button"
                   aria-label={t("holiday.back")}
                   onClick={() => setView("home")}
-                  className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:outline-none"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:outline-none"
                 >
                   <HugeiconsIcon
                     icon={ChevronLeftStandardIcon}

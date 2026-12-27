@@ -289,7 +289,7 @@ function FileDiff({
             setFetched(null);
             setAgain(again + 1);
           }}
-          className="cursor-pointer rounded-full px-2.5 py-1 text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="cursor-pointer rounded-md px-2.5 py-1 text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           {t("browser.reload")}
         </button>
@@ -512,7 +512,7 @@ function FileList({
       aria-label={t("chatExtras.edits.fileList")}
       className="flex w-full shrink-0 flex-col border-border/70 @min-[640px]:w-[38%] @min-[640px]:max-w-80 @min-[640px]:border-e"
     >
-      <div className="m-2 flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-full bg-muted ps-3 pe-2">
+      <div className="m-2 flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-md bg-muted ps-3 pe-2">
         <HugeiconsIcon
           icon={Search01Icon}
           strokeWidth={1.75}
@@ -555,7 +555,7 @@ function FileList({
               type="button"
               onClick={() => onPick(file)}
               onMouseEnter={titleWhenCut(pathTitle(file))}
-              className="flex h-[calc(28px*var(--ui-space-scale,1))] w-full cursor-pointer items-center gap-2 rounded-full px-3 text-start transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+              className="flex h-[calc(28px*var(--ui-space-scale,1))] w-full cursor-pointer items-center gap-2 rounded-md px-3 text-start transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <FileLabel file={file} />
             </button>
@@ -626,7 +626,7 @@ function ScopeMenu({
               : undefined
           }
           disabled={options.length < 2}
-          className="flex h-[calc(28px*var(--ui-space-scale,1))] min-w-0 items-center gap-1.5 rounded-full px-2.5 text-ui-13 font-medium transition-colors enabled:cursor-pointer enabled:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent"
+          className="flex h-[calc(28px*var(--ui-space-scale,1))] min-w-0 items-center gap-1.5 rounded-md px-2.5 text-ui-13 font-medium transition-colors enabled:cursor-pointer enabled:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent"
         >
           {label}
           {options.length > 1 ? (

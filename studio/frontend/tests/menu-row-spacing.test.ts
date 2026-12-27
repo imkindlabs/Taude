@@ -30,13 +30,13 @@ test("trailing ticks and shortcuts sit as far in as the row's leading edge", () 
     ["combobox", 1],
   ] as const) {
     const source = readSrc(`components/ui/${file}.tsx`);
-    assert.match(source, /py-2 pr-9 pl-3|pl-3[^"]*aria-selected=true\]\]:pr-9/, `${file} row keeps room for the tick`);
+    assert.match(source, /py-[12] pr-9 pl-3|pl-3[^"]*aria-selected=true\]\]:pr-9/, `${file} row keeps room for the tick`);
     assert.equal(source.match(/absolute right-3 flex/g)?.length, rows, `${file} tick box off the row padding`);
     assert.match(source, /icon=\{MenuTickIcon\}/, `${file} tick`);
     assert.doesNotMatch(source, /icon=\{Tick02Icon\}/, `${file} still uses the centred tick`);
   }
   const context = readSrc("components/ui/context-menu.tsx");
-  assert.match(context, /py-2 pr-9 pl-3 text-sm[\s\S]*?absolute right-3 pointer-events-none/);
+  assert.match(context, /py-1 pr-9 pl-3 text-sm[\s\S]*?absolute right-3 pointer-events-none/);
   assert.match(context, /pr-8 pl-2 text-sm[\s\S]*?absolute right-2 pointer-events-none/);
   // tracking-widest leaves 0.1em after the last letter; the shortcut takes it back.
   for (const file of ["dropdown-menu", "context-menu", "menubar", "command"]) {

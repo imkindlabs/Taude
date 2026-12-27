@@ -226,7 +226,7 @@ function BlockSheetButton({
             {title}
           </p>
           {badge ? (
-            <Badge variant="outline" className="rounded-full text-ui-10">
+            <Badge variant="outline" className="rounded-sm text-ui-10">
               {badge}
             </Badge>
           ) : null}
@@ -439,7 +439,7 @@ export function BlockSheet({
           >
             <HugeiconsIcon
               icon={PlusSignIcon}
-              className="size-5 text-muted-foreground group-hover:text-primary"
+              className="size-5 text-muted-foreground group-hover:text-switched-on"
             />
           </Button>
         </SheetTrigger>
@@ -506,7 +506,7 @@ export function BlockSheet({
                         type="button"
                         size="sm"
                         variant="ghost"
-                        className="corner-squircle justify-start px-0 text-primary hover:bg-transparent hover:text-primary/80"
+                        className="corner-squircle justify-start px-0 text-switched-on hover:bg-transparent hover:text-switched-on/80"
                         onClick={() => onViewChange("seed")}
                       >
                         Start with source data
@@ -756,7 +756,7 @@ export function BlockSheet({
       >
         <HugeiconsIcon
           icon={Upload01Icon}
-          className="size-5 text-muted-foreground group-hover:text-primary"
+          className="size-5 text-muted-foreground group-hover:text-switched-on"
         />
       </Button>
       <Button
@@ -770,7 +770,7 @@ export function BlockSheet({
       >
         <HugeiconsIcon
           icon={copied ? Tick02Icon : Copy02Icon}
-          className="size-5 text-muted-foreground group-hover:text-primary"
+          className="size-5 text-muted-foreground group-hover:text-switched-on"
         />
       </Button>
     </div>

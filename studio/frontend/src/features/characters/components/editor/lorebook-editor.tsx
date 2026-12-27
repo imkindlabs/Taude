@@ -164,7 +164,7 @@ function LorebookEntryRow({
             )}
           />
           {entry.constant ? (
-            <span className="shrink-0 rounded-full bg-primary/12 px-2 py-0.5 text-ui-11 font-semibold text-primary">
+            <span className="shrink-0 rounded-md bg-switched-on/12 px-2 py-0.5 text-ui-11 font-semibold text-switched-on">
               {t("characters.lorebook.alwaysOn")}
             </span>
           ) : null}

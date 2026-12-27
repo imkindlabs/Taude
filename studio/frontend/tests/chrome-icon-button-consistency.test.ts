@@ -53,7 +53,7 @@ test("run settings shows one toggle at a time: the header's while shut, the pane
   for (const toggle of toggles) {
     const classes = buttonClasses(toggle);
     assert.ok(classes.has("size-[30px]"));
-    assert.ok(classes.has("rounded-full"));
+    assert.ok(classes.has("rounded-md"));
     assert.ok(!classes.has("rounded-[10px]"));
   }
   const header = RUN_SETTINGS_HEADER.exec(panel);
@@ -65,7 +65,7 @@ test("run settings shows one toggle at a time: the header's while shut, the pane
   assert.ok(headerClasses.has("pr-[var(--studio-top-bar-end)]"));
 });
 
-test("settings chrome hover shapes: round dialog close and cog", async () => {
+test("settings chrome hover shapes: the dialog close and the cog are boxes", async () => {
   const [dialog, sidebar] = await Promise.all([
     atDefaultUiScale(readSrc("features/settings/settings-dialog.tsx")),
     atDefaultUiScale(readSrc("components/app-sidebar.tsx")),
@@ -79,7 +79,7 @@ test("settings chrome hover shapes: round dialog close and cog", async () => {
     ),
   );
   assert.ok(dialogClose.has("size-[30px]"));
-  assert.ok(dialogClose.has("rounded-full"));
+  assert.ok(dialogClose.has("rounded-md"));
   assert.ok(!dialogClose.has("rounded-[10px]"));
 
   const settingsCog = sidebar.slice(sidebar.indexOf("settings cog; sibling"));
@@ -87,7 +87,7 @@ test("settings chrome hover shapes: round dialog close and cog", async () => {
     buttonAtMarker(settingsCog, 'aria-label={t("shell.navigation.settings")}'),
   );
   assert.ok(settingsCogClasses.has("size-[32px]"));
-  assert.ok(settingsCogClasses.has("rounded-full"));
+  assert.ok(settingsCogClasses.has("rounded-md"));
   assert.ok(!settingsCogClasses.has("rounded-[10px]"));
 });
 

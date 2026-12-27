@@ -118,7 +118,7 @@ test("the Updated column names the list's order and turns it around", () => {
   assert.ok(!PAGE.includes("Sort by"), "the sort control is still in the header");
   assert.ok(!PAGE.includes("sortMode"), "the sort mode outlived its control");
   assert.match(PAGE, /<div className="relative min-w-0 flex-1 [^"]*sm:max-w-md">/);
-  assert.match(PAGE, /className="h-control w-full rounded-full border-none bg-muted pl-10/);
+  assert.match(PAGE, /className="h-control w-full rounded-md border-none bg-muted pl-10/);
   assert.match(
     PAGE,
     /<div className="flex min-w-0 items-center justify-end gap-3 [^"]*sm:flex-1">/,
@@ -280,7 +280,7 @@ test("a row is a container, and each of its controls is its own button", () => {
   );
   assert.match(
     PAGE,
-    /className="group\/chat-row flex items-center gap-3 rounded-full py-1\.5 pl-5 pr-5 text-left text-sm/,
+    /className="group\/chat-row flex items-center gap-3 rounded-md py-1\.5 pl-5 pr-5 text-left text-sm/,
   );
 });
 

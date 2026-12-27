@@ -76,7 +76,7 @@ export function DocumentStatusChip({
             : filename)
       }
       className={cn(
-        "rounded-full inline-flex items-center gap-1.5 max-w-[calc(16rem*var(--ui-space-scale,1))]",
+        "rounded-sm inline-flex items-center gap-1.5 max-w-[calc(16rem*var(--ui-space-scale,1))]",
         status === "failed" && "border-destructive/40 text-destructive",
       )}
     >
@@ -117,7 +117,7 @@ export function DocumentStatusChip({
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${filename}`}
-          className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+          className="shrink-0 rounded-md text-muted-foreground hover:text-foreground"
         >
           <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
         </button>

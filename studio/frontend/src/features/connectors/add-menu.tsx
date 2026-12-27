@@ -35,7 +35,7 @@ export function AddMenu({ onConnectApp, onAddServer, onNewSkill, onImportGithub,
         <button
           type="button"
           data-add-menu=""
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-action py-2 ps-[calc(13px*var(--ui-space-scale,1))] pe-[calc(13px*var(--ui-space-scale,1))] font-heading text-ui-14 font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:-my-2"
+          className="flex shrink-0 items-center gap-1.5 rounded-md bg-action py-2 ps-[calc(13px*var(--ui-space-scale,1))] pe-[calc(13px*var(--ui-space-scale,1))] font-heading text-ui-14 font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:-my-2"
         >
           <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} className="size-4" />
           {t("settings.connectors.add")}

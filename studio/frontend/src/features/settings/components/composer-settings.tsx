@@ -105,7 +105,7 @@ export function ComposerSettings({ embedded = false }: { embedded?: boolean }) {
             hint={t("composerSettings.steerDescription")}
           >
             <div
-              className="hub-tab-toggle inline-flex h-8 items-center rounded-full"
+              className="hub-tab-toggle inline-flex h-8 items-center rounded-md"
               role="group"
               aria-label={t("composerSettings.followUp")}
             >
@@ -116,7 +116,7 @@ export function ComposerSettings({ embedded = false }: { embedded?: boolean }) {
                   aria-pressed={prefs.followUpBehavior === behavior}
                   onClick={() => prefs.setFollowUpBehavior(behavior)}
                   className={cn(
-                    "relative inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    "relative inline-flex h-8 cursor-pointer items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                     prefs.followUpBehavior === behavior
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",

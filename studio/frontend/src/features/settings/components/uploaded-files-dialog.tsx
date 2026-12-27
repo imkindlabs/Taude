@@ -566,7 +566,7 @@ export function UploadedFilesView() {
                       {row.name}
                     </span>
                     {row.typeLabel ? (
-                      <span className="shrink-0 rounded-full bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] px-1.5 py-px text-ui-9 font-medium uppercase tracking-wide text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]">
+                      <span className="shrink-0 rounded-sm bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] px-1.5 py-px text-ui-9 font-medium uppercase tracking-wide text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]">
                         {row.typeLabel}
                       </span>
                     ) : null}
@@ -607,7 +607,7 @@ export function UploadedFilesView() {
                   onClick={() => void handleOpen(row)}
                   aria-label={`Open ${row.name}`}
                   title="Open"
-                  className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <HugeiconsIcon
                     icon={ArrowUpRight01Icon}
@@ -622,7 +622,7 @@ export function UploadedFilesView() {
                     onClick={() => setConfirmingDelete(row)}
                     aria-label={`Delete ${row.name}`}
                     title="Delete"
-                    className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-wait disabled:opacity-50"
+                    className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-wait disabled:opacity-50"
                   >
                     <HugeiconsIcon
                       icon={TrashIcon}
@@ -640,7 +640,7 @@ export function UploadedFilesView() {
                 type="button"
                 disabled={loadingMore}
                 onClick={() => void loadChatPage(chatNextOffset, true)}
-                className="btn-fill rounded-full px-3 py-1.5 text-sm font-medium disabled:cursor-wait disabled:opacity-60"
+                className="btn-fill rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-wait disabled:opacity-60"
               >
                 {loadingMore ? "Loading..." : "Load more chat attachments"}
               </button>

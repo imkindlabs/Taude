@@ -479,7 +479,7 @@ function ApiMonitorPanel({
               onPointerCancel={finishDrag}
               onLostPointerCapture={finishDrag}
               data-testid="api-monitor-drag-handle"
-              className="flex size-7 touch-none cursor-grab items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground active:cursor-grabbing"
+              className="flex size-7 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground active:cursor-grabbing"
             >
               <HugeiconsIcon
                 icon={DragDropVerticalIcon}
@@ -492,7 +492,7 @@ function ApiMonitorPanel({
               onClick={close}
               title="Close"
               aria-label="Close API monitor"
-              className="flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" strokeWidth={1.75} />
             </button>
@@ -516,7 +516,7 @@ function ApiMonitorPanel({
                   : (servedNames[0] ?? "No model loaded")}
               </span>
               {!unreachable && servedNames.length > 1 ? (
-                <span className="shrink-0 rounded-full bg-muted/60 px-1.5 text-ui-10 tabular-nums dark:bg-background/50">
+                <span className="shrink-0 rounded-sm bg-muted/60 px-1.5 text-ui-10 tabular-nums dark:bg-background/50">
                   +{servedNames.length - 1}
                 </span>
               ) : null}
@@ -617,7 +617,7 @@ function ApiMonitorPanel({
         <button
           type="button"
           onClick={() => openApiPage()}
-          className="mt-1 flex shrink-0 h-[calc(33px*var(--ui-space-scale,1))] w-full items-center justify-center gap-[calc(8.5px*var(--ui-space-scale,1))] rounded-full bg-muted/60 text-ui-13p5 font-medium tracking-nav text-nav-fg transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-background/50"
+          className="mt-1 flex shrink-0 h-[calc(33px*var(--ui-space-scale,1))] w-full items-center justify-center gap-[calc(8.5px*var(--ui-space-scale,1))] rounded-md bg-muted/60 text-ui-13p5 font-medium tracking-nav text-nav-fg transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-background/50"
         >
           <HugeiconsIcon
             icon={ExpandArrowsIcon}

@@ -623,7 +623,7 @@ export function PromptEnhanceSubmenu({
                     : "chatExtras.promptEnhance.expand",
                 )}
                 aria-expanded={expanded}
-                className="absolute top-0.5 right-1 flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                className="absolute top-0.5 right-1 flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setExpanded((v) => !v)}
               >

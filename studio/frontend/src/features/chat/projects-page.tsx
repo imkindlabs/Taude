@@ -609,13 +609,13 @@ export function ProjectsPage({
       <div
         key={`folder-${folder.id}`}
         style={{ marginInlineStart: `calc(${depth} * 1rem)` }}
-        className="group/folder-row flex items-center gap-2 rounded-full py-1.5 pl-5 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.055*var(--contrast-wash-gain,1)))]"
+        className="group/folder-row flex items-center gap-2 rounded-md py-1.5 pl-5 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.055*var(--contrast-wash-gain,1)))]"
       >
         <button
           type="button"
           onClick={() => toggleFolderOpen(folder.id)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <HugeiconsIcon
             icon={ChevronDownStandardIcon}
@@ -639,7 +639,7 @@ export function ProjectsPage({
                 type="button"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={t("projectsPage.folderOptions")}
-                className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/folder-row:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
+                className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/folder-row:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
               >
                 <HugeiconsIcon
                   icon={MoreHorizontalIcon}
@@ -819,7 +819,7 @@ export function ProjectsPage({
                 }
               }}
               placeholder={t("projectsPage.search")}
-              className="h-control w-full rounded-full border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
+              className="h-control w-full rounded-md border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
               aria-label={t("projectsPage.search")}
             />
           </div>
@@ -830,7 +830,7 @@ export function ProjectsPage({
                 size="icon"
                 data-tour="projects-io"
                 title={t("projectsPage.importExport")}
-                className="size-control rounded-full border-none bg-muted shadow-none dark:bg-card"
+                className="size-control rounded-md border-none bg-muted shadow-none dark:bg-card"
               >
                 <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-icon" />
               </Button>
@@ -963,7 +963,7 @@ export function ProjectsPage({
                   onClick={() => openProject(project.id)}
                   className="flex min-w-0 cursor-pointer items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
-                  <span className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/70 transition-colors group-hover/project-row:bg-primary/10 group-hover/project-row:text-primary">
+                  <span className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/70 transition-colors group-hover/project-row:bg-switched-on/10 group-hover/project-row:text-switched-on">
                     <HugeiconsIcon
                       icon={chatsOpen ? Folder02Icon : ProjectIcon}
                       strokeWidth={1.75}
@@ -986,7 +986,7 @@ export function ProjectsPage({
                     toggleProjectChats(project.id);
                   }}
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/project-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
+                    "flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/project-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
                     chatsOpen ? "opacity-100" : "opacity-0",
                   )}
                 >
@@ -1016,7 +1016,7 @@ export function ProjectsPage({
                   e.stopPropagation();
                   togglePinProject(project.id);
                 }}
-                className="flex max-sm:hidden size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                className="flex max-sm:hidden size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
               >
                 <HugeiconsIcon
                   icon={pinned ? PinSolidIcon : PinIcon}
@@ -1033,7 +1033,7 @@ export function ProjectsPage({
                   e.stopPropagation();
                   newChatInProject(project.id);
                 }}
-                className="flex max-sm:hidden size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                className="flex max-sm:hidden size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
               >
                 <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.75} className="size-4" />
               </button>
@@ -1044,7 +1044,7 @@ export function ProjectsPage({
                       type="button"
                       onClick={(e) => e.stopPropagation()}
                       aria-label={t("projectsPage.projectOptions")}
-                      className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                      className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
                     >
                       <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
                     </button>
@@ -1071,7 +1071,7 @@ export function ProjectsPage({
             {chatsOpen && (
               <div className="mb-2 flex flex-col gap-0.5 pl-[calc(52px*var(--ui-space-scale,1))] max-sm:pl-8">
                 {chats === undefined || chats === "loading" ? (
-                  <Skeleton className="ml-5 h-6 w-48 rounded-full" />
+                  <Skeleton className="ml-5 h-6 w-48 rounded-md" />
                 ) : chats === "error" ? (
                   <button
                     type="button"
@@ -1114,12 +1114,12 @@ export function ProjectsPage({
                         style={{
                           marginInlineStart: `calc(${chatDepth} * 1rem)`,
                         }}
-                        className="group/chat-row flex items-center gap-3 rounded-full py-1.5 pl-5 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.055*var(--contrast-wash-gain,1)))]"
+                        className="group/chat-row flex items-center gap-3 rounded-md py-1.5 pl-5 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.055*var(--contrast-wash-gain,1)))]"
                       >
                         <button
                           type="button"
                           onClick={() => openChat(chat, project.id)}
-                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
                           <span className="min-w-0 truncate">{chat.title}</span>
                           {chatUnread ? (
@@ -1144,7 +1144,7 @@ export function ProjectsPage({
                             togglePinChat(chat.id);
                           }}
                           className={cn(
-                            "flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/chat-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
+                            "flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/chat-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
                             chatPinned ? "opacity-100" : "opacity-0",
                           )}
                         >
@@ -1163,7 +1163,7 @@ export function ProjectsPage({
                                 type="button"
                                 onClick={(e) => e.stopPropagation()}
                                 aria-label={t("projectsPage.chatOptions")}
-                                className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/chat-row:opacity-100 pointer-coarse:opacity-100 data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] data-[state=open]:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                                className="absolute right-0 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/chat-row:opacity-100 pointer-coarse:opacity-100 data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] data-[state=open]:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
                               >
                                 <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
                               </button>
@@ -1297,7 +1297,7 @@ export function ProjectsPage({
                     <button
                       type="button"
                       onClick={() => newProjectFolderAt(project.id, null)}
-                      className="flex items-center gap-2 self-start rounded-full py-1 pl-5 pr-5 text-left text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground"
+                      className="flex items-center gap-2 self-start rounded-md py-1 pl-5 pr-5 text-left text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground"
                     >
                       <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-4" />
                       <span>{t("projectsPage.newFolder")}</span>

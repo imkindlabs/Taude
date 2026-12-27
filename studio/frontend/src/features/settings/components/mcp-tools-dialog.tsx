@@ -154,7 +154,7 @@ function GroupHeader({
       <Button
         variant="ghost"
         size="sm"
-        className="-me-2.5 h-7 shrink-0 rounded-full px-2.5 text-ui-13 text-muted-foreground hover:text-foreground"
+        className="-me-2.5 h-7 shrink-0 rounded-md px-2.5 text-ui-13 text-muted-foreground hover:text-foreground"
         // Some or none on turns every tool on; only an all-on group turns off.
         onClick={() => onSet(namesToFlip(tools, !allOn), !allOn)}
       >
@@ -188,7 +188,7 @@ function ToolChip({
       data-mcp-tool={tool.name}
       onClick={() => onToggle(!on)}
       className={cn(
-        "relative flex min-h-9 w-full min-w-0 cursor-pointer select-none items-center gap-2.5 rounded-full py-1.5 ps-3.5 pe-8 text-start outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/40 motion-reduce:transition-none",
+        "relative flex min-h-9 w-full min-w-0 cursor-pointer select-none items-center gap-2.5 rounded-md py-1.5 ps-3.5 pe-8 text-start outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/40 motion-reduce:transition-none",
         on
           ? "bg-wash-9 text-foreground dark:bg-wash-14"
           : "bg-wash-4 text-muted-foreground hover:bg-wash-6 hover:text-foreground",

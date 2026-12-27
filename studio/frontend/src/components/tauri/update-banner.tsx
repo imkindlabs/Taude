@@ -127,7 +127,7 @@ export function UpdateBanner({
             <button
               type="button"
               onClick={onDismiss}
-              className="absolute top-2.5 right-3 flex size-6 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
+              className="absolute top-2.5 right-3 flex size-6 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
               aria-label={t("desktopUpdate.banner.dismiss")}
             >
               <svg
@@ -206,7 +206,7 @@ export function UpdateBanner({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="-ml-2 h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
+                  className="-ml-2 h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-foreground"
                   onClick={() =>
                     setNotesVersion(notesOpen ? null : notesTargetVersion)
                   }
@@ -221,7 +221,7 @@ export function UpdateBanner({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-auto rounded-full px-3 py-2 text-ui-13 font-medium text-foreground"
+                    className="h-auto rounded-md px-3 py-2 text-ui-13 font-medium text-foreground"
                     onClick={() => {
                       handleCopyDiagnostics().catch(console.error);
                     }}
@@ -231,7 +231,7 @@ export function UpdateBanner({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-auto rounded-full px-3 py-2 text-ui-13 font-medium text-foreground"
+                    className="h-auto rounded-md px-3 py-2 text-ui-13 font-medium text-foreground"
                     onClick={onDismiss}
                   >
                     {t("desktopUpdate.banner.later")}
@@ -239,7 +239,7 @@ export function UpdateBanner({
                   <Button
                     size="sm"
                     variant="primary"
-                    className="-mr-1 rounded-full text-ui-13"
+                    className="-mr-1 rounded-md text-ui-13"
                     onClick={onInstall}
                     disabled={installDisabled}
                   >
@@ -253,7 +253,7 @@ export function UpdateBanner({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
+                    className="h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-foreground"
                     onClick={onDismiss}
                   >
                     {t("desktopUpdate.banner.remindLater")}
@@ -261,7 +261,7 @@ export function UpdateBanner({
                   <Button
                     size="sm"
                     variant="primary"
-                    className="-mr-1 h-auto whitespace-nowrap rounded-full px-3 py-2 text-ui-13"
+                    className="-mr-1 h-auto whitespace-nowrap rounded-md px-3 py-2 text-ui-13"
                     onClick={onInstall}
                     disabled={installDisabled}
                     data-testid="tauri-update-install"

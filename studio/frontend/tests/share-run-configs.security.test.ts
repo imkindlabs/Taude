@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import type { DeepLinkHandler as Handler } from "../src/features/deep-links/deep-link-handler.tsx";
 import { createDeepLinkIntentGate } from "../src/features/deep-links/deep-link-intent.ts";
+import { parseChatLink } from "../src/features/deep-links/chat-link.ts";
 import { parseUnslothDeepLink } from "../src/features/deep-links/parse-deep-link.ts";
 import { MAX_RUN_CONFIG_URL_LENGTH } from "../src/features/model-picker/sharing/inbox.ts";
 import {
@@ -599,6 +600,7 @@ function harness(sharedLinks = true) {
       },
       react: { useEffect: (effect: () => () => void) => (cleanup = effect()) },
       "./deep-link-intent": { createDeepLinkIntentGate },
+      "./chat-link": { parseChatLink },
       "./parse-deep-link": { parseUnslothDeepLink },
       "@tauri-apps/api/core": {
         invoke: async (command: string) => commands.push(command),

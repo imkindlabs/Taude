@@ -76,7 +76,7 @@ function ViewToggleButton({
           aria-label={label}
           onClick={onClick}
           className={cn(
-            "relative inline-flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
+            "relative inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors",
             active
               ? "text-foreground"
               : "text-muted-foreground hover:text-foreground",
@@ -131,7 +131,7 @@ export function HubListHeader({
             type="button"
             onClick={onBack}
             aria-label="Back to feed"
-            className="hub-section-chevron -ml-3 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground"
+            className="hub-section-chevron -ml-3 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground"
           >
             <HugeiconsIcon
               icon={ChevronLeftStandardIcon}
@@ -159,7 +159,7 @@ export function HubListHeader({
                 type="button"
                 aria-label="Refresh"
                 onClick={onRefresh}
-                className="inline-flex size-7 shrink-0 translate-y-px cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex size-7 shrink-0 translate-y-px cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <HugeiconsIcon
                   icon={Refresh01Icon}
@@ -179,7 +179,7 @@ export function HubListHeader({
           {actions}
           {onViewChange && (
             <div
-              className="hub-tab-toggle relative inline-flex h-8 shrink-0 items-center rounded-full"
+              className="hub-tab-toggle relative inline-flex h-8 shrink-0 items-center rounded-md"
               aria-label="Results layout"
             >
               <ViewToggleButton

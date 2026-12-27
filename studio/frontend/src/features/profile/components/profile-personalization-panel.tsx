@@ -263,7 +263,7 @@ export function ProfilePersonalizationPanel() {
                 type="button"
                 aria-label={t("settings.profile.pictureOptions")}
                 title={t("settings.profile.pictureOptions")}
-                className="absolute top-[85.36%] left-[85.36%] flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.2*var(--contrast-wash-gain,1)))]"
+                className="absolute top-[85.36%] left-[85.36%] flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.2*var(--contrast-wash-gain,1)))]"
               >
                 <HugeiconsIcon
                   icon={Edit03Icon}
@@ -273,7 +273,7 @@ export function ProfilePersonalizationPanel() {
               </button>
             </DialogTrigger>
             <DialogContent
-              className="max-h-[85vh] w-[calc(460px*var(--ui-space-scale,1))] max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto overscroll-contain rounded-[28px] p-7 pt-10 [--scroll-radius:28px] [scrollbar-width:none]! [&::-webkit-scrollbar]:w-0! [&::-webkit-scrollbar]:hidden"
+              className="max-h-[85vh] w-[calc(460px*var(--ui-space-scale,1))] max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto overscroll-contain rounded-2xl p-7 pt-10 [--scroll-radius:28px] [scrollbar-width:none]! [&::-webkit-scrollbar]:w-0! [&::-webkit-scrollbar]:hidden"
               data-profile-avatar-picker=""
               // Radix takes Escape in the capture phase, before the field sees it: while
               // renaming, Escape cancels the edit and keeps the sheet open.
@@ -326,7 +326,7 @@ export function ProfilePersonalizationPanel() {
                       setEditingName(true);
                     }}
                     title={t("settings.profile.displayName")}
-                    className="mt-4 max-w-full cursor-text truncate rounded-full px-3 font-heading text-ui-30 font-semibold tracking-[-0.02em] transition-colors hover:bg-nav-surface-hover"
+                    className="mt-4 max-w-full cursor-text truncate rounded-md px-3 font-heading text-ui-30 font-semibold tracking-[-0.02em] transition-colors hover:bg-nav-surface-hover"
                   >
                     {previewName}
                   </button>
@@ -436,7 +436,7 @@ export function ProfilePersonalizationPanel() {
               }}
               autoComplete="off"
               placeholder={loginName || "Unsloth"}
-              className="h-9 w-full rounded-full text-sm"
+              className="h-9 w-full rounded-md text-sm"
             />
           </div>
 
@@ -465,7 +465,7 @@ export function ProfilePersonalizationPanel() {
               }}
               autoComplete="off"
               placeholder={t("settings.profile.nicknamePlaceholder")}
-              className="h-9 w-full rounded-full text-sm"
+              className="h-9 w-full rounded-md text-sm"
             />
           </div>
         </div>

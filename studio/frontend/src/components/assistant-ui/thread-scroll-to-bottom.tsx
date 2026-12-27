@@ -168,7 +168,7 @@ export const ThreadScrollToBottom: FC = () => {
       variant="outline"
       onClick={() => scrollToBottom("auto")}
       className={cn(
-        "aui-thread-scroll-to-bottom pointer-events-auto rounded-full transition-colors p-0 size-[calc(28px*var(--ui-space-scale,1))] bg-background shadow-[0_0_0_0.5px_rgb(0_0_0/0.15)] hover:bg-accent dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2)] dark:bg-muted dark:hover:bg-accent",
+        "aui-thread-scroll-to-bottom pointer-events-auto rounded-md transition-colors p-0 size-[calc(28px*var(--ui-space-scale,1))] bg-background shadow-[0_0_0_0.5px_rgb(0_0_0/0.15)] hover:bg-accent dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2)] dark:bg-muted dark:hover:bg-accent",
         label !== null &&
           "w-auto max-w-full gap-[calc(6px*var(--ui-space-scale,1))] px-[calc(11px*var(--ui-space-scale,1))] text-ui-12p5 font-medium",
         isAtBottom && "invisible pointer-events-none",
@@ -179,7 +179,7 @@ export const ThreadScrollToBottom: FC = () => {
           <span className="sr-only">
             {t("shell.navigation.chatGenerating")}
           </span>
-          <EllipsisIcon className={cn(ICON_SIZE, "text-primary")} />
+          <EllipsisIcon className={cn(ICON_SIZE, "text-switched-on")} />
         </>
       ) : (
         <ArrowDownIcon strokeWidth={1.75} className={ICON_SIZE} />

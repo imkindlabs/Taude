@@ -161,7 +161,7 @@ export function Segmented<T extends string | number>({
   return (
     <fieldset className="flex min-w-0">
       <legend className="sr-only">{legend}</legend>
-      <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+      <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
         {options.map((option) => (
           <button
             key={option.value}
@@ -169,7 +169,7 @@ export function Segmented<T extends string | number>({
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative inline-flex h-8 items-center rounded-full px-3 text-ui-12 font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "relative inline-flex h-8 items-center rounded-md px-3 text-ui-12 font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               value === option.value
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -1367,7 +1367,7 @@ function LiveMonitorToggle(): ReactElement {
   const label = t("settings.resources.liveMonitor.title");
   return (
     <div
-      className="flex h-8 shrink-0 items-center gap-2.5 rounded-full border border-border/60 pr-1.5 pl-3 text-ui-12 font-medium text-foreground"
+      className="flex h-8 shrink-0 items-center gap-2.5 rounded-md border border-border/60 pr-1.5 pl-3 text-ui-12 font-medium text-foreground"
       title="Show the floating Live monitor card on every page"
     >
       <button
@@ -1388,7 +1388,7 @@ function LiveMonitorToggle(): ReactElement {
 }
 
 const ICON_BUTTON =
-  "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
 export function IconButton({
   label,
@@ -1670,7 +1670,7 @@ export function MonitorPage(): ReactElement {
               Monitor
             </h1>
             <span
-              className="glass-inset inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-2.5 py-0.5 text-ui-12 font-medium text-foreground dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]"
+              className="glass-inset inline-flex items-center gap-1.5 rounded-md border border-border/50 bg-muted/40 px-2.5 py-0.5 text-ui-12 font-medium text-foreground dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]"
               aria-live="polite"
             >
               <LiveDot tone={status.tone} />

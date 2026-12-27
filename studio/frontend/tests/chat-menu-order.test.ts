@@ -493,10 +493,10 @@ test("Connected apps and the skill list are menu entries: ordered and pinned lik
   assert.match(settings, /id: "skillList",\s*labelKey: "settings\.chat\.menu\.skillList",/);
 });
 
-test("the Chat menu list has roomy padding, and a heading being renamed is a full pill", () => {
+test("the Chat menu list has roomy padding, and a heading being renamed is a field", () => {
   const src = readSrc("features/settings/components/chat-menu-order-list.tsx");
-  assert.match(src, /className="flex flex-col rounded-\[22px\] border border-border\/70 p-2\.5"/);
-  assert.match(src, /className="-ml-1 min-w-0 flex-1 rounded-full bg-transparent px-3 py-1\.5 font-medium/);
+  assert.match(src, /className="flex flex-col rounded-2xl border border-border\/70 p-2\.5"/);
+  assert.match(src, /className="-ml-1 min-w-0 flex-1 rounded-md bg-transparent px-3 py-1\.5 font-medium/);
   assert.match(src, /className="ml-2 flex size-4 items-center justify-center/);
 });
 

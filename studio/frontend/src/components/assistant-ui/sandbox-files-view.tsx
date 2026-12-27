@@ -84,13 +84,13 @@ function SandboxFileRow({
     >
       <span
         data-chat-sandbox-path={sandboxFilePath(sessionId, file.name)}
-        className="btn-fill flex items-center rounded-full text-xs text-foreground"
+        className="btn-fill flex items-center rounded-md text-xs text-foreground"
       >
         <button
           type="button"
           onClick={() => void open()}
           title={`Open ${file.name}`}
-          className="flex min-w-0 items-center gap-2 rounded-full py-1 pl-2 pr-1"
+          className="flex min-w-0 items-center gap-2 rounded-md py-1 pl-2 pr-1"
         >
           <HugeiconsIcon icon={FileEmpty02Icon} className="size-3.5 shrink-0" />
           <span className="truncate font-mono">{file.name}</span>
@@ -104,7 +104,7 @@ function SandboxFileRow({
           disabled={busy}
           title={`Save ${file.name}`}
           aria-label={`Save ${file.name}`}
-          className="grid place-items-center rounded-full py-1 pl-1 pr-2 text-muted-foreground hover:text-foreground disabled:opacity-60"
+          className="grid place-items-center rounded-md py-1 pl-1 pr-2 text-muted-foreground hover:text-foreground disabled:opacity-60"
         >
           <HugeiconsIcon icon={Download01Icon} className="size-3.5 shrink-0" />
         </button>

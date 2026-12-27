@@ -278,7 +278,7 @@ function SandboxMediaFigure({
               type="button"
               variant="dark"
               size="icon-sm"
-              className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
+              className="pointer-events-auto rounded-md bg-black/70 text-white hover:bg-black/85"
               onClick={handleDownload}
               aria-label={`Download generated ${kind}`}
             >
@@ -543,7 +543,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                   type="button"
                   variant="dark"
                   size="sm"
-                  className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
+                  className="pointer-events-auto rounded-md bg-black/70 text-white hover:bg-black/85"
                   onClick={handleEditClick}
                 >
                   <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
@@ -553,7 +553,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                   type="button"
                   variant="dark"
                   size="icon-sm"
-                  className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
+                  className="pointer-events-auto rounded-md bg-black/70 text-white hover:bg-black/85"
                   onClick={handleDownload}
                   aria-label="Download generated image"
                 >

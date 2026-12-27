@@ -56,7 +56,7 @@ const ROW =
   "group/row relative flex cursor-pointer items-center gap-4 rounded-md pl-4 pr-6 transition-colors hover:bg-muted dark:hover:bg-muted/60";
 const CELL = "truncate text-ui-12p5 text-muted-foreground";
 const ROW_MENU_TRIGGER =
-  "flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100";
+  "flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100";
 
 const BUCKET_LABELS: Record<
   Exclude<DateBucket["kind"], "older">,
@@ -167,7 +167,7 @@ export const TranslateHistoryList = memo(function TranslateHistoryList() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("translate.history.search")}
                 aria-label={t("translate.history.search")}
-                className="h-control w-full rounded-full border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
+                className="h-control w-full rounded-md border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
               />
             </div>
             <div className="flex items-center">

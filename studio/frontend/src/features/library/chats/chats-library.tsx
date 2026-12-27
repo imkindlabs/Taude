@@ -154,9 +154,9 @@ import { useChatsPrefsStore } from "./prefs-store";
 const PAGE_SIZE = 150;
 
 const BAR_PILL =
-  "flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const BAR_ROUND =
-  "flex size-9 items-center justify-center rounded-full outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring";
+  "flex size-9 items-center justify-center rounded-md outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring";
 const BAR_OUTLINE =
   "btn-fill transition-colors ";
 
@@ -994,7 +994,7 @@ export function ChatsLibrary({
             action={
               <Button
                 variant="muted"
-                className="rounded-full"
+                className="rounded-md"
                 onClick={() => newChatInSection(openSectionId)}
               >
                 {t("library.chats.toolbar.newChat")}
@@ -1009,7 +1009,7 @@ export function ChatsLibrary({
           title={t("library.chats.empty.chatsTitle")}
           description={t("library.chats.empty.chatsDescription")}
           action={
-            <Button variant="muted" className="rounded-full" onClick={() => newChatIn(null)}>
+            <Button variant="muted" className="rounded-md" onClick={() => newChatIn(null)}>
               {t("library.chats.toolbar.newChat")}
             </Button>
           }
@@ -1130,7 +1130,7 @@ export function ChatsLibrary({
           <div className="mt-6 flex justify-center">
             <Button
               variant="muted"
-              className="rounded-full"
+              className="rounded-md"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
             >
               {t("library.chats.list.showMore", { count: total - visibleCount })}
@@ -1158,7 +1158,7 @@ export function ChatsLibrary({
           action={
             <Button
               variant="muted"
-              className="rounded-full"
+              className="rounded-md"
               onClick={() => setMovingIntoNew({ kind: "section", chats: [] })}
             >
               {t("shell.sections.newSection")}
@@ -1252,7 +1252,7 @@ export function ChatsLibrary({
             aria-current={active ? "page" : undefined}
             onClick={() => go(entry === "all" ? {} : { chatView: entry })}
             className={cn(
-              "flex h-8 shrink-0 items-center gap-2 rounded-full font-heading text-ui-14 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-8 shrink-0 items-center gap-2 rounded-md font-heading text-ui-14 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               active && "font-medium text-foreground",
             )}
           >
@@ -1274,7 +1274,7 @@ export function ChatsLibrary({
       onParent={() => go({ chatView: "sections" })}
       actions={
         <>
-          <Button variant="muted" className="rounded-full" onClick={() => newChatInSection(currentSection.id)}>
+          <Button variant="muted" className="rounded-md" onClick={() => newChatInSection(currentSection.id)}>
             <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.75} className="size-4" />
             {t("library.chats.toolbar.newChat")}
           </Button>
@@ -1500,7 +1500,7 @@ export function ChatsLibrary({
             <div
               role="toolbar"
               aria-label={t("shell.selection.countSelected", { count: selectedChats.length })}
-              className="glass-card fixed bottom-8 left-1/2 z-30 flex font-sans -translate-x-1/2 items-center gap-2 rounded-full bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]"
+              className="glass-card fixed bottom-8 left-1/2 z-30 flex font-sans -translate-x-1/2 items-center gap-2 rounded-md bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]"
             >
               <span aria-live="polite" className="mr-4 whitespace-nowrap text-sm font-medium">
                 {t("shell.selection.countSelected", { count: selectedChats.length })}

@@ -46,7 +46,7 @@ export function CreateImageEject() {
       tabIndex={-1}
       title="Turn Create image off and unload the image model"
       aria-label="Eject image model"
-      className="create-image-eject inline-flex h-[calc(22px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-ui-12 font-medium transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+      className="create-image-eject inline-flex h-[calc(22px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-ui-12 font-medium transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
       onPointerDown={stop}
       onPointerUp={stop}
       onClick={(event) => {

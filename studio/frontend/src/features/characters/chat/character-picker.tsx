@@ -169,7 +169,7 @@ export function CharacterPickerDialog({ open, mode, exclude = [], only, onClose,
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={assistantsOnly ? t("characters.assistants.search") : t("characters.search")}
                   aria-label={assistantsOnly ? t("characters.assistants.search") : t("characters.search")}
-                  className="h-control rounded-full border-none bg-muted pl-10 shadow-none dark:bg-card"
+                  className="h-control rounded-md border-none bg-muted pl-10 shadow-none dark:bg-card"
                 />
               </div>
               {newButton}
@@ -222,7 +222,7 @@ export function CharacterPickerDialog({ open, mode, exclude = [], only, onClose,
                       >
                         <Portrait
                           subject={character}
-                          className="size-11 rounded-[14px] text-[0.9rem]"
+                          className="size-11 rounded-xl text-[0.9rem]"
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-ui-15 font-semibold text-foreground">{character.name}</span>
@@ -234,7 +234,7 @@ export function CharacterPickerDialog({ open, mode, exclude = [], only, onClose,
                           <span
                             className={cn(
                               "flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-border",
-                              selected && "border-primary bg-primary text-primary-foreground",
+                              selected && "border-switched-on bg-switched-on-fill text-primary-foreground",
                             )}
                           >
                             {selected ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.4} className="size-3" /> : null}
@@ -259,7 +259,7 @@ export function CharacterPickerDialog({ open, mode, exclude = [], only, onClose,
                   >
                     <Portrait
                       subject={{ id: null, name: template.name, hasAvatar: false, avatarRev: 0, assistant: template }}
-                      className="size-11 rounded-[14px] text-[0.9rem]"
+                      className="size-11 rounded-xl text-[0.9rem]"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-ui-15 font-semibold text-foreground">{template.name}</span>

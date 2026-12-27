@@ -393,7 +393,7 @@ function OwnerAccountsTab() {
                   <td className="py-3">
                     <span
                       className={cn(
-                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-ui-11 font-medium",
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-ui-11 font-medium",
                         !account.is_active
                           ? "bg-muted text-muted-foreground"
                           : setupHint(account)
@@ -680,7 +680,7 @@ function OwnerAccountsTab() {
           {setup ? (
             <>
               <code
-                className="block select-all break-all rounded-full border border-border/60 bg-muted/30 px-4 py-3 font-mono text-sm leading-relaxed"
+                className="block select-all break-all rounded-md border border-border/60 bg-muted/30 px-4 py-3 font-mono text-sm leading-relaxed"
                 data-testid="account-setup-code"
               >
                 {setup.setup_code}

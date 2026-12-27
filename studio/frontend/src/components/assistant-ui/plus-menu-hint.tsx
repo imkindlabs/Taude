@@ -215,7 +215,7 @@ export const PlusMenuHint: FC<{
           type="button"
           onClick={finishPlusMenuHint}
           aria-label={t("composerModelPicker.plusHint.dismiss")}
-          className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <HugeiconsIcon
             icon={Cancel01Icon}

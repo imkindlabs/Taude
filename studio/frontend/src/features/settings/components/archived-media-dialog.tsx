@@ -622,7 +622,7 @@ export function ArchivedMediaView({ kind }: { kind: ArchivedMediaKind }) {
                     aria-label={t("settings.data.library.unarchiveItem", {
                       title: row.title,
                     })}
-                    className="rounded-full bg-muted/60 hover:bg-muted"
+                    className="rounded-md bg-muted/60 hover:bg-muted"
                     onClick={() => void run([row], "restore")}
                   >
                     {t("settings.data.library.unarchive")}

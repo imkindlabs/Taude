@@ -452,7 +452,7 @@ function SandboxLevelSection() {
       >
         {/* Same toggle as Follow-up behavior. */}
         <div
-          className="hub-tab-toggle inline-flex h-8 items-center rounded-full"
+          className="hub-tab-toggle inline-flex h-8 items-center rounded-md"
           role="group"
           aria-label={t("settings.sandbox.levelLabel")}
           aria-describedby={levelDescriptionId}
@@ -470,7 +470,7 @@ function SandboxLevelSection() {
                   void pickSandboxLevel(level, setSandboxLevel, () => setSetupOpen(true));
                 }}
                 className={cn(
-                  "relative inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                  "relative inline-flex h-8 cursor-pointer items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
                   selected
                     ? "cursor-default text-foreground"
                     : "text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground",
@@ -560,7 +560,7 @@ export function SandboxTab() {
             target="_blank"
             rel="noreferrer"
             title={t("settings.sandbox.docsLabel")}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="inline-flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             {t("settings.sandbox.docs")}
             <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />

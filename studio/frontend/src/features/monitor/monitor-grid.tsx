@@ -352,7 +352,7 @@ function WidgetFrame({
           <div
             data-monitor-frame-controls={true}
             className={cn(
-              "absolute top-0 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 rounded-full border border-border/60 bg-background p-0.5 text-muted-foreground shadow-sm transition-opacity",
+              "absolute top-0 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 rounded-md border border-border/60 bg-background p-0.5 text-muted-foreground shadow-sm transition-opacity",
               dragging
                 ? "opacity-100"
                 : "pointer-events-none opacity-0 group-hover/frame:pointer-events-auto group-hover/frame:opacity-100 group-focus-within/frame:pointer-events-auto group-focus-within/frame:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
@@ -364,7 +364,7 @@ function WidgetFrame({
               aria-label={`Move ${widget.title}. Arrow keys move, Shift with Left or Right resizes, Delete hides.`}
               title="Drag to move"
               onKeyDown={onKeyDown}
-              className="inline-flex size-7 cursor-grab items-center justify-center rounded-full outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+              className="inline-flex size-7 cursor-grab items-center justify-center rounded-md outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
             >
               <HugeiconsIcon icon={DragDropVerticalIcon} className="size-4" />
             </button>
@@ -372,7 +372,7 @@ function WidgetFrame({
               type="button"
               aria-label={`Hide ${widget.title}`}
               title="Hide card"
-              className="inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground"
               onClick={onHide}
               data-no-drag={true}
             >
@@ -541,7 +541,7 @@ export function LayoutEditBar({
                 key={widget.id}
                 type="button"
                 onClick={() => setHidden(widget.id, false)}
-                className="inline-flex h-7 items-center gap-1 rounded-full border border-border/60 pr-2.5 pl-2 text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-border/60 pr-2.5 pl-2 text-foreground transition-colors hover:bg-muted"
               >
                 <HugeiconsIcon icon={ViewIcon} className="size-3.5" />
                 {widget.title}
@@ -554,7 +554,7 @@ export function LayoutEditBar({
         <Button
           variant="ghost"
           size="sm"
-          className="rounded-full"
+          className="rounded-md"
           onClick={reset}
         >
           Reset layout
@@ -562,7 +562,7 @@ export function LayoutEditBar({
         <Button
           variant="dark"
           size="sm"
-          className="rounded-full"
+          className="rounded-md"
           onClick={onDone}
         >
           Done
@@ -589,7 +589,7 @@ export function HiddenCardsHint({
     <button
       type="button"
       onClick={onShow}
-      className="mx-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
+      className="mx-auto inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
     >
       <HugeiconsIcon icon={ViewOffSlashIcon} className="size-3.5" />
       {count === 1 ? "1 hidden card" : `${count} hidden cards`}

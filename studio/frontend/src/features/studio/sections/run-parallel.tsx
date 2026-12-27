@@ -21,7 +21,7 @@ export function RunParallelChip({
   const count = runGpuCount(parallel);
   return (
     <span
-      className="rounded-full border border-border/60 px-2.5 py-1 text-ui-10 font-medium text-foreground/80"
+      className="rounded-md border border-border/60 px-2.5 py-1 text-ui-10 font-medium text-foreground/80"
       data-testid="run-parallel-chip"
     >
       {count === 1

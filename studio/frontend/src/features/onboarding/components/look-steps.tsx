@@ -107,7 +107,7 @@ function Miniature({ colors }: { colors: ThemeModeColors }) {
           style={{ backgroundColor: line }}
         />
         <div
-          className="mt-auto flex h-3.5 items-center justify-end rounded-full p-0.5"
+          className="mt-auto flex h-3.5 items-center justify-end rounded-md p-0.5"
           style={{
             backgroundColor: `color-mix(in oklab, ${colors.foreground} 8%, transparent)`,
           }}
@@ -225,7 +225,7 @@ function WallpaperTile({
       aria-label={label}
       title={label}
       onClick={onPick}
-      className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
       {busy ? (
@@ -255,7 +255,7 @@ function Swatches() {
             aria-label={paletteName(id, standard)}
             title={paletteName(id, standard)}
             onClick={() => setPalette(id)}
-            className="relative flex size-8 max-sm:size-7 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-8 max-sm:size-7 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
               className="size-6 rounded-full"
@@ -372,7 +372,7 @@ function GlassSegmented({
     { value: true, label: t("onboarding.scene.glassOn") },
   ];
   return (
-    <div className="hub-tab-toggle inline-flex h-8 shrink-0 items-center rounded-full [--hub-tab-track:color-mix(in_srgb,var(--foreground)_calc(6.5%*var(--contrast-wash-gain,1)),transparent)]">
+    <div className="hub-tab-toggle inline-flex h-8 shrink-0 items-center rounded-md [--hub-tab-track:color-mix(in_srgb,var(--foreground)_calc(6.5%*var(--contrast-wash-gain,1)),transparent)]">
       {options.map((opt) => {
         const active = glass === opt.value;
         return (
@@ -382,7 +382,7 @@ function GlassSegmented({
             onClick={() => onChange(opt.value)}
             aria-pressed={active}
             className={cn(
-              "relative flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors",
+              "relative flex h-8 items-center rounded-md px-3.5 text-xs font-medium transition-colors",
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -391,7 +391,7 @@ function GlassSegmented({
             {active ? (
               <motion.span
                 layoutId="onboarding-glass-pill"
-                className="hub-tab-toggle-pill absolute inset-0 rounded-full"
+                className="hub-tab-toggle-pill absolute inset-0 rounded-md"
                 transition={
                   reduced
                     ? { duration: 0 }

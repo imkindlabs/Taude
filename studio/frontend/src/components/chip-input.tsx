@@ -98,7 +98,7 @@ export function ChipInput({
       {values.map((value, index) => (
         <span
           key={`${value}-${index}`}
-          className="bg-muted-foreground/10 text-foreground flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-full pr-0 pl-2 text-xs font-medium whitespace-nowrap"
+          className="bg-muted-foreground/10 text-foreground flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-md pr-0 pl-2 text-xs font-medium whitespace-nowrap"
         >
           {value}
           <Button

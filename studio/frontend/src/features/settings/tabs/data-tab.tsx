@@ -340,7 +340,7 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
             type="button"
             onClick={() => setSubpage("main")}
             aria-label={t("settings.data.backToData")}
-            className="settings-back-button inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="settings-back-button inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4 rtl:rotate-180" />
           </button>
@@ -428,7 +428,7 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
             type="button"
             onClick={() => setSubpage("main")}
             aria-label={t("settings.data.backToData")}
-            className="settings-back-button inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="settings-back-button inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4 rtl:rotate-180" />
           </button>
@@ -456,7 +456,7 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
             type="button"
             onClick={() => setSubpage("main")}
             aria-label={t("settings.data.backToData")}
-            className="settings-back-button inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="settings-back-button inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4 rtl:rotate-180" />
           </button>
@@ -545,7 +545,7 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
                 data-settings-label={t(`settings.data.${label}`)}
                 aria-label={t(`settings.data.${label}`)}
                 onClick={() => setSubpage(page)}
-                className="btn-fill flex min-w-0 items-center justify-between gap-2 rounded-full px-3 py-2 text-sm transition-colors [&_svg]:-my-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="btn-fill flex min-w-0 items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors [&_svg]:-my-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <HugeiconsIcon

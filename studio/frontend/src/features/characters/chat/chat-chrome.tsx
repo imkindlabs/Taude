@@ -48,7 +48,7 @@ export function CastChip({
           onClick={onToggle}
           aria-expanded={expanded}
           data-testid="cast-chip"
-          className="flex h-[var(--studio-chat-control-height,34px)] shrink-0 cursor-pointer items-center rounded-full px-1 transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-[var(--studio-chat-control-height,34px)] shrink-0 cursor-pointer items-center rounded-sm px-1 transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {/* The portraits are decorative, so the names name the button. */}
           <span className="sr-only">{names}</span>

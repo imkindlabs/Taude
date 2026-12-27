@@ -850,7 +850,7 @@ export function SettingsDialog() {
         type="button"
         onClick={() => setActiveTab(tab.id)}
         className={cn(
-          "relative flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-full pl-3 pr-2.5 text-ui-14p5 leading-ui-19 tracking-nav font-medium transition-colors",
+          "relative flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-md pl-3 pr-2.5 text-ui-14p5 leading-ui-19 tracking-nav font-medium transition-colors",
           // Otherwise the flex item shrinks to its text when the list scrolls.
           "shrink-0",
           "focus-visible:outline-none",
@@ -863,7 +863,7 @@ export function SettingsDialog() {
         {active && !stacked && (
           <motion.span
             layoutId="settings-active-pill"
-            className="absolute inset-0 rounded-full bg-accent"
+            className="absolute inset-0 rounded-md bg-accent"
             transition={
               reduced
                 ? { duration: 0 }
@@ -992,14 +992,14 @@ export function SettingsDialog() {
                   data-type-to-activate="settings-search"
                   placeholder={t("common.search")}
                   aria-label={t("settings.dialog.searchPlaceholder")}
-                  className="h-[calc(36px*var(--ui-space-scale,1))] w-full rounded-full border-0 bg-accent pt-px pr-9 pl-[calc(39.5px*var(--ui-space-scale,1))] text-ui-14p5 text-foreground outline-none transition-colors placeholder:text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))]"
+                  className="h-[calc(36px*var(--ui-space-scale,1))] w-full rounded-md border-0 bg-accent pt-px pr-9 pl-[calc(39.5px*var(--ui-space-scale,1))] text-ui-14p5 text-foreground outline-none transition-colors placeholder:text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))]"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label={t("settings.dialog.closeAriaLabel")}
-                    className="absolute top-1/2 right-[calc(12.5px*var(--ui-space-scale,1))] flex size-4 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 right-[calc(12.5px*var(--ui-space-scale,1))] flex size-4 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
                   >
                     <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
                   </button>
@@ -1022,7 +1022,7 @@ export function SettingsDialog() {
                               ? "true"
                               : undefined
                           }
-                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-full pl-3 pr-2.5 text-ui-13p5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-md pl-3 pr-2.5 text-ui-13p5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
                         >
                           {tab.iconComponent ? (
                             <tab.iconComponent className="size-icon shrink-0" />
@@ -1046,7 +1046,7 @@ export function SettingsDialog() {
                                 ? "true"
                                 : undefined
                             }
-                            className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center rounded-full pl-10 pr-2.5 text-left text-ui-14 text-sidebar-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                            className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center rounded-md pl-10 pr-2.5 text-left text-ui-14 text-sidebar-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
                           >
                             <span className="min-w-0 truncate">{entry}</span>
                           </button>
@@ -1100,7 +1100,7 @@ export function SettingsDialog() {
             <button
               type="button"
               onClick={closeDialog}
-              className="absolute top-3 end-3 z-10 flex size-[calc(30px*var(--ui-space-scale,1))] items-center justify-center rounded-full text-[#383835] dark:text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-stacked/settings:top-2 group-data-stacked/settings:size-[calc(40px*var(--ui-space-scale,1))]"
+              className="absolute top-3 end-3 z-10 flex size-[calc(30px*var(--ui-space-scale,1))] items-center justify-center rounded-md text-[#383835] dark:text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-stacked/settings:top-2 group-data-stacked/settings:size-[calc(40px*var(--ui-space-scale,1))]"
               aria-label={t("settings.dialog.closeAriaLabel")}
             >
               <HugeiconsIcon icon={Cancel01Icon} className="size-4 group-data-stacked/settings:size-4.5" />
@@ -1115,7 +1115,7 @@ export function SettingsDialog() {
                       ref={backRef}
                       type="button"
                       onClick={browseTabs}
-                      className="flex h-[calc(40px*var(--ui-space-scale,1))] items-center gap-1 rounded-full pr-3.5 pl-2 font-heading text-ui-16 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-[calc(40px*var(--ui-space-scale,1))] items-center gap-1 rounded-md pr-3.5 pl-2 font-heading text-ui-16 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       <HugeiconsIcon icon={ChevronLeftStandardIcon} strokeWidth={1.75} className="size-5" />
                       {t("settings.dialog.title")}

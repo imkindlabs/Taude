@@ -96,7 +96,7 @@ function GutterCheckbox({
         }}
         aria-label={label}
         className={cn(
-          "rounded-full border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 dark:border-input",
+          "rounded-md border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 dark:border-input",
           group === "row"
             ? "group-hover/library-row:opacity-100"
             : "group-hover/library-head:opacity-100",

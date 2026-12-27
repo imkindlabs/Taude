@@ -313,7 +313,7 @@ const LABEL_CLASS =
 const LABEL_CLASS_WRAP =
   "min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground";
 const CONTROL_SURFACE =
-  "rounded-full border-transparent bg-[var(--panel-input-surface)] hover:bg-[var(--panel-input-surface-hover)] dark:bg-[var(--panel-input-surface)] dark:hover:bg-[var(--panel-input-surface-hover)]";
+  "rounded-md border-transparent bg-[var(--panel-input-surface)] hover:bg-[var(--panel-input-surface-hover)] dark:bg-[var(--panel-input-surface)] dark:hover:bg-[var(--panel-input-surface-hover)]";
 // Fixed width so the box does not jump under the caret; narrow for a ~240px panel.
 const INPUT_WIDTH_CLASS = "w-[calc(84px*var(--ui-space-scale,1))] shrink-0";
 const SELECT_WIDTH_CLASS = "w-auto max-w-full shrink-0";
@@ -677,7 +677,7 @@ function GgufContextLengthSetting({
     <button
       type="button"
       onClick={() => onChange(0)}
-      className="inline-flex size-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="inline-flex size-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-sm text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       aria-label={t("modelConfigPage.context.resetAria")}
       title={t("modelConfigPage.context.resetTitle")}
     >
@@ -3013,7 +3013,7 @@ function LoraAdapterRow({
               key={`${adapter.start}:${adapter.path}`}
               title={adapter.path}
               data-attached-lora=""
-              className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-1 text-ui-12 text-primary"
+              className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md bg-switched-on/10 py-0.5 pl-2.5 pr-1 text-ui-12 text-switched-on"
             >
               <span className="min-w-0 truncate">
                 {loraAdapterLabel(adapter.path)}
@@ -3022,7 +3022,7 @@ function LoraAdapterRow({
               <button
                 type="button"
                 aria-label={t("modelConfigPage.lora.detachAria", { name: loraAdapterLabel(adapter.path) })}
-                className="grid size-5 shrink-0 place-items-center rounded-full hover:bg-primary/15"
+                className="grid size-5 shrink-0 place-items-center rounded-md hover:bg-switched-on/15"
                 onClick={() =>
                   update({
                     llamaExtraArgs: withoutLoraAdapter(config.llamaExtraArgs, adapter.path),

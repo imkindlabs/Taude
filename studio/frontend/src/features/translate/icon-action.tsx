@@ -7,7 +7,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { ReactNode } from "react";
 
 export const ICON_ACTION =
-  "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground";
+  "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground hover:text-foreground";
 
 export function IconAction({
   icon,

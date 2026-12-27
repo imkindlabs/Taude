@@ -465,7 +465,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
                   aria-hidden="true"
                   className={cn(
                     "size-1.5 rounded-full bg-current",
-                    status === "live" && "bg-primary",
+                    status === "live" && "bg-switched-on-fill",
                     status === "paused" && "bg-amber-500",
                   )}
                 />
@@ -699,7 +699,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
               />
               <div className="relative flex min-w-0 flex-1 overflow-y-auto p-4">
                 <div className="m-auto flex w-full max-w-sm flex-col items-center gap-2 text-center">
-                  <div className="mb-2 flex size-14 items-center justify-center rounded-xl border border-border/70 bg-card text-primary shadow-xs">
+                  <div className="mb-2 flex size-14 items-center justify-center rounded-xl border border-border/70 bg-card text-switched-on shadow-xs">
                     <HugeiconsIcon
                       icon={pairedSession ? ConnectIcon : ThreeDViewIcon}
                       className="size-6"

@@ -53,7 +53,7 @@ export function GreetingsEditor({
             aria-selected={current === index}
             onClick={() => setCurrent(index)}
             className={cn(
-              "h-8 cursor-pointer rounded-full px-3.5 text-ui-13 font-medium transition-colors",
+              "h-8 cursor-pointer rounded-md px-3.5 text-ui-13 font-medium transition-colors",
               current === index ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground dark:bg-card",
             )}
           >
@@ -65,7 +65,7 @@ export function GreetingsEditor({
           type="button"
           variant="ghost"
           size="sm"
-          className="rounded-full"
+          className="rounded-md"
           disabled={alternates.length >= MAX_ALTERNATE_GREETINGS}
           onClick={() => {
             onAlternates([...alternates, ""]);

@@ -8,5 +8,5 @@ export function roundIfSingleLine(el: HTMLElement | null): void {
   const lineHeight = Number.parseFloat(cs.lineHeight) || 16;
   const inner =
     el.clientHeight - Number.parseFloat(cs.paddingTop) - Number.parseFloat(cs.paddingBottom);
-  el.classList.toggle("rounded-full!", inner < lineHeight * 1.5);
+  el.classList.toggle("rounded-md!", inner < lineHeight * 1.5);
 }

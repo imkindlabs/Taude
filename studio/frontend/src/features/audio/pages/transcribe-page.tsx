@@ -337,7 +337,7 @@ export function TranscribeOutput({
     duration: duration ?? null,
   });
   const iconAction =
-    "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground";
+    "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground hover:text-foreground";
   // A finished run that failed shows its error, not a stopped progress row.
   const top = (currentMenu: ReactNode) =>
     transcriptionStartedAt !== null &&

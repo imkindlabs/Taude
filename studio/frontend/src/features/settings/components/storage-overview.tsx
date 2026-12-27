@@ -176,7 +176,7 @@ export function SettingsCardRow({
                   <button
                     type="button"
                     aria-label={hint}
-                    className="ml-1.5 inline-flex align-baseline rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="ml-1.5 inline-flex align-baseline rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     <HugeiconsIcon
                       icon={InformationCircleIcon}

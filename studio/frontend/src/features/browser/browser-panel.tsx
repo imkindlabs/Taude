@@ -240,11 +240,11 @@ const TOOLBAR_BUTTON =
 
 /** IconButton's own look, for toolbar buttons rendered elsewhere (DownloadsButton). */
 const TOOLBAR_ICON_BUTTON =
-  "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-muted-foreground";
+  "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-muted-foreground";
 const NAV_BUTTON =
-  "size-7 rounded-full text-foreground disabled:hover:text-foreground disabled:opacity-30";
+  "size-7 rounded-md text-foreground disabled:hover:text-foreground disabled:opacity-30";
 const NAV_ICON = "size-4";
-const ANNOTATE_BUTTON = "size-7 shrink-0 rounded-full p-0 text-foreground";
+const ANNOTATE_BUTTON = "size-7 shrink-0 rounded-md p-0 text-foreground";
 // Half a pixel right and down: the frame's whole top-left corner and the pointer aimed back at it
 // read as up and left of centre, though the strokes are centred.
 // Under the row's 16px: its dashed square fills the box, so at full size it reads larger.
@@ -325,7 +325,7 @@ function CircleButton(props: ButtonProps) {
       {...props}
       className={cn(
         PILL,
-        "size-8 rounded-full",
+        "size-8 rounded-md",
         props.className,
       )}
     />
@@ -518,7 +518,7 @@ function TabRenameInput({ tab, title }: { tab: BrowserTab; title: string }) {
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
-      className="min-w-0 flex-1 rounded-full bg-background px-1 text-ui-13 text-foreground outline-none ring-1 ring-ring"
+      className="min-w-0 flex-1 rounded-sm bg-background px-1 text-ui-13 text-foreground outline-none ring-1 ring-ring"
     />
   );
 }
@@ -772,7 +772,7 @@ function TabStrip({
                     activateTab(tab.id);
                 }}
                 className={cn(
-                  "group/tab relative flex h-[calc(32px*var(--ui-space-scale,1))] min-w-[calc(88px*var(--ui-space-scale,1))] w-60 max-w-60 shrink grow-0 cursor-pointer touch-none select-none items-center gap-1 rounded-full pl-2.5 pr-1.5 text-ui-13 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "group/tab relative flex h-[calc(32px*var(--ui-space-scale,1))] min-w-[calc(88px*var(--ui-space-scale,1))] w-60 max-w-60 shrink grow-0 cursor-pointer touch-none select-none items-center gap-1 rounded-md pl-2.5 pr-1.5 text-ui-13 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   active
                     ? "bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] text-foreground dark:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]"
                     : "text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(4%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground",
@@ -787,7 +787,7 @@ function TabStrip({
                   </span>
                 )}
                 {local ? (
-                  <span className="shrink-0 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] px-1.5 text-ui-10 font-medium leading-4 text-muted-foreground">
+                  <span className="shrink-0 rounded-sm bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] px-1.5 text-ui-10 font-medium leading-4 text-muted-foreground">
                     {t("browser.local")}
                   </span>
                 ) : null}
@@ -800,7 +800,7 @@ function TabStrip({
                       event.stopPropagation();
                       setTabMuted(tab, false);
                     }}
-                    className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground"
+                    className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground"
                   >
                     <HugeiconsIcon icon={VolumeMute02Icon} strokeWidth={1.75} className="size-3.5" />
                   </button>
@@ -813,7 +813,7 @@ function TabStrip({
                     closeTab(tab.id);
                   }}
                   className={cn(
-                    "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground",
+                    "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground",
                     !active &&
                       "hidden group-hover/tab:flex group-focus-visible/tab:flex focus-visible:flex",
                   )}
@@ -981,7 +981,7 @@ function AddressBar({
     <div
       ref={pillRef}
       className={cn(
-        "flex items-center gap-0.5 rounded-full transition-colors",
+        "flex items-center gap-0.5 rounded-md transition-colors",
         hero ? "h-[calc(52px*var(--ui-space-scale,1))] px-4" : onLeave ? "h-6" : "h-8 px-1",
         URLBAR,
       )}
@@ -1173,7 +1173,7 @@ function AddressSuggestionList({
             onMouseDown={(event) => event.preventDefault()}
             onMouseMove={() => onPick(index)}
             onClick={() => onRun(suggestion)}
-            className="flex h-[calc(26px*var(--ui-space-scale,1))] min-w-0 cursor-pointer items-center gap-2 rounded-full px-2.5 text-ui-11p5 text-foreground aria-selected:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]"
+            className="flex h-[calc(26px*var(--ui-space-scale,1))] min-w-0 cursor-pointer items-center gap-2 rounded-md px-2.5 text-ui-11p5 text-foreground aria-selected:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]"
           >
             <SuggestionIcon suggestion={suggestion} />
             {suggestion.kind === "search" ? (
@@ -1239,9 +1239,9 @@ function SiteIdentity({ address, tab }: { address: string; tab: BrowserTab | und
   const verified = secure && pageVerified(tab);
   const label = t("browser.siteInfo.label");
   const row =
-    "flex w-full cursor-pointer items-center gap-2.5 rounded-full px-3 py-2 text-start text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none";
+    "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-start text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none";
   const iconButton =
-    "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const padlock = secure ? PadlockIcon : PadlockOpenIcon;
   return (
     <>
@@ -1258,7 +1258,7 @@ function SiteIdentity({ address, tab }: { address: string; tab: BrowserTab | und
               <button
                 type="button"
                 aria-label={label}
-                className="flex size-[calc(24px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] aria-expanded:text-foreground"
+                className="flex size-[calc(24px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] aria-expanded:text-foreground"
               >
                 {secure ? (
                   <HugeiconsIcon icon={SiteInfoIcon} strokeWidth={2.25} className="size-4" />
@@ -1352,7 +1352,7 @@ function SiteIdentity({ address, tab }: { address: string; tab: BrowserTab | und
                     {t(secure ? "browser.siteInfo.secureDescription" : "browser.siteInfo.insecureDescription")}{" "}
                     <button
                       type="button"
-                      className="cursor-pointer text-primary underline underline-offset-2 hover:opacity-80"
+                      className="cursor-pointer text-switched-on underline underline-offset-2 hover:opacity-80"
                       onClick={() => {
                         setOpen(false);
                         useBrowserStore.getState().openUrl(LEARN_MORE_URL, { newTab: true });
@@ -1398,7 +1398,7 @@ function ZoomBadge({ tab }: { tab: BrowserTab | undefined }) {
           type="button"
           aria-label={label}
           onClick={() => useBrowserStore.getState().setZoom(tab.id, resetZoom)}
-          className="h-6 shrink-0 cursor-pointer rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] px-2 text-ui-12 tabular-nums text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(12%*var(--contrast-wash-gain,1)),transparent)]"
+          className="h-6 shrink-0 cursor-pointer rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] px-2 text-ui-12 tabular-nums text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(12%*var(--contrast-wash-gain,1)),transparent)]"
         >
           {new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(zoom)}
         </button>
@@ -1475,7 +1475,7 @@ function ZoomControl({ tab }: { tab: BrowserTab | undefined }) {
   return (
     <div className="flex items-center gap-2 py-1 pl-3 pr-1 text-sm">
       <span className="flex-1">{t("browser.menu.zoom")}</span>
-      <div className="flex h-8 items-center rounded-full border border-border">
+      <div className="flex h-8 items-center rounded-md border border-border">
         <button
           type="button"
           aria-label={t("browser.menu.zoomOut")}
@@ -1603,7 +1603,7 @@ function PanelMenu({ tab, children }: { tab: BrowserTab | undefined; children?: 
                 ref={triggerRef}
                 type="button"
                 aria-label={t("browser.more")}
-                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]"
+                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]"
               >
                 <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-4.5" />
               </button>
@@ -1779,7 +1779,7 @@ function UnsentDot({ tab, annotating }: { tab: BrowserTab; annotating: boolean }
   const count = useAnnotateMarks((state) => (annotating ? 0 : markCount(tab, state.documents)));
   if (count === 0) return null;
   const label = t(count === 1 ? "browser.annotate.countOne" : "browser.annotate.countMany", { count });
-  return <span role="img" aria-label={label} title={label} className="absolute top-0 right-0 size-2 rounded-full bg-primary ring-2 ring-background" />;
+  return <span role="img" aria-label={label} title={label} className="absolute top-0 right-0 size-2 rounded-full bg-switched-on-fill ring-2 ring-background" />;
 }
 
 /** How a tab is annotated: a framed page, a native view, or Studio's own markup (new tab,
@@ -2071,7 +2071,7 @@ function FileViewTabs({
               aria-label={t(`browser.file.${mode}`)}
               onClick={() => onSelect(mode)}
               className={cn(
-                "flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected === mode
                   ? "bg-background text-foreground shadow-sm dark:bg-card"
                   : "hover:text-foreground",
@@ -2150,7 +2150,7 @@ function BrowserFileToolbar({
   const consoleLabel = t("browser.file.console");
   const errorBadge =
     view.errorCount > 0 ? (
-      <span className="rounded-full bg-destructive px-1.5 text-ui-10 font-medium leading-4 text-destructive-foreground">
+      <span className="rounded-sm bg-destructive px-1.5 text-ui-10 font-medium leading-4 text-destructive-foreground">
         {view.errorCount}
       </span>
     ) : null;
@@ -2233,7 +2233,7 @@ function BrowserFileToolbar({
                 aria-pressed={htmlPreview && view.consoleOpen}
                 onClick={toggleConsole}
                 className={cn(
-                  "flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full px-1.5 text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-sm px-1.5 text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   htmlPreview &&
                     view.consoleOpen &&
                     "bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]",
@@ -2370,7 +2370,7 @@ function FloatingFileToolbar({
             type="button"
             className={cn(
               PILL,
-              "flex h-8 min-w-24 max-w-[55%] shrink cursor-pointer items-center gap-2 rounded-full pl-3.5 pr-2.5 text-ui-13p5 text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-8 min-w-24 max-w-[55%] shrink cursor-pointer items-center gap-2 rounded-md pl-3.5 pr-2.5 text-ui-13p5 text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
             {fileLabel}
@@ -2430,7 +2430,7 @@ function FloatingFileToolbar({
           title={entry.name}
           className={cn(
             PILL_SURFACE,
-            "flex h-8 min-w-24 max-w-[55%] shrink items-center gap-2 rounded-full px-3.5 text-ui-13p5 text-foreground",
+            "flex h-8 min-w-24 max-w-[55%] shrink items-center gap-2 rounded-md px-3.5 text-ui-13p5 text-foreground",
           )}
         >
           {fileLabel}
@@ -2452,7 +2452,7 @@ function FloatingFileToolbar({
           }
           className={cn(
             PILL,
-            "relative size-8 rounded-full p-0 text-foreground",
+            "relative size-8 rounded-md p-0 text-foreground",
             annotating && "text-switched-on hover:text-switched-on",
           )}
         >
@@ -2472,7 +2472,7 @@ function FloatingFileToolbar({
         modes={fileViewModes(hasSource, entry.diff, kind === null)}
         current={view.mode}
         onSelect={(mode) => setView({ mode })}
-        className={cn(PILL_SURFACE, "flex h-8 shrink-0 items-center gap-0.5 rounded-full p-0.5")}
+        className={cn(PILL_SURFACE, "flex h-8 shrink-0 items-center gap-0.5 rounded-md p-0.5")}
       />
       <CopySplit tab={tab} entry={entry} blob={blob} copied={copied} onCopyContents={copyContents} />
       {timed ? null : (
@@ -2502,11 +2502,11 @@ function FloatingFileToolbar({
 
 const SPLIT_PILL = cn(
   PILL,
-  "flex h-8 shrink-0 items-center rounded-full",
+  "flex h-8 shrink-0 items-center rounded-md",
   "has-[[data-state=open]]:bg-[color-mix(in_oklab,var(--pill-bg),var(--foreground)_var(--pill-hover))]",
 );
 const SPLIT_PART =
-  "flex h-full cursor-pointer items-center rounded-full text-ui-13p5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+  "flex h-full cursor-pointer items-center rounded-md text-ui-13p5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 function SplitChevron() {
   return (
@@ -2762,7 +2762,7 @@ function DeviceBar() {
       aria-pressed={device === mode}
       onClick={() => setDevice(mode)}
       className={cn(
-        "flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-ui-12 transition-colors",
+        "flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-3 text-ui-12 transition-colors",
         device === mode
           ? "bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] text-foreground"
           : "text-muted-foreground hover:text-foreground",

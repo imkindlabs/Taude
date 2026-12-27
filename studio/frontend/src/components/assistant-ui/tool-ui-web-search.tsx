@@ -239,7 +239,7 @@ const WebSearchToolUIImpl: ToolCallMessagePartComponent = ({
                     e.preventDefault();
                   }
                 }}
-                className="break-all text-xs text-primary underline-offset-4 hover:underline"
+                className="break-all text-xs text-switched-on underline-offset-4 hover:underline"
               >
                 {url}
               </a>

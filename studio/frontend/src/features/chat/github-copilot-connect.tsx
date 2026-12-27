@@ -213,7 +213,7 @@ export function GitHubCopilotConnect({
       {flow && !loadingModels ? (
         <div data-reload-snapshot-sensitive className="space-y-2 text-sm">
           <p>{copied ? "Paste the copied code on GitHub." : "Enter this code on GitHub:"}</p>
-          <code aria-label="GitHub device code" className="block w-fit select-all rounded-full bg-muted px-3 py-2 font-mono text-base">
+          <code aria-label="GitHub device code" className="block w-fit select-all rounded-md bg-muted px-3 py-2 font-mono text-base">
             {flow.user_code}
           </code>
           <Button

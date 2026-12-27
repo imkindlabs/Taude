@@ -41,7 +41,7 @@ export function CodeStart(): ReactElement {
       </p>
       {canChoose ? (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button type="button" className="rounded-full px-5" disabled={picking} onClick={() => void change(true)}>
+          <Button type="button" className="rounded-md px-5" disabled={picking} onClick={() => void change(true)}>
             <HugeiconsIcon icon={FolderSearchIcon} strokeWidth={1.9} className="size-4" />
             Open folder
           </Button>

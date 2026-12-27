@@ -1728,7 +1728,7 @@ function ExportModal({
                   value="single"
                   checked={scope === "single"}
                   onChange={() => setScope("single")}
-                  className="accent-primary shrink-0"
+                  className="accent-switched-on shrink-0"
                 />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold leading-none">{singleLabel}</p>
@@ -1750,14 +1750,14 @@ function ExportModal({
                   value="training"
                   checked={scope === "training"}
                   onChange={() => setScope("training")}
-                  className="mt-0.5 accent-primary shrink-0"
+                  className="mt-0.5 accent-switched-on shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-none">Training Style</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     ShareGPT format for Unsloth fine-tuning
                   </p>
-                  <code className="mt-2 block w-full truncate rounded-full bg-muted px-2 py-1 font-mono text-ui-10 text-muted-foreground/60">
+                  <code className="mt-2 block w-full truncate rounded-md bg-muted px-2 py-1 font-mono text-ui-10 text-muted-foreground/60">
                     {`{"conversations":[{"from":"human","value":"..."},{"from":"gpt","value":""}]}`}
                   </code>
                 </div>
@@ -1769,14 +1769,14 @@ function ExportModal({
             <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">
               Format
             </p>
-            <div className="flex items-center gap-1 self-start rounded-full bg-muted/60 p-1">
+            <div className="flex items-center gap-1 self-start rounded-md bg-muted/60 p-1">
               {(["jsonl", "csv"] as ExportFormat[]).map((f) => {
                 const disabled = f === "csv" && !csvAvailable;
                 return (
                   <label
                     key={f}
                     className={cn(
-                      "select-none rounded-full px-6 py-1.5 text-xs font-semibold uppercase tracking-wide transition-all",
+                      "select-none rounded-md px-6 py-1.5 text-xs font-semibold uppercase tracking-wide transition-all",
                       disabled
                         ? "cursor-not-allowed opacity-40 text-muted-foreground"
                         : "cursor-pointer",
@@ -1883,10 +1883,10 @@ function RailRow({
         {leading}
         <span className="flex-1 truncate text-xs font-medium tracking-tight">{title}</span>
         {dirty && (
-          <span className="size-1.5 shrink-0 rounded-full bg-primary" title="Unsaved changes" />
+          <span className="size-1.5 shrink-0 rounded-full bg-switched-on-fill" title="Unsaved changes" />
         )}
         {badge && (
-          <span className="shrink-0 rounded-full bg-muted px-1.5 text-ui-11 tabular-nums text-muted-foreground">
+          <span className="shrink-0 rounded-sm bg-muted px-1.5 text-ui-11 tabular-nums text-muted-foreground">
             {badge}
           </span>
         )}
@@ -1914,7 +1914,7 @@ function EmptyDetail({
         <p className="text-sm font-medium text-muted-foreground">{title}</p>
         {hint && <p className="text-xs text-muted-foreground/60">{hint}</p>}
         {onClearSearch && (
-          <button type="button" onClick={onClearSearch} className="text-xs text-primary hover:underline">
+          <button type="button" onClick={onClearSearch} className="text-xs text-switched-on hover:underline">
             Clear search
           </button>
         )}
@@ -2056,7 +2056,7 @@ function PromptDetail({
         value={name}
         onChange={(e) => update({ name: e.target.value })}
         placeholder="Prompt name..."
-        className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
+        className="w-full shrink-0 rounded-md border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       {preview ? (
         <MarkdownPreview
@@ -2078,7 +2078,7 @@ function PromptDetail({
         {dirty && (
           <>
             <span className="text-muted-foreground/30">·</span>
-            <span className="text-primary">unsaved changes</span>
+            <span className="text-switched-on">unsaved changes</span>
           </>
         )}
       </div>
@@ -2087,19 +2087,19 @@ function PromptDetail({
           type="button"
           onClick={() => togglePinnedPrompt(entry.id)}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+            "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
             isPinned
               ? "text-foreground hover:bg-wash-10"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
           title={isPinned ? "Unpin from + menu" : "Pin to + menu"}
         >
-          <HugeiconsIcon icon={BookmarkIcon} className={cn("size-4", isPinned && "fill-primary")} />
+          <HugeiconsIcon icon={BookmarkIcon} className={cn("size-4", isPinned && "fill-switched-on")} />
         </button>
         <button
           type="button"
           onClick={() => onExport(exportValue)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           title="Export"
         >
           <HugeiconsIcon icon={Download01Icon} className="size-4" />
@@ -2108,7 +2108,7 @@ function PromptDetail({
           type="button"
           disabled={pending}
           onClick={() => (dirty ? setConfirmingDelete(true) : void handleDelete())}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
           title="Delete"
         >
           <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-4" />
@@ -2235,7 +2235,7 @@ function NewPromptForm({
         onChange={(e) => setName(e.target.value)}
         placeholder="Prompt name (optional)..."
         autoFocus
-        className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
+        className="w-full shrink-0 rounded-md border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       <textarea
         value={text}
@@ -2362,7 +2362,7 @@ function PromptListDetail({
         value={name}
         onChange={(e) => update({ name: e.target.value })}
         placeholder="List name..."
-        className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
+        className="w-full shrink-0 rounded-md border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       <p className="shrink-0 text-xs font-semibold text-muted-foreground">
         Prompts, loaded into the composer one at a time
@@ -2416,7 +2416,7 @@ function PromptListDetail({
         {dirty && (
           <>
             <span className="text-muted-foreground/30">·</span>
-            <span className="text-primary">unsaved changes</span>
+            <span className="text-switched-on">unsaved changes</span>
           </>
         )}
       </div>
@@ -2425,19 +2425,19 @@ function PromptListDetail({
           type="button"
           onClick={() => togglePinnedList(entry.id)}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+            "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
             isPinned
               ? "text-foreground hover:bg-wash-10"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
           title={isPinned ? "Unpin from + menu" : "Pin to + menu"}
         >
-          <HugeiconsIcon icon={BookmarkIcon} className={cn("size-4", isPinned && "fill-primary")} />
+          <HugeiconsIcon icon={BookmarkIcon} className={cn("size-4", isPinned && "fill-switched-on")} />
         </button>
         <button
           type="button"
           onClick={() => onExport(exportValue)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           title="Export"
         >
           <HugeiconsIcon icon={Download01Icon} className="size-4" />
@@ -2446,7 +2446,7 @@ function PromptListDetail({
           type="button"
           disabled={pending}
           onClick={() => (dirty ? setConfirmingDelete(true) : void handleDelete())}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
           title="Delete"
         >
           <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-4" />
@@ -2556,7 +2556,7 @@ function NewPromptListForm({
         onChange={(e) => setName(e.target.value)}
         placeholder="List name..."
         autoFocus
-        className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
+        className="w-full shrink-0 rounded-md border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       <p className="shrink-0 text-xs font-semibold text-muted-foreground">
         Prompts, loaded into the composer one at a time
@@ -2955,14 +2955,14 @@ export function PromptStorageDialog({
           {/* relative z-10: on WebKit glass each dialog child is its own layer, so the inline
               suggestions must ride a toolbar stacked above the editor grid that follows. */}
           <div className="relative z-10 px-6 pt-4 pb-3 shrink-0 flex flex-col gap-3">
-            <div className="flex items-center gap-1 self-start rounded-full bg-muted/60 p-1">
+            <div className="flex items-center gap-1 self-start rounded-md bg-muted/60 p-1">
               {(["prompts", "lists"] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => selectTab(tab)}
                   className={cn(
-                    "rounded-full px-4 py-1.5 text-xs font-medium transition-all",
+                    "rounded-md px-4 py-1.5 text-xs font-medium transition-all",
                     activeTab === tab
                       ? "bg-background text-foreground shadow-sm ring-1 ring-border/40"
                       : "text-muted-foreground hover:text-foreground",
@@ -2981,7 +2981,7 @@ export function PromptStorageDialog({
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                 placeholder={`Search ${activeTab === "prompts" ? "prompts by name or text" : "prompt lists by name"}…`}
-                className="w-full rounded-full border-0 bg-muted/50 pl-9 pr-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/60 transition-shadow"
+                className="w-full rounded-md border-0 bg-muted/50 pl-9 pr-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/60 transition-shadow"
               />
               {showSuggestions && searchQuery.trim() !== "" && suggestions.length > 0 && (
                 <div className="dropdown-surface absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-border/60 bg-popover shadow-lg overflow-hidden">
@@ -3010,13 +3010,13 @@ export function PromptStorageDialog({
                   if (activeTab === "prompts") setShowNewPrompt(true);
                   else setShowNewList(true);
                 }}
-                className="btn-fill flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
+                className="btn-fill flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
               >
                 <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
                 {activeTab === "prompts" ? "New prompt" : "New prompt list"}
                 {(activeTab === "prompts" ? newPromptStarted : newListStarted) && (
                   <span
-                    className="size-1.5 shrink-0 rounded-full bg-primary"
+                    className="size-1.5 shrink-0 rounded-full bg-switched-on-fill"
                     title="Unsaved draft"
                   />
                 )}
@@ -3039,7 +3039,7 @@ export function PromptStorageDialog({
                       dirty={promptDrafts.has(entry.id)}
                       leading={
                         pinnedPromptIds.includes(entry.id) ? (
-                          <HugeiconsIcon icon={BookmarkIcon} className="size-3 shrink-0 fill-primary text-primary" />
+                          <HugeiconsIcon icon={BookmarkIcon} className="size-3 shrink-0 fill-switched-on text-switched-on" />
                         ) : null
                       }
                       onSelect={() => {
@@ -3061,7 +3061,7 @@ export function PromptStorageDialog({
                       dirty={listDrafts.has(entry.id)}
                       leading={
                         pinnedListIds.includes(entry.id) ? (
-                          <HugeiconsIcon icon={BookmarkIcon} className="size-3 shrink-0 fill-primary text-primary" />
+                          <HugeiconsIcon icon={BookmarkIcon} className="size-3 shrink-0 fill-switched-on text-switched-on" />
                         ) : null
                       }
                       onSelect={() => {

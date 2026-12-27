@@ -104,7 +104,7 @@ function ZoomPopup() {
           hide();
         }}
         style={pageZoom === 1 ? undefined : { zoom: 1 / pageZoom }}
-        className="find-bar-surface flex h-11 items-center gap-0.5 rounded-full pr-1.5 pl-4 duration-100 animate-in fade-in-0"
+        className="find-bar-surface flex h-11 items-center gap-0.5 rounded-md pr-1.5 pl-4 duration-100 animate-in fade-in-0"
       >
         <span className="min-w-[calc(2.875rem*var(--ui-space-scale,1))] pr-1.5 font-medium text-ui-14 tabular-nums">
           {scale}%
@@ -143,7 +143,7 @@ function ZoomPopup() {
         <Button
           variant="ghost"
           size="sm"
-          className={`rounded-full px-2.5 text-muted-foreground text-ui-14 ${ZOOM_BUTTON_CLASS}`}
+          className={`rounded-md px-2.5 text-muted-foreground text-ui-14 ${ZOOM_BUTTON_CLASS}`}
           disabled={scale === INTERFACE_SCALE_RANGE.default}
           onMouseDown={keepFocus}
           onClick={() => zoomInterface(0)}

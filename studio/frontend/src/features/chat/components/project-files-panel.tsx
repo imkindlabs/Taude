@@ -86,7 +86,7 @@ const TONE_CLASS: Record<ChangeTone, string> = {
 };
 
 const ROW_CLASS =
-  "group relative flex min-h-menu-row min-w-0 items-center rounded-full transition-colors hover:bg-accent";
+  "group relative flex min-h-menu-row min-w-0 items-center rounded-md transition-colors hover:bg-accent";
 
 const STATUS_TEXT: Record<ChangeTone, string> = {
   amber: "text-amber-700 dark:text-amber-400",
@@ -112,7 +112,7 @@ function RowActions({
 }): ReactElement {
   const t = useT();
   return (
-    <div className="absolute inset-y-0 end-1.5 flex items-center rounded-full bg-accent opacity-0 transition-opacity peer-focus-visible:opacity-100 focus-within:opacity-100 group-hover:opacity-100 [@media(any-pointer:coarse)]:static [@media(any-pointer:coarse)]:bg-transparent [@media(any-pointer:coarse)]:opacity-100">
+    <div className="absolute inset-y-0 end-1.5 flex items-center rounded-md bg-accent opacity-0 transition-opacity peer-focus-visible:opacity-100 focus-within:opacity-100 group-hover:opacity-100 [@media(any-pointer:coarse)]:static [@media(any-pointer:coarse)]:bg-transparent [@media(any-pointer:coarse)]:opacity-100">
       {file && (
         <RowAction
           label={t("chatComposer.quotes.addToChat")}
@@ -159,7 +159,7 @@ function RetryButton({ onClick }: { onClick: () => void }): ReactElement {
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full px-2 py-0.5 text-ui-12 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-md px-2 py-0.5 text-ui-12 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {t("messageActions.retry")}
     </button>
@@ -213,7 +213,7 @@ function FileBody({
       onMouseEnter={titleWhenCut(path)}
       className={cn(
         className,
-        "group/open peer cursor-pointer self-stretch rounded-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group/open peer cursor-pointer self-stretch rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
       style={style}
     >
@@ -230,7 +230,7 @@ function ChatMark({ mark }: { mark?: "A" | "M" }): ReactElement | null {
       title={t(`chatExtras.edits.${mark === "A" ? "added" : "modified"}`)}
       data-changed-by-chat={mark}
       className={cn(
-        "shrink-0 rounded-full px-1.5 py-0.5 text-ui-10 font-medium [@media(hover:hover)]:group-focus-visible/open:hidden [@media(hover:hover)]:group-hover:hidden",
+        "shrink-0 rounded-sm px-1.5 py-0.5 text-ui-10 font-medium [@media(hover:hover)]:group-focus-visible/open:hidden [@media(hover:hover)]:group-hover:hidden",
         TONE_CLASS[mark === "A" ? "green" : "amber"],
       )}
     >
@@ -668,7 +668,7 @@ function ProjectFiles({
               aria-expanded={row.open}
               onClick={() => toggleDir(path)}
               className={cn(
-                "peer flex min-w-0 flex-1 self-stretch items-center gap-2.5 rounded-full py-1.5 pe-3 [@media(hover:hover)]:group-hover:pe-[calc(68px*var(--ui-space-scale,1))] [@media(hover:hover)]:focus-visible:pe-[calc(68px*var(--ui-space-scale,1))] text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "peer flex min-w-0 flex-1 self-stretch items-center gap-2.5 rounded-md py-1.5 pe-3 [@media(hover:hover)]:group-hover:pe-[calc(68px*var(--ui-space-scale,1))] [@media(hover:hover)]:focus-visible:pe-[calc(68px*var(--ui-space-scale,1))] text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 entry.hidden && "text-muted-foreground",
               )}
               style={indent}
@@ -730,7 +730,7 @@ function ProjectFiles({
   return (
     <div className={cn("mt-8 rounded-2xl bg-muted px-4 py-4 dark:bg-muted/30", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 basis-36 items-center gap-2 rounded-full bg-wash-5 ps-3 pe-2 dark:bg-muted">
+        <div className="flex h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 basis-36 items-center gap-2 rounded-md bg-wash-5 ps-3 pe-2 dark:bg-muted">
           <HugeiconsIcon
             icon={Search01Icon}
             strokeWidth={1.75}
@@ -775,7 +775,7 @@ function ProjectFiles({
                   <span className="flex items-center gap-1.5">
                     {t("browser.file.changes")}
                     {changeCount > 0 && (
-                      <span className="rounded-full bg-wash-10 px-1.5 text-ui-11 tabular-nums">
+                      <span className="rounded-sm bg-wash-10 px-1.5 text-ui-11 tabular-nums">
                         {changes.status === "ready" && changes.data.truncated
                           ? `${changeCount}+`
                           : changeCount}

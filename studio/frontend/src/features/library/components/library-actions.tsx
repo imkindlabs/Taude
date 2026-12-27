@@ -93,7 +93,7 @@ export function LibraryActionsMenu({
           data-open={open || undefined}
           onClick={(event) => event.stopPropagation()}
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-full outline-none transition-opacity focus-visible:opacity-100 data-open:opacity-100",
+            "flex shrink-0 items-center justify-center rounded-md outline-none transition-opacity focus-visible:opacity-100 data-open:opacity-100",
             variant === "overlay"
               ? cn(
                   OVERLAY_CONTROL,

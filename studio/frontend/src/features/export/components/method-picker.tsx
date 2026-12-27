@@ -42,7 +42,7 @@ export function MethodPicker({
               aria-pressed={selected}
               onClick={() => !isDisabled && onChange(m.value)}
               className={cn(
-                "flex items-start rounded-[18px] p-4 text-left ring-1 transition-colors",
+                "flex items-start rounded-xl p-4 text-left ring-1 transition-colors",
                 isDisabled
                   ? "ring-border opacity-40 cursor-not-allowed"
                   : selected
@@ -77,7 +77,7 @@ export function MethodPicker({
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary underline"
+                        className="text-switched-on underline"
                       >
                         Read more
                       </a>

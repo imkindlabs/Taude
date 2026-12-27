@@ -112,7 +112,7 @@ const EDGE =
   "ring-1 ring-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-edge-gain,1)),transparent)]";
 const SHEET = cn(EDGE, "bg-white shadow-[var(--popup-shadow)] dark:bg-card");
 const CLOSE =
-  "flex cursor-pointer items-center justify-center rounded-full bg-background/60 dark:bg-background/40 text-foreground/70 backdrop-blur-md transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex cursor-pointer items-center justify-center rounded-md bg-background/60 dark:bg-background/40 text-foreground/70 backdrop-blur-md transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const INSET =
   "bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)]";
 
@@ -142,7 +142,7 @@ const Bar: FC<{ className?: string }> = ({ className }) => (
 
 const Bubble: FC<{ className?: string }> = ({ className }) => (
   <span
-    className={cn("block h-6 shrink-0 self-end rounded-full", INSET, className)}
+    className={cn("block h-6 shrink-0 self-end rounded-md", INSET, className)}
   />
 );
 
@@ -202,14 +202,14 @@ const PanelScene: FC = () => {
           <span
             className={cn(
               INSET,
-              "flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-foreground",
+              "flex min-w-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-foreground",
             )}
           >
             <Icon icon={InternetIcon} className="size-3" />
             <span className="truncate">{t("browser.title")}</span>
           </span>
           <Icon icon={PlusSignIcon} className="mx-1" />
-          <span className="ms-auto me-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <span className="ms-auto me-1 flex size-6 items-center justify-center rounded-full bg-switched-on-fill text-primary-foreground">
             <PanelIcon />
           </span>
         </div>
@@ -217,7 +217,7 @@ const PanelScene: FC = () => {
           <span
             className={cn(
               EDGE,
-              "flex items-center gap-2 rounded-full px-3 py-2 text-muted-foreground text-ui-11",
+              "flex items-center gap-2 rounded-md px-3 py-2 text-muted-foreground text-ui-11",
             )}
           >
             <Icon icon={Search01Icon} className="size-3" />
@@ -284,7 +284,7 @@ const ActivityScene: FC = () => {
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4">
         <span className="-mt-1.5 -me-1.5 mb-1 flex h-6 items-center gap-2 text-foreground">
           <Bar className="me-auto w-1/5" />
-          <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <span className="flex size-6 items-center justify-center rounded-full bg-switched-on-fill text-primary-foreground">
             <Icon icon={ListIcon} />
           </span>
           <Icon icon={FilterHorizontalCircleIcon} />
@@ -407,7 +407,7 @@ const EditsScene: FC = () => {
           <Icon icon={SparklesIcon} className="text-muted-foreground" />
         </div>
         <span className="flex justify-end">
-          <span className="flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-background text-ui-11">
+          <span className="flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1 text-background text-ui-11">
             {t("chatExtras.git.commitPush")}
             <Icon icon={ArrowUp02Icon} className="size-3" />
           </span>
@@ -443,7 +443,7 @@ const HistoryScene: FC = () => {
       <span
         className={cn(
           EDGE,
-          "mx-1 mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground text-ui-11",
+          "mx-1 mb-2 flex items-center gap-2 rounded-md px-3 py-1.5 text-muted-foreground text-ui-11",
         )}
       >
         <Icon icon={Search01Icon} className="size-3" />
@@ -479,7 +479,7 @@ const HistoryScene: FC = () => {
           >
             <span className="min-w-0 flex-1 truncate">{commit.subject}</span>
             {"ref" in commit ? (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground text-ui-11">
+              <span className="flex shrink-0 items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-muted-foreground text-ui-11">
                 <Icon icon={GitBranchIcon} className="size-3" />
                 {commit.ref}
               </span>
@@ -522,7 +522,7 @@ const FolderScene: FC = () => {
         <span
           className={cn(
             INSET,
-            "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-muted-foreground text-ui-11",
+            "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-muted-foreground text-ui-11",
           )}
         >
           <Icon icon={GitBranchIcon} className="size-3" />
@@ -533,7 +533,7 @@ const FolderScene: FC = () => {
       <span
         className={cn(
           EDGE,
-          "mt-3 mb-1.5 flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground text-ui-11",
+          "mt-3 mb-1.5 flex items-center gap-2 rounded-md px-3 py-1.5 text-muted-foreground text-ui-11",
         )}
       >
         <Icon icon={Search01Icon} className="size-3" />
@@ -543,7 +543,7 @@ const FolderScene: FC = () => {
         <span
           key={name}
           className={cn(
-            "flex items-center gap-2 rounded-full px-2 py-1.25",
+            "flex items-center gap-2 rounded-md px-2 py-1.25",
             depth > 0 && "ps-7",
             name === "sales.py" && INSET,
           )}
@@ -664,9 +664,9 @@ const PageText: FC<{ page: Page; shown: boolean }> = ({ page, shown }) => {
         {page.features.map(([icon, text]) => (
           <li key={text} className="flex items-start gap-3">
             {icon ? (
-              <Icon icon={icon} className="mt-0.5 size-4 text-primary" />
+              <Icon icon={icon} className="mt-0.5 size-4 text-switched-on" />
             ) : (
-              <PanelIcon className="mt-0.5 size-4 text-primary" />
+              <PanelIcon className="mt-0.5 size-4 text-switched-on" />
             )}
             {t(`composerModelPicker.announcement.${text}`)}
           </li>
@@ -768,7 +768,7 @@ export const SidePanelAnnouncement: FC<{ className?: string }> = ({
                 setAt(0);
                 setOpen(true);
               }}
-              className="announcement-surface glass-float-surface relative flex h-[calc(108px*var(--ui-space-scale,1))] w-full items-center overflow-hidden rounded-[calc(20px*var(--ui-space-scale,1))] bg-white ps-6 pe-[calc(168px*var(--ui-space-scale,1))] text-start shadow-[var(--composer-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-card"
+              className="announcement-surface glass-float-surface relative flex h-[calc(108px*var(--ui-space-scale,1))] w-full items-center overflow-hidden rounded-2xl bg-white ps-6 pe-[calc(168px*var(--ui-space-scale,1))] text-start shadow-[var(--composer-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-card"
             >
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="font-heading font-semibold text-foreground text-ui-15 leading-tight tracking-[-0.01em]">

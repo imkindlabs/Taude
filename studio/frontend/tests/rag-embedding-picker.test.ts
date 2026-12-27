@@ -167,7 +167,7 @@ test("Settings rows pin and unpin, and pinned models stay listed", () => {
 test("pins are grey with the Recents pinned glyph, and tooltips are the app's own", () => {
   for (const source of [MENU_PICKER, PICKER]) {
     assert.match(source, /icon=\{(isPinned|pinned) \? PinSolidIcon : PinIcon\}/);
-    assert.doesNotMatch(source, /text-primary hover:text-primary|\? "text-primary"/);
+    assert.doesNotMatch(source, /text-switched-on hover:text-switched-on|\? "text-switched-on"/);
     assert.doesNotMatch(source, /title=\{/);
     assert.match(source, /<TooltipContent side="top">/);
   }
@@ -290,7 +290,7 @@ test("only the model rows scroll; the header and Eject stay put", () => {
 test("the list header is a page header: its own back button, then a titled page", () => {
   // Back is a separate round button labelled with where it goes, not an arrow on the title.
   // Wash on hover or focus only, no resting circle.
-  assert.match(MENU_PICKER, /aria-label=\{t\("settings\.general\.rag\.back"\)\}[\s\S]*?rounded-full text-muted-foreground[^"]*hover:bg-\[/);
+  assert.match(MENU_PICKER, /aria-label=\{t\("settings\.general\.rag\.back"\)\}[\s\S]*?rounded-md text-muted-foreground[^"]*hover:bg-\[/);
   // Title matches the More models link size.
   assert.match(MENU_PICKER, /truncate text-ui-12 font-medium leading-tight text-foreground/);
   assert.match(

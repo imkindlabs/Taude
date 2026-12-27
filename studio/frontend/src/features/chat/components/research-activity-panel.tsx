@@ -409,7 +409,7 @@ const ActivityRow = memo(function ActivityRow({
           </p>
           {activity.plan.steps.slice(0, 3).map((step, index) => (
             <div key={`activity-plan-${index}`} className="flex gap-2">
-              <span className="text-ui-10 tabular-nums text-primary">
+              <span className="text-ui-10 tabular-nums text-switched-on">
                 {index + 1}
               </span>
               <span className="min-w-0">
@@ -506,7 +506,7 @@ const ActivityRow = memo(function ActivityRow({
               "absolute -left-7 top-1/2 flex size-[calc(15px*var(--ui-space-scale,1))] -translate-y-1/2 items-center justify-center rounded-full bg-background text-muted-foreground",
               activity.kind === "step" &&
                 activity.state !== "failed" &&
-                "bg-primary/10 text-primary",
+                "bg-switched-on/10 text-switched-on",
               activity.state === "failed" && "text-destructive",
             )}
           >
@@ -735,7 +735,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
                   <p className="break-words font-heading text-lg font-medium leading-snug text-foreground/90">
                     {draft.title}
                   </p>
-                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-ui-11 font-medium text-muted-foreground">
+                  <span className="shrink-0 rounded-md bg-muted px-2.5 py-1 text-ui-11 font-medium text-muted-foreground">
                     {draft.steps.length} steps
                   </span>
                 </div>
@@ -744,7 +744,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
                     key={`${index}-${step.query}`}
                     className="flex gap-3 border-b border-border/60 py-3 first:pt-0 last:border-b-0 last:pb-0"
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-switched-on/10 text-xs font-medium text-switched-on">
                       {index + 1}
                     </span>
                     <span className="min-w-0">
@@ -944,7 +944,7 @@ export function ResearchActivityPanel({
     >
       <header className="shrink-0 border-b border-border/70 px-4 py-3.5">
         <div className="flex items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-switched-on/10 text-switched-on">
             <HugeiconsIcon icon={Telescope02Icon} className="size-[calc(18px*var(--ui-space-scale,1))]" />
           </div>
           <div className="min-w-0 flex-1">
@@ -954,7 +954,7 @@ export function ResearchActivityPanel({
               </h2>
               <span
                 className={cn(
-                  "rounded-full bg-muted px-2 py-0.5 text-ui-10p5 font-medium text-muted-foreground",
+                  "rounded-md bg-muted px-2 py-0.5 text-ui-10p5 font-medium text-muted-foreground",
                   run.status === "awaiting_approval" &&
                     "bg-amber-500/10 text-amber-700 dark:text-amber-300",
                   run.status === "failed" &&

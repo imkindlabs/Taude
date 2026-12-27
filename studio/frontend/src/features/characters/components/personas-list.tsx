@@ -86,7 +86,7 @@ export function PersonasList() {
                 <span className="flex items-center gap-2">
                   <span className="truncate text-ui-16 font-semibold text-foreground">{persona.name}</span>
                   {persona.isDefault ? (
-                    <span className="rounded-full bg-primary/12 px-2 py-0.5 text-ui-11 font-semibold text-primary">
+                    <span className="rounded-md bg-switched-on/12 px-2 py-0.5 text-ui-11 font-semibold text-switched-on">
                       {t("characters.personas.default")}
                     </span>
                   ) : null}

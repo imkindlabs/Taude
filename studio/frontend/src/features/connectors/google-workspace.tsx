@@ -136,7 +136,7 @@ export function GoogleWorkspace({
             <section
               ref={dropRef}
               {...dragHandlers}
-              className={`rounded-xl border px-5 @max-[420px]:px-3.5 ${dragging ? "border-primary bg-primary/5" : "border-border/80 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]"}`}
+              className={`rounded-xl border px-5 @max-[420px]:px-3.5 ${dragging ? "border-switched-on bg-switched-on/5" : "border-border/80 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]"}`}
               onPaste={(event) => {
                 const text = event.clipboardData.getData("text").trim();
                 if (!text.startsWith("{")) return;

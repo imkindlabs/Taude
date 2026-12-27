@@ -94,7 +94,7 @@ export const AudioPlayer: FC<AudioPlayerProps> = ({
       <Button
         variant="ghost"
         size="icon"
-        className="size-8 shrink-0 rounded-full"
+        className="size-8 shrink-0 rounded-md"
         onClick={togglePlay}
       >
         {isPlaying ? (

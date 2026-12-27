@@ -89,7 +89,7 @@ export function AssistantSettingsPage({ characterId }: { characterId: string }) 
     return (
       <main className="mx-auto w-full max-w-3xl px-6 pt-8 phone:pt-14 font-heading max-sm:px-4 sm:px-10">
         <Skeleton className="h-9 w-64 rounded-xl" />
-        <Skeleton className="mt-6 h-40 w-full rounded-[24px]" />
+        <Skeleton className="mt-6 h-40 w-full rounded-2xl" />
       </main>
     );
   }
@@ -140,13 +140,13 @@ export function AssistantSettingsPage({ characterId }: { characterId: string }) 
               <Button
                 size="sm"
                 variant="outline"
-                className="rounded-full"
+                className="rounded-md"
                 disabled={saving || !dirty}
                 onClick={() => setDraft({ assistant: character.assistant!, model: character.model ?? null })}
               >
                 {t("common.cancel")}
               </Button>
-              <Button size="sm" variant="primary" className="rounded-full" disabled={saving || !dirty} onClick={() => void save()}>
+              <Button size="sm" variant="primary" className="rounded-md" disabled={saving || !dirty} onClick={() => void save()}>
                 {saving ? t("common.saving") : t("common.save")}
               </Button>
             </div>

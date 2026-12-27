@@ -1298,7 +1298,7 @@ export function ChatSettingsPanel({
                   type="button"
                   onClick={() => onOpenChange?.(false)}
                   aria-pressed={true}
-                  className="flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full bg-nav-surface-hover text-foreground transition-colors hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-md bg-nav-surface-hover text-foreground transition-colors hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   aria-label={t("runSettings.close")}
                 >
                   <HugeiconsIcon
@@ -1448,7 +1448,7 @@ export function ChatSettingsPanel({
                       className="min-h-0 shrink-0 gap-0 self-stretch border-0 py-0 pl-0 !pr-1 has-[>button]:mr-0 !cursor-pointer"
                     >
                       <span
-                        className="!h-7 min-h-7 !w-7 min-w-7 shrink-0 self-center inline-flex items-center justify-center rounded-full border-0 px-0 text-[#a0a097] dark:text-nav-fg pointer-events-none"
+                        className="!h-7 min-h-7 !w-7 min-w-7 shrink-0 self-center inline-flex items-center justify-center rounded-md border-0 px-0 text-[#a0a097] dark:text-nav-fg pointer-events-none"
                         aria-hidden="true"
                       >
                         <HugeiconsIcon
@@ -2200,7 +2200,7 @@ function BypassPermissionsToggle() {
           {t("runSettings.tools.permissionsInfo")}
         </InfoHint>
       </div>
-      <PermissionModeDropdown triggerClassName="h-9 w-full justify-between rounded-full border-0 bg-[var(--panel-input-surface)] px-3.5 text-ui-13 font-medium text-nav-fg shadow-none hover:bg-[var(--panel-input-surface)]" />
+      <PermissionModeDropdown triggerClassName="h-9 w-full justify-between rounded-md border-0 bg-[var(--panel-input-surface)] px-3.5 text-ui-13 font-medium text-nav-fg shadow-none hover:bg-[var(--panel-input-surface)]" />
       {permissionMode === "full" ? (
         <span className="text-ui-11 text-muted-foreground">
           {t("runSettings.tools.fullAccessNote")}

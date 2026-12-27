@@ -386,7 +386,7 @@ function MenuTrigger({ variant }: { variant: "row" | "card" }) {
         type="button"
         aria-label={t("library.menu.moreActions")}
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full outline-none transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100",
+          "flex size-8 shrink-0 items-center justify-center rounded-md outline-none transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100",
           variant === "row"
             ? "text-muted-foreground opacity-0 hover:bg-accent hover:text-foreground group-hover/chat:opacity-100 pointer-coarse:opacity-100"
             : cn(
@@ -564,10 +564,10 @@ function ChatMenu({
 }
 
 const TILE =
-  "flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/70 transition-colors group-hover/chat:bg-primary/10 group-hover/chat:text-primary";
+  "flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/70 transition-colors group-hover/chat:bg-switched-on/10 group-hover/chat:text-switched-on";
 const TILE_ICON = "size-5";
 const CARD_ICON =
-  "size-4.5 shrink-0 text-foreground/70 transition-colors group-hover/chat:text-primary";
+  "size-4.5 shrink-0 text-foreground/70 transition-colors group-hover/chat:text-switched-on";
 
 function ChatTile({
   chat,
@@ -593,7 +593,7 @@ function ChatTile({
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 font-medium text-muted-foreground">
+    <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-ui-11 font-medium text-muted-foreground">
       {children}
     </span>
   );
@@ -639,7 +639,7 @@ function modelLabel(
 }
 
 const CHIP =
-  "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full text-left outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md text-left outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 function ChatLocation({
   chat,
@@ -902,7 +902,7 @@ export function DateHeader({
             : "library.toolbar.sortDescending",
         )}
         className={cn(
-          "flex size-5 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "flex size-5 items-center justify-center rounded-md outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           active ? "text-foreground" : "opacity-50",
         )}
       >
@@ -944,7 +944,7 @@ function SelectBox({
           title: chatTitle(chat, t),
         })}
         className={cn(
-          "rounded-full border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/chat:opacity-100 dark:border-input",
+          "rounded-md border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/chat:opacity-100 dark:border-input",
           visible && "opacity-100",
         )}
       />
@@ -1028,7 +1028,7 @@ export function ChatListHeader({
               onCheckedChange={onToggleAll}
               aria-label={t("settings.data.library.selectAll")}
               className={cn(
-                "rounded-full border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/chat:opacity-100 dark:border-input",
+                "rounded-md border-neutral-300 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/chat:opacity-100 dark:border-input",
                 selecting && "opacity-100",
               )}
             />
@@ -1112,7 +1112,7 @@ export function ChatRow({
                 if (actions.selection.size > 0) actions.toggleSelected(chat.id, event.shiftKey);
                 else actions.open(chat);
               }}
-              className="truncate rounded-full text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="truncate rounded-md text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {chatTitle(chat, t)}
             </button>
@@ -1302,7 +1302,7 @@ export function CollectionHeader({
         <button
           type="button"
           onClick={onParent}
-          className="rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           {parent}
         </button>
@@ -1337,7 +1337,7 @@ export function CollectionHeader({
 }
 
 export const HEADER_MORE_BUTTON =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground";
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground";
 
 function ProjectMenu({
   project,
@@ -1499,7 +1499,7 @@ export function ProjectRow({
                 event.stopPropagation();
                 actions.viewProject(project.id);
               }}
-              className="truncate rounded-full text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="truncate rounded-md text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {project.name}
             </button>
@@ -1723,7 +1723,7 @@ export function SectionRow({
               event.stopPropagation();
               actions.viewSection(section.id);
             }}
-            className="truncate rounded-full text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="truncate rounded-md text-left text-ui-13 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {section.name}
           </button>

@@ -349,7 +349,7 @@ function FontSelect({
           aria-label={ariaLabel}
           aria-expanded={open}
           className={cn(
-            "flex h-8 w-48 cursor-pointer items-center justify-between gap-1.5 rounded-full border border-border bg-background px-3.5 text-xs outline-none transition-colors hover:bg-accent/50 focus-visible:border-ring dark:focus-visible:border-transparent dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))] dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
+            "flex h-8 w-48 cursor-pointer items-center justify-between gap-1.5 rounded-md border border-border bg-background px-3.5 text-xs outline-none transition-colors hover:bg-accent/50 focus-visible:border-ring dark:focus-visible:border-transparent dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))] dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
             className,
           )}
         >
@@ -421,7 +421,7 @@ function FontSelect({
                         e.stopPropagation();
                         removeImportedFont(font.name);
                       }}
-                      className="ml-auto rounded-full p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+                      className="ml-auto rounded-md p-0.5 text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
                     </button>
@@ -1133,7 +1133,7 @@ export function ReduceMotionSegmented() {
   const patch = useAppearanceCustomStore((s) => s.patch);
   const reduced = useReducedMotionConfig();
   return (
-    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
       {REDUCE_MOTION_OPTIONS.map((opt) => {
         const active = reduceMotion === opt.value;
         return (
@@ -1143,7 +1143,7 @@ export function ReduceMotionSegmented() {
             onClick={() => patch({ reduceMotion: opt.value })}
             aria-pressed={active}
             className={cn(
-              "relative flex h-8 items-center rounded-full px-3 text-xs font-medium transition-colors",
+              "relative flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors",
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -1152,7 +1152,7 @@ export function ReduceMotionSegmented() {
             {active && (
               <motion.span
                 layoutId="reduce-motion-pill"
-                className="hub-tab-toggle-pill absolute inset-0 rounded-full"
+                className="hub-tab-toggle-pill absolute inset-0 rounded-md"
                 transition={
                   reduced
                     ? { duration: 0 }

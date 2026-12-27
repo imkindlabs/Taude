@@ -27,7 +27,7 @@ export function ThemeSegmented() {
   const { theme, setTheme } = useTheme();
   const reduced = useReducedMotion();
   return (
-    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
       {OPTIONS.map((opt) => {
         const active = theme === opt.value;
         return (
@@ -37,7 +37,7 @@ export function ThemeSegmented() {
             onClick={() => setTheme(opt.value)}
             aria-pressed={active}
             className={cn(
-              "relative flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+              "relative flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors",
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -46,7 +46,7 @@ export function ThemeSegmented() {
             {active && (
               <motion.span
                 layoutId="theme-pill"
-                className="hub-tab-toggle-pill absolute inset-0 rounded-full"
+                className="hub-tab-toggle-pill absolute inset-0 rounded-md"
                 transition={
                   reduced
                     ? { duration: 0 }

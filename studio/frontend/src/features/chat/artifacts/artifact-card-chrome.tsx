@@ -21,7 +21,7 @@ export const ARTIFACT_CARD_TEXT_CLASS = "pointer-events-none relative grid min-w
 export const ARTIFACT_CARD_TITLE_CLASS = "truncate text-ui-15 font-medium leading-tight text-foreground";
 export const ARTIFACT_CARD_SUBTITLE_CLASS = "truncate text-sm leading-tight text-muted-foreground";
 export const ARTIFACT_CARD_SPLIT_CLASS =
-  "relative z-10 flex h-9 shrink-0 items-stretch gap-px overflow-hidden rounded-full text-sm text-foreground";
+  "relative z-10 flex h-9 shrink-0 items-stretch gap-px overflow-hidden rounded-md text-sm text-foreground";
 export const ARTIFACT_CARD_SPLIT_PRIMARY_CLASS =
   "btn-fill cursor-pointer pl-3.5 pr-2.5 transition-colors focus-visible:bg-[rgb(0_0_0_/_calc(0.09*var(--contrast-wash-gain,1)))] focus-visible:outline-none disabled:cursor-default disabled:hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:disabled:hover:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]";
 export const ARTIFACT_CARD_SPLIT_TRIGGER_CLASS =

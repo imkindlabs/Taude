@@ -113,7 +113,7 @@ function SourceTabs({
           }}
           onClick={() => onValueChange(tab.value as SourceTab)}
           className={cn(
-            "flex h-7 shrink-0 items-center rounded-full px-2.5 text-ui-12p5 text-foreground/80 transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-7 shrink-0 items-center rounded-md px-2.5 text-ui-12p5 text-foreground/80 transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
             value === tab.value &&
               "bg-[color-mix(in_srgb,var(--foreground)_7%,var(--background))] font-medium text-foreground dark:bg-[color-mix(in_srgb,var(--card),white_8%)]",
           )}
@@ -340,7 +340,7 @@ export function AudioSourceInput({
               {name}
             </span>
             {value ? (
-              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground">
+              <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground">
                 {SOURCE_LABEL[value.kind]}
               </span>
             ) : null}
@@ -507,7 +507,7 @@ export function AudioSourceInput({
                       onClick={() =>
                         onChange(clipReference({ ...clip, workflow: clipWorkflow(clip) }))
                       }
-                      className="flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-left text-ui-13 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full min-w-0 items-center gap-2 rounded-md px-3 py-1.5 text-left text-ui-13 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="min-w-0 flex-1 truncate" title={clip.prompt}>
                         {clip.prompt}

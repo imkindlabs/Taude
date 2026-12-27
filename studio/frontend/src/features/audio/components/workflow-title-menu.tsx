@@ -31,7 +31,7 @@ export function WorkflowTitleMenu({
         <DropdownMenuTrigger
           data-tour="audio-mode"
           aria-label={`${current.heading}, switch Audio page`}
-          className="-mx-2 -my-1 flex max-w-full items-center gap-2 rounded-full px-2 py-1 outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent"
+          className="-mx-2 -my-1 flex max-w-full items-center gap-2 rounded-md px-2 py-1 outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent"
         >
           <HugeiconsIcon
             icon={current.icon}

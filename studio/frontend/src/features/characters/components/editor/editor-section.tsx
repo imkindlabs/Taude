@@ -8,7 +8,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useState, type ReactNode } from "react";
 
 export function EditorCard({ children }: { children: ReactNode }) {
-  return <section className="flex flex-col gap-4 rounded-[24px] bg-muted/45 p-5 dark:bg-card">{children}</section>;
+  return <section className="flex flex-col gap-4 rounded-2xl bg-muted/45 p-5 dark:bg-card">{children}</section>;
 }
 
 export function EditorField({
@@ -56,7 +56,7 @@ export function EditorSection({
 }) {
   const [open, setOpen] = useState(() => (memory && rememberedSectionOpen(memory.scope, memory.id)) ?? defaultOpen);
   return (
-    <section className="rounded-[24px] bg-muted/45 dark:bg-card">
+    <section className="rounded-2xl bg-muted/45 dark:bg-card">
       <button
         type="button"
         aria-expanded={open}

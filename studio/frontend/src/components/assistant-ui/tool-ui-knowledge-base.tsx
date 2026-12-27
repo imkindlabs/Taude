@@ -60,7 +60,7 @@ export function CitationBadge({
     <Badge
       variant="outline"
       size="sm"
-      className={`rounded-full inline-flex items-center gap-1.5 max-w-[calc(15rem*var(--ui-space-scale,1))] ${
+      className={`rounded-sm inline-flex items-center gap-1.5 max-w-[calc(15rem*var(--ui-space-scale,1))] ${
         clickable
           ? "btn-fill cursor-pointer border-transparent hover:text-accent-foreground transition-colors"
           : "cursor-default"

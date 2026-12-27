@@ -323,7 +323,7 @@ export function ShareRunConfigDialog({
             <div className="flex items-center gap-2">
               <label
                 htmlFor={`${id}-link`}
-                className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
+                className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-md border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
               >
                 <span className="sr-only">Shareable link</span>
                 <Textarea

@@ -99,7 +99,7 @@ export function ItemRow({
               onClick={onToggleExpanded}
               aria-expanded={expanded}
               aria-label={title}
-              className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <HugeiconsIcon
                 icon={ChevronDownStandardIcon}

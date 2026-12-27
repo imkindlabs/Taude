@@ -265,7 +265,7 @@ function ResourceRow({
       ) : null}
       {state.cachePath ? (
         <div
-          className="truncate rounded-full bg-muted/50 px-2 py-1 text-ui-10 text-muted-foreground/70"
+          className="truncate rounded-md bg-muted/50 px-2 py-1 text-ui-10 text-muted-foreground/70"
           title={state.cachePath}
         >
           {formatCachePath(state.cachePath)}
@@ -382,7 +382,7 @@ export function TrainingStartOverlay({
                 size="icon"
                 title={t("studio.trainingStart.hide")}
                 aria-label={t("studio.trainingStart.hide")}
-                className="absolute right-11 top-3 z-10 size-7 cursor-pointer rounded-full text-muted-foreground/90"
+                className="absolute right-11 top-3 z-10 size-7 cursor-pointer rounded-md text-muted-foreground/90"
                 onClick={onHide}
               >
                 <HugeiconsIcon icon={MinusSignIcon} className="size-3.5" />
@@ -392,7 +392,7 @@ export function TrainingStartOverlay({
               variant="ghost"
               size="icon"
               title={t("studio.training.cancelTitle")}
-              className="absolute right-3 top-3 z-10 size-7 cursor-pointer rounded-full text-muted-foreground/90 hover:bg-destructive/10 hover:text-destructive"
+              className="absolute right-3 top-3 z-10 size-7 cursor-pointer rounded-md text-muted-foreground/90 hover:bg-destructive/10 hover:text-destructive"
               onClick={() => setCancelDialogOpen(true)}
               disabled={cancelRequested}
             >

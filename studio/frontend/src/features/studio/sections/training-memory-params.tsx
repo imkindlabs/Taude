@@ -242,7 +242,7 @@ export function TrainingMemoryParams(): ReactElement {
                 href="https://unsloth.ai/docs/basics/vision-fine-tuning"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline"
+                className="text-switched-on underline"
               >
                 Read more
               </a>
@@ -290,7 +290,7 @@ export function TrainingMemoryParams(): ReactElement {
               href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline"
+              className="text-switched-on underline"
             >
               {t("studio.params.readMore")}
             </a>

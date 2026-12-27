@@ -209,9 +209,9 @@ function StateIcon({ item }: { item: Pick<Item, "kind" | "state"> }) {
 }
 
 const ROW =
-  "group/row relative flex items-center rounded-full transition-colors hover:bg-accent";
+  "group/row relative flex items-center rounded-md transition-colors hover:bg-accent";
 const ROW_BUTTON =
-  "peer flex min-h-menu-row min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full px-3 py-2 text-start focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none";
+  "peer flex min-h-menu-row min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-start focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none";
 
 const OPEN_CORNERS = "rounded-sm";
 
@@ -310,7 +310,7 @@ const Row = memo(function Row({ item, tr }: { item: Item; tr: ActivityTranslate 
           {item.state === "running" ? <Elapsed id={item.id} /> : null}
         </button>
         {expandable ? (
-          <div className="absolute inset-y-0 end-1.5 flex items-center rounded-full bg-accent opacity-0 transition-opacity peer-focus-visible:opacity-100 focus-within:opacity-100 group-hover/row:opacity-100 [@media(any-pointer:coarse)]:static [@media(any-pointer:coarse)]:bg-transparent [@media(any-pointer:coarse)]:opacity-100">
+          <div className="absolute inset-y-0 end-1.5 flex items-center rounded-md bg-accent opacity-0 transition-opacity peer-focus-visible:opacity-100 focus-within:opacity-100 group-hover/row:opacity-100 [@media(any-pointer:coarse)]:static [@media(any-pointer:coarse)]:bg-transparent [@media(any-pointer:coarse)]:opacity-100">
             <RowAction
               icon={BubbleChatIcon}
               label={t("chatExtras.edits.showInChat")}
@@ -579,7 +579,7 @@ export function ActivityView({
                 onClick={() => setShowFinished(!showFinished)}
                 className={cn(
                   GROUP_LABEL,
-                  "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-full py-1 text-start transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md py-1 text-start transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 )}
               >
                 <HugeiconsIcon
@@ -613,7 +613,7 @@ export function ActivityView({
                     },
                   }))
                 }
-                className="shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-ui-12 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 cursor-pointer rounded-md px-2.5 py-1 text-ui-12 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {t("browser.surfaces.activityClear")}
               </button>

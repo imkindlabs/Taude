@@ -367,7 +367,7 @@ function CopyableCode({
         type="button"
         onClick={onCopy}
         aria-label={copyLabel}
-        className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         <HugeiconsIcon
           icon={copied ? Tick02Icon : Copy01Icon}
@@ -1062,7 +1062,7 @@ export function AgentsTab() {
             target="_blank"
             rel="noopener noreferrer"
             title={t("settings.agents.docsLabel")}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="inline-flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             {t("settings.agents.docs")}
             <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
@@ -1087,7 +1087,7 @@ export function AgentsTab() {
           target="_blank"
           rel="noopener noreferrer"
           title={t("settings.agents.readDocs")}
-          className="rounded-full bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground underline decoration-border decoration-dotted underline-offset-2 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
+          className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground underline decoration-border decoration-dotted underline-offset-2 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
         >
           unsloth start
         </a>{" "}
@@ -1100,7 +1100,7 @@ export function AgentsTab() {
         <legend className="sr-only">
           {t("settings.agents.commandShell")}
         </legend>
-        <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+        <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
           <button
             type="button"
             onClick={() => {
@@ -1110,7 +1110,7 @@ export function AgentsTab() {
             }}
             aria-pressed={commandOs === "unix"}
             className={cn(
-              "relative inline-flex h-8 items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "relative inline-flex h-8 items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               commandOs === "unix"
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -1130,7 +1130,7 @@ export function AgentsTab() {
             }}
             aria-pressed={commandOs === "windows"}
             className={cn(
-              "relative inline-flex h-8 items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "relative inline-flex h-8 items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               commandOs === "windows"
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -1170,7 +1170,7 @@ export function AgentsTab() {
                   aria-label={t("settings.agents.agentDocs", {
                     agent: selectedAgentDetails.name,
                   })}
-                  className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {t("settings.agents.docs")}
                   <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
@@ -1187,7 +1187,7 @@ export function AgentsTab() {
               >
                 <SelectTrigger
                   aria-label={t("settings.agents.agent")}
-                  className="w-full rounded-full"
+                  className="w-full rounded-md"
                 >
                   <SelectValue>
                     <span className="flex min-w-0 items-center gap-2">
@@ -1227,7 +1227,7 @@ export function AgentsTab() {
                           {localDetection &&
                           detectionAvailable &&
                           detectedAgents.has(agent.id) ? (
-                            <span className="shrink-0 rounded-full bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
+                            <span className="shrink-0 rounded-md bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
                               {t("settings.agents.quickstart.installed")}
                             </span>
                           ) : null}
@@ -1263,7 +1263,7 @@ export function AgentsTab() {
                     aria-label={t("settings.agents.model")}
                     aria-expanded={modelPickerOpen}
                     title={selectedModel}
-                    className="flex h-9 w-full items-center justify-between gap-2 rounded-full border border-border bg-background px-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                    className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
                   >
                     <span className="min-w-0 truncate font-mono text-xs">
                       {labelFor(selectedModel)}
@@ -1365,7 +1365,7 @@ export function AgentsTab() {
               >
                 <SelectTrigger
                   aria-label={t("settings.agents.quantization")}
-                  className="w-full rounded-full font-mono text-xs"
+                  className="w-full rounded-md font-mono text-xs"
                 >
                   <SelectValue
                     placeholder={
@@ -1444,7 +1444,7 @@ export function AgentsTab() {
               href={FLAGS_DOCS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full text-foreground underline decoration-border decoration-dotted underline-offset-2 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="rounded-md text-foreground underline decoration-border decoration-dotted underline-offset-2 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               {t("settings.agents.configurationDocs")}
             </a>{" "}
@@ -1541,7 +1541,7 @@ export function AgentsTab() {
           {t("settings.mcp.keyHint")}{" "}
           <button
             type="button"
-            className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors hover:text-switched-on focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             onClick={() =>
               useSettingsDialogStore.getState().setActiveTab("api-keys")
             }

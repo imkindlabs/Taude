@@ -163,7 +163,7 @@ export function EmbeddingModelPicker({
                     event.stopPropagation();
                     onEject();
                   }}
-                  className="-my-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none"
+                  className="-my-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none"
                 >
                   <HugeiconsIcon
                     icon={loaded ? CheckmarkCircle02Icon : RemoveCircleIcon}
@@ -247,7 +247,7 @@ export function EmbeddingModelPicker({
                     type="button"
                     onClick={() => pick(item.id)}
                     aria-selected={item.id === value}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-full py-1.5 pl-2.5 text-left"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md py-1.5 pl-2.5 text-left"
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-1.5">
                       {/* Same green dot the Hub marks an on-device row with. */}
@@ -265,7 +265,7 @@ export function EmbeddingModelPicker({
                         {item.id}
                       </span>
                       {item.id === defaultModel ? (
-                        <span className="shrink-0 rounded-full bg-emerald-500/12 px-1.5 py-px text-ui-9 font-medium text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
+                        <span className="shrink-0 rounded-sm bg-emerald-500/12 px-1.5 py-px text-ui-9 font-medium text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
                           {t("settings.general.rag.recommended")}
                         </span>
                       ) : null}
@@ -317,7 +317,7 @@ export function EmbeddingModelPicker({
                 setOpen(false);
                 onEject();
               }}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-full px-2.5 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
             >
               <HugeiconsIcon icon={RemoveCircleIcon} strokeWidth={1.75} className="size-3.5" />
               {t("settings.general.rag.ejectModel")}

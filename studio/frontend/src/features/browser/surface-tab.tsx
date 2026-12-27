@@ -115,7 +115,7 @@ function Resolved({ base, tabId, children }: { base: TileBase; tabId: string; ch
 }
 
 const TILE =
-  "relative flex h-[calc(88px*var(--ui-space-scale,1))] min-w-0 flex-col justify-between rounded-[calc(14px*var(--ui-space-scale,1))] bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-5 pt-5 pb-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "relative flex h-[calc(88px*var(--ui-space-scale,1))] min-w-0 flex-col justify-between rounded-xl bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-5 pt-5 pb-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 const TILE_LIVE =
   "cursor-pointer hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)]";
 const TILE_GLYPH = "size-[calc(16px*var(--ui-space-scale,1))] shrink-0";
@@ -176,13 +176,13 @@ function EditTile({
       }}
       onDragEnd={onDragEnd}
       onClick={() => useOpenTilesStore.getState().setShown(tile.id, !shown)}
-      className={cn(TILE, TILE_LIVE, "cursor-grab", dragging && "opacity-40", over && !dragging && "ring-1 ring-primary/60")}
+      className={cn(TILE, TILE_LIVE, "cursor-grab", dragging && "opacity-40", over && !dragging && "ring-1 ring-switched-on/60")}
     >
       <span className="flex items-center justify-between">
         <span
           className={cn(
             "flex size-[calc(18px*var(--ui-space-scale,1))] items-center justify-center rounded-full",
-            shown ? "bg-primary text-primary-foreground" : "border border-muted-foreground/50",
+            shown ? "bg-switched-on-fill text-primary-foreground" : "border border-muted-foreground/50",
           )}
         >
           {shown ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} className="size-[calc(11px*var(--ui-space-scale,1))]" /> : null}
@@ -223,7 +223,7 @@ function TileMenuRow({ tile, shown }: { tile: TileInfo; shown: boolean }) {
         }}
         onKeyDown={(event) => event.stopPropagation()}
         className={cn(
-          "-me-1 ms-1 flex size-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)]",
+          "-me-1 ms-1 flex size-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)]",
           shown ? "text-foreground" : "text-muted-foreground/60",
         )}
       >
@@ -269,7 +269,7 @@ export function SurfaceLaunchers({
               <button
                 type="button"
                 aria-label={t("browser.more")}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] aria-expanded:text-foreground"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] aria-expanded:text-foreground"
               >
                 <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
               </button>
@@ -405,7 +405,7 @@ export function SurfaceHeader({
   return (
     <header className="shrink-0 border-b border-border/70 px-4 py-3.5">
       <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-switched-on/10 text-switched-on">
           <HugeiconsIcon
             icon={icon}
             className="size-[calc(18px*var(--ui-space-scale,1))]"

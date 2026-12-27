@@ -98,12 +98,12 @@ function EncoderOptions({
       {([false, true] as const).map((isInt8) => (
         <label
           key={String(isInt8)}
-          className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3.5 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3.5 has-checked:border-switched-on has-checked:bg-switched-on/5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
         >
           <input
             type="radio"
             name={radioName}
-            className="mt-0.5 size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-muted-foreground/60 outline-none checked:border-[5px] checked:border-primary forced-colors:appearance-auto"
+            className="mt-0.5 size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-muted-foreground/60 outline-none checked:border-[5px] checked:border-switched-on forced-colors:appearance-auto"
             checked={upgrade === isInt8}
             onChange={() => onSelect(isInt8)}
           />

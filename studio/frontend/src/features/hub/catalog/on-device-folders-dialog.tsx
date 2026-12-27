@@ -329,7 +329,7 @@ export function OnDeviceFoldersDialog({
                     (downloadCacheLoaded ? "Unavailable" : "Loading...")
                   }
                   title={downloadCache?.cacheHome}
-                  className="field-soft h-control min-w-0 flex-1 rounded-full px-3 font-mono text-ui-12"
+                  className="field-soft h-control min-w-0 flex-1 rounded-md px-3 font-mono text-ui-12"
                 />
                 <div className="flex shrink-0 items-center gap-2">
                   <Button
@@ -359,7 +359,7 @@ export function OnDeviceFoldersDialog({
                       size="sm"
                       onClick={() => void saveDownloadLocation(null)}
                       disabled={downloadSaving}
-                      className="h-9 rounded-full px-3 text-ui-12p5 text-muted-foreground"
+                      className="h-9 rounded-md px-3 text-ui-12p5 text-muted-foreground"
                     >
                       Use default
                     </Button>
@@ -422,7 +422,7 @@ export function OnDeviceFoldersDialog({
                       <button
                         type="button"
                         aria-label="What can a custom folder hold?"
-                        className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         <HugeiconsIcon
                           icon={InformationCircleIcon}
@@ -451,7 +451,7 @@ export function OnDeviceFoldersDialog({
                         void refreshScanFolders().catch(() => undefined)
                       }
                       disabled={loading}
-                      className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
                     >
                       <HugeiconsIcon
                         icon={Refresh01Icon}
@@ -488,7 +488,7 @@ export function OnDeviceFoldersDialog({
                     placeholder="Paste a folder path"
                     spellCheck={false}
                     autoComplete="off"
-                    className="field-soft h-control min-w-0 flex-1 rounded-full px-3 font-mono text-ui-12 placeholder:font-sans"
+                    className="field-soft h-control min-w-0 flex-1 rounded-md px-3 font-mono text-ui-12 placeholder:font-sans"
                   />
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
@@ -664,7 +664,7 @@ function FolderRow({
           <TooltipTrigger asChild={true}>
             <label
               htmlFor={switchId}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full px-1.5 py-1 text-ui-11 text-muted-foreground"
+              className="flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-ui-11 text-muted-foreground"
             >
               <span className="hidden sm:inline">Sub-folders</span>
               {toggling ? (
@@ -692,7 +692,7 @@ function FolderRow({
                 type="button"
                 aria-label={`Open ${name} in file manager`}
                 onClick={() => onOpen(folder)}
-                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <HugeiconsIcon
                   icon={FolderExportIcon}
@@ -713,7 +713,7 @@ function FolderRow({
               aria-label={`Remove ${name}`}
               onClick={() => onRemove(folder)}
               disabled={pending !== null}
-              className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
             >
               {removing ? (
                 <Spinner className="size-3.5" />

@@ -921,7 +921,7 @@ export function ImportExportTab() {
               disabled={fineTuneBusy || count === 0}
               aria-label={t("settings.data.fineTuneRunAction")}
               title={`${t("settings.data.fineTuneRunAction")}: ${fineTuneActionLabels[fineTuneAction]}`}
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-md"
             >
               {fineTuneBusy ? (
                 <Spinner className="size-4" />

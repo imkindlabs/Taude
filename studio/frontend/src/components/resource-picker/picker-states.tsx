@@ -14,7 +14,7 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
       type="button"
       onClick={onRetry}
       className={cn(
-        "btn-fill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-ui-11 font-medium text-foreground transition-colors ",
+        "btn-fill mt-1 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-ui-11 font-medium text-foreground transition-colors ",
         PICKER_OPTION_FOCUS_VISIBLE_CLASS,
       )}
     >

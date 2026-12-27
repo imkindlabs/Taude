@@ -407,7 +407,7 @@ export function PromptQueueList({
                     <Button
                       type="button"
                       size="sm"
-                      className="focus-visible:bg-primary/80"
+                      className="focus-visible:bg-switched-on-fill/80"
                       disabled={!draft.trim() && !item.attachmentNames?.length}
                       onClick={saveEditing}
                     >

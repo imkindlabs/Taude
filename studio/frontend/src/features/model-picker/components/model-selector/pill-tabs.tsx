@@ -43,7 +43,7 @@ export function PillTabs({
       aria-label={ariaLabel}
       data-tour={dataTour}
       className={cn(
-        "hub-menu-trigger hub-tab-toggle relative inline-flex items-center rounded-full",
+        "hub-menu-trigger hub-tab-toggle relative inline-flex items-center rounded-md",
         compact ? "h-7" : "h-(--picker-control-h)",
         // Do not stretch in a flex-column parent, and never compress so the last tab keeps its padding.
         fit && "w-fit max-w-full shrink-0 self-start",

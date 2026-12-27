@@ -51,7 +51,7 @@ const RECHECK_DELAY_MS = 400;
 export function ClaudeExperimentalBadge() {
   const t = useT();
   return (
-    <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-ui-10 leading-none text-amber-700 dark:text-amber-400">
+    <span className="shrink-0 rounded-sm border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-ui-10 leading-none text-amber-700 dark:text-amber-400">
       {t("claudeAgent.experimental")}
     </span>
   );

@@ -52,7 +52,7 @@ export function StartingModelNotice(): ReactElement | null {
         <button
           type="button"
           onClick={retry}
-          className="shrink-0 cursor-pointer rounded-full bg-foreground px-3 py-1 font-medium text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 cursor-pointer rounded-md bg-foreground px-3 py-1 font-medium text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Try again
         </button>

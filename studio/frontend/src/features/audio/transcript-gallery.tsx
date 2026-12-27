@@ -166,9 +166,9 @@ export type TranscriptSendHandlers = (transcript: {
 }) => ClipSendHandlers;
 
 const ROW_MENU_TRIGGER =
-  "size-6 rounded-full text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 any-pointer-coarse:opacity-100";
+  "size-6 rounded-md text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 any-pointer-coarse:opacity-100";
 const TOP_MENU_TRIGGER =
-  "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground";
+  "size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground hover:text-foreground";
 
 export function TranscriptGallery({
   active,
@@ -370,7 +370,7 @@ export function TranscriptGallery({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="-mx-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors hover:bg-wash-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mx-1.5 inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 transition-colors hover:bg-wash-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {archived ? "Archived transcripts" : "Transcripts"}
                 <HugeiconsIcon

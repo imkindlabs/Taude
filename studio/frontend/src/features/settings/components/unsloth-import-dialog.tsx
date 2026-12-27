@@ -120,7 +120,7 @@ export function UnslothImportDialog({
                   disabled={importing}
                   onClick={() => setPath(install.path)}
                   data-selected={install.path === path.trim() || undefined}
-                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm hover:bg-accent data-[selected]:border-primary"
+                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm hover:bg-accent data-[selected]:border-switched-on"
                 >
                   <span className="truncate font-mono text-xs">
                     {install.path}

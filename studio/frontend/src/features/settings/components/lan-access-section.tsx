@@ -115,7 +115,7 @@ function KeylessScopeBadge({
     <span
       role="status"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium",
         on ? "text-foreground" : "text-muted-foreground",
       )}
     >

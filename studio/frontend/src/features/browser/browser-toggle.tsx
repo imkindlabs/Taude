@@ -172,13 +172,13 @@ export function BrowserToggleButton({
             togglePanel();
           }}
           onClick={() => togglePanel()}
-          className="relative flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-nav-surface-hover aria-expanded:text-black dark:hover:text-white dark:aria-expanded:text-white"
+          className="relative flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-md text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-nav-surface-hover aria-expanded:text-black dark:hover:text-white dark:aria-expanded:text-white"
         >
           <HugeiconsIcon icon={panelIcon} strokeWidth={1.75} className="size-icon" />
           {running && !closes ? (
             <span
               data-panel-running=""
-              className="absolute right-1 top-1 size-1.5 rounded-full bg-primary ring-2 ring-background"
+              className="absolute right-1 top-1 size-1.5 rounded-full bg-switched-on-fill ring-2 ring-background"
             />
           ) : null}
         </button>

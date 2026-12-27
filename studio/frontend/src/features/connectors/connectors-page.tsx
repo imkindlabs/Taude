@@ -1499,8 +1499,8 @@ export function ConnectorsPage() {
               <TabsTrigger
                 key={id}
                 value={id}
-                className="h-9 flex-none rounded-full px-3.5 @max-[430px]:px-2.5 text-ui-14 font-medium text-muted-foreground"
-                indicatorClassName="rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(7%*var(--contrast-wash-gain,1)),transparent)]"
+                className="h-9 flex-none rounded-md px-3.5 @max-[430px]:px-2.5 text-ui-14 font-medium text-muted-foreground"
+                indicatorClassName="rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(7%*var(--contrast-wash-gain,1)),transparent)]"
                 data-apps-tab={id}
               >
                 <span className="flex items-center gap-2">

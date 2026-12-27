@@ -607,7 +607,7 @@ function PendingImageThumb({
       <button
         type="button"
         onClick={onRemove}
-        className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-white text-muted-foreground shadow-sm hover:bg-destructive hover:text-destructive-foreground"
+        className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-md bg-white text-muted-foreground shadow-sm hover:bg-destructive hover:text-destructive-foreground"
         aria-label={t("chatComposer.removeAttachment")}
       >
         <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
@@ -2907,9 +2907,9 @@ export function SharedComposer({
           <HugeiconsIcon
             icon={Attachment01Icon}
             strokeWidth={2}
-            className="size-6 text-primary"
+            className="size-6 text-switched-on"
           />
-          <span className="text-sm font-medium text-primary">{t("chatComposer.dropFiles")}</span>
+          <span className="text-sm font-medium text-switched-on">{t("chatComposer.dropFiles")}</span>
         </div>
         {/* Always mounted and hidden while empty, the way the assistant-ui composer's own
             attachment strip is, so "no attachments" and "this markup moved" are different
@@ -2931,7 +2931,7 @@ export function SharedComposer({
             <div
               key={clip.id}
               data-composer-attachment="audio"
-              className="flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs"
+              className="flex items-center gap-2 rounded-md border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs"
             >
               <HugeiconsIcon icon={AiSpeechIcon} className="size-3.5 text-muted-foreground" />
               <span data-reload-snapshot-sensitive className="max-w-48 truncate">
@@ -2944,7 +2944,7 @@ export function SharedComposer({
                     prev.filter((other) => other.id !== clip.id),
                   );
                 }}
-                className="flex size-4 items-center justify-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
+                className="flex size-4 items-center justify-center rounded-sm hover:bg-destructive hover:text-destructive-foreground"
                 aria-label={t("chatComposer.removeAudio")}
               >
                 <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
@@ -3242,7 +3242,7 @@ export function SharedComposer({
                     stop();
                   }}
                   aria-label={t("chatComposer.stopPromptQueue")}
-                  className="btn-fill flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground "
+                  className="btn-fill flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground "
                 >
                   <HugeiconsIcon icon={StopIcon} className="size-2.5 shrink-0 fill-current" />
                   <span className="tabular-nums">
@@ -3253,7 +3253,7 @@ export function SharedComposer({
             ) : busy ? (
               <Button
                 type="button"
-                variant="primary"
+                variant="send"
                 size="icon"
                 className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
                 aria-label={t("chatComposer.stopGenerating")}
@@ -3268,7 +3268,7 @@ export function SharedComposer({
                   t("promptQueue.sendTooltip", { shortcut: shortcutLabels.send })
                 }
                 side="bottom"
-                variant="primary"
+                variant="send"
                 size="icon"
                 className="aui-composer-send ml-1 size-7 rounded-[7px]"
                 onClick={send}

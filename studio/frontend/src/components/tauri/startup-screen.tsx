@@ -79,7 +79,7 @@ function CheckingContent() {
         <Logo />
       </div>
       <div className="mb-10 flex flex-col items-center gap-2">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-switched-on" />
         <p className="text-sm text-muted-foreground">{t("desktopStartup.checking")}</p>
       </div>
     </div>
@@ -210,7 +210,7 @@ function LongPathsExplainer({
         </p>
         {waiting ? (
           <div className="mt-4 flex items-center gap-2">
-            <Spinner className="size-4 text-primary" />
+            <Spinner className="size-4 text-switched-on" />
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {t("desktopStartup.longPaths.waiting")}
             </p>
@@ -266,7 +266,7 @@ function InstallingContent({
         <Logo />
       </div>
       <div className="mb-10 flex w-full flex-col items-center gap-2">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-switched-on" />
         <p className="text-sm font-bold text-foreground" aria-live="polite">
           {t(message.title)}
         </p>
@@ -301,7 +301,7 @@ function RepairingContent({
         <Logo />
       </div>
       <div className="mb-10 flex w-full flex-col items-center gap-2">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-switched-on" />
         <p className="text-sm font-bold text-foreground">
           {upgradingToFull
             ? t("desktopStartup.repair.upgrading")
@@ -330,7 +330,7 @@ function ClosingContent() {
         <Logo />
       </div>
       <div className="mb-10 flex w-full flex-col items-center gap-2">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-switched-on" />
         <p className="text-sm font-bold text-foreground" aria-live="polite">
           {t("desktopStartup.closing")}
         </p>
@@ -455,7 +455,7 @@ function StartingContent({ message }: { message: StartupMessage }) {
         <Logo />
       </div>
       <div className="mb-10 flex flex-col items-center gap-2">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-switched-on" />
         <p className="text-sm text-muted-foreground">{displayMessage}</p>
       </div>
     </div>

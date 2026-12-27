@@ -173,7 +173,7 @@ function SpeakerModelBadge() {
       data-fallback={fallback || undefined}
       title={fallback ? t("characters.speakerModel.fallbackTip") : model}
       className={cn(
-        "min-w-0 max-w-[calc(16rem*var(--ui-space-scale,1))] truncate rounded-full bg-muted px-2 text-ui-12 leading-5 text-muted-foreground",
+        "min-w-0 max-w-[calc(16rem*var(--ui-space-scale,1))] truncate rounded-md bg-muted px-2 text-ui-12 leading-5 text-muted-foreground",
         fallback && "border border-dashed border-muted-foreground/40 bg-transparent",
       )}
     >

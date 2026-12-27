@@ -250,7 +250,7 @@ export function LibraryAttachmentPicker({ onClose }: { onClose: () => void }) {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="library-pick flex max-h-[min(85dvh,46rem)] flex-col gap-5 rounded-[calc(24px*var(--ui-space-scale,1))] pr-[calc(24px*var(--ui-space-scale,1))] pl-[calc(30px*var(--ui-space-scale,1))] pt-7 pb-0 sm:max-w-[calc(47rem*var(--ui-space-scale,1))]">
+      <DialogContent className="library-pick flex max-h-[min(85dvh,46rem)] flex-col gap-5 rounded-2xl pr-[calc(24px*var(--ui-space-scale,1))] pl-[calc(30px*var(--ui-space-scale,1))] pt-7 pb-0 sm:max-w-[calc(47rem*var(--ui-space-scale,1))]">
         <DialogHeader>
           <DialogTitle className="text-[calc(20px*var(--ui-space-scale,1))] font-semibold">Add from Library</DialogTitle>
           <DialogDescription className="sr-only">
@@ -278,7 +278,7 @@ export function LibraryAttachmentPicker({ onClose }: { onClose: () => void }) {
               }}
               aria-label={view === "grid" ? t("library.toolbar.listView") : t("library.toolbar.gridView")}
               title={view === "grid" ? t("library.toolbar.list") : t("library.toolbar.grid")}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
+              className="flex size-10 shrink-0 items-center justify-center rounded-md text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
             >
               <HugeiconsIcon
                 icon={view === "grid" ? LeftToRightListBulletIcon : GridViewIcon}

@@ -46,11 +46,11 @@ function ToolRow({ tool, choice, disabled, onChange }: {
             </span>
           )}
           {tool.destructive ? (
-            <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-ui-10 leading-none text-amber-700 dark:text-amber-400">
+            <span className="shrink-0 rounded-sm border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-ui-10 leading-none text-amber-700 dark:text-amber-400">
               {t("settings.connectors.destructive")}
             </span>
           ) : tool.readOnly ? (
-            <span className="shrink-0 rounded-full border border-border/70 px-1.5 py-0.5 text-ui-10 leading-none text-muted-foreground">
+            <span className="shrink-0 rounded-sm border border-border/70 px-1.5 py-0.5 text-ui-10 leading-none text-muted-foreground">
               {t("settings.connectors.readOnly")}
             </span>
           ) : null}
@@ -302,7 +302,7 @@ export function ConnectorDetail({
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="settings-heading font-heading text-base font-semibold">{t("settings.mcp.tools.title")}</h2>
                 {tools && tools.length > 0 && (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
                     {toolsSummary(t, tools.length, tools.filter((tool) => disabled.has(tool.name)).length)}
                   </span>
                 )}

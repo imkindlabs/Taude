@@ -88,7 +88,7 @@ export function CreateKeyForm({
           className="h-control min-w-[calc(200px*var(--ui-space-scale,1))] flex-1 text-sm"
           aria-label={t("settings.apiKeys.newAccessTokenName")}
         />
-        <div className="hub-tab-toggle inline-flex h-control items-center rounded-full">
+        <div className="hub-tab-toggle inline-flex h-control items-center rounded-md">
           {EXPIRY_PRESETS.map((p) => {
             const active = expiry === p.value;
             return (
@@ -99,7 +99,7 @@ export function CreateKeyForm({
                     onClick={() => setExpiry(p.value)}
                     aria-pressed={active}
                     className={cn(
-                      "relative inline-flex h-control items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                      "relative inline-flex h-control items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                       active
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground",

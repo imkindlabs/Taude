@@ -194,7 +194,7 @@ const ImageGalleryDialog: FC<
       variant="lightbox"
       extra={
         onDraw && current.file && !failed ? (
-          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={() => onDraw(current)}>
+          <Button type="button" variant="outline" className="h-10 rounded-md px-4" onClick={() => onDraw(current)}>
             <HugeiconsIcon icon={PencilIcon} strokeWidth={1.75} className="size-4" />
             Draw or redact
           </Button>
@@ -488,7 +488,7 @@ const ViewButton: FC<{
         aria-pressed={active}
         onClick={onClick}
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+          "flex size-9 shrink-0 items-center justify-center rounded-md outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
           active && "bg-muted",
         )}
       >

@@ -208,7 +208,7 @@ export function CopyField({ id, value, label }: { id: string; value: string; lab
             toast.error(t("linkMenu.copyFailed"));
           }
         }}
-        className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         aria-label={copied ? t("settings.agents.copied") : t("settings.agents.copy")}
         title={copied ? t("settings.agents.copied") : t("settings.agents.copy")}
       >

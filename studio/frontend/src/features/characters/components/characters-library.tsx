@@ -129,7 +129,7 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={assistants ? t("characters.assistants.search") : t("characters.search")}
                 aria-label={assistants ? t("characters.assistants.search") : t("characters.search")}
-                className="h-control w-full rounded-full border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
+                className="h-control w-full rounded-md border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
               />
             </div>
             {assistants ? (
@@ -180,7 +180,7 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
             <Button
               variant={selecting ? "muted" : "ghost"}
               size="sm"
-              className="rounded-full"
+              className="rounded-md"
               onClick={() => (selecting ? clearSelection() : setSelectMode(true))}
             >
               <HugeiconsIcon icon={UserGroupIcon} strokeWidth={1.75} className="size-icon" />
@@ -192,7 +192,7 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
                   <button
                     type="button"
                     aria-label={`${t("characters.sort.label")}: ${t(`characters.sort.${sort}`)}`}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-open:bg-muted data-open:text-foreground dark:text-foreground/70"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-open:bg-muted data-open:text-foreground dark:text-foreground/70"
                   >
                     <HugeiconsIcon icon={SortIcon} strokeWidth={1.75} className="size-[calc(16px*var(--ui-space-scale,1))]" />
                   </button>
@@ -215,7 +215,7 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
             <Button
               variant="ghost"
               size="icon-sm"
-              className="rounded-full text-muted-foreground hover:text-foreground"
+              className="rounded-md text-muted-foreground hover:text-foreground"
               aria-label={t(assistants ? "characters.assistantSettings" : "characters.settings")}
               title={t(assistants ? "characters.assistantSettings" : "characters.settings")}
               onClick={() => useSettingsDialogStore.getState().openDialog(assistants ? "assistants" : "characters")}
@@ -229,7 +229,7 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
       {loading && list.length === 0 ? (
         <div className={`mt-6 grid gap-4 ${gridCols} max-sm:grid-cols-2 max-sm:gap-3`}>
           {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className={cn("w-full rounded-[22px]", square ? "aspect-square" : "aspect-[2/3]")} />
+            <Skeleton key={index} className={cn("w-full rounded-2xl", square ? "aspect-square" : "aspect-[2/3]")} />
           ))}
         </div>
       ) : status === "error" && list.length === 0 ? (
@@ -307,8 +307,8 @@ export function CharactersLibrary({ kind }: { kind: "character" | "assistant" })
 
       {drop.dragging ? (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-primary/60 bg-popover px-14 py-10 text-center shadow-xl">
-            <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.6} className="size-8 text-primary" />
+          <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-switched-on/60 bg-popover px-14 py-10 text-center shadow-xl">
+            <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.6} className="size-8 text-switched-on" />
             <p className="text-ui-17 font-semibold text-foreground">{t("characters.dropToImport")}</p>
             <p className="text-ui-13 text-muted-foreground">{t("characters.importHint")}</p>
           </div>
@@ -325,7 +325,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground dark:bg-card",
       )}
     >
@@ -337,7 +337,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
 function EmptyAssistants({ onBrowse, onCreate }: { onBrowse: () => void; onCreate: () => void }) {
   const t = useT();
   return (
-    <div className="mt-14 flex flex-col items-center gap-4 rounded-[28px] bg-muted/60 px-6 py-16 text-center dark:bg-card">
+    <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-muted/60 px-6 py-16 text-center dark:bg-card">
       <span className="flex size-16 items-center justify-center rounded-2xl bg-background text-foreground shadow-sm">
         <HugeiconsIcon icon={AssistantIcon} strokeWidth={1.5} className="size-8" />
       </span>
@@ -362,7 +362,7 @@ function EmptyAssistants({ onBrowse, onCreate }: { onBrowse: () => void; onCreat
 function EmptyLibrary({ onImport, onCreate }: { onImport: () => void; onCreate: () => void }) {
   const t = useT();
   return (
-    <div className="mt-14 flex flex-col items-center gap-4 rounded-[28px] bg-muted/60 px-6 py-16 text-center dark:bg-card">
+    <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-muted/60 px-6 py-16 text-center dark:bg-card">
       <span className="flex size-16 items-center justify-center rounded-2xl bg-background text-foreground shadow-sm">
         <HugeiconsIcon icon={MaskTheater02Icon} strokeWidth={1.5} className="size-8" />
       </span>

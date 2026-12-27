@@ -344,7 +344,7 @@ export function ModelGenerationDefaults({
           disabled={!loaded || busy}
           aria-label="Edit system prompt"
           title="Edit system prompt"
-          className="mt-0.5 size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+          className="mt-0.5 size-9 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
           onClick={() => setPromptEditorOpen(true)}
         >
           <HugeiconsIcon

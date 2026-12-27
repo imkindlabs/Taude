@@ -47,7 +47,7 @@ export function FullAccessBanner({
       aria-label={t("permissionMenu.banner.title")}
       data-full-access-banner=""
       className={cn(
-        "glass-float-surface flex w-full items-center gap-4 rounded-[calc(22px*var(--ui-space-scale,1))] bg-white py-3.5 pr-3 pl-4 shadow-[var(--composer-shadow)] fade-in animate-in duration-300 dark:bg-card",
+        "glass-float-surface flex w-full items-center gap-4 rounded-2xl bg-white py-3.5 pr-3 pl-4 shadow-[var(--composer-shadow)] fade-in animate-in duration-300 dark:bg-card",
         className,
       )}
     >

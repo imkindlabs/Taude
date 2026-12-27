@@ -75,7 +75,7 @@ function CopyableCommand({
   const { copied, copy } = useCopyFeedback(2000);
 
   return (
-    <div className="flex min-w-0 items-stretch overflow-hidden rounded-full border border-border bg-muted/40">
+    <div className="flex min-w-0 items-stretch overflow-hidden rounded-md border border-border bg-muted/40">
       <input
         type="text"
         readOnly={true}
@@ -190,7 +190,7 @@ function ShellToggleButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-ui-12 font-medium transition-colors",
+        "relative inline-flex h-8 items-center justify-center rounded-md px-3.5 text-ui-12 font-medium transition-colors",
         active
           ? "text-foreground"
           : "cursor-pointer text-muted-foreground hover:text-foreground",
@@ -304,7 +304,7 @@ export function UpdateStudioInstructions({
             {t("settings.about.update.title")}
           </p>
         ) : null}
-        <div className="hub-tab-toggle inline-flex h-8 shrink-0 items-center rounded-full">
+        <div className="hub-tab-toggle inline-flex h-8 shrink-0 items-center rounded-md">
           <ShellToggleButton
             active={!windows}
             label="MacOS / Linux"

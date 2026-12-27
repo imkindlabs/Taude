@@ -95,7 +95,7 @@ function StepIcon({
       strokeWidth={1.75}
       className={cn(
         "size-3.5 shrink-0",
-        status === "completed" ? "text-primary" : "text-muted-foreground/70",
+        status === "completed" ? "text-switched-on" : "text-muted-foreground/70",
       )}
     />
   );
@@ -255,7 +255,7 @@ export function TodosView({
           className="mb-2 h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            className="h-full rounded-full bg-switched-on-fill transition-[width] duration-500"
             style={{ width: `${(progress.done / progress.total) * 100}%` }}
           />
         </div>

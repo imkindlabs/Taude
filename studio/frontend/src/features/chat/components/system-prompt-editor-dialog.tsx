@@ -176,7 +176,7 @@ function SystemPromptEditorBody({
               variant="ghost"
               size="sm"
               onClick={() => setVariablesOpen((open) => !open)}
-              className="h-7 gap-1.5 rounded-full px-2.5 text-ui-11 text-muted-foreground"
+              className="h-7 gap-1.5 rounded-md px-2.5 text-ui-11 text-muted-foreground"
               aria-expanded={variablesOpen}
             >
               <HugeiconsIcon icon={BracesIcon} className="size-3.5" />
@@ -217,7 +217,7 @@ function SystemPromptEditorBody({
                           ? `${token} is replaced automatically when you send`
                           : `${token} is replaced automatically when you send, and holds for up to an hour in a chat so its cached prompt is reused`
                       }
-                      className="rounded-full bg-muted px-2 py-0.5 font-mono text-ui-10 text-muted-foreground"
+                      className="rounded-md bg-muted px-2 py-0.5 font-mono text-ui-10 text-muted-foreground"
                     >
                       {token}
                     </span>

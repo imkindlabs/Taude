@@ -260,7 +260,7 @@ function Gap({
         className={cn(
           "sticky start-0 flex h-7 min-w-0 max-w-full items-center gap-2 ps-3 pe-3",
           onOpen &&
-            "cursor-pointer rounded-full transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+            "cursor-pointer rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
         )}
       >
         {onOpen ? (
@@ -441,7 +441,7 @@ export function DiffView({
         <button
           type="button"
           onClick={onMore}
-          className="sticky start-1.5 m-1.5 cursor-pointer rounded-full px-2.5 py-1 font-sans text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="sticky start-1.5 m-1.5 cursor-pointer rounded-md px-2.5 py-1 font-sans text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           {t("chatExtras.edits.more", { count: left })}
         </button>

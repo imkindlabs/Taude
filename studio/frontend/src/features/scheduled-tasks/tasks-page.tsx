@@ -67,7 +67,7 @@ import { useUnseenScheduledRuns } from "./unseen";
 const REFOCUS_DEDUPE_MS = 1_000;
 
 const ROW_BUTTON =
-  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]";
+  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]";
 
 type TaskStatus = ScheduledTask["status"];
 
@@ -226,11 +226,11 @@ function TaskRow({
             <span
               role="img"
               aria-label={t("scheduledTasks.newResult")}
-              className="size-2 shrink-0 rounded-full bg-primary"
+              className="size-2 shrink-0 rounded-full bg-switched-on-fill"
             />
           )}
           {task.status !== "active" && (
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 font-medium text-muted-foreground">
+            <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-ui-11 font-medium text-muted-foreground">
               {task.status === "paused" ? t("scheduledTasks.paused") : t("scheduledTasks.completed")}
             </span>
           )}
@@ -305,7 +305,7 @@ function TaskRow({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="app-user-menu menu-soft-surface menu-flat-destructive ring-0 w-48 font-heading rounded-[14px] border-0"
+            className="app-user-menu menu-soft-surface menu-flat-destructive ring-0 w-48 font-heading rounded-xl border-0"
           >
             <DropdownMenuItem onSelect={onEdit}>
               <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
@@ -454,7 +454,7 @@ export function TasksPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("scheduledTasks.search")}
               aria-label={t("scheduledTasks.search")}
-              className="h-control w-full rounded-full border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
+              className="h-control w-full rounded-md border-none bg-muted pl-10 pr-4 shadow-none dark:bg-card"
             />
           </div>
           <Button variant="dark" className="phone-icon-action" onClick={() => setEditing(null)}>
@@ -524,7 +524,7 @@ export function TasksPage() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="app-user-menu menu-soft-surface ring-0 w-52 font-heading rounded-[14px] border-0"
+                  className="app-user-menu menu-soft-surface ring-0 w-52 font-heading rounded-xl border-0"
                 >
                   <DropdownMenuLabel className="text-muted-foreground">
                     {t("scheduledTasks.filterBy")}

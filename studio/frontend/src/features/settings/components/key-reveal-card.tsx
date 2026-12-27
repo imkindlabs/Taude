@@ -76,7 +76,7 @@ export function KeyRevealCard({
           {t("settings.apiKeys.newTokenCreated")}
         </span>
       </div>
-      <div className="flex h-control w-full items-center gap-3 rounded-full border border-border bg-background pr-2 pl-4 font-mono text-sm dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
+      <div className="flex h-control w-full items-center gap-3 rounded-md border border-border bg-background pr-2 pl-4 font-mono text-sm dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
         <input
           ref={inputRef}
           type="text"
@@ -115,7 +115,7 @@ export function KeyRevealCard({
         </p>
         <div className="flex items-center gap-2">
           {access && onAccessChange ? (
-            <div className="hub-tab-toggle inline-flex h-control items-center rounded-full">
+            <div className="hub-tab-toggle inline-flex h-control items-center rounded-md">
               {ACCESS_OPTIONS.map((option) => {
                 const active = shownAccess === option;
                 return (
@@ -129,7 +129,7 @@ export function KeyRevealCard({
                         aria-pressed={active}
                         disabled={saving}
                         className={cn(
-                          "relative inline-flex h-control items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60",
+                          "relative inline-flex h-control items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60",
                           active
                             ? "text-foreground"
                             : "text-muted-foreground hover:text-foreground",

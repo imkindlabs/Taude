@@ -235,7 +235,7 @@ function NoPreview({
       <KindIcon item={item} className="size-16" />
       <p className="text-sm">{message}</p>
       {onDownload && (
-        <Button variant="muted" size="sm" className="rounded-full" onClick={onDownload}>
+        <Button variant="muted" size="sm" className="rounded-md" onClick={onDownload}>
           {t("library.menu.download")}
         </Button>
       )}
@@ -265,13 +265,13 @@ function RunStrip({
             variant={clip.id === item.id ? "secondary" : "ghost"}
             size="sm"
             aria-pressed={clip.id === item.id}
-            className="rounded-full px-3"
+            className="rounded-md px-3"
             onClick={() => clip.id !== item.id && onOpenItem(clip.id)}
           >
             {audioDetail(clip) ?? clip.name}
           </Button>
         ))}
-        <Button variant="outline" size="sm" className="ml-auto rounded-full px-3" onClick={onDownloadRun}>
+        <Button variant="outline" size="sm" className="ml-auto rounded-md px-3" onClick={onDownloadRun}>
           <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-4" />
           {t("library.audio.downloadRun")}
         </Button>
@@ -300,7 +300,7 @@ function ViewButton({
           aria-pressed={active}
           onClick={onClick}
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+            "flex size-9 shrink-0 items-center justify-center rounded-md outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
             active && "bg-muted",
           )}
         >

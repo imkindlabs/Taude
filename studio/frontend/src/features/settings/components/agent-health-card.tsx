@@ -33,7 +33,7 @@ export function AgentHealthCard({
           <AgentIcon {...agent} />
           <span className="font-medium">{agent.name}</span>
           {installed !== undefined && (
-            <span className="rounded-full bg-muted px-2 py-1 text-ui-10">
+            <span className="rounded-md bg-muted px-2 py-1 text-ui-10">
               {installed
                 ? t("settings.agents.quickstart.installed")
                 : t("settings.agents.health.notDetected")}

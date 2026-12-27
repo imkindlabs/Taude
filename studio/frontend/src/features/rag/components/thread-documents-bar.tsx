@@ -261,7 +261,7 @@ function isProcessing(doc: TrackedDocument): boolean {
 function ProjectBadge() {
   return (
     <span
-      className="pointer-events-none absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-ui-10 text-muted-foreground"
+      className="pointer-events-none absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-sm bg-muted px-1.5 py-0.5 text-ui-10 text-muted-foreground"
       aria-hidden={true}
     >
       <HugeiconsIcon icon={Folder02Icon} strokeWidth={2} className="size-3" />
@@ -290,7 +290,7 @@ function HeaderTip({ label, children }: { label: string; children: ReactElement 
 }
 
 const PILL =
-  "inline-flex h-8 max-w-[calc(14rem*var(--ui-space-scale,1))] items-center gap-1.5 rounded-full px-3 text-ui-13 transition-colors";
+  "inline-flex h-8 max-w-[calc(14rem*var(--ui-space-scale,1))] items-center gap-1.5 rounded-md px-3 text-ui-13 transition-colors";
 
 function LinkedFolderCard({
   name,
@@ -328,7 +328,7 @@ function LinkedFolderCard({
       <ProjectBadge />
       <div
         title={title}
-        className={cn("flex overflow-hidden rounded-[14px]", CARD_SIZE, CARD_EDGE)}
+        className={cn("flex overflow-hidden rounded-xl", CARD_SIZE, CARD_EDGE)}
       >
         <FileCardBody
           name={label}
@@ -538,7 +538,7 @@ function DocumentCard({
       onClick={onRemove}
       aria-label={`Remove ${doc.filename}`}
       className={cn(
-        "absolute flex size-5 items-center justify-center rounded-full bg-white text-black opacity-0 shadow-sm ring-1 ring-black/15 dark:bg-black dark:text-white dark:ring-white/20 transition-opacity focus-visible:opacity-100 group-hover/attachment-card:opacity-100 group-focus-within/attachment-card:opacity-100 [@media(pointer:coarse)]:opacity-100",
+        "absolute flex size-5 items-center justify-center rounded-md bg-white text-black opacity-0 shadow-sm ring-1 ring-black/15 dark:bg-black dark:text-white dark:ring-white/20 transition-opacity focus-visible:opacity-100 group-hover/attachment-card:opacity-100 group-focus-within/attachment-card:opacity-100 [@media(pointer:coarse)]:opacity-100",
         compact ? "top-1/2 right-1.5 -translate-y-1/2" : "top-1.5 right-1.5",
       )}
     >
@@ -617,7 +617,7 @@ function DocumentCard({
       <button
         {...buttonProps}
         className={cn(
-          "flex overflow-hidden rounded-[14px] text-left transition-colors disabled:cursor-default",
+          "flex overflow-hidden rounded-xl text-left transition-colors disabled:cursor-default",
           CARD_SIZE,
           CARD_EDGE,
           canOpen && CARD_SURFACE,
@@ -648,7 +648,7 @@ function DocumentCard({
           type="button"
           onClick={onRetry}
           aria-label={`Retry ${doc.filename}`}
-          className="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-foreground px-2.5 py-0.5 text-ui-11 text-background shadow-sm"
+          className="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-md bg-foreground px-2.5 py-0.5 text-ui-11 text-background shadow-sm"
         >
           Retry
         </button>
@@ -676,7 +676,7 @@ function AddFilesCard({
         disabled={disabled}
         onClick={onClick}
         className={cn(
-          "unsloth-files-add-card flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] text-ui-12 text-muted-foreground transition-colors hover:border-[color-mix(in_oklab,var(--foreground)_calc(35%*var(--contrast-edge-gain,1)),transparent)] hover:text-foreground",
+          "unsloth-files-add-card flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] text-ui-12 text-muted-foreground transition-colors hover:border-[color-mix(in_oklab,var(--foreground)_calc(35%*var(--contrast-edge-gain,1)),transparent)] hover:text-foreground",
           CARD_SIZE,
         )}
       >
@@ -1456,7 +1456,7 @@ export function ThreadDocumentsBar({
         note={
           ragToolDisabled && fileCount > 0 ? (
             <span
-              className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground"
+              className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground"
               title="The selected model can't search documents, so these files aren't used. Pick a model with tool support to use them."
             >
               Not used

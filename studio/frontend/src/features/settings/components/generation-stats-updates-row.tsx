@@ -25,7 +25,7 @@ export function GenerationStatsUpdatesRow() {
       hint={t("settings.chat.generationStatsUpdatesHint")}
     >
       <div
-        className="hub-tab-toggle inline-flex h-8 items-center rounded-full"
+        className="hub-tab-toggle inline-flex h-8 items-center rounded-md"
         // biome-ignore lint/a11y/useSemanticElements: matches Scroll while generating; a fieldset's default box would break the pill row.
         role="group"
         aria-label={t("settings.chat.generationStatsUpdates")}
@@ -37,7 +37,7 @@ export function GenerationStatsUpdatesRow() {
             aria-pressed={generationStatsUpdates === mode}
             onClick={() => setGenerationStatsUpdates(mode)}
             className={cn(
-              "relative inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "relative inline-flex h-8 cursor-pointer items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               generationStatsUpdates === mode
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",

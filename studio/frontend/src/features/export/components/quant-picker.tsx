@@ -61,7 +61,7 @@ export function QuantPicker({
               href="https://unsloth.ai/docs/basics/inference-and-deployment/saving-to-gguf"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline"
+              className="text-switched-on underline"
             >
               Read more
             </a>
@@ -82,7 +82,7 @@ export function QuantPicker({
               aria-pressed={active}
               onClick={() => toggle(q.value)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition-colors",
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ring-1 transition-colors",
                 active
                   ? "ring-ring-strong bg-wash-10 text-foreground"
                   : "ring-border text-muted-foreground hover:text-foreground hover:ring-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)]",
@@ -91,7 +91,7 @@ export function QuantPicker({
               {active && (
                 <HugeiconsIcon
                   icon={CheckmarkCircle02Icon}
-                  className="size-3 text-primary"
+                  className="size-3 text-switched-on"
                 />
               )}
               {q.label}
@@ -99,7 +99,7 @@ export function QuantPicker({
                 <span className="text-ui-10 opacity-60">{sizeLabel}</span>
               )}
               {q.recommended && !active && (
-                <span className="rounded-full bg-emerald-100 px-1.5 py-0 text-ui-9 font-semibold text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
+                <span className="rounded-sm bg-emerald-100 px-1.5 py-0 text-ui-9 font-semibold text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
                   rec
                 </span>
               )}

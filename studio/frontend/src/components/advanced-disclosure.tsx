@@ -41,7 +41,7 @@ export function AdvancedDisclosure({
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}
         className={cn(
-          "flex items-center gap-2 rounded-full px-3 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex items-center gap-2 rounded-md px-3 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           flush && "-mx-3",
         )}
       >

@@ -182,7 +182,7 @@ export function ConnectionModelList({
         htmlFor={`provider-model-${panelKey}-${row.id}`}
         onPointerEnter={(event) => showCard(row, event.currentTarget)}
         onPointerLeave={() => setCard(null)}
-        className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-full px-3 py-1.5 transition-colors hover:bg-accent"
+        className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-3 py-1.5 transition-colors hover:bg-accent"
       >
         <Checkbox
           id={`provider-model-${panelKey}-${row.id}`}
@@ -221,7 +221,7 @@ export function ConnectionModelList({
         setKeptAtOpen(selected);
         onShowOlderChange(!showOlder);
       }}
-      className="flex min-h-9 w-full items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="flex min-h-9 w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       {`Older models · ${foldCount}`}
       <HugeiconsIcon
@@ -256,7 +256,7 @@ export function ConnectionModelList({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="h-8 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
             onClick={onSelectAll}
           >
             Select all
@@ -265,7 +265,7 @@ export function ConnectionModelList({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="h-8 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
             onClick={onClear}
           >
             Clear

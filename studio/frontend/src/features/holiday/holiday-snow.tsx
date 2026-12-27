@@ -35,7 +35,7 @@ function SnowPill({ snow, login }: { snow: boolean; login: boolean }) {
           aria-pressed={!snow}
           onClick={() => useHolidayStore.getState().setSnow(!snow)}
           className={cn(
-            "holiday-snow-pill pointer-events-auto fixed end-4 bottom-4 z-[46] flex size-8 cursor-pointer items-center justify-center rounded-full text-foreground/80 transition-[background-color,color,opacity] hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "holiday-snow-pill pointer-events-auto fixed end-4 bottom-4 z-[46] flex size-8 cursor-pointer items-center justify-center rounded-md text-foreground/80 transition-[background-color,color,opacity] hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             !login && "max-md:hidden",
             !snow && "opacity-55",
           )}

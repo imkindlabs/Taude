@@ -43,8 +43,8 @@ export function PortraitPicker({
     <>
       <div
         className={cn(
-          "group/avatar relative overflow-hidden rounded-[24px] ring-1 ring-black/[0.05] max-md:mx-auto max-md:w-52 dark:ring-white/[0.06]",
-          drop.dragging && "ring-2 ring-primary",
+          "group/avatar relative overflow-hidden rounded-2xl ring-1 ring-black/[0.05] max-md:mx-auto max-md:w-52 dark:ring-white/[0.06]",
+          drop.dragging && "ring-2 ring-switched-on",
         )}
         ref={drop.ref}
         {...drop.dragHandlers}

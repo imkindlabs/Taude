@@ -64,7 +64,7 @@ export function LocalAppRow({ id, name, logo, enabled, busy, onEnabledChange, on
             type="button"
             size="icon-sm"
             variant="ghost"
-            className="size-9 rounded-full text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground data-[state=open]:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] data-[state=open]:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.15*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.15*var(--contrast-wash-gain,1)))]"
+            className="size-9 rounded-md text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground data-[state=open]:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] data-[state=open]:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.15*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.15*var(--contrast-wash-gain,1)))]"
             aria-label={`${t("library.menu.moreActions")} · ${name}`}
           >
             <HugeiconsIcon icon={MoreHorizontalIcon} className="size-5" />

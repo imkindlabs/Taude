@@ -174,7 +174,7 @@ export function StemMixer({
             size="icon"
             aria-label="Download all stems"
             title="Download all"
-            className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground hover:text-foreground"
             disabled={stems.some((stem) => !stem.src)}
             onClick={onDownloadAll}
           >
@@ -189,7 +189,7 @@ export function StemMixer({
                   size="icon"
                   aria-label="Send a stem to"
                   title="Send to"
-                  className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                  className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <ArrowUpIcon strokeWidth={1.75} className="size-4" />
                 </Button>

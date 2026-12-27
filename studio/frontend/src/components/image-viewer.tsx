@@ -86,7 +86,7 @@ const ZOOM_STEPS = [
 ];
 
 const ROUND =
-  "flex cursor-pointer items-center justify-center rounded-full bg-neutral-800 text-white shadow-lg transition-colors hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-neutral-800";
+  "flex cursor-pointer items-center justify-center rounded-md bg-neutral-800 text-white shadow-lg transition-colors hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-neutral-800";
 
 function RoundButton({
   label,
@@ -364,7 +364,7 @@ function ViewerBody() {
           />
         </>
       ) : null}
-      <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-800 p-1.5 text-white shadow-lg">
+      <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-neutral-800 p-1.5 text-white shadow-lg">
         <RoundButton
           label={t("imageViewer.zoomOut")}
           icon={MinusSignIcon}

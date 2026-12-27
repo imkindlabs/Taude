@@ -57,7 +57,7 @@ export function ProjectFolderChip({
           }
           title={folder.problem ?? folder.path ?? undefined}
           className={cn(
-            "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full px-2.5 text-ui-13 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted",
+            "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-md px-2.5 text-ui-13 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted",
             folder.unavailable
               ? "text-amber-600 dark:text-amber-400"
               : "text-muted-foreground hover:text-foreground data-[state=open]:text-foreground",

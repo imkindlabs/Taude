@@ -353,7 +353,7 @@ const ContextCard: FC<{
       beforeDetails={autoCompact}
       className={
         onDismiss &&
-        "mx-auto mb-4 w-full max-w-(--thread-content-max-width) rounded-[16px] border border-border/70 bg-muted/20 px-5 py-3"
+        "mx-auto mb-4 w-full max-w-(--thread-content-max-width) rounded-xl border border-border/70 bg-muted/20 px-5 py-3"
       }
       data={
         view
@@ -400,7 +400,7 @@ const ContextCard: FC<{
             type="button"
             onClick={onDismiss}
             aria-label={t("common.close")}
-            className="rounded-full p-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+            className="rounded-md p-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:bg-accent"
           >
             <XIcon className="size-3.5" />
           </button>

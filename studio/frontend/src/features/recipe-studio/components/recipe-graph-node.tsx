@@ -483,7 +483,7 @@ function RecipeGraphNodeBase({
       {runtimeState === "running" &&
         (config?.kind === "llm" || config?.kind === "image") && (
         <div className="pointer-events-none absolute -top-7 right-2 z-20 rounded-full bg-background">
-          <Spinner className="size-6 text-primary/90" />
+          <Spinner className="size-6 text-switched-on/90" />
         </div>
       )}
       <NodeResizer

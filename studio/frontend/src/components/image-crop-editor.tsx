@@ -333,7 +333,7 @@ export function ReferenceImageEditor({
                     onPointerCancel={finishPointer}
                     onLostPointerCapture={finishPointer}
                     onKeyDown={handlePreviewKeyDown}
-                    className="absolute inset-0 cursor-crosshair touch-none outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="absolute inset-0 cursor-crosshair touch-none outline-none focus-visible:ring-2 focus-visible:ring-switched-on"
                   >
                     {selection &&
                       selection.width > 0 &&
@@ -372,7 +372,7 @@ export function ReferenceImageEditor({
                               key={handle}
                               data-crop-handle={handle}
                               aria-hidden={true}
-                              className={`absolute size-3 rounded-full border-2 border-white bg-primary shadow-sm ${position}`}
+                              className={`absolute size-3 rounded-full border-2 border-white bg-switched-on-fill shadow-sm ${position}`}
                             />
                           ))}
                         </div>

@@ -707,7 +707,7 @@ export function Q4nxConvertCard({
           type="button"
           data-testid="q4nx-more-files"
           onClick={() => setAllFilesOf((ids) => [...ids, row.id])}
-          className="w-full rounded-full py-1 pl-2 text-left text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="w-full rounded-md py-1 pl-2 text-left text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           {more} more {more === 1 ? "file" : "files"}, re-quantized or not readable by this model
         </button>
@@ -729,7 +729,7 @@ export function Q4nxConvertCard({
             setSettingsOpen(true);
           }}
           className={cn(
-            "flex w-full min-w-0 items-center justify-between gap-2 rounded-full py-1 pl-2 pr-1.5 text-left text-sm transition-colors hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "flex w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pl-2 pr-1.5 text-left text-sm transition-colors hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             picked && "bg-sidebar-accent",
           )}
         >

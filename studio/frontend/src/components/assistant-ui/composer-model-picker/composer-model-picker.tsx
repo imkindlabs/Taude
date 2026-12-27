@@ -1241,14 +1241,14 @@ const TOUCH_DOTS = "max-md:size-8 max-md:opacity-100";
 const TOUCH_IN_MENU = "max-md:hidden";
 const TOUCH_ACTION = "max-md:size-8";
 const FAVORITE_DROP_CUE_BASE =
-  "before:pointer-events-none before:absolute before:inset-x-2 before:z-10 before:h-0 before:border-t-[1.5px] before:border-primary before:content-['']";
+  "before:pointer-events-none before:absolute before:inset-x-2 before:z-10 before:h-0 before:border-t-[1.5px] before:border-switched-on before:content-['']";
 const FAVORITE_DROP_CUE = {
   top: `${FAVORITE_DROP_CUE_BASE} before:top-0`,
   bottom: `${FAVORITE_DROP_CUE_BASE} before:bottom-0`,
 } as const;
 // The favorites' drop line, stood upright between tabs.
 const TAB_DROP_CUE_BASE =
-  "before:pointer-events-none before:absolute before:inset-y-[calc(6px*var(--ui-space-scale,1))] before:z-10 before:w-0 before:border-l-[1.5px] before:border-primary before:content-['']";
+  "before:pointer-events-none before:absolute before:inset-y-[calc(6px*var(--ui-space-scale,1))] before:z-10 before:w-0 before:border-l-[1.5px] before:border-switched-on before:content-['']";
 const TAB_DROP_CUE = {
   before: `${TAB_DROP_CUE_BASE} before:left-0`,
   after: `${TAB_DROP_CUE_BASE} before:right-0`,
@@ -1268,7 +1268,7 @@ function QuantPill({ quant, gguf }: { quant: string; gguf?: boolean }) {
   return (
     <span
       title={quant}
-      className="inline-flex h-[calc(18px*var(--ui-space-scale,1))] max-w-[calc(100px*var(--ui-space-scale,1))] shrink-0 items-center overflow-hidden rounded-full bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] px-1.5 font-mono text-ui-9 text-muted-foreground dark:bg-muted"
+      className="inline-flex h-[calc(18px*var(--ui-space-scale,1))] max-w-[calc(100px*var(--ui-space-scale,1))] shrink-0 items-center overflow-hidden rounded-sm bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] px-1.5 font-mono text-ui-9 text-muted-foreground dark:bg-muted"
     >
       <span className="cap-centered min-w-0 truncate">
         {gguf ? ggufQuantChipLabel(quant) : quant}
@@ -1346,7 +1346,7 @@ const STATUS_TONE = {
     "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300",
   amber:
     "bg-amber-500/12 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
-  accent: "bg-primary/10 text-primary dark:bg-primary/15",
+  accent: "bg-switched-on/10 text-switched-on dark:bg-switched-on/15",
 } as const;
 
 function StatusTag({
@@ -1365,7 +1365,7 @@ function StatusTag({
   const tag = (
     <span
       className={cn(
-        "inline-flex h-[calc(16px*var(--ui-space-scale,1))] shrink-0 items-center gap-1 rounded-full px-[calc(7px*var(--ui-space-scale,1))] font-sans text-ui-10 font-medium leading-none",
+        "inline-flex h-[calc(16px*var(--ui-space-scale,1))] shrink-0 items-center gap-1 rounded-sm px-[calc(7px*var(--ui-space-scale,1))] font-sans text-ui-10 font-medium leading-none",
         STATUS_TONE[tone],
         onPress && "cursor-pointer hover:brightness-125",
       )}
@@ -1523,7 +1523,7 @@ function SwitchRow({
 }) {
   const id = useId();
   return (
-    <div className="flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-2 rounded-full px-3 max-md:h-10 text-ui-14 transition-colors hover:bg-sidebar-accent">
+    <div className="flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-2 rounded-md px-3 max-md:h-10 text-ui-14 transition-colors hover:bg-sidebar-accent">
       <label
         htmlFor={id}
         className="flex flex-1 cursor-pointer items-center gap-2 self-stretch"
@@ -1859,7 +1859,7 @@ function SectionHeader({
             )}
             className={cn(
               trailing ? null : "ml-auto",
-              "grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8",
+              "grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8",
             )}
           >
             <HugeiconsIcon
@@ -1967,7 +1967,7 @@ function SearchField({
             setDraft("");
             commit("");
           }}
-          className="grid size-4 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+          className="grid size-4 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
         </button>
@@ -4593,7 +4593,7 @@ export function ComposerModelPicker({
   const loraChip =
     loraNames.length > 0 ? (
       <span
-        className="composer-model-chip-detail shrink-0 rounded-full bg-primary/10 px-1.5 text-ui-11 font-medium text-primary"
+        className="composer-model-chip-detail shrink-0 rounded-sm bg-switched-on/10 px-1.5 text-ui-11 font-medium text-switched-on"
         data-composer-lora-indicator=""
         aria-label={attachedLoraDetail ?? undefined}
       >
@@ -5205,7 +5205,7 @@ export function ComposerModelPicker({
               }
             }}
             className={cn(
-              "group/row flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center gap-2 rounded-full pr-[calc(6px*var(--ui-space-scale,1))] pl-3 text-ui-14 transition-colors max-md:h-10",
+              "group/row flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center gap-2 rounded-md pr-[calc(6px*var(--ui-space-scale,1))] pl-3 text-ui-14 transition-colors max-md:h-10",
               rowCurrent ? CURRENT_ROW_BG : rowActive && "bg-sidebar-accent",
             )}
           >
@@ -5825,7 +5825,7 @@ export function ComposerModelPicker({
         key={variant.filename || variant.quant}
         data-current={loaded ? "true" : undefined}
         className={cn(
-          "group/row flex h-[calc(26px*var(--ui-space-scale,1))] shrink-0 items-center rounded-full pr-[calc(6px*var(--ui-space-scale,1))] transition-colors hover:bg-sidebar-accent has-[[data-quant-option]:focus-visible]:bg-sidebar-accent max-md:h-9",
+          "group/row flex h-[calc(26px*var(--ui-space-scale,1))] shrink-0 items-center rounded-sm pr-[calc(6px*var(--ui-space-scale,1))] transition-colors hover:bg-sidebar-accent has-[[data-quant-option]:focus-visible]:bg-sidebar-accent max-md:h-9",
           loaded && CURRENT_ROW_BG,
         )}
       >
@@ -6150,7 +6150,7 @@ export function ComposerModelPicker({
           tabIndex={-1}
           onClick={() => jumpTo(target)}
           aria-label={t(JUMP_LABEL[target] as TranslationKey)}
-          className="grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
+          className="grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
         >
           {SECTION_ICON[target]}
         </button>
@@ -6187,7 +6187,7 @@ export function ComposerModelPicker({
                       .getState()
                       .openConnectionSettings(providerId);
                   }}
-                  className="grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
+                  className="grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
                 >
                   <HugeiconsIcon
                     icon={Settings01Icon}
@@ -6363,7 +6363,7 @@ export function ComposerModelPicker({
                       }
                     }}
                     className={cn(
-                      "grid h-[calc(18px*var(--ui-space-scale,1))] shrink-0 cursor-pointer place-items-center rounded-full transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none",
+                      "grid h-[calc(18px*var(--ui-space-scale,1))] shrink-0 cursor-pointer place-items-center rounded-md transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none",
                       // No logo: the eject slot is zero-width until hover (-mr cancels the gap).
                       hasRowMark(chosenMark)
                         ? "-m-0.5 w-[calc(18px*var(--ui-space-scale,1))]"
@@ -6610,7 +6610,7 @@ export function ComposerModelPicker({
                     aria-label={t("composerModelPicker.collapseList")}
                     aria-expanded={true}
                     onClick={() => toggleExpanded(false)}
-                    className="grid size-[calc(26px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-9"
+                    className="grid size-[calc(26px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-9"
                   >
                     <HugeiconsIcon
                       icon={ChevronDownStandardIcon}
@@ -6621,7 +6621,7 @@ export function ComposerModelPicker({
                 </Hint>
               ) : null}
             </div>
-            <div className="mt-2 flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-full bg-muted pr-2 pl-3">
+            <div className="mt-2 flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-md bg-muted pr-2 pl-3">
               <HugeiconsIcon
                 icon={Search01Icon}
                 strokeWidth={1.75}
@@ -6672,7 +6672,7 @@ export function ComposerModelPicker({
                         ),
                         format: t(FORMAT_FILTER_LABEL[deviceFormat]),
                       })}
-                      className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
+                      className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
                     >
                       <HugeiconsIcon
                         icon={FilterMailIcon}
@@ -6681,7 +6681,7 @@ export function ComposerModelPicker({
                         className="size-4 -translate-y-[0.5px]"
                       />
                       {deviceFormat !== "all" ? (
-                        <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary" />
+                        <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-switched-on-fill" />
                       ) : null}
                     </button>
                   )}
@@ -6725,7 +6725,7 @@ export function ComposerModelPicker({
                             >
                               {t(DEVICE_SORT_LABEL[key])}
                               {key === deviceSort ? (
-                                <span className="absolute right-[calc(5px*var(--ui-space-scale,1))] grid size-[calc(24px*var(--ui-space-scale,1))] place-items-center rounded-full transition-colors hover:bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]">
+                                <span className="absolute right-[calc(5px*var(--ui-space-scale,1))] grid size-[calc(24px*var(--ui-space-scale,1))] place-items-center rounded-md transition-colors hover:bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]">
                                   <Arrow className="size-3.5" strokeWidth={2} />
                                   <span className="sr-only">
                                     {t(
@@ -6757,7 +6757,7 @@ export function ComposerModelPicker({
                         .getState()
                         .openDialog("connections");
                     }}
-                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
+                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
                   >
                     <HugeiconsIcon
                       icon={CloudIcon}
@@ -6781,7 +6781,7 @@ export function ComposerModelPicker({
                           : "composerModelPicker.filter.ariaLabel",
                         { format: t(FORMAT_FILTER_LABEL[formatFilter]) },
                       )}
-                      className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
+                      className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
                     >
                       <HugeiconsIcon
                         icon={FilterMailIcon}
@@ -6789,7 +6789,7 @@ export function ComposerModelPicker({
                         className="size-4 -translate-y-[0.5px]"
                       />
                       {fitOnDeviceOnly || formatFilter !== "all" ? (
-                        <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary" />
+                        <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-switched-on-fill" />
                       ) : null}
                     </button>
                   )}
@@ -6814,7 +6814,7 @@ export function ComposerModelPicker({
                         className={cn(
                           "grid size-[calc(11px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full border",
                           fitOnDeviceOnly
-                            ? "border-primary bg-primary !text-primary-foreground"
+                            ? "border-switched-on bg-switched-on-fill !text-primary-foreground"
                             : "border-[color-mix(in_oklab,var(--foreground)_calc(30%*var(--contrast-edge-gain,1)),transparent)]",
                         )}
                       >
@@ -6845,7 +6845,7 @@ export function ComposerModelPicker({
                         .getState()
                         .openConnectionSettings(connectionId);
                     }}
-                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
+                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
                   >
                     <HugeiconsIcon
                       icon={CloudIcon}
@@ -6869,7 +6869,7 @@ export function ComposerModelPicker({
                         search: { tab: "downloaded" },
                       });
                     }}
-                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
+                    className="grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8"
                   >
                     <HugeiconsIcon
                       icon={DashboardCircleIcon}
@@ -6953,7 +6953,7 @@ export function ComposerModelPicker({
               tabIndex={-1}
               aria-hidden={true}
               onClick={expand}
-              className="ml-1 grid size-[calc(26px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover/collapsed:text-foreground hover:bg-sidebar-accent max-md:size-9"
+              className="ml-1 grid size-[calc(26px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors group-hover/collapsed:text-foreground hover:bg-sidebar-accent max-md:size-9"
             >
               <HugeiconsIcon
                 icon={ChevronDownStandardIcon}
@@ -7028,9 +7028,9 @@ export function ComposerModelPicker({
                           aria-label={t("composerModelPicker.foot.fastMode")}
                           onClick={() => reasoning.setFast(!reasoning.fast)}
                           className={cn(
-                            "grid size-[calc(32px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full transition-colors hover:bg-sidebar-accent",
+                            "grid size-[calc(32px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md transition-colors hover:bg-sidebar-accent",
                             reasoning.fast
-                              ? "text-primary"
+                              ? "text-switched-on"
                               : "text-muted-foreground hover:text-foreground",
                           )}
                         >

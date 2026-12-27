@@ -698,7 +698,7 @@ export function RecipeStudioPage({
                 />
               </div>
               <div className="mt-4 space-y-2">
-                <p className="text-ui-11 font-semibold uppercase tracking-wide text-primary">
+                <p className="text-ui-11 font-semibold uppercase tracking-wide text-switched-on">
                   Best place to start
                 </p>
                 <p className="text-sm font-semibold text-foreground">

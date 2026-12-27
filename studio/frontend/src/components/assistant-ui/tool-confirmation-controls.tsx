@@ -238,7 +238,7 @@ export function ToolConfirmationControls({
       <DropdownMenuContent sideOffset={4} className="w-auto min-w-0 p-0.5 [--radius-lg:9999px]">
         <DropdownMenuItem
           variant="destructive"
-          className="my-0 min-h-0 gap-1.5 rounded-full px-2.5 py-1 text-xs [&_svg:not([class*='size-'])]:size-3.5"
+          className="my-0 min-h-0 gap-1.5 rounded-md px-2.5 py-1 text-xs [&_svg:not([class*='size-'])]:size-3.5"
           disabled={pending !== null || failure === "gone"}
           onClick={() => setFullAccessOpen(true)}
         >

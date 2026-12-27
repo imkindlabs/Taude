@@ -112,7 +112,7 @@ export function MediaGenerationPresetControl({
           disabled={!ready || saving}
           aria-label={`Manage ${purpose} presets`}
           className={cn(
-            "relative size-8 shrink-0 gap-1.5 rounded-full border-border/60 bg-background/70 p-0 text-xs font-medium shadow-none backdrop-blur-sm hover:bg-muted/70 sm:h-8 sm:w-auto sm:max-w-40 sm:px-2.5",
+            "relative size-8 shrink-0 gap-1.5 rounded-md border-border/60 bg-background/70 p-0 text-xs font-medium shadow-none backdrop-blur-sm hover:bg-muted/70 sm:h-8 sm:w-auto sm:max-w-40 sm:px-2.5",
             open && "border-border bg-muted/70",
           )}
           data-testid={`${kind}-generation-presets`}
@@ -149,7 +149,7 @@ export function MediaGenerationPresetControl({
               {kind === "training" ? "Training presets" : "Generation presets"}
             </p>
             {hasUnsavedChanges ? (
-              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-ui-10 font-medium text-amber-700 dark:text-amber-300">
+              <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-ui-10 font-medium text-amber-700 dark:text-amber-300">
                 Modified
               </span>
             ) : null}
@@ -184,7 +184,7 @@ export function MediaGenerationPresetControl({
                     </span>
                   ) : null}
                   {isActive ? (
-                    <HugeiconsIcon icon={Tick02Icon} className="size-3.5 shrink-0 text-primary" />
+                    <HugeiconsIcon icon={Tick02Icon} className="size-3.5 shrink-0 text-switched-on" />
                   ) : null}
                 </button>
               </Fragment>
@@ -215,14 +215,14 @@ export function MediaGenerationPresetControl({
               placeholder="Preset name"
               maxLength={80}
               autoComplete="off"
-              className="h-9 min-w-0 rounded-full bg-background"
+              className="h-9 min-w-0 rounded-md bg-background"
             />
             <Button
               type="button"
               size="sm"
               disabled={!canSave}
               onClick={() => save().catch(() => undefined)}
-              className="h-9 shrink-0 rounded-full px-3"
+              className="h-9 shrink-0 rounded-md px-3"
             >
               {saveLabel}
             </Button>
@@ -235,7 +235,7 @@ export function MediaGenerationPresetControl({
                 changeOpen(false);
                 onImportFromImage();
               }}
-              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.75} className="size-3.5" />
               Load settings from an image
@@ -249,7 +249,7 @@ export function MediaGenerationPresetControl({
                 changeOpen(false);
                 onPasteParameters();
               }}
-              className="mt-1 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="mt-1 flex h-8 w-full items-center justify-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <HugeiconsIcon icon={ClipboardPasteIcon} strokeWidth={1.75} className="size-3.5" />
               Paste generation parameters
@@ -260,7 +260,7 @@ export function MediaGenerationPresetControl({
               type="button"
               disabled={saving}
               onClick={() => remove().catch(() => undefined)}
-              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />
               Delete preset

@@ -142,7 +142,7 @@ export function HubSettingsSection({ children }: { children?: ReactNode } = {}) 
         <div
           role="radiogroup"
           aria-label={t("settings.general.hub.source")}
-          className="hub-tab-toggle inline-flex h-8 items-center rounded-full"
+          className="hub-tab-toggle inline-flex h-8 items-center rounded-md"
         >
           {SOURCES.map((option) => {
             const active = settings?.source === option.value;
@@ -158,7 +158,7 @@ export function HubSettingsSection({ children }: { children?: ReactNode } = {}) 
                   if (!active) void saveSource(option.value);
                 }}
                 className={cn(
-                  "relative flex h-8 items-center rounded-full px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed",
+                  "relative flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",

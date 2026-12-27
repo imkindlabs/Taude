@@ -526,7 +526,7 @@ function ProbabilityRow({
         <div
           className={cn(
             "h-full rounded-full transition-[width] duration-500",
-            top ? "bg-primary" : "bg-muted-foreground/35",
+            top ? "bg-switched-on-fill" : "bg-muted-foreground/35",
           )}
           style={{ width: `${Math.max(value * 100, 0.5)}%` }}
         />
@@ -582,7 +582,7 @@ function AnswerPreview({
         <div className="flex flex-col gap-2">
           <div className="relative flex h-2.5 overflow-hidden rounded-full">
             <div
-              className="h-full bg-primary transition-[width] duration-500"
+              className="h-full bg-switched-on-fill transition-[width] duration-500"
               style={{ width: `${yes * 100}%` }}
             />
             <div className="h-full flex-1 bg-red-400/90 dark:bg-red-500/80" />

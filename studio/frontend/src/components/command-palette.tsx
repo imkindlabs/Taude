@@ -87,7 +87,7 @@ function PaletteShortcut({
   return (
     <CommandShortcut
       className={cn(
-        "inline-flex h-6 items-center rounded-full bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background",
+        "inline-flex h-6 items-center rounded-md bg-muted px-2 text-ui-12 font-normal tracking-normal group-data-selected/command-item:bg-background",
         className,
       )}
       {...props}
@@ -281,7 +281,7 @@ function PaletteContent() {
           onKeyDown={(e) => {
             if (e.key === "Enter") e.stopPropagation();
           }}
-          className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("common.close")}
         >
           <HugeiconsIcon

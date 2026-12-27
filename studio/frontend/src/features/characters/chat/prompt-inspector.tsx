@@ -156,7 +156,7 @@ export function PromptInspectorDialog({ open, threadId, onClose }: { open: boole
               {run.built.lore.fired.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {run.built.lore.fired.map((entry) => (
-                    <span key={`${entry.id}-${entry.label}`} className="rounded-full bg-muted px-2.5 py-0.5 text-ui-12 dark:bg-card">
+                    <span key={`${entry.id}-${entry.label}`} className="rounded-md bg-muted px-2.5 py-0.5 text-ui-12 dark:bg-card">
                       {entry.label}
                     </span>
                   ))}

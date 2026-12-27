@@ -162,7 +162,7 @@ export function SidebarNavCustomizer() {
   const { items, isShown, setShown, reorder } = useSidebarNavChoices();
   const unpinnedCount = items.filter((item) => !isShown(item)).length;
   return (
-    <div className="flex flex-col rounded-[22px] border border-border/70 p-2.5">
+    <div className="flex flex-col rounded-2xl border border-border/70 p-2.5">
       <FixedRow icon={PencilEdit02Icon} label={t("shell.navigation.newChat")} />
       <Reorder.Group
         axis="y"

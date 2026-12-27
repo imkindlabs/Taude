@@ -43,7 +43,7 @@ import { Tick02Icon } from "@/lib/tick-icon";
 
 const ICON = "size-icon";
 export const ROUND_BUTTON =
-  "flex size-9 shrink-0 items-center justify-center rounded-full text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-white data-[active=true]:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:data-[active=true]:bg-card dark:data-[active=true]:shadow-none data-open:bg-muted";
+  "flex size-9 shrink-0 items-center justify-center rounded-md text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-white data-[active=true]:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:data-[active=true]:bg-card dark:data-[active=true]:shadow-none data-open:bg-muted";
 
 export const TITLE_ROW_ACTIONS =
   "flex shrink-0 items-center gap-2 max-md:absolute max-md:right-0 max-md:-top-12 max-md:flex-row-reverse max-md:gap-1";
@@ -267,7 +267,7 @@ function SortMenu({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 max-md:w-9 max-md:justify-center max-md:px-0 text-ui-14 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-open:bg-muted data-open:text-foreground dark:text-foreground/70"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 max-md:w-9 max-md:justify-center max-md:px-0 text-ui-14 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-open:bg-muted data-open:text-foreground dark:text-foreground/70"
           >
             <HugeiconsIcon icon={SortIcon} strokeWidth={1.75} className="size-[calc(16px*var(--ui-space-scale,1))]" />
             <span className="max-md:sr-only">
@@ -332,7 +332,7 @@ function NewMenu({ onSelect }: { onSelect: (action: NewAction) => void }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-action pl-[calc(15px*var(--ui-space-scale,1))] pr-[calc(14px*var(--ui-space-scale,1))] py-2 font-medium text-ui-14 text-background [&_svg]:-my-2 outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex shrink-0 items-center gap-1.5 rounded-md bg-action pl-[calc(15px*var(--ui-space-scale,1))] pr-[calc(14px*var(--ui-space-scale,1))] py-2 font-medium text-ui-14 text-background [&_svg]:-my-2 outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("common.new")}
           <HugeiconsIcon icon={ChevronDownStandardIcon} strokeWidth={2} className="size-4" />
@@ -408,7 +408,7 @@ export function LibraryToolbar({
             </button>
           </ToolbarTip>
         ))}
-        <label className="relative ml-2 flex h-9 w-[clamp(10rem,calc(100cqw-30rem),min(15rem,24vw))] min-w-40 max-md:order-first max-md:mr-1 max-md:ml-0 max-md:w-0 max-md:min-w-0 max-md:flex-1 items-center rounded-full border border-border px-4 max-md:px-3 focus-within:border-ring dark:border-transparent dark:bg-card dark:focus-within:border-ring">
+        <label className="relative ml-2 flex h-9 w-[clamp(10rem,calc(100cqw-30rem),min(15rem,24vw))] min-w-40 max-md:order-first max-md:mr-1 max-md:ml-0 max-md:w-0 max-md:min-w-0 max-md:flex-1 items-center rounded-md border border-border px-4 max-md:px-3 focus-within:border-ring dark:border-transparent dark:bg-card dark:focus-within:border-ring">
           <HugeiconsIcon
             icon={Search01Icon}
             strokeWidth={1.75}

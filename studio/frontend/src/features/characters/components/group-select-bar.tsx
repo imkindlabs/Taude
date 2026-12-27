@@ -31,7 +31,7 @@ export function GroupSelectBar({
       data-floating-bar={true}
       className="pointer-events-none sticky bottom-6 z-20 mt-8 flex justify-center"
     >
-      <div className="glass-card pointer-events-auto flex w-max max-w-full items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 rounded-full bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]">
+      <div className="glass-card pointer-events-auto flex w-max max-w-full items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 rounded-md bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]">
         <span
           className="mr-1 whitespace-nowrap text-sm font-medium"
           aria-live="polite"
@@ -51,7 +51,7 @@ export function GroupSelectBar({
         </div>
         <Button
           variant="dark"
-          className="rounded-full"
+          className="rounded-md"
           disabled={selected.length < 2 || starting}
           title={
             selected.length < 2 ? t("characters.groupNeedsTwo") : undefined
@@ -69,7 +69,7 @@ export function GroupSelectBar({
           type="button"
           disabled={selected.length === 0 || deleting}
           onClick={onDelete}
-          className="flex items-center gap-2 whitespace-nowrap rounded-full bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive outline-none transition-colors hover:bg-destructive/15 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="flex items-center gap-2 whitespace-nowrap rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive outline-none transition-colors hover:bg-destructive/15 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           <HugeiconsIcon
             icon={TrashIcon}
@@ -83,7 +83,7 @@ export function GroupSelectBar({
           aria-label={t("characters.clearSelection")}
           title={t("characters.clearSelection")}
           onClick={onClear}
-          className="flex size-9 items-center justify-center rounded-full outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-9 items-center justify-center rounded-md outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
         >
           <HugeiconsIcon
             icon={Cancel01Icon}

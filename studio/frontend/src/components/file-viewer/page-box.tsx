@@ -45,7 +45,7 @@ export function PageBox({
         if (next > 0) onGoTo(Math.min(next, pages));
         inputRef.current?.blur();
       }}
-      className="absolute right-5 bottom-4 z-[5] flex h-8 items-center gap-1 rounded-full border border-border bg-background px-3 text-ui-13 text-muted-foreground tabular-nums opacity-0 shadow-sm transition-opacity duration-150 focus-within:opacity-100 group-hover/pdf:opacity-100 data-moving:opacity-100 in-[.browser-annotating]:hidden"
+      className="absolute right-5 bottom-4 z-[5] flex h-8 items-center gap-1 rounded-md border border-border bg-background px-3 text-ui-13 text-muted-foreground tabular-nums opacity-0 shadow-sm transition-opacity duration-150 focus-within:opacity-100 group-hover/pdf:opacity-100 data-moving:opacity-100 in-[.browser-annotating]:hidden"
     >
       <input
         ref={inputRef}

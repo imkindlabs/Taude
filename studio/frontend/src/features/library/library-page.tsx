@@ -157,9 +157,9 @@ function nameMatches(entry: { name: string }, terms: readonly string[]): boolean
 }
 
 const BAR_PILL =
-  "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium [&_svg]:-my-2 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium [&_svg]:-my-2 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const BAR_ROUND =
-  "flex size-9 items-center justify-center rounded-full outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring";
+  "flex size-9 items-center justify-center rounded-md outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring";
 
 function EmptyState({
   icon,
@@ -803,7 +803,7 @@ function LibraryView({
 
 
   const uploadButton = (
-    <Button variant="muted" className="rounded-full" onClick={() => fileInput.current?.click()}>
+    <Button variant="muted" className="rounded-md" onClick={() => fileInput.current?.click()}>
       {t("library.empty.uploadFiles")}
     </Button>
   );
@@ -857,7 +857,7 @@ function LibraryView({
       return (
         <Button
           variant="muted"
-          className="rounded-full"
+          className="rounded-md"
           onClick={() => setNameDialog({ mode: "create", parentId: null })}
         >
           {t("library.empty.createFolder")}
@@ -867,7 +867,7 @@ function LibraryView({
     if (!(tab in EMPTY_LINKS)) return uploadButton;
     const [to, label] = EMPTY_LINKS[tab as keyof typeof EMPTY_LINKS];
     const generate = (
-      <Button variant="muted" className="rounded-full" onClick={() => void navigate({ to })}>
+      <Button variant="muted" className="rounded-md" onClick={() => void navigate({ to })}>
         {t(label)}
       </Button>
     );
@@ -934,7 +934,7 @@ function LibraryView({
           title={t("library.empty.loadErrorTitle")}
           description={error ?? t("library.empty.loadErrorFallback")}
           action={
-            <Button variant="muted" className="rounded-full" onClick={() => void refresh()}>
+            <Button variant="muted" className="rounded-md" onClick={() => void refresh()}>
               {t("library.empty.tryAgain")}
             </Button>
           }
@@ -1119,7 +1119,7 @@ function LibraryView({
             role="toolbar"
             aria-label={t("library.selection.countOfTotal", { count: selectedCount, total: orderedKeys.length })}
             tabIndex={-1}
-            className="glass-card fixed bottom-8 left-1/2 z-30 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 items-center gap-2 rounded-full bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] outline-none focus-visible:ring-2 focus-visible:ring-ring dark:shadow-[0_8px_28px_-6px_var(--background)]"
+            className="glass-card fixed bottom-8 left-1/2 z-30 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 items-center gap-2 rounded-md bg-sidebar py-2 pl-6 pr-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] outline-none focus-visible:ring-2 focus-visible:ring-ring dark:shadow-[0_8px_28px_-6px_var(--background)]"
           >
             <span className="mr-4 flex items-center whitespace-nowrap text-sm font-medium">
               <span aria-live="polite">
@@ -1137,7 +1137,7 @@ function LibraryView({
                       selectAll();
                       selectionBar.current?.focus();
                     }}
-                    className="rounded-full underline decoration-muted-foreground underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-md underline decoration-muted-foreground underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t("library.selection.selectAll")}
                   </button>

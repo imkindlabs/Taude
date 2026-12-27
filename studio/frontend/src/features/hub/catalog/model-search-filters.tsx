@@ -290,7 +290,7 @@ function RangeStops({
                   !edge(i) && "-translate-x-1/2",
                   covered(i)
                     ? cn(
-                        "-mx-1 -my-0.5 rounded-full px-1 py-0.5 font-semibold text-background",
+                        "-mx-1 -my-0.5 rounded-sm px-1 py-0.5 font-semibold text-background",
                         RANGE_FILL,
                       )
                     : "text-muted-foreground",
@@ -380,7 +380,7 @@ function OptionTile({
         }
       }}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center gap-2.5 rounded-full py-2 pr-8 pl-3.5 text-left text-sm transition-colors aria-disabled:cursor-default",
+        "relative flex w-full cursor-pointer select-none items-center gap-2.5 rounded-md py-2 pr-8 pl-3.5 text-left text-sm transition-colors aria-disabled:cursor-default",
         checked
           ? cn(PICKED_FILL, "text-foreground")
           : cn(UNPICKED_FILL, "text-muted-foreground hover:text-foreground"),
@@ -450,7 +450,7 @@ function SegmentedRow<T extends string>({
         aria-label={label}
         // Light keeps the segmented toggle's raised white pick; dark takes the pills' fills, the track
         // at field-soft's rest.
-        className="hub-tab-toggle inline-flex h-8 items-center rounded-full dark:[--hub-tab-track:color-mix(in_srgb,var(--accent)_60%,transparent)]"
+        className="hub-tab-toggle inline-flex h-8 items-center rounded-md dark:[--hub-tab-track:color-mix(in_srgb,var(--accent)_60%,transparent)]"
       >
         {options.map(([key, text]) => {
           const active = value === key;
@@ -466,7 +466,7 @@ function SegmentedRow<T extends string>({
                 }
               }}
               className={cn(
-                "relative flex h-8 cursor-pointer items-center rounded-full px-3 text-xs font-medium transition-colors",
+                "relative flex h-8 cursor-pointer items-center rounded-md px-3 text-xs font-medium transition-colors",
                 active
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -667,7 +667,7 @@ export function ModelSearchFiltersControl({
               {filtered && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary"
+                  className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-switched-on-fill"
                 />
               )}
             </button>

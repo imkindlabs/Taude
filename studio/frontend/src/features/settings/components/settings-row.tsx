@@ -104,7 +104,7 @@ export function SettingsRow({
                     type="button"
                     aria-label={hint}
                     className={cn(
-                      "relative top-[0.075em] ml-1.5 inline-flex align-baseline rounded-full text-muted-foreground transition-[color,opacity] hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                      "relative top-[0.075em] ml-1.5 inline-flex align-baseline rounded-md text-muted-foreground transition-[color,opacity] hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                       compact &&
                         "opacity-0 group-hover/settings-row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
                     )}

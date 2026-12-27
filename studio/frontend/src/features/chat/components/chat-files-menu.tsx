@@ -722,7 +722,7 @@ function ChatFileRow({
   return (
     <li
       style={style}
-      className="group/row relative flex items-center rounded-full transition-colors hover:bg-accent"
+      className="group/row relative flex items-center rounded-md transition-colors hover:bg-accent"
     >
       <button
         type="button"
@@ -734,7 +734,7 @@ function ChatFileRow({
             jump();
           }
         }}
-        className="flex min-h-menu-row min-w-0 flex-1 items-center gap-2.5 rounded-full px-3 py-2 text-start focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
+        className="flex min-h-menu-row min-w-0 flex-1 items-center gap-2.5 rounded-md px-3 py-2 text-start focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
       >
         {file.kind === "image" && chatFilePreviewSource(file) !== null ? (
           <RowThumb key={file.messageId} file={file} />
@@ -884,7 +884,7 @@ function ChatFilesContents({
         <ViewMenu files={files} view={view} onChange={onViewChange} />
         {panel ? null : <OpenInPanelButton onOpened={onOpened} />}
       </div>
-      <label className="flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-full bg-muted ps-3 pe-2">
+      <label className="flex h-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-md bg-muted ps-3 pe-2">
         <HugeiconsIcon
           icon={Search01Icon}
           strokeWidth={1.75}
@@ -927,7 +927,7 @@ function ChatFilesContents({
               setQuery("");
               search.current?.focus();
             }}
-            className="grid size-5 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            className="grid size-5 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={t("projectsPage.clearSearch")}
           >
             <HugeiconsIcon

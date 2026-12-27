@@ -65,7 +65,7 @@ function AvatarChoice({
       title={label}
       onClick={onPick}
       className={cn(
-        "bg-muted ring-border hover:ring-ring focus-visible:ring-ring relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 focus-visible:outline-none",
+        "bg-muted ring-border hover:ring-ring focus-visible:ring-ring relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 focus-visible:outline-none",
         active && "ring-ring-strong hover:ring-ring-strong ring-2",
       )}
     >
@@ -349,7 +349,7 @@ function Capabilities({ summary }: { summary: ReadySummary }) {
         <span
           key={c.key}
           className={cn(
-            "bg-muted flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs",
+            "bg-muted flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs",
             ready[c.key]
               ? "text-foreground"
               : "text-muted-foreground opacity-70",
@@ -423,7 +423,7 @@ export function DoneStep({
         </div>
         <Button
           variant="dark"
-          className="h-9 shrink-0 rounded-full px-4 text-sm font-semibold"
+          className="h-9 shrink-0 rounded-md px-4 text-sm font-semibold"
           onClick={onPickModel}
         >
           {t("onboarding.done.pickModelAction")}
@@ -443,7 +443,7 @@ export function DoneStep({
           <Button
             variant="muted"
             size="sm"
-            className="h-8 shrink-0 rounded-full px-3.5 text-sm font-medium"
+            className="h-8 shrink-0 rounded-md px-3.5 text-sm font-medium"
             onClick={onTour}
           >
             {t("onboarding.done.tourAction")}
@@ -461,7 +461,7 @@ export function DoneStep({
           <Button
             variant="muted"
             size="sm"
-            className="h-8 shrink-0 rounded-full px-3.5 text-sm font-medium"
+            className="h-8 shrink-0 rounded-md px-3.5 text-sm font-medium"
             onClick={onCreateImage}
           >
             {t("onboarding.done.createImageAction")}

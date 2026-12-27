@@ -1666,7 +1666,7 @@ const LoraCompareContent = memo(function LoraCompareContent({
           borderClassName="border-t border-border/60 lg:border-t-0 lg:border-l"
           header={
             <div className="flex shrink-0 items-center justify-start gap-2 px-3 py-1.5 lg:justify-end lg:pr-[calc(4rem*var(--ui-space-scale,1)+var(--studio-chat-header-right-inset,var(--studio-window-control-inset,0px)))]">
-              <span className="text-ui-10 font-semibold uppercase tracking-wider text-primary">
+              <span className="text-ui-10 font-semibold uppercase tracking-wider text-switched-on">
                 {t("chatCompare.fineTuned")}
               </span>
               <ComparePaneThinking pane="lora" modelId={checkpoint} align="end" />
@@ -1807,7 +1807,7 @@ function GeneralCompareHeader({
           className={cn(
             "pointer-events-none hidden h-[var(--studio-chat-control-height,34px)] shrink-0 items-center text-ui-10 font-semibold uppercase tracking-wider sm:flex",
             side === "right" && "ml-auto",
-            label === "Fine-tuned" ? "text-primary" : "text-muted-foreground",
+            label === "Fine-tuned" ? "text-switched-on" : "text-muted-foreground",
           )}
         >
           {t(label === "Fine-tuned" ? "chatCompare.fineTuned" : "chatCompare.baseModel")}
@@ -2650,7 +2650,7 @@ function ProjectLanding({
                     ref={triggerRef}
                     type="button"
                     aria-label={t("projectsPage.projectOptions")}
-                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground"
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground"
                   >
                     <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-5" />
                   </button>
@@ -2677,7 +2677,7 @@ function ProjectLanding({
                 type="button"
                 onClick={() => setProjectTab("chats")}
                 data-active={projectTab === "chats"}
-                className="h-10 rounded-full px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
+                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
               >
                 {t("chatPage.project.chats")}
               </button>
@@ -2685,7 +2685,7 @@ function ProjectLanding({
                 type="button"
                 onClick={() => setProjectTab("sources")}
                 data-active={projectTab === "sources"}
-                className="h-10 rounded-full px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
+                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
               >
                 {t("chatPage.project.sources")}
               </button>
@@ -2693,7 +2693,7 @@ function ProjectLanding({
                 type="button"
                 onClick={() => setProjectTab("files")}
                 data-active={projectTab === "files"}
-                className="h-10 rounded-full px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
+                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
               >
                 {t("chatPage.project.files")}
               </button>
@@ -2701,7 +2701,7 @@ function ProjectLanding({
                 type="button"
                 onClick={() => setProjectTab("settings")}
                 data-active={projectTab === "settings"}
-                className="h-10 rounded-full px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
+                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
               >
                 {t("shell.navigation.settings")}
               </button>
@@ -2839,7 +2839,7 @@ function ProjectLanding({
                             type="button"
                             onClick={(event) => event.stopPropagation()}
                             aria-label={t("projectsPage.chatOptions")}
-                            className="absolute right-3 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-opacity hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] md:pointer-fine:opacity-0 md:pointer-fine:pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto group-hover:opacity-100 group-hover:pointer-events-auto data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto"
+                            className="absolute right-3 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-opacity hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] md:pointer-fine:opacity-0 md:pointer-fine:pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto group-hover:opacity-100 group-hover:pointer-events-auto data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto"
                           >
                             <HugeiconsIcon
                               icon={MoreVerticalIcon}
@@ -5776,7 +5776,7 @@ export function ChatPage({
               setSettingsOpen(false);
               openResearchPanel(latestResearchRunId);
             }}
-            className="relative flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-white"
+            className="relative flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-md text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-white"
             aria-label={t("chatPage.openResearchActivity")}
             aria-pressed={researchShown}
           >
@@ -5786,7 +5786,7 @@ export function ChatPage({
               strokeWidth={1.75}
             />
             {!['completed', 'failed', 'cancelled'].includes(latestResearchRunStatus) ? (
-              <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary ring-2 ring-background" />
+              <span className="absolute right-1 top-1 size-1.5 rounded-full bg-switched-on-fill ring-2 ring-background" />
             ) : null}
           </button>
         </TooltipPrimitive.Trigger>
@@ -5855,7 +5855,7 @@ export function ChatPage({
                 aria-label={t("chatPage.newChat")}
                 data-chat-new-chat=""
                 onClick={handleDesktopNewChat}
-                className="!size-[calc(30px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground"
+                className="!size-[calc(30px*var(--ui-space-scale,1))] shrink-0 rounded-md text-muted-foreground"
               >
                 <HugeiconsIcon
                   icon={PencilEdit02Icon}
@@ -5979,7 +5979,7 @@ export function ChatPage({
                     useResearchRunStore.getState().closePanel();
                     setSettingsOpen(true);
                   }}
-                  className="flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-full text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground"
+                  className="flex size-[calc(30px*var(--ui-space-scale,1))] cursor-pointer items-center justify-center rounded-md text-nav-fg transition-colors hover:bg-nav-surface-hover hover:text-black dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground"
                   aria-label={t("chatPage.runSettingsButton")}
                   aria-pressed={settingsOpen}
                   data-run-settings-toggle=""

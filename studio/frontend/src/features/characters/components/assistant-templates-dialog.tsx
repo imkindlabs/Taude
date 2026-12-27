@@ -80,7 +80,7 @@ export function AssistantTemplatesDialog({ open, onClose }: { open: boolean; onC
       <Button
         size="sm"
         variant={characterId ? "primary" : "outline"}
-        className={cn("shrink-0 rounded-full", className)}
+        className={cn("shrink-0 rounded-md", className)}
         disabled={adding === template.id || (Boolean(characterId) && starting)}
         onClick={() => {
           if (!characterId) return void add(template);
@@ -113,7 +113,7 @@ export function AssistantTemplatesDialog({ open, onClose }: { open: boolean; onC
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("characters.assistants.search")}
             aria-label={t("characters.assistants.search")}
-            className="h-control rounded-full border-none bg-muted pl-10 shadow-none dark:bg-card"
+            className="h-control rounded-md border-none bg-muted pl-10 shadow-none dark:bg-card"
           />
         </div>
         {categories.length > 1 ? (
@@ -125,7 +125,7 @@ export function AssistantTemplatesDialog({ open, onClose }: { open: boolean; onC
                 aria-pressed={category === value}
                 onClick={() => setCategory(value)}
                 className={cn(
-                  "inline-flex h-7 cursor-pointer items-center rounded-full px-3 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex h-7 cursor-pointer items-center rounded-md px-3 text-ui-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   category === value ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground dark:bg-card",
                 )}
               >
@@ -185,12 +185,12 @@ function TemplatePreview({ template, onBack, action }: { template: AssistantTemp
   return (
     <div className="flex min-h-0 flex-col gap-4" data-testid="template-preview">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon-sm" className="shrink-0 rounded-full" aria-label={t("characters.assistants.backToTemplates")} onClick={onBack}>
+        <Button variant="ghost" size="icon-sm" className="shrink-0 rounded-md" aria-label={t("characters.assistants.backToTemplates")} onClick={onBack}>
           <HugeiconsIcon icon={ChevronLeftStandardIcon} strokeWidth={1.75} className="size-icon" />
         </Button>
         <Portrait
           subject={{ id: null, name: template.name, hasAvatar: false, avatarRev: 0, assistant: template }}
-          className="size-12 shrink-0 rounded-[16px] text-[1.3rem]"
+          className="size-12 shrink-0 rounded-xl text-[1.3rem]"
         />
         <span className="flex min-w-0 flex-1 flex-col">
           <DialogTitle className="truncate">{template.name}</DialogTitle>
@@ -207,7 +207,7 @@ function TemplatePreview({ template, onBack, action }: { template: AssistantTemp
           <PreviewBlock label={t("characters.assistants.starters")}>
             <ul className="flex flex-wrap gap-1.5">
               {template.starters.map((starter) => (
-                <li key={starter} className="rounded-full bg-muted px-3 py-1 text-ui-12 text-foreground dark:bg-card">
+                <li key={starter} className="rounded-md bg-muted px-3 py-1 text-ui-12 text-foreground dark:bg-card">
                   {starter}
                 </li>
               ))}

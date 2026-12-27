@@ -40,7 +40,7 @@ export function SegmentedTabsList<T extends string>({
       unstyled={true}
       aria-label={ariaLabel}
       className={cn(
-        "hub-menu-trigger hub-tab-toggle relative inline-flex w-full shrink-0 items-center rounded-full",
+        "hub-menu-trigger hub-tab-toggle relative inline-flex w-full shrink-0 items-center rounded-md",
         segmentedTrackHeight[size],
         className,
       )}
@@ -54,7 +54,7 @@ export function SegmentedTabsList<T extends string>({
             disabled={option.disabled}
             indicator={<SegmentedPill group={`${pillId}-pill`} />}
             className={cn(
-              "relative h-full min-w-0 flex-1 cursor-pointer rounded-full border-0 py-0",
+              "relative h-full min-w-0 flex-1 cursor-pointer rounded-md border-0 py-0",
               segmentedSegmentLabel,
               active
                 ? "text-foreground"

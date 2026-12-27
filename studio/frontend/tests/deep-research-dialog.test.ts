@@ -24,5 +24,5 @@ test("Deep research's time limit is a switch, and its header carries the tool's 
   assert.match(RESEARCH, /<Switch\s+id="research-no-time-limit"\s+checked=\{unlimited\}/);
   assert.match(RESEARCH, /\{unlimited \? null : \(/);
   assert.doesNotMatch(RESEARCH, /"Use a limit"/);
-  assert.match(RESEARCH, /icon=\{Telescope02Icon\} strokeWidth=\{1\.75\} className="size-5 text-primary"/);
+  assert.match(RESEARCH, /icon=\{Telescope02Icon\} strokeWidth=\{1\.75\} className="size-5 text-switched-on"/);
 });

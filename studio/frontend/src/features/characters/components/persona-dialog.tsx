@@ -106,7 +106,7 @@ export function PersonaDialog({ open, persona, onClose }: PersonaDialogProps) {
           <div
             ref={drop.ref}
             {...drop.dragHandlers}
-            className={cn("-m-2 flex items-center gap-4 rounded-2xl p-2", drop.dragging && "ring-2 ring-primary")}
+            className={cn("-m-2 flex items-center gap-4 rounded-2xl p-2", drop.dragging && "ring-2 ring-switched-on")}
           >
             <Portrait
               kind="persona"

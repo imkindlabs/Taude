@@ -35,7 +35,7 @@ export function RecentSearches({
         <button
           type="button"
           onClick={onClear}
-          className="hub-recent-clear rounded-full px-2 py-0.5 text-ui-11p5 font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="hub-recent-clear rounded-md px-2 py-0.5 text-ui-11p5 font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           Clear all
         </button>
@@ -62,7 +62,7 @@ export function RecentSearches({
                 type="button"
                 aria-label={`Remove “${query}” from recent searches`}
                 onClick={() => onRemove(query)}
-                className="hub-recent-remove ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-[opacity,color,background-color] hover:text-foreground focus-visible:opacity-100 group-hover/recent:opacity-100 pointer-coarse:opacity-100"
+                className="hub-recent-remove ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-[opacity,color,background-color] hover:text-foreground focus-visible:opacity-100 group-hover/recent:opacity-100 pointer-coarse:opacity-100"
               >
                 <HugeiconsIcon
                   icon={Cancel01Icon}

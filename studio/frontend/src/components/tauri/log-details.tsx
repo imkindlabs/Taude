@@ -67,7 +67,7 @@ export function LogDetails({
       onToggle={handleToggle}
       className="log-details group mt-2 w-full max-w-sm text-left"
     >
-      <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-full py-1 pr-1.5 pl-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-md py-1 pr-1.5 pl-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">{showLabel}</span>
         <span className="hidden group-open:inline">{hideLabel}</span>
         <HugeiconsIcon

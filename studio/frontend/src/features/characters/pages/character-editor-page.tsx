@@ -48,7 +48,7 @@ import { estimateTokenCount } from "@/lib/estimate-tokens";
 import { cn } from "@/lib/utils";
 
 const BAR_PILL =
-  "flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50";
+  "flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50";
 
 export function CharacterEditorPage({
   characterId,
@@ -78,8 +78,8 @@ export function CharacterEditorPage({
       <main className="mx-auto overflow-x-clip w-full max-w-6xl px-6 pt-8 font-heading sm:px-10">
         <Skeleton className="h-9 w-56 rounded-xl" />
         <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
-          <Skeleton className="aspect-[2/3] w-full rounded-[24px]" />
-          <Skeleton className="h-96 w-full rounded-[24px]" />
+          <Skeleton className="aspect-[2/3] w-full rounded-2xl" />
+          <Skeleton className="h-96 w-full rounded-2xl" />
         </div>
       </main>
     );
@@ -130,7 +130,7 @@ export function CharacterEditorPage({
         <Button
           variant="ghost"
           size="icon-sm"
-          className="rounded-full"
+          className="rounded-md"
           aria-label={t("characters.editor.back")}
           onClick={() => window.history.length > 1 ? window.history.back() : void navigate({ to: assistant ? "/assistants" : "/characters" })}
         >
@@ -415,7 +415,7 @@ export function CharacterEditorPage({
       </div>
 
       <div data-floating-bar={true} className="pointer-events-none sticky bottom-2 z-30 mt-10 flex justify-center">
-        <div data-testid="editor-save-bar" className="glass-card pointer-events-auto flex w-max max-w-full items-center gap-2 rounded-full bg-sidebar py-2 pl-6 pr-2 has-[>span:empty]:pl-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]">
+        <div data-testid="editor-save-bar" className="glass-card pointer-events-auto flex w-max max-w-full items-center gap-2 rounded-md bg-sidebar py-2 pl-6 pr-2 has-[>span:empty]:pl-2 text-sidebar-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] dark:shadow-[0_8px_28px_-6px_var(--background)]">
           <span className="mr-4 min-w-0 truncate text-sm font-medium empty:hidden" data-testid="editor-token-estimate">
             {permanent > 0 ? t("characters.editor.tokens", { count: formatNumber(permanent, locale, {}) }) : null}
             {permanent > 0 && contextLength

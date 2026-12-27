@@ -13,7 +13,7 @@ import {
 import { StatTile, StatsCard } from "./stat-primitives";
 
 const STATUS_TONE: Record<string, string> = {
-  completed: "text-primary",
+  completed: "text-switched-on",
   running: "text-foreground",
   error: "text-destructive",
   stopped: "text-muted-foreground",

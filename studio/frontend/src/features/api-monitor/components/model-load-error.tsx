@@ -26,7 +26,7 @@ export function ModelLoadError({
           type="button"
           aria-label={t("common.close")}
           onClick={onDismiss}
-          className="shrink-0 rounded-full p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-2"
+          className="shrink-0 rounded-md p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-2"
         >
           <HugeiconsIcon
             icon={Cancel01Icon}

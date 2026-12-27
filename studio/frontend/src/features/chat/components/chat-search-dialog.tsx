@@ -547,7 +547,7 @@ export function ChatSearchDialog() {
             onKeyDown={(e) => {
               if (e.key === "Enter") e.stopPropagation();
             }}
-            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={t("common.close")}
           >
             <HugeiconsIcon
@@ -562,7 +562,7 @@ export function ChatSearchDialog() {
           aria-label={t("shell.search.placeholder")}
           className="no-scrollbar flex overflow-x-auto border-b border-border/40 px-5 pt-1 pb-3"
         >
-          <div className="hub-tab-toggle relative inline-flex h-9 shrink-0 items-center rounded-full">
+          <div className="hub-tab-toggle relative inline-flex h-9 shrink-0 items-center rounded-md">
           {CHAT_SEARCH_TABS.map((entry) => (
             <button
               key={entry}
@@ -576,7 +576,7 @@ export function ChatSearchDialog() {
                 if (e.key === "Enter") e.stopPropagation();
               }}
               className={cn(
-                "relative inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm font-medium transition-colors",
+                "relative inline-flex h-9 shrink-0 items-center rounded-md px-3.5 text-sm font-medium transition-colors",
                 entry === tab
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -854,7 +854,7 @@ function ActionItem({
 const GLYPH_CLASS = "size-[calc(18px*var(--ui-space-scale,1))] shrink-0 text-muted-foreground";
 
 const SHORTCUT_PILL =
-  "inline-flex pointer-coarse:hidden h-6 min-w-6 shrink-0 items-center justify-center gap-0.5 rounded-full bg-muted px-2 font-sans text-ui-12 text-muted-foreground group-data-selected/row:bg-background group-data-highlighted/dropdown-menu-item:bg-background";
+  "inline-flex pointer-coarse:hidden h-6 min-w-6 shrink-0 items-center justify-center gap-0.5 rounded-md bg-muted px-2 font-sans text-ui-12 text-muted-foreground group-data-selected/row:bg-background group-data-highlighted/dropdown-menu-item:bg-background";
 
 const ALT_KEY =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌥" : "Alt";
@@ -889,7 +889,7 @@ function RowMenu({
           onKeyDown={(e) => {
             if (e.key === "Enter") e.stopPropagation();
           }}
-          className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground data-[state=open]:text-foreground"
+          className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground data-[state=open]:text-foreground"
         >
           <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} className="size-4" />
         </button>

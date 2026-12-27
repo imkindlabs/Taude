@@ -129,7 +129,7 @@ export function ExampleToggle<T extends string>({
       <div
         className={
           toggle
-            ? "hub-tab-toggle flex h-9 w-fit max-w-full min-w-0 items-center rounded-full"
+            ? "hub-tab-toggle flex h-9 w-fit max-w-full min-w-0 items-center rounded-md"
             : "example-pills isolate flex min-w-0 flex-wrap items-center gap-0.5"
         }
       >
@@ -140,7 +140,7 @@ export function ExampleToggle<T extends string>({
             onClick={() => onChange(option.id)}
             aria-pressed={value === option.id}
             className={cn(
-              "relative whitespace-nowrap rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "relative whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               toggle
                 ? "inline-flex h-9 items-center px-3 text-ui-12"
                 : "px-2.5 py-1 text-ui-11",
@@ -311,7 +311,7 @@ export function ExampleCodeBox({
         <button
           type="button"
           onClick={() => void copy(code)}
-          className="absolute top-2.5 right-3 z-10 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="absolute top-2.5 right-3 z-10 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           aria-label={
             copied
               ? t("settings.apiKeys.copied")

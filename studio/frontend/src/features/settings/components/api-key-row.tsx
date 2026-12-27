@@ -138,7 +138,7 @@ export function ApiKeyRow({
         </span>
         {inferenceOnly && (
           <span
-            className="shrink-0 rounded-full border px-1.5 text-ui-11 text-muted-foreground"
+            className="shrink-0 rounded-sm border px-1.5 text-ui-11 text-muted-foreground"
             title={t(
               switchesModels
                 ? "settings.apiKeys.accessSwitchHint"

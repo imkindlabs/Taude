@@ -143,7 +143,7 @@ const AskUserToolUIImpl: ToolCallMessagePartComponent = (props) => {
               onClick={() => choose(option)}
               className={cn(
                 "h-auto min-h-8 justify-start rounded-xl whitespace-normal py-1.5 text-left font-normal disabled:opacity-100",
-                picked && "border-primary bg-primary/5",
+                picked && "border-switched-on bg-switched-on/5",
                 !answerable && !picked && "text-muted-foreground",
               )}
               data-chosen={picked || undefined}
@@ -155,7 +155,7 @@ const AskUserToolUIImpl: ToolCallMessagePartComponent = (props) => {
               {picked ? (
                 <HugeiconsIcon
                   icon={CheckmarkCircle02Icon}
-                  className="size-4 shrink-0 text-primary"
+                  className="size-4 shrink-0 text-switched-on"
                 />
               ) : null}
             </Button>

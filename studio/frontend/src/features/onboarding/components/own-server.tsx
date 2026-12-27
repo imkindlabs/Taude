@@ -34,7 +34,7 @@ export function OwnServer(): ReactElement {
       ) : (
         <Button
           variant="muted"
-          className="h-9 shrink-0 rounded-full px-4 text-sm font-semibold"
+          className="h-9 shrink-0 rounded-md px-4 text-sm font-semibold"
           onClick={() => useSettingsDialogStore.getState().openDialog("connections")}
         >
           {t("onboarding.connect.connect")}

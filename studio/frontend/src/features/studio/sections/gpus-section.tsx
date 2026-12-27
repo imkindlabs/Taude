@@ -171,7 +171,7 @@ function PlanLine({ hasModel }: { hasModel: boolean }): ReactElement | null {
       {/* A refused choice resolves to some other mode; only the refusal is true for this choice. */}
       {!plan.error && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-5 items-center rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-2 text-ui-10p5 font-medium text-foreground/90 dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]">
+          <span className="inline-flex h-5 items-center rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-2 text-ui-10p5 font-medium text-foreground/90 dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]">
             {t(PARALLEL_MODE_LABEL_KEYS[plan.mode])}
           </span>
           <p className="text-ui-12p5 text-foreground/90">

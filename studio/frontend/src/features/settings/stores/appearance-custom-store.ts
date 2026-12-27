@@ -798,7 +798,7 @@ function findAccentCorrection(
 }
 
 /**
- * text-primary paints the accent on surfaces and washes up to 20%, so hold custom accents to 2.5:1
+ * text-switched-on paints the accent on surfaces and washes up to 20%, so hold custom accents to 2.5:1
  * with the smallest correction in either direction; if washes are impossible, keep the plain floor.
  */
 function legibleAccent(accent: string, backgrounds: readonly string[]): string {

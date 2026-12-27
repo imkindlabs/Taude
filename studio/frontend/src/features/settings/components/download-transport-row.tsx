@@ -159,7 +159,7 @@ export function DownloadTransportRow() {
       <div
         role="radiogroup"
         aria-label={t("settings.general.downloads.transport")}
-        className="hub-tab-toggle inline-flex h-8 items-center rounded-full"
+        className="hub-tab-toggle inline-flex h-8 items-center rounded-md"
       >
         {OPTIONS.map((opt) => {
           const active = mode === opt.value;
@@ -177,7 +177,7 @@ export function DownloadTransportRow() {
                     if (!disabled) setMode(opt.value);
                   }}
                   className={cn(
-                    "relative flex h-8 items-center rounded-full px-3 text-xs font-medium transition-colors",
+                    "relative flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors",
                     disabled
                       ? "cursor-not-allowed text-muted-foreground/45"
                       : active

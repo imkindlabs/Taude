@@ -89,7 +89,7 @@ export function NpuModelDetail({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 font-medium text-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-muted px-2.5 text-ui-11p5 font-medium text-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
             <span
               aria-hidden={true}
               className="size-1.5 rounded-full bg-format-npu"

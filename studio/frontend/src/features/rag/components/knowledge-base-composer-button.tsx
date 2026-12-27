@@ -168,7 +168,7 @@ export function KnowledgeBaseComposerButton({
                   <FileGlyph strokeWidth={1.75} />
                   <span className="truncate">Show files</span>
                   {ragPanelFileCount > 0 ? (
-                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-ui-12 font-medium tabular-nums text-muted-foreground">
+                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-muted px-1.5 text-ui-12 font-medium tabular-nums text-muted-foreground">
                       {ragPanelFileCount}
                     </span>
                   ) : null}

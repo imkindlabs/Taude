@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 export function PromptCountBadge({ count }: { count: number }): ReactElement {
   return (
     <span
-      className="ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-muted px-1 text-ui-11 font-medium tabular-nums text-muted-foreground"
+      className="ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-sm bg-muted px-1 text-ui-11 font-medium tabular-nums text-muted-foreground"
       title={`${count} prompts`}
       aria-label={`${count} prompts`}
     >

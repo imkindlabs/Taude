@@ -263,7 +263,7 @@ export function ArchivedChatsView() {
                     variant="ghost"
                     size="icon-sm"
                     disabled={busy}
-                    className="shrink-0 rounded-full text-muted-foreground"
+                    className="shrink-0 rounded-md text-muted-foreground"
                     aria-label={t("settings.data.library.groupActions", {
                       group: group.name,
                     })}
@@ -323,7 +323,7 @@ export function ArchivedChatsView() {
                     aria-label={t("settings.data.library.unarchiveItem", {
                       title: item.title,
                     })}
-                    className="rounded-full bg-muted/60 hover:bg-muted"
+                    className="rounded-md bg-muted/60 hover:bg-muted"
                   >
                     {t("settings.data.library.unarchive")}
                   </Button>

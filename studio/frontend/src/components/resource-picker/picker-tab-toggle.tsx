@@ -46,7 +46,7 @@ export function PickerTabToggle<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="hub-menu-trigger hub-tab-toggle relative inline-flex h-9 w-full select-none items-center rounded-full"
+      className="hub-menu-trigger hub-tab-toggle relative inline-flex h-9 w-full select-none items-center rounded-md"
       onKeyDown={(event) => {
         const target = nextPickerTab(event.key, tab, first.value, second.value);
         if (target === null) {
@@ -72,7 +72,7 @@ export function PickerTabToggle<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onTabChange(entry.value)}
             className={cn(
-              "relative inline-flex h-full flex-1 select-none items-center justify-center rounded-full px-3 text-ui-12p5 font-medium transition-colors",
+              "relative inline-flex h-full flex-1 select-none items-center justify-center rounded-md px-3 text-ui-12p5 font-medium transition-colors",
               PICKER_OPTION_FOCUS_VISIBLE_CLASS,
               selected
                 ? "text-foreground"

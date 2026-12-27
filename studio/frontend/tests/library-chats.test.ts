@@ -440,11 +440,11 @@ test("chat, project and section cards are as tall as their content, dated bottom
 
 test("chat, project and section tiles share one box and hover tint", () => {
   const items = readSrc("features/library/chats/chats-items.tsx");
-  assert.match(items, /const TILE =\s*"[^"]*bg-muted[^"]*group-hover\/chat:bg-primary\/10 group-hover\/chat:text-primary"/);
-  assert.equal(items.split("group-hover/chat:bg-primary/10").length - 1, 1, "one tile style");
+  assert.match(items, /const TILE =\s*"[^"]*bg-muted[^"]*group-hover\/chat:bg-switched-on\/10 group-hover\/chat:text-switched-on"/);
+  assert.equal(items.split("group-hover/chat:bg-switched-on/10").length - 1, 1, "one tile style");
   assert.match(items, /<div className=\{cn\(TILE, className\)\}>/);
   assert.match(items, /<span className=\{TILE\}>/);
-  assert.match(items, /const CARD_ICON =\s*"[^"]*group-hover\/chat:text-primary"/);
+  assert.match(items, /const CARD_ICON =\s*"[^"]*group-hover\/chat:text-switched-on"/);
   assert.doesNotMatch(items, /group-hover\/chat:opacity-0/);
 });
 
@@ -747,10 +747,10 @@ test("a date sort on Sections also picks the date the rows show", () => {
   assert.match(library, /sectionSort: \{ key, desc \}, \.\.\.\(isDateField\(key\) \? \{ dateField: key \} : \{\}\)/);
 });
 
-test("every Library empty-state button uses Upload files' muted pill", () => {
+test("every Library empty-state button uses Upload files' muted button", () => {
   for (const file of ["features/library/library-page.tsx", "features/library/chats/chats-library.tsx"]) {
     const src = readSrc(file);
     assert.doesNotMatch(src, /variant="dark"/, file);
-    assert.match(src, /variant="muted"\s+className="rounded-full"/, file);
+    assert.match(src, /variant="muted"\s+className="rounded-md"/, file);
   }
 });

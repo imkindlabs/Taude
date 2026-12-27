@@ -308,7 +308,7 @@ function GreetingTiles({ mode }: { mode: GreetingMode }) {
             className={cn(
               "flex h-14 w-full items-center justify-center rounded-lg border bg-background text-foreground transition-colors",
               mode === m.mode
-                ? "border-primary"
+                ? "border-switched-on"
                 : "border-border group-hover:border-[color-mix(in_srgb,var(--foreground)_calc(30%*var(--contrast-wash-gain,1)),transparent)]",
               m.mode === "off" && "border-dashed",
             )}

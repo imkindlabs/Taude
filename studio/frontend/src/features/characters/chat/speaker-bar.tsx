@@ -30,7 +30,7 @@ import { useAssistantPreferences } from "../assistant-preferences-store";
 import { useCharacterChat } from "./character-chat-context";
 
 const CHIP =
-  "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] py-0.5 text-ui-13 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60";
+  "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] py-0.5 text-ui-13 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60";
 
 export function CharacterSpeakerBar() {
   const t = useT();
@@ -174,7 +174,7 @@ export function CharacterSpeakerBar() {
                     className={cn(
                       CHIP,
                       "pl-0.5 pr-3",
-                      speaking && "bg-primary/15 ring-1 ring-primary/40 disabled:opacity-100",
+                      speaking && "bg-switched-on/15 ring-1 ring-switched-on/40 disabled:opacity-100",
                       isMuted && "opacity-55",
                     )}
                   >
@@ -199,7 +199,7 @@ export function CharacterSpeakerBar() {
           type="button"
           disabled={running && !writing}
           onClick={() => void write()}
-          className={cn(CHIP, "ml-auto shrink-0 px-3 @max-md:size-8 @max-md:justify-center @max-md:px-0", writing && "bg-primary/12 text-foreground")}
+          className={cn(CHIP, "ml-auto shrink-0 px-3 @max-md:size-8 @max-md:justify-center @max-md:px-0", writing && "bg-switched-on/12 text-foreground")}
           title={t("characters.chat.writeHint", { name: thread.persona.name })}
           aria-label={writing ? t("characters.chat.writing") : t("characters.chat.writeMyReply")}
           data-testid="write-my-reply"

@@ -26,7 +26,7 @@ export function StartersEditor({ starters, onChange }: { starters: string[]; onC
           <Button
             variant="ghost"
             size="icon-sm"
-            className="shrink-0 rounded-full text-muted-foreground"
+            className="shrink-0 rounded-md text-muted-foreground"
             aria-label={t("characters.assistants.removeStarter")}
             onClick={() => onChange(starters.filter((_s, i) => i !== index))}
           >

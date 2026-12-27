@@ -284,7 +284,7 @@ const SelectorTrigger = forwardRef<HTMLButtonElement, SelectorTriggerProps>(
         className={cn(
           "nodrag flex w-full min-w-0 items-center gap-2 border border-border/70 bg-background px-3 text-left transition-colors hover:bg-muted/40 disabled:pointer-events-none disabled:opacity-60",
           compact
-            ? "min-h-8 rounded-full py-1.5 text-xs"
+            ? "min-h-8 rounded-md py-1.5 text-xs"
             : "min-h-10 rounded-xl py-2 text-sm",
           className,
         )}
@@ -452,7 +452,7 @@ function LocalModelResults({
         </p>
         <Link
           to="/chat"
-          className="inline-flex font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex font-medium text-switched-on underline-offset-4 hover:underline"
         >
           Open Chat model picker
         </Link>

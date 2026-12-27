@@ -50,7 +50,7 @@ export const CompactionDivider: FC<
               data-slot="compaction-divider-cancel"
               onClick={onCancel}
               aria-label={cloud ? "Cancel summary" : "Cancel compaction"}
-              className="relative shrink-0 rounded-full px-1.5 py-1 leading-none underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              className="relative shrink-0 rounded-sm px-1.5 py-1 leading-none underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
               Cancel
             </button>
@@ -147,7 +147,7 @@ const DividerRule: FC<{
                 type="button"
                 data-slot="compaction-divider-label"
                 // Negative margins keep the rule put; relative stops the reply covering the target.
-                className="relative -mx-2 -my-2.5 inline-flex shrink-0 cursor-default items-center whitespace-nowrap rounded-full px-2 py-2.5 leading-none transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="relative -mx-2 -my-2.5 inline-flex shrink-0 cursor-default items-center whitespace-nowrap rounded-md px-2 py-2.5 leading-none transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {label}
               </button>

@@ -140,7 +140,7 @@ export function ConfigActions() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 cursor-pointer rounded-full"
+            className="h-9 cursor-pointer rounded-md"
             onClick={() => void handleLoadConfig()}
           >
             <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />
@@ -156,7 +156,7 @@ export function ConfigActions() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 cursor-pointer rounded-full"
+            className="h-9 cursor-pointer rounded-md"
             onClick={handleSaveConfig}
           >
             <HugeiconsIcon icon={FloppyDiskIcon} className="size-3.5" />
@@ -172,7 +172,7 @@ export function ConfigActions() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 cursor-pointer rounded-full"
+            className="h-9 cursor-pointer rounded-md"
             onClick={handleResetConfig}
             disabled={!selectedModel}
           >

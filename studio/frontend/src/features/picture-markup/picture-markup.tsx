@@ -341,7 +341,7 @@ export function PictureMarkup({
             </p>
           ) : null}
           {leaving ? (
-            <div role="alert" className="flex items-center gap-2 rounded-[14px] border bg-card p-2 ps-4 text-sm">
+            <div role="alert" className="flex items-center gap-2 rounded-xl border bg-card p-2 ps-4 text-sm">
               Leave without your drawing?
               <Button type="button" size="sm" variant="outline" onClick={() => setLeaving(false)}>
                 Keep drawing
@@ -354,7 +354,7 @@ export function PictureMarkup({
             <div
               role="toolbar"
               aria-label="Drawing tools"
-              className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-[14px] border bg-card p-1.5"
+              className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-xl border bg-card p-1.5"
             >
               {TOOLS.map(({ tool: each, label, key, icon }) => (
                 <BarButton key={each} label={label} hint={key} active={tool === each} onClick={() => setTool(each)}>
@@ -393,7 +393,7 @@ export function PictureMarkup({
                   disabled={plain}
                   onClick={() => setColors((current) => ({ ...current, [kind]: value }))}
                   className={cn(
-                    "mx-0.5 size-5 shrink-0 cursor-pointer rounded-full border border-wash-30 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30",
+                    "mx-0.5 size-5 shrink-0 cursor-pointer rounded-md border border-wash-30 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-30",
                     color === value && !plain && "ring-2 ring-switched-on-fill ring-offset-2 ring-offset-card",
                   )}
                   style={{ backgroundColor: value }}

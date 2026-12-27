@@ -153,7 +153,7 @@ export function VoicePicker({
               <li
                 key={voice.id}
                 className={cn(
-                  "group flex min-w-0 items-center gap-1 rounded-full pr-1 transition-colors hover:bg-accent",
+                  "group flex min-w-0 items-center gap-1 rounded-sm pr-1 transition-colors hover:bg-accent",
                   selected && "bg-muted",
                 )}
               >
@@ -178,7 +178,7 @@ export function VoicePicker({
                   type="button"
                   disabled={disabled || !onSelect}
                   aria-pressed={onSelect ? selected : undefined}
-                  className="flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 text-left text-ui-13 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 text-left text-ui-13 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
                   onClick={() => onSelect?.(voice)}
                   onKeyDown={(event) => {
                     // Space plays, as on every clip; Enter picks.

@@ -173,7 +173,7 @@ test("the overlay names the wait it is covering", async () => {
 
   assert.match(body, /t\("desktopStartup\.closing"\)/);
   assert.match(body, /t\("desktopStartup\.closingDetail"\)/);
-  assert.match(body, /<Spinner className="size-6 text-primary" \/>/);
+  assert.match(body, /<Spinner className="size-6 text-switched-on" \/>/);
 });
 
 test("the quit hides the window after the confirmations and before the reap", async () => {

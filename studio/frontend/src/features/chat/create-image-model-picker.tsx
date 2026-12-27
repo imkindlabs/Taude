@@ -491,7 +491,7 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
           aria-label="Back to the menu"
           title="Back"
           onClick={() => useCreateImagePickerStore.getState().setOpen(false)}
-          className="-my-1 -ml-1.5 flex size-[calc(24px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
+          className="-my-1 -ml-1.5 flex size-[calc(24px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
         >
           <HugeiconsIcon
             icon={ChevronLeftStandardIcon}

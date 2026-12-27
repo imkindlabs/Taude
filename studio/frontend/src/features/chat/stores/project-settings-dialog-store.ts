@@ -24,5 +24,5 @@ export function openProjectInstructions(projectId: string): void {
 }
 
 export function closeProjectSettings(): void {
-  useProjectSettingsDialogStore.setState({ projectId: null, showFolder: false });
+  useProjectSettingsDialogStore.setState({ projectId: null, showFolder: false, writeInstructions: false });
 }

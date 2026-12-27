@@ -216,7 +216,7 @@ export function TrainingHyperparametersSection({
                       href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary underline"
+                      className="text-switched-on underline"
                     >
                       {t("studio.params.readMore")}
                     </a>
@@ -249,7 +249,7 @@ export function TrainingHyperparametersSection({
                     href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary underline"
+                    className="text-switched-on underline"
                   >
                     {t("studio.params.readMore")}
                   </a>
@@ -281,7 +281,7 @@ export function TrainingHyperparametersSection({
                     href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary underline"
+                    className="text-switched-on underline"
                   >
                     {t("studio.params.readMore")}
                   </a>
@@ -302,7 +302,7 @@ export function TrainingHyperparametersSection({
                     href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary underline"
+                    className="text-switched-on underline"
                   >
                     {t("studio.params.readMore")}
                   </a>
@@ -323,7 +323,7 @@ export function TrainingHyperparametersSection({
                     href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary underline"
+                    className="text-switched-on underline"
                   >
                     {t("studio.params.readMore")}
                   </a>
@@ -352,7 +352,7 @@ export function TrainingHyperparametersSection({
                     href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary underline"
+                    className="text-switched-on underline"
                   >
                     {t("studio.params.readMore")}
                   </a>
@@ -374,7 +374,7 @@ export function TrainingHyperparametersSection({
                       href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary underline"
+                      className="text-switched-on underline"
                     >
                       {t("studio.params.readMore")}
                     </a>
@@ -397,7 +397,7 @@ export function TrainingHyperparametersSection({
                       href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary underline"
+                      className="text-switched-on underline"
                     >
                       {t("studio.params.readMore")}
                     </a>

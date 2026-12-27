@@ -147,11 +147,11 @@ function McpServerCard({
                   <p className="truncate text-sm font-semibold text-foreground">
                     {summaryTitle}
                   </p>
-                  <Badge variant="outline" className="rounded-full text-ui-10 uppercase">
+                  <Badge variant="outline" className="rounded-sm text-ui-10 uppercase">
                     {transportLabel}
                   </Badge>
                   {toolsLabel ? (
-                    <Badge variant="secondary" className="rounded-full text-ui-10">
+                    <Badge variant="secondary" className="rounded-sm text-ui-10">
                       {toolsLabel}
                     </Badge>
                   ) : null}
@@ -748,7 +748,7 @@ export function ToolProfileDialog({
                     <p className="text-xs font-semibold uppercase text-muted-foreground">
                       {providerName}
                     </p>
-                    <Badge variant="outline" className="rounded-full text-ui-10">
+                    <Badge variant="outline" className="rounded-sm text-ui-10">
                       {toolNames.length}
                     </Badge>
                   </div>

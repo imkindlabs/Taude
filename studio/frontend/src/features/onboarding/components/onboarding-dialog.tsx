@@ -72,7 +72,7 @@ function ProgressDots({
           })}
           aria-current={i === current ? "step" : undefined}
           onClick={() => onPick(i)}
-          className="group pointer-events-auto flex h-6 items-center rounded-full px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group pointer-events-auto flex h-6 items-center rounded-md px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
             className={cn(
@@ -99,7 +99,7 @@ const NUDGE: Keyframe[] = [
 ];
 
 const PILL =
-  "h-11 rounded-full text-sm font-semibold [font-family:var(--font-heading)] tracking-[0.01em]";
+  "h-11 rounded-md text-sm font-semibold [font-family:var(--font-heading)] tracking-[0.01em]";
 
 export function OnboardingDialog({ pages }: { pages: OnboardingPageId[] }) {
   const t = useT();
@@ -262,7 +262,7 @@ export function OnboardingDialog({ pages }: { pages: OnboardingPageId[] }) {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground rounded-full"
+              className="text-muted-foreground rounded-md"
               aria-label={t("onboarding.close")}
             >
               <HugeiconsIcon
@@ -342,7 +342,7 @@ export function OnboardingDialog({ pages }: { pages: OnboardingPageId[] }) {
             <Button
               variant="muted"
               size="icon-lg"
-              className="size-11 rounded-full"
+              className="size-11 rounded-md"
               aria-label={t("onboarding.back")}
               onClick={back}
             >

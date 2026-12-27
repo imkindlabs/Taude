@@ -70,12 +70,12 @@ export function EmbeddingModelMenuChip({ onOpen }: { onOpen: () => void }) {
         onOpen();
       }}
       // Pill edge stays put; slim right padding sets the text close to it.
-      className="menu-heading-chip -my-1 -mr-2 flex min-w-0 shrink cursor-pointer items-center gap-1 rounded-full border-0 py-1 pr-1 pl-2.5 text-ui-12 font-medium outline-none transition-colors"
+      className="menu-heading-chip -my-1 -mr-2 flex min-w-0 shrink cursor-pointer items-center gap-1 rounded-md border-0 py-1 pr-1 pl-2.5 text-ui-12 font-medium outline-none transition-colors"
     >
       <span className="shrink-0 text-foreground">{t("settings.general.rag.menuChip")}</span>
       <Tooltip>
         <TooltipTrigger asChild={true}>
-          <span className="min-w-0 truncate text-primary">{embeddingModelName(current)}</span>
+          <span className="min-w-0 truncate text-switched-on">{embeddingModelName(current)}</span>
         </TooltipTrigger>
         <TooltipContent side="top">{current}</TooltipContent>
       </Tooltip>
@@ -193,7 +193,7 @@ export function EmbeddingModelMenuList({ onBack }: { onBack: () => void }) {
                 event.preventDefault();
                 onBack();
               }}
-              className="-ml-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-hidden transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] hover:text-foreground data-[highlighted]:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] data-[highlighted]:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:data-[highlighted]:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))]"
+              className="-ml-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-hidden transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] hover:text-foreground data-[highlighted]:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] data-[highlighted]:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:data-[highlighted]:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))]"
             >
               <HugeiconsIcon
                 icon={ChevronLeftStandardIcon}
@@ -288,7 +288,7 @@ export function EmbeddingModelMenuList({ onBack }: { onBack: () => void }) {
                         togglePin(model);
                         if (neighbour) requestAnimationFrame(() => neighbour.focus());
                       }}
-                      className="pointer-events-auto flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-[var(--row-pin-opacity,0)] outline-hidden transition-colors group-hover/row:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] data-[highlighted]:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[highlighted]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+                      className="pointer-events-auto flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-[var(--row-pin-opacity,0)] outline-hidden transition-colors group-hover/row:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] data-[highlighted]:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:data-[highlighted]:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
                     >
                       <HugeiconsIcon
                         icon={isPinned ? PinSolidIcon : PinIcon}

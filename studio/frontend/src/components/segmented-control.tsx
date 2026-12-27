@@ -47,7 +47,7 @@ export function SegmentedPill({
       ref={ref}
       aria-hidden="true"
       className={cn(
-        "hub-tab-toggle-pill pointer-events-none absolute inset-0 -z-10 rounded-full",
+        "hub-tab-toggle-pill pointer-events-none absolute inset-0 -z-10 rounded-md",
         className,
       )}
     >
@@ -92,7 +92,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        "hub-tab-toggle relative inline-flex w-full min-w-0 items-stretch rounded-full",
+        "hub-tab-toggle relative inline-flex w-full min-w-0 items-stretch rounded-md",
         segmentedTrackHeight[size],
         className,
       )}
@@ -103,7 +103,7 @@ export function SegmentedControl<T extends string>({
           <label
             key={option.value}
             className={cn(
-              "relative flex h-full min-w-0 flex-1 cursor-pointer rounded-full",
+              "relative flex h-full min-w-0 flex-1 cursor-pointer rounded-md",
               option.disabled && "cursor-not-allowed opacity-50",
             )}
           >
@@ -119,7 +119,7 @@ export function SegmentedControl<T extends string>({
             />
             <span
               className={cn(
-                "inline-flex h-full w-full select-none items-center justify-center rounded-full font-medium transition-colors peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-ring",
+                "inline-flex h-full w-full select-none items-center justify-center rounded-md font-medium transition-colors peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-ring",
                 segmentedSegmentLabel,
                 active
                   ? "text-foreground"

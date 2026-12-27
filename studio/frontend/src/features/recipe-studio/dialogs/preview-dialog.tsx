@@ -660,7 +660,7 @@ function RunDialogBody({
               />
               <Badge
                 variant="outline"
-                className="rounded-full text-ui-10 text-destructive"
+                className="rounded-sm text-ui-10 text-destructive"
               >
                 Before you run
               </Badge>

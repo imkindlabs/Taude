@@ -124,12 +124,12 @@ function DomainList({
         {values.map((domain) => (
           <span
             key={domain}
-            className="flex h-7 items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] pl-2.5 pr-1.5 text-xs font-medium"
+            className="flex h-7 items-center gap-1 rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] pl-2.5 pr-1.5 text-xs font-medium"
           >
             {domain}
             <button
               type="button"
-              className="flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground"
+              className="flex size-4 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground"
               aria-label={`Remove ${domain}`}
               onClick={() =>
                 onChange(values.filter((value) => value !== domain))
@@ -420,7 +420,7 @@ function DeepResearchWebsiteAccessContent({
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
         <div className="flex items-center gap-2">
-          <HugeiconsIcon icon={Telescope02Icon} strokeWidth={1.75} className="size-5 text-primary" />
+          <HugeiconsIcon icon={Telescope02Icon} strokeWidth={1.75} className="size-5 text-switched-on" />
           <DialogTitle>Deep research</DialogTitle>
         </div>
         <DialogDescription>

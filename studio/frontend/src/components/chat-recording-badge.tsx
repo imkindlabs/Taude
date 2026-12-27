@@ -44,7 +44,7 @@ export function ChatRecordingBadge({
           className={cn(
             "ml-auto flex h-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center gap-[2px] rounded-[6px] px-[calc(5px*var(--ui-space-scale,1))]",
             mark === "recording"
-              ? "bg-primary/15 text-primary"
+              ? "bg-switched-on/15 text-switched-on"
               : "bg-muted text-muted-foreground",
             className,
           )}

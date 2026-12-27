@@ -77,7 +77,7 @@ export function ConnectAccounts({ children }: { children?: ReactNode }) {
                 <Button
                   variant="muted"
                   size="sm"
-                  className="h-8 shrink-0 rounded-full px-4 text-sm font-medium"
+                  className="h-8 shrink-0 rounded-md px-4 text-sm font-medium"
                   onClick={() =>
                     useSettingsDialogStore
                       .getState()

@@ -117,7 +117,7 @@ export function ApiExampleTabNav({
               : onChange(entry.id)
           }
           className={cn(
-            "flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 font-heading text-ui-15 text-foreground/80 transition-colors hover:text-foreground",
+            "flex h-9 shrink-0 items-center gap-2 rounded-md px-3.5 font-heading text-ui-15 text-foreground/80 transition-colors hover:text-foreground",
             entry.id === kind &&
               cn(RAISED_SURFACE, "font-medium text-foreground dark:bg-accent"),
           )}

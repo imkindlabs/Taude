@@ -18,7 +18,7 @@ function GitHubGlyph(props: { className?: string }) {
 function ConnectFirst() {
   const login = useGitHub((state) => (state.status?.connected ? state.status.login : null));
   return (
-    <div className="my-2 flex items-center gap-3 rounded-[14px] border bg-card p-3 text-sm">
+    <div className="my-2 flex items-center gap-3 rounded-xl border bg-card p-3 text-sm">
       <GitHubGlyph className="size-5 shrink-0" />
       <span className="min-w-0 flex-1">
         {login

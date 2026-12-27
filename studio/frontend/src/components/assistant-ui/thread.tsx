@@ -3043,12 +3043,12 @@ const GeneratedImageViewportOverlay: FC<{
       >
         <div className="pointer-events-auto relative flex min-h-0 w-full max-w-[calc(1100px*var(--ui-space-scale,1))] flex-1 flex-col items-center justify-center gap-3 rounded-3xl bg-muted/10 p-3 ring-1 ring-border/20">
           <div className="absolute inset-x-3 top-3 z-10 flex justify-end">
-            <div className="flex shrink-0 items-center gap-1 rounded-full bg-background/70 p-1 ring-1 ring-border/20 backdrop-blur-sm">
+            <div className="flex shrink-0 items-center gap-1 rounded-md bg-background/70 p-1 ring-1 ring-border/20 backdrop-blur-sm">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-full"
+                className="size-7 rounded-md"
                 onClick={() =>
                   downloadImagePart({
                     image: overlay.image,
@@ -3063,7 +3063,7 @@ const GeneratedImageViewportOverlay: FC<{
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-full"
+                className="size-7 rounded-md"
                 onClick={closeOverlay}
                 aria-label={t("chatComposer.generatedImage.closePreview")}
               >
@@ -3091,7 +3091,7 @@ const GeneratedImageViewportOverlay: FC<{
               </p>
             ) : null}
             {hideComposer ? null : (
-              <p className="mx-auto mt-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <p className="mx-auto mt-2 inline-flex rounded-md bg-switched-on/10 px-3 py-1 text-xs font-medium text-switched-on">
                 {t("chatComposer.generatedImage.editHint")}
               </p>
             )}
@@ -3604,13 +3604,13 @@ const PendingAudioChip: FC = () => {
   }
   return (
     <div className="mb-2 flex w-full flex-row items-center gap-2 px-1.5 pt-0.5 pb-1">
-      <div className="flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs">
+      <div className="flex items-center gap-2 rounded-md border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs">
         <HugeiconsIcon icon={AiSpeechIcon} className="size-3.5 text-muted-foreground" />
         <span className="max-w-48 truncate">{audioName}</span>
         <button
           type="button"
           onClick={clearPendingAudio}
-          className="flex size-4 items-center justify-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
+          className="flex size-4 items-center justify-center rounded-sm hover:bg-destructive hover:text-destructive-foreground"
           aria-label={t("chatComposer.removeAudio")}
         >
           <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
@@ -6801,9 +6801,9 @@ const Composer: FC<{
       <HugeiconsIcon
         icon={Attachment01Icon}
         strokeWidth={2}
-        className="size-6 text-primary"
+        className="size-6 text-switched-on"
       />
-      <span className="text-sm font-medium text-primary">
+      <span className="text-sm font-medium text-switched-on">
         {t("chatComposer.dropFiles")}
       </span>
     </div>
@@ -8301,7 +8301,7 @@ const ComposerRightControls: FC<{
             }
             side="bottom"
             type="submit"
-            variant="primary"
+            variant="send"
             size="icon"
             // Stay clickable while docs index so a click can queue; disable once a send is parked.
             disabled={disabled || pendingSend}
@@ -8324,7 +8324,7 @@ const ComposerRightControls: FC<{
               tooltip={t("chatComposer.resumeQueue")}
               side="bottom"
               type="button"
-              variant="primary"
+              variant="send"
               size="icon"
               onClick={onResumeClick}
               className="aui-composer-send ml-1 size-7 rounded-[7px]"
@@ -8335,7 +8335,7 @@ const ComposerRightControls: FC<{
           ) : queueEntry?.dispatched && !queueEntry.paused ? (
             <Button
               type="button"
-              variant="primary"
+              variant="send"
               size="icon"
               className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
               aria-label={t("chatComposer.stopQueuedMessage")}
@@ -8352,7 +8352,7 @@ const ComposerRightControls: FC<{
               }
               side="bottom"
               type="button"
-              variant="primary"
+              variant="send"
               size="icon"
               disabled={disabled || queueDisabled}
               onClick={onQueueClick}
@@ -8367,7 +8367,7 @@ const ComposerRightControls: FC<{
       {isResearchActive ? (
         <Button
           type="button"
-          variant="primary"
+          variant="send"
           size="icon"
           className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
           aria-label={researchStopping ? t("chatComposer.stoppingResearch") : t("chatComposer.stopResearch")}
@@ -8390,7 +8390,7 @@ const ComposerRightControls: FC<{
               <ComposerPrimitive.Cancel asChild={true}>
                 <Button
                   type="button"
-                  variant="primary"
+                  variant="send"
                   size="icon"
                   className="aui-composer-cancel size-7 rounded-[7px]"
                   aria-label={t("chatComposer.stopGenerating")}
@@ -8406,7 +8406,7 @@ const ComposerRightControls: FC<{
                 tooltip={followUpTooltip}
                 side="bottom"
                 type="button"
-                variant="primary"
+                variant="send"
                 size="icon"
                 onClick={onQueueClick}
                 className="aui-composer-send size-7 rounded-[7px]"
@@ -8465,7 +8465,7 @@ const MessageError: FC = () => {
                 .getState()
                 .openConnectionSettings(refusedBy, "connections-remote-tools")
             }
-            className="btn-fill inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
+            className="btn-fill inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
           >
             <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} className="size-3.5" />
             {t("settings.general.rag.openSettings")}
@@ -8476,7 +8476,7 @@ const MessageError: FC = () => {
             <button
               type="button"
               title={reloadUnavailableReason}
-              className="btn-fill aui-message-error-retry inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors "
+              className="btn-fill aui-message-error-retry inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors "
             >
               <HugeiconsIcon icon={Refresh01Icon} strokeWidth={1.75} className="size-3.5" />
               {t("messageActions.retry")}
@@ -9055,7 +9055,7 @@ const DiffusionCanvas: FC = () => {
   return (
     <div className="aui-diffusion-canvas my-1.5 overflow-hidden rounded-lg border border-wash-20 bg-wash-3">
       <div className="flex items-center gap-2 border-b border-wash-10 px-3 py-1.5 text-ui-11 font-medium text-foreground/80">
-        <span className="inline-block size-1.5 animate-pulse rounded-full bg-primary" />
+        <span className="inline-block size-1.5 animate-pulse rounded-full bg-switched-on-fill" />
         <span>{t("messageActions.denoising")}</span>
         <span className="opacity-60">
           {t("messageActions.denoisingBlock", { block: canvas.block + 1, step: stepLabel })}
@@ -9281,7 +9281,7 @@ const ForkCountBadge: FC = () => {
   if (count <= 0) return null;
   return (
     <span
-      className="mx-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-ui-10 font-medium text-primary"
+      className="mx-1 inline-flex items-center gap-1 rounded-sm bg-switched-on/10 px-1.5 py-0.5 text-ui-10 font-medium text-switched-on"
       title={t(count === 1 ? "messageActions.forkCountOne" : "messageActions.forkCountMany", { count })}
     >
       <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-3" />
@@ -9816,7 +9816,7 @@ const AssistantActionBar: FC = () => {
       <ActionBarPrimitive.Root
         // Always in sight. Replies scrolled away unmount theirs with the rest of their body.
         autohide="never"
-        className="aui-assistant-action-bar-root col-start-3 row-start-2 flex min-w-0 flex-wrap items-center gap-1 text-chat-icon-fg [&_button:not([data-slot=message-timing-trigger])]:size-8 [&_button]:!rounded-full [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover"
+        className="aui-assistant-action-bar-root col-start-3 row-start-2 flex min-w-0 flex-wrap items-center gap-1 text-chat-icon-fg [&_button:not([data-slot=message-timing-trigger])]:size-8 [&_button]:!rounded-md [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover"
       >
         <CopyButton />
         {inSideChat && <SendToMainChatButton />}
@@ -9962,7 +9962,7 @@ const UserMessageAudio: FC<{ align?: SentMessageAlign }> = ({ align = "end" }) =
   }
   return (
     <div className={cn("col-start-2 flex", SENT_ALIGN_CLASSES[align].justify)}>
-      <div className="flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs">
+      <div className="flex items-center gap-2 rounded-md border border-[color-mix(in_oklab,var(--foreground)_calc(20%*var(--contrast-edge-gain,1)),transparent)] bg-muted px-3 py-1.5 text-xs">
         <HugeiconsIcon icon={AiSpeechIcon} className="size-3.5 text-muted-foreground" />
         <span className="max-w-48 truncate">{audioName}</span>
       </div>
@@ -10061,7 +10061,7 @@ const UserMessage: FC = () => {
             {hasContent ? (
               <div
                 dir="auto"
-                className="aui-user-message-content wrap-break-word [&_p]:whitespace-pre-wrap! w-fit max-w-[80%] rounded-[14px] bg-[#f5f5f5] px-4 py-2.5 text-[#0f1114] dark:text-foreground dark:bg-card">
+                className="aui-user-message-content wrap-break-word [&_p]:whitespace-pre-wrap! w-fit max-w-[80%] rounded-xl bg-[#f5f5f5] px-4 py-2.5 text-[#0f1114] dark:text-foreground dark:bg-card">
                 <MessagePrimitive.Parts />
               </div>
             ) : null}

@@ -511,7 +511,7 @@ export function HistoryCardGrid({
                 >
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-ui-10 font-semibold",
+                      "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-ui-10 font-semibold",
                       badge.className,
                     )}
                   >
@@ -522,7 +522,7 @@ export function HistoryCardGrid({
                     )}
                   </span>
                   {artifactsMissing && (
-                    <span className="inline-flex items-center rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-2 py-0.5 text-ui-10 font-medium text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
+                    <span className="inline-flex items-center rounded-md bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-2 py-0.5 text-ui-10 font-medium text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
                       {t("studio.history.filesDeleted")}
                     </span>
                   )}
@@ -597,7 +597,7 @@ export function HistoryCardGrid({
                   type="button"
                   size="xs"
                   variant="outline"
-                  className="absolute bottom-3 left-4 z-10 h-6 rounded-full px-2.5 text-ui-11 leading-none shadow-sm"
+                  className="absolute bottom-3 left-4 z-10 h-6 rounded-md px-2.5 text-ui-11 leading-none shadow-sm"
                   disabled={startBlocked || isResuming}
                   onClick={() => void handleResume(run.id)}
                 >
@@ -613,7 +613,7 @@ export function HistoryCardGrid({
                   type="button"
                   size="xs"
                   variant="outline"
-                  className="absolute bottom-3 right-4 z-10 h-6 rounded-full px-2.5 text-ui-11 leading-none shadow-sm"
+                  className="absolute bottom-3 right-4 z-10 h-6 rounded-md px-2.5 text-ui-11 leading-none shadow-sm"
                   onClick={async (e) => {
                     e.stopPropagation();
                     try {
@@ -650,7 +650,7 @@ export function HistoryCardGrid({
               {!isRunning && (
                 <button
                   type="button"
-                  className="absolute right-3 top-3 z-10 rounded-full p-1 text-muted-foreground/50 opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                  className="absolute right-3 top-3 z-10 rounded-md p-1 text-muted-foreground/50 opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                   aria-label={t("studio.history.deleteRun")}
                   onClick={() => setDeleteTarget(run.id)}
                 >

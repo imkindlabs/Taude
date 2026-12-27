@@ -181,12 +181,12 @@ function ModelSelectorTrigger({
         className={cn(
           "unsloth-model-selector-trigger group/trigger flex min-w-0 items-center gap-2 transition-colors",
           variant === "outline" &&
-            "rounded-full border border-border hover:bg-accent has-[[data-eject-hit]:hover]:!bg-transparent",
+            "rounded-md border border-border hover:bg-accent has-[[data-eject-hit]:hover]:!bg-transparent",
           // Header rows: same corners and hover wash as the icon buttons beside it.
           variant === "ghost" &&
             "rounded-[10px] hover:bg-nav-surface-hover has-[[data-eject-hit]:hover]:!bg-transparent",
           variant === "muted" &&
-            "rounded-full bg-muted hover:bg-muted has-[[data-eject-hit]:hover]:!bg-muted",
+            "rounded-md bg-muted hover:bg-muted has-[[data-eject-hit]:hover]:!bg-muted",
           "h-9 pl-4 pr-2 text-sm",
           className,
         )}
@@ -204,7 +204,7 @@ function ModelSelectorTrigger({
                 event.stopPropagation();
                 onEject();
               }}
-              className="-m-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none"
+              className="-m-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] [@media(hover:none)]:pointer-events-none"
             >
               <HugeiconsIcon
                 icon={CheckmarkCircle02Icon}

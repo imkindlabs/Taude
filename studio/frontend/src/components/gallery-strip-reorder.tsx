@@ -15,7 +15,7 @@ export function StripDropLine({
     <span
       aria-hidden={true}
       className={cn(
-        "pointer-events-none absolute z-40 rounded-full bg-primary",
+        "pointer-events-none absolute z-40 rounded-full bg-switched-on-fill",
         axis === "x"
           ? cn(
               "inset-y-1 w-0.5",

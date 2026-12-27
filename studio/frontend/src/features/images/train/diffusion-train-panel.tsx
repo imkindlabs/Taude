@@ -1992,7 +1992,7 @@ export function DiffusionTrainPanel({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open the LoRA training guide in a new tab"
-                  className="text-primary underline"
+                  className="text-switched-on underline"
                 >
                   Guide
                 </a>
@@ -2520,7 +2520,7 @@ export function DiffusionTrainPanel({
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         {r.saved && (
-                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-ui-10 text-primary">
+                          <span className="rounded-md bg-switched-on/15 px-2 py-0.5 text-ui-10 text-switched-on">
                             adapter saved
                           </span>
                         )}

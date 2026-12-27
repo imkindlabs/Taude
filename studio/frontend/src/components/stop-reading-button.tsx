@@ -13,7 +13,7 @@ export default function StopReadingButton() {
     <button
       type="button"
       onClick={stopActiveSpeech}
-      className="menu-soft-surface menu-soft-edgeless glass-card pointer-events-auto relative flex h-9 shrink-0 items-center gap-1.5 rounded-full pl-2.5 pr-3 font-heading text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="menu-soft-surface menu-soft-edgeless glass-card pointer-events-auto relative flex h-9 shrink-0 items-center gap-1.5 rounded-md pl-2.5 pr-3 font-heading text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <HugeiconsIcon
         icon={VolumeMute02Icon}

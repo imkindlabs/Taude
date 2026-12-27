@@ -39,7 +39,7 @@ test("sorting is the Library's sort menu, after Select", () => {
   assert.match(library, /aria-label=\{`\$\{t\("characters\.sort\.label"\)\}: /);
   assert.match(
     library,
-    /className="flex size-8 shrink-0 items-center justify-center rounded-full/,
+    /className="flex size-8 shrink-0 items-center justify-center rounded-md/,
   );
   assert.match(library, /<SortRadio/);
   assert.ok(
@@ -54,7 +54,7 @@ test("a card's hover checkbox in the bottom-right, with Chat in the bottom-left,
     /<Checkbox[\s\S]{0,200}onCheckedChange=\{onToggleSelect\}/,
   );
   assert.match(card, /absolute bottom-4 right-3 size-6 rounded-full/);
-  assert.match(card, /absolute bottom-3 left-3 rounded-full opacity-0/);
+  assert.match(card, /absolute bottom-3 left-3 rounded-md opacity-0/);
   assert.doesNotMatch(card, /group-hover\/char:pl-11/);
   assert.match(
     card,

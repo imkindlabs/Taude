@@ -304,7 +304,7 @@ function DeleteSideChat({ session }: { session: SideChatSession }) {
         event.preventDefault();
         remove();
       }}
-      className="-me-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="-me-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />
     </button>
@@ -397,13 +397,13 @@ function ReopenSideChats({ tabId, chat }: { tabId: string; chat: string }) {
       {sessions.map((session) => (
         <div
           key={session.id}
-          className="flex min-h-menu-row w-full shrink-0 items-center btn-fill rounded-full pe-3 text-sm text-foreground transition-colors"
+          className="flex min-h-menu-row w-full shrink-0 items-center btn-fill rounded-md pe-3 text-sm text-foreground transition-colors"
         >
           <button
             type="button"
             onClick={() => reopen(session)}
             aria-label={t("browser.surfaces.sideReopen", { title: sessionTitle(session) || t("browser.surfaces.side") })}
-            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 self-stretch rounded-full px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 self-stretch rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <HugeiconsIcon icon={Clock01Icon} strokeWidth={1.75} className="size-4 shrink-0 text-muted-foreground" />
             <SessionLabel session={session} />

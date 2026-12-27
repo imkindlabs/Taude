@@ -45,4 +45,4 @@ export const RECIPE_STUDIO_ONBOARDING_SURFACE_TONE =
   "border-wash-20 bg-wash-5";
 
 export const RECIPE_STUDIO_ONBOARDING_ICON_TONE =
-  "bg-primary/10 text-primary";
+  "bg-switched-on/10 text-switched-on";

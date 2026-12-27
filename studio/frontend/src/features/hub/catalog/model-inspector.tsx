@@ -104,7 +104,7 @@ export function ViewRepositoryButton({
   const hubName = useHubName();
   const url = useHubPageUrl(`${hfEndpoint}/${isDataset ? "datasets/" : ""}${repoId}`);
   const baseClass =
-    "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors";
+    "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors";
   const icon = (
     <HugeiconsIcon
       icon={LinkSquare02Icon}
@@ -164,7 +164,7 @@ export function CopyRepoButton({ repoId }: { repoId: string }) {
           type="button"
           aria-label="Copy repository ID"
           onClick={handleCopy}
-          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <HugeiconsIcon
             icon={copied ? Tick02Icon : Copy01Icon}
@@ -236,7 +236,7 @@ function StatusChip({
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-full border bg-transparent px-2 text-ui-11 font-medium leading-none",
+        "inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-md border bg-transparent px-2 text-ui-11 font-medium leading-none",
         toneClass,
         className,
       )}
@@ -276,12 +276,12 @@ export function BaseModelSearchChip({
           <button
             type="button"
             onClick={() => onSearchHub(searchTerm)}
-            className="inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 transition-colors hover:bg-muted/80 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]"
+            className="inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md bg-muted px-2.5 text-ui-11p5 transition-colors hover:bg-muted/80 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]"
           >
             {content}
           </button>
         ) : (
-          <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
+          <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-md bg-muted px-2.5 text-ui-11p5 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
             {content}
           </span>
         )}
@@ -774,12 +774,12 @@ export const ModelInspector = memo(function ModelInspector({
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           {isDataset && (
-            <span className="inline-flex shrink-0 items-center rounded-full border border-violet-500/40 bg-transparent px-2 py-0.5 text-ui-11p5 font-medium text-violet-600 dark:text-violet-400">
+            <span className="inline-flex shrink-0 items-center rounded-md border border-violet-500/40 bg-transparent px-2 py-0.5 text-ui-11p5 font-medium text-violet-600 dark:text-violet-400">
               Dataset
             </span>
           )}
           {!isDataset && (
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 font-medium text-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-muted px-2.5 text-ui-11p5 font-medium text-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
               <HugeiconsIcon
                 icon={TASK_ICONS[model.pipelineTag ?? ""] ?? CubeIcon}
                 strokeWidth={1.75}
@@ -794,7 +794,7 @@ export const ModelInspector = memo(function ModelInspector({
             <CapabilityPill key={capability.key} capability={capability} />
           ))}
           {templateReasoning === false && (
-            <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 font-medium text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md bg-muted px-2.5 text-ui-11p5 font-medium text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
               <BulbIcon className="size-3 shrink-0 opacity-60" />
               No reasoning
             </span>

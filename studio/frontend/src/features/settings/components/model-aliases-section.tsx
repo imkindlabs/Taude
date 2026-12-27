@@ -54,7 +54,7 @@ import { SettingsSection } from "./settings-section";
 
 const SAVED_SETTING = "saved";
 const ICON_BUTTON =
-  "size-control shrink-0 rounded-full text-muted-foreground hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground";
+  "size-control shrink-0 rounded-md text-muted-foreground hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground";
 
 type Suggestion = { id: string; loaded: boolean };
 
@@ -128,7 +128,7 @@ function ModelField({
                   key={item.id}
                   value={item}
                   data-slot="combobox-item"
-                  className="relative flex min-h-menu-row w-full cursor-pointer items-center gap-2.5 rounded-full px-3 py-2 text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                  className="relative flex min-h-menu-row w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                 >
                   <span className="min-w-0 flex-1 truncate">{item.id}</span>
                   {item.loaded ? (

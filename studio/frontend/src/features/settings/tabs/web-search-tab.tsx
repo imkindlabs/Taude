@@ -230,10 +230,10 @@ export function WebSearchTab() {
                     aria-hidden={true}
                     className={cn(
                       "flex size-4 shrink-0 items-center justify-center rounded-full border",
-                      saved.service === service.id ? "border-primary" : "border-muted-foreground/50",
+                      saved.service === service.id ? "border-switched-on" : "border-muted-foreground/50",
                     )}
                   >
-                    {saved.service === service.id ? <span className="size-2 rounded-full bg-primary" /> : null}
+                    {saved.service === service.id ? <span className="size-2 rounded-full bg-switched-on-fill" /> : null}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm font-medium">{service.name}</span>

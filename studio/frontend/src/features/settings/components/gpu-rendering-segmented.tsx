@@ -24,7 +24,7 @@ export function GpuRenderingSegmented({
   const t = useT();
   const reduced = useReducedMotionConfig();
   return (
-    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
       {OPTIONS.map((opt) => {
         const active = value === opt.value;
         return (
@@ -35,7 +35,7 @@ export function GpuRenderingSegmented({
             aria-pressed={active}
             disabled={disabled}
             className={cn(
-              "relative flex h-8 items-center rounded-full px-3 text-xs font-medium transition-colors",
+              "relative flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors",
               disabled && "cursor-not-allowed",
               active
                 ? "text-foreground"
@@ -47,7 +47,7 @@ export function GpuRenderingSegmented({
             {active && (
               <motion.span
                 layoutId="gpu-rendering-pill"
-                className="hub-tab-toggle-pill absolute inset-0 rounded-full"
+                className="hub-tab-toggle-pill absolute inset-0 rounded-md"
                 transition={
                   reduced
                     ? { duration: 0 }

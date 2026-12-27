@@ -40,7 +40,7 @@ const RECENT_COUNT = 8;
 const COMPLETE_SHOWN_MS = 6000;
 
 const ROUND_ACTION =
-  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)]";
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)]";
 
 /** Desktop downloads missing from disk, by native id. Checked as the list opens, on window focus, and
  *  after an action fails, as the Downloads page does. */
@@ -194,7 +194,7 @@ function RecentDownloads({ open, onDone }: { open: boolean; onDone: () => void }
             useBrowserStore.getState().openInternal("downloads");
             onDone();
           }}
-          className="h-7 cursor-pointer rounded-full px-2.5 text-ui-12p5 text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground"
+          className="h-7 cursor-pointer rounded-md px-2.5 text-ui-12p5 text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground"
         >
           {t("browser.downloads.showAll")}
         </button>
@@ -244,7 +244,7 @@ function FinishedNotice({ finished, onDone }: { finished: FinishedDownload; onDo
         <HugeiconsIcon
           icon={finished.failed ? Alert02Icon : CheckmarkCircle02Icon}
           strokeWidth={2}
-          className={cn("mt-0.5 size-5 shrink-0", finished.failed ? "text-destructive" : "text-primary")}
+          className={cn("mt-0.5 size-5 shrink-0", finished.failed ? "text-destructive" : "text-switched-on")}
         />
         <span className="flex min-w-0 flex-col">
           <span className="text-ui-14 font-medium text-foreground">
@@ -261,7 +261,7 @@ function FinishedNotice({ finished, onDone }: { finished: FinishedDownload; onDo
             <button
               type="button"
               onClick={run(reveal)}
-              className="cursor-pointer rounded-full bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)] px-3 py-2 text-ui-13 text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)]"
+              className="cursor-pointer rounded-md bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)] px-3 py-2 text-ui-13 text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)]"
             >
               {t(revealLabelKey())}
             </button>
@@ -270,7 +270,7 @@ function FinishedNotice({ finished, onDone }: { finished: FinishedDownload; onDo
             <button
               type="button"
               onClick={run(open)}
-              className="cursor-pointer rounded-full bg-action px-3 py-2 text-ui-13 text-background transition-opacity hover:opacity-85"
+              className="cursor-pointer rounded-md bg-action px-3 py-2 text-ui-13 text-background transition-opacity hover:opacity-85"
             >
               {t("browser.downloads.open")}
             </button>
@@ -380,7 +380,7 @@ export function DownloadsButton({
                 aria-label={label}
                 aria-expanded={mode !== "closed"}
                 onClick={() => (mode === "list" ? close() : setMode("list"))}
-                className={cn(className, lit && "text-primary hover:text-primary")}
+                className={cn(className, lit && "text-switched-on hover:text-switched-on")}
               >
                 {active ? (
                   <DownloadingIcon />

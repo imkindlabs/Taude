@@ -296,9 +296,9 @@ const PICKER_ACCEPT = `text/*,${OPEN_FILE_EXTENSIONS},${AUDIO_ATTACHMENT_ACCEPT}
 
 const ACTION_BUTTON = "relative z-10 transition-opacity disabled:opacity-40";
 const GO_BUTTON =
-  "ms-1 h-9 rounded-full px-4 text-ui-14 bg-control-accent text-control-accent-foreground hover:bg-control-accent/85";
+  "ms-1 h-9 rounded-md px-4 text-ui-14 bg-control-accent text-control-accent-foreground hover:bg-control-accent/85";
 const STOP_BUTTON =
-  "ms-1 h-9 rounded-full px-3.5 text-ui-14 hover:bg-muted dark:hover:bg-muted";
+  "ms-1 h-9 rounded-md px-3.5 text-ui-14 hover:bg-muted dark:hover:bg-muted";
 const HINT = "text-ui-12 leading-normal text-muted-foreground";
 const PANEL = "glass-inset rounded-xl bg-wash-6";
 const PANE_HEIGHT =
@@ -341,9 +341,9 @@ function useBottomFade(ref: RefObject<HTMLElement | null>, content: string) {
   }, [ref, content]);
 }
 const TAB =
-  "relative flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 text-ui-14 font-medium text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+  "relative flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-3.5 text-ui-14 font-medium text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 const LIST_ROW =
-  "h-9 cursor-pointer break-inside-avoid rounded-full py-0 text-ui-14 data-[checked=true]:font-medium data-[checked=true]:text-control-accent";
+  "h-9 cursor-pointer break-inside-avoid rounded-md py-0 text-ui-14 data-[checked=true]:font-medium data-[checked=true]:text-control-accent";
 const CONTROL_HOVER =
   "hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]";
 const FOOTER_ICON = cn("size-9 shrink-0", CONTROL_HOVER);
@@ -589,7 +589,7 @@ function LanguageTabs({
         {active && (
           <motion.span
             layoutId={pillId}
-            className="hub-tab-toggle-pill absolute inset-0 rounded-full"
+            className="hub-tab-toggle-pill absolute inset-0 rounded-md"
             transition={
               reduced
                 ? { duration: 0 }
@@ -653,7 +653,7 @@ function StyleMenu() {
           size="sm"
           title={`${t("translate.options.mode")} · ${t("translate.options.tone")}`}
           className={cn(
-            "h-9 min-w-0 shrink cursor-pointer gap-1.5 rounded-full px-3 text-ui-14 font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground @max-[26rem]:ms-auto",
+            "h-9 min-w-0 shrink cursor-pointer gap-1.5 rounded-md px-3 text-ui-14 font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground @max-[26rem]:ms-auto",
             CONTROL_HOVER,
             "data-[state=open]:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] dark:data-[state=open]:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]",
           )}

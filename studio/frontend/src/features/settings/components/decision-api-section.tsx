@@ -395,7 +395,7 @@ export function DecisionApiSection({
       target="_blank"
       rel="noreferrer"
       title={t("settings.apiKeys.decisionApi.docsLabel")}
-      className="inline-flex shrink-0 items-center gap-1 rounded-full font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       {t("settings.apiKeys.decisionApi.docs")}
       <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
@@ -675,7 +675,7 @@ export function DecisionApiSection({
                               </span>
                             )}
                             {option.name === RECOMMENDED_MODEL ? (
-                              <span className="rounded-full bg-emerald-500/12 px-1.5 py-px text-ui-9 font-medium text-emerald-600 dark:text-emerald-400">
+                              <span className="rounded-sm bg-emerald-500/12 px-1.5 py-px text-ui-9 font-medium text-emerald-600 dark:text-emerald-400">
                                 {t("settings.apiKeys.decisionApi.recommended")}
                               </span>
                             ) : null}
@@ -827,7 +827,7 @@ export function DecisionApiSection({
               {t("settings.apiKeys.decisionApi.addConnection")}
               <button
                 type="button"
-                className="text-foreground underline underline-offset-2 hover:text-primary"
+                className="text-foreground underline underline-offset-2 hover:text-switched-on"
                 // openDialog, not setActiveTab: the API page shows this card with no dialog open.
                 onClick={() =>
                   useSettingsDialogStore.getState().openDialog("connections")

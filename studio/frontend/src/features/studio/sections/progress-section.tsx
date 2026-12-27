@@ -347,7 +347,7 @@ export function ProgressSection({
               {t(phaseLabelKeys[data.phase])}
             </span>
             {data.projectName && (
-              <span className="rounded-full border border-border/60 px-2.5 py-1 text-ui-10 font-medium text-foreground/80">
+              <span className="rounded-md border border-border/60 px-2.5 py-1 text-ui-10 font-medium text-foreground/80">
                 {data.projectName}
               </span>
             )}
@@ -359,7 +359,7 @@ export function ProgressSection({
                     value: formatNumber(data.currentEpoch, 2),
                   })}
                 </span>
-                <span className="rounded-full border border-border/60 px-2.5 py-1 text-ui-10 font-medium tabular-nums text-muted-foreground">
+                <span className="rounded-md border border-border/60 px-2.5 py-1 text-ui-10 font-medium tabular-nums text-muted-foreground">
                   {t("studio.progress.percentComplete", { percent: pct })}
                 </span>
               </>
@@ -535,7 +535,7 @@ function LiveGpuPanel({
               onChange={(e) => setSelectedGpu(Number(e.target.value))}
               // At the 16px coarse-pointer floor a 24px box clips descenders, and a long
               // device name widens the row past the viewport.
-              className="h-6 cursor-pointer rounded-full border border-border bg-popover px-1.5 py-0.5 text-ui-11 text-popover-foreground outline-none hover:bg-muted focus:border-ring transition-colors font-medium appearance-none pointer-coarse:h-auto pointer-coarse:min-w-0 pointer-coarse:max-w-full"
+              className="h-6 cursor-pointer rounded-sm border border-border bg-popover px-1.5 py-0.5 text-ui-11 text-popover-foreground outline-none hover:bg-muted focus:border-ring transition-colors font-medium appearance-none pointer-coarse:h-auto pointer-coarse:min-w-0 pointer-coarse:max-w-full"
               title="Select GPU"
             >
               {gpus.map((device, index) => (
@@ -666,7 +666,7 @@ function ConfigPopoverButton({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label={t("studio.progress.openConfig")}
         >
           <HugeiconsIcon icon={Notebook01Icon} className="size-4" />
@@ -734,7 +734,7 @@ function TrainingHeaderActions({
           variant="destructive"
           size="sm"
           className={cn(
-            "rounded-full text-xs shadow-sm",
+            "rounded-md text-xs shadow-sm",
             stopRequested ? "cursor-not-allowed opacity-60" : "cursor-pointer",
           )}
           onClick={() => onOpenStopDialog(true)}
@@ -808,7 +808,7 @@ function MilestoneCallout({
           </p>
         </div>
         {!showCompletedHint && (
-          <span className="rounded-full border border-border/60 bg-background/80 px-2 py-0.5 text-ui-10 font-medium text-muted-foreground">
+          <span className="rounded-md border border-border/60 bg-background/80 px-2 py-0.5 text-ui-10 font-medium text-muted-foreground">
             50%+
           </span>
         )}

@@ -153,7 +153,7 @@ export function RunSettingsPicker({
           }
           // The dropdown's type and edge, so renaming keeps the size; md: too, as the Input's md:text-sm wins.
           className={cn(
-            "h-9 min-w-0 rounded-full border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] text-ui-13 font-medium md:text-ui-13",
+            "h-9 min-w-0 rounded-md border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] text-ui-13 font-medium md:text-ui-13",
             compact ? "w-full" : "flex-1",
           )}
         />
@@ -197,7 +197,7 @@ export function RunSettingsPicker({
             type="button"
             aria-label={t("modelConfigPage.savedSettings.pickerLabel")}
             data-run-settings-picker=""
-            className="flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] bg-background px-3.5 text-left text-ui-13 font-medium text-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
+            className="flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] bg-background px-3.5 text-left text-ui-13 font-medium text-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
           >
             <span className="min-w-0 truncate">
               {selected ?? customName ?? t("modelConfigPage.savedSettings.defaultSettings")}

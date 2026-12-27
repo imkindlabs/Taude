@@ -324,7 +324,7 @@ export function McpAccessSection({
                     <legend className="sr-only">
                       {t("settings.agents.commandShell")}
                     </legend>
-                    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-full">
+                    <div className="hub-tab-toggle inline-flex h-8 items-center rounded-md">
                       {OS_OPTIONS.map((option) => (
                         <button
                           key={option.os}
@@ -332,7 +332,7 @@ export function McpAccessSection({
                           onClick={() => setStoredOs(option.os)}
                           aria-pressed={os === option.os}
                           className={cn(
-                            "relative inline-flex h-8 items-center rounded-full px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                            "relative inline-flex h-8 items-center rounded-md px-3.5 text-ui-12 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                             os === option.os
                               ? "text-foreground"
                               : "text-muted-foreground hover:text-foreground",

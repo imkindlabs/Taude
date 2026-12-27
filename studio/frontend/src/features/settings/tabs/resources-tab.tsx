@@ -195,7 +195,7 @@ function MetricTile({
           {showUsage && percentKnown ? (
             <span
               className={cn(
-                "-my-1 shrink-0 rounded-full px-2 py-1 font-mono text-ui-12 leading-none tabular-nums",
+                "-my-1 shrink-0 rounded-md px-2 py-1 font-mono text-ui-12 leading-none tabular-nums",
                 usagePillClass(safePercent),
               )}
             >
@@ -753,7 +753,7 @@ export function ResourcesTab() {
             {t("shell.navigation.monitor")}
             <ArrowRightIcon data-icon="inline-end" strokeWidth={1.75} />
           </Button>
-          <label className="flex h-9 shrink-0 items-center gap-4 rounded-full border border-border/60 px-3.5 text-xs font-medium text-foreground">
+          <label className="flex h-9 shrink-0 items-center gap-4 rounded-md border border-border/60 px-3.5 text-xs font-medium text-foreground">
             <span>{t("settings.resources.liveUpdates")}</span>
             <Switch
               className="scale-[0.88]"
@@ -1217,7 +1217,7 @@ export function ResourcesTab() {
                     ) : sharedSplit ? (
                       <span
                         className={cn(
-                          "shrink-0 rounded-full px-1.5 py-1 text-ui-10 leading-none font-semibold tabular-nums",
+                          "shrink-0 rounded-sm px-1.5 py-1 text-ui-10 leading-none font-semibold tabular-nums",
                           usagePillClass(
                             isFiniteNumber(percent) ? safePercent : null,
                           ),
@@ -1228,7 +1228,7 @@ export function ResourcesTab() {
                     ) : (
                       <span
                         className={cn(
-                          "shrink-0 rounded-full px-1.5 py-1 text-ui-10 leading-none font-semibold tabular-nums",
+                          "shrink-0 rounded-sm px-1.5 py-1 text-ui-10 leading-none font-semibold tabular-nums",
                           usagePillClass(
                             isFiniteNumber(percent) ? safePercent : null,
                           ),

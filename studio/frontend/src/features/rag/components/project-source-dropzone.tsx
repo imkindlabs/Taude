@@ -423,7 +423,7 @@ export function ProjectSourceDropzone({
                     onClick={() =>
                       commit(staged.filter((row) => row.id !== entry.id))
                     }
-                    className="shrink-0 rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                    className="shrink-0 rounded-md text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
                   >
                     <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
                   </button>

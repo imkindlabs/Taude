@@ -94,7 +94,7 @@ function PageShell({
             </Button>
           ) : null}
         </div>
-        <label className="flex h-9 items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 dark:border-transparent dark:bg-accent">
+        <label className="flex h-9 items-center gap-2 rounded-md border border-border/80 bg-card px-3.5 dark:border-transparent dark:bg-accent">
           <HugeiconsIcon icon={Search01Icon} strokeWidth={1.75} className="size-4 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -164,7 +164,7 @@ function Row({
           type="button"
           aria-label={t("browser.pages.remove")}
           onClick={onRemove}
-          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100"
+          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100"
         >
           <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3.5" />
         </button>
@@ -295,7 +295,7 @@ function HistoryRow({
               type="button"
               aria-label={t("browser.pages.pageActions", { title })}
               className={cn(
-                "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 HOVER_WASH,
                 OPEN_WASH,
                 "data-[state=open]:text-foreground",
@@ -350,7 +350,7 @@ function PageCrumbs({ current }: { current: string }) {
   const t = useT();
   const openSettings = (tab?: "browser") => useSettingsDialogStore.getState().openDialog(tab);
   const crumb =
-    "cursor-pointer rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "cursor-pointer rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <nav className="flex items-center gap-2 px-6 pt-4 text-ui-14" aria-label={current}>
       <button type="button" className={crumb} onClick={() => openSettings()}>
@@ -412,7 +412,7 @@ function SearchWithFilter({
   return (
     <Popover open={datesOpen} onOpenChange={setDatesOpen}>
       <PopoverAnchor asChild>
-        <label className="mt-8 flex h-11 items-center gap-2.5 rounded-full border border-border pl-4 pr-1.5">
+        <label className="mt-8 flex h-11 items-center gap-2.5 rounded-md border border-border pl-4 pr-1.5">
           <HugeiconsIcon icon={Search01Icon} strokeWidth={1.75} className="size-4.5 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -428,7 +428,7 @@ function SearchWithFilter({
                 type="button"
                 aria-label={t("browser.pages.filter")}
                 className={cn(
-                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   HOVER_WASH,
                   range !== "all" && "text-foreground",
                 )}
@@ -573,14 +573,14 @@ function HistoryPage({ tabId }: { tabId: string }) {
               <span className="flex-1 text-ui-15 font-medium text-foreground">
                 {t("browser.pages.selected", { count: selected.size })}
               </span>
-              <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setSelection(new Set())}>
+              <Button type="button" variant="ghost" size="sm" className="rounded-md" onClick={() => setSelection(new Set())}>
                 {t("browser.pages.cancel")}
               </Button>
               <Button
                 type="button"
                 variant="destructive"
                 size="sm"
-                className="rounded-full"
+                className="rounded-md"
                 onClick={() => {
                   useBrowserHistoryStore.getState().removeVisits(selected);
                   setSelection(new Set());
@@ -597,7 +597,7 @@ function HistoryPage({ tabId }: { tabId: string }) {
                 disabled={history.length === 0}
                 onClick={() => setClearOpen(true)}
                 className={cn(
-                  "h-9 cursor-pointer rounded-full px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
+                  "h-9 cursor-pointer rounded-md px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
                   BUTTON_WASH,
                 )}
               >
@@ -632,7 +632,7 @@ function HistoryPage({ tabId }: { tabId: string }) {
               type="button"
               onClick={() => setLimit((current) => current + HISTORY_PAGE_ROWS)}
               className={cn(
-                "h-9 cursor-pointer self-center rounded-full px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "h-9 cursor-pointer self-center rounded-md px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 BUTTON_WASH,
               )}
             >
@@ -670,7 +670,7 @@ function useMissingDownloads(downloads: DownloadItem[]) {
 }
 
 const ROW_ACTION = cn(
-  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   HOVER_WASH,
 );
 
@@ -827,7 +827,7 @@ function DownloadsPage() {
             disabled={downloads.length === 0}
             onClick={() => useBrowserHistoryStore.getState().clearDownloads()}
             className={cn(
-              "h-9 cursor-pointer rounded-full px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
+              "h-9 cursor-pointer rounded-md px-4 text-ui-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
               BUTTON_WASH,
             )}
           >

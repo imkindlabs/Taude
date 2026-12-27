@@ -178,7 +178,7 @@ export function useTextareaSkillMentions({
             <HugeiconsIcon
               icon={Scroll01Icon}
               strokeWidth={1.75}
-              className="mt-0.5 size-4 shrink-0 text-primary"
+              className="mt-0.5 size-4 shrink-0 text-switched-on"
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">

@@ -296,7 +296,7 @@ const TABLE_CONTROLS = ".aui-md-table-actions";
 const POSITIONAL_ANCESTOR =
   /:(?:first|last|only)-child[^{,]*?>\s*(?:\.relative|button)\b/;
 const TABLE_BUTTON =
-  /height: calc\(var\(--spacing\) \* 8\);[\s\S]*border-radius: 9999px;\s*color: var\(--color-chat-icon-fg\);/;
+  /height: calc\(var\(--spacing\) \* 8\);[\s\S]*border-radius: var\(--radius-md\);\s*color: var\(--color-chat-icon-fg\);/;
 
 test("a table's toolbar buttons are drawn like the code block's", () => {
   const css = readSrc("index.css");

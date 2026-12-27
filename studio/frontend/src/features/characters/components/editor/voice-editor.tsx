@@ -264,14 +264,14 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
               onPick={(studioModel, studioModelVariant) => update({ studioModel, studioModelVariant })}
             />
             {current.studioModel ? (
-              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => update({ studioModel: undefined, studioModelVariant: undefined })}>
+              <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={() => update({ studioModel: undefined, studioModelVariant: undefined })}>
                 {t("characters.voice.modelClear")}
               </Button>
             ) : null}
             {residentModel ? (
               <>
                 <span className="text-ui-12 text-muted-foreground">{t("characters.voice.modelLoaded")}</span>
-                <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={modelBusy} onClick={unloadResident}>
+                <Button type="button" variant="outline" size="sm" className="rounded-md" disabled={modelBusy} onClick={unloadResident}>
                   {t("characters.voice.unload")}
                 </Button>
               </>
@@ -279,13 +279,13 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
               <>
                 <span className="text-ui-12 text-muted-foreground">{t("characters.voice.modelNotLoaded")}</span>
                 {current.studioModel ? (
-                  <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={modelBusy} onClick={loadNow}>
+                  <Button type="button" variant="outline" size="sm" className="rounded-md" disabled={modelBusy} onClick={loadNow}>
                     {t("characters.voice.loadNow")}
                   </Button>
                 ) : null}
               </>
             )}
-            <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={openAudio}>
+            <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={openAudio}>
               <HugeiconsIcon icon={AiSpeechIcon} strokeWidth={1.75} className="size-icon" />
               {t("characters.voice.openAudio")}
             </Button>
@@ -315,7 +315,7 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
                   {studioVoiceKnown ? null : <SelectItem value={current.studioVoiceId as string}>{t("characters.voice.savedVoice")}</SelectItem>}
                 </SelectContent>
               </Select>
-              <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={uploading} onClick={addSample}>
+              <Button type="button" variant="outline" size="sm" className="rounded-md" disabled={uploading} onClick={addSample}>
                 <HugeiconsIcon icon={VoiceIcon} strokeWidth={1.75} className="size-icon" />
                 {uploading ? t("characters.voice.sampleUploading") : t("characters.voice.addSample")}
               </Button>
@@ -344,7 +344,7 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
               onChange={(providerVoice) => update({ providerVoice })}
             />
           )}
-          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={togglePreview}>
+          <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={togglePreview}>
             {previewing ? <HugeiconsIcon icon={StopIcon} strokeWidth={1.75} className="size-icon" /> : <PlayIcon className="size-icon" />}
             {previewing ? t("characters.voice.stop") : t("characters.voice.preview")}
           </Button>
@@ -375,7 +375,7 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
           />
           <span className="w-12 text-ui-12 tabular-nums text-muted-foreground">{(current.rate ?? settingsRate).toFixed(2)}×</span>
           {current.rate !== undefined ? (
-            <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => update({ rate: undefined })}>
+            <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={() => update({ rate: undefined })}>
               {t("characters.voice.useSettings")}
             </Button>
           ) : null}
@@ -395,7 +395,7 @@ export function VoiceEditor({ voice, name, greeting, onChange }: VoiceEditorProp
             />
             <span className="w-12 text-ui-12 tabular-nums text-muted-foreground">{(current.pitch ?? settingsPitch).toFixed(2)}</span>
             {current.pitch !== undefined ? (
-              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => update({ pitch: undefined })}>
+              <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={() => update({ pitch: undefined })}>
                 {t("characters.voice.useSettings")}
               </Button>
             ) : null}

@@ -548,7 +548,7 @@ export function FolderBrowser({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="shrink-0 gap-1.5 rounded-full px-2.5 text-ui-13 text-muted-foreground"
+                className="shrink-0 gap-1.5 rounded-md px-2.5 text-ui-13 text-muted-foreground"
                 disabled={!current || loading}
                 aria-label={t("folderBrowser.newFolder")}
                 onClick={() => {
@@ -575,7 +575,7 @@ export function FolderBrowser({
                     type="button"
                     onClick={() => navigate(place.path, showHidden)}
                     disabled={loading}
-                    className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-ui-12 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+                    className="shrink-0 rounded-md border border-border px-2.5 py-0.5 text-ui-12 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
                     title={place.path}
                   >
                     {placeLabel(place)}
@@ -585,7 +585,7 @@ export function FolderBrowser({
             )}
 
             <div className="px-4 pb-2">
-              <div className="flex h-9 items-center gap-2 rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
+              <div className="flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
                 <input
                   ref={inputRef}
                   type="text"
@@ -650,7 +650,7 @@ export function FolderBrowser({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="mt-1.5 flex h-7 rounded-full px-2.5 text-ui-13 text-foreground"
+                        className="mt-1.5 flex h-7 rounded-md px-2.5 text-ui-13 text-foreground"
                         onClick={() => {
                           onSelect(unbrowsable);
                           onOpenChange(false);
@@ -696,7 +696,7 @@ export function FolderBrowser({
                       type="submit"
                       variant="ghost"
                       size="sm"
-                      className="h-7 shrink-0 rounded-full px-2.5 text-ui-13"
+                      className="h-7 shrink-0 rounded-md px-2.5 text-ui-13"
                       disabled={creating || !newName.trim()}
                     >
                       {t(
@@ -740,7 +740,7 @@ export function FolderBrowser({
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="mx-auto mt-2 flex h-8 max-w-full gap-1.5 rounded-full px-3 text-ui-13 text-foreground"
+                              className="mx-auto mt-2 flex h-8 max-w-full gap-1.5 rounded-md px-3 text-ui-13 text-foreground"
                               disabled={creating}
                               onClick={() =>
                                 void createFolder(
@@ -824,7 +824,7 @@ export function FolderBrowser({
                             {e.name}
                           </span>
                           {showModelHints && e.has_models && (
-                            <span className="shrink-0 rounded-full border border-border px-1.5 py-0 text-ui-10 text-muted-foreground">
+                            <span className="shrink-0 rounded-sm border border-border px-1.5 py-0 text-ui-10 text-muted-foreground">
                               {t("folderBrowser.models")}
                             </span>
                           )}

@@ -100,7 +100,7 @@ export function ScaleMenu({
           type="button"
           aria-label={t("library.viewer.scale")}
           className={cn(
-            "mr-1 flex h-9 shrink-0 items-center gap-1 rounded-full bg-muted px-3.5 text-sm tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+            "mr-1 flex h-9 shrink-0 items-center gap-1 rounded-md bg-muted px-3.5 text-sm tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
             floating && cn("mr-0 h-10 pr-2.5 pl-4", FLOATING),
             className,
           )}
@@ -158,7 +158,7 @@ function GalleryArrow({
       disabled={!onClick}
       onClick={onClick}
       className={cn(
-        "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none transition-[background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-35",
+        "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md outline-none transition-[background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-35",
         FLOATING,
         className,
       )}
@@ -220,10 +220,10 @@ export function MediaViewer({
   const lightbox = variant === "lightbox";
   const iconButton = lightbox
     ? cn(
-        "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+        "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
         FLOATING,
       )
-    : "flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-muted";
+    : "flex size-9 shrink-0 items-center justify-center rounded-md outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-muted";
   const hasMenu = Boolean(
     actions.copy ||
       actions.viewOriginal ||
@@ -252,10 +252,10 @@ export function MediaViewer({
           className={
             lightbox
               ? cn(
-                  "flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
+                  "flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
                   FLOATING,
                 )
-              : "mr-1 flex h-9 shrink-0 items-center gap-2 rounded-full bg-action px-4 text-sm font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              : "mr-1 flex h-9 shrink-0 items-center gap-2 rounded-md bg-action px-4 text-sm font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           }
         >
           <HugeiconsIcon icon={actions.primary.icon} strokeWidth={1.75} className="size-4" />
@@ -425,7 +425,7 @@ export function MediaViewer({
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 p-3">
               <div
                 className={cn(
-                  "pointer-events-auto flex h-10 min-w-0 max-w-[min(28rem,40vw)] items-center gap-2 rounded-full pl-3.5 pr-4",
+                  "pointer-events-auto flex h-10 min-w-0 max-w-[min(28rem,40vw)] items-center gap-2 rounded-md pl-3.5 pr-4",
                   FLOATING,
                   "hover:bg-card dark:hover:bg-[color-mix(in_oklab,var(--card),var(--foreground)_6%)]",
                 )}

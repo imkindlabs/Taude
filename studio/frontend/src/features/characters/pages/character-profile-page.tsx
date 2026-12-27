@@ -105,7 +105,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
     return (
       <main className="mx-auto overflow-x-clip w-full max-w-5xl px-6 pt-10 phone:pt-14 font-heading max-sm:px-4 sm:px-10">
         <div className="grid gap-10 md:grid-cols-[minmax(0,320px)_1fr]">
-          <Skeleton className="aspect-[2/3] w-full rounded-[28px]" />
+          <Skeleton className="aspect-[2/3] w-full rounded-2xl" />
           <div className="flex flex-col gap-4">
             <Skeleton className="h-10 w-64 rounded-xl" />
             <Skeleton className="h-4 w-48 rounded-lg" />
@@ -135,7 +135,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
             label={t("characters.actions.viewPicture")}
             className={cn(
               character.assistant ? "aspect-square" : "aspect-[2/3]",
-              "w-full max-w-75 rounded-[28px] shadow-[0_24px_48px_-28px_rgb(0_0_0/0.55)] max-md:mx-auto max-md:max-w-60",
+              "w-full max-w-75 rounded-2xl shadow-[0_24px_48px_-28px_rgb(0_0_0/0.55)] max-md:mx-auto max-md:max-w-60",
             )}
             onClick={character.hasAvatar ? () => viewAvatar("character", character.id, character.name, character.avatarRev) : undefined}
           />
@@ -150,7 +150,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="mt-1 rounded-full"
+                className="mt-1 rounded-md"
                 aria-pressed={character.favorite}
                 aria-label={character.favorite ? t("characters.unfavorite") : t("characters.favorite")}
                 onClick={() => void toggleFavorite(character)}
@@ -166,21 +166,21 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
               <div className="flex flex-wrap items-center gap-2 text-ui-14 text-muted-foreground">
                 {meta.length ? <span>{meta.join(" · ")}</span> : null}
                 {character.tags.map((tag) => (
-                  <span key={tag} className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-ui-12 font-medium dark:bg-card">
+                  <span key={tag} className="inline-flex h-6 items-center rounded-md bg-muted px-2.5 text-ui-12 font-medium dark:bg-card">
                     <span className="relative top-[0.07em]">{tag}</span>
                   </span>
                 ))}
               </div>
             ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Button variant="primary" className="h-control rounded-full py-0" disabled={starting} onClick={() => void openChat([character.id])}>
+              <Button variant="primary" className="h-control rounded-md py-0" disabled={starting} onClick={() => void openChat([character.id])}>
                 <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.75} className="size-icon" />
                 <span className="relative top-[0.07em]">{t("characters.actions.chat")}</span>
               </Button>
               {latest ? (
                 <Button
                   variant="outline"
-                  className="h-control rounded-full py-0"
+                  className="h-control rounded-md py-0"
                   onClick={() => void navigate({ to: "/chat", search: { thread: latest.threadId } })}
                 >
                   <span className="relative top-[0.07em]">{t("characters.actions.continue")}</span>
@@ -188,7 +188,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
               ) : null}
               <Button
                 variant="outline"
-                className="h-control rounded-full py-0"
+                className="h-control rounded-md py-0"
                 onClick={() => void navigate({ to: "/characters/$characterId/edit", params: { characterId: character.id } })}
               >
                 <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
@@ -197,7 +197,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
               {character.assistant ? (
                 <Button
                   variant="outline"
-                  className="h-control rounded-full py-0"
+                  className="h-control rounded-md py-0"
                   onClick={() => void navigate({ to: "/characters/$characterId/settings", params: { characterId: character.id } })}
                 >
                   <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} className="size-icon" />
@@ -211,7 +211,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
                 onDuplicated={(copy) => void navigate({ to: "/characters/$characterId", params: { characterId: copy.id } })}
                 onDeleted={() => void navigate({ to: character.assistant ? "/assistants" : "/characters" })}
                 trigger={
-                  <Button variant="ghost" size="icon" className="rounded-full" aria-label={t("characters.moreActions", { name: character.name })}>
+                  <Button variant="ghost" size="icon" className="rounded-md" aria-label={t("characters.moreActions", { name: character.name })}>
                     <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
                   </Button>
                 }
@@ -220,7 +220,7 @@ export function CharacterProfilePage({ characterId }: { characterId: string }) {
           </header>
 
           {greeting ? (
-            <section className="relative rounded-[22px] bg-muted/70 px-5 py-4 dark:bg-card">
+            <section className="relative rounded-2xl bg-muted/70 px-5 py-4 dark:bg-card">
               <p className="line-clamp-6 whitespace-pre-wrap font-sans text-ui-15 leading-relaxed text-foreground/90 [font-weight:410]">
                 <ActionText text={greeting} />
               </p>
@@ -337,7 +337,7 @@ function BackLink({ assistant = false, phoneTitle }: { assistant?: boolean; phon
     <Link
       to={assistant ? "/assistants" : "/characters"}
       data-phone-title={phoneTitle}
-      className="inline-flex items-center gap-1.5 rounded-full phone:ml-9 phone:h-9 text-ui-14 font-medium text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex items-center gap-1.5 rounded-md phone:ml-9 phone:h-9 text-ui-14 font-medium text-muted-foreground transition-colors hover:text-foreground"
     >
       <HugeiconsIcon icon={ChevronLeftStandardIcon} strokeWidth={1.75} className="size-4" />
       {assistant ? t("characters.assistants.allAssistants") : t("characters.allCharacters")}

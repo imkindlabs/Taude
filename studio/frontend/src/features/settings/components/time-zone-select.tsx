@@ -99,7 +99,7 @@ export function TimeZoneSelect() {
           type="button"
           aria-label={label}
           aria-expanded={open}
-          className="flex h-8 w-auto min-w-48 max-w-72 cursor-pointer items-center justify-between gap-1.5 rounded-full border border-border bg-background px-3.5 text-sm outline-none transition-colors hover:bg-accent/50 focus-visible:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
+          className="flex h-8 w-auto min-w-48 max-w-72 cursor-pointer items-center justify-between gap-1.5 rounded-md border border-border bg-background px-3.5 text-sm outline-none transition-colors hover:bg-accent/50 focus-visible:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
         >
           <span data-time-zone-label={true} className="min-w-0 truncate">
             {(zone ?? browserZone).replaceAll("_", " ")}

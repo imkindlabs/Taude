@@ -73,7 +73,7 @@ export function FullViewChatBar({ title }: { title: string | undefined }) {
                 aria-label={t("browser.fullView.minimize")}
                 onClick={() => setChatDock("minimized")}
                 className={cn(
-                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   WASH,
                 )}
               >
@@ -94,7 +94,7 @@ export function FullViewChatBar({ title }: { title: string | undefined }) {
             aria-expanded={expanded}
             title={toggleLabel}
             onClick={() => setChatDock(expanded ? "composer" : "expanded")}
-            className="flex h-8 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-ui-14 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-8 min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-ui-14 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
             <span className="min-w-0 truncate">
@@ -116,7 +116,7 @@ export function FullViewChatBar({ title }: { title: string | undefined }) {
                 type="button"
                 aria-label={t("browser.fullView.options")}
                 className={cn(
-                  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   WASH,
                 )}
               >
@@ -175,7 +175,7 @@ export function FullViewChatButton() {
           type="button"
           aria-label={label}
           onClick={() => useBrowserStore.getState().setChatDock("composer")}
-          className="chat-full-view-dock-button flex size-12 cursor-pointer items-center justify-center rounded-full text-foreground transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          className="chat-full-view-dock-button flex size-12 cursor-pointer items-center justify-center rounded-md text-foreground transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
         >
           <HugeiconsIcon
             icon={BubbleChatIcon}

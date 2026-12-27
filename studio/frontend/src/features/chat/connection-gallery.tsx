@@ -179,7 +179,7 @@ export function ConnectionGallery({
           onClick={() => onPick(LEGACY_CUSTOM_PROVIDER_TYPE)}
           aria-label="Add custom provider"
           title="Add custom provider"
-          className="h-control shrink-0 gap-1.5 rounded-full"
+          className="h-control shrink-0 gap-1.5 rounded-md"
         >
           <HugeiconsIcon icon={PlusSignIcon} className="size-4" strokeWidth={2} />
           Add
@@ -235,7 +235,7 @@ export function ConnectionGallery({
                           type="button"
                           onClick={() => onPick(item.providerType)}
                           data-provider-type={item.providerType}
-                          className="group/tile flex min-w-0 items-center gap-3 rounded-full px-3 py-2.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="group/tile flex min-w-0 items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
                           <span className="flex size-5 shrink-0 items-center justify-center">
                             <ApiProviderLogo

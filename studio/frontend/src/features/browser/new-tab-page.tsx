@@ -134,7 +134,7 @@ function SuggestedSite({ site, tabId }: { site: Site; tabId: string }) {
           aria-label={t("browser.suggestedMenu.remove")}
           title={t("browser.suggestedMenu.remove")}
           onClick={remove}
-          className="absolute right-1.5 top-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/site:opacity-100 pointer-coarse:opacity-100"
+          className="absolute right-1.5 top-1.5 flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/site:opacity-100 pointer-coarse:opacity-100"
         >
           <HugeiconsIcon
             icon={Cancel01Icon}
@@ -169,7 +169,7 @@ function BrowserUseToggle() {
     <label
       htmlFor={id}
       className={cn(
-        "flex min-w-0 items-center gap-3 rounded-[18px] bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-4 py-3",
+        "flex min-w-0 items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-4 py-3",
         disabled ? "cursor-default" : "cursor-pointer",
       )}
     >
@@ -207,7 +207,7 @@ function OpenResearchToggle() {
   return (
     <label
       htmlFor={id}
-      className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-4 py-3"
+      className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--foreground)_calc(5%*var(--contrast-wash-gain,1)),transparent)] px-4 py-3"
     >
       <HugeiconsIcon
         icon={Telescope02Icon}
@@ -248,7 +248,7 @@ function PageButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
+      className="flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
     >
       <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4.5" />
     </button>

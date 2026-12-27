@@ -81,7 +81,7 @@ interface RecordingTarget {
 }
 
 const ICON_BUTTON =
-  "inline-flex size-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "inline-flex size-[calc(32px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
 function IconButton({
   icon,
@@ -113,7 +113,7 @@ function IconButton({
 
 function Chord({ label, note }: { label: string; note?: string }) {
   const cap = (
-    <span className="inline-flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center rounded-full bg-muted px-[calc(11px*var(--ui-space-scale,1))] text-ui-13 font-medium tabular-nums text-muted-foreground">
+    <span className="inline-flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center rounded-md bg-muted px-[calc(11px*var(--ui-space-scale,1))] text-ui-13 font-medium tabular-nums text-muted-foreground">
       {label}
     </span>
   );
@@ -714,7 +714,7 @@ export function KeyboardShortcutsTab() {
                 : "settings.keyboardShortcuts.searchPlaceholder",
             )}
             className={cn(
-              "h-11 rounded-full bg-muted/50 pl-11 pr-12 text-ui-14",
+              "h-11 rounded-md bg-muted/50 pl-11 pr-12 text-ui-14",
               byKeystroke && "font-medium tabular-nums",
             )}
             aria-label={t(
@@ -735,7 +735,7 @@ export function KeyboardShortcutsTab() {
                 )}
                 onClick={toggleByKeystroke}
                 className={cn(
-                  "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   byKeystroke && "bg-muted text-foreground",
                 )}
               >
@@ -767,7 +767,7 @@ export function KeyboardShortcutsTab() {
                 aria-pressed={selected}
                 onClick={() => setCategory(id)}
                 className={cn(
-                  "inline-flex h-[calc(34px*var(--ui-space-scale,1))] items-center rounded-full border px-4 text-ui-13p5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "inline-flex h-[calc(34px*var(--ui-space-scale,1))] items-center rounded-md border px-4 text-ui-13p5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   selected
                     ? "border-transparent bg-foreground text-background"
                     : "border-border text-foreground hover:bg-accent",

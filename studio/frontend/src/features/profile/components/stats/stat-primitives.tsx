@@ -133,7 +133,7 @@ export function StatMeter({
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500",
-          tone === "primary" ? "bg-primary" : "bg-muted-foreground/50",
+          tone === "primary" ? "bg-switched-on-fill" : "bg-muted-foreground/50",
         )}
         style={{ width: `${clamped * 100}%` }}
       />

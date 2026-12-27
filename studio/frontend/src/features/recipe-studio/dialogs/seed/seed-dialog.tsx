@@ -256,7 +256,7 @@ export function GithubRepoSeedForm({
               <span
                 key={`${repo}-${index}`}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-mono",
+                  "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-mono",
                   error
                     ? "border-red-500/60 bg-red-500/10 text-red-700 dark:text-red-300"
                     : "border-border/60 bg-muted/60",
@@ -265,7 +265,7 @@ export function GithubRepoSeedForm({
                 {repo}
                 <button
                   type="button"
-                  className="rounded-full px-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                  className="rounded-sm px-1 text-muted-foreground hover:bg-background hover:text-foreground"
                   onClick={() => removeRepo(index)}
                   aria-label={`Remove ${repo}`}
                 >
@@ -319,7 +319,7 @@ export function GithubRepoSeedForm({
             hint="Prefer the server GH_TOKEN / GITHUB_TOKEN env var. Use public_repo for public repos or repo for private repos."
           />
           {usingEnvToken && (
-            <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-ui-10 font-medium text-emerald-700 dark:text-emerald-300">
+            <span className="shrink-0 rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-ui-10 font-medium text-emerald-700 dark:text-emerald-300">
               Using server env var
             </span>
           )}

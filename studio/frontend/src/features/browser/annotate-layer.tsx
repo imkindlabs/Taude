@@ -563,7 +563,7 @@ export function AnnotateLayer({ tab, page, fileName, url }: { tab: BrowserTab; p
         <div
           className={cn(
             "absolute rounded-md border-[1.5px] border-wash-70 transition-[left,top,width,height,opacity] duration-150 ease-out group-data-[scrolling]/annotate:transition-none motion-reduce:transition-none",
-            paper && "dark:border-primary",
+            paper && "dark:border-switched-on",
             hoverBox && !area ? "opacity-100" : "opacity-0",
           )}
           style={shownHover}
@@ -573,7 +573,7 @@ export function AnnotateLayer({ tab, page, fileName, url }: { tab: BrowserTab; p
         <div
           className={cn(
             "absolute rounded-md border-[1.5px] border-dashed border-wash-70 bg-wash-5",
-            paper && "dark:border-primary dark:bg-primary/10",
+            paper && "dark:border-switched-on dark:bg-switched-on/10",
           )}
           style={area}
         />
@@ -668,7 +668,7 @@ function nudge({ root, kind }: Scene, anchor: MarkAnchor, tab: BrowserTab): bool
 }
 
 const CURSOR =
-  "absolute top-0 left-0 size-7 rounded-full rounded-bl-[4px] bg-primary shadow-md ring-2 ring-background transition-[opacity,scale] duration-100 data-[shown=false]:scale-50 data-[shown=false]:opacity-0 motion-reduce:transition-none";
+  "absolute top-0 left-0 size-7 rounded-full rounded-bl-[4px] bg-switched-on-fill shadow-md ring-2 ring-background transition-[opacity,scale] duration-100 data-[shown=false]:scale-50 data-[shown=false]:opacity-0 motion-reduce:transition-none";
 
 function markNumber(marks: readonly SavedMark[], id: number | null): number {
   const index = id === null ? -1 : marks.findIndex((mark) => mark.id === id);
@@ -692,7 +692,7 @@ function MarkList({ listed, onOpen, onRemove }: { listed: readonly Listed[]; onO
             onClick={() => onOpen(mark)}
             className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 rounded-xl px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-ui-11 font-semibold tabular-nums text-primary-foreground">
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-switched-on-fill text-ui-11 font-semibold tabular-nums text-primary-foreground">
               {number}
             </span>
             <span className="flex min-w-0 flex-col">
@@ -707,7 +707,7 @@ function MarkList({ listed, onOpen, onRemove }: { listed: readonly Listed[]; onO
             aria-label={t("browser.annotate.remove")}
             title={t("browser.annotate.remove")}
             onClick={() => onRemove([mark.id])}
-            className="mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:text-neutral-400 dark:hover:text-white"
+            className="mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:text-neutral-400 dark:hover:text-white"
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3.5" />
           </button>
@@ -785,7 +785,7 @@ function AnnotateBar({
       data-annotate-chrome=""
       data-native-inset={besidePage ? "" : undefined}
       className={cn(
-        "pointer-events-auto absolute bottom-5 left-1/2 flex h-12 items-center gap-1 rounded-full pr-1.5 pl-2.5 text-ui-15",
+        "pointer-events-auto absolute bottom-5 left-1/2 flex h-12 items-center gap-1 rounded-md pr-1.5 pl-2.5 text-ui-15",
         SURFACE,
       )}
       style={{
@@ -821,7 +821,7 @@ function AnnotateBar({
         aria-expanded={shown}
         disabled={listed.length === 0}
         onClick={() => onListOpen(!shown)}
-        className="flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-neutral-700"
+        className="flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-neutral-700"
       >
         {t(count === 1 ? "browser.annotate.countOne" : "browser.annotate.countMany", { count })}
         {lost ? (
@@ -833,7 +833,7 @@ function AnnotateBar({
         <button
           type="button"
           onClick={() => onRemove(listed.map(({ mark }) => mark.id))}
-          className="h-9 cursor-pointer whitespace-nowrap rounded-full px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-700"
+          className="h-9 cursor-pointer whitespace-nowrap rounded-md px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-700"
         >
           {t("browser.annotate.clear")}
         </button>
@@ -842,7 +842,7 @@ function AnnotateBar({
         type="button"
         onClick={onSend}
         disabled={!canSend || (!typed && allLost)}
-        className="cursor-pointer whitespace-nowrap rounded-full bg-action px-3 py-2 font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
+        className="cursor-pointer whitespace-nowrap rounded-md bg-action px-3 py-2 font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
       >
         {t("browser.annotate.send")}
       </button>

@@ -848,7 +848,7 @@ export function UsageExamples({
           ) : null}
           {/* No model-auto-switch row: ModelAutoSwitchSection renders that setting just below. */}
           {cloudflareUrl ? (
-            <div className="flex min-w-0 items-center justify-between gap-2 rounded-full border border-border px-4 py-2">
+            <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border px-4 py-2">
               <div className="flex shrink-0 items-center gap-1.5">
                 <Switch
                   size="sm"
@@ -866,7 +866,7 @@ export function UsageExamples({
                         {/* Inline on the baseline, like a glyph after the label. */}
                         <button
                           type="button"
-                          className="ml-1.5 inline-flex align-baseline rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="ml-1.5 inline-flex align-baseline rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           aria-label={t("settings.apiKeys.secureHttpsHint")}
                         >
                           {/* Follows the UI font size, like the SettingsRow hint
@@ -888,7 +888,7 @@ export function UsageExamples({
                 type="button"
                 onClick={() => void copyUrl(cloudflareUrl)}
                 className={cn(
-                  "flex min-w-0 items-center gap-1 rounded-full px-1.5 py-1 text-ui-11 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "flex min-w-0 items-center gap-1 rounded-sm px-1.5 py-1 text-ui-11 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   !useTunnel && "opacity-50",
                 )}
                 title={cloudflareUrl}
@@ -958,7 +958,7 @@ export function UsageExamples({
                   if (agentsOnly) useSettingsDialogStore.getState().openDialog("agents");
                   else useSettingsDialogStore.getState().setActiveTab("agents");
                 }}
-                className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 {t("settings.apiKeys.openAgentsTab")}
                 <HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
@@ -971,7 +971,7 @@ export function UsageExamples({
                 aria-label={t("settings.agents.agentDocs", {
                   agent: agentDetails.name,
                 })}
-                className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-ui-11 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 {t("settings.agents.docs")}
                 <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
@@ -995,7 +995,7 @@ export function UsageExamples({
                 >
                   <SelectTrigger
                     aria-label={t("settings.agents.agent")}
-                    className="w-full rounded-full"
+                    className="w-full rounded-md"
                   >
                     <SelectValue>
                       <span className="flex min-w-0 items-center gap-2">
@@ -1016,7 +1016,7 @@ export function UsageExamples({
                             <AgentIcon {...details} />
                             <span className="truncate">{details.name}</span>
                             {detectedAgents.includes(id) ? (
-                              <span className="shrink-0 rounded-full bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
+                              <span className="shrink-0 rounded-md bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
                                 {t("settings.agents.quickstart.installed")}
                               </span>
                             ) : null}
@@ -1039,7 +1039,7 @@ export function UsageExamples({
             <button
               type="button"
               onClick={() => void copyAgent(agentCommand)}
-              className="absolute top-1.5 right-2 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="absolute top-1.5 right-2 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               aria-label={t("settings.apiKeys.copySnippet")}
             >
               <HugeiconsIcon

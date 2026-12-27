@@ -594,7 +594,7 @@ export function AuthForm({ mode }: AuthFormProps): ReactElement | null {
       {showSwitchLink && (
         <p className="text-center text-sm text-muted-foreground">
           {switchText}
-          <Link to={switchLinkTo} search={{ q }} className="text-primary hover:underline">
+          <Link to={switchLinkTo} search={{ q }} className="text-switched-on hover:underline">
             {switchLinkText}
           </Link>
         </p>

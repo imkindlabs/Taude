@@ -22,7 +22,7 @@ function PickerLoadMoreButton({
         disabled={disabled}
         onClick={onLoadMore}
         className={cn(
-          "btn-fill inline-flex h-7 items-center rounded-full px-3 text-ui-11 font-medium text-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+          "btn-fill inline-flex h-7 items-center rounded-md px-3 text-ui-11 font-medium text-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-50",
           PICKER_OPTION_FOCUS_VISIBLE_CLASS,
         )}
       >

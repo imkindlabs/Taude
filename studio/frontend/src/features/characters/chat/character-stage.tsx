@@ -77,7 +77,7 @@ function StagePanel({ threadId, cast }: { threadId: string | null; cast: Charact
         className={cn(
           "character-stage-figure relative min-h-0 animate-in fade-in-0 zoom-in-[0.985] duration-500 max-md:aspect-[2/3] max-md:h-full md:flex-1",
           // A cut-out stands beside the conversation instead of filling a tile.
-          cutout ? "overflow-visible" : "overflow-hidden rounded-[26px] bg-muted shadow-[0_24px_60px_-30px_rgb(0_0_0/0.6)]",
+          cutout ? "overflow-visible" : "overflow-hidden rounded-2xl bg-muted shadow-[0_24px_60px_-30px_rgb(0_0_0/0.6)]",
         )}
       >
         <button
@@ -119,11 +119,11 @@ function StagePanel({ threadId, cast }: { threadId: string | null; cast: Charact
               disabled={running}
               title={t("characters.chat.replyNow", { name: character.name })}
               aria-label={t("characters.chat.replyNow", { name: character.name })}
-              className="group/cast flex cursor-pointer items-center gap-2 rounded-full bg-muted/70 py-1 pl-1 pr-3 text-ui-13 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60 dark:bg-card"
+              className="group/cast flex cursor-pointer items-center gap-2 rounded-md bg-muted/70 py-1 pl-1 pr-3 text-ui-13 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60 dark:bg-card"
             >
               <Portrait
                 subject={character}
-                className="size-8 rounded-full text-[0.7rem] opacity-80 grayscale-[30%] transition-[opacity,filter] group-hover/cast:opacity-100 group-hover/cast:grayscale-0"
+                className="size-8 rounded-md text-[0.7rem] opacity-80 grayscale-[30%] transition-[opacity,filter] group-hover/cast:opacity-100 group-hover/cast:grayscale-0"
               />
               <span className="max-w-36 truncate max-md:hidden">{character.name}</span>
             </button>

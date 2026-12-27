@@ -105,7 +105,7 @@ export function WebUpdateBanner({
             <button
               type="button"
               onClick={dismiss}
-              className="absolute top-2.5 right-3 flex size-6 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
+              className="absolute top-2.5 right-3 flex size-6 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Dismiss update notification"
             >
               <svg
@@ -154,7 +154,7 @@ export function WebUpdateBanner({
               <Button
                 size="sm"
                 variant="ghost"
-                className="-ml-2 h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
+                className="-ml-2 h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-foreground"
                 onClick={() =>
                   setNotesVersion(notesOpen ? null : status.latestVersion)
                 }
@@ -168,7 +168,7 @@ export function WebUpdateBanner({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
+                  className="h-auto whitespace-nowrap rounded-md px-2.5 py-2 text-ui-13 font-medium text-foreground"
                   onClick={snooze}
                   data-testid="web-update-snooze-button"
                 >
@@ -177,7 +177,7 @@ export function WebUpdateBanner({
                 <Button
                   size="sm"
                   variant="primary"
-                  className="-mr-1 h-auto whitespace-nowrap rounded-full px-3 py-2 text-ui-13"
+                  className="-mr-1 h-auto whitespace-nowrap rounded-md px-3 py-2 text-ui-13"
                   onClick={handleCopyCommand}
                   data-testid="web-update-copy-button"
                 >

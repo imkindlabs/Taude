@@ -575,7 +575,7 @@ export function DatasetPreviewDialog({
           {loading && (
             <div className="py-24 flex flex-col items-center justify-center gap-3">
               <div className="rounded-xl corner-squircle bg-wash-5 p-4">
-                <Spinner className="size-5 text-primary" />
+                <Spinner className="size-5 text-switched-on" />
               </div>
               <p className="text-sm text-muted-foreground font-medium">
                 {isHfDataset

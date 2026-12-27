@@ -157,7 +157,7 @@ export function EngineVersionsSection({
             below={
               latest ? (
                 <span
-                  className="text-xs font-medium text-primary"
+                  className="text-xs font-medium text-switched-on"
                   data-testid={`engine-${row.key}-available`}
                 >
                   {t("settings.about.engines.available", { version: latest })}

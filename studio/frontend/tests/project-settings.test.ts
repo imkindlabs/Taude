@@ -23,7 +23,7 @@ test("turning a server off pins the project's set, and all on again follows Sett
 test("Edit can open on the folder, and closing forgets it", () => {
   const { getState } = useProjectSettingsDialogStore;
   openProjectSettings("p1", true);
-  assert.deepEqual(getState(), { projectId: "p1", showFolder: true });
+  assert.deepEqual(getState(), { projectId: "p1", showFolder: true, writeInstructions: false });
   closeProjectSettings();
-  assert.deepEqual(getState(), { projectId: null, showFolder: false });
+  assert.deepEqual(getState(), { projectId: null, showFolder: false, writeInstructions: false });
 });

@@ -355,7 +355,7 @@ export function PickerShell({
                 tab === PICKER_TAB.hub ? placeholder.hub : placeholder.device
               }
               aria-label={t("picker.searchAriaLabel", { noun })}
-              className="field-soft h-9 rounded-full border-0 pl-9 text-ui-12p5 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="field-soft h-9 rounded-md border-0 pl-9 text-ui-12p5 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
             {tab === PICKER_TAB.hub && isHubLoading && (
               <Spinner className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -391,7 +391,7 @@ export function PickerShell({
                     tab === PICKER_TAB.hub ? Search01Icon : FolderSearchIcon
                   }
                   strokeWidth={1.75}
-                  className="size-3.5 shrink-0 text-primary"
+                  className="size-3.5 shrink-0 text-switched-on"
                 />
                 <span className="flex min-w-0 flex-1 flex-col leading-tight">
                   <span className="truncate font-medium text-foreground">

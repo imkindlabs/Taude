@@ -204,7 +204,7 @@ export function RecentDictationsView({
               ? t("settings.voice.recents.backToRecents")
               : t("settings.voice.recents.backToVoice")
           }
-          className="settings-back-button inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="settings-back-button inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4 rtl:rotate-180" />
         </button>
@@ -404,7 +404,7 @@ export function RecentDictationsView({
                         onClick={() => onSelect(dictation.id)}
                         aria-label={t("settings.voice.recents.view")}
                         title={t("settings.voice.recents.view")}
-                        className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <HugeiconsIcon
                           icon={ViewIcon}
@@ -420,7 +420,7 @@ export function RecentDictationsView({
                       }}
                       aria-label={t("settings.voice.recents.copy")}
                       title={t("settings.voice.recents.copy")}
-                      className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <HugeiconsIcon
                         icon={Copy01Icon}
@@ -438,7 +438,7 @@ export function RecentDictationsView({
                       }
                       aria-label={t("settings.voice.recents.delete")}
                       title={t("settings.voice.recents.delete")}
-                      className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <HugeiconsIcon
                         icon={TrashIcon}

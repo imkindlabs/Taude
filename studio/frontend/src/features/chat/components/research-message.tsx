@@ -107,9 +107,9 @@ export function ResearchMessage(): ReactElement | null {
         <button
           type="button"
           onClick={() => openResearchRun(run)}
-          className="mb-3 flex items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mb-3 flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span className="flex size-5 items-center justify-center rounded-full bg-switched-on/10 text-switched-on">
             {failed ? (
               <HugeiconsIcon icon={Alert02Icon} className="size-3" />
             ) : (
@@ -121,7 +121,7 @@ export function ResearchMessage(): ReactElement | null {
               ? `Deep research failed · ${sourceCount} sources`
               : `Deep research completed · ${sourceCount} sources`}
           </span>
-          <span className="text-primary">View activity</span>
+          <span className="text-switched-on">View activity</span>
         </button>
         <MarkdownPreview
           markdown={run.report}
@@ -154,7 +154,7 @@ export function ResearchMessage(): ReactElement | null {
       <div className="flex items-start gap-3">
         <span
           className={cn(
-            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-sm bg-primary/10 text-primary",
+            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-sm bg-switched-on/10 text-switched-on",
             failed && "bg-destructive/10 text-destructive",
           )}
         >

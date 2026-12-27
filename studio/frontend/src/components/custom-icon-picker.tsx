@@ -113,7 +113,7 @@ export function CustomIconPicker({
             type="button"
             aria-label="Icon options"
             title="Icon options"
-            className="absolute top-[85.36%] left-[85.36%] flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.2*var(--contrast-wash-gain,1)))]"
+            className="absolute top-[85.36%] left-[85.36%] flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.2*var(--contrast-wash-gain,1)))]"
           >
             <HugeiconsIcon
               icon={Edit03Icon}
@@ -131,7 +131,7 @@ export function CustomIconPicker({
             <span className="whitespace-nowrap text-ui-11 font-medium uppercase tracking-wide text-muted-foreground">
               Icon shape
             </span>
-            <div className="hub-tab-toggle flex h-8 shrink-0 items-center rounded-full">
+            <div className="hub-tab-toggle flex h-8 shrink-0 items-center rounded-md">
               {SHAPES.map((option) => (
                 <button
                   key={option.value}
@@ -139,7 +139,7 @@ export function CustomIconPicker({
                   onClick={() => onShape(option.value)}
                   aria-pressed={shape === option.value}
                   className={cn(
-                    "relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-ui-13 font-medium transition-colors",
+                    "relative inline-flex h-8 items-center justify-center rounded-md px-3.5 text-ui-13 font-medium transition-colors",
                     shape === option.value
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -158,7 +158,7 @@ export function CustomIconPicker({
               type="button"
               variant="outline"
               onClick={() => inputRef.current?.click()}
-              className="w-fit gap-2 rounded-full text-sm"
+              className="w-fit gap-2 rounded-md text-sm"
             >
               <HugeiconsIcon
                 icon={Upload01Icon}
@@ -174,7 +174,7 @@ export function CustomIconPicker({
               disabled={src === null}
               aria-label="Use the default icon"
               title="Use the default icon"
-              className="size-9 shrink-0 rounded-full p-0 text-muted-foreground"
+              className="size-9 shrink-0 rounded-md p-0 text-muted-foreground"
             >
               <HugeiconsIcon
                 icon={TrashIcon}

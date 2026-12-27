@@ -8,7 +8,7 @@ import { readSrc } from "./helpers/kit.ts";
 
 const css = readSrc("index.css");
 
-test("Chat with files: tighter open padding, a pill once collapsed to its header", () => {
+test("Chat with files: tighter open padding, one row once collapsed to its header", () => {
   assert.match(
     css,
     /\.unsloth-files-panel \{[^}]*@apply [^;]*\brounded-2xl px-4 pt-2 pb-4;/,
@@ -19,7 +19,7 @@ test("Chat with files: tighter open padding, a pill once collapsed to its header
   );
   assert.match(
     css,
-    /\.unsloth-files-panel\[data-collapsed="true"\]:not\(:has\(\.unsloth-files-panel-strip > \*\)\) \{\s*@apply rounded-full;/,
+    /\.unsloth-files-panel\[data-collapsed="true"\]:not\(:has\(\.unsloth-files-panel-strip > \*\)\) \{\s*@apply rounded-md;/,
   );
 });
 

@@ -157,7 +157,7 @@ function YourAssistants({ assistants, onImport }: { assistants: Character[] | nu
       title={t("settings.assistants.yoursSection")}
       description={t("settings.assistants.yoursSectionDescription")}
       action={
-        <Button size="sm" variant="outline" className="rounded-full" onClick={onImport}>
+        <Button size="sm" variant="outline" className="rounded-md" onClick={onImport}>
           <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.75} className="size-3.5" />
           {t("settings.assistants.import")}
         </Button>
@@ -165,7 +165,7 @@ function YourAssistants({ assistants, onImport }: { assistants: Character[] | nu
     >
       {assistants === null ? null : assistants.length === 0 ? (
         <SettingsRow label={t("settings.assistants.none")} description={t("settings.assistants.noneDescription")}>
-          <Button size="sm" variant="outline" className="rounded-full" onClick={() => open()}>
+          <Button size="sm" variant="outline" className="rounded-md" onClick={() => open()}>
             {t("settings.assistants.openLibrary")}
           </Button>
         </SettingsRow>
@@ -180,7 +180,7 @@ function YourAssistants({ assistants, onImport }: { assistants: Character[] | nu
               <Button
                 size="icon"
                 variant="ghost"
-                className="size-8 rounded-full"
+                className="size-8 rounded-md"
                 aria-label={t("settings.assistants.exportOne", { name: assistant.name })}
                 title={t("settings.assistants.export")}
                 onClick={() => void exportCharacter(assistant, "json", t)}
@@ -190,7 +190,7 @@ function YourAssistants({ assistants, onImport }: { assistants: Character[] | nu
               <Button
                 size="sm"
                 variant="outline"
-                className="rounded-full"
+                className="rounded-md"
                 aria-label={t("characters.assistants.settingsTitle", { name: assistant.name })}
                 onClick={() => open(assistant.id)}
               >
