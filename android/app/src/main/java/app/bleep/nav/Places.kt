@@ -13,7 +13,13 @@ data class Place(val tab: String, val kind: String = START, val id: String = "",
         const val CHAT = "chat"
         const val PROJECT = "project"
         const val SETTINGS = "settings"
+
+        /** A chat that is written down nowhere, before it begins. */
+        const val PRIVATE = "private"
+        fun isPrivate(id: String) = id == PRIVATE || id.startsWith("$PRIVATE-")
     }
+
+    val private get() = isPrivate(id)
 
     fun sameAs(other: Place) = tab == other.tab && kind == other.kind && id == other.id
 }
@@ -61,6 +67,9 @@ data class Places(val list: List<Place>, val at: Int = 0) {
         if (kept.isEmpty()) kept += Place(now.tab)
         return Places(kept, here.coerceIn(0, kept.lastIndex))
     }
+
+    /** What may be written down: a private chat is not even remembered as a place. */
+    fun kept(): Places = list.filter { it.private }.fold(this) { all, place -> all.forget(place.id) }
 
     companion object {
         const val MOST = 60

@@ -110,6 +110,9 @@ data class ThreadHead(
     val full: Boolean = false,
     val search: Boolean? = null,
     val project: ThreadProject? = null,
+    val private: Boolean = false,
+    /** The connected apps it uses. Null goes by what is usual on the computer. */
+    val connectors: List<String>? = null,
 )
 
 @Immutable
@@ -195,6 +198,8 @@ data class Model(
     val context: Long? = null,
     val from: String? = null,
     val kind: String? = null,
+    /** Behind a connection, but on the computer itself or on the same network. */
+    val near: Boolean = false,
     /** It can look at pictures. */
     val sees: Boolean = false,
     /** The stops of its effort bar, lowest first. Empty when there is nothing to choose. */
@@ -293,6 +298,8 @@ data class Turn(
     /** The message this is a changed version of. Its pictures, files and quotes go along. */
     val replaces: String? = null,
     val wait: Boolean = false,
+    val private: Boolean = false,
+    val connectors: List<String>? = null,
 )
 
 @Serializable

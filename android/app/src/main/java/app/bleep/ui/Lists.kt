@@ -133,6 +133,17 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place) {
     val row = rowOf(home, place.id)
     val title = talk.head?.title ?: row?.title ?: place.title
     val may = remote?.mayWrite == true
+    if (place.private) return Sheet(layer, "Private chat") {
+        Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp)) {
+            Group {
+                Line("Keep this chat", detail = "It moves to your chats, on your computer", icon = Icons.Download, onClick = { layer.close(); app.keepPrivate(place.id) }, enabled = talk.run == null && talk.messages.isNotEmpty())
+                Line("End it now", detail = "Nothing of it is left", icon = Icons.Bin, color = look.warn, value = "", onClick = { layer.close(); app.endPrivate(place.id) })
+            }
+            val model = talk.head?.model
+            if (!model.isNullOrBlank()) Words("Answered by ${modelName(model)}", Modifier.padding(horizontal = 8.dp), Type.note, look.soft)
+        }
+        SheetEnd()
+    }
     Sheet(layer, title.ifBlank { "New chat" }) {
         Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp)) {
             talk.head?.project?.let { project ->

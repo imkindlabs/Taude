@@ -59,9 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -108,6 +108,8 @@ object Seen {
 
     suspend fun bytes(app: Hub, remote: Remote, src: String): ByteArray = withContext(Dispatchers.IO) {
         val name = MessageDigest.getInstance("SHA-256").digest("${remote.id}$src".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
+        // Of a private chat nothing is kept, not even for a moment.
+        if ("/threads/${Place.PRIVATE}-" in src) return@withContext remote.bytes(src).body
         val file = File(File(app.app.cacheDir, "seen").apply { mkdirs() }, name)
         if (file.exists()) return@withContext file.readBytes().also { file.setLastModified(System.currentTimeMillis()) }
         remote.bytes(src).body.also { raw ->

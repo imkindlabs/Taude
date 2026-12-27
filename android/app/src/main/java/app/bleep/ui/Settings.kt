@@ -165,6 +165,18 @@ private fun TabsPage(app: Hub, settings: Settings) {
     if (rest.isNotEmpty()) Group(title = "Not in the bar") {
         rest.forEach { tab -> Line(tabName(tab), icon = tabIcon(tab), value = "", onClick = { feel.tick(); keep(chosen + tab) }, end = { Sign(Icons.Plus, color = look.blue) }) }
     }
+    Group(title = "When Bleep starts") {
+        val box = rememberAnchor()
+        Line("Open", value = settings.first?.let(::tabName) ?: "Where I left it", modifier = Modifier.anchor(box), onClick = {
+            app.stage.open { layer ->
+                Window(layer, box.bounds, 220.dp, "What opens first") {
+                    (listOf(null) + Tabs.ALL).forEach { tab ->
+                        WindowRow(tab?.let(::tabName) ?: "Where I left it", { feel.tick(); app.set { it.copy(first = tab) }; layer.close() }, icon = tab?.let(::tabIcon) ?: Icons.Clock, chosen = settings.first == tab)
+                    }
+                }
+            }
+        })
+    }
     Group { SwitchLine("Hide the bar in a chat", settings.roomyChats, { on -> app.set { it.copy(roomyChats = on) } }, "More room to read. Back and the menu still work.", Icons.Expand) }
 }
 

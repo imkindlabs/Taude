@@ -377,6 +377,8 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
                 Words("Goes when your computer is back", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
                 Tap("Take back") { app.takeBack(out.turn.messageId) }
             }
+            // A private chat has nowhere on the computer to wait, so it waits here.
+            Place.isPrivate(out.thread) && talkOf(app.remote.collectAsStateWithLifecycle().value, out.thread).run != null -> Words("Goes when the answer is done", style = Type.note, color = look.soft)
             else -> Words("Sending", style = Type.note, color = look.soft)
         }
     }
@@ -607,7 +609,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
             if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
             Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(context, message.id, message.text) }, value = "")
-            if (remote?.mayWrite == true) Line("Go on in a new chat from here", icon = Icons.Fork, value = "", onClick = {
+            if (remote?.mayWrite == true && !place.private) Line("Go on in a new chat from here", icon = Icons.Fork, value = "", onClick = {
                 layer.close()
                 app.act {
                     val made = remote?.fork(place.id, message.id) ?: return@act
@@ -682,6 +684,7 @@ object Speaker {
 
 @Composable
 fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
+    if (place.private) return TwoLines("Private chat", trouble ?: "Not kept anywhere") { app.stage.open { ChatMenu(app, it, place) } }
     val remote by app.remote.collectAsStateWithLifecycle()
     val head = talkOf(remote, place.id).head
     val row = rowOf(home, place.id)
@@ -693,6 +696,11 @@ fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
 
 @Composable
 fun ChatActions(app: Hub, place: Place, home: Home) {
+    if (place.private) {
+        IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
+        Spacer(Modifier.width(2.dp))
+        return IconButton(Icons.Cross, "End the private chat", { endAsking(app, place.id) }, fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
+    }
     val remote by app.remote.collectAsStateWithLifecycle()
     val talk = talkOf(remote, place.id)
     val choice = choiceFor(app, place, talk)
@@ -717,6 +725,12 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
     }
     IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.knob, shape = joined(first = used == null || size == null || size <= 0, last = true), size = KEY, iconSize = 22.dp)
 }
+
+@Composable
+private fun EndQuestion(app: Hub, layer: Layer, id: String) =
+    Question(layer, "End this private chat?", "Nothing of it is left, here or on your computer. To have it later, keep it as a normal chat first.", "End it", { app.endPrivate(id) }, warn = true)
+
+private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
 @Composable
 private fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {

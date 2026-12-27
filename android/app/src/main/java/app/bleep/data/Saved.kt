@@ -15,6 +15,8 @@ data class Settings(
     val haptics: Boolean = true,
     /** Hides the bar in an open chat, for more room. */
     val roomyChats: Boolean = false,
+    /** The tab a freshly started app opens; null is wherever it was left. */
+    val first: String? = null,
     val lock: Boolean = false,
     /** A message written while the model works: wait for the end, or stop it and go first. */
     val sendAtOnce: Boolean = false,
@@ -36,6 +38,8 @@ data class Settings(
     val effort: String? = null,
     val mode: String = "auto",
     val search: Boolean = false,
+    /** The connected apps a new chat may use; null goes by the computer. */
+    val connectors: List<String>? = null,
     val project: String? = null,
     /** How the list of sessions is grouped: date, status, project or none. */
     val group: String = "date",

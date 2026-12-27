@@ -30,6 +30,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,7 +49,9 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -67,11 +70,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,6 +101,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -321,7 +330,7 @@ private fun PageBody(app: Hub, place: Place, home: Home) {
         place.tab == Tabs.CODE -> CodePage(app, home, place)
         place.tab == Tabs.IMAGES -> ImagesPage(app)
         place.tab == Tabs.FILES -> FilesPage(app)
-        else -> ChatStart()
+        else -> if (place.private) PrivateStart(app, place) else ChatStart()
     }
 }
 
@@ -334,6 +343,31 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
         val top by androidx.compose.animation.core.animateDpAsState(free * 0.45f - 43.dp, spring(0.9f, 300f), label = "mascot")
         Mascot("idle", 85.dp, Modifier.align(Alignment.TopCenter).offset(y = top), restAfterMs = 20_000)
     }
+}
+
+/** The mascot without his colour, and what a private chat is in two sentences. */
+@Composable
+private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val choice = choiceFor(app, place, talkOf(remote, place.id))
+    val room = maxHeight - under
+    Column(
+        Modifier.fillMaxWidth().height(room.coerceAtLeast(0.dp)).verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 20.dp),
+        Arrangement.Center, Alignment.CenterHorizontally,
+    ) {
+        if (room > 300.dp) Mascot("idle", 85.dp, Modifier.padding(bottom = 22.dp).drained(), restAfterMs = 20_000)
+        Words("Private chat", Modifier.semantics { heading() }, Type.head, align = TextAlign.Center)
+        Words("Nothing of it is written down, on this phone or on your computer. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
+        // The one thing private can't mean here, said before anything is typed.
+        if (choice.away) Words("${choice.name} runs on a company's computers. They still get what you write.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
+    }
+}
+
+/** Without colour. */
+private fun Modifier.drained() = drawWithCache {
+    val paint = androidx.compose.ui.graphics.Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
+    onDrawWithContent { drawIntoCanvas { it.saveLayer(Rect(Offset.Zero, size), paint); drawContent(); it.restore() } }
 }
 
 // --- The header --------------------------------------------------------------------------------------
@@ -530,7 +564,16 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
         place.kind == Place.CHAT -> ChatActions(app, place, home)
         !linked || place.kind == Place.SETTINGS -> {}
         place.tab == Tabs.CODE -> CodeActions(app)
-        place.tab == Tabs.CHAT -> IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 22.dp)
+        place.tab == Tabs.CHAT -> {
+            IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
+            Spacer(Modifier.width(2.dp))
+            val inside = place.private
+            IconButton(
+                if (inside) Icons.Cross else Icons.Private, if (inside) "Leave the private chat" else "Private chat",
+                { if (inside) app.endPrivate(place.id) else app.go(Place(Tabs.CHAT, id = Place.PRIVATE)) },
+                fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp,
+            )
+        }
         place.tab == Tabs.IMAGES -> ImagesActions(app)
     }
 }

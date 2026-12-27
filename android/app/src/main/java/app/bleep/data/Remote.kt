@@ -3,25 +3,26 @@
 
 package app.bleep.data
 
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.coroutineScope
 import app.bleep.line.Answer
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
 import app.bleep.line.NotLinked
 import app.bleep.line.NotReached
 import app.bleep.line.Refused
+import app.bleep.nav.Place
 import java.net.URLEncoder
 import java.util.Base64
 import kotlin.math.min
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -121,7 +122,7 @@ class Remote(
     override fun talk(thread: String): StateFlow<Talk> = talkState(thread).asStateFlow()
 
     private fun talkState(thread: String): MutableStateFlow<Talk> = synchronized(talks) {
-        talks.getOrPut(thread) { MutableStateFlow(files.read<SavedTalk>("talk-$id-$thread")?.talk() ?: Talk()) }
+        talks.getOrPut(thread) { MutableStateFlow((if (Place.isPrivate(thread)) null else files.read<SavedTalk>("talk-$id-$thread")?.talk()) ?: Talk()) }
     }
 
     override suspend fun watchTalk(thread: String) {
@@ -138,7 +139,7 @@ class Remote(
         } finally {
             val now = talk.value
             if (now.deleted) files.delete("talk-$id-$thread")
-            else if (now.head != null) runCatching { files.write("talk-$id-$thread", SavedTalk(now)) }
+            else if (now.head != null && !Place.isPrivate(thread)) runCatching { files.write("talk-$id-$thread", SavedTalk(now)) }
         }
     }
 
@@ -263,6 +264,9 @@ class Remote(
     /** A new chat that begins like this one, up to [message]. */
     suspend fun fork(thread: String, message: String): Forked =
         ask("POST", "/api/linked/threads/${thread.inPath()}/fork", body { put("messageId", message); put("newThreadId", java.util.UUID.randomUUID().toString()) })
+
+    /** A private chat that is wanted after all goes on as a normal one, under a new id. */
+    suspend fun keep(thread: String): Forked = ask("POST", "/api/linked/threads/${thread.inPath()}/keep")
 
     suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
     suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }

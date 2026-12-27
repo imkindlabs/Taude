@@ -3,7 +3,6 @@
 
 package app.bleep
 
-import kotlinx.coroutines.delay
 import android.app.Application
 import android.content.Intent
 import android.graphics.Bitmap
@@ -19,17 +18,18 @@ import app.bleep.data.DraftFile
 import app.bleep.data.DraftPicture
 import app.bleep.data.Files
 import app.bleep.data.Home
-import app.bleep.data.isConnection
-import app.bleep.data.settle
 import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
 import app.bleep.data.Row
 import app.bleep.data.Settings
 import app.bleep.data.Source
+import app.bleep.data.Started
 import app.bleep.data.Tabs
 import app.bleep.data.Turn
 import app.bleep.data.body
+import app.bleep.data.isConnection
+import app.bleep.data.settle
 import app.bleep.line.Box
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
@@ -53,6 +53,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -152,9 +153,9 @@ class Hub(val app: Application) {
             remote.flatMapLatest { it?.home ?: flowOf(Home()) }.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
-        scope.launch { walked.drop(1).debounce(400).collect { write("places", it) } }
-        scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filterValues { draft -> !draft.empty }) } }
-        scope.launch { sending.drop(1).debounce(100).collect { write("outgoing", it) } }
+        scope.launch { walked.drop(1).debounce(400).collect { write("places", it.kept()) } }
+        scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filter { (key, draft) -> !draft.empty && !Place.isPrivate(key) }) } }
+        scope.launch { sending.drop(1).debounce(100).collect { write("outgoing", it.filter { out -> !Place.isPrivate(out.thread) }) } }
         scope.launch {
             remote.flatMapLatest { it?.reach ?: flowOf(Reach.AWAY) }.collectLatest { reach ->
                 if (reach == Reach.HERE) sending.value.filter { it.waiting }.forEach { launch { deliver(it) } }
@@ -265,6 +266,7 @@ class Hub(val app: Application) {
     // --- Moving around -------------------------------------------------------------------------------
 
     private fun readPlaces(): Places {
+        savedSettings.value.first?.let { return Places.start(it) }
         val saved = files.read<Places>("places") ?: return Places.start(Tabs.CHAT)
         return if (saved.list.isEmpty() || saved.at !in saved.list.indices) Places.start(Tabs.CHAT) else saved
     }
@@ -290,7 +292,7 @@ class Hub(val app: Application) {
 
     // --- Drafts --------------------------------------------------------------------------------------
 
-    fun draftKey(place: Place) = if (place.kind == Place.CHAT) place.id else place.tab
+    fun draftKey(place: Place) = if (place.kind == Place.CHAT || place.private) place.id else place.tab
     fun draft(key: String) = drafts.value[key] ?: Draft()
 
     /** [typed]: the text came from the box itself. */
@@ -360,7 +362,7 @@ class Hub(val app: Application) {
         val draft = draft(key)
         val message = freshId()
         val fresh = place.kind != Place.CHAT
-        val thread = if (fresh) threadIdFor(message) else place.id
+        val thread = if (!fresh) place.id else if (place.private) "${Place.PRIVATE}-${threadIdFor(message)}" else threadIdFor(message)
         val set = settings.value
         val turn = more(
             Turn(
@@ -368,13 +370,16 @@ class Hub(val app: Application) {
                 quotes = draft.quotes, wait = true,
                 projectId = if (fresh && place.tab == Tabs.CODE) set.project else null,
                 model = if (fresh) set.model else picks.value[thread], effort = if (fresh) set.effort else null,
-                mode = if (fresh) set.mode else null, search = if (fresh) set.search else null,
+                mode = if (fresh) set.mode else null, search = if (fresh) set.search else null, private = place.private,
+                connectors = if (fresh) set.connectors else null,
             ),
         )
         val out = Outgoing(turn, thread, draft, System.currentTimeMillis(), atOnce = atOnce)
         sending.update { it + out }
         draft(key) { Draft() }
-        if (fresh) go(Place(place.tab, Place.CHAT, thread, draft.text.trim().lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
+        // Its empty page is not a place to come back to.
+        if (place.private) { if (fresh) walked.update { it.replace(Place(place.tab, Place.CHAT, thread, "Private chat")) } }
+        else if (fresh) go(Place(place.tab, Place.CHAT, thread, draft.text.trim().lineSequence().firstOrNull().orEmpty().take(60).ifBlank { "New chat" }))
         scope.launch { deliver(out) }
         return thread
     }
@@ -437,7 +442,7 @@ class Hub(val app: Application) {
                     out.draft.pictures.map { Attached(it.name, it.type, data = Base64.getEncoder().encodeToString(File(it.file).readBytes())) } +
                         out.draft.files.map { Attached(it.name, it.type, text = it.text) }
                 }
-                val began = source.send(out.turn.copy(attachments = attached, model = modelFor(out, source)))
+                val began = sendIn(source, out, out.turn.copy(attachments = attached, model = modelFor(out, source)))
                 change(id) { it.copy(sent = true) }
                 if (began.waiting && out.atOnce) source.sendNow(out.thread, listOf(id))
                 out.turn.model?.let { model -> picks.update { all -> if (all[out.thread] == model) all - out.thread else all } }
@@ -466,6 +471,38 @@ class Hub(val app: Application) {
     /** The model a new chat would get, by its name; null is the one that runs on the computer. */
     fun modelForNew(source: Source): String? =
         source.models.value.settle(settings.value.model, source.home.value.model ?: source.models.value.now, fresh = true)?.id
+
+    /** A private chat has no list on the computer to wait in, so its next message waits here. */
+    private suspend fun sendIn(source: Source, out: Outgoing, turn: Turn): Started {
+        while (true) {
+            try {
+                return source.send(turn)
+            } catch (no: Refused) {
+                if (no.code != "busy" || !Place.isPrivate(out.thread)) throw no
+                val talk = source.talk(out.thread)
+                if (out.atOnce) talk.value.run?.let { source.stop(out.thread, it) }
+                kotlinx.coroutines.withTimeoutOrNull(5_000) { talk.first { it.run == null } }
+                delay(200)
+            }
+        }
+    }
+
+    // --- Private chats -------------------------------------------------------------------------------
+
+    /** Gone from the computer at once, and from this phone, which never wrote it down. */
+    fun endPrivate(id: String) {
+        val source = remote.value
+        draft(id) { Draft() }
+        sending.update { all -> all.filter { it.thread != id } }
+        if (walked.value.list.all { it.id == id }) walked.value = Places.start(Tabs.CHAT) else forgetPlace(id)
+        if (id != Place.PRIVATE) scope.launch { runCatching { source?.delete(id) } }
+    }
+
+    fun keepPrivate(id: String) = act {
+        val made = remote.value?.keep(id) ?: return@act
+        walked.update { all -> all.copy(list = all.list.map { if (it.id == id) Place(it.tab, Place.CHAT, made.threadId, made.title) else it }) }
+        stage.say("Kept. It is in your chats now")
+    }
 
     /** The picked model when it can still answer, and the running one when it can't. */
     private fun modelFor(out: Outgoing, source: Source): String? {
