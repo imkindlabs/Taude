@@ -9049,7 +9049,7 @@ export const de = {
       medium: "Mittel",
       high: "Hoch",
       max: "Max.",
-      extraHigh: "Sehr hoch",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Favoriten",

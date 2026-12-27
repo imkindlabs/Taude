@@ -8983,7 +8983,7 @@ export const ru = {
       medium: "Среднее",
       high: "Высокое",
       max: "Макс.",
-      extraHigh: "Очень высокое",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Избранное",

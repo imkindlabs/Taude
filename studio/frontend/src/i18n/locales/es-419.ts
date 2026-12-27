@@ -9451,7 +9451,7 @@ export const es419 = {
       medium: "Medio",
       high: "Alto",
       max: "Máximo",
-      extraHigh: "Muy alto",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Favoritos",

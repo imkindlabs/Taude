@@ -9196,7 +9196,7 @@ export const sv = {
       medium: "Medel",
       high: "Hög",
       max: "Max",
-      extraHigh: "Extra hög",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Favoriter",

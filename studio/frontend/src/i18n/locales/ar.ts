@@ -8937,7 +8937,7 @@ export const ar = {
       medium: "متوسط",
       high: "مرتفع",
       max: "أقصى",
-      extraHigh: "مرتفع جدًا",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "المفضلة",

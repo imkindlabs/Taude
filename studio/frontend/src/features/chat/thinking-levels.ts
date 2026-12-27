@@ -41,7 +41,7 @@ export function closestThinkingLevel(
 
 export function thinkingLevelLabel(level: ThinkingLevel): string {
   return level === "xhigh"
-    ? "Extra High"
+    ? "xHigh"
     : level.charAt(0).toUpperCase() + level.slice(1);
 }
 

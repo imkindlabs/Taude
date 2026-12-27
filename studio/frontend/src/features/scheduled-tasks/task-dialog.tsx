@@ -437,7 +437,7 @@ function levelLabel(level: TaskReasoningEffort, modelId: string | undefined): st
     const normalized = modelId?.trim().toLowerCase() ?? "";
     return normalized.startsWith("claude-opus-4-6") || normalized.startsWith("claude-sonnet-4-6")
       ? "Max"
-      : "Extra High";
+      : "xHigh";
   }
   return level.charAt(0).toUpperCase() + level.slice(1);
 }

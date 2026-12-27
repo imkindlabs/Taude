@@ -8961,7 +8961,7 @@ export const zhTW = {
       medium: "中",
       high: "高",
       max: "最大",
-      extraHigh: "極高",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "我的最愛",

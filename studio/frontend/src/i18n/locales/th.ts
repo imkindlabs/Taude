@@ -9055,7 +9055,7 @@ export const th = {
       medium: "ปานกลาง",
       high: "สูง",
       max: "สูงสุด",
-      extraHigh: "สูงพิเศษ",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "รายการโปรด",

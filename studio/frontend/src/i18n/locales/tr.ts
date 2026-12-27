@@ -9346,7 +9346,7 @@ export const tr = {
       medium: "Orta",
       high: "Yüksek",
       max: "Maks.",
-      extraHigh: "Çok yüksek",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Sık Kullanılanlar",

@@ -9381,7 +9381,7 @@ export const en = {
       medium: "Medium",
       high: "High",
       max: "Max",
-      extraHigh: "Extra High",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Favorites",

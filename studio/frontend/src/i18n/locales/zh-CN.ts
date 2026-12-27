@@ -8787,7 +8787,7 @@ export const zhCN = {
       medium: "中",
       high: "高",
       max: "最大",
-      extraHigh: "超高",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "收藏",

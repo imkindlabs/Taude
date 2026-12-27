@@ -189,7 +189,7 @@ test("the effort ladder leads with Off when thinking can be turned off", () => {
   assert.equal(sliderValue(false, "high", true), OFF_LEVEL);
   assert.equal(sliderValue(true, "none", true), OFF_LEVEL);
   assert.equal(sliderValue(true, "high", true), "high");
-  assert.equal(effortLabel("xhigh"), "Extra High");
+  assert.equal(effortLabel("xhigh"), "xHigh");
   assert.equal(effortLabel("xhigh", "claude-opus-4-6-20260101"), "Max");
 });
 

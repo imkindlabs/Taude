@@ -8889,7 +8889,7 @@ export const ko = {
       medium: "보통",
       high: "높음",
       max: "최대",
-      extraHigh: "매우 높음",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "즐겨찾기",

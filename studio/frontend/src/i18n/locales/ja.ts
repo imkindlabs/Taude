@@ -8850,7 +8850,7 @@ export const ja = {
       medium: "中",
       high: "高",
       max: "最大",
-      extraHigh: "非常に高",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "お気に入り",

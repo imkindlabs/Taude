@@ -9058,7 +9058,7 @@ export const fr = {
       medium: "Moyen",
       high: "Élevé",
       max: "Max",
-      extraHigh: "Très élevé",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Favoris",

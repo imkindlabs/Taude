@@ -9351,7 +9351,7 @@ export const vi = {
       medium: "Trung bình",
       high: "Cao",
       max: "Tối đa",
-      extraHigh: "Rất cao",
+      extraHigh: "xHigh",
     },
     tabs: {
       favorites: "Yêu thích",
