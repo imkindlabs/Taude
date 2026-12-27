@@ -69,7 +69,7 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
         if ((tool == "terminal" || tool == "python") && INTERNET.containsMatchIn(text)) add("Uses the internet")
         if (tool == "web_search" || tool.startsWith("mcp__") || tool == "github") add("Uses the internet")
     }
-    return Wish(text.trim().ifEmpty { tool }, language, word("description").ifBlank { null } ?: word("path").ifBlank { null }?.takeIf { tool == "edit_file" }, dangers, notes)
+    return Wish(text.trim().ifEmpty { tool }, language, word("description").ifBlank { null } ?: word("path").takeIf { path -> tool == "edit_file" && path.any { it == '/' || it == '\\' } }, dangers, notes)
 }
 
 /** A change to a file as removed and added lines. */
@@ -148,7 +148,7 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
         }
         Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(2.dp)) {
             wish.dangers.forEach { Words(it, style = Type.note, color = colors.warn) }
-            val quiet = listOfNotNull(where?.let { "Runs in $it" }) + wish.notes
+            val quiet = listOfNotNull(where?.let { if (ask.tool == "edit_file") "In $it" else "Runs in $it" }) + wish.notes
             if (quiet.isNotEmpty()) Words(quiet.joinToString(" · "), style = Type.note, color = colors.soft)
             problem?.let { Words(it, style = Type.note, color = colors.warn) }
         }

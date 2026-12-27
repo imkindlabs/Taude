@@ -3,6 +3,8 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
@@ -320,7 +322,7 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
 // --- The header --------------------------------------------------------------------------------------
 
 @Composable
-private fun Header(app: Hub, places: Places, home: Home, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(56.dp)) {
+private fun Header(app: Hub, places: Places, home: Home, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(headerHeight())) {
     val roomy = maxWidth >= 380.dp
     Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val outerLeft = RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp, topEnd = 4.dp, bottomEnd = 4.dp)
@@ -393,6 +395,10 @@ fun tabIcon(tab: String): ImageVector = when (tab) {
     Tabs.COMPUTER -> Icons.Computer
     else -> Icons.Chat
 }
+
+/** Two lines fit in it at any size of letters. */
+@Composable
+private fun headerHeight(): Dp = with(LocalDensity.current) { maxOf(56.dp, Type.title.lineHeight.toDp() + Type.tiny.lineHeight.toDp() + 8.dp) }
 
 @Composable
 private fun HeaderTitle(app: Hub, place: Place, home: Home) {
@@ -506,15 +512,19 @@ private fun NeedsYou(app: Hub, place: Place, home: Home) {
     val row = last ?: return
     if (shown == 0f) return
     Row(
-        Modifier.fillMaxWidth().height(58.dp * shown).graphicsLayer { alpha = shown }.padding(bottom = 6.dp).boxed(look.card, look.line)
-            .clickable { app.stage.open { ReviewSheet(app, it) } }.padding(start = 14.dp, end = 8.dp),
+        Modifier.fillMaxWidth().layout { measurable, room ->
+            // As high as its words need, opening from nothing.
+            val whole = measurable.measure(room)
+            layout(whole.width, (whole.height * shown).roundToInt()) { whole.place(0, 0) }
+        }.graphicsLayer { alpha = shown }.padding(bottom = 6.dp).boxed(look.card, look.line).clickable { app.stage.open { ReviewSheet(app, it) } }
+            .heightIn(min = 52.dp).padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Words(row.title, style = Type.small, lines = 1)
             Words(if (asking.size > 1) "${doing(row)} · and ${asking.size - 1} more" else doing(row), style = Type.tiny, color = look.soft, lines = 1)
         }
-        WideButton("Review", { app.stage.open { ReviewSheet(app, it) } }, Modifier.width(84.dp), height = 36.dp)
+        WideButton("Review", { app.stage.open { ReviewSheet(app, it) } }, Modifier.widthIn(min = 84.dp), height = 36.dp)
     }
 }
 

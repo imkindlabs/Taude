@@ -458,7 +458,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
             IconButton(Icons.Files, "Files", { onClose(); app.go(Place(Tabs.FILES)) }, fill = look.card, enabled = linked)
             IconButton(Icons.Search, "Search", { onClose(); openSearch(app) }, fill = look.card, enabled = linked)
             Spacer(Modifier.weight(1f))
-            WideButton(if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, kind = Look3.CARD, icon = Icons.NewChat, height = 40.dp)
+            WideButton(if (LocalDensity.current.fontScale > 1.3f) "New" else if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, kind = Look3.CARD, icon = Icons.NewChat, height = 40.dp)
         }
     }
 }

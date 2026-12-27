@@ -3,6 +3,13 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.Manifest
 import android.content.Intent
@@ -98,11 +105,26 @@ fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: Strin
     val feel = touch
     Words(title, style = Type.row)
     if (detail != null) Words(detail, style = Type.note, color = look.soft)
-    Row(Modifier.padding(top = 10.dp).fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-        all.forEach { (value, name) ->
-            val on = value == now
-            Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised).clickable(role = Role.RadioButton) { if (!on) { feel.tick(); onPick(value) } }.padding(6.dp), Alignment.Center) {
-                Words(name, style = Type.button.copy(fontSize = Type.small.fontSize), color = if (on) look.blue else look.ink, align = androidx.compose.ui.text.style.TextAlign.Center)
+    val style = Type.button.copy(fontSize = Type.small.fontSize)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+        // No word is ever broken: with large letters they stand two and two.
+        val widest = with(LocalDensity.current) { all.flatMap { it.second.split(' ') }.maxOf { measurer.measure(it, style).size.width }.toDp() + 14.dp }
+        val across = if ((widest + 6.dp) * all.size - 6.dp <= maxWidth) all.size else 2
+        Column(Modifier.selectableGroup(), Arrangement.spacedBy(6.dp)) {
+            all.chunked(across).forEach { line ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(6.dp)) {
+                    line.forEach { (value, name) ->
+                        val on = value == now
+                        Box(
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised)
+                                .selectable(on, role = Role.RadioButton) { if (!on) { feel.tick(); onPick(value) } }.padding(6.dp),
+                            Alignment.Center,
+                        ) {
+                            Words(name, style = style, color = if (on) look.blue else look.ink, align = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
             }
         }
     }
