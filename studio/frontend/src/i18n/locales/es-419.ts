@@ -1135,6 +1135,7 @@ export const es419 = {
     hidePrompt: "Ocultar prompt",
   },
   chatMenu: {
+    find: "Buscar en el chat",
     openIn: "Abrir en",
     projectPage: "Página del proyecto",
     terminal: "Terminal",
@@ -1348,6 +1349,10 @@ export const es419 = {
       about: "Acerca de Unsloth",
     },
     find: {
+      whose: "Mensajes de quién",
+      all: "Todo",
+      user: "Tú",
+      assistant: "Modelo",
       label: "Buscar en la página",
       previous: "Coincidencia anterior",
       next: "Coincidencia siguiente",

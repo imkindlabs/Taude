@@ -1129,6 +1129,7 @@ export const cs = {
     hidePrompt: "Skrýt prompt",
   },
   chatMenu: {
+    find: "Najít v chatu",
     openIn: "Otevřít v",
     projectPage: "Stránka projektu",
     terminal: "Terminál",
@@ -1342,6 +1343,10 @@ export const cs = {
       about: "O aplikaci Unsloth",
     },
     find: {
+      whose: "Čí zprávy",
+      all: "Vše",
+      user: "Vy",
+      assistant: "Model",
       label: "Najít na stránce",
       previous: "Předchozí shoda",
       next: "Další shoda",

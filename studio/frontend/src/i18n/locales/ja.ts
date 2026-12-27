@@ -1034,6 +1034,7 @@ export const ja = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "チャット内を検索",
     openIn: "次で開く",
     projectPage: "プロジェクトページ",
     terminal: "ターミナル",
@@ -1243,6 +1244,10 @@ export const ja = {
       about: "Unsloth について",
     },
     find: {
+      whose: "誰のメッセージ",
+      all: "すべて",
+      user: "自分",
+      assistant: "モデル",
       label: "ページ内検索",
       previous: "前の一致",
       next: "次の一致",

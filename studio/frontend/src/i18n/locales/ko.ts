@@ -1033,6 +1033,7 @@ export const ko = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "채팅에서 찾기",
     openIn: "다음에서 열기",
     projectPage: "프로젝트 페이지",
     terminal: "터미널",
@@ -1241,6 +1242,10 @@ export const ko = {
       about: "Unsloth 정보",
     },
     find: {
+      whose: "누구의 메시지",
+      all: "전체",
+      user: "나",
+      assistant: "모델",
       label: "페이지에서 찾기",
       previous: "이전 결과",
       next: "다음 결과",

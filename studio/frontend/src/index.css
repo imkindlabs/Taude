@@ -7610,7 +7610,7 @@ html.dark .translate-page .hub-tab-toggle-pill {
 	box-shadow: 0 4px 20px 6px var(--background);
 }
 
-/* Drawn in front of the find bar when both show. */
+/* Right below the find bar when both show. */
 .interface-zoom-position {
 	top: calc(var(--studio-content-top-inset, 0px) + 3.5rem);
 }
@@ -7624,11 +7624,11 @@ html[data-browser-overlay-open] [data-find-bar-layer]:not([data-find-target]) {
 	display: none;
 }
 
-/* Toasts stack under the open find bar: its top, its h-13, then 8px. Not the zoom popup, which
+/* Toasts stack under the open find bar: its top, its h-9, then 8px. Not the zoom popup, which
    shares the surface class. */
 html[data-find-bar-open] [data-sonner-toaster][data-y-position="top"] {
-	--offset-top: calc(var(--studio-content-top-inset, 0px) + 3.5rem + 3.25rem * var(--ui-space-scale, 1) + 0.5rem) !important;
-	--mobile-offset-top: calc(var(--studio-content-top-inset, 0px) + 3.5rem + 3.25rem * var(--ui-space-scale, 1) + 0.5rem) !important;
+	--offset-top: calc(var(--studio-content-top-inset, 0px) + 4px + 2.25rem * var(--ui-space-scale, 1) + 0.5rem) !important;
+	--mobile-offset-top: calc(var(--studio-content-top-inset, 0px) + 4px + 2.25rem * var(--ui-space-scale, 1) + 0.5rem) !important;
 }
 
 @layer components {

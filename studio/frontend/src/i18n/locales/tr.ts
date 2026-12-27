@@ -1122,6 +1122,7 @@ export const tr = {
     hidePrompt: "İstemi gizle",
   },
   chatMenu: {
+    find: "Sohbette bul",
     openIn: "Şurada aç",
     projectPage: "Proje sayfası",
     terminal: "Terminal",
@@ -1336,6 +1337,10 @@ export const tr = {
       about: "Unsloth Hakkında",
     },
     find: {
+      whose: "Kimin mesajları",
+      all: "Tümü",
+      user: "Siz",
+      assistant: "Model",
       label: "Sayfada bul",
       previous: "Önceki eşleşme",
       next: "Sonraki eşleşme",

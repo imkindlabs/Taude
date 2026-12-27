@@ -1036,6 +1036,7 @@ export const fr = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "Rechercher dans le chat",
     openIn: "Ouvrir dans",
     projectPage: "Page du projet",
     terminal: "Terminal",
@@ -1248,6 +1249,10 @@ export const fr = {
       about: "À propos d'Unsloth",
     },
     find: {
+      whose: "Messages de qui",
+      all: "Tout",
+      user: "Vous",
+      assistant: "Modèle",
       label: "Rechercher dans la page",
       previous: "Résultat précédent",
       next: "Résultat suivant",

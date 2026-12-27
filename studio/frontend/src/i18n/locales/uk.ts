@@ -1134,6 +1134,7 @@ export const uk = {
     hidePrompt: "Сховати промпт",
   },
   chatMenu: {
+    find: "Знайти в чаті",
     openIn: "Відкрити в",
     projectPage: "Сторінка проєкту",
     terminal: "Термінал",
@@ -1348,6 +1349,10 @@ export const uk = {
       about: "Про Unsloth",
     },
     find: {
+      whose: "Чиї повідомлення",
+      all: "Усі",
+      user: "Ви",
+      assistant: "Модель",
       label: "Знайти на сторінці",
       previous: "Попередній збіг",
       next: "Наступний збіг",

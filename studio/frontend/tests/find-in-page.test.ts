@@ -1486,11 +1486,10 @@ test("the bar stays out of a backgrounded scope, and off the document origin", a
   assert.equal(/\babsolute\b/.test(surface[1]), false);
   assert.match(surface[1], /max-w-\[calc\(100vw-2rem\)\]/);
 
-  // 22.25/28.25rem is the previous short-counter width: fixed input + 12rem chrome.
-  assert.match(surface[1], /(?:^|\s)w-\[calc\(22\.25rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
-  assert.match(surface[1], /(?:^|\s)sm:w-\[calc\(28\.25rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
-  assert.match(surface[1], /(?:^|\s)data-scoped:w-\[calc\(27\.75rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
-  assert.match(surface[1], /(?:^|\s)sm:data-scoped:w-\[calc\(33\.75rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
+  assert.match(surface[1], /(?:^|\s)w-\[calc\(20rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
+  assert.match(surface[1], /(?:^|\s)sm:w-\[calc\(22rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
+  assert.match(surface[1], /(?:^|\s)data-scoped:w-\[calc\(25rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
+  assert.match(surface[1], /(?:^|\s)sm:data-scoped:w-\[calc\(29rem\*var\(--ui-space-scale,1\)\)\](?:\s|$)/);
   const input = /<input[\s\S]*?className=\{?(?:cn\()?\s*"([^"]*)"/.exec(
     FIND_BAR,
   );
@@ -1500,9 +1499,9 @@ test("the bar stays out of a backgrounded scope, and off the document origin", a
 });
 
 const FIND_SURFACE_GEOMETRY =
-  /className="find-bar-surface [^"]*top-\[calc\(var\(--studio-content-top-inset,0px\)\+3\.5rem\)\] [^"]*\bh-13\b/;
+  /className="find-bar-surface [^"]*top-\[calc\(var\(--studio-content-top-inset,0px\)\+4px\)\] [^"]*\bh-9\b/;
 const TOAST_UNDER_FIND_BAR =
-  /offset-top: calc\(var\(--studio-content-top-inset, 0px\) \+ 3\.5rem \+ 3\.25rem \* var\(--ui-space-scale, 1\) \+ 0\.5rem\) !important;\s*--mobile-offset-top: calc\(var\(--studio-content-top-inset, 0px\) \+ 3\.5rem \+ 3\.25rem \* var\(--ui-space-scale, 1\) \+ 0\.5rem\) !important;/;
+  /offset-top: calc\(var\(--studio-content-top-inset, 0px\) \+ 4px \+ 2\.25rem \* var\(--ui-space-scale, 1\) \+ 0\.5rem\) !important;\s*--mobile-offset-top: calc\(var\(--studio-content-top-inset, 0px\) \+ 4px \+ 2\.25rem \* var\(--ui-space-scale, 1\) \+ 0\.5rem\) !important;/;
 
 test("toasts clear the bar while it is open", () => {
   assert.match(FIND_BAR, FIND_SURFACE_GEOMETRY);
@@ -2893,11 +2892,11 @@ test("the cap flag is what the bar renders, not the count", async () => {
   );
   assert.match(
     USE_FIND_IN_PAGE,
-    /cappedRef\.current = matches\.length > MAX_MATCHES;/,
+    /cappedRef\.current = found\.length > MAX_MATCHES;/,
   );
   assert.match(
     USE_FIND_IN_PAGE,
-    /if \(cappedRef\.current\) dropProbeFurthestFrom\(matches, anchoredAt\);/,
+    /if \(cappedRef\.current\) dropProbeFurthestFrom\(found, anchoredAt\);/,
   );
   assert.match(USE_FIND_IN_PAGE, /let anchoredAt: number \| null = null;/);
   assert.match(USE_FIND_IN_PAGE, /anchoredAt = viewportOffset\(index\);/);

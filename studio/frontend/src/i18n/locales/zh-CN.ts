@@ -1033,6 +1033,7 @@ export const zhCN = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "在聊天中查找",
     openIn: "打开方式",
     projectPage: "项目页面",
     terminal: "终端",
@@ -1239,6 +1240,10 @@ export const zhCN = {
       about: "关于 Unsloth",
     },
     find: {
+      whose: "谁的消息",
+      all: "全部",
+      user: "你",
+      assistant: "模型",
       label: "在页面中查找",
       previous: "上一个匹配项",
       next: "下一个匹配项",

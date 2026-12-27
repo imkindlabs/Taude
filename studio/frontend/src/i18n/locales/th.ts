@@ -1082,6 +1082,7 @@ export const th = {
     hidePrompt: "ซ่อนพรอมต์",
   },
   chatMenu: {
+    find: "ค้นหาในแชต",
     openIn: "เปิดใน",
     projectPage: "หน้าโปรเจกต์",
     terminal: "เทอร์มินัล",
@@ -1290,6 +1291,10 @@ export const th = {
       about: "เกี่ยวกับ Unsloth",
     },
     find: {
+      whose: "ข้อความของใคร",
+      all: "ทั้งหมด",
+      user: "คุณ",
+      assistant: "โมเดล",
       label: "ค้นหาในหน้า",
       previous: "รายการที่ตรงกันก่อนหน้า",
       next: "รายการที่ตรงกันถัดไป",

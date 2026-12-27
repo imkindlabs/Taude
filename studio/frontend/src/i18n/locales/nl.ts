@@ -1138,6 +1138,7 @@ export const nl = {
     hidePrompt: "Prompt verbergen",
   },
   chatMenu: {
+    find: "Zoeken in chat",
     openIn: "Openen in",
     projectPage: "Projectpagina",
     terminal: "Terminal",
@@ -1353,6 +1354,10 @@ export const nl = {
       about: "Over Unsloth",
     },
     find: {
+      whose: "Wiens berichten",
+      all: "Alles",
+      user: "Jij",
+      assistant: "Model",
       label: "Zoeken op pagina",
       previous: "Vorige overeenkomst",
       next: "Volgende overeenkomst",

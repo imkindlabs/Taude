@@ -41,9 +41,11 @@ import {
   type ReactNode,
   Suspense,
   lazy,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { type SidebarItem, renameChatItem } from "../hooks/use-chat-sidebar-items";
 import { useChatPreferencesStore } from "../stores/chat-preferences-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { formatWakeTime, sleepPresets } from "../utils/chat-sleep";
@@ -181,6 +183,16 @@ function PermissionSubmenu() {
         <PermissionModeMenuItems onRequestFullAccess={() => setTimeout(() => confirmFullAccess(true), 0)} />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
+  );
+}
+
+export function FindInChatItem() {
+  const t = useT();
+  return (
+    <DropdownMenuItem onSelect={() => setTimeout(() => triggerShortcut("findInPage"), 0)}>
+      {t("chatMenu.find")}
+      <Shortcut id="findInPage" />
+    </DropdownMenuItem>
   );
 }
 
@@ -341,6 +353,7 @@ function ChatMenuItems({
       <Item onSelect={menu.rename} accel="R">
         {t("common.rename")}
       </Item>
+      <FindInChatItem />
       <DropdownMenuSeparator className="mx-3" />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>{t("shell.sections.moveTo")}</DropdownMenuSubTrigger>
@@ -526,6 +539,86 @@ export function ChatHeaderMenu({
   );
 }
 
+/** The chat's name. One click turns it into a text field, right where it stands. */
+function ChatName({ item, editing, onEdit }: {
+  item: SidebarItem;
+  editing: boolean;
+  onEdit: (editing: boolean) => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState(item.title);
+  // Shown at once; the chat list says the same a moment later.
+  const [renamed, setRenamed] = useState<{ from: string; to: string } | null>(null);
+  if (renamed && renamed.from !== item.title) setRenamed(null);
+  const name = renamed?.to ?? item.title;
+  const [wasEditing, setWasEditing] = useState(false);
+  if (editing !== wasEditing) {
+    setWasEditing(editing);
+    if (editing) setDraft(name);
+  }
+  const end = (keep: boolean) => {
+    if (!editing) return;
+    onEdit(false);
+    const title = draft.trim();
+    if (!keep || !title || title === name) return;
+    setRenamed({ from: item.title, to: title });
+    renameChatItem(item, title).catch((error: unknown) => {
+      setRenamed(null);
+      toast.error(t("shell.toast.failedToRenameChat"), {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    });
+  };
+  const box = "h-[calc(28px*var(--ui-space-scale,1))] rounded-md px-2 text-ui-13p5 font-medium text-foreground";
+  if (editing) {
+    return (
+      <span className="relative inline-grid min-w-16 max-w-full items-center">
+        {/* As wide as what is typed. */}
+        <span aria-hidden={true} className={cn(box, "invisible flex items-center overflow-hidden whitespace-pre")}>
+          {draft || " "}
+        </span>
+        <input
+          autoFocus={true}
+          value={draft}
+          maxLength={120}
+          aria-label={t("shell.dialog.renameChat.title")}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={() => end(true)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Enter") end(true);
+            else if (event.key === "Escape") end(false);
+            else return;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          className={cn(box, "absolute inset-0 w-full bg-nav-surface-hover outline-none")}
+        />
+      </span>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild={true}>
+        <button
+          type="button"
+          onClick={() => onEdit(true)}
+          className={cn(
+            box,
+            "min-w-0 cursor-text truncate transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          )}
+        >
+          {name}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6} className="tooltip-compact">
+        {t("common.rename")}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /** `threadId` guards against a menu left from the previous chat. */
 export function ChatTitleMenu({
   threadId,
@@ -537,37 +630,50 @@ export function ChatTitleMenu({
   const t = useT();
   const menu = useActiveChatMenuStore((state) => state.menu);
   const [taskProject, setTaskProject] = useState<string | null | undefined>();
+  const [naming, setNaming] = useState(false);
+  const nameNext = useRef(false);
   if (!menu || !threadId || menu.item.id !== threadId) {
     return fallback ?? null;
   }
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild={true}>
-          <button
-            type="button"
-            aria-label={`${t("chatMenu.more")}: ${menu.item.title}`}
-            className="chat-title-trigger group/chat-title ms-1 flex h-[var(--studio-chat-control-height,34px)] min-w-0 max-w-[min(36rem,60vw)] shrink cursor-pointer items-center gap-1.5 rounded-md ps-2 text-ui-13p5 font-medium text-foreground focus-visible:outline-none"
-          >
-            <span className="min-w-0 truncate">{menu.item.title}</span>
-            <span className="flex size-[calc(28px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors group-hover/chat-title:bg-nav-surface-hover group-hover/chat-title:text-foreground group-focus-visible/chat-title:ring-1 group-focus-visible/chat-title:ring-ring group-aria-expanded/chat-title:bg-nav-surface-hover group-aria-expanded/chat-title:text-foreground">
+      <span data-find-skip="" className="ms-1 flex h-[var(--studio-chat-control-height,34px)] min-w-0 max-w-[min(36rem,60vw)] shrink items-center gap-0.5">
+        <ChatName
+          key={menu.item.id}
+          item={menu.item}
+          editing={naming}
+          onEdit={setNaming}
+        />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild={true}>
+            <button
+              type="button"
+              aria-label={`${t("chatMenu.more")}: ${menu.item.title}`}
+              className="chat-title-trigger flex size-[calc(28px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-nav-surface-hover aria-expanded:text-foreground"
+            >
               <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} className="size-icon" />
-            </span>
-          </button>
-        </DropdownMenuTrigger>
-        {/* ml-0: align with the title's hover box. */}
-        <DropdownMenuContent
-          align="start"
-          sideOffset={6}
-          onKeyDown={pickByLetter}
-          className={cn(MENU, "w-60 data-[align=start]:ml-0")}
-        >
-          <ChatMenuItems
-            menu={menu}
-            onAddScheduledTask={() => setTaskProject(menu.project?.id ?? null)}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            sideOffset={6}
+            onKeyDown={pickByLetter}
+            // The text field takes the focus once the menu has let go of it.
+            onCloseAutoFocus={(event) => {
+              if (!nameNext.current) return;
+              nameNext.current = false;
+              event.preventDefault();
+              setNaming(true);
+            }}
+            className={cn(MENU, "w-60 data-[align=start]:ml-0")}
+          >
+            <ChatMenuItems
+              menu={{ ...menu, rename: () => (nameNext.current = true) }}
+              onAddScheduledTask={() => setTaskProject(menu.project?.id ?? null)}
+            />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </span>
       {taskProject !== undefined && (
         <Suspense fallback={null}>
           <TaskDialog

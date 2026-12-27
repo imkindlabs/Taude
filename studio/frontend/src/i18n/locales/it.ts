@@ -985,6 +985,10 @@ export const it = {
       about: "Informazioni su Unsloth",
     },
     find: {
+      whose: "Messaggi di chi",
+      all: "Tutto",
+      user: "Tu",
+      assistant: "Modello",
       label: "Trova nella pagina",
       previous: "Risultato precedente",
       next: "Risultato successivo",
@@ -4932,6 +4936,7 @@ export const it = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "Cerca nella chat",
     openIn: "Apri in",
     projectPage: "Pagina del progetto",
     terminal: "Terminale",

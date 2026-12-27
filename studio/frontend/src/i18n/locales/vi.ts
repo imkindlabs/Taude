@@ -1128,6 +1128,7 @@ export const vi = {
     hidePrompt: "Ẩn prompt",
   },
   chatMenu: {
+    find: "Tìm trong cuộc trò chuyện",
     openIn: "Mở trong",
     projectPage: "Trang dự án",
     terminal: "Terminal",
@@ -1341,6 +1342,10 @@ export const vi = {
       about: "Giới thiệu về Unsloth",
     },
     find: {
+      whose: "Tin nhắn của ai",
+      all: "Tất cả",
+      user: "Bạn",
+      assistant: "Mô hình",
       label: "Tìm trong trang",
       previous: "Kết quả trước",
       next: "Kết quả tiếp theo",

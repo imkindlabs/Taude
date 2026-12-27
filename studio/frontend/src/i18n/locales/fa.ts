@@ -1124,6 +1124,7 @@ export const fa = {
     hidePrompt: "پنهان کردن پرامپت",
   },
   chatMenu: {
+    find: "جستجو در گفت‌وگو",
     openIn: "باز کردن در",
     projectPage: "صفحهٔ پروژه",
     terminal: "ترمینال",
@@ -1334,6 +1335,10 @@ export const fa = {
       about: "دربارهٔ Unsloth",
     },
     find: {
+      whose: "پیام‌های چه کسی",
+      all: "همه",
+      user: "شما",
+      assistant: "مدل",
       label: "یافتن در صفحه",
       previous: "مورد منطبق قبلی",
       next: "مورد منطبق بعدی",

@@ -1070,6 +1070,7 @@ export const he = {
     hidePrompt: "הסתרת ההנחיה",
   },
   chatMenu: {
+    find: "חיפוש בצ'אט",
     openIn: "פתיחה ב",
     projectPage: "עמוד הפרויקט",
     terminal: "מסוף",
@@ -1277,6 +1278,10 @@ export const he = {
       about: "אודות Unsloth",
     },
     find: {
+      whose: "ההודעות של מי",
+      all: "הכול",
+      user: "אתם",
+      assistant: "המודל",
       label: "חיפוש בדף",
       previous: "ההתאמה הקודמת",
       next: "ההתאמה הבאה",

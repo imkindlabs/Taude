@@ -1136,6 +1136,7 @@ export const pl = {
     hidePrompt: "Ukryj prompt",
   },
   chatMenu: {
+    find: "Znajdź w czacie",
     openIn: "Otwórz w",
     projectPage: "Strona projektu",
     terminal: "Terminal",
@@ -1349,6 +1350,10 @@ export const pl = {
       about: "Unsloth – informacje",
     },
     find: {
+      whose: "Czyje wiadomości",
+      all: "Wszystko",
+      user: "Ty",
+      assistant: "Model",
       label: "Znajdź na stronie",
       previous: "Poprzednie dopasowanie",
       next: "Następne dopasowanie",

@@ -1087,6 +1087,7 @@ export const sv = {
     hidePrompt: "Dölj prompt",
   },
   chatMenu: {
+    find: "Sök i chatten",
     openIn: "Öppna i",
     projectPage: "Projektsida",
     terminal: "Terminal",
@@ -1296,6 +1297,10 @@ export const sv = {
       about: "Om Unsloth",
     },
     find: {
+      whose: "Vems meddelanden",
+      all: "Alla",
+      user: "Du",
+      assistant: "Modellen",
       label: "Sök på sidan",
       previous: "Föregående träff",
       next: "Nästa träff",

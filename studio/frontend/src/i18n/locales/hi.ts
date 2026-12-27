@@ -1034,6 +1034,7 @@ export const hi = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "चैट में खोजें",
     openIn: "यहाँ खोलें",
     projectPage: "प्रोजेक्ट पेज",
     terminal: "टर्मिनल",
@@ -1246,6 +1247,10 @@ export const hi = {
       about: "Unsloth के बारे में",
     },
     find: {
+      whose: "किसके संदेश",
+      all: "सभी",
+      user: "आप",
+      assistant: "मॉडल",
       label: "पेज में खोजें",
       previous: "पिछला मिलान",
       next: "अगला मिलान",

@@ -218,7 +218,7 @@ test("the popup keeps one on-screen size and does not dismiss a modal", () => {
   );
 });
 
-test("the zoom popup takes the find bar's corner", () => {
+test("the zoom popup stands right below the find bar", () => {
   const css = readSrc("index.css");
   const provider = readSrc("app/provider.tsx");
   const findBar = readSrc("features/find-in-page/components/find-bar.tsx");
@@ -231,7 +231,7 @@ test("the zoom popup takes the find bar's corner", () => {
     /const customTop = customTitlebarHidden \? "0px" : "34px";[\s\S]*set\("--studio-content-top-inset", usesCustomTitlebar \? customTop : null\);/,
   );
   const top =
-    /top-\[calc\(var\(--studio-content-top-inset,0px\)\+3\.5rem\)\] right-4 z-50 flex h-13/;
+    /top-\[calc\(var\(--studio-content-top-inset,0px\)\+4px\)\] right-\[calc\(0\.75rem\+var\(--studio-window-control-inset,0px\)\)\] z-50 flex h-9/;
   assert.match(findBar, top);
   assert.match(findInPage, top);
   assert.match(

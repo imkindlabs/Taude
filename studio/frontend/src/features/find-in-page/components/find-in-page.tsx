@@ -110,13 +110,13 @@ function FindBarLoading({
       role="search"
       aria-busy="true"
       aria-label={t("shell.find.label")}
-      className="find-bar-surface fixed top-[calc(var(--studio-content-top-inset,0px)+3.5rem)] right-4 z-50 flex h-13 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-md pr-5 pl-4.5"
+      className="find-bar-surface fixed top-[calc(var(--studio-content-top-inset,0px)+4px)] right-[calc(0.75rem+var(--studio-window-control-inset,0px))] z-50 flex h-9 max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-md pr-1 pl-3"
     >
       <HugeiconsIcon
         icon={Search01Icon}
         strokeWidth={1.75}
         aria-hidden={true}
-        className="mr-1.5 size-[calc(18px*var(--ui-space-scale,1))] shrink-0 text-muted-foreground"
+        className="mr-1.5 size-icon shrink-0 text-muted-foreground"
       />
       <input
         ref={inputRef}
@@ -137,7 +137,7 @@ function FindBarLoading({
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
-        className="w-40 min-w-0 bg-transparent text-ui-15 outline-none placeholder:text-muted-foreground sm:w-64"
+        className="w-40 min-w-0 bg-transparent text-ui-13p5 outline-none placeholder:text-muted-foreground sm:w-64"
       />
     </div>
   );

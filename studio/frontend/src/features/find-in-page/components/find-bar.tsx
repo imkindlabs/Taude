@@ -10,7 +10,7 @@ import { Cancel01Icon, InternetIcon, Search01Icon } from "@hugeicons/core-free-i
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useFindInPage } from "../hooks/use-find-in-page.ts";
+import { type Whose, useFindInPage } from "../hooks/use-find-in-page.ts";
 import {
   EMPTY_FIND_RESULT,
   type FindTarget,
@@ -47,7 +47,9 @@ function rewindToStart(event: { currentTarget: HTMLInputElement }): void {
   input.scrollLeft = 0;
 }
 
-const FIND_BUTTON_CLASS = "size-8 hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]";
+const WHOSE: readonly Whose[] = ["all", "user", "assistant"];
+
+const FIND_BUTTON_CLASS = "size-7 hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]";
 
 export const FIND_QUERY_SETTLE_MS = 100;
 
@@ -108,7 +110,11 @@ export default function FindBar({
   useEffect(() => {
     if (scope !== null && !findTarget(scope)?.available()) setScope(null);
   });
-  const chat = useFindInPage(target ? "" : settledQuery, queryPending);
+  const [whose, setWhose] = useState<Whose>("all");
+  // Only where there are messages, and room beside them.
+  const [inChat] = useState(() => resolveFindScope()?.querySelector("[data-role]") != null);
+  const askWhose = inChat && !target;
+  const chat = useFindInPage(target ? "" : settledQuery, queryPending, askWhose ? whose : "all");
   const page = useTargetFind(target, settledQuery);
   // A target that can only step (a native page) reports no count; its walk stays open.
   const pageCount = page.count ?? (settledQuery ? 1 : 0);
@@ -235,14 +241,14 @@ export default function FindBar({
       // biome-ignore lint/a11y/useSemanticElements: this landmark contains the field and its navigation controls.
       role="search"
       aria-label={t("shell.find.label")}
-      data-scoped={targets.length > 0 ? "" : undefined}
-      className="find-bar-surface fixed top-[calc(var(--studio-content-top-inset,0px)+3.5rem)] right-4 z-50 flex h-13 w-[calc(22.25rem*var(--ui-space-scale,1))] max-w-[calc(100vw-2rem)] items-center gap-1 rounded-md pr-4 pl-4.5 data-scoped:w-[calc(27.75rem*var(--ui-space-scale,1))] sm:w-[calc(28.25rem*var(--ui-space-scale,1))] sm:data-scoped:w-[calc(33.75rem*var(--ui-space-scale,1))]"
+      data-scoped={targets.length > 0 || askWhose ? "" : undefined}
+      className="find-bar-surface fixed top-[calc(var(--studio-content-top-inset,0px)+4px)] right-[calc(0.75rem+var(--studio-window-control-inset,0px))] z-50 flex h-9 w-[calc(20rem*var(--ui-space-scale,1))] max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-md pr-1 pl-3 data-scoped:w-[calc(25rem*var(--ui-space-scale,1))] sm:w-[calc(22rem*var(--ui-space-scale,1))] sm:data-scoped:w-[calc(29rem*var(--ui-space-scale,1))]"
     >
       <HugeiconsIcon
         icon={Search01Icon}
         strokeWidth={1.75}
         aria-hidden={true}
-        className="mr-1.5 size-[calc(18px*var(--ui-space-scale,1))] shrink-0 text-muted-foreground"
+        className="mr-1.5 size-icon shrink-0 text-muted-foreground"
       />
       <input
         ref={inputRef}
@@ -258,18 +264,37 @@ export default function FindBar({
           }
         }}
         onBlur={rewindToStart}
-        placeholder={t("shell.find.label")}
+        placeholder={t(askWhose ? "chatMenu.find" : "shell.find.label")}
         aria-label={t("shell.find.label")}
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
-        className="min-w-0 flex-1 bg-transparent text-ui-15 outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 bg-transparent text-ui-13p5 outline-none placeholder:text-muted-foreground"
       />
+      {askWhose ? (
+        <span role="group" aria-label={t("shell.find.whose")} className="flex shrink-0 rounded-md bg-wash-5 p-0.5 max-sm:hidden">
+          {WHOSE.map((one) => (
+            <button
+              key={one}
+              type="button"
+              aria-pressed={whose === one}
+              onMouseDown={keepFocusInField}
+              onClick={() => setWhose(one)}
+              className={cn(
+                "h-[calc(22px*var(--ui-space-scale,1))] cursor-pointer rounded-[5px] px-2 text-ui-12 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                whose === one ? "bg-wash-10 text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t(`shell.find.${one}` as const)}
+            </button>
+          ))}
+        </span>
+      ) : null}
       <span
         aria-live="polite"
         title={truncated ? t(target ? "library.preview.documentTruncated" : "shell.find.truncated") : undefined}
         className={cn(
-          "min-w-12 shrink-0 pr-3 text-right text-muted-foreground text-sm tabular-nums",
+          "min-w-10 shrink-0 px-1.5 text-right text-muted-foreground text-ui-12 tabular-nums",
           truncated && "cursor-help underline decoration-dotted",
         )}
       >
@@ -285,7 +310,7 @@ export default function FindBar({
         aria-label={t("shell.find.previous")}
         title={t("shell.find.previous")}
       >
-        <ArrowUpIcon strokeWidth={1.75} className="size-[calc(18px*var(--ui-space-scale,1))]" />
+        <ArrowUpIcon strokeWidth={1.75} className="size-icon" />
       </Button>
       <Button
         variant="ghost"
@@ -297,7 +322,7 @@ export default function FindBar({
         aria-label={t("shell.find.next")}
         title={t("shell.find.next")}
       >
-        <ArrowDownIcon strokeWidth={1.75} className="size-[calc(18px*var(--ui-space-scale,1))]" />
+        <ArrowDownIcon strokeWidth={1.75} className="size-icon" />
       </Button>
       {targets.length > 0 && !hosted
         ? [null, ...targets.map((candidate) => candidate.id)].map((id) => {
@@ -322,7 +347,7 @@ export default function FindBar({
                 <HugeiconsIcon
                   icon={id === null ? MessageCircleIcon : InternetIcon}
                   strokeWidth={1.75}
-                  className="size-[calc(18px*var(--ui-space-scale,1))]"
+                  className="size-icon"
                 />
               </Button>
             );
@@ -337,7 +362,7 @@ export default function FindBar({
         aria-label={t("shell.find.close")}
         title={t("shell.find.close")}
       >
-        <HugeiconsIcon icon={Cancel01Icon} className="size-[calc(18px*var(--ui-space-scale,1))]" />
+        <HugeiconsIcon icon={Cancel01Icon} className="size-icon" />
       </Button>
     </div>
   );

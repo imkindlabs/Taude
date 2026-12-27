@@ -1077,6 +1077,7 @@ export const zhTW = {
     hidePrompt: "隱藏提示詞",
   },
   chatMenu: {
+    find: "在聊天中尋找",
     openIn: "開啟於",
     projectPage: "專案頁面",
     terminal: "終端機",
@@ -1286,6 +1287,10 @@ export const zhTW = {
       about: "關於 Unsloth",
     },
     find: {
+      whose: "誰的訊息",
+      all: "全部",
+      user: "你",
+      assistant: "模型",
       label: "在頁面中尋找",
       previous: "上一個符合項目",
       next: "下一個符合項目",

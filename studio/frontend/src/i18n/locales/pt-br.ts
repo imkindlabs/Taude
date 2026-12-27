@@ -1035,6 +1035,7 @@ export const ptBR = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "Buscar no chat",
     openIn: "Abrir em",
     projectPage: "Página do projeto",
     terminal: "Terminal",
@@ -1246,6 +1247,10 @@ export const ptBR = {
       about: "Sobre o Unsloth",
     },
     find: {
+      whose: "Mensagens de quem",
+      all: "Tudo",
+      user: "Você",
+      assistant: "Modelo",
       label: "Localizar na página",
       previous: "Ocorrência anterior",
       next: "Próxima ocorrência",

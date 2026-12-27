@@ -1128,6 +1128,7 @@ export const id = {
     hidePrompt: "Sembunyikan prompt",
   },
   chatMenu: {
+    find: "Cari di obrolan",
     openIn: "Buka di",
     projectPage: "Halaman proyek",
     terminal: "Terminal",
@@ -1342,6 +1343,10 @@ export const id = {
       about: "Tentang Unsloth",
     },
     find: {
+      whose: "Pesan siapa",
+      all: "Semua",
+      user: "Anda",
+      assistant: "Model",
       label: "Cari di halaman",
       previous: "Kecocokan sebelumnya",
       next: "Kecocokan berikutnya",

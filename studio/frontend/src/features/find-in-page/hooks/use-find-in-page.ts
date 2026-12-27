@@ -72,9 +72,19 @@ function ordinalOfStart(matches: FindMatch[], start: number): number {
   return -1;
 }
 
+export type Whose = "all" | "user" | "assistant";
+
+/** Who wrote the message a match stands in; null outside of messages. */
+function writtenBy(index: FindTextIndex, match: FindMatch): string | null {
+  const node = rangeForMatch(index, match)?.startContainer;
+  const element = node instanceof Element ? node : node?.parentElement;
+  return element?.closest("[data-role]")?.getAttribute("data-role") ?? null;
+}
+
 export function useFindInPage(
   query: string,
   queryPending = false,
+  whose: Whose = "all",
 ): FindResults {
   const [results, setResults] = useState<{
     count: number;
@@ -91,6 +101,7 @@ export function useFindInPage(
   const cappedRef = useRef(false);
   const activeRef = useRef(-1);
   const queryRef = useRef(query);
+  const whoseRef = useRef(whose);
   const staleRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -146,7 +157,7 @@ export function useFindInPage(
       // Search one past the cap to tell a floor from the total. The anchor is a thunk so layout
       // is read only when the cap is hit.
       let anchoredAt: number | null = null;
-      const matches = findMatches(
+      const found = findMatches(
         index,
         queryRef.current,
         MAX_MATCHES + 1,
@@ -155,8 +166,10 @@ export function useFindInPage(
           return anchoredAt;
         },
       );
-      cappedRef.current = matches.length > MAX_MATCHES;
-      if (cappedRef.current) dropProbeFurthestFrom(matches, anchoredAt);
+      cappedRef.current = found.length > MAX_MATCHES;
+      if (cappedRef.current) dropProbeFurthestFrom(found, anchoredAt);
+      const by = whoseRef.current;
+      const matches = by === "all" ? found : found.filter((match) => writtenBy(index, match) === by);
       // Read before `apply` writes it.
       const wasAt = activeStartRef.current;
       matchesRef.current = matches;
@@ -321,9 +334,10 @@ export function useFindInPage(
 
   useEffect(() => {
     queryRef.current = query;
+    whoseRef.current = whose;
     if (staleRef.current) reindex();
     search(true, true);
-  }, [query, reindex, search]);
+  }, [query, whose, reindex, search]);
 
   const step = useCallback(
     (delta: number) => {

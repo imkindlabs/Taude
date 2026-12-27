@@ -1034,6 +1034,7 @@ export const ar = {
   },
   // The chat header's "…" menu.
   chatMenu: {
+    find: "البحث في المحادثة",
     openIn: "فتح في",
     projectPage: "صفحة المشروع",
     terminal: "الطرفية",
@@ -1242,6 +1243,10 @@ export const ar = {
       about: "حول Unsloth",
     },
     find: {
+      whose: "رسائل مَن",
+      all: "الكل",
+      user: "أنت",
+      assistant: "النموذج",
       label: "البحث في الصفحة",
       previous: "التطابق السابق",
       next: "التطابق التالي",
