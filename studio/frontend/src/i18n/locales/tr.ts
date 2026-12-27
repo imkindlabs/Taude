@@ -1121,6 +1121,14 @@ export const tr = {
     showPrompt: "İstemi göster",
     hidePrompt: "İstemi gizle",
   },
+  temporaryChat: {
+    save: "Sohbeti kaydet",
+    saveTitle: "Bu sohbet kaydedilsin mi?",
+    saveDescription: "Artık geçici olmaz: şimdiye kadar yazılan her şey geçmişinize eklenir, yeni mesajlar da.",
+    keep: "Geçici kalsın",
+    saved: "Sohbet geçmişinize kaydedildi",
+    saveFailed: "Sohbet kaydedilemedi",
+  },
   chatMenu: {
     find: "Sohbette bul",
     openIn: "Şurada aç",

@@ -1035,6 +1035,14 @@ export const fr = {
     hidePrompt: "Masquer le prompt",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "Enregistrer le chat",
+    saveTitle: "Enregistrer ce chat ?",
+    saveDescription: "Il ne sera plus temporaire : tout ce qui a été dit rejoint votre historique, ainsi que les nouveaux messages.",
+    keep: "Laisser temporaire",
+    saved: "Chat enregistré dans votre historique",
+    saveFailed: "Impossible d’enregistrer le chat",
+  },
   chatMenu: {
     find: "Rechercher dans le chat",
     openIn: "Ouvrir dans",

@@ -18,18 +18,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
+import { useT } from "@/i18n";
+import "@/i18n/en/surfaces";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useAui, useAuiState } from "@assistant-ui/react";
-import { BookmarkIcon, TrashIcon } from "@/lib/hugeicons-derived";
+import { BookmarkIcon } from "@/lib/hugeicons-derived";
 import {
   MoreHorizontalIcon,
 } from "@hugeicons/core-free-icons";
-import { Copy01Icon } from "@/lib/copy-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { useEffect, useId, useState } from "react";
 import { create } from "zustand";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
@@ -40,7 +39,7 @@ import {
   contentBlocksToMarkdownBlocks,
   renderConversationBlocks,
 } from "../utils/conversation-markdown";
-import { CHAT_MENU, CHAT_MENU_TRIGGER } from "./chat-header-menu";
+import { CHAT_MENU, FindInChatItem } from "./chat-header-menu";
 
 export const SKIP_SAVE_TEMPORARY_CONFIRM_KEY = "unsloth_chat_skip_save_temporary_confirm";
 
@@ -109,32 +108,17 @@ export function TemporaryChatSaveBridge() {
   return null;
 }
 
-async function copyMarkdown(markdown: string): Promise<void> {
-  if (!markdown) {
-    toast.info("No exportable content.");
-    return;
-  }
-  if (await copyToClipboard(markdown)) toast.success("Chat copied as Markdown");
-  else toast.error("Could not copy this chat.");
-}
-
-export function SaveTemporaryChatMenu({
-  className,
-  onDiscard,
-}: {
-  className?: string;
-  onDiscard: () => void;
-}) {
+/** A temporary chat's name in the top bar, with the way to keep it right beside it. */
+export function TemporaryChatTitle({ onDiscard }: { onDiscard: () => void }) {
+  const t = useT();
   const target = useSaveTarget((s) => s.target);
   const [open, setOpen] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [saving, setSaving] = useState(false);
   const checkboxId = useId();
 
-  if (!target) return null;
-  const canSave =
-    target.hasMessages && !target.running && !target.queued && !saving;
-  const label = "Save chat to history";
+  if (!target?.hasMessages) return null;
+  const canSave = !target.running && !target.queued && !saving;
 
   const save = async () => {
     setSaving(true);
@@ -142,86 +126,65 @@ export function SaveTemporaryChatMenu({
       await target.save();
       if (dontShowAgain) rememberSkipConfirm();
       setOpen(false);
-      toast.success("Chat saved to history");
+      toast.success(t("temporaryChat.saved"));
     } catch (error) {
-      toast.error("Could not save chat", {
+      toast.error(t("temporaryChat.saveFailed"), {
         description: error instanceof Error ? error.message : String(error),
       });
     } finally {
       setSaving(false);
     }
   };
+  const ask = () => {
+    if (skipConfirm()) void save();
+    else setOpen(true);
+  };
+  const copyMarkdown = async () => {
+    if (await copyToClipboard(target.markdown())) toast.success(t("translate.copied"));
+    else toast.error(t("settings.apiKeys.copyFailed"));
+  };
 
   return (
     <>
-      {target.hasMessages ? (
+      <span
+        data-find-skip=""
+        className="ms-1 flex h-[var(--studio-chat-control-height,34px)] min-w-0 items-center gap-0.5"
+      >
+        <span className="min-w-0 truncate px-2 text-ui-13p5 font-medium text-foreground">
+          {t("welcome.temporaryChat")}
+        </span>
         <DropdownMenu>
-          <Tooltip>
-            <TooltipPrimitive.Trigger asChild={true}>
-              <DropdownMenuTrigger asChild={true}>
-                <button
-                  type="button"
-                  className={cn(CHAT_MENU_TRIGGER, className)}
-                  aria-label="Chat options"
-                >
-                  <HugeiconsIcon
-                    icon={MoreHorizontalIcon}
-                    strokeWidth={1.75}
-                    className="size-icon"
-                  />
-                </button>
-              </DropdownMenuTrigger>
-            </TooltipPrimitive.Trigger>
-            <TooltipContent
-              side="bottom"
-              sideOffset={6}
-              className="tooltip-compact"
+          <DropdownMenuTrigger asChild={true}>
+            <button
+              type="button"
+              aria-label={`${t("chatMenu.more")}: ${t("welcome.temporaryChat")}`}
+              className="chat-title-trigger flex size-[calc(28px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-expanded:bg-nav-surface-hover aria-expanded:text-foreground"
             >
-              Chat options
-            </TooltipContent>
-          </Tooltip>
-          <DropdownMenuContent
-            align="end"
-            sideOffset={6}
-            className={cn(CHAT_MENU, "w-56")}
-          >
-            {canSave ? (
-              <DropdownMenuItem
-                onSelect={() => {
-                  if (skipConfirm()) void save();
-                  else setOpen(true);
-                }}
-              >
-                <HugeiconsIcon
-                  icon={BookmarkIcon}
-                  strokeWidth={1.75}
-                  className="size-icon"
-                />
-                {label}
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuItem
-              onSelect={() => void copyMarkdown(target.markdown())}
-            >
-              <HugeiconsIcon
-                icon={Copy01Icon}
-                strokeWidth={1.75}
-                className="size-icon"
-              />
-              Copy as Markdown
+              <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} className="size-icon" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" sideOffset={6} className={cn(CHAT_MENU, "w-56 data-[align=start]:ml-0")}>
+            <DropdownMenuItem disabled={!canSave} onSelect={ask}>
+              {t("temporaryChat.save")}
             </DropdownMenuItem>
+            <FindInChatItem />
+            <DropdownMenuItem onSelect={() => void copyMarkdown()}>{t("browser.surfaces.planCopy")}</DropdownMenuItem>
             <DropdownMenuSeparator className="mx-3" />
             <DropdownMenuItem variant="destructive" onSelect={onDiscard}>
-              <HugeiconsIcon
-                icon={TrashIcon}
-                strokeWidth={1.75}
-                className="size-icon"
-              />
-              Delete
+              {t("common.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      ) : null}
+        <button
+          type="button"
+          disabled={!canSave}
+          onClick={ask}
+          className="ms-1 flex h-[calc(26px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-wash-10 px-2.5 text-ui-12p5 font-medium text-foreground transition-colors hover:bg-wash-15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
+        >
+          <HugeiconsIcon icon={BookmarkIcon} strokeWidth={1.75} className="size-3.5" />
+          {t("temporaryChat.save")}
+        </button>
+      </span>
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -229,23 +192,10 @@ export function SaveTemporaryChatMenu({
           if (!next) setDontShowAgain(false);
         }}
       >
-        <DialogContent
-          className="corner-squircle dialog-soft-surface sm:max-w-md"
-          showCloseButton={!saving}
-        >
+        <DialogContent className="corner-squircle dialog-soft-surface sm:max-w-md" showCloseButton={!saving}>
           <DialogHeader className="gap-3">
-            <DialogTitle className="flex items-center gap-2">
-              <HugeiconsIcon
-                icon={BookmarkIcon}
-                strokeWidth={2}
-                className="text-foreground/80 size-4.5 shrink-0"
-              />
-              Save this chat to history?
-            </DialogTitle>
-            <DialogDescription>
-              The whole conversation is saved to your history, and new messages
-              are saved too.
-            </DialogDescription>
+            <DialogTitle>{t("temporaryChat.saveTitle")}</DialogTitle>
+            <DialogDescription>{t("temporaryChat.saveDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-wrap items-center gap-2 sm:justify-between">
             <label
@@ -255,28 +205,17 @@ export function SaveTemporaryChatMenu({
               <Checkbox
                 id={checkboxId}
                 checked={dontShowAgain}
-                onCheckedChange={(checked) =>
-                  setDontShowAgain(checked === true)
-                }
+                onCheckedChange={(checked) => setDontShowAgain(checked === true)}
                 disabled={saving}
               />
-              Don&apos;t show again
+              {t("permissionMenu.banner.dontShowAgain")}
             </label>
             <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setOpen(false)}
-                disabled={saving}
-              >
-                Keep temporary
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={saving}>
+                {t("temporaryChat.keep")}
               </Button>
-              <Button
-                type="button"
-                onClick={() => void save()}
-                disabled={saving}
-              >
-                {saving ? "Saving…" : "Save chat"}
+              <Button type="button" onClick={() => void save()} disabled={saving}>
+                {t(saving ? "common.saving" : "temporaryChat.save")}
               </Button>
             </div>
           </DialogFooter>

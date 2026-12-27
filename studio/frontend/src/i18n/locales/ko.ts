@@ -1032,6 +1032,14 @@ export const ko = {
     hidePrompt: "프롬프트 숨기기",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "채팅 저장",
+    saveTitle: "이 채팅을 저장할까요?",
+    saveDescription: "더 이상 임시 채팅이 아닙니다. 지금까지의 모든 대화와 새 메시지가 기록에 저장됩니다.",
+    keep: "임시로 유지",
+    saved: "채팅을 기록에 저장했습니다",
+    saveFailed: "채팅을 저장하지 못했습니다",
+  },
   chatMenu: {
     find: "채팅에서 찾기",
     openIn: "다음에서 열기",

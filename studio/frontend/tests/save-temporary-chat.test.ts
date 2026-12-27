@@ -76,7 +76,7 @@ test("the saved chat keeps the model it started on, not the one loaded at save t
 
 test("saving waits for queued prompts, whose temporary tag would still discard them", () => {
   assert.match(button, /Object\.values\(s\.byThreadId\)\.some\(\(entry\) => entry\.temporary\)/);
-  assert.match(button, /const canSave =\s*target\.hasMessages && !target\.running && !target\.queued && !saving;/);
+  assert.match(button, /const canSave = !target\.running && !target\.queued && !saving;/);
 });
 
 test("the save covers the whole branch tree, not only the visible path", () => {
@@ -84,10 +84,11 @@ test("the save covers the whole branch tree, not only the visible path", () => {
   assert.match(persistBody(), /parentId: parentId \?\? null,/);
 });
 
-test("the save menu shows only in a temporary single chat with messages, and saves a finished reply", () => {
-  assert.match(page, /view\.mode === "single" && incognito \? \(\s*<SaveTemporaryChatMenu/);
-  assert.match(button, /\{target\.hasMessages \? \(\s*<DropdownMenu>/);
-  assert.match(button, /\{canSave \? \(\s*<DropdownMenuItem/);
+test("the way to save stands beside the name of a temporary chat with messages, and waits for a running reply", () => {
+  assert.match(page, /view\.mode === "single" && !currentProjectId && incognito && \(\s*<TemporaryChatTitle/);
+  assert.match(button, /if \(!target\?\.hasMessages\) return null;/);
+  assert.match(button, /<DropdownMenuItem disabled=\{!canSave\} onSelect=\{ask\}>/);
+  assert.match(button, /disabled=\{!canSave\}\s*onClick=\{ask\}/);
 });
 
 test("Don't show again is remembered only once a save succeeds", () => {

@@ -1033,6 +1033,14 @@ export const hi = {
     hidePrompt: "प्रॉम्प्ट छिपाएँ",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "चैट सहेजें",
+    saveTitle: "यह चैट सहेजें?",
+    saveDescription: "यह अस्थायी नहीं रहेगी: अब तक की पूरी बातचीत आपके इतिहास में जाएगी और नए संदेश भी।",
+    keep: "अस्थायी रखें",
+    saved: "चैट आपके इतिहास में सहेजी गई",
+    saveFailed: "चैट सहेजी नहीं जा सकी",
+  },
   chatMenu: {
     find: "चैट में खोजें",
     openIn: "यहाँ खोलें",

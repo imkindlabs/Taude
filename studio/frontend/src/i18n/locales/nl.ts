@@ -1137,6 +1137,14 @@ export const nl = {
     showPrompt: "Prompt tonen",
     hidePrompt: "Prompt verbergen",
   },
+  temporaryChat: {
+    save: "Chat opslaan",
+    saveTitle: "Deze chat opslaan?",
+    saveDescription: "De chat is dan niet meer tijdelijk: alles wat tot nu toe is gezegd komt in je geschiedenis, en nieuwe berichten ook.",
+    keep: "Tijdelijk houden",
+    saved: "Chat opgeslagen in je geschiedenis",
+    saveFailed: "De chat kon niet worden opgeslagen",
+  },
   chatMenu: {
     find: "Zoeken in chat",
     openIn: "Openen in",

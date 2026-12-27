@@ -1069,6 +1069,14 @@ export const he = {
     showPrompt: "הצגת ההנחיה",
     hidePrompt: "הסתרת ההנחיה",
   },
+  temporaryChat: {
+    save: "שמירת הצ'אט",
+    saveTitle: "לשמור את הצ'אט הזה?",
+    saveDescription: "הוא יפסיק להיות זמני: כל מה שנאמר עד עכשיו ייכנס להיסטוריה, וכך גם הודעות חדשות.",
+    keep: "להשאיר זמני",
+    saved: "הצ'אט נשמר בהיסטוריה",
+    saveFailed: "לא ניתן היה לשמור את הצ'אט",
+  },
   chatMenu: {
     find: "חיפוש בצ'אט",
     openIn: "פתיחה ב",

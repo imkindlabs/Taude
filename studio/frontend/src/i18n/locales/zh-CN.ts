@@ -1032,6 +1032,14 @@ export const zhCN = {
     hidePrompt: "隐藏提示词",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "保存聊天",
+    saveTitle: "保存此聊天？",
+    saveDescription: "它将不再是临时聊天：到目前为止的全部内容都会进入你的历史记录，新消息也会保存。",
+    keep: "保持临时",
+    saved: "聊天已保存到历史记录",
+    saveFailed: "无法保存聊天",
+  },
   chatMenu: {
     find: "在聊天中查找",
     openIn: "打开方式",

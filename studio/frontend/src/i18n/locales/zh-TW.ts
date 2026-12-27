@@ -1076,6 +1076,14 @@ export const zhTW = {
     showPrompt: "顯示提示詞",
     hidePrompt: "隱藏提示詞",
   },
+  temporaryChat: {
+    save: "儲存聊天",
+    saveTitle: "要儲存此聊天嗎？",
+    saveDescription: "它將不再是臨時聊天：到目前為止的所有內容都會進入你的歷史記錄，新訊息也會儲存。",
+    keep: "保持臨時",
+    saved: "聊天已儲存到歷史記錄",
+    saveFailed: "無法儲存聊天",
+  },
   chatMenu: {
     find: "在聊天中尋找",
     openIn: "開啟於",

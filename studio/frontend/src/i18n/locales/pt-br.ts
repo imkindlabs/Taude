@@ -1034,6 +1034,14 @@ export const ptBR = {
     hidePrompt: "Ocultar prompt",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "Salvar chat",
+    saveTitle: "Salvar este chat?",
+    saveDescription: "Ele deixa de ser temporário: tudo o que foi dito até agora vai para o seu histórico, e as novas mensagens também.",
+    keep: "Manter temporário",
+    saved: "Chat salvo no seu histórico",
+    saveFailed: "Não foi possível salvar o chat",
+  },
   chatMenu: {
     find: "Buscar no chat",
     openIn: "Abrir em",

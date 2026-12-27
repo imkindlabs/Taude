@@ -1127,6 +1127,14 @@ export const vi = {
     showPrompt: "Hiện prompt",
     hidePrompt: "Ẩn prompt",
   },
+  temporaryChat: {
+    save: "Lưu cuộc trò chuyện",
+    saveTitle: "Lưu cuộc trò chuyện này?",
+    saveDescription: "Nó sẽ không còn là tạm thời: mọi điều đã nói đến giờ sẽ vào lịch sử của bạn, tin nhắn mới cũng vậy.",
+    keep: "Giữ tạm thời",
+    saved: "Đã lưu cuộc trò chuyện vào lịch sử",
+    saveFailed: "Không thể lưu cuộc trò chuyện",
+  },
   chatMenu: {
     find: "Tìm trong cuộc trò chuyện",
     openIn: "Mở trong",

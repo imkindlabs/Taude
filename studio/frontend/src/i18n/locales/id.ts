@@ -1127,6 +1127,14 @@ export const id = {
     showPrompt: "Tampilkan prompt",
     hidePrompt: "Sembunyikan prompt",
   },
+  temporaryChat: {
+    save: "Simpan obrolan",
+    saveTitle: "Simpan obrolan ini?",
+    saveDescription: "Obrolan ini tidak lagi sementara: semua yang sudah dibicarakan masuk ke riwayat Anda, begitu juga pesan baru.",
+    keep: "Tetap sementara",
+    saved: "Obrolan disimpan ke riwayat Anda",
+    saveFailed: "Obrolan tidak dapat disimpan",
+  },
   chatMenu: {
     find: "Cari di obrolan",
     openIn: "Buka di",

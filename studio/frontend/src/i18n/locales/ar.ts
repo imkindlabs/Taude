@@ -1033,6 +1033,14 @@ export const ar = {
     hidePrompt: "إخفاء الموجّه",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "حفظ المحادثة",
+    saveTitle: "هل تريد حفظ هذه المحادثة؟",
+    saveDescription: "لن تبقى مؤقتة: كل ما قيل حتى الآن سيُضاف إلى سجلك، وكذلك الرسائل الجديدة.",
+    keep: "إبقاؤها مؤقتة",
+    saved: "تم حفظ المحادثة في سجلك",
+    saveFailed: "تعذّر حفظ المحادثة",
+  },
   chatMenu: {
     find: "البحث في المحادثة",
     openIn: "فتح في",

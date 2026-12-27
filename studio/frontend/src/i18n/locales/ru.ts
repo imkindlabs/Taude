@@ -1034,6 +1034,14 @@ export const ru = {
     hidePrompt: "Скрыть промпт",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "Сохранить чат",
+    saveTitle: "Сохранить этот чат?",
+    saveDescription: "Он перестанет быть временным: всё сказанное попадёт в историю, как и новые сообщения.",
+    keep: "Оставить временным",
+    saved: "Чат сохранён в истории",
+    saveFailed: "Не удалось сохранить чат",
+  },
   chatMenu: {
     find: "Найти в чате",
     openIn: "Открыть в",

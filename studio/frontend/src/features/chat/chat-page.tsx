@@ -175,8 +175,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  SaveTemporaryChatMenu,
   TemporaryChatSaveBridge,
+  TemporaryChatTitle,
 } from "./components/temporary-chat-save";
 import {
   ActivitySidebar,
@@ -5749,12 +5749,6 @@ export function ChatPage({
   const panelDocked = useBrowserStore((state) => state.open && !state.floating);
   const headerActions = (
     <>
-      {view.mode === "single" && incognito ? (
-        <SaveTemporaryChatMenu
-          className="mr-[calc(6px*var(--ui-space-scale,1))]"
-          onDiscard={toggleIncognito}
-        />
-      ) : null}
       {view.mode === "single" ||
       (view.mode === "project" && projectChatShownId != null) ? (
         <ChatFilesMenu />
@@ -5872,6 +5866,9 @@ export function ChatPage({
             )}
             {view.mode === "single" && !currentProjectId && !incognito && (
               <ChatTitleMenu threadId={activeThreadId} />
+            )}
+            {view.mode === "single" && !currentProjectId && incognito && (
+              <TemporaryChatTitle onDiscard={toggleIncognito} />
             )}
             {/* Beside the title, so the portraits read as part of it. */}
             {view.mode === "single" && !currentProjectId ? (

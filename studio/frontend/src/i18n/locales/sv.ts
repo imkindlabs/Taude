@@ -1086,6 +1086,14 @@ export const sv = {
     showPrompt: "Visa prompt",
     hidePrompt: "Dölj prompt",
   },
+  temporaryChat: {
+    save: "Spara chatten",
+    saveTitle: "Spara den här chatten?",
+    saveDescription: "Den är inte längre tillfällig: allt som sagts hittills hamnar i din historik, och nya meddelanden också.",
+    keep: "Behåll tillfällig",
+    saved: "Chatten sparades i din historik",
+    saveFailed: "Chatten kunde inte sparas",
+  },
   chatMenu: {
     find: "Sök i chatten",
     openIn: "Öppna i",

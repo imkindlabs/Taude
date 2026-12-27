@@ -1033,6 +1033,14 @@ export const ja = {
     hidePrompt: "プロンプトを隠す",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "チャットを保存",
+    saveTitle: "このチャットを保存しますか？",
+    saveDescription: "一時的なチャットではなくなります。これまでの内容がすべて履歴に残り、新しいメッセージも保存されます。",
+    keep: "一時的なままにする",
+    saved: "チャットを履歴に保存しました",
+    saveFailed: "チャットを保存できませんでした",
+  },
   chatMenu: {
     find: "チャット内を検索",
     openIn: "次で開く",

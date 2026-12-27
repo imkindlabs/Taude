@@ -4935,6 +4935,14 @@ export const it = {
     hidePrompt: "Nascondi prompt",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "Salva chat",
+    saveTitle: "Salvare questa chat?",
+    saveDescription: "Non sarà più temporanea: tutto ciò che è stato detto finora entra nella cronologia, e anche i nuovi messaggi.",
+    keep: "Lascia temporanea",
+    saved: "Chat salvata nella cronologia",
+    saveFailed: "Impossibile salvare la chat",
+  },
   chatMenu: {
     find: "Cerca nella chat",
     openIn: "Apri in",

@@ -1134,6 +1134,14 @@ export const es419 = {
     showPrompt: "Mostrar prompt",
     hidePrompt: "Ocultar prompt",
   },
+  temporaryChat: {
+    save: "Guardar chat",
+    saveTitle: "¿Guardar este chat?",
+    saveDescription: "Deja de ser temporal: todo lo dicho hasta ahora pasa a tu historial, y los mensajes nuevos también.",
+    keep: "Mantener temporal",
+    saved: "Chat guardado en tu historial",
+    saveFailed: "No se pudo guardar el chat",
+  },
   chatMenu: {
     find: "Buscar en el chat",
     openIn: "Abrir en",

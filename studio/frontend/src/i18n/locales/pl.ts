@@ -1135,6 +1135,14 @@ export const pl = {
     showPrompt: "Pokaż prompt",
     hidePrompt: "Ukryj prompt",
   },
+  temporaryChat: {
+    save: "Zapisz czat",
+    saveTitle: "Zapisać ten czat?",
+    saveDescription: "Przestanie być tymczasowy: wszystko, co dotąd napisano, trafi do historii, podobnie jak nowe wiadomości.",
+    keep: "Pozostaw tymczasowy",
+    saved: "Czat zapisano w historii",
+    saveFailed: "Nie udało się zapisać czatu",
+  },
   chatMenu: {
     find: "Znajdź w czacie",
     openIn: "Otwórz w",

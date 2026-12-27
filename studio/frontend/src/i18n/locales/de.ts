@@ -1035,6 +1035,14 @@ export const de = {
     hidePrompt: "Prompt ausblenden",
   },
   // The chat header's "…" menu.
+  temporaryChat: {
+    save: "Chat speichern",
+    saveTitle: "Diesen Chat speichern?",
+    saveDescription: "Er ist dann nicht mehr temporär: Alles bisher Gesagte kommt in deinen Verlauf, neue Nachrichten ebenso.",
+    keep: "Temporär lassen",
+    saved: "Chat im Verlauf gespeichert",
+    saveFailed: "Der Chat konnte nicht gespeichert werden",
+  },
   chatMenu: {
     find: "Im Chat suchen",
     openIn: "Öffnen in",

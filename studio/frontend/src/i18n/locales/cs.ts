@@ -1128,6 +1128,14 @@ export const cs = {
     showPrompt: "Zobrazit prompt",
     hidePrompt: "Skrýt prompt",
   },
+  temporaryChat: {
+    save: "Uložit chat",
+    saveTitle: "Uložit tento chat?",
+    saveDescription: "Přestane být dočasný: vše, co v něm dosud zaznělo, se uloží do historie, stejně jako nové zprávy.",
+    keep: "Nechat dočasný",
+    saved: "Chat byl uložen do historie",
+    saveFailed: "Chat se nepodařilo uložit",
+  },
   chatMenu: {
     find: "Najít v chatu",
     openIn: "Otevřít v",
