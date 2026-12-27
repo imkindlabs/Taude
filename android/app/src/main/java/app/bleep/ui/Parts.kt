@@ -414,8 +414,4 @@ fun Meter(value: Float, modifier: Modifier = Modifier, color: Color = look.blueF
 }
 
 @Composable
-fun BoxScope.Hairline(align: Alignment = Alignment.TopCenter) =
-    Box(Modifier.align(align).fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(look.line))
-
-@Composable
 fun said(on: Boolean) = Modifier.semantics { stateDescription = if (on) "Chosen" else "Not chosen" }

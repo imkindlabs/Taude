@@ -261,11 +261,10 @@ fun BleepScreen(app: Hub) {
                         LargeName(large, frame)
                         Box(
                             Modifier.fillMaxSize().then(if (large != null) Modifier.nestedScroll(shrinking(frame)) else Modifier)
-                                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(look.page),
+                                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(look.page),
                         ) {
                             Pages(app, places, enabled = !app.stage.covered && open == 0f) { place -> PageBody(app, place, home) }
                             Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
-                            Hairline()
                         }
                     }
                     if (open > 0f) {
