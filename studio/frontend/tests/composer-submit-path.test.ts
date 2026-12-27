@@ -84,6 +84,7 @@ function createCallback(
 test("the shipped main composer key handler protects IME and mention selection", () => {
   let submits = 0;
   let prevented = 0;
+  let answering = "";
   const others: string[] = [];
   const composingRef = { current: false };
   const imeSessionOpenRef = { current: false };
@@ -108,6 +109,7 @@ test("the shipped main composer key handler protects IME and mention selection",
       submits += 1;
     },
     onOtherKey: ({ key }: { key: string }) => others.push(key),
+    shortcutTakes: (id: string) => id === answering,
   };
   const onKey = createCallback(keyCallback, deps) as unknown as (
     event: Record<string, unknown>,
@@ -124,6 +126,13 @@ test("the shipped main composer key handler protects IME and mention selection",
       prevented += 1;
     },
   };
+  // A waiting question takes the chord: it is neither sent nor stopped here, so the question hears it.
+  for (const id of ["approveToolRequest", "alwaysAllowToolRequest"]) {
+    answering = id;
+    onKey(event);
+  }
+  answering = "";
+  assert.deepEqual([submits, prevented], [0, 0]);
   imeSessionOpenRef.current = true;
   onKey({ ...event, nativeEvent: { isComposing: true } });
   onKey(event); // Candidate-confirming Enter can arrive with native isComposing=false.

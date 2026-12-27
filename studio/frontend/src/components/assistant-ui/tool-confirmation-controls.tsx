@@ -201,8 +201,8 @@ export function ToolConfirmationControls({
     const now = performance.now();
     if (now - readySince.current < ANSWER_SETTLE_MS) return;
     const card = cardRef.current;
-    const view = card?.closest(".aui-thread-viewport") ?? document.documentElement;
-    if (card && !isOnScreen(card.getBoundingClientRect(), view.getBoundingClientRect())) {
+    const view = card?.closest(".aui-thread-viewport");
+    if (card && view && !isOnScreen(card.getBoundingClientRect(), view.getBoundingClientRect())) {
       card.scrollIntoView({ block: "center" });
       readySince.current = now;
       return;

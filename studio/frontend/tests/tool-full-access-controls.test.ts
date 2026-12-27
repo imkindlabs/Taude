@@ -7,8 +7,12 @@ import { loadWithStubs, stubJsxRuntime, type StubElement } from "./helpers/modul
 import { hasChatFullAccess, withChatFullAccess, type ChatFullAccessGrant } from "../src/features/chat/utils/chat-full-access.ts";
 import { alwaysAllowableApp } from "../src/features/computer-use/summary.ts";
 import { formatBytes } from "../src/features/hub/lib/format.ts";
+import { ANSWER_SETTLE_MS, isOnScreen } from "../src/components/assistant-ui/answer-line.ts";
 
 type Node = StubElement;
+const ANSWERS: Record<string, string> = {
+  "toolApproval.allow": "Allow", "toolApproval.always": "Always allow", "toolApproval.deny": "Deny",
+};
 function descendants(node: unknown): Node[] {
   if (Array.isArray(node)) return node.flatMap(descendants);
   if (!node || typeof node !== "object" || !("props" in node)) return [];
@@ -23,6 +27,8 @@ function label(node: Node): unknown {
 function harness({ owner = true, disclosure = false, grantedThread = "", scopedFull = false, approvalFor = "", alwaysAllowed = [] as string[] } = {}) {
   const requests: unknown[][] = [], grants: ChatFullAccessGrant[] = [], alwaysApps: string[] = [];
   const values: unknown[] = [];
+  const keys: Record<string, () => void> = {};
+  const held = { first: true, draft: "" };
   let index = 0, epoch = 0;
   let effects: Array<() => void> = [];
   let answer: () => Promise<boolean> = async () => true;
@@ -85,10 +91,20 @@ function harness({ owner = true, disclosure = false, grantedThread = "", scopedF
       "@/lib/shield-alert-icon": { ShieldAlertGlyph: "Icon" },
       "@/i18n": {
         useT: () => (key: string, values?: Record<string, string>) =>
-          values ? `${key} ${Object.values(values).join(",")}` : key,
+          values ? `${key} ${Object.values(values).join(",")}` : (ANSWERS[key] ?? key),
       },
       "@/features/settings": {
-        COMPOSER_INPUT_SELECTOR: "textarea", isSurfaceBackgrounded: () => false, useShortcut: () => {},
+        COMPOSER_INPUT_SELECTOR: "textarea", isSurfaceBackgrounded: () => false,
+        useShortcut: (id: string, run: () => void, options: { enabled: boolean; claims: () => boolean }) => {
+          keys[id] = () => { if (options.enabled && options.claims()) run(); };
+        },
+      },
+      "@/features/chat/runtime-provider": { useInDetachedChat: () => false },
+      "./answer-keys": { AnswerKeys: "Keys" },
+      "./answer-line": { ANSWER_SETTLE_MS, isOnScreen },
+      "./answer-turn": {
+        useAnswerTurn: (_group: string, ready: boolean) => ready && held.first,
+        useEmptyDraft: () => ({ empty: held.draft === "", emptyNow: () => held.draft === "" }),
       },
       "@/features/chat/side-chat-focus": { useChatShortcutClaims: () => () => true },
       "@/features/github/call-label": { GITHUB_TOOL_NAME: "github" },
@@ -111,12 +127,52 @@ function harness({ owner = true, disclosure = false, grantedThread = "", scopedF
     return element;
   };
   return {
-    render, get, requests, grants, state, alwaysApps,
+    render, get, requests, grants, state, alwaysApps, keys, held,
     setAnswer: (next: () => Promise<boolean>) => { answer = next; },
     changeAccount: () => { epoch += 1; },
     runEffects: () => { for (const effect of effects) effect(); },
   };
 }
+
+async function pressed(h: ReturnType<typeof harness>, id: string, after = ANSWER_SETTLE_MS + 50) {
+  const start = performance.now();
+  const now = performance.now;
+  h.render();
+  h.runEffects();
+  performance.now = () => start + after;
+  try { h.keys[id](); } finally { performance.now = now; }
+  await settle();
+  return h.requests.map((request) => request[2]);
+}
+
+test("the keys allow and deny, and Always allow is kept for the chat", async () => {
+  assert.deepEqual(await pressed(harness(), "approveToolRequest"), ["allow"]);
+  assert.deepEqual(await pressed(harness(), "declineToolRequest"), ["deny"]);
+  const h = harness();
+  const kept: unknown[][] = [];
+  h.state.allowToolAlways = (...args) => { kept.push(args); };
+  assert.deepEqual(await pressed(h, "alwaysAllowToolRequest"), ["allow"]);
+  assert.deepEqual(kept.map((args) => args.slice(0, 2)), [["project-shared:chat-a", "terminal"]]);
+});
+
+test("a press meant for something else never allows, and still may deny", async () => {
+  for (const id of ["approveToolRequest", "alwaysAllowToolRequest"]) {
+    assert.deepEqual(await pressed(harness(), id, 50), [], "right after the question appeared");
+    const writing = harness();
+    writing.held.draft = "hello";
+    assert.deepEqual(await pressed(writing, id), [], "with a message half written");
+    const second = harness();
+    second.held.first = false;
+    assert.deepEqual(await pressed(second, id), [], "while another question is first");
+  }
+  const writing = harness();
+  writing.held.draft = "hello";
+  assert.deepEqual(await pressed(writing, "declineToolRequest"), ["deny"]);
+});
+
+test("sharing an image asks for a click", async () => {
+  assert.deepEqual(await pressed(harness({ disclosure: true }), "approveToolRequest"), []);
+});
 
 async function settle() { await new Promise((resolve) => setTimeout(resolve, 0)); }
 function click(node: Node, prop = "onClick") { (node.props[prop] as () => void)(); }

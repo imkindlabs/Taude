@@ -14,10 +14,9 @@ const { en } = await import("../src/i18n/locales/en.ts");
 const { de } = await import("../src/i18n/locales/de.ts");
 const threadSrc = await readSrcAsync("components/assistant-ui/thread.tsx");
 
-const welcomeSrc = threadSrc.slice(
-  threadSrc.indexOf("type Welcome ="),
-  threadSrc.indexOf("export const ProjectComposer"),
-);
+const welcomeSrc =
+  threadSrc.slice(threadSrc.indexOf("type Welcome ="), threadSrc.indexOf("export const ProjectComposer")) +
+  (await readSrcAsync("features/chat/components/temporary-chat-welcome.tsx"));
 
 test("the greeting uses every welcome key and no English literals", () => {
   const used = new Set(

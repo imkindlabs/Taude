@@ -156,7 +156,7 @@ beforeEach(() => {
     refreshContextUsage: async () => {},
     useGlobalSystemPromptStore: promptStore,
     SystemPromptEditorDialog: "SystemPromptEditorDialog",
-    useChatRuntimeStore: (select: any) => select({ activeThreadId: null, incognito: false, loadedContextLength: 4096 }),
+    useChatRuntimeStore: (select: any) => select({ activeThreadId: null, incognito: false, loadedContextLength: 4096, params: { checkpoint: "local/model" } }),
   };
   const known: Props = {
     react,
@@ -169,6 +169,7 @@ beforeEach(() => {
     "@/features/auth": { AUTH_SESSION_CLEARED_EVENT: SIGNED_OUT, AUTH_SESSION_MARK_KEY: SESSION_MARK },
     "@/features/chat": chat,
     "@/features/chat/api/chat-api": { listChatProjects: async () => projects },
+    "@/features/chat/external-providers": { parseExternalModelId: () => null },
     "./learned-memory-section": { LearnedMemorySection: "LearnedMemorySection" },
     "../lib/chat-memory-size": { chatMemoryBytes: (s: string) => s.length, normaliseChatMemory: (s: string) => s.trim() },
     "../stores/settings-dialog-store": {

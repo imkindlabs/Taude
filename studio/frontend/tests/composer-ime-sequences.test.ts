@@ -61,7 +61,7 @@ function mount(composer: Composer, sendShortcut = "enter") {
     submitOnEnter: composer !== "edit", skipEnterRef: { current: false }, justSentRef: undefined,
     refreshStuckTimer: () => undefined, refreshStuckImeTimer: () => undefined,
     setCompositionState: (value: boolean) => { composingRef.current = value; },
-    onSubmitKey: send, onOtherKey: () => undefined,
+    onSubmitKey: send, onOtherKey: () => undefined, shortcutTakes: () => false,
     ime, saveEditing: send, finishEditing: () => assert.fail("edit cancelled"),
     text: "nihao", busy: false, isDictating: false, send,
   };
