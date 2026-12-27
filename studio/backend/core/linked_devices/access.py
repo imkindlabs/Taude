@@ -39,7 +39,7 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (FULL, "POST", r"/api/linked/(load|unload)"),
     # Reading what Chat already serves.
     (WATCH, "GET", rf"{_CHATS}/projects(/{_ID}(/(files(/(search|content))?|changes(/diff)?))?)?"),
-    (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|commits/{_ID}(/diff)?))?"),
+    (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|pull-request|commits/{_ID}(/diff)?))?"),
     (WATCH, "GET", rf"{_CHATS}/attachments/{_ID}/{_ID}/file"),
     (WATCH, "GET", rf"{_STUDIO}/(status|load-progress|loaded-models)"),
     (WATCH, "GET", rf"{_STUDIO}/(images|video|audio)/gallery(/{_ID}/(file|frame))?"),
@@ -53,7 +53,7 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "POST", rf"{_STUDIO}/images/(queue|generate/cancel)"),
     (CHAT, "POST", rf"{_STUDIO}/images/queue/{_ID}/cancel"),
     (FULL, "DELETE", rf"{_STUDIO}/(images|video|audio)/gallery/{_ID}"),
-    (FULL, "POST", rf"{_CHATS}/projects/{_ID}/git/(commit|undo-commit|push|pull|fetch|update|switch|draft|discard|restore)"),
+    (FULL, "POST", rf"{_CHATS}/projects/{_ID}/git/(commit|undo-commit|push|pull|fetch|update|switch|draft|discard|restore|pull-request(/merge)?)"),
     (FULL, "POST", rf"/api/scheduled-tasks/{_ID}/run"),
     (FULL, "PATCH", rf"/api/scheduled-tasks/{_ID}"),
 )

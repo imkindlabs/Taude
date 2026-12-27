@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Optional
 
 from core.inference.model_ids import public_model_id
+from core import project_pull
 from core.linked_devices import queue, view
 from core.linked_devices.folding import RunFold, fold_run, is_unsaved
 from state import run_subscribers
@@ -175,6 +176,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
     words = _last_words([t["id"] for t in threads])
     running = {run["thread_id"]: run for run in active_runs()}
     waiting = queue.counts()
+    pulls = project_pull.kept()
     watch.keep({run["id"] for run in running.values()})
     rows = []
     for thread in threads:
@@ -198,6 +200,11 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
             row["task"] = True
         if thread["id"] in waiting:
             row["waiting"] = waiting[thread["id"]]
+        pull = pulls.get(thread["id"])
+        if pull is not None:
+            row["pull"] = {
+                key: pull[key] for key in ("number", "state", "added", "removed") if pull[key] is not None
+            }
         run = running.get(thread["id"])
         if run is not None:
             fold = watch.read(run["id"])
@@ -273,6 +280,8 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
     model: Any = not_said
     spoke = time.monotonic()
     followed: set[str] = set()
+    working: dict[str, str] = {}
+    asking: Optional[asyncio.Task] = None
     try:
         while True:
             revision = (await _off_loop(studio_db.get_chat_history_revisions, []))[0]
@@ -280,7 +289,14 @@ async def follow_home(device_id: str) -> AsyncIterator[bytes]:
             for run in runs:
                 run_subscribers.mark_subscriber_seen(run["id"], follower, "owner")
                 followed.add(run["id"])
-            now = (revision, queue.revision(), tuple((run["id"], run["status"]) for run in runs))
+            going = {run["id"]: run["thread_id"] for run in runs}
+            for run_id in set(working) - set(going):
+                await _off_loop(project_pull.notice, working[run_id])
+            working = going
+            if asking is None or asking.done():
+                # GitHub may be slow to answer; the list does not wait for it.
+                asking = asyncio.create_task(asyncio.to_thread(project_pull.refresh_live))
+            now = (revision, queue.revision(), project_pull.revision(), tuple((run["id"], run["status"]) for run in runs))
             if before is None or runs or now != seen:
                 after = await _off_loop(home, watch)
                 ops = _home_ops(before, after)

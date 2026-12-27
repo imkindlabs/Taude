@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
+from core import project_pull
 from core.linked_devices import access, efforts, link, machine, overview, pairing, queue, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
@@ -591,6 +592,7 @@ async def delete_thread(
 
     await delete_threads(ChatDeleteRequest(ids = [thread_id]), request, current_subject)
     await asyncio.to_thread(queue.forget, thread_id)
+    await asyncio.to_thread(project_pull.forget, thread_id)
     return Response(status_code = 204)
 
 

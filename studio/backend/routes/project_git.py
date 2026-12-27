@@ -6,13 +6,13 @@ import os
 import time
 import uuid
 from contextlib import contextmanager
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from auth.authentication import get_current_subject
-from core import project_files, project_git
+from core import github_account, project_files, project_git, project_pull
 from loggers import get_logger
 from utils.account_context import is_owner_context, via_api_key_context
 
@@ -84,6 +84,23 @@ class DraftRequest(_Body):
     paths: Paths
 
 
+class OpenPullRequest(_Body):
+    title: Annotated[str, Field(min_length = 1, max_length = project_pull.TITLE_CHARS)]
+    text: Annotated[str, Field(max_length = project_pull.TEXT_CHARS)] = ""
+    base: Name
+    head: Sha
+    url: Annotated[str, Field(min_length = 1, max_length = 4096)]
+    draft: bool = False
+    thread_id: Optional[Name] = None
+
+
+class MergePullRequest(_Body):
+    repository: Annotated[str, Field(pattern = r"^[\w.-]+/[\w.-]+$", max_length = 200)]
+    number: Annotated[int, Field(ge = 1)]
+    sha: Sha
+    method: Literal["merge", "squash", "rebase"] = "merge"
+
+
 def _may_write() -> bool:
     return is_owner_context() and not via_api_key_context()
 
@@ -116,6 +133,10 @@ def _refusals():
         raise HTTPException(status_code = 409, detail = detail) from exc
     except project_files.ProjectPathError as exc:
         raise HTTPException(status_code = 404, detail = "File not found") from exc
+    except github_account.GitHubError as exc:
+        # Never 401: the interface takes that as its own sign-in having ended.
+        detail = {"code": "github", "message": str(exc), "paths": []}
+        raise HTTPException(status_code = 409, detail = detail) from exc
 
 
 def _owner_only() -> None:
@@ -247,6 +268,48 @@ def commit_file_diff(
 def draft(project_id: str, body: DraftRequest):
     with _refusals():
         return {"text": project_git.draft(_root(project_id), body.paths)}
+
+
+def _own_thread(project_id: str, thread_id: Optional[str]) -> Optional[dict]:
+    """The chat, when it belongs to this project: a pull request is only kept with the work it came from."""
+    from storage import studio_db
+
+    thread = studio_db.get_chat_thread(thread_id) if thread_id else None
+    return thread if thread and thread.get("projectId") == project_id else None
+
+
+@router.get("/pull-request")
+def look_at_work(project_id: str, thread_id: Optional[str] = Query(None, max_length = 200)):
+    """What the work comes to, and its pull request."""
+    _owner_only()
+    root = _root(project_id)
+    thread = _own_thread(project_id, thread_id)
+    with _refusals():
+        return project_pull.look(root, thread["id"] if thread else None, (thread or {}).get("title") or "")
+
+
+@router.post("/pull-request")
+def open_pull_request(project_id: str, body: OpenPullRequest):
+    thread = _own_thread(project_id, body.thread_id)
+    with _writing(project_id, files = False) as repo:
+        return project_pull.open_one(
+            repo,
+            thread["id"] if thread else None,
+            head = body.head,
+            url = body.url,
+            title = body.title.strip(),
+            text = body.text.strip(),
+            base = body.base,
+            draft = body.draft,
+        )
+
+
+@router.post("/pull-request/merge")
+def merge_pull_request(project_id: str, body: MergePullRequest):
+    _owner_only()
+    _root(project_id)
+    with _refusals():
+        return project_pull.merge(body.repository, body.number, body.sha, body.method)
 
 
 @router.post("/worktrees")

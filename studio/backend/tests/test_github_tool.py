@@ -7,7 +7,7 @@ import subprocess
 import httpx
 import pytest
 
-from core import github_account, project_git
+from core import github_account, project_git, project_pull
 from core.inference import github_tool, tools
 from state import tool_policy
 from storage import credential_secrets
@@ -57,6 +57,10 @@ class PretendGitHub:
         rest = path.split("/")[4:]
         if not rest:
             return httpx.Response(200, json = self.repos[name])
+        if rest == ["pulls"] and method == "GET":
+            wanted = request.url.params["head"].partition(":")[2]
+            found = [pull for pull in self.pulls.values() if pull["head"]["ref"] == wanted]
+            return httpx.Response(200, json = found[-1:])
         if rest == ["pulls"] and method == "POST":
             sha = subprocess.run(
                 ["git", "-C", str(self.bare(name)), "rev-parse", body["head"]],
@@ -72,6 +76,9 @@ class PretendGitHub:
                 "merged": False,
                 "mergeable": True,
                 "state": "open",
+                "draft": body.get("draft", False),
+                "additions": 3,
+                "deletions": 1,
                 "user": {"login": "ada"},
             }
             self.pulls[pull["number"]] = pull
@@ -284,3 +291,100 @@ def test_a_copy_goes_into_a_new_folder(github, folder, tmp_path, shown_as_github
     for name in ("ada/shop", "ada/../x", "--upload-pack=x/y", "ada", "ada/.."):
         with pytest.raises(github_account.GitHubError):
             github_account.clone(name)
+
+
+# --- What a chat's work comes to ----------------------------------------------------------------
+
+
+@pytest.fixture
+def pulls(tmp_path, monkeypatch):
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path / "studio"))
+    monkeypatch.setattr(project_pull, "_FRESH_SECONDS", 0.0)
+
+
+@pytest.fixture
+def branch(github, folder, shown_as_github, pulls):
+    """A project on GitHub, with one saved step on its own branch that GitHub does not have."""
+    github_account.connect_token(TOKEN)
+    ask(folder, "create_repository", repository = "shop")
+    ask(folder, "commit", text = "First")
+    assert "Pushed" in ask(folder, "push", repository = "ada/shop", branch = "main")
+    ask(folder, "create_branch", branch = "sweet-gates")
+    (folder / "app.py").write_text("print('hi')\nprint('closed')\n")
+    ask(folder, "commit", text = "Close tickets from the corner")
+    return folder
+
+
+def opened(folder, **changes):
+    found = project_pull.look(str(folder), "t1", "Ticket closing")
+    ready = found["ready"]
+    asked = {"title": ready["title"], "text": ready["text"], "base": found["base"], "draft": False}
+    asked.update({"head": found["head"], "url": ready["url"], **changes})
+    with project_git.writing(str(folder)) as repo:
+        return project_pull.open_one(repo, "t1", **asked)
+
+
+def test_work_on_a_branch_can_become_a_pull_request(github, branch):
+    found = project_pull.look(str(branch), "t1", "Ticket closing")
+    assert (found["branch"], found["base"], found["added"], found["removed"]) == ("sweet-gates", "main", 1, 0)
+    # One saved step speaks for itself, and GitHub does not have it yet.
+    assert found["ready"]["title"] == "Close tickets from the corner"
+    assert found["ready"]["sends"] is True and "pull" not in found
+    made = opened(branch)
+    assert (made["number"], made["state"], made["added"]) == (1, "open", 3)
+    assert github.pulls[1]["head"]["sha"] == found["head"]
+    again = project_pull.look(str(branch), "t1")
+    assert again["pull"]["number"] == 1 and "ready" not in again
+    assert project_pull.kept()["t1"]["state"] == "open"
+
+
+def test_several_steps_take_the_name_of_the_chat(github, branch):
+    (branch / "more.py").write_text("x = 1\n")
+    ask(branch, "commit", text = "Add an undo")
+    ready = project_pull.look(str(branch), "t1", "Ticket closing")["ready"]
+    assert ready["title"] == "Ticket closing"
+    assert ready["text"] == "- Close tickets from the corner\n- Add an undo"
+
+
+def test_only_what_was_shown_is_sent(github, branch):
+    with pytest.raises(project_git.GitRefused) as no:
+        opened(branch, head = "0" * 40)
+    assert no.value.code == "changed" and not github.pulls
+
+
+def test_a_merged_one_shows_as_merged_and_new_work_can_follow(github, branch):
+    made = opened(branch)
+    before = project_pull.revision()
+    done = project_pull.merge("ada/shop", made["number"], made["sha"], "merge")
+    assert done["state"] == "merged" and project_pull.kept()["t1"]["state"] == "merged"
+    assert project_pull.revision() > before
+    assert "ready" not in project_pull.look(str(branch), "t1")
+    (branch / "more.py").write_text("x = 1\n")
+    ask(branch, "commit", text = "Add an undo")
+    after = project_pull.look(str(branch), "t1")
+    assert after["pull"]["state"] == "merged" and "ready" in after
+
+
+def test_a_pull_request_opened_elsewhere_is_found_by_its_branch(github, branch):
+    assert "Pushed" in ask(branch, "push", repository = "ada/shop", branch = "sweet-gates")
+    assert "Opened pull request #1" in ask(branch, "open_pull_request", title = "From the desktop")
+    assert project_pull.look(str(branch), "t2")["pull"]["title"] == "From the desktop"
+
+
+@pytest.mark.parametrize(
+    "prepare, why",
+    [
+        (lambda folder: ask(folder, "switch_branch", branch = "main"), "main"),
+        (lambda folder: github_account.disconnect(), "not_connected"),
+        (lambda folder: subprocess.run(["git", "-C", str(folder), "remote", "remove", "origin"], check = True), "no_github"),
+        (lambda folder: ask(folder, "switch_branch", branch = "main") and ask(folder, "create_branch", branch = "empty"), "nothing_saved"),
+    ],
+)
+def test_it_says_why_there_is_no_button(github, branch, prepare, why):
+    prepare(branch)
+    found = project_pull.look(str(branch), "t1")
+    assert found.get("why") == why and "ready" not in found
+
+
+def test_a_folder_without_git_has_nothing_to_send(github, folder, pulls):
+    assert project_pull.look(str(folder), "t1") == {"repo": False}
