@@ -33,7 +33,9 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (WATCH, "GET", r"/api/linked/search"),
     (WATCH, "PUT", r"/api/linked/me"),
     (WATCH, "DELETE", r"/api/linked/me"),
-    (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice)"),
+    (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice|speak)"),
+    # Reading aloud is work for this computer's processor, like a reply is.
+    (CHAT, "GET", r"/api/linked/voices"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork|keep|rewind)"),
     # Putting the files back is more than taking the chat back.
     (FULL, "POST", rf"/api/linked/threads/{_ID}/rewind/files"),

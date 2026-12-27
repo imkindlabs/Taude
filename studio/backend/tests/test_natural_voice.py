@@ -4,6 +4,7 @@
 """The natural voice: what is fetched, what goes on after a dropped line, and when its memory is given back."""
 
 import hashlib
+import os
 import threading
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -159,6 +160,32 @@ def test_what_it_cannot_read_is_left_to_the_computers_own_voice(home, engine):
     with pytest.raises(HTTPException) as refused:
         routes.speak(routes.SpeakRequest(text = "Hi", voice = "alba", language = "de"))
     assert "not downloaded" in refused.value.detail
+
+
+def test_a_linked_phone_gets_a_voice_that_is_here(home, engine, monkeypatch):
+    from routes import linked_devices as phone
+
+    monkeypatch.setattr(voice, "_files", lambda one: [(f"{one.id if one.model == 'pocket' else one.model}.gguf", len(BODY), DIGEST)])
+    for name, fetched in (("alba", 100), ("george", 200)):
+        (home / "models" / f"{name}.gguf").write_bytes(BODY)
+        os.utime(home / "models" / f"{name}.gguf", (fetched, fetched))
+    (home / "models" / "supertonic.gguf").unlink()
+    # The one that was fetched last is the one its owner went for last.
+    told = phone.natural_voices({})["voices"]
+    assert [(one["id"], one["english"]) for one in told] == [("george", True), ("alba", True)]
+    for asked in (None, "alba", "gone"):
+        assert phone.speak(phone.SpeakRequest(text = "Hi", voice = asked), {}).body == b"RIFF"
+    assert [who for _, who, _ in engine.said] == ["george", "alba", "george"]
+    # Nothing here speaks German: the phone reads it itself.
+    with pytest.raises(HTTPException) as refused:
+        phone.speak(phone.SpeakRequest(text = "Hallo", language = "de"), {})
+    assert refused.value.status_code == 409
+    for name in ("alba", "george"):
+        (home / "models" / f"{name}.gguf").unlink()
+    assert phone.natural_voices({}) == {"voices": []}
+    with pytest.raises(HTTPException) as refused:
+        phone.speak(phone.SpeakRequest(text = "Hi"), {})
+    assert refused.value.status_code == 409
 
 
 def test_removing_gives_the_space_back(home, engine):

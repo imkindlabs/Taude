@@ -151,6 +151,18 @@ def is_ready(voice: Voice) -> bool:
     return missing_bytes(voice) == 0
 
 
+def here() -> list[Voice]:
+    """The voices that can read right now, the one that was fetched last first."""
+
+    def fetched(voice: Voice) -> float:
+        try:
+            return max((folder() / "models" / name).stat().st_mtime for name, _, _ in _files(voice))
+        except OSError:
+            return 0.0
+
+    return sorted((voice for voice in VOICES.values() if is_ready(voice)), key = fetched, reverse = True)
+
+
 def reads(voice: Voice, language: Optional[str]) -> Voice:
     """[voice] itself, or one like it that speaks [language]."""
     code = (language or "en").replace("_", "-").split("-")[0].lower()

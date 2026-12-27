@@ -1162,4 +1162,37 @@ async def voice(
     return {"text": str(heard.get("text") or "")}
 
 
+@device_router.get("/voices")
+def natural_voices(_device: dict = Depends(_this_device)) -> dict:
+    """The voices this computer can read with now. They are downloaded there, not from a phone."""
+    from core.inference import natural_voice
+
+    return {
+        "voices": [
+            {"id": one.id, "name": one.name, "woman": one.woman, "english": one.model == "pocket"}
+            for one in natural_voice.here()
+        ]
+    }
+
+
+class SpeakRequest(_Body):
+    # A few sentences at a time, so the first ones are heard soon.
+    text: Annotated[str, Field(min_length = 1, max_length = 1000)]
+    voice: Optional[Annotated[str, Field(max_length = 40)]] = None
+    language: Optional[Annotated[str, Field(max_length = 35)]] = None
+
+
+@device_router.post("/speak")
+def speak(body: SpeakRequest, _device: dict = Depends(_this_device)) -> Response:
+    """[text] as a sound. 409 when the voices here can't read it: the phone has one of its own."""
+    from core.inference import natural_voice
+    from routes.voice import spoken
+
+    there = natural_voice.here()
+    if not there:
+        raise HTTPException(status_code = 409, detail = "Your computer has no natural voice yet.")
+    voice = next((one for one in there if one.id == body.voice), there[0])
+    return spoken(body.text, voice.id, body.language)
+
+
 assert set(access.LEVELS) == {"watch", "chat", "full"}
