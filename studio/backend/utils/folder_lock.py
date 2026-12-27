@@ -34,9 +34,19 @@ def set_folder_lock(on: bool) -> None:
 
 
 PLAN_ONLY_REFUSAL = (
-    "Not run: Plan only is on, so nothing may be changed. Look around with commands that only read, "
-    "then give the user the plan as your answer. They pick another permission to carry it out."
+    "Not run: Plan only is on, so nothing may be changed. Look around with plain commands that only read "
+    "(dir or ls, type or cat, findstr or grep, git status, git log, git diff, git grep) and relative "
+    "paths, then give the user the plan as your answer. They pick another permission to carry it out."
 )
+
+
+def _only_reads(arguments, session_id) -> bool:
+    try:
+        from core.inference.reading_commands import only_reads
+        from core.inference.tools import _tool_workdir_for_guard
+        return only_reads(str(arguments.get("command", "")), _tool_workdir_for_guard(session_id))
+    except Exception:  # noqa: BLE001 - as above
+        return False
 
 
 def plan_only(execute_tool):
@@ -52,6 +62,8 @@ def plan_only(execute_tool):
             unsafe = check(name, arguments)
         except Exception:  # noqa: BLE001 - a call that cannot be read could do anything
             unsafe = True
+        if unsafe and name == "terminal":
+            unsafe = not _only_reads(arguments, kwargs.get("session_id"))
         if unsafe:
             return PLAN_ONLY_REFUSAL
         # Its answer was "only reads", which holds inside the sandbox; an approval never widens that.
