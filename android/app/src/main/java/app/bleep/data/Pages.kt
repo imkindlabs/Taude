@@ -3,6 +3,7 @@
 
 package app.bleep.data
 
+import androidx.compose.runtime.Immutable
 import app.bleep.line.Line
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -197,3 +198,31 @@ suspend fun Remote.makeImage(prompt: String, wide: Int, tall: Int, defaults: Ima
     defaults?.steps?.let { put("steps", it.toInt()) }
     defaults?.guidance?.let { put("guidance", it) }
 })
+
+// --- Connected apps and skills -------------------------------------------------------------------------
+
+@Immutable
+@Serializable
+data class Connector(val id: String, val name: String = "", /** Switched on on the computer. */ val on: Boolean = false, val kind: String? = null)
+
+@Immutable
+@Serializable
+data class Connectors(val connectors: List<Connector> = emptyList(), /** What a new chat has when nobody said anything. */ val usual: List<String> = emptyList())
+
+@Immutable
+@Serializable
+data class Skill(val name: String, val about: String = "", val on: Boolean = false, val source: String = "")
+
+@Serializable
+private data class SkillList(val skills: List<Skill> = emptyList())
+
+@Serializable
+data class SkillText(val name: String = "", val about: String = "", val text: String = "")
+
+private fun inside(project: String?) = project?.let { "?projectId=${it.inQuery()}" }.orEmpty()
+
+suspend fun Remote.connectors(project: String?): Connectors = ask("GET", "/api/linked/connectors${inside(project)}")
+suspend fun Remote.skills(project: String?): List<Skill> = askSkills(project).skills
+private suspend fun Remote.askSkills(project: String?): SkillList = Line.json.decodeFromString(call("GET", "/api/linked/skills${inside(project)}").text)
+suspend fun Remote.skill(name: String, project: String?): SkillText = ask("GET", "/api/linked/skills/${name.inPath()}${inside(project)}")
+suspend fun Remote.switchSkill(name: String, on: Boolean) = call("PUT", "/api/linked/skills/${name.inPath()}", body { put("on", on) })

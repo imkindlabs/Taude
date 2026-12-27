@@ -5,6 +5,7 @@ package app.bleep.ui
 
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.view.inputmethod.EditorInfo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,16 +63,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
@@ -84,17 +92,21 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
 import app.bleep.data.Ask
+import app.bleep.data.Connectors
 import app.bleep.data.Draft
 import app.bleep.data.DraftPicture
 import app.bleep.data.Home
@@ -108,6 +120,7 @@ import app.bleep.data.Talk
 import app.bleep.data.ThreadHead
 import app.bleep.data.Waiting
 import app.bleep.data.body
+import app.bleep.data.connectors
 import app.bleep.data.isConnection
 import app.bleep.data.settle
 import app.bleep.data.stopped
@@ -119,7 +132,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -150,7 +166,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     // Nothing can be said in a chat that is gone.
     if (talk.deleted) {
         if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words("This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            Words(if (place.private) "This private chat is over." else "This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton(if (place.tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(place.tab)) }, height = 40.dp)
         }
         return
@@ -239,7 +255,7 @@ private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier
 // --- The box -----------------------------------------------------------------------------------------
 
 /** What will answer the next message, and how hard it will think. Without an [id] nothing can answer yet, unless [stopped] is started. */
-class Choice(val id: String?, val name: String, val levels: List<String>, val effort: String?, val sees: Boolean, val connection: Boolean, val stopped: Model? = null)
+class Choice(val id: String?, val name: String, val levels: List<String>, val effort: String?, val sees: Boolean, val connection: Boolean, val stopped: Model? = null, val away: Boolean = false)
 
 @Composable
 fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
@@ -257,7 +273,7 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
     return Choice(
         model?.id ?: running?.id, modelName(model?.let { it.name.ifBlank { it.id } } ?: running?.name ?: running?.id ?: ""), levels,
         effort?.takeIf { it in levels } ?: if (levels.isEmpty()) null else "medium".takeIf { it in levels } ?: levels.last(),
-        model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id),
+        model?.sees ?: running?.vision ?: false, model != null && isConnection(model.id), away = model != null && !model.from.isNullOrBlank() && !model.near,
     ).let {
         if (model != null || running?.id != null) return@let it
         val stopped = models?.stopped(wanted, talk.messages.lastOrNull { one -> one.info?.model != null }?.info?.model)
@@ -354,7 +370,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     Words("${choice.name} can't see pictures. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
                 }
             }
-            BasicTextField(
+            Unlearned(place.private) { BasicTextField(
                 text,
                 Modifier.focusRequester(focus)
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) frame.reading = false }
@@ -377,7 +393,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                         inner()
                     }
                 },
-            )
+            ) }
             if (ears.on) IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }, fill = colors.raised)
             else IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, fill = colors.raised, enabled = mayWrite, iconSize = 22.dp)
             if (ears.on) Wave(ears, Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 6.dp)) else ModelName(app, place, choice, starting?.id, wide, grown, box)
@@ -409,7 +425,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 }
             }
         },
-        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line, MessageBox).writesInto(focus, mayWrite)
+        Modifier.fillMaxWidth().anchor(box).then(if (place.private) Modifier.clip(MessageBox).background(colors.card).broken(colors.faint, 20.dp) else Modifier.boxed(colors.card, colors.line, MessageBox)).writesInto(focus, mayWrite)
             .contentReceiver { content ->
                 if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
                 content.consume { item ->
@@ -451,6 +467,30 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
 }
 
 private val MessageBox = RoundedCornerShape(20.dp)
+
+/** A broken line around what is not kept. */
+private fun Modifier.broken(color: Color, corner: Dp) = drawWithContent {
+    drawContent()
+    val wide = 1.dp.toPx()
+    drawRoundRect(
+        color, Offset(wide / 2, wide / 2), Size(size.width - wide, size.height - wide), CornerRadius(corner.toPx() - wide / 2),
+        style = Stroke(wide, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+    )
+}
+
+/** Asks the keyboard to learn nothing from what is typed inside. */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun Unlearned(on: Boolean, content: @Composable () -> Unit) {
+    if (!on) return content()
+    InterceptPlatformTextInput({ request, next ->
+        next.startInputMethod(object : PlatformTextInputMethodRequest {
+            override fun createInputConnection(outAttributes: EditorInfo) = request.createInputConnection(outAttributes).also {
+                outAttributes.imeOptions = outAttributes.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            }
+        })
+    }, content)
+}
 
 /** The model that answers is always in sight; how hard it thinks joins it while something is written. */
 @Composable
@@ -553,8 +593,15 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     val open = place.kind == Place.CHAT
     val search = if (open) head?.search == true else settings.search
     val mode = (if (open) head?.mode else settings.mode) ?: "auto"
-    var modes by remember { mutableStateOf(false) }
-    layer.onBack = { if (modes) { modes = false; true } else false }
+    var page by remember { mutableStateOf(PlusPage.MAIN) }
+    layer.onBack = { if (page != PlusPage.MAIN) { page = PlusPage.MAIN; true } else false }
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val frame = LocalFrame.current
+    val project = if (open) head?.project?.id else settings.project.takeIf { place.tab == Tabs.CODE }
+    val apps by produceState<Connectors?>(null, remote, project) { value = runCatching { remote?.connectors(project) }.getOrNull() }
+    // What was tapped shows at once; the chat's own word on it follows.
+    var tapped by remember { mutableStateOf<List<String>?>(null) }
+    val used = (tapped ?: (if (open) head?.connectors else settings.connectors) ?: apps?.usual.orEmpty()).filter { id -> apps?.connectors.orEmpty().any { it.id == id && it.on } }
     fun add(uris: List<Uri>) {
         layer.close()
         if (uris.isNotEmpty()) app.act { app.takeAll(key, uris) }
@@ -572,8 +619,26 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::add)
     fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
     Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Add") {
-        if (modes) {
-            WindowRow("Permission", { modes = false }, Icons.ChevronLeft)
+        if (page == PlusPage.APPS) {
+            WindowRow("Connectors", { page = PlusPage.MAIN }, Icons.ChevronLeft)
+            WindowLine()
+            val all = apps?.connectors
+            when {
+                all == null -> Words("Your computer didn't say.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                all.isEmpty() -> Words("No apps are connected. Connect one on your computer, under Settings and Connectors, and it shows up here.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                else -> all.sortedByDescending { it.on }.forEach { one ->
+                    val on = one.id in used
+                    // Switching off is always fine; switching on is for a phone that may do everything.
+                    val may = one.on && (on || remote?.mayAll == true)
+                    WindowRow(one.name, {
+                        val next = if (on) used - one.id else used + one.id
+                        tapped = next
+                        if (open) change(buildJsonObject { put("connectors", JsonArray(next.map(::JsonPrimitive))) }) else app.set { it.copy(connectors = next) }
+                    }, Icons.Plug, detail = if (one.on) null else "Off on your computer", enabled = may, end = { Switch(on) })
+                }
+            }
+        } else if (page == PlusPage.MODES) {
+            WindowRow("Permission", { page = PlusPage.MAIN }, Icons.ChevronLeft)
             WindowLine()
             MODES.forEach { (value, name, note) ->
                 WindowRow(name, {
@@ -590,16 +655,30 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
             WindowRow("Files", { files.launch(arrayOf("*/*")) }, Icons.Files)
             WindowLine()
+            WindowRow("Connectors", { page = PlusPage.APPS }, Icons.Plug, end = {
+                if (used.isNotEmpty()) Words("${used.size} on", style = Type.small, color = look.soft)
+                Sign(Icons.ChevronRight, Modifier.padding(start = 4.dp), look.faint, 16.dp)
+            })
+            WindowRow("Skills", {
+                layer.close()
+                app.stage.open { SkillsSheet(app, it, project) { name ->
+                    app.draft(key) { draft -> draft.copy(text = withSkill(draft.text, name)) }
+                    // Once the sheet is away, or the box gets no keyboard.
+                    app.scope.launch { delay(280); frame.write++ }
+                } }
+            }, Icons.Book)
             WindowRow("Search the web", {
                 if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
             }, Icons.Globe, end = { Switch(search) })
-            WindowRow("Permission", { modes = true }, Icons.Shield, end = {
+            WindowRow("Permission", { page = PlusPage.MODES }, Icons.Shield, end = {
                 Words(MODES.firstOrNull { it.first == mode }?.second.orEmpty(), style = Type.small, color = look.soft)
                 Sign(Icons.ChevronRight, Modifier.padding(start = 4.dp), look.faint, 16.dp)
             })
         }
     }
 }
+
+private enum class PlusPage { MAIN, MODES, APPS }
 
 val MODES = listOf(
     Triple("ask", "Ask", "Asks before every change and command"),
