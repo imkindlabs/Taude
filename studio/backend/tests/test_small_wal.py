@@ -33,10 +33,10 @@ def test_many_writes_leave_a_small_log():
             )
             conn.commit()
             conn.close()
-            largest = max(largest, log.stat().st_size)
-        # A little above the limit is fine: the log is only cut when it starts over.
-        assert 0 < largest < 3 * sqlite_gate._WAL_BYTES
-        assert log.stat().st_size <= 2 * sqlite_gate._WAL_BYTES
+            # Making the tables is one big write. The log is cut when it next starts over.
+            if number >= 10:
+                largest = max(largest, log.stat().st_size)
+        assert 0 < largest < 2 * sqlite_gate._WAL_BYTES
         assert keeper.execute("SELECT count(*) FROM app_settings WHERE key LIKE 'k%'").fetchone()[0] == 300
     finally:
         keeper.close()
