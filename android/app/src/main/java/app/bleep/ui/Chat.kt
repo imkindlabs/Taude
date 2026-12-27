@@ -98,6 +98,7 @@ import app.bleep.data.Picture
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
 import app.bleep.data.Tabs
+import app.bleep.data.Talk
 import app.bleep.data.ThreadProject
 import app.bleep.line.NotReached
 import app.bleep.nav.Place
@@ -726,11 +727,9 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
     }
     val remote by app.remote.collectAsStateWithLifecycle()
     val talk = talkOf(remote, place.id)
-    val choice = choiceFor(app, place, talk)
-    val used = talk.messages.lastOrNull { it.info?.used != null }?.info?.used
-    val models = remote?.models?.collectAsStateWithLifecycle()?.value
-    val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context
-    if (used != null && size != null && size > 0) {
+    val full = fullnessOf(app, place, talk)
+    if (full != null) {
+        val (used, size) = full
         val share = (used / size.toFloat()).coerceIn(0f, 1f)
         val color = if (share >= 0.9f) look.warn else look.blueFill
         val rest = look.pressed
@@ -748,6 +747,17 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
     IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
 }
 
+/** How many tokens the chat takes, and how many the model holds. Null when either is unknown. */
+@Composable
+fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val choice = choiceFor(app, place, talk)
+    val used = talk.messages.lastOrNull { it.info?.used != null }?.info?.used ?: return null
+    val models = remote?.models?.collectAsStateWithLifecycle()?.value
+    val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context ?: return null
+    return if (size > 0) used to size else null
+}
+
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
     Question(layer, "End this private chat?", "Nothing of it is left, here or on your computer. To have it later, keep it as a normal chat first.", "End it", { app.endPrivate(id) }, warn = true)
@@ -755,7 +765,7 @@ private fun EndQuestion(app: Hub, layer: Layer, id: String) =
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
 @Composable
-private fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {
+fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {
     Column(Modifier.padding(horizontal = 20.dp)) {
         Row(Modifier.padding(bottom = 10.dp)) {
             Words("${thousands(used)} of ${thousands(size)}", Modifier.weight(1f), Type.head)

@@ -360,8 +360,17 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             else -> app.stage.open { layer -> StartModel(app, layer, stopped) { if (app.places.value.now == place) call() } }
         }
     }
+    val project = if (open) talk.head?.project?.id else settings.project.takeIf { place.tab == Tabs.CODE }
+    val commands = commandsFor(app, place, talk, box, project)
+    fun run(command: Command) {
+        feel.tick()
+        // A sheet that comes up has the room to itself.
+        keys.clearFocus()
+        text.run(command)
+    }
     fun send(other: Boolean = false) {
         if (app.draft(key).empty) return
+        commands.calledBy(text.text)?.let { return run(it) }
         val reach = remote?.reach?.value
         // Nothing can answer: say so here, before the message leaves the box. Out of reach nobody knows; then it waits to be sent.
         if (choice.id == null && reach == Reach.HERE && !working && remote?.models?.value?.models?.isNotEmpty() == true) {
@@ -405,6 +414,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         place.tab == Tabs.CODE -> if (density.fontScale > 1.35f) "Start" else "Start a session"
         else -> if (density.fontScale > 1.35f) "Ask" else "Ask anything"
     }
+    SlashList(app, text, focused && mayWrite && ask == null && !ears.on, commands, box, project, ::run)
     Layout(
         content = {
             // Over the words: what goes with the message.
@@ -742,7 +752,7 @@ val MODES = listOf(
 // --- Model and effort --------------------------------------------------------------------------------
 
 @Composable
-private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
+fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
     val choice = choiceFor(app, place, talkOf(remote, if (open) place.id else ""))

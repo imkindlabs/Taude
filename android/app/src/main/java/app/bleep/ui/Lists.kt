@@ -171,7 +171,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
 }
 
 /** A chat as plain text to hand on: who said what, without the steps in between. */
-private fun asText(title: String, messages: List<Message>): String = buildString {
+fun asText(title: String, messages: List<Message>): String = buildString {
     append(title.ifBlank { "Chat" }).append("\n")
     messages.filter { it.text.isNotBlank() }.forEach { append("\n").append(if (it.mine) "Me:" else "Answer:").append("\n").append(it.text.trim()).append("\n") }
 }
