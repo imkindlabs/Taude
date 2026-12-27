@@ -322,7 +322,7 @@ fun LinkSheet(app: Hub, layer: Layer, typing: Boolean = false, scanned: LinkCode
                     WideButton("Link", { link(now.code) }, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN)
                     WideButton("Cancel", { layer.close() }, Modifier.padding(top = 8.dp).fillMaxWidth())
                 }
-                Linking.No -> if (byHand) ByHand(::link) else Scanner(::link)
+                Linking.No -> if (byHand) ByHand { link(it) } else Scanner { link(it) }
             }
             if (state == Linking.No) WideButton(if (byHand) "Scan it instead" else "Type it instead", { byHand = !byHand }, Modifier.padding(top = 12.dp).fillMaxWidth(), icon = if (byHand) Icons.Qr else Icons.Key)
         }
@@ -342,10 +342,13 @@ private fun ByHand(onCode: (LinkCode) -> Unit) {
     val code = remember { TextFieldState() }
     val place = remember { TextFieldState() }
     var asked by remember { mutableStateOf(false) }
-    val clean = LinkCode.clean(code.text.toString())
-    val ready = clean.length == LinkCode.CODE_LENGTH
+    fun clean() = LinkCode.clean(code.text.toString())
+    val ready = clean().length == LinkCode.CODE_LENGTH
+    // Reads what is typed now. A value from outside would be the one from when the page opened: two references
+    // to a function count as the same to Compose, so a field keeps the first one it was given.
     fun go() {
-        if (ready) onCode(LinkCode(clean, listOfNotNull(LinkCode.address(place.text.toString())), "")) else asked = true
+        val clean = clean()
+        if (clean.length == LinkCode.CODE_LENGTH) onCode(LinkCode(clean, listOfNotNull(LinkCode.address(place.text.toString())), "")) else asked = true
     }
     Words("The 16 letters and numbers under the square on your computer.", Modifier.padding(vertical = 14.dp), Type.small, look.soft)
     val focus = remember { FocusRequester() }
@@ -353,12 +356,12 @@ private fun ByHand(onCode: (LinkCode) -> Unit) {
     Field(
         code, "XXXX XXXX XXXX XXXX", Modifier.focusRequester(focus).fillMaxWidth(), Type.head.copy(fontFamily = Mono, fontSize = Type.title.fontSize * 1.2f),
         options = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
-        change = InputTransformation.allCaps(Locale.current), onDone = ::go,
+        change = InputTransformation.allCaps(Locale.current), onDone = { go() },
     )
-    if (asked && !ready) Words("That is ${clean.length} of 16.", Modifier.padding(top = 8.dp), Type.note, look.warn)
+    if (asked && !ready) Words("That is ${clean().length} of 16.", Modifier.padding(top = 8.dp), Type.note, look.warn)
     Words("Bleep looks for the computer on this Wi-Fi by itself. If it is somewhere else, write its address too.", Modifier.padding(top = 18.dp, bottom = 8.dp), Type.small, look.soft)
-    Field(place, "Address, only if needed", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), onDone = ::go)
-    WideButton("Link", ::go, Modifier.padding(top = 18.dp).fillMaxWidth(), Look3.MAIN, ready)
+    Field(place, "Address, only if needed", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), onDone = { go() })
+    WideButton("Link", { go() }, Modifier.padding(top = 18.dp).fillMaxWidth(), Look3.MAIN, ready)
 }
 
 @Composable

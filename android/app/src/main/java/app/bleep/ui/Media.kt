@@ -204,7 +204,7 @@ fun ImageBox(app: Hub) {
                 Words(Painting.state?.name?.let(::modelName) ?: Painting.state?.repo?.let(::modelName).orEmpty(), Modifier.align(Alignment.CenterVertically).padding(start = 6.dp), Type.small, colors.soft, 1)
             }
             Box(Modifier.size(48.dp), Alignment.Center) {
-                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.send.copy(alpha = 0.35f)).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Make it" }, Alignment.Center) { Sign(Icons.ArrowUp, color = Color.White) }
+                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.send.copy(alpha = 0.35f)).clickable(enabled = ready, role = Role.Button, onClick = { make() }).semantics { contentDescription = "Make it" }, Alignment.Center) { Sign(Icons.ArrowUp, color = Color.White) }
             }
         }
     }

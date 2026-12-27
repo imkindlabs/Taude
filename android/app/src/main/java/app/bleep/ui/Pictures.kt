@@ -344,7 +344,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
     Sheet(layer, "Draw on it", full = true, actions = {
         IconButton(Icons.Undo, "Undo", { strokes.removeLastOrNull()?.let { undone += it } }, enabled = strokes.isNotEmpty())
         IconButton(Icons.Redo, "Redo", { undone.removeLastOrNull()?.let { strokes += it } }, enabled = undone.isNotEmpty())
-        WideButton("Done", ::keep, kind = Look3.MAIN, height = 40.dp)
+        WideButton("Done", { keep() }, kind = Look3.MAIN, height = 40.dp)
     }) {
         val whole = base
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(12.dp), Alignment.Center) {
