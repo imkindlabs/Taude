@@ -42,6 +42,7 @@ from core.inference.sse_control_frames import (
     PEER_UI_FRAME_TYPES,
     UI_EVENTS_HEADER,
 )
+from core.inference import last_turn
 from core.inference.http_stream import aiter_sse_lines
 from core.inference.providers import is_server_builtin_call
 from utils.current_date_prompt_settings import date_as_own_turns, leading_date_turn
@@ -2680,6 +2681,8 @@ class ExternalProviderClient:
 
         peer_reports_generation = self._peer_reports_generation()
         headers = self._chat_headers(thread_id)
+        if (served_kind or self.provider_type) in ("llama_cpp", "vllm"):
+            last_turn.note_server(url, headers, thread_id, body)
         if peer_reports_generation:
             headers[UI_EVENTS_HEADER] = "1"
             if not tools:

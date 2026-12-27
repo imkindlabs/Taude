@@ -4287,6 +4287,9 @@ export const es419 = {
       },
     },
     chat: {
+      nextMessage: "Sugerir tu próximo mensaje",
+      nextMessageDescription: "Después de una respuesta aparece una sugerencia gris en el cuadro vacío; Tab la usa. Funciona con modelos en esta computadora y les toma uno o dos segundos.",
+      nextMessageHint: "Sugerencia: {text}. Presiona Tab para usarla.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

@@ -97,6 +97,9 @@ export interface ChatPreferencesState {
   setFoldToolActivityIntoThinking: (value: boolean) => void;
   followUpQuestions: boolean;
   setFollowUpQuestions: (value: boolean) => void;
+  /** A grey guess in the empty message box after an answer. */
+  suggestNextMessage: boolean;
+  setSuggestNextMessage: (value: boolean) => void;
   pastedTextMinChars: number;
   setPastedTextMinChars: (value: number) => void;
   autoScrollWhileGenerating: boolean;
@@ -190,6 +193,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
         set({ foldToolActivityIntoThinking }),
       followUpQuestions: false,
       setFollowUpQuestions: (followUpQuestions) => set({ followUpQuestions }),
+      suggestNextMessage: true,
+      setSuggestNextMessage: (suggestNextMessage) => set({ suggestNextMessage }),
       pastedTextMinChars: PASTED_TEXT_DEFAULT_MIN_CHARS,
       setPastedTextMinChars: (pastedTextMinChars) =>
         set({ pastedTextMinChars }),
@@ -261,6 +266,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           foldToolActivityIntoThinking:
             saved?.foldToolActivityIntoThinking ?? false,
           followUpQuestions: saved?.followUpQuestions === true,
+          suggestNextMessage: saved?.suggestNextMessage !== false,
           pastedTextMinChars: normalisePastedTextMinChars(
             saved?.pastedTextMinChars,
           ),

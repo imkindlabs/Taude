@@ -3954,6 +3954,9 @@ export const zhCN = {
       },
     },
     chat: {
+      nextMessage: "建议您的下一条消息",
+      nextMessageDescription: "回答结束后，空的消息框里会出现灰色的猜测，按 Tab 即可采用。适用于本机上的模型，需要一两秒。",
+      nextMessageHint: "建议：{text}。按 Tab 采用。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

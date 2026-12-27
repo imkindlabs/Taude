@@ -4282,6 +4282,9 @@ export const nl = {
       },
     },
     chat: {
+      nextMessage: "Je volgende bericht voorstellen",
+      nextMessageDescription: "Na een antwoord staat er een grijze gok in het lege berichtvak; Tab neemt die over. Werkt met modellen op deze computer en kost ze een à twee seconden.",
+      nextMessageHint: "Voorstel: {text}. Druk op Tab om het te gebruiken.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

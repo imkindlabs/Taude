@@ -526,6 +526,8 @@ export function ChatTab() {
   const setFoldToolActivityIntoThinking = useChatPreferencesStore(
     (state) => state.setFoldToolActivityIntoThinking,
   );
+  const suggestNextMessage = useChatPreferencesStore((state) => state.suggestNextMessage);
+  const setSuggestNextMessage = useChatPreferencesStore((state) => state.setSuggestNextMessage);
   const followUpQuestions = useChatPreferencesStore(
     (state) => state.followUpQuestions,
   );
@@ -809,6 +811,13 @@ export function ChatTab() {
       </SettingsSection>
 
       <SettingsSection title={t("settings.chat.groups.replies.title")}>
+        <SettingsRow label={t("settings.chat.nextMessage")} description={t("settings.chat.nextMessageDescription")}>
+          <Switch
+            checked={suggestNextMessage}
+            onCheckedChange={setSuggestNextMessage}
+            aria-label={t("settings.chat.nextMessage")}
+          />
+        </SettingsRow>
         <SettingsRow
           label={t("settings.chat.keepRunningWhenTabClosed")}
           description={t("settings.chat.keepRunningWhenTabClosedDescription")}

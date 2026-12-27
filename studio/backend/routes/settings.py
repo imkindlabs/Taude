@@ -5879,6 +5879,7 @@ class ChatPrefsPayload(BaseModel):
     temporaryChatByDefault: Optional[bool] = None
     generationStatsUpdates: Optional[Literal["settled", "realtime"]] = None
     followUpQuestions: Optional[bool] = None
+    suggestNextMessage: Optional[bool] = None
 
 
 _PlusMenuId = Annotated[str, Field(max_length = 64)]

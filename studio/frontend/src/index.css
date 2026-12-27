@@ -3694,7 +3694,7 @@ html[data-chat-font] .aui-root {
 			min-width: 0;
 		}
 
-		& .unsloth-composer-editor .unsloth-composer-input {
+		& .unsloth-composer-editor :is(.unsloth-composer-input, .unsloth-composer-guess) {
 			padding-inline: calc(4px * var(--ui-space-scale, 1));
 		}
 

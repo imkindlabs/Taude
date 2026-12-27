@@ -4279,6 +4279,9 @@ export const pl = {
       },
     },
     chat: {
+      nextMessage: "Podpowiadaj następną wiadomość",
+      nextMessageDescription: "Po odpowiedzi w pustym polu pojawia się szara propozycja; Tab ją wstawia. Działa z modelami na tym komputerze i zajmuje im sekundę lub dwie.",
+      nextMessageHint: "Propozycja: {text}. Naciśnij Tab, aby jej użyć.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

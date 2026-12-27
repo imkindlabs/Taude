@@ -4019,6 +4019,9 @@ export const hi = {
       },
     },
     chat: {
+      nextMessage: "आपका अगला संदेश सुझाएँ",
+      nextMessageDescription: "जवाब के बाद खाली संदेश बॉक्स में एक धूसर अनुमान दिखता है; Tab उसे ले लेता है। यह इस कंप्यूटर के मॉडलों के साथ चलता है और एक-दो सेकंड लेता है।",
+      nextMessageHint: "सुझाव: {text}। इस्तेमाल करने के लिए Tab दबाएँ।",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

@@ -3988,6 +3988,9 @@ export const ko = {
       },
     },
     chat: {
+      nextMessage: "다음 메시지 제안",
+      nextMessageDescription: "답변이 끝나면 빈 입력란에 회색 추측이 나타나며 Tab으로 넣을 수 있습니다. 이 컴퓨터의 모델에서 작동하며 1~2초가 걸립니다.",
+      nextMessageHint: "제안: {text}. 사용하려면 Tab을 누르세요.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

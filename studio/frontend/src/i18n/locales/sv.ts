@@ -4158,6 +4158,9 @@ export const sv = {
       },
     },
     chat: {
+      nextMessage: "Föreslå ditt nästa meddelande",
+      nextMessageDescription: "Efter ett svar står en grå gissning i den tomma rutan; Tab tar den. Fungerar med modeller på den här datorn och tar dem en sekund eller två.",
+      nextMessageHint: "Förslag: {text}. Tryck på Tab för att använda det.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

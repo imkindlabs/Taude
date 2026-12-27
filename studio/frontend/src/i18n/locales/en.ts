@@ -4030,6 +4030,9 @@ export const en = {
       },
     },
     chat: {
+      nextMessage: "Suggest your next message",
+      nextMessageDescription: "After an answer, a grey guess stands in the empty message box; Tab takes it. It works with models on this computer and takes them a second or two.",
+      nextMessageHint: "Suggestion: {text}. Press Tab to use it.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

@@ -4238,6 +4238,9 @@ export const vi = {
       },
     },
     chat: {
+      nextMessage: "Gợi ý tin nhắn tiếp theo",
+      nextMessageDescription: "Sau câu trả lời, một phỏng đoán màu xám hiện trong ô tin nhắn trống; nhấn Tab để dùng. Hoạt động với mô hình trên máy này và mất một hai giây.",
+      nextMessageHint: "Gợi ý: {text}. Nhấn Tab để dùng.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

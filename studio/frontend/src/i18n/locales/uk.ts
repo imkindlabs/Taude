@@ -4267,6 +4267,9 @@ export const uk = {
       },
     },
     chat: {
+      nextMessage: "Пропонувати наступне повідомлення",
+      nextMessageDescription: "Після відповіді в порожньому полі з'являється сіра здогадка; Tab вставляє її. Працює з моделями на цьому комп'ютері й займає секунду-дві.",
+      nextMessageHint: "Пропозиція: {text}. Натисніть Tab, щоб вставити.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

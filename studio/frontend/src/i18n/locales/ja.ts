@@ -3980,6 +3980,9 @@ export const ja = {
       },
     },
     chat: {
+      nextMessage: "次のメッセージを提案",
+      nextMessageDescription: "回答のあと、空のメッセージ欄に灰色の予測が出ます。Tabで入力できます。このコンピューターのモデルで動作し、1～2秒かかります。",
+      nextMessageHint: "提案: {text}。Tabキーで使えます。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

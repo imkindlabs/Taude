@@ -4238,6 +4238,9 @@ export const tr = {
       },
     },
     chat: {
+      nextMessage: "Sonraki mesajınızı öner",
+      nextMessageDescription: "Yanıttan sonra boş mesaj kutusunda gri bir tahmin belirir; Tab onu alır. Bu bilgisayardaki modellerle çalışır ve bir iki saniye sürer.",
+      nextMessageHint: "Öneri: {text}. Kullanmak için Tab'a basın.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

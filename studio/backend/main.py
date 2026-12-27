@@ -2451,6 +2451,11 @@ app.include_router(
     prefix = "/api/inference/tool-tasks",
     tags = ["inference"],
 )
+app.include_router(
+    __import__("routes.last_turn", fromlist = ["router"]).router,
+    prefix = "/api/inference",
+    tags = ["inference"],
+)
 app.include_router(inference_router, prefix = "/api/inference", tags = ["inference"])
 # Unsloth-only inference endpoints (cancel, etc.) are not on the /v1 OpenAI-compat prefix.
 app.include_router(inference_studio_router, prefix = "/api/inference", tags = ["inference"])

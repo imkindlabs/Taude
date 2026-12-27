@@ -4008,6 +4008,9 @@ export const ar = {
       },
     },
     chat: {
+      nextMessage: "اقتراح رسالتك التالية",
+      nextMessageDescription: "بعد كل إجابة يظهر تخمين رمادي في مربع الرسالة الفارغ، ومفتاح Tab يأخذه. يعمل مع النماذج على هذا الحاسوب ويستغرق ثانية أو ثانيتين.",
+      nextMessageHint: "اقتراح: {text}. اضغط Tab لاستخدامه.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

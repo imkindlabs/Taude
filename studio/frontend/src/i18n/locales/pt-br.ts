@@ -4030,6 +4030,9 @@ export const ptBR = {
       },
     },
     chat: {
+      nextMessage: "Sugerir sua próxima mensagem",
+      nextMessageDescription: "Depois de uma resposta, um palpite cinza aparece na caixa vazia; Tab o usa. Funciona com modelos neste computador e leva um ou dois segundos.",
+      nextMessageHint: "Sugestão: {text}. Pressione Tab para usar.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

@@ -4224,6 +4224,9 @@ export const fa = {
       },
     },
     chat: {
+      nextMessage: "پیشنهاد پیام بعدی شما",
+      nextMessageDescription: "پس از هر پاسخ، حدسی خاکستری در کادر خالی پیام می‌آید و Tab آن را برمی‌دارد. با مدل‌های همین رایانه کار می‌کند و یک تا دو ثانیه طول می‌کشد.",
+      nextMessageHint: "پیشنهاد: {text}. برای استفاده Tab را بزنید.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

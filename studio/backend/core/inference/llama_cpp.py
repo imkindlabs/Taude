@@ -9,6 +9,7 @@ OpenAI-compatible /v1/chat/completions endpoint.
 
 from core.inference.tool_budget import DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE
 from core.inference import llama_server_preempt as _preempt
+from core.inference import last_turn
 import ast
 import atexit
 import base64
@@ -67268,6 +67269,7 @@ class LlamaCppBackend:
         retry_preflight_context_length = None
         # Progress events let advancing prefills renew the first-token deadline.
         payload["return_progress"] = True
+        last_turn.note(self, thread_id, payload)
         if _perf_callback_wants_timings(perf_callback):
             payload["timings_per_token"] = True
         if logit_bias:
@@ -69067,6 +69069,7 @@ class LlamaCppBackend:
 
             # Progress events feed the first-token deadline; timings stay opt-in.
             payload["return_progress"] = True
+            last_turn.note(self, thread_id, payload)
             if on_decode_slot is not None:
                 payload["verbose"] = True
                 payload["response_fields"] = ["id_slot"]
@@ -72267,6 +72270,7 @@ class LlamaCppBackend:
             "presence_penalty": presence_penalty,
             "frequency_penalty": frequency_penalty,
         }
+        last_turn.note(self, thread_id, stream_payload)
         if logit_bias:
             stream_payload["logit_bias"] = logit_bias
         if _final_tools:

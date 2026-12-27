@@ -4076,6 +4076,9 @@ export const zhTW = {
       },
     },
     chat: {
+      nextMessage: "建議您的下一則訊息",
+      nextMessageDescription: "回答結束後，空白的訊息框裡會出現灰色的猜測，按 Tab 即可採用。適用於這台電腦上的模型，需要一兩秒。",
+      nextMessageHint: "建議：{text}。按 Tab 採用。",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

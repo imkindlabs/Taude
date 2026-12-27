@@ -4055,6 +4055,9 @@ export const fr = {
       },
     },
     chat: {
+      nextMessage: "Suggérer votre prochain message",
+      nextMessageDescription: "Après une réponse, une proposition grise apparaît dans la zone vide ; Tab la reprend. Fonctionne avec les modèles de cet ordinateur et leur prend une à deux secondes.",
+      nextMessageHint: "Suggestion : {text}. Appuyez sur Tab pour l'utiliser.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

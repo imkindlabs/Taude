@@ -3797,6 +3797,9 @@ export const it = {
       },
     },
     chat: {
+      nextMessage: "Suggerisci il prossimo messaggio",
+      nextMessageDescription: "Dopo una risposta, nella casella vuota compare un'ipotesi grigia; Tab la accetta. Funziona con i modelli su questo computer e richiede uno o due secondi.",
+      nextMessageHint: "Suggerimento: {text}. Premi Tab per usarlo.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

@@ -4107,6 +4107,9 @@ export const th = {
       },
     },
     chat: {
+      nextMessage: "แนะนำข้อความถัดไปของคุณ",
+      nextMessageDescription: "หลังคำตอบ จะมีคำเดาสีเทาในกล่องข้อความที่ว่าง กด Tab เพื่อใช้ ใช้ได้กับโมเดลในคอมพิวเตอร์นี้และใช้เวลาหนึ่งถึงสองวินาที",
+      nextMessageHint: "คำแนะนำ: {text} กด Tab เพื่อใช้",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

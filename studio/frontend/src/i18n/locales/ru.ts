@@ -4027,6 +4027,9 @@ export const ru = {
       },
     },
     chat: {
+      nextMessage: "Предлагать следующее сообщение",
+      nextMessageDescription: "После ответа в пустом поле появляется серая догадка; Tab вставляет её. Работает с моделями на этом компьютере и занимает у них одну-две секунды.",
+      nextMessageHint: "Предложение: {text}. Нажмите Tab, чтобы вставить.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

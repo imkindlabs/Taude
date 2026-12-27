@@ -4240,6 +4240,9 @@ export const id = {
       },
     },
     chat: {
+      nextMessage: "Sarankan pesan Anda berikutnya",
+      nextMessageDescription: "Setelah jawaban, tebakan abu-abu muncul di kotak pesan yang kosong; Tab memakainya. Berfungsi dengan model di komputer ini dan butuh satu atau dua detik.",
+      nextMessageHint: "Saran: {text}. Tekan Tab untuk memakainya.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

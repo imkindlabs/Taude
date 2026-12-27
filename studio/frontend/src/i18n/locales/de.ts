@@ -4057,6 +4057,9 @@ export const de = {
       },
     },
     chat: {
+      nextMessage: "Nächste Nachricht vorschlagen",
+      nextMessageDescription: "Nach einer Antwort steht eine graue Vermutung im leeren Nachrichtenfeld; Tab übernimmt sie. Das geht mit Modellen auf diesem Computer und dauert ein bis zwei Sekunden.",
+      nextMessageHint: "Vorschlag: {text}. Mit Tab übernehmen.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

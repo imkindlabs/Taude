@@ -4071,6 +4071,9 @@ export const he = {
       },
     },
     chat: {
+      nextMessage: "הצעה להודעה הבאה שלך",
+      nextMessageDescription: "אחרי תשובה מופיע ניחוש אפור בתיבת ההודעה הריקה, ו-Tab לוקח אותו. פועל עם מודלים במחשב הזה ולוקח להם שנייה או שתיים.",
+      nextMessageHint: "הצעה: {text}. יש ללחוץ Tab כדי להשתמש בה.",
       admissionContextCapacity: "Waiting for shared context capacity",
       admissionServingSlot: "Waiting for a serving slot",
       groups: {

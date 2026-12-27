@@ -618,7 +618,9 @@ import {
   usePlusCloseOnNoResults,
   usePlusSearchLabel,
 } from "@/components/assistant-ui/plus-menu-parts";
+import { useNextMessage } from "@/features/chat/hooks/use-next-message";
 import { useWorkingPlaceholder } from "@/features/chat/hooks/use-working-placeholder";
+import { NextMessage } from "./next-message";
 import { queuedFiles } from "@/features/chat/utils/queued-pictures";
 import { PlusMenuRows, plusPanelStyle } from "@/components/assistant-ui/plus-menu-rows";
 import { useOptionalFeaturesStore } from "@/features/settings/stores/optional-features-store";
@@ -4233,6 +4235,11 @@ const Composer: FC<{
   const hasSendableContent =
     composerText.trim().length > 0 || hasAttachments || hasPendingAudio || hasQuotes;
   const workingPlaceholder = useWorkingPlaceholder(threadIsRunning && !disableQueue);
+  const nextMessage = useNextMessage({
+    threadId: referenceThreadId,
+    working: threadIsRunning,
+    empty: !hasSendableContent && composerText.length === 0 && !overlay && !disabled,
+  });
   if (wrapLength !== null && composerText.length === 0) setWrapLength(null);
   // It goes back to one line only once it is shorter than what did not fit, so it cannot flip to and fro.
   const fitsBesideButtons = !composerText.includes("\n") && (wrapLength === null || composerText.length < wrapLength);
@@ -6705,17 +6712,24 @@ const Composer: FC<{
             <div
               ref={editorRef}
               className="unsloth-composer-editor"
+              onKeyDownCapture={nextMessage.onKey}
               style={
                 {
                   "--composer-editor-height": `${composerText.length === 0 ? minEditorHeight : Math.max(minEditorHeight, editorHeight)}px`,
                 } as CSSProperties
               }
             >
+              {nextMessage.text ? (
+                <NextMessage id={`${inputId}-guess`} text={nextMessage.text} onTake={nextMessage.take} />
+              ) : null}
               <ComposerPrimitive.Input
                 id={inputId}
                 submitMode="none"
+                aria-describedby={nextMessage.text ? `${inputId}-guess` : undefined}
                 placeholder={
-                  overlay
+                  nextMessage.text
+                    ? " "
+                    : overlay
                     ? t("chatComposer.imageEditPlaceholder")
                     : (workingPlaceholder ?? characterPlaceholder ?? t("chatComposer.placeholder"))
                 }
