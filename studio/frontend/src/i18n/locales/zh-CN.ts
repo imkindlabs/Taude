@@ -1277,6 +1277,8 @@ export const zhCN = {
       closed: "已关闭",
     },
     navigation: {
+      showForks: "显示分支",
+      hideForks: "隐藏分支",
       newChat: "新聊天",
       chatQueuePaused: "队列已暂停",
       chatQueued: "排队中",

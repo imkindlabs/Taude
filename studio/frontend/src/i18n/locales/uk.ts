@@ -1386,6 +1386,8 @@ export const uk = {
       closed: "Закритий",
     },
     navigation: {
+      showForks: "Показати відгалуження",
+      hideForks: "Сховати відгалуження",
       newChat: "Новий чат",
       chatQueuePaused: "Чергу призупинено",
       chatQueued: "У черзі",

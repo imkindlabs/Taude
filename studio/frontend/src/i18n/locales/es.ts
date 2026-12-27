@@ -1285,6 +1285,8 @@ export const es = {
       closed: "Cerrada",
     },
     navigation: {
+      showForks: "Mostrar bifurcaciones",
+      hideForks: "Ocultar bifurcaciones",
       newChat: "Nuevo chat",
       chatQueuePaused: "Cola en pausa",
       chatQueued: "En cola",

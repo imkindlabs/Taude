@@ -1328,6 +1328,8 @@ export const th = {
       closed: "ปิดแล้ว",
     },
     navigation: {
+      showForks: "แสดงแชตที่แยกออกมา",
+      hideForks: "ซ่อนแชตที่แยกออกมา",
       newChat: "แชทใหม่",
       chatQueuePaused: "คิวหยุดชั่วคราว",
       chatQueued: "อยู่ในคิว",

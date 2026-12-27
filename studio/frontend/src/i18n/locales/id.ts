@@ -1380,6 +1380,8 @@ export const id = {
       closed: "Ditutup",
     },
     navigation: {
+      showForks: "Tampilkan cabang",
+      hideForks: "Sembunyikan cabang",
       newChat: "Chat baru",
       chatQueuePaused: "Antrean dijeda",
       chatQueued: "Dalam antrean",

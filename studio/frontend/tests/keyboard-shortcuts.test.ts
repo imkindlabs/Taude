@@ -1302,7 +1302,7 @@ test("a collapsed sidebar section is not published for the chords", async () => 
   );
   assert.match(
     APP_SIDEBAR,
-    /chatListsOnScreen && chatOpen \? sortedRecentChatItems/,
+    /chatListsOnScreen && chatOpen \? shownRecentChatItems/,
   );
   assert.match(
     APP_SIDEBAR,
@@ -1593,7 +1593,7 @@ test("the published chat lists stop where the sidebar stops", async () => {
     /if \(!chatListsOnScreen \|\| organizeBy !== "project" \|\| !open\) return \[\];/,
     /chatListsOnScreen && pinnedOpen\n\s*\? pinnedRows\.flatMap\([\s\S]*?: \[\],/,
     /const customSectionChatItems = useMemo\(\(\) => \{\n\s*const bySection = new Map<string, SidebarItem\[\]>\(\);\n\s*if \(!chatListsOnScreen\) return bySection;/,
-    /\(chatListsOnScreen && chatOpen \? sortedRecentChatItems : \[\]\)/,
+    /\(chatListsOnScreen && chatOpen \? shownRecentChatItems : \[\]\)/,
   ]) {
     assert.match(APP_SIDEBAR, group);
   }
@@ -1640,7 +1640,7 @@ test("a selection does not outlive the rows it was made on", async () => {
   );
   assert.match(
     APP_SIDEBAR,
-    /\(chatListsOnScreen && chatOpen \? sortedRecentChatItems : \[\]\)/,
+    /\(chatListsOnScreen && chatOpen \? shownRecentChatItems : \[\]\)/,
   );
   assert.match(
     APP_SIDEBAR,

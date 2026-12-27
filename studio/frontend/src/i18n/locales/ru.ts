@@ -1284,6 +1284,8 @@ export const ru = {
       closed: "Закрыт",
     },
     navigation: {
+      showForks: "Показать ответвления",
+      hideForks: "Скрыть ответвления",
       newChat: "Новый чат",
       chatQueuePaused: "Очередь приостановлена",
       chatQueued: "В очереди",

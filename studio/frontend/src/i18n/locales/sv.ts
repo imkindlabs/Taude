@@ -1334,6 +1334,8 @@ export const sv = {
       closed: "Stängd",
     },
     navigation: {
+      showForks: "Visa förgreningar",
+      hideForks: "Dölj förgreningar",
       newChat: "Ny chatt",
       chatQueuePaused: "Kön är pausad",
       chatQueued: "I kö",

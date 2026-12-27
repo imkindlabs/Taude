@@ -808,7 +808,7 @@ test("every row and section is wired to the planner", () => {
   for (const wiring of [
     'scope: PINNED_ORDER_SCOPE,\n                            orderedIds: pinnedRowIds,\n                            selectionIds: pinnedProjectRowIds,\n                            section: "pinned",',
     'scope: PINNED_ORDER_SCOPE,\n                            ids: pinnedChatRowIds,\n                            orderIds: pinnedRowIds,\n                            section: "pinned",',
-    'scope: RECENTS_ORDER_SCOPE,\n                        ids: recentRowIds,\n                        section: "recents",',
+    'scope: RECENTS_ORDER_SCOPE,\n                        ids: shownRecentIds,\n                        orderIds: recentRowIds,\n                        section: "recents",',
     'orderedIds: projectRowIds,\n                          section: "projects",',
   ]) {
     // Whitespace-free, since the sections are drawn by functions at their own indent.
@@ -1440,7 +1440,8 @@ test("a line under a folder's last chat says whether the row lands in the folder
   );
   assert.equal(litRingKey(within), folderRingKey("work"));
   assert.match(HOOK, /return key === rowKey\(scope, id\) \? \{ edge, inFolder: folderId !== undefined \} : undefined;/);
-  assert.match(APP_SIDEBAR, /const DROP_CUE_IN_FOLDER = "before:left-\[calc\(39px\*var\(--ui-space-scale,1\)\)\]";/);
+  assert.match(APP_SIDEBAR, /const DROP_CUE_IN_FOLDER = "before:left-\[calc\(28px\*var\(--ui-space-scale,1\)\)\]";/);
   assert.match(APP_SIDEBAR, /cue\.inFolder && DROP_CUE_IN_FOLDER,/);
-  assert.match(APP_SIDEBAR, /variant === "project" \? "pl-\[calc\(39px\*var\(--ui-space-scale,1\)\)\]" : "pl-3"/);
+  // Chats stand on one line with their folder; only a fork steps in, as far as the cue.
+  assert.match(APP_SIDEBAR, /nested \? "pl-\[calc\(28px\*var\(--ui-space-scale,1\)\)\]" : "pl-3"/);
 });

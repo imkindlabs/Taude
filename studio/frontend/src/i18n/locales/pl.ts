@@ -1387,6 +1387,8 @@ export const pl = {
       closed: "Zamknięty",
     },
     navigation: {
+      showForks: "Pokaż rozgałęzienia",
+      hideForks: "Ukryj rozgałęzienia",
       newChat: "Nowy czat",
       chatQueuePaused: "Kolejka wstrzymana",
       chatQueued: "W kolejce",

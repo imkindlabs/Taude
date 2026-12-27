@@ -1285,6 +1285,8 @@ export const en = {
       closed: "Closed",
     },
     navigation: {
+      showForks: "Show forks",
+      hideForks: "Hide forks",
       newChat: "New chat",
       chatQueuePaused: "Queue paused",
       chatQueued: "Queued",

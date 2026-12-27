@@ -90,7 +90,7 @@ test("Recents pages its rows and draws its end strip only after the last one", (
     const tag = openingTag(node);
     if (
       tag?.tagName.getText() === "ProgressiveRows" &&
-      attrText(tag, "items") === "{sortedRecentChatItems}"
+      attrText(tag, "items") === "{shownRecentChatItems}"
     ) {
       recents = tag;
     }

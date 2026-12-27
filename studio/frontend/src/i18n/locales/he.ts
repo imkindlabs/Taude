@@ -1315,6 +1315,8 @@ export const he = {
       closed: "סגורה",
     },
     navigation: {
+      showForks: "הצגת פיצולים",
+      hideForks: "הסתרת פיצולים",
       newChat: "צ'אט חדש",
       chatQueuePaused: "התור מושהה",
       chatQueued: "בתור",

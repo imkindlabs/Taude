@@ -67,6 +67,8 @@ import {
 import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-chats";
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
+import { forkHeads, inFamilies, shownRows } from "@/features/chat/lib/fork-families";
+import { useFoldedForks } from "@/features/chat/stores/folded-forks-store";
 import { useArchiveMerged } from "@/features/chat/hooks/use-archive-merged";
 import { useArchivedItem } from "@/features/chat/hooks/use-archived-item";
 import { unarchiveChatItem } from "@/features/chat/hooks/use-chat-sidebar-items";
@@ -170,7 +172,7 @@ import {
   AiTranslateIcon,
   MaskTheater02Icon,
 } from "@hugeicons/core-free-icons";
-import { Folder02Icon, FolderExportIcon } from "@/lib/folder-icons";
+import { FolderExportIcon } from "@/lib/folder-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { AiSpeechIcon, ChipIcon, FilterHorizontalCircleIcon, MessageCircleIcon, PinSolidIcon, Settings01Icon, TestTubeOutlineIcon, StarPointedIcon, TrashIcon, withNoticeDot, AssistantIcon } from "@/lib/hugeicons-derived";
 import {
@@ -185,7 +187,7 @@ import {
   HolidayFireside,
 } from "@/features/holiday";
 import { ProjectIcon } from "@/lib/project-icon";
-import { ArrowRightIcon, GitBranchIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { SortIcon } from "@/lib/sort-icon";
 import { ForkIcon } from "@/lib/fork-icon";
 import {
@@ -497,6 +499,7 @@ const MoreHorizontalCenteredIcon = MoreHorizontalIcon.map(([tag, attrs]) => [
 ]) as unknown as IconSvgElement;
 
 const PROJECT_CHAT_LIMIT = 4;
+const NO_FORKS_FOLDED: ReadonlySet<string> = new Set();
 const SIDEBAR_PROJECT_LIMIT = 5;
 const RECENTS_PAGE_SIZE = SIDEBAR_PAGE_SIZE;
 
@@ -521,7 +524,7 @@ const DROP_CUE_BASE = `${DROP_CUE_CLASS} before:pointer-events-none before:absol
 const DROP_CUE_TOP = `${DROP_CUE_BASE} before:top-0`;
 // bottom-px: on the last row, DROP_ROW_HIT's extra pixel is clipped by the list.
 const DROP_CUE_BOTTOM = `${DROP_CUE_BASE} before:bottom-px`;
-const DROP_CUE_IN_FOLDER = "before:left-[calc(39px*var(--ui-space-scale,1))]";
+const DROP_CUE_IN_FOLDER = "before:left-[calc(28px*var(--ui-space-scale,1))]";
 // A row dropped onto a folder or section joins it, so the whole target is tinted and outlined,
 // with the same border as the line. Kept inside the box for the same clipping reason.
 const DROP_INTO_CUE = `${DROP_CUE_CLASS} before:pointer-events-none before:absolute before:inset-x-1 before:inset-y-0 before:rounded-2xl before:bg-wash-8 before:border-[1.5px] before:border-foreground before:content-['']`;
@@ -2331,7 +2334,7 @@ export function AppSidebar() {
     [displayManualOrder],
   );
   const sortedRecentChatItems = useMemo(
-    () => sortChatItems(recentChatItems, RECENTS_ORDER_SCOPE, chatSort),
+    () => inFamilies(sortChatItems(recentChatItems, RECENTS_ORDER_SCOPE, chatSort)),
     [recentChatItems, sortChatItems, chatSort],
   );
   const sortedPinnedChatItems = useMemo(
@@ -2365,17 +2368,32 @@ export function AppSidebar() {
     for (const [projectId, items] of listedChatsByProjectId) {
       map.set(
         projectId,
-        sortChatItems(
-          items.filter(
-            (item) => !pinnedIdSet.has(item.id) && !sectionByChatId[item.id],
+        inFamilies(
+          sortChatItems(
+            items.filter(
+              (item) => !pinnedIdSet.has(item.id) && !sectionByChatId[item.id],
+            ),
+            projectOrderScope(projectId),
+            chatSort,
           ),
-          projectOrderScope(projectId),
-          chatSort,
         ),
       );
     }
     return map;
   }, [listedChatsByProjectId, sortChatItems, chatSort, pinnedIdSet, sectionByChatId]);
+  const foldedForkList = useFoldedForks((state) => state.folded);
+  const toggleForks = useFoldedForks((state) => state.toggle);
+  const foldedForks = useMemo(() => new Set(foldedForkList), [foldedForkList]);
+  // Pinned and custom sections keep the order they were given, so forks stand on their own there.
+  const { headOfFork, chatsWithForks } = useMemo(() => {
+    const heads = [sortedRecentChatItems, ...sortedChatsByProjectId.values()].flatMap((rows) => [...forkHeads(rows)]);
+    return { headOfFork: new Map(heads), chatsWithForks: new Set(heads.map(([, head]) => head)) };
+  }, [sortedRecentChatItems, sortedChatsByProjectId]);
+  const shownRecentChatItems = useMemo(
+    () => shownRows(sortedRecentChatItems, foldedForks, activeThreadId),
+    [sortedRecentChatItems, foldedForks, activeThreadId],
+  );
+  const shownRecentIds = useMemo(() => shownRecentChatItems.map((item) => item.id), [shownRecentChatItems]);
   // One id array per list shared by its rows; built per row, N arrays of length N each render.
   const recentRowIds = useMemo(
     () => sortedRecentChatItems.map((item) => item.id),
@@ -2594,9 +2612,12 @@ export function AppSidebar() {
         if (collapsedProjectIds.has(project.id)) continue;
         const chats = sortedChatsByProjectId.get(project.id) ?? [];
         out.push(
-          ...(expandedChatProjectIds.has(project.id)
-            ? chats
-            : chats.slice(0, PROJECT_CHAT_LIMIT)),
+          ...shownRows(
+            chats,
+            foldedForks,
+            activeThreadId,
+            expandedChatProjectIds.has(project.id) ? undefined : PROJECT_CHAT_LIMIT,
+          ),
         );
       }
       return out;
@@ -2607,6 +2628,8 @@ export function AppSidebar() {
       collapsedProjectIds,
       expandedChatProjectIds,
       sortedChatsByProjectId,
+      foldedForks,
+      activeThreadId,
     ],
   );
   const sectionProjectChatItems = useMemo(
@@ -2614,8 +2637,8 @@ export function AppSidebar() {
     [folderChatItems, projectsSectionRendered, projectsOpen, visibleProjectRecords],
   );
   const visibleRecentItems = useMemo(
-    () => (chatListsOnScreen && chatOpen ? sortedRecentChatItems : []),
-    [chatListsOnScreen, chatOpen, sortedRecentChatItems],
+    () => (chatListsOnScreen && chatOpen ? shownRecentChatItems : []),
+    [chatListsOnScreen, chatOpen, shownRecentChatItems],
   );
   // Pinned draws folders and chats in one order; each open folder's chats sit under its row.
   const pinnedSectionChatItems = useMemo(
@@ -5582,6 +5605,9 @@ export function AppSidebar() {
             className={cn(
               "sidebar-sticky-label sidebar-sticky-label-following group/sidebar-header gap-1",
               headerInset,
+              // Its buttons in sight tell the title of the list from the folder names, which look like it.
+              workspaceMode === "code" &&
+                "[&_.sidebar-header-action]:pointer-events-auto [&_.sidebar-header-action]:opacity-100",
               scrolled && "is-scrolled",
               !projectsOpen &&
                 dnd.ringLit(sectionRingKey("projects")) &&
@@ -6117,11 +6143,16 @@ export function AppSidebar() {
       );
     const showUnreadDot = hasUnreadActivity && !showPausedMark;
     // A scheduled task's chat carries a clock in the same slot, once there is no news to show.
-    const pull = showWorkSpinner || hasUnreadActivity || showPausedMark ? undefined : pullOf(item);
+    const pull = pullOf(item);
     const showScheduledMark =
       Boolean(item.isScheduled) && !showWorkSpinner && !hasUnreadActivity && !showPausedMark && !pull;
+    const isHead = variant === "project" || list.section === "recents" ? chatsWithForks.has(item.id) : false;
+    const nested = (variant === "project" || list.section === "recents") && headOfFork.has(item.id);
+    const forksFolded = foldedForks.has(item.id);
+    // Under its chat the place says it.
     const showForkMark =
       Boolean(item.isFork) &&
+      !nested &&
       !showWorkSpinner &&
       !hasUnreadActivity &&
       !showPausedMark &&
@@ -6131,6 +6162,8 @@ export function AppSidebar() {
       variant === "project"
         ? "group-hover/project-chat-item:opacity-0 [&:has(~.sidebar-row-action[data-state=open])]:opacity-0 [&:has(~.sidebar-row-action:focus-visible)]:opacity-0"
         : "group-hover/recent-item:opacity-0 [&:has(~.sidebar-row-action[data-state=open])]:opacity-0 [&:has(~.sidebar-row-action:focus-visible)]:opacity-0";
+    // The state of the work stands left of its pull request.
+    const besidePull = pull && "right-[calc(36px*var(--ui-space-scale,1))]";
     const itemClass = cn(
       variant === "project"
         ? "group/project-chat-item relative"
@@ -6143,11 +6176,13 @@ export function AppSidebar() {
         : "sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto";
     const buttonClass = cn(
       "sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] cursor-pointer rounded-md py-0 pr-4 text-ui-14p5 leading-ui-19 tracking-nav font-medium",
-      variant === "project" ? "pl-[calc(39px*var(--ui-space-scale,1))]" : "pl-3",
+      nested ? "pl-[calc(28px*var(--ui-space-scale,1))]" : "pl-3",
+      // News: the title stands out as well, not only the sign at the end of the row.
+      hasUnreadActivity && "font-semibold",
       isPinned && variant !== "project" && "gap-[calc(8.5px*var(--ui-space-scale,1))]",
       // A spinner glyph cannot truncate, and the pin and the kebab overlay that same edge, so a
       // working row holds their room open whether or not it is hovered.
-      showWorkSpinner ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark || pull ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
+      showWorkSpinner || ((hasUnreadActivity || showPausedMark) && pull) ? "pr-16" : hasUnreadActivity || showPausedMark || showForkMark || pull ? "pr-9" : showScheduledMark ? "pr-7" : undefined,
       // Coarse pointers reveal the actions permanently, so the spinner drops back beside
       // them (right-16, ending 78px in) and the title has to clear that, not just pr-16.
       showWorkSpinner && "[@media(pointer:coarse)]:pr-[calc(78px*var(--ui-space-scale,1))]",
@@ -6209,7 +6244,12 @@ export function AppSidebar() {
               isActive={activeThreadId === item.id}
               data-selected={selectedChatIds.has(item.id) ? "true" : undefined}
               className={buttonClass}
+              aria-expanded={isHead ? !forksFolded : undefined}
+              onKeyDown={(event) => {
+                if (isHead && event.key === (forksFolded ? "ArrowRight" : "ArrowLeft")) toggleForks(item.id);
+              }}
               onClick={(event) => {
+                if (isHead && (event.target as Element).closest("[data-forks]")) return toggleForks(item.id);
                 if (list && handleSelectionClick(event, item, list)) return;
                 openChatItem(item);
               }}
@@ -6231,6 +6271,18 @@ export function AppSidebar() {
               <span className="truncate">
                 {pendingRename?.id === item.id ? pendingRename.title : item.title}
               </span>
+              {isHead ? (
+                <span
+                  data-forks=""
+                  title={t(forksFolded ? "shell.navigation.showForks" : "shell.navigation.hideForks")}
+                  className="-mx-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-nav-fg-muted hover:text-foreground"
+                >
+                  <HugeiconsIcon
+                    icon={ChevronDownStandardIcon}
+                    className={cn("size-3.5! transition-transform duration-200", forksFolded && "-rotate-90")}
+                  />
+                </span>
+              ) : null}
               {item.type === "single" ? <ChatRecordingBadge chatId={item.id} /> : null}
               {/* The mark and the dot sit outside the button, so its name carries them. */}
               {awaitingApproval ? (
@@ -6247,6 +6299,7 @@ export function AppSidebar() {
                   // Touch reveals the pin and kebab for good, so there is nothing to fade
                   // behind: sit left of them instead, where this used to be.
                   "[@media(pointer:coarse)]:right-16",
+                  besidePull,
                   markFade,
                 )}
               >
@@ -6273,6 +6326,7 @@ export function AppSidebar() {
                 aria-label={translate("shell.navigation.chatQueuePaused")}
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex size-3.5 -translate-y-1/2 items-center justify-center text-muted-foreground transition-opacity [@media(pointer:coarse)]:right-16",
+                  besidePull,
                   markFade,
                 )}
               >
@@ -6283,13 +6337,14 @@ export function AppSidebar() {
               // Same box and anchor as the spinner, so both share one column.
               <span
                 className={cn(
-                  "pointer-events-none absolute right-4 top-1/2 z-10 flex size-3.5 -translate-y-1/2 items-center justify-center text-muted-foreground transition-opacity",
+                  "pointer-events-none absolute right-4 top-1/2 z-10 flex size-3.5 -translate-y-1/2 items-center justify-center text-switched-on transition-opacity",
+                  besidePull,
                   markFade,
                 )}
                 aria-hidden
               >
-                {/* Blue, not a warning colour: a finished reply is news, not a fault. */}
-                <span className="size-2 rounded-full bg-(--switched-on)" />
+                {/* Done, and not read yet. Blue, not a warning colour: a finished reply is news, not a fault. */}
+                <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.75} className="size-3.5" />
               </span>
             ) : null}
             {pull ? (
@@ -6327,7 +6382,7 @@ export function AppSidebar() {
                   markFade,
                 )}
               >
-                <GitBranchIcon aria-hidden={true} strokeWidth={1.75} className="size-3.5" />
+                <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-3.5" />
               </span>
             ) : null}
             {variant === "project" && (
@@ -6474,10 +6529,14 @@ export function AppSidebar() {
     const listsChats = organizeBy === "project";
     const expanded = listsChats && !collapsedProjectIds.has(project.id);
     const showAll = expandedChatProjectIds.has(project.id);
+    const firstChats = shownRows(projectChats, foldedForks, activeThreadId, PROJECT_CHAT_LIMIT);
     const visibleChats =
       expanded && !showAll
-        ? projectChats.slice(0, PROJECT_CHAT_LIMIT)
-        : projectChats;
+        ? firstChats
+        : shownRows(projectChats, foldedForks, activeThreadId);
+    const moreChats =
+      projectChats.length > shownRows(projectChats, NO_FORKS_FOLDED, activeThreadId, PROJECT_CHAT_LIMIT).length ||
+      Boolean(folderPages(project.id)?.hasMore);
     const isProjectPinned = pinnedProjectIdSet.has(
       project.id,
     );
@@ -6497,6 +6556,9 @@ export function AppSidebar() {
             "group/recent-item relative",
             DROP_ROW_HIT,
             draggingRow?.id === project.id && "opacity-40",
+            // Room above a further folder, inside the row: a gap between rows would take drops for itself.
+            listsChats &&
+              "not-first:pt-[calc(8px*var(--ui-space-scale,1))] not-first:[&>.sidebar-row-action]:top-[calc(8px*var(--ui-space-scale,1))]",
             dropCueClass(order.scope, project.id),
             dnd.ringLit(folderRingKey(project.id)) && DROP_INTO_ROW_CUE,
           )}
@@ -6550,14 +6612,18 @@ export function AppSidebar() {
             toggleProjectCollapsed(project.id);
             if (!expanded && !atHome) setHomeIfEmptyId(project.id);
           }}
-            className="sidebar-nav-btn h-[calc(33px*var(--ui-space-scale,1))] rounded-md gap-[calc(8.5px*var(--ui-space-scale,1))] pl-3 pr-2.5 font-medium group-hover/recent-item:pr-16 [&:has(~.sidebar-row-action[data-state=open])]:pr-16 [@media(pointer:coarse)]:pr-16"
+            aria-expanded={listsChats ? expanded : undefined}
+            // A heading, on one line with the chats below it. Force the muted token as Show more does.
+            className="sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] rounded-md gap-1 pl-3 pr-2.5 font-medium text-nav-fg-muted! group-hover/recent-item:pr-16 [&:has(~.sidebar-row-action[data-state=open])]:pr-16 [@media(pointer:coarse)]:pr-16"
           >
-            <HugeiconsIcon
-              icon={expanded ? Folder02Icon : ProjectIcon}
-              strokeWidth={1.75}
-              className="size-icon! shrink-0"
-            />
-            <span className="truncate text-ui-14p5 leading-ui-19 tracking-nav">{project.name}</span>
+            <span className="truncate text-ui-14 leading-ui-19 tracking-nav">{project.name}</span>
+            {listsChats && (
+              <HugeiconsIcon
+                icon={ChevronDownStandardIcon}
+                aria-hidden={true}
+                className={cn("size-3.5! shrink-0 transition-transform duration-200", !expanded && "-rotate-90")}
+              />
+            )}
           </SidebarMenuButton>
           <button
             type="button"
@@ -6610,7 +6676,8 @@ export function AppSidebar() {
         renderItem={(chat) =>
           renderChatSidebarItem(chat, "project", {
             scope: projectOrderScope(project.id),
-            ids: projectChatIds,
+            ids: visibleChats.map((shown) => shown.id),
+            orderIds: projectChatIds,
             section: order.section,
             folderId: project.id,
             blockEnd,
@@ -6623,13 +6690,13 @@ export function AppSidebar() {
       <SidebarMenuItem
         {...dnd.dropZoneProps({ section: order.section, folderId: project.id, blockEnd })}
       >
-        <p className="flex min-h-[calc(30px*var(--ui-space-scale,1))] items-center pl-9 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
+        <p className="flex min-h-[calc(30px*var(--ui-space-scale,1))] items-center pl-3 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
           {renderChatListStatus(folderPages(project.id), t("shell.navigation.noChats"))}
         </p>
       </SidebarMenuItem>
     )}
     {expanded &&
-      projectChats.length > PROJECT_CHAT_LIMIT && (
+      moreChats && (
         <SidebarMenuItem
           {...dnd.dropZoneProps({ section: order.section, folderId: project.id, blockEnd })}
         >
@@ -6640,7 +6707,7 @@ export function AppSidebar() {
             }}
             // Force the muted token: .sidebar-nav-btn's own color rule outweighs a plain text utility,
             // so Show more would otherwise match the chat rows.
-            className="sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] rounded-md pl-9 pr-4 font-medium text-nav-fg-muted!"
+            className="sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] rounded-md pl-3 pr-4 font-medium text-nav-fg-muted!"
           >
             <span className="text-ui-13 leading-ui-18 tracking-nav">
               {t(
@@ -7135,14 +7202,15 @@ export function AppSidebar() {
                   <SidebarMenu>
                     {/* only Recents pages unfiled chats; mount its end drop after the last row. */}
                     <ProgressiveRows
-                      items={sortedRecentChatItems}
+                      items={shownRecentChatItems}
                       pageSize={RECENTS_PAGE_SIZE}
                       hasMore={recentsPages?.hasMore}
                       onReachEnd={recentsPages?.loadMore}
                       renderItem={(item) =>
                         renderChatSidebarItem(item, "recent", {
                           scope: RECENTS_ORDER_SCOPE,
-                          ids: recentRowIds,
+                          ids: shownRecentIds,
+                          orderIds: recentRowIds,
                           section: "recents",
                           sort: { value: chatSort, set: setChatSort },
                         })

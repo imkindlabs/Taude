@@ -1280,6 +1280,8 @@ export const ar = {
       closed: "مغلق",
     },
     navigation: {
+      showForks: "إظهار التفرعات",
+      hideForks: "إخفاء التفرعات",
       newChat: "محادثة جديدة",
       chatQueuePaused: "الطابور متوقف مؤقتًا",
       chatQueued: "في الطابور",

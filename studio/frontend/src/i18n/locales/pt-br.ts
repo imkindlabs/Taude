@@ -1284,6 +1284,8 @@ export const ptBR = {
       closed: "Fechado",
     },
     navigation: {
+      showForks: "Mostrar bifurcações",
+      hideForks: "Ocultar bifurcações",
       newChat: "Novo chat",
       chatQueuePaused: "Fila pausada",
       chatQueued: "Na fila",

@@ -1279,6 +1279,8 @@ export const ko = {
       closed: "닫힘",
     },
     navigation: {
+      showForks: "포크 표시",
+      hideForks: "포크 숨기기",
       newChat: "새 채팅",
       chatQueuePaused: "대기열 일시 중지됨",
       chatQueued: "대기 중",

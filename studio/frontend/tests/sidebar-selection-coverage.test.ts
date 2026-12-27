@@ -14,8 +14,8 @@ test("every chat list hands its rows a selection list", async () => {
   const source = APP_SIDEBAR;
   for (const list of [
     /scope: PINNED_ORDER_SCOPE,\s*ids: pinnedChatRowIds,\s*orderIds: pinnedRowIds,/,
-    /scope: RECENTS_ORDER_SCOPE,\s*ids: recentRowIds,/,
-    /scope: projectOrderScope\(project\.id\),\s*ids: projectChatIds,/,
+    /scope: RECENTS_ORDER_SCOPE,\s*ids: shownRecentIds,\s*orderIds: recentRowIds,/,
+    /scope: projectOrderScope\(project\.id\),\s*ids: visibleChats\.map\(\(shown\) => shown\.id\),\s*orderIds: projectChatIds,/,
   ]) {
     assert.match(source, list);
   }

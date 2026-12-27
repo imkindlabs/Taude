@@ -1381,6 +1381,8 @@ export const cs = {
       closed: "Zavřený",
     },
     navigation: {
+      showForks: "Zobrazit větve",
+      hideForks: "Skrýt větve",
       newChat: "Nový chat",
       chatQueuePaused: "Fronta je pozastavena",
       chatQueued: "Ve frontě",

@@ -49,8 +49,8 @@ test("the quick-action beside an open menu is revealed with it", () => {
 });
 
 // The row toggles its chats, so the folder says which way it is.
-test("a folder row's icon follows its disclosure", () => {
-  assert.match(APP_SIDEBAR, /icon=\{expanded \? Folder02Icon : ProjectIcon\}/);
+test("a folder row's chevron follows its disclosure", () => {
+  assert.match(APP_SIDEBAR, /!expanded && "-rotate-90"/);
 });
 
 test("an empty open folder says it is empty", () => {
@@ -306,7 +306,7 @@ test("a pinned folder in one list is a way in, not a second copy of its chats", 
   for (const gated of [
     /\{expanded && \(\n\s*<ProgressiveRows\n\s*items=\{visibleChats\}/,
     /\{expanded && projectChats\.length === 0 && \(/,
-    /\{expanded &&\n\s*projectChats\.length > PROJECT_CHAT_LIMIT && \(/,
+    /\{expanded &&\n\s*moreChats && \(/,
   ]) {
     assert.match(APP_SIDEBAR, gated);
   }

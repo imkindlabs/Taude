@@ -562,7 +562,7 @@ test("the sidebar reads every chat list through the pager, twenty rows at a time
     "visibleProjectRecords",
     "visibleChats",
     "runItems",
-    "sortedRecentChatItems",
+    "shownRecentChatItems",
   ]) {
     assert.match(
       src,

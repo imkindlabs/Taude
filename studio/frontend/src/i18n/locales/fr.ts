@@ -1286,6 +1286,8 @@ export const fr = {
       closed: "Fermée",
     },
     navigation: {
+      showForks: "Afficher les bifurcations",
+      hideForks: "Masquer les bifurcations",
       newChat: "Nouvelle discussion",
       chatQueuePaused: "File d’attente en pause",
       chatQueued: "En file d'attente",

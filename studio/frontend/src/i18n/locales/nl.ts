@@ -1391,6 +1391,8 @@ export const nl = {
       closed: "Gesloten",
     },
     navigation: {
+      showForks: "Vertakkingen tonen",
+      hideForks: "Vertakkingen verbergen",
       newChat: "Nieuwe chat",
       chatQueuePaused: "Wachtrij gepauzeerd",
       chatQueued: "In wachtrij",

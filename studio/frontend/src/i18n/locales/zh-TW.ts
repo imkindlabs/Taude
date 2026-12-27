@@ -1324,6 +1324,8 @@ export const zhTW = {
       closed: "已關閉",
     },
     navigation: {
+      showForks: "顯示分支",
+      hideForks: "隱藏分支",
       newChat: "新聊天",
       chatQueuePaused: "佇列已暫停",
       chatQueued: "佇列中",

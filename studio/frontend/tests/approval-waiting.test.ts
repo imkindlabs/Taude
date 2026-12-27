@@ -217,16 +217,16 @@ test("the sidebar watches once and swaps the row spinner for the approval mark",
   );
 });
 
-test("the approval mark is a static amber disc with a glyph, apart from the unread dot", () => {
+test("the approval mark is a static amber square with a question in it, apart from the other signs", () => {
   const source = readSrc("features/chat/components/approval-mark.tsx");
   const component = /function ApprovalMark\([\s\S]*?\n\}\n/.exec(source)?.[0] ?? "";
   assert.ok(component, "ApprovalMark not found");
   assert.match(component, /<svg[^>]*aria-hidden="true"/);
   // Amber in both themes, never the accent the unread dot uses.
-  assert.match(component, /<circle cx="7" cy="7" r="7" className="fill-amber-700 dark:fill-amber-400" \/>/);
+  assert.match(component, /<rect width="14" height="14" rx="3\.5" className="fill-amber-700 dark:fill-amber-400" \/>/);
   assert.doesNotMatch(component, /primary/);
-  assert.match(component, /<path\s+d="M7 3\.6v4\.1"[\s\S]*?className="stroke-white dark:stroke-neutral-900"/);
-  assert.match(component, /<circle cx="7" cy="10\.3" r="1" className="fill-white dark:fill-neutral-900" \/>/);
+  assert.match(component, /<path\s+d="M5\.1 5\.4[^"]*"[\s\S]*?className="stroke-white dark:stroke-neutral-900"/);
+  assert.match(component, /<circle cx="7" cy="10\.4" r="\.95" className="fill-white dark:fill-neutral-900" \/>/);
   // Static: motion is the spinner's cue for work, and the wait can last an hour.
   assert.doesNotMatch(component, /animate-/);
 });

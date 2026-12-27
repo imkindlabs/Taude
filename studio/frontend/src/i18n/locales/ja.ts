@@ -1281,6 +1281,8 @@ export const ja = {
       closed: "クローズ",
     },
     navigation: {
+      showForks: "フォークを表示",
+      hideForks: "フォークを隠す",
       newChat: "新規チャット",
       chatQueuePaused: "キューは一時停止中",
       chatQueued: "待機中",

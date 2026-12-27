@@ -1027,6 +1027,8 @@ export const it = {
       closed: "Chiusa",
     },
     navigation: {
+      showForks: "Mostra diramazioni",
+      hideForks: "Nascondi diramazioni",
       newChat: "Nuova chat",
       chatQueuePaused: "Coda in pausa",
       chatQueued: "In coda",

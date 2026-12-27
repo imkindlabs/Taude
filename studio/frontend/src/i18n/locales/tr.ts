@@ -1374,6 +1374,8 @@ export const tr = {
       closed: "Kapalı",
     },
     navigation: {
+      showForks: "Dalları göster",
+      hideForks: "Dalları gizle",
       newChat: "Yeni sohbet",
       chatQueuePaused: "Sıra duraklatıldı",
       chatQueued: "Sırada",

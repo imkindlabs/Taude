@@ -92,7 +92,7 @@ test("every trailing mark yields to the row actions on hover, an open menu and k
     ["spinner", /\{showWorkSpinner \? \([\s\S]{0,1600}?\{awaitingApproval \? \(/],
     ["paused queue mark", /\{showPausedMark \? \([\s\S]{0,1000}?PauseIcon/],
     ["unread dot", /\{showUnreadDot \? \([\s\S]{0,900}?aria-hidden/],
-    ["fork mark", /\{showForkMark \? \([\s\S]{0,1600}?<GitBranchIcon/],
+    ["fork mark", /\{showForkMark \? \([\s\S]{0,1600}?icon=\{ForkIcon\}/],
   ];
   for (const [name, pattern] of marks) {
     const block = pattern.exec(APP_SIDEBAR)?.[0] ?? "";
@@ -123,7 +123,7 @@ test("a working Recents row clears the kebab on hover", async () => {
 
   const working = grab(
     source,
-    /A spinner glyph cannot truncate[\s\S]{0,240}?showWorkSpinner \? "pr-([0-9.]+)"/,
+    /A spinner glyph cannot truncate[\s\S]{0,240}?showWorkSpinner [^?]*\? "pr-([0-9.]+)"/,
     "the showWorkSpinner padding",
   );
   assert.ok(

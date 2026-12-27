@@ -1379,6 +1379,8 @@ export const vi = {
       closed: "Đã đóng",
     },
     navigation: {
+      showForks: "Hiện nhánh",
+      hideForks: "Ẩn nhánh",
       newChat: "Cuộc trò chuyện mới",
       chatQueuePaused: "Hàng đợi đã tạm dừng",
       chatQueued: "Đang chờ",

@@ -1372,6 +1372,8 @@ export const fa = {
       closed: "بسته",
     },
     navigation: {
+      showForks: "نمایش انشعاب‌ها",
+      hideForks: "پنهان کردن انشعاب‌ها",
       newChat: "گفتگوی جدید",
       chatQueuePaused: "صف موقتاً متوقف است",
       chatQueued: "در صف",

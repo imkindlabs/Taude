@@ -1284,6 +1284,8 @@ export const hi = {
       closed: "बंद",
     },
     navigation: {
+      showForks: "फ़ोर्क दिखाएं",
+      hideForks: "फ़ोर्क छिपाएं",
       newChat: "नई चैट",
       chatQueuePaused: "कतार रुकी हुई है",
       chatQueued: "कतार में",

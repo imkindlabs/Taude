@@ -3,8 +3,8 @@
 
 import { cn } from "@/lib/utils";
 
-/** The spinner's stand-in while a run waits on Allow / Deny. Its shape, not only its colour, tells it from
- *  the unread dot (amber-accent themes, colour-blind users); static, since motion means working. */
+/** The spinner's stand-in while a run waits on Allow / Deny: a question to answer. Its shape, not only its
+ *  colour, tells it from the other signs; static, since motion means working. */
 export function ApprovalMark({ className, testId }: { className: string; testId?: string }) {
   return (
     <svg
@@ -13,14 +13,15 @@ export function ApprovalMark({ className, testId }: { className: string; testId?
       data-testid={testId}
       className={cn("shrink-0", className)}
     >
-      <circle cx="7" cy="7" r="7" className="fill-amber-700 dark:fill-amber-400" />
+      <rect width="14" height="14" rx="3.5" className="fill-amber-700 dark:fill-amber-400" />
       <path
-        d="M7 3.6v4.1"
-        strokeWidth="1.8"
+        d="M5.1 5.4c0-1.1.8-1.9 1.9-1.9s1.9.7 1.9 1.7c0 1.2-1.9 1.4-1.9 2.7"
+        fill="none"
+        strokeWidth="1.5"
         strokeLinecap="round"
         className="stroke-white dark:stroke-neutral-900"
       />
-      <circle cx="7" cy="10.3" r="1" className="fill-white dark:fill-neutral-900" />
+      <circle cx="7" cy="10.4" r=".95" className="fill-white dark:fill-neutral-900" />
     </svg>
   );
 }
