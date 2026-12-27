@@ -485,25 +485,19 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     layer.onBack = { if (modes) { modes = false; true } else false }
     fun add(uris: List<Uri>) {
         layer.close()
-        app.act { uris.take(10).forEach { uri -> val picture = app.takePicture(uri); app.draft(key) { it.copy(pictures = it.pictures + picture) } } }
+        if (uris.isNotEmpty()) app.act { app.takeAll(key, uris) }
     }
     val shot = remember { File(app.files.pictures, "camera.jpg") }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { if (it) add(listOf(Uri.fromFile(shot))) else layer.close() }
-    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { if (it.isNotEmpty()) add(it) else layer.close() }
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         layer.close()
-        if (uris.isNotEmpty()) app.act {
-            uris.take(10).forEach { uri ->
-                if (context.contentResolver.getType(uri)?.startsWith("image/") == true) {
-                    val picture = app.takePicture(uri)
-                    app.draft(key) { it.copy(pictures = it.pictures + picture) }
-                } else {
-                    val file = app.takeFile(uri)
-                    app.draft(key) { it.copy(files = it.files + file) }
-                }
-            }
+        if (taken) app.act {
+            val picture = app.takePicture(Uri.fromFile(shot), mine = true)
+            app.draft(key) { it.copy(pictures = it.pictures + picture) }
+            shot.delete()
         }
     }
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10), ::add)
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::add)
     fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
     Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Add") {
         if (modes) {

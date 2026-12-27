@@ -298,7 +298,23 @@ class Hub(val app: Application) {
     }
 
     /** A picture ready to send: turned upright, made small enough and free of where it was taken. */
-    suspend fun takePicture(from: Uri): DraftPicture = withContext(Dispatchers.IO) {
+    /**
+     * Reads what another app handed over. That app may have given no permission or answer with any error,
+     * and it must not talk Bleep into reading Bleep's own files.
+     */
+    private suspend fun <T> handed(from: Uri, what: String, mine: Boolean = false, read: () -> T): T = withContext(Dispatchers.IO) {
+        if (!mine && (from.scheme != "content" || from.authority?.startsWith(app.packageName) == true)) throw IOException("$what can't be read.")
+        try {
+            read()
+        } catch (own: IOException) {
+            throw own
+        } catch (_: RuntimeException) {
+            throw IOException("$what can't be read. Try to share it again.")
+        }
+    }
+
+    /** [mine] is for a picture this app took itself, which lies among its own files. */
+    suspend fun takePicture(from: Uri, mine: Boolean = false): DraftPicture = handed(from, "The picture", mine) {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, from)) { decoder, info, _ ->
             val longest = maxOf(info.size.width, info.size.height)
             if (longest > LONGEST_SIDE) {
@@ -320,7 +336,7 @@ class Hub(val app: Application) {
         return DraftPicture(id, "$name.${file.extension}", file.path, if (clear) "image/png" else "image/jpeg")
     }
 
-    suspend fun takeFile(from: Uri): DraftFile = withContext(Dispatchers.IO) {
+    suspend fun takeFile(from: Uri): DraftFile = handed(from, "The file") {
         val name = app.contentResolver.query(from, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         } ?: "File"
@@ -494,17 +510,26 @@ class Hub(val app: Application) {
         stage.closeAll()
         go(Place(Tabs.CHAT))
         if (!text.isNullOrBlank()) draft(Tabs.CHAT) { it.copy(text = listOf(it.text, text).filter(String::isNotBlank).joinToString("\n\n")) }
-        if (from.isNotEmpty()) act {
-            from.take(10).forEach { uri ->
-                if (app.contentResolver.getType(uri)?.startsWith("image/") == true) {
+        if (from.isNotEmpty()) act { takeAll(Tabs.CHAT, from) }
+    }
+
+    /** Puts pictures and text files into the draft [key]. One that can't be read does not keep the others out. */
+    suspend fun takeAll(key: String, from: List<Uri>) {
+        var problem: IOException? = null
+        from.take(10).forEach { uri ->
+            try {
+                if (handed(uri, "This") { app.contentResolver.getType(uri) }?.startsWith("image/") == true) {
                     val picture = takePicture(uri)
-                    draft(Tabs.CHAT) { it.copy(pictures = it.pictures + picture) }
+                    draft(key) { it.copy(pictures = it.pictures + picture) }
                 } else {
                     val file = takeFile(uri)
-                    draft(Tabs.CHAT) { it.copy(files = it.files + file) }
+                    draft(key) { it.copy(files = it.files + file) }
                 }
+            } catch (one: IOException) {
+                problem = one
             }
         }
+        problem?.let { throw it }
     }
 
     /** The app goes out of sight: what is written now survives whatever comes. */
@@ -530,8 +555,8 @@ class Hub(val app: Application) {
             work()
         } catch (gone: CancellationException) {
             throw gone
-        } catch (_: NotReached) {
-            stage.say("Your computer can't be reached.", "Try again") { act(work) }
+        } catch (gone: NotReached) {
+            stage.say(if (gone.there) "That was cut off on its way." else "Your computer can't be reached.", "Try again") { act(work) }
         } catch (no: IOException) {
             stage.say(no.message ?: "That didn't work.")
         }
