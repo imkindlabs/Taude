@@ -10,6 +10,7 @@ the same folder are kept.
 """
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -33,9 +34,9 @@ if not state["ok"] or damaged:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description = __doc__.splitlines()[0])
-    parser.add_argument(
-        "--home", type = Path, default = Path.home() / ".bleep" / "studio", help = "the app's data folder"
-    )
+    # The app reads the same setting, for a copy that lives beside the usual one.
+    usual = Path(os.environ.get("BLEEP_HOME") or Path.home() / ".bleep" / "studio")
+    parser.add_argument("--home", type = Path, default = usual, help = "the app's data folder")
     home = parser.parse_args().home.expanduser().resolve()
 
     if not (ROOT / "studio/frontend/dist/index.html").is_file():
