@@ -164,7 +164,7 @@ export function EmbeddingsField({
         hint={
           <>
             Textual inversion embeddings (.safetensors) such as EasyNegative. Put files in{" "}
-            {dir ? <code className="break-all">{dir}</code> : "the Unsloth embeddings folder"}; the file name is the
+            {dir ? <code className="break-all">{dir}</code> : "the embeddings folder"}; the file name is the
             trigger word, so writing it in the prompt or negative prompt uses the embedding.
           </>
         }
