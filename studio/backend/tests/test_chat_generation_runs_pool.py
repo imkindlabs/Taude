@@ -534,3 +534,63 @@ def test_a_handle_whose_rollback_failed_is_discarded_rather_than_parked():
     assert alive == [], "a handle whose rollback failed must not stay in the pool"
     assert getattr(runs_db._pool, "entry", None) is None
     runs_db.reset_connection_pool_for_tests()
+
+
+def _start_run(run_id: str, words: int) -> None:
+    if studio_db.get_chat_thread("t") is None:
+        studio_db.upsert_chat_thread(
+            {"id": "t", "title": "Chat", "modelType": "base", "modelId": "m", "createdAt": 1}
+        )
+        studio_db.upsert_chat_message(
+            {"id": "u", "threadId": "t", "role": "user", "content": "hi", "createdAt": 2}
+        )
+    runs_db.create_run(
+        run_id = run_id,
+        owner_subject = "alice",
+        thread_id = "t",
+        user_message_id = "u",
+        assistant_message_id = f"a-{run_id}",
+        request_payload = {"model": "m", "messages": [{"role": "user", "content": "word " * words}]},
+    )
+
+
+def test_a_connection_that_stored_a_long_chat_is_not_kept():
+    """SQLite holds a statement's last values, so every worker thread kept a copy of the whole chat."""
+    conn = runs_db._connect()
+    kept = conn._conn
+    conn.close()
+    _start_run("long", 100_000)
+    assert getattr(runs_db._pool, "entry", None) is None
+    with pytest.raises(sqlite3.ProgrammingError):
+        kept.execute("SELECT 1")
+    # The answer's own small events go through one connection again, and nothing was lost with the other.
+    assert runs_db.get_run_state("long")["status"] == "queued"
+    again = runs_db._pool.entry.conn
+    token = runs_db.get_worker_token("long")
+    assert runs_db.mark_running("long", token)
+    runs_db.append_events("long", token, [("chunk", {"delta": "t"})])
+    assert runs_db._pool.entry.conn is again
+    assert len(runs_db.get_run("long")["requestPayload"]["messages"][0]["content"]) == 500_000
+
+
+def test_a_short_chat_keeps_its_connection():
+    conn = runs_db._connect()
+    kept = conn._conn
+    conn.close()
+    _start_run("short", 10)
+    assert runs_db._pool.entry.conn is kept
+
+
+@pytest.mark.parametrize(
+    ("values", "big"),
+    [
+        (("x" * 70_000,), True),
+        ((1, None, b"y" * 70_000), True),
+        ({"text": "x" * 70_000}, True),
+        (["x" * 60_000, 5, None], False),
+        ({"text": "x"}, False),
+        ((), False),
+    ],
+)
+def test_what_counts_as_big(values, big):
+    assert runs_db._has_big_value(values) is big

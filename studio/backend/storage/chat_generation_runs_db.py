@@ -71,27 +71,43 @@ class _PoolEntry:
         self._closer()
 
 
+# SQLite holds the last values of every statement a connection remembers. Each answer is stored with the
+# whole chat it was asked with, so each worker thread that ever started one would keep a copy of it.
+_BIG_VALUE = 64 * 1024
+
+
+def _has_big_value(parameters: Any) -> bool:
+    values = parameters.values() if isinstance(parameters, dict) else parameters
+    return any(isinstance(value, (str, bytes)) and len(value) > _BIG_VALUE for value in values)
+
+
 class _Borrowed:
     """A cached connection whose ``close()`` returns it to the cache instead of closing it.
 
     Every caller already pairs ``_connect()`` with ``close()`` in a ``finally``, so honouring that
     contract while keeping the handle open is what keeps reuse local instead of a rewrite of
-    fourteen call sites.
+    fourteen call sites. One that wrote a big value is closed all the same.
     """
 
-    __slots__ = ("_conn", "_key", "_released")
+    __slots__ = ("_conn", "_key", "_released", "_heavy")
 
     def __init__(self, conn: sqlite3.Connection, key: str) -> None:
         object.__setattr__(self, "_conn", conn)
         object.__setattr__(self, "_key", key)
         object.__setattr__(self, "_released", False)
+        object.__setattr__(self, "_heavy", False)
+
+    def execute(self, sql: str, parameters: Any = ()) -> sqlite3.Cursor:
+        if parameters and not self._heavy and _has_big_value(parameters):
+            object.__setattr__(self, "_heavy", True)
+        return self._conn.execute(sql, parameters)
 
     def close(self) -> None:
         if self._released:
             return
         object.__setattr__(self, "_released", True)
         # Before the lock: a connection left mid-transaction would leak work to the next borrower.
-        reusable = True
+        reusable = not self._heavy
         try:
             if self._conn.in_transaction:
                 self._conn.rollback()
@@ -106,7 +122,7 @@ class _Borrowed:
                     entry.busy = False
                     park = True
                 else:
-                    # Invalidated during this borrow or unusable after a failed rollback: release the file either way.
+                    # Invalidated during this borrow, unusable after a failed rollback, or heavy: release the file.
                     _pool.entry = None
                     _unregister_locked(entry)
         if not park:
