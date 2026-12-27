@@ -51,6 +51,7 @@ from utils.utils import safe_curated_detail, log_and_http_error
 from storage import pinned_answers_db
 from storage.studio_db import (
     ChatForkActiveGenerationError,
+    chat_message_has_followers,
     MAX_PINNED_CHAT_IDS,
     MAX_PINNED_CHAT_ID_LENGTH,
     ChatMessageConflictError,
@@ -3058,8 +3059,10 @@ def fork_thread(
     source = get_chat_thread(thread_id)
     if source is None:
         raise HTTPException(status_code = 404, detail = f"Thread {thread_id} not found")
-    # Refuse while generating: the tip is unsettled and a client check races other tabs.
-    if thread_id in active_generations.active_thread_ids(account_access.account_scope()):
+    # Refuse the tip while generating: it is unsettled and a client check races other tabs.
+    if thread_id in active_generations.active_thread_ids(account_access.account_scope()) and not (
+        payload.messageId is not None and chat_message_has_followers(thread_id, payload.messageId)
+    ):
         raise HTTPException(
             status_code = 409,
             detail = "This chat is still generating. Fork it once it finishes.",

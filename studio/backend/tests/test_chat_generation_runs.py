@@ -198,6 +198,29 @@ def test_fork_resolves_tip_after_concurrent_generation_completes(chat_home, monk
     assert response.messages[-1].content == [{"type": "text", "text": "Finished reply"}]
 
 
+def test_fork_from_a_finished_message_while_the_next_reply_is_written(chat_home):
+    from routes import chat_history
+
+    _create()
+    assert runs_db.mark_running("run-1", runs_db.get_worker_token("run-1"))
+
+    def fork(message_id):
+        return chat_history.fork_thread(
+            "thread-1",
+            chat_history.ChatForkRequest(messageId = message_id, newThreadId = f"fork-{message_id}", createdAt = 10),
+            current_subject = "alice",
+        )
+
+    for unsettled in ("assistant-1", None):
+        with pytest.raises(chat_history.HTTPException) as refused:
+            fork(unsettled)
+        assert refused.value.status_code == 409
+    forked = fork("user-1")
+    assert [message.role for message in forked.messages] == ["user"]
+    # The reply goes on in the chat it belongs to.
+    assert [run["id"] for run in runs_db.list_active("thread-1")] == ["run-1"]
+
+
 def test_shared_thread_rejects_a_second_subjects_active_generation(chat_home):
     _create()
     with pytest.raises(runs_db.ChatGenerationConflictError, match = "active generation"):

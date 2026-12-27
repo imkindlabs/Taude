@@ -5996,6 +5996,19 @@ def _fork_settings_json(settings_json: Optional[str]) -> Optional[str]:
     return json.dumps(settings)
 
 
+def chat_message_has_followers(thread_id: str, message_id: str) -> bool:
+    """Whether another message already hangs off this one, so nothing writes to it any more."""
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            f"SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY {_RUNTIME_MESSAGE_ORDER}",
+            (thread_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return message_id in _displayed_parent_ids(rows).values()
+
+
 def fork_chat_thread(
     source_thread_id: str,
     branch_message_id: Optional[str],
@@ -6018,9 +6031,16 @@ def fork_chat_thread(
         if src is None:
             conn.rollback()
             return None
+        rows = conn.execute(
+            f"SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY {_RUNTIME_MESSAGE_ORDER}",
+            (source_thread_id,),
+        ).fetchall()
+        parents = _displayed_parent_ids(rows)
+        # A message something already follows is finished; only the newest can still be written.
+        settled = branch_message_id is not None and branch_message_id in parents.values()
         # admission and copying share the write lock, including the gap before supervisor registration.
         research_status_placeholders = ",".join("?" for _ in active_research_statuses)
-        if (
+        if not settled and (
             _active_chat_generation_run_ids(conn, {source_thread_id})
             or conn.execute(
                 f"SELECT 1 FROM research_runs WHERE thread_id = ? "
@@ -6032,10 +6052,6 @@ def fork_chat_thread(
             raise ChatForkActiveGenerationError(
                 "This chat is still generating. Fork it once it finishes."
             )
-        rows = conn.execute(
-            f"SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY {_RUNTIME_MESSAGE_ORDER}",
-            (source_thread_id,),
-        ).fetchall()
         by_id = {row["id"]: row for row in rows}
         branch_row = (
             (rows[-1] if rows else None)
@@ -6046,7 +6062,6 @@ def fork_chat_thread(
             conn.rollback()
             return None
         branch_message_id = branch_row["id"]
-        parents = _displayed_parent_ids(rows)
         ancestry: list[sqlite3.Row] = []
         cursor_row = branch_row
         seen: set[str] = set()
