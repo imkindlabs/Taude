@@ -10,16 +10,31 @@ package app.bleep.text
 class Sentences(private val code: String = "") {
     private var taken = 0
 
+    /** Going by the last sentence that was long enough to tell. A formula has no language. */
+    private var english = true
+
     fun next(text: String, done: Boolean): List<String> {
         val out = ArrayList<String>()
         while (taken < text.length) {
             val end = end(text, done) ?: break
             val piece = text.substring(taken, end)
             taken = end
-            val said = if (FENCE.containsMatchIn(piece)) code else plain(piece)
-            if (said.isNotBlank()) out += said
+            val said = if (FENCE.containsMatchIn(piece)) code else say(piece)
+            // A line that ends without a stop would run into the next one.
+            if (said.isNotBlank()) out += if (piece.endsWith('\n') && said.last().let { it.isLetterOrDigit() || it == ')' }) "$said." else said
         }
         return out
+    }
+
+    private fun say(piece: String): String {
+        val formula = FORMULA.matchEntire(piece.trim())?.let { it.groupValues[1] + it.groupValues[2] }
+        if (formula != null) {
+            val shown = Markdown.plain("$" + formula.replace(Regex("\\s+"), " ").trim() + "$", Int.MAX_VALUE)
+            return if (english) Spoken.signs(shown, formula = true) else shown
+        }
+        spokenLanguage(piece)?.let { english = it == "en" }
+        val said = plain(piece)
+        return if (english) Spoken.signs(said) else said
     }
 
     /** Where the sentence that begins at [taken] ends, or null while that can't be known. */
@@ -33,6 +48,14 @@ class Sentences(private val code: String = "") {
             val line = text.indexOf('\n', close + 4)
             return if (line >= 0) line + 1 else if (done) text.length else null
         }
+        // A formula on lines of its own is one thing, with all its stops and line ends.
+        for ((open, shut) in FORMULAS) if (text.startsWith(open, at)) {
+            val close = text.indexOf(shut, at + 2)
+            if (close < 0) return if (done) text.length else null
+            val line = text.indexOf('\n', close)
+            return if (line >= 0) line + 1 else if (done) text.length else null
+        }
+        if (!done && text.length - at < 2 && text[at] in "$\\") return null
         // Half of a fence must not be read out as a sentence.
         if (!done && text.length - at < 3 && text.substring(at).all { it == '`' }) return null
         val start = at
@@ -70,8 +93,11 @@ class Sentences(private val code: String = "") {
         private const val CLOSERS = "\"'”’)]*_"
         private val FENCE = Regex("^\\s*```")
         private val SHORT = setOf("e.g", "i.e", "dr", "mr", "mrs", "ms", "st", "vs", "etc", "approx", "no", "fig", "z.b", "bzw")
+        private val FORMULAS = listOf("$$" to "$$", "\\[" to "\\]")
+        private val FORMULA = Regex("\\$\\$(.*)\\$\\$|\\\\\\[(.*)\\\\]", RegexOption.DOT_MATCHES_ALL)
+        private val CODE = Regex("`([^`\\n]+)`")
+        private val TICK = Regex("^(\\s*(?:[-*+]|\\d+[.)])\\s+)\\[[ xX]]\\s+")
         private val RULE = Regex("^\\s*\\|?[\\s:|-]*-{3,}[\\s:|-]*$")
-        private val LINK = Regex("https?://\\S+")
         private val PICTURE = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{FE0F}\\x{200D}]")
         private val LEFT = Regex("[*_`#]+")
 
@@ -79,7 +105,8 @@ class Sentences(private val code: String = "") {
         fun plain(line: String): String {
             if (RULE.matches(line)) return ""
             val cells = if (line.trim().startsWith("|")) line.trim().trim('|').split('|').joinToString(", ") { it.trim() } else line
-            return Markdown.plain(cells, Int.MAX_VALUE).replace(LINK, "a link").replace(PICTURE, "").replace(LEFT, "").replace(Regex("\\s+"), " ").trim()
+            val words = cells.replace(TICK, "$1").replace(CODE) { Spoken.code(it.groupValues[1]) }
+            return Spoken.links(Markdown.plain(words, Int.MAX_VALUE)).replace(PICTURE, "").replace(LEFT, "").replace(Regex("\\s+"), " ").trim()
         }
     }
 }

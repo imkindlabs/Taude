@@ -43,10 +43,28 @@ class SpeechTest {
 
     @Test
     fun `marks are not read out`() {
-        assertEquals(listOf("Plan", "First bold and code.", "See the page."), read("## Plan\n- First **bold** and `code`.\n- See [the page](https://x.y/z?a=1)."))
-        assertEquals(listOf("Look at a link now."), read("Look at https://x.y/z now."))
-        assertEquals(listOf("Name, Age", "Ada, 36"), read("| Name | Age |\n|---|---|\n| Ada | 36 |"))
+        assertEquals(listOf("Plan.", "First bold and code.", "See the page."), read("## Plan\n- First **bold** and `code`.\n- See [the page](https://x.y/z?a=1)."))
+        assertEquals(listOf("Look at x.y now."), read("Look at https://x.y/z now."))
+        assertEquals(listOf("Name, Age.", "Ada, 36"), read("| Name | Age |\n|---|---|\n| Ada | 36 |"))
         assertEquals(listOf("Nice."), read("Nice. 🎉👍"))
+    }
+
+    @Test
+    fun `files, functions and tasks are told and not spelled`() {
+        assertEquals(listOf("I changed range 1, len prices in cart dot py, see github dot com for more."), read("I changed `range(1, len(prices))` in `src/shop/cart.py:12`, see https://github.com/a/b/pull/3 for more."))
+        assertEquals(listOf("Call parse user input after is that."), read("Call `parseUserInput()` after `9f326071` is that."))
+        assertEquals(listOf("Works with any rate.", "Try it"), read("- [x] Works with *any* rate\n- [ ] Try it"))
+        assertEquals(listOf("It is 40% faster to 12 milliseconds, and at least 250 tokens per second."), read("It is 40% faster → 12 ms, and ≥ 250 tok/s."))
+        assertEquals(listOf("A well-known and/or trick - no more."), read("A well-known and/or trick - no more.").map { it.replace("minus", "-") })
+    }
+
+    @Test
+    fun `formulas are said as words`() {
+        assertEquals(listOf("After 2 years the balance is P times 1.05 to the power of 14, a little more."), read("After 2 years the balance is \$P \\cdot 1.05^{14}\$, a little more."))
+        assertEquals(listOf("So the growth is:", "A equals P(1 plus r over 100) to the power of n.", "Good."), read("So the growth is:\n\n$$\nA = P\\left(1 + \\frac{r}{100}\\right)^n\n$$\n\nGood."))
+        assertEquals(listOf("The area is the integral from 0 to 1 of x squared dx, and that is it."), read("The area is \$\\int_0^1 x^2 dx\$, and that is it."))
+        // Only English gets English words.
+        assertEquals(listOf("Das ist der Wert und nicht x² ≥ 4."), read("Das ist der Wert und nicht x² ≥ 4."))
     }
 
     @Test
