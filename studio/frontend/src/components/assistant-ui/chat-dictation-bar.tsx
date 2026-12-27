@@ -49,8 +49,8 @@ function formatElapsed(ms: number): string {
 }
 
 // Not --secondary: brand green on light, too close to --card on dark.
-const ROUND_BUTTON =
-  "size-9 rounded-full bg-accent text-foreground hover:bg-accent/70 dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.16*var(--contrast-wash-gain,1)))]";
+const BAR_BUTTON =
+  "size-7 rounded-[7px] bg-accent text-foreground hover:bg-accent/70 dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.16*var(--contrast-wash-gain,1)))]";
 
 const NOT_STARTED: DictationProgressState = {
   phase: "recording",
@@ -238,7 +238,7 @@ export const ChatDictationBar: FC<{
         aria-label={discardLabel}
         variant="ghost"
         onClick={() => session?.cancel()}
-        className={cn("unsloth-dictation-discard shrink-0", ROUND_BUTTON)}
+        className={cn("unsloth-dictation-discard shrink-0", BAR_BUTTON)}
       >
         <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} className="size-icon" />
       </TooltipIconButton>
@@ -246,7 +246,7 @@ export const ChatDictationBar: FC<{
         ref={rowRef}
         aria-hidden="true"
         className={cn(
-          "unsloth-dictation-wave grid h-10 min-w-0 flex-1 items-center overflow-hidden px-3 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]",
+          "unsloth-dictation-wave grid h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 items-center overflow-hidden px-3 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]",
           failed && "hidden",
         )}
         style={{
@@ -283,7 +283,7 @@ export const ChatDictationBar: FC<{
       )}
       <div
         className={cn(
-          "unsloth-dictation-actions flex items-center gap-2.5",
+          "unsloth-dictation-actions flex items-center gap-1",
           failed ? "min-w-0" : "shrink-0",
         )}
       >
@@ -292,7 +292,7 @@ export const ChatDictationBar: FC<{
             type="button"
             size="sm"
             data-retry=""
-            className="h-9 min-w-0 shrink rounded-full px-3.5"
+            className="h-7 min-w-0 shrink rounded-[7px] px-3"
             onClick={() => session?.retry?.()}
           >
             <span className="truncate">
@@ -308,7 +308,7 @@ export const ChatDictationBar: FC<{
               variant="ghost"
               onClick={stop}
               disabled={transcribing}
-              className={ROUND_BUTTON}
+              className={BAR_BUTTON}
             >
               {transcribing && !sending ? (
                 <Spinner className="size-3.5" />
@@ -323,12 +323,12 @@ export const ChatDictationBar: FC<{
               variant="default"
               onClick={send}
               disabled={transcribing || sendDisabled}
-              className="aui-composer-send size-9 rounded-full"
+              className="aui-composer-send size-7 rounded-[7px]"
             >
               {transcribing && sending ? (
-                <Spinner className="size-[calc(18px*var(--ui-space-scale,1))]" />
+                <Spinner className="size-[calc(16px*var(--ui-space-scale,1))]" />
               ) : (
-                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
+                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(18px*var(--ui-space-scale,1))] stroke-2" />
               )}
             </TooltipIconButton>
           </>

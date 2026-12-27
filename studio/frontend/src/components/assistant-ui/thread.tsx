@@ -3896,9 +3896,11 @@ const Composer: FC<{
       (threadId == null || threads.mainThreadId === threadId),
   );
   // One row everywhere: an empty box is a slim line, and it grows with what is typed.
-  const minEditorHeight = Math.round(40 * uiSpaceScale);
+  const minEditorHeight = Math.round(32 * uiSpaceScale);
   const maxRows = useComposerMaxRows(24 * uiSpaceScale);
-  const [editorHeight, setEditorHeight] = useState(40);
+  const [editorHeight, setEditorHeight] = useState(32);
+  // As long as the text was when it no longer fitted beside the buttons.
+  const [wrapLength, setWrapLength] = useState<number | null>(null);
   const [isWritingExpanded, setIsWritingExpanded] = useState(false);
   const detachFromBottom = useDetachThreadFromBottom();
   const scrollThreadToBottom = useScrollThreadToBottom();
@@ -3969,7 +3971,9 @@ const Composer: FC<{
         lineMetricsRef.current = { lineHeight, padding: padTop + padBottom };
       }
       const padding = lineMetricsRef.current?.padding ?? 0;
-      setEditorRows(Math.round((height - padding) / meta.rowHeight));
+      const rows = Math.round((height - padding) / meta.rowHeight);
+      setEditorRows(rows);
+      if (el && rows > 1 && el.closest("[data-slim]")) setWrapLength(el.value.length);
     },
     [],
   );
@@ -4226,8 +4230,17 @@ const Composer: FC<{
   const hasSendableContent =
     composerText.trim().length > 0 || hasAttachments || hasPendingAudio || hasQuotes;
   const workingPlaceholder = useWorkingPlaceholder(threadIsRunning && !disableQueue);
+  if (wrapLength !== null && composerText.length === 0) setWrapLength(null);
+  // It goes back to one line only once it is shorter than what did not fit, so it cannot flip to and fro.
+  const fitsBesideButtons = !composerText.includes("\n") && (wrapLength === null || composerText.length < wrapLength);
   const slim =
-    !hasSendableContent && composerText.length === 0 && !isDictating && !isWritingExpanded && !overlay;
+    fitsBesideButtons &&
+    !hasAttachments &&
+    !hasPendingAudio &&
+    !hasQuotes &&
+    !isDictating &&
+    !isWritingExpanded &&
+    !overlay;
   const composerAcceptsQueueing =
     !hasPendingAudio &&
     !isComposing &&
@@ -6664,7 +6677,7 @@ const Composer: FC<{
       <div
         className="unsloth-composer-line"
         data-expanded={!isDictating ? "true" : "false"}
-        // Nothing typed or added: the buttons share the text's line. Pills still open the second row (index.css).
+        // While the text fits, the buttons share its line. Pills still open the second row (index.css).
         data-slim={slim ? "true" : undefined}
         data-dictating={isDictating ? "true" : undefined}
       >
@@ -6740,7 +6753,7 @@ const Composer: FC<{
                   aria-expanded={isWritingExpanded}
                   aria-controls={inputId}
                   disabled={disabled}
-                  className="unsloth-composer-expand absolute right-1.5 top-0 size-8 rounded-full bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+                  className="unsloth-composer-expand absolute right-0 top-0 size-7 rounded-[7px] bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={toggleWritingExpanded}
                 >
@@ -7970,7 +7983,7 @@ const ComposerToolsMenu: FC<{
           data-tour="chat-plus-menu"
           data-hint={hintShown ? "" : undefined}
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="size-[calc(22px*var(--ui-space-scale,1))] stroke-[1.75px]" />
+          <HugeiconsIcon icon={PlusSignIcon} className="size-[calc(19px*var(--ui-space-scale,1))] stroke-[1.75px]" />
         </button>
       </DropdownMenuTrigger>
       <PlusMenuHint open={hintShown} side={side} anchorRef={plusRef} />
@@ -8238,7 +8251,7 @@ const ComposerRightControls: FC<{
             type="button"
             variant="ghost"
             size="sm"
-            className="h-9 gap-1.5 rounded-full px-2.5 text-muted-foreground"
+            className="h-7 gap-1.5 rounded-[7px] px-2 text-muted-foreground"
             aria-label={t("settings.voice.dictation.audioUploadCancel")}
             title={t("settings.voice.dictation.audioUploadCancel")}
             onClick={onAudioUploadCancel}
@@ -8264,7 +8277,7 @@ const ComposerRightControls: FC<{
             aria-label={micLabel}
             type="button"
             variant="ghost"
-            className="size-8 rounded-[9px] text-foreground"
+            className="size-7 rounded-[7px] text-foreground"
             disabled={dictationDisabled}
             onClick={onDictateClick}
           >
@@ -8291,13 +8304,13 @@ const ComposerRightControls: FC<{
             // Stay clickable while docs index so a click can queue; disable once a send is parked.
             disabled={disabled || pendingSend}
             onClick={(event) => onSendClick?.(event)}
-            className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
+            className="aui-composer-send ml-1 size-7 rounded-[7px]"
             aria-label={t("promptQueue.sendLabel")}
           >
             {pendingSend ? (
               <Spinner className="size-[calc(18px*var(--ui-space-scale,1))]" />
             ) : (
-              <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
+              <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(18px*var(--ui-space-scale,1))] stroke-2" />
             )}
           </TooltipIconButton>
         </ComposerPrimitive.Send>
@@ -8312,7 +8325,7 @@ const ComposerRightControls: FC<{
               variant="primary"
               size="icon"
               onClick={onResumeClick}
-              className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
+              className="aui-composer-send ml-1 size-7 rounded-[7px]"
               aria-label={t("chatComposer.resumeQueue")}
             >
               <QueueResumeIcon className="composer-resume-glyph size-4" />
@@ -8322,7 +8335,7 @@ const ComposerRightControls: FC<{
               type="button"
               variant="primary"
               size="icon"
-              className="aui-composer-cancel ml-1.5 size-8 rounded-[9px]"
+              className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
               aria-label={t("chatComposer.stopQueuedMessage")}
               onClick={stop}
             >
@@ -8341,10 +8354,10 @@ const ComposerRightControls: FC<{
               size="icon"
               disabled={disabled || queueDisabled}
               onClick={onQueueClick}
-              className="aui-composer-send ml-1.5 size-8 rounded-[9px]"
+              className="aui-composer-send ml-1 size-7 rounded-[7px]"
               aria-label={queueEntry?.held ? t("promptQueue.sendLabel") : followUpLabel}
             >
-              <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
+              <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(18px*var(--ui-space-scale,1))] stroke-2" />
             </TooltipIconButton>
           )}
         </AuiIf>
@@ -8354,7 +8367,7 @@ const ComposerRightControls: FC<{
           type="button"
           variant="primary"
           size="icon"
-          className="aui-composer-cancel ml-1.5 size-8 rounded-[9px]"
+          className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
           aria-label={researchStopping ? t("chatComposer.stoppingResearch") : t("chatComposer.stopResearch")}
           disabled={researchStopping}
           onClick={stop}
@@ -8370,14 +8383,14 @@ const ComposerRightControls: FC<{
           {/* Classed so the narrow-screen rules can treat this like the
               sibling send/stop buttons; it is the flex item, not the button. */}
           {/* With a draft only the stop shortcut stops the reply. */}
-          <div className="aui-composer-run-controls ml-1.5 flex items-center gap-1.5">
+          <div className="aui-composer-run-controls ml-1 flex items-center gap-1">
             {queueDisabled ? (
               <ComposerPrimitive.Cancel asChild={true}>
                 <Button
                   type="button"
                   variant="primary"
                   size="icon"
-                  className="aui-composer-cancel size-8 rounded-[9px]"
+                  className="aui-composer-cancel size-7 rounded-[7px]"
                   aria-label={t("chatComposer.stopGenerating")}
                   // Cancel only ends the reply; handlePromptQueueRunState then
                   // dispatches the next queued prompt. stop() ends the run.
@@ -8394,10 +8407,10 @@ const ComposerRightControls: FC<{
                 variant="primary"
                 size="icon"
                 onClick={onQueueClick}
-                className="aui-composer-send size-8 rounded-[9px]"
+                className="aui-composer-send size-7 rounded-[7px]"
                 aria-label={followUpLabel}
               >
-                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
+                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(18px*var(--ui-space-scale,1))] stroke-2" />
               </TooltipIconButton>
             )}
           </div>

@@ -3632,9 +3632,9 @@ html[data-chat-font] .aui-root {
 		font-family: var(--font-sans);
 	}
 
-	/* The send button keeps an even 10px inset inside the corner. */
+	/* One line is 44px high: a row of 32px in a 6px edge, and buttons of 28px in that. */
 	.unsloth-composer-surface {
-		@apply relative flex w-full flex-col rounded-[18px] bg-background dark:bg-card p-2.5 outline-none transition-shadow;
+		@apply relative flex w-full flex-col rounded-[12px] bg-background dark:bg-card p-1.5 outline-none transition-shadow;
 		container-type: inline-size;
 		font-family: var(--font-sans);
 		background-clip: padding-box;
@@ -3659,9 +3659,9 @@ html[data-chat-font] .aui-root {
 		transition: margin-top 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 	}
 
-	/* One line when empty, two rows when filled, so the textarea never remounts. */
+	/* One line while the text fits, two rows after that, so the textarea never remounts. */
 	.unsloth-composer-line {
-		@apply flex w-full flex-wrap items-center gap-0.5 px-1;
+		@apply flex min-h-[calc(32px*var(--ui-space-scale,1))] w-full flex-wrap items-center gap-0.5 px-0.5;
 	}
 
 	/* Active tool pills must not force the two-row layout while recording. */
@@ -3670,10 +3670,8 @@ html[data-chat-font] .aui-root {
 	}
 
 	.unsloth-composer-left {
-		@apply relative top-px flex min-w-0 flex-wrap items-center gap-0.5;
+		@apply relative flex min-w-0 flex-wrap items-center gap-0.5;
 		order: 1;
-		/* Logical, so RTL pulls it outward instead of into the action group. */
-		margin-inline-start: calc(-0.25rem * var(--ui-space-scale, 1));
 	}
 
 	.unsloth-composer-line .unsloth-composer-input {
@@ -3683,17 +3681,13 @@ html[data-chat-font] .aui-root {
 	.unsloth-composer-line .aui-composer-action-wrapper {
 		order: 3;
 		margin-inline-start: auto;
-		/* Cancel the line padding to preserve the surface's 10px edge gap. */
-		margin-inline-end: calc(-0.25rem * var(--ui-space-scale, 1));
 	}
 
 	.unsloth-composer-line[data-expanded="true"] .unsloth-composer-input {
 		order: 1;
 		flex-basis: 100%;
 		width: 100%;
-		padding-left: calc(0.375rem * var(--ui-space-scale, 1) + 1px);
-		padding-top: calc(0.5rem * var(--ui-space-scale, 1));
-		padding-bottom: calc(0.5rem * var(--ui-space-scale, 1));
+		padding-inline-start: calc(6px * var(--ui-space-scale, 1));
 	}
 
 	/* A margin, not a row gap: an empty box pulls this row up over the text's line. */
@@ -3702,18 +3696,30 @@ html[data-chat-font] .aui-root {
 	}
 
 	.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
-		margin-top: calc(0.375rem * var(--ui-space-scale, 1));
+		margin-top: calc(0.25rem * var(--ui-space-scale, 1));
 	}
 
-	/* Empty: one slim line, plus on the left and the mic on the right. A pill needs its own row. */
+	/* One slim line: the plus, the text, the mic and the send button. A pill needs its own row. */
 	.unsloth-composer-line[data-slim]:not([data-pills]) {
+		flex-wrap: nowrap;
+
 		& :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
-			margin-top: calc(-2.5rem * var(--ui-space-scale, 1));
-			z-index: 1;
+			flex-shrink: 0;
+			margin-top: 0;
+		}
+
+		& .unsloth-composer-left {
+			order: 0;
+		}
+
+		& .unsloth-composer-editor {
+			flex: 1 1 0;
+			width: auto;
+			min-width: 0;
 		}
 
 		& .unsloth-composer-editor .unsloth-composer-input {
-			padding-inline: calc(2.5rem * var(--ui-space-scale, 1)) calc(5.5rem * var(--ui-space-scale, 1));
+			padding-inline: calc(4px * var(--ui-space-scale, 1));
 		}
 
 		/* Nothing to send yet. */
@@ -3733,14 +3739,14 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
-	/* The first letter glides over from beside the plus. A transform, so nothing is measured mid-way. */
+	/* Once it no longer fits, the text glides over from beside the plus. A transform, so nothing is measured mid-way. */
 	.unsloth-composer-line[data-expanded="true"]:not([data-slim]) .unsloth-composer-input:not(:placeholder-shown) {
-		animation: composer-first-letter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+		animation: composer-text-over 200ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	@keyframes composer-first-letter {
+	@keyframes composer-text-over {
 		from {
-			transform: translateX(calc(2.1rem * var(--ui-space-scale, 1)));
+			transform: translateX(calc(1.75rem * var(--ui-space-scale, 1)));
 		}
 	}
 
@@ -3761,12 +3767,12 @@ html[data-chat-font] .aui-root {
 
 	/* max-height beats the autosize textarea's inline !important height. */
 	.unsloth-composer-input:placeholder-shown {
-		max-height: calc(40px * var(--ui-space-scale, 1)) !important;
+		max-height: calc(32px * var(--ui-space-scale, 1)) !important;
 		overflow-y: hidden !important;
 	}
 
 	.unsloth-composer-input {
-		@apply min-h-[calc(40px*var(--ui-space-scale,1))] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent pl-0.5 pr-2 py-2 text-ui-15 font-[450] leading-6 outline-none placeholder:text-muted-foreground focus-visible:ring-0;
+		@apply min-h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent pl-0.5 pr-2 py-1 text-ui-15 font-[450] leading-6 outline-none placeholder:text-muted-foreground focus-visible:ring-0;
 	}
 
 	/* Animate the frame so the textarea stays mounted and keeps selection/undo. */
@@ -3777,7 +3783,7 @@ html[data-chat-font] .aui-root {
 		width: 100%;
 		height: var(
 			--composer-editor-height,
-			calc(40px * var(--ui-space-scale, 1))
+			calc(32px * var(--ui-space-scale, 1))
 		);
 		transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
@@ -3827,7 +3833,7 @@ html[data-chat-font] .aui-root {
 	/* --composer-fill-height: useExpandedComposerFill; the clamp is the first-frame fallback. */
 	[data-writing-expanded="true"] .unsloth-composer-editor {
 		height: max(
-			var(--composer-editor-height, calc(40px * var(--ui-space-scale, 1))),
+			var(--composer-editor-height, calc(32px * var(--ui-space-scale, 1))),
 			var(--composer-fill-height, clamp(8rem, calc(80svh - 12rem), 42rem))
 		);
 		/* Instant: easing in read as the bottom edge creeping. */
@@ -3841,7 +3847,7 @@ html[data-chat-font] .aui-root {
 
 
 	.unsloth-composer-plus {
-		@apply relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted-foreground/15 disabled:cursor-not-allowed disabled:opacity-40;
+		@apply relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-foreground transition-colors hover:bg-muted-foreground/15 disabled:cursor-not-allowed disabled:opacity-40;
 	}
 
 	.unsloth-composer-plus[data-hint] {
@@ -3911,23 +3917,11 @@ html[data-chat-font] .aui-root {
 			gap: var(--composer-tight-gap);
 		}
 
-		.unsloth-composer-left {
-			margin-inline-start: calc(-0.125rem * var(--ui-space-scale, 1));
-		}
-
-		.unsloth-composer-line .aui-composer-action-wrapper {
-			margin-inline-end: calc(-0.125rem * var(--ui-space-scale, 1));
-		}
-
 		/* The running state puts send's inset on a wrapper div instead of the button. */
 		.unsloth-composer-line .aui-composer-action-wrapper > button.aui-composer-send,
 		.unsloth-composer-line .aui-composer-action-wrapper > button.aui-composer-cancel,
 		.unsloth-composer-line .aui-composer-run-controls {
 			margin-left: 0;
-		}
-
-		.unsloth-composer-line[data-expanded="true"] .unsloth-composer-input {
-			padding-left: calc(0.5rem * var(--ui-space-scale, 1) + 1px);
 		}
 
 		/* The bar's shrink-0 timer and actions set its floor, past which it overflows the surface. */
@@ -3950,11 +3944,6 @@ html[data-chat-font] .aui-root {
 	@container composer-shell (max-width: 22rem) {
 		.unsloth-composer-line {
 			--composer-tight-gap: 0rem;
-		}
-
-
-		.unsloth-composer-surface {
-			border-radius: var(--radius-2xl);
 		}
 
 		/* Each selector must outrank the compact pill rules, hence the longer shapes. */
@@ -6619,13 +6608,18 @@ html.dark .translate-page .hub-tab-toggle-pill {
 	display: none;
 }
 
-/* The negative margin cancels the surface's p-2.5; the clip keeps cards inside its corners. */
+/* The negative margin cancels the surface's p-1.5; the clip keeps cards inside its corners. */
 .unsloth-composer-surface .aui-composer-attachment-cards[data-layout="strip"] {
-	margin-inline: -0.625rem;
-	width: calc(100% + 1.25rem);
-	padding-inline: 1rem;
-	scroll-padding-inline: 1rem;
-	clip-path: inset(-0.625rem 0 0 0 round 28px 28px 0 0);
+	margin-inline: -0.375rem;
+	width: calc(100% + 0.75rem);
+	padding-inline: 0.75rem;
+	scroll-padding-inline: 0.75rem;
+	clip-path: inset(-0.375rem 0 0 0 round 12px 12px 0 0);
+}
+
+/* A file that could not be read, wants a password or is very long says so on its card. */
+.aui-composer-attachment-cards:has([data-needs-room]) {
+	--attachment-card-height: 7rem;
 }
 
 /* Avoid iOS Safari focus zoom. Important in the base layer, because an important

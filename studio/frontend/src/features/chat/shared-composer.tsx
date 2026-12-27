@@ -1176,11 +1176,11 @@ export function SharedComposer({
   // The single composer's editor frame (animated height), measured by hand: no autosize here.
   const inputId = useId();
   const uiSpaceScale = useUiSpaceScale();
-  const minEditorHeight = Math.round((16 + 24) * uiSpaceScale);
+  const minEditorHeight = Math.round((8 + 24) * uiSpaceScale);
   const maxRows = useComposerMaxRows(24 * uiSpaceScale);
   const maxRowsRef = useRef(maxRows);
   maxRowsRef.current = maxRows;
-  const [editorHeight, setEditorHeight] = useState(40);
+  const [editorHeight, setEditorHeight] = useState(32);
   const [editorRows, setEditorRows] = useState(1);
   const [isWritingExpanded, setIsWritingExpanded] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
@@ -3004,7 +3004,7 @@ export function SharedComposer({
                   title={plusOpen ? undefined : t("chatComposer.addFilesAndMore")}
                   className="unsloth-composer-plus"
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} className="size-[calc(22px*var(--ui-space-scale,1))] stroke-[1.75px]" />
+                  <HugeiconsIcon icon={PlusSignIcon} className="size-[calc(19px*var(--ui-space-scale,1))] stroke-[1.75px]" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -3154,7 +3154,7 @@ export function SharedComposer({
                 }
                 aria-expanded={isWritingExpanded}
                 aria-controls={inputId}
-                className="unsloth-composer-expand absolute right-1.5 top-0 size-8 rounded-full bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+                className="unsloth-composer-expand absolute right-0 top-0 size-7 rounded-[7px] bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={toggleWritingExpanded}
               >
@@ -3188,7 +3188,7 @@ export function SharedComposer({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-9 gap-1.5 rounded-full px-2.5 text-muted-foreground"
+                      className="h-7 gap-1.5 rounded-[7px] px-2 text-muted-foreground"
                       aria-label={t("settings.voice.dictation.audioUploadCancel")}
                       title={t("settings.voice.dictation.audioUploadCancel")}
                       onClick={audioUpload.cancel}
@@ -3202,7 +3202,7 @@ export function SharedComposer({
                       tooltip={t("chatComposer.dictate")}
                       type="button"
                       variant="ghost"
-                      className="size-9 rounded-full text-foreground"
+                      className="size-7 rounded-[7px] text-foreground"
                       disabled={!chatActive}
                       onClick={startDictation}
                       aria-label={t("chatComposer.dictate")}
@@ -3219,7 +3219,7 @@ export function SharedComposer({
                     }
                     type="button"
                     variant="ghost"
-                    className="size-9 rounded-full text-destructive"
+                    className="size-7 rounded-[7px] text-destructive"
                     onClick={stopDictation}
                     aria-label={
                       isDictationFinalizing
@@ -3255,7 +3255,7 @@ export function SharedComposer({
                 type="button"
                 variant="primary"
                 size="icon"
-                className="aui-composer-cancel ml-1.5 size-9 rounded-full"
+                className="aui-composer-cancel ml-1 size-7 rounded-[7px]"
                 aria-label={t("chatComposer.stopGenerating")}
                 onClick={stop}
               >
@@ -3270,12 +3270,12 @@ export function SharedComposer({
                 side="bottom"
                 variant="primary"
                 size="icon"
-                className="aui-composer-send ml-1.5 size-9 rounded-full"
+                className="aui-composer-send ml-1 size-7 rounded-[7px]"
                 onClick={send}
                 disabled={!canSend}
                 aria-label={t("promptQueue.sendLabel")}
               >
-                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(21px*var(--ui-space-scale,1))] stroke-2" />
+                <ArrowUpIcon className="unsloth-send-icon aui-composer-send-icon size-[calc(18px*var(--ui-space-scale,1))] stroke-2" />
               </TooltipIconButton>
             )}
           </div>

@@ -283,7 +283,7 @@ export function PromptQueueList({
     // browsers paint scrollbars outside scroller radii, so this frame owns rounding and clipping.
     <div
       data-queue-frame=""
-      className="relative z-0 mx-(--prompt-queue-margin) mb-[calc(-8px*var(--ui-space-scale,1))] overflow-hidden rounded-t-xl border border-border/60 bg-background dark:bg-[color-mix(in_srgb,var(--card)_50%,var(--background))]"
+      className="relative z-0 mx-(--prompt-queue-margin) mb-[calc(-8px*var(--ui-space-scale,1))] overflow-hidden rounded-t-[12px] border border-border/60 bg-background dark:bg-[color-mix(in_srgb,var(--card)_50%,var(--background))]"
     >
       {(items.length > 1 || entry.paused) && (
         <PromptQueueHeader

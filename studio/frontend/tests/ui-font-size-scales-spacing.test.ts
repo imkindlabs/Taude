@@ -162,17 +162,17 @@ test("the titlebar reserves room for its controls, which stay in the band", () =
 
 test("the composer's one-row floor is one row at any size", () => {
   // The editor box wins over the input's min-height, so the clamps and the JS floor move together.
-  const clamps = CSS.match(/calc\(40px \* var\(--ui-space-scale, 1\)\)/g) ?? [];
-  assert.equal(clamps.length, 3, "a 40px composer clamp is still fixed");
-  assert.match(readSrc("components/assistant-ui/thread.tsx"), /const minEditorHeight = Math\.round\(40 \* uiSpaceScale\);/);
+  const clamps = CSS.slice(CSS.indexOf(".unsloth-composer-input:placeholder-shown"), CSS.indexOf(".unsloth-composer-plus {")).match(/calc\(32px \* var\(--ui-space-scale, 1\)\)/g) ?? [];
+  assert.equal(clamps.length, 3, "a 32px composer clamp is still fixed");
+  assert.match(readSrc("components/assistant-ui/thread.tsx"), /const minEditorHeight = Math\.round\(32 \* uiSpaceScale\);/);
   assert.match(
     readSrc("features/chat/shared-composer.tsx"),
-    /Math\.round\(\(16 \+ 24\) \* uiSpaceScale\)/,
+    /Math\.round\(\(8 \+ 24\) \* uiSpaceScale\)/,
     "the Compare composer is not one row",
   );
   for (const file of ["components/assistant-ui/thread.tsx", "features/chat/shared-composer.tsx"]) {
     const src = readSrc(file);
-    assert.doesNotMatch(src, /Math\.max\(40, editorHeight\)/, file);
+    assert.doesNotMatch(src, /Math\.max\(32, editorHeight\)/, file);
   }
 });
 

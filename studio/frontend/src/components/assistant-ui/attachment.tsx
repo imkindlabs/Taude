@@ -85,7 +85,8 @@ import { Spinner } from "@/components/ui/spinner";
 
 export const CARD_SLOT =
   "shrink-0 w-[calc((100%_-_var(--spacing)*6)/4.15)] min-w-[calc(7.5rem*var(--ui-space-scale,1))]";
-export const CARD_SIZE = "h-[calc(7rem*var(--ui-space-scale,1))] w-full";
+/** Low, unless a card in the row has something to say (index.css). */
+export const CARD_SIZE = "h-[calc(var(--attachment-card-height,5rem)*var(--ui-space-scale,1))] w-full";
 // The Library's thumbnail bounds; an image card keeps the row's height, past these it is cropped.
 const MIN_IMAGE_RATIO = 2 / 3;
 const MAX_IMAGE_RATIO = 3 / 2;
@@ -439,6 +440,7 @@ const PastedTextAttachmentUI: FC<{
           {longNote ? (
             <span
               title={longNote}
+              data-needs-room=""
               className="truncate text-ui-10 leading-ui-15 text-amber-700 dark:text-amber-300"
             >
               {longNote}
@@ -497,7 +499,7 @@ const FailedFile: FC = () => {
     await composer.addAttachment(file).catch(() => undefined);
   };
   return (
-    <div className="pointer-events-none absolute inset-x-px top-px bottom-7.5 flex flex-col items-center justify-center gap-1.5 rounded-t-[13px] bg-background px-2 text-center text-ui-11 leading-tight text-muted-foreground">
+    <div data-needs-room="" className="pointer-events-none absolute inset-x-px top-px bottom-7.5 flex flex-col items-center justify-center gap-1.5 rounded-t-[13px] bg-background px-2 text-center text-ui-11 leading-tight text-muted-foreground">
       {failure.password && file ? (
         <PdfPasswordForm
           file={file}
@@ -546,6 +548,7 @@ const LongFile: FC = () => {
   return note === null ? null : (
     <p
       title={note}
+      data-needs-room=""
       className="absolute inset-x-px bottom-6 bg-amber-100 px-2 py-1 text-center text-ui-11 leading-tight text-amber-900 dark:bg-amber-950 dark:text-amber-200"
     >
       {note}
@@ -594,7 +597,7 @@ const ComposerAttachmentCard: FC = () => {
       style={
         src
           ? {
-              width: `calc(7rem * var(--ui-space-scale, 1) * ${Math.min(Math.max(ratio ?? 1, MIN_IMAGE_RATIO), MAX_IMAGE_RATIO)})`,
+              width: `calc(var(--attachment-card-height, 5rem) * var(--ui-space-scale, 1) * ${Math.min(Math.max(ratio ?? 1, MIN_IMAGE_RATIO), MAX_IMAGE_RATIO)})`,
             }
           : undefined
       }

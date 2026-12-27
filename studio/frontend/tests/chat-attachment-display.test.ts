@@ -114,7 +114,7 @@ test("composer cards wrap for two rows, then become one scrolling strip", () => 
   );
   assert.match(
     ATTACHMENT,
-    /const CARD_SIZE = "h-\[calc\(7rem\*var\(--ui-space-scale,1\)\)\] w-full";/,
+    /const CARD_SIZE = "h-\[calc\(var\(--attachment-card-height,5rem\)\*var\(--ui-space-scale,1\)\)\] w-full";/,
   );
   assert.match(
     ATTACHMENT,
