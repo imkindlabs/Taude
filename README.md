@@ -141,6 +141,8 @@ cool, and what you start on one goes on on the other.
   or link another device. You can unlink one at any time.
 - **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
   server. What is sent is encrypted with a key that only the two of them have.
+- **Let it read to you.** Answers and voice calls use a natural voice made on your computer, also with the screen off.
+  When the computer can't be reached, the phone's own voice goes on.
 - **Away from home** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
   read them. We haven't tested this part yet.
 
