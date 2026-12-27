@@ -192,6 +192,39 @@ test("the composer offers no Compact chip: the header meter shows the context", 
   assert.match(thread, /<AuiIf[\s\S]{0,200}?>\s*<ComposerPrimitive\.Send asChild=\{true\}>/);
 });
 
+test("an answer of many steps does not count the same dropped messages at every step", () => {
+  const cut = {
+    dropped_messages: 40,
+    boundary_messages: 41,
+    archived_messages: 40,
+    recalled_chunks: 12,
+    fits: true,
+  };
+  const again = { ...cut, archived_messages: 0 };
+  let merged = mergeContextTruncation(undefined, cut);
+  for (let step = 0; step < 50; step++) merged = mergeContextTruncation(merged, again);
+  assert.equal(merged.dropped_messages, 41);
+  assert.equal(merged.archived_messages, 40);
+  assert.equal(merged.recalled_chunks, 12);
+  // A deeper cut later on, and a summary that a step goes past.
+  merged = mergeContextTruncation(merged, { ...cut, dropped_messages: 60, boundary_messages: 60, archived_messages: 20 });
+  assert.equal(merged.dropped_messages, 60);
+  assert.equal(merged.archived_messages, 60);
+  const past = { dropped_messages: 5, boundary_messages: 65, summary_covered: 60, fits: true };
+  assert.equal(mergeContextTruncation(past, past).dropped_messages, 5);
+  // A loop that goes on from the prompt before drops only what is new, and those do add up.
+  const loop = mergeContextTruncation(
+    { dropped_messages: 10, boundary_messages: 10, fits: true },
+    { dropped_messages: 2, boundary_messages: 12, fits: true },
+  );
+  assert.equal(loop.dropped_messages, 12);
+  // Saved before the boundary was.
+  assert.equal(
+    mergeContextTruncation({ dropped_messages: 3, fits: true }, { dropped_messages: 4, fits: true }).dropped_messages,
+    7,
+  );
+});
+
 test("summary_covered survives mergeContextTruncation and preserves the dropped notice kind", () => {
   const first = {
     dropped_messages: 4,

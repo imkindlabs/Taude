@@ -185,6 +185,50 @@ export function historyCannotHelp(
   return irreducible > 0 && window > 0 && irreducible >= window;
 }
 
+/** How many messages a cut leaves out, those a summary stands for aside. */
+function cutDepth(truncation: ContextTruncation): number {
+  return (
+    nonNegativeInt(truncation.boundary_messages) -
+    nonNegativeInt(truncation.summary_covered)
+  );
+}
+
+/** The steps of one answer each say what their own prompt left out. Some start from the prompt before, others from
+ *  the whole chat again: added up, those counted the same messages once a step, 193,926 in a chat of 34,000. */
+function countsOfBoth(
+  current: ContextTruncation,
+  incoming: ContextTruncation,
+): { dropped_messages: number; recalled_chunks?: number } {
+  const dropped = current.dropped_messages + incoming.dropped_messages;
+  if (
+    current.boundary_messages === undefined ||
+    incoming.boundary_messages === undefined
+  ) {
+    return {
+      dropped_messages: dropped,
+      ...spreadSum("recalled_chunks", current.recalled_chunks, incoming.recalled_chunks),
+    };
+  }
+  const most = Math.max(
+    cutDepth(current),
+    cutDepth(incoming),
+    current.dropped_messages,
+    incoming.dropped_messages,
+  );
+  const sameCut = incoming.boundary_messages <= current.boundary_messages;
+  return {
+    dropped_messages: Math.min(dropped, most),
+    ...(sameCut && current.recalled_chunks !== undefined
+      ? {
+          recalled_chunks: Math.max(
+            current.recalled_chunks,
+            incoming.recalled_chunks ?? 0,
+          ),
+        }
+      : spreadSum("recalled_chunks", current.recalled_chunks, incoming.recalled_chunks)),
+  };
+}
+
 export function mergeContextTruncation(
   current: ContextTruncation | undefined,
   incoming: ContextTruncation,
@@ -194,7 +238,7 @@ export function mergeContextTruncation(
   const merged = {
     ...current,
     ...incoming,
-    dropped_messages: current.dropped_messages + incoming.dropped_messages,
+    ...countsOfBoth(current, incoming),
     // Sticky: a later replay fit in the same tool loop must not clear it.
     ...(current.checkpoint_started !== undefined ||
     incoming.checkpoint_started !== undefined
@@ -208,9 +252,8 @@ export function mergeContextTruncation(
       current.prompt_tokens_before ?? incoming.prompt_tokens_before,
     prompt_tokens_after:
       incoming.prompt_tokens_after ?? current.prompt_tokens_after,
-    // A turn can compact more than once per tool loop, so these accumulate.
+    // A turn can compact more than once per tool loop, and only says what is new in the archive.
     ...spreadSum("archived_messages", current.archived_messages, incoming.archived_messages),
-    ...spreadSum("recalled_chunks", current.recalled_chunks, incoming.recalled_chunks),
   };
 
   // The irreducible diagnosis describes one failed fit, so drop it once a later fit succeeds.

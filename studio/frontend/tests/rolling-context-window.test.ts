@@ -84,7 +84,8 @@ test("a shortened refusal records its boundary, so the notice survives a reload"
   ]) {
     refits = mergeContextTruncation(refits, chunk);
   }
-  assert.equal(refits.dropped_messages, 16);
+  // The same six at each refit, not sixteen.
+  assert.equal(refits.dropped_messages, 6);
   assert.equal(compactionBoundary(refits), 6);
 });
 
@@ -152,7 +153,7 @@ test("the compaction boundary takes the latest value, never the sum", () => {
     { dropped_messages: 4, boundary_messages: 4, fits: true },
   );
 
-  assert.equal(combined.dropped_messages, 8);
+  assert.equal(combined.dropped_messages, 4);
   assert.equal(combined.boundary_messages, 4);
 });
 
