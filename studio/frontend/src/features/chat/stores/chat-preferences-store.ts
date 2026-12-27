@@ -27,6 +27,9 @@ import {
   normaliseGenerationStatsUpdates,
 } from "../lib/live-generation-stats.ts";
 
+export const REWIND_FILES = ["ask", "undo", "keep"] as const;
+export type RewindFiles = (typeof REWIND_FILES)[number];
+
 export const ARCHIVE_UNUSED_DAYS = [0, 7, 14, 30, 90] as const;
 export type ArchiveUnusedDays = (typeof ARCHIVE_UNUSED_DAYS)[number];
 
@@ -74,6 +77,9 @@ export interface ChatPreferencesState {
   setBranchPrefix: (value: string) => void;
   separateCopies: SeparateCopies;
   setSeparateCopies: (value: SeparateCopies) => void;
+  /** Files that were changed after the message a chat is rewound to. */
+  rewindFiles: RewindFiles;
+  setRewindFiles: (value: RewindFiles) => void;
   /** Archive a chat once its pull request is merged or closed. */
   archiveAfterPull: boolean;
   setArchiveAfterPull: (value: boolean) => void;
@@ -87,8 +93,6 @@ export interface ChatPreferencesState {
   setShowGenerationDetails: (value: boolean) => void;
   generationStatsUpdates: GenerationStatsUpdates;
   setGenerationStatsUpdates: (value: GenerationStatsUpdates) => void;
-  showInlineEditResponse: boolean;
-  setShowInlineEditResponse: (value: boolean) => void;
   thinkingVisibility: DisplayVisibility;
   setThinkingVisibility: (value: DisplayVisibility) => void;
   toolVisibility: DisplayVisibility;
@@ -169,6 +173,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       setBranchPrefix: (value) => set({ branchPrefix: cleanBranchPrefix(value) }),
       separateCopies: "beside",
       setSeparateCopies: (separateCopies) => set({ separateCopies }),
+      rewindFiles: "ask",
+      setRewindFiles: (rewindFiles) => set({ rewindFiles }),
       archiveAfterPull: false,
       setArchiveAfterPull: (archiveAfterPull) => set({ archiveAfterPull }),
       showResponseModel: false,
@@ -183,9 +189,6 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       generationStatsUpdates: DEFAULT_GENERATION_STATS_UPDATES,
       setGenerationStatsUpdates: (value) =>
         set({ generationStatsUpdates: normaliseGenerationStatsUpdates(value) }),
-      showInlineEditResponse: true,
-      setShowInlineEditResponse: (showInlineEditResponse) =>
-        set({ showInlineEditResponse }),
       thinkingVisibility: DEFAULT_THINKING_VISIBILITY,
       setThinkingVisibility: (thinkingVisibility) =>
         set({ thinkingVisibility }),
@@ -227,10 +230,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       name: "unsloth_chat_preferences",
       // v0 stored the old off default for everyone, so it cannot tell a choice from the default.
       version: 1,
-      migrate: (persisted, version) =>
-        version < 1 && persisted && typeof persisted === "object"
-          ? { ...persisted, showInlineEditResponse: true }
-          : persisted,
+      migrate: (persisted) => persisted,
       merge: (persisted, current) => {
         const saved = persisted as Partial<ChatPreferencesState> | undefined;
         // Records written before the three-state settings carry two booleans instead.
@@ -249,6 +249,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           archiveUnusedDays: normaliseArchiveUnusedDays(saved?.archiveUnusedDays),
           branchPrefix: cleanBranchPrefix(saved?.branchPrefix),
           separateCopies: saved?.separateCopies === "inside" ? "inside" : "beside",
+          rewindFiles: REWIND_FILES.find((choice) => choice === saved?.rewindFiles) ?? "ask",
           archiveAfterPull: saved?.archiveAfterPull === true,
           showResponseModel: saved?.showResponseModel ?? false,
           showLinkPreviews: saved?.showLinkPreviews !== false,
@@ -257,7 +258,6 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           generationStatsUpdates: normaliseGenerationStatsUpdates(
             saved?.generationStatsUpdates,
           ),
-          showInlineEditResponse: saved?.showInlineEditResponse ?? true,
           thinkingVisibility: migrateVisibility(
             saved?.thinkingVisibility,
             legacy?.collapseThinkingByDefault,

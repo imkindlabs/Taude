@@ -235,6 +235,7 @@ import {
   reconcileOrdinarySavedMessagesInView,
   subscribeThreadSwitchRecovery,
 } from "./utils/saved-history-reconciliation";
+import { isRewound } from "./utils/rewind-chat";
 import { watchRemoteHistory } from "./utils/remote-history-watch";
 import { createGenerationToolRecovery } from "./utils/generation-tool-recovery";
 import { providerCompactionConnectionKey } from "./utils/provider-compaction";
@@ -2712,7 +2713,8 @@ function useStudioRuntimeAdapters(
               ...(backendMessages && parentsAtRead && {
                 topology: { messages: backendMessages, confirmedAtRead },
               }),
-              runningAtRead,
+              // A rewound chat lacks its saved end on purpose, until the next message is sent.
+              runningAtRead: runningAtRead || isRewound(aui.threadListItem().getState().id),
             });
             if (applied) {
               try {

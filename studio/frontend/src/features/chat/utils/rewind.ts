@@ -94,9 +94,6 @@ export function rewindPickerEntries(
     .reverse();
 }
 
-export function defaultRewindMode(hasChanges: boolean): RewindMode {
-  return hasChanges ? "both" : "conversation";
-}
 
 export function rewindTouchesFiles(mode: RewindMode): boolean {
   return mode !== "conversation";

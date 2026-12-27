@@ -7275,6 +7275,35 @@ html.dark .translate-page .hub-tab-toggle-pill {
 	height: round(var(--icon-size) - 2px, 2px);
 }
 
+/* The buttons under a message: 28 px squares two apart, the outer icons flush with the text above. */
+.message-row {
+	--row-button: calc(1.75rem * var(--ui-space-scale, 1));
+	--row-inset: calc((var(--row-button) - var(--icon-size)) / 2);
+	min-height: var(--row-button);
+	column-gap: 0.25rem;
+}
+.message-row-buttons {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.message-row:not(.justify-end) {
+	margin-inline-start: calc(-1 * var(--row-inset));
+}
+.message-row.justify-end .message-row-buttons {
+	margin-inline-end: calc(-1 * var(--row-inset));
+}
+.message-row-buttons > button.aui-button-icon {
+	width: var(--row-button);
+	height: var(--row-button);
+	padding: 0;
+	border-radius: 6px;
+}
+.message-row-buttons > button.aui-button-icon:hover {
+	background: var(--chat-icon-bg-hover);
+	color: var(--chat-icon-fg-hover);
+}
+
 /* Sonner injects fixed 13px toast text and 12px action labels at runtime;
    text follows the preference at full rate. Line heights are unitless so
    they track automatically. */

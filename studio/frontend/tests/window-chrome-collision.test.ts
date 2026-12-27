@@ -54,15 +54,15 @@ test("every floating primitive clears the titlebar", async () => {
   }
 });
 
-test("the message More menu clears the titlebar", async () => {
+test("the menu of an answer clears the titlebar", async () => {
   const thread = await readSrcAsync("components/assistant-ui/thread.tsx");
   assert.match(
     thread,
-    /const moreMenuCollisionPadding = useWindowChromeCollisionPadding\(undefined\);/,
+    /const collisionPadding = useWindowChromeCollisionPadding\(undefined\);/,
   );
   assert.match(
     thread,
-    /<ActionBarMorePrimitive\.Content[^>]*collisionPadding=\{moreMenuCollisionPadding\}/,
+    /<ActionBarMorePrimitive\.Content[^>]*collisionPadding=\{collisionPadding\}/,
   );
   assert.match(
     thread,

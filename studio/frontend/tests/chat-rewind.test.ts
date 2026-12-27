@@ -9,12 +9,12 @@ import test from "node:test";
 import { readSrc } from "./helpers/kit.ts";
 import {
   collectRewindTurnIds,
-  defaultRewindMode,
   isRewindCommand,
   rewindPickerEntries,
   userMessageIdRequestField,
   userPromptPreview,
 } from "../src/features/chat/utils/rewind.ts";
+import { carriedNote, REWIND_NOTE, rewindNote } from "../src/features/chat/utils/rewind-note.ts";
 
 test("only the bare /rewind command matches", () => {
   for (const text of ["/rewind", "  /rewind\n", "/REWIND", "/Rewind "]) {
@@ -82,10 +82,6 @@ test("a cut preview never ends in half an emoji", () => {
   );
 });
 
-test("files are offered by default only when the turns changed files", () => {
-  assert.equal(defaultRewindMode(true), "both");
-  assert.equal(defaultRewindMode(false), "conversation");
-});
 
 test("user_message_id is omitted without a user message", () => {
   assert.deepEqual(userMessageIdRequestField("m1"), { user_message_id: "m1" });
@@ -127,32 +123,50 @@ test("the composer opens the rewind picker instead of sending /rewind", () => {
   assert.ok(intercept < submit.indexOf("interceptSend(event)"));
   assert.match(
     thread,
-    /<RewindMessageButton \/>\s*<ForkCountBadge \/>/,
+    /<ForkMessageButton \/>\s*<RewindMessageButton \/>/,
   );
 });
 
-test("the dialog lists only options that can run and skips itself for a conversation-only rewind", () => {
+test("only a changed file is a question; every answer is one press", () => {
   const dialog = readSrc("components/assistant-ui/rewind-dialog.tsx");
-  // No disabled radio rows: the dialog renders only when files changed, so every option can run.
-  assert.ok(!dialog.includes("RadioGroupItem"));
-  assert.match(dialog, /if \(!hasChanges \|\| result === null\) return null;/);
-  assert.match(dialog, /void rewind\("conversation"\);/);
-  assert.match(dialog, /t\("rewind\.confirmTitle"\)/);
-  assert.match(dialog, /<SelectTrigger id="rewind-restore"/);
+  assert.match(dialog, /if \(known \|\| !hasChanges \|\| result === null\) return null;/);
+  for (const mode of ["both", "conversation", "files"]) {
+    assert.match(dialog, new RegExp(`void rewind\\("${mode}"\\)`));
+  }
+  // The answer is kept only when asked to, and /rewind asks regardless.
+  assert.match(dialog, /if \(dontAsk && mode !== "files"\) setUsual\(mode === "both" \? "undo" : "keep"\);/);
+  assert.match(dialog, /alwaysAsk \|\| usual === "ask"/);
 });
 
 test("an all-skipped rewind still says which files stay, though it skips the dialog", () => {
   const dialog = readSrc("components/assistant-ui/rewind-dialog.tsx");
-  const effect = dialog.slice(dialog.indexOf("const conversationOnly ="));
+  const effect = dialog.slice(dialog.indexOf("if (!known) return;"));
   const warn = effect.indexOf('toast.warning(t("rewind.filesNotRestored"');
-  const go = effect.indexOf('void rewind("conversation");');
-  assert.ok(
-    warn > 0 && go > 0,
-    "the warning and the rewind are both in the conversation-only effect",
-  );
-  assert.ok(warn < go);
-  assert.match(
-    effect,
-    /result\.conflicts\.length \+ result\.untracked\.length/,
-  );
+  const go = effect.indexOf("void rewind(known);");
+  assert.ok(warn > 0 && go > 0 && warn < go);
+  assert.match(effect, /result\.conflicts\.length \+ result\.untracked\.length/);
+});
+
+const FILES = { restored: ["cart.py"], deleted: [], recreated: [], conflicts: ["notes.md"], untracked: [], errors: [], undo_turn_id: null };
+
+test("the model hears of files that are not as its chat left them, and of nothing else", () => {
+  assert.equal(rewindNote(null, true), null);
+  assert.match(rewindNote(FILES, true) ?? "", /were kept: cart\.py, notes\.md\./);
+  const undone = rewindNote(FILES, false) ?? "";
+  assert.match(undone, /except in these files: notes\.md\./);
+  assert.ok(!undone.includes("cart.py"));
+  assert.equal(rewindNote({ ...FILES, conflicts: [] }, false), null);
+  const many = rewindNote({ ...FILES, restored: Array.from({ length: 20 }, (_, i) => `f${i}`), conflicts: [] }, true) ?? "";
+  assert.match(many, /f11 and 8 more/);
+});
+
+test("only a rewind's note is read from a message, not a quotation", () => {
+  const carrying = (quote: unknown) => carriedNote({ metadata: { custom: { quote } } });
+  assert.equal(carrying({ text: "note", messageId: REWIND_NOTE }), "note");
+  assert.equal(carrying({ text: "note", messageId: "m1" }), null);
+  assert.equal(carriedNote({}), null);
+});
+
+test("a rewound chat is not filled up again from its saved copy", () => {
+  assert.match(readSrc("features/chat/runtime-provider.tsx"), /runningAtRead: runningAtRead \|\| isRewound\(/);
 });

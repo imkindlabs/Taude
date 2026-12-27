@@ -7,7 +7,7 @@ import { UserMessageTime } from "./user-message-time";
 
 /** Use the message's full width, independently of the bubble's 80% limit. */
 export const UserMessageFooter: FC<PropsWithChildren> = ({ children }) => (
-  <div className="aui-user-message-footer mt-1 flex min-h-8 w-full min-w-0 flex-wrap items-center justify-end gap-y-1">
+  <div className="aui-user-message-footer message-row mt-2 flex w-full min-w-0 flex-wrap items-center justify-end gap-y-1">
     {children}
   </div>
 );
@@ -18,9 +18,9 @@ export const UserMessageActionBar: FC<PropsWithChildren<{ showTime?: boolean }>>
     autohide="never"
     className="aui-user-action-bar-root contents text-chat-icon-fg"
   >
-    <div className="aui-user-action-controls flex shrink-0 gap-1 [&_button]:size-8 [&_button]:!rounded-md [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover">
+    {showTime ? <UserMessageTime /> : null}
+    <div className="aui-user-action-controls message-row-buttons shrink-0">
       {children}
     </div>
-    {showTime ? <UserMessageTime /> : null}
   </ActionBarPrimitive.Root>
 );

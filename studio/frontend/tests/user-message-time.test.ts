@@ -25,9 +25,9 @@ test("user messages use the tested footer and focus/touch reveal", () => {
   assert.match(message, /<UserMessageActionBar showTime=\{showTime\}>/);
   assert.match(message, /aui-user-reveal-sentinel/);
   assert.match(message, /aui-user-message-content-wrapper flex w-full/);
-  // Always in sight, with the time last.
+  // Always in sight, the time before the buttons, so that these end where the bubble ends.
   assert.match(ACTIONS, /autohide="never"/);
-  assert.match(ACTIONS, /<\/div>\s*\{showTime \? <UserMessageTime \/> : null\}/);
+  assert.match(ACTIONS, /\{showTime \? <UserMessageTime \/> : null\}\s*<div className="aui-user-action-controls/);
 });
 
 test("the timestamp keeps no clock of its own; one clock serves every message", () => {

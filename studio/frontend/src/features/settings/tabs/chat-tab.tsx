@@ -462,12 +462,6 @@ export function ChatTab() {
   const showResponseModel = useChatPreferencesStore(
     (state) => state.showResponseModel,
   );
-  const showInlineEditResponse = useChatPreferencesStore(
-    (state) => state.showInlineEditResponse,
-  );
-  const setShowInlineEditResponse = useChatPreferencesStore(
-    (state) => state.setShowInlineEditResponse,
-  );
   const setShowResponseModel = useChatPreferencesStore(
     (state) => state.setShowResponseModel,
   );
@@ -1010,16 +1004,6 @@ export function ChatTab() {
             aria-label={t("settings.chat.showGenerationDetails")}
             checked={showGenerationDetails}
             onCheckedChange={setShowGenerationDetails}
-          />
-        </SettingsRow>
-        <SettingsRow
-          label={t("settings.chat.inlineEditResponse")}
-          description={t("settings.chat.inlineEditResponseDescription")}
-        >
-          <Switch
-            aria-label={t("settings.chat.inlineEditResponse")}
-            checked={showInlineEditResponse}
-            onCheckedChange={setShowInlineEditResponse}
           />
         </SettingsRow>
         <SettingsRow

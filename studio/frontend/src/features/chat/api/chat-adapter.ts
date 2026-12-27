@@ -136,6 +136,7 @@ import {
 } from "../mcp-apps/mcp-ui";
 import { isMcpToolName } from "../utils/mcp-tool-name";
 import { userMessageIdRequestField } from "../utils/rewind";
+import { carriedNote } from "../utils/rewind-note";
 import {
   type McpImage,
   planMcpImageBound,
@@ -1936,7 +1937,8 @@ function toOpenAIMessages(
       : serialized;
   }
 
-  const textContent = collectTextParts(message).join("\n");
+  const note = carriedNote(message);
+  const textContent = [...(note ? [note, ""] : []), ...collectTextParts(message)].join("\n");
   const imageParts = collectImageParts(message);
   return [
     {

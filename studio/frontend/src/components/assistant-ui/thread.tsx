@@ -55,6 +55,7 @@ import { AutoReadAloud } from "@/components/assistant-ui/auto-read-aloud";
 import { VoiceShortcuts } from "@/components/assistant-ui/voice-shortcuts";
 import { SelectionQuoteLayer } from "@/components/assistant-ui/selection-quote-layer";
 import { ComposerQuoteChips } from "@/components/assistant-ui/composer-quote-chips";
+import { cutMiddle } from "@/features/chat/lib/side-chat";
 import { StillRunningStrip } from "./still-running";
 import { createAnnotationsFile } from "@/features/chat/utils/document-annotations";
 import { settledQuotes, useSelectionQuotes } from "@/features/chat/quotes/selection-quotes-store";
@@ -231,10 +232,11 @@ import {
 import { markAutomaticRunStart } from "@/components/assistant-ui/automatic-run-start";
 import { NewLine, NewLineKeeper } from "@/components/assistant-ui/new-line";
 import { Recap, RecapKeeper } from "@/components/assistant-ui/recap";
+import { RewoundLine } from "@/components/assistant-ui/rewound-line";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
-  BookmarkTurnMenuItem,
+  PinAnswerButton,
   TurnNavigator,
 } from "@/components/assistant-ui/turn-navigation";
 import {
@@ -536,8 +538,8 @@ import { downloadFile, isDownloadCancelled } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { useChatShortcutClaims } from "@/features/chat/side-chat-focus";
-import { SideChatOriginContext, sendToMainChat } from "@/features/chat/side-chat-return";
-import { useBrowserStore } from "@/features/browser";
+import { SideChatOriginContext, askInSideChat, sendToMainChat } from "@/features/chat/side-chat-return";
+import { panelViewsAvailable, useBrowserStore } from "@/features/browser";
 import { BrowserAgentMenuItem, BrowserAgentPill } from "@/features/browser/agent/lazy-composer-toggle";
 import { CreateImageMenuItem, CreateImagePill } from "@/features/chat/create-image-toggle";
 import { CreateImageModelPicker } from "@/features/chat/create-image-model-picker";
@@ -590,7 +592,8 @@ import {
   Settings01Icon,
   Scroll01Icon,
   Telescope02Icon,
-  UndoIcon,
+  MessageMultiple02Icon,
+  RotateCcwIcon,
   VolumeMute02Icon,
   WorkflowCircle05Icon,
   Clock01Icon,
@@ -658,6 +661,7 @@ import {
   type FC,
   type KeyboardEvent,
   type DragEvent as ReactDragEvent,
+  type MouseEvent as ReactMouseEvent,
   type PropsWithChildren,
   type ReactNode,
   type RefObject,
@@ -2890,6 +2894,7 @@ export const Thread: FC<{
             viewportRef={viewportElRef}
           />
           <ForkChatShortcut />
+          <RewoundLine />
           <ContextReportMount />
           <PendingCompactionStatus threadId={threadId} />
 
@@ -3587,6 +3592,7 @@ const ComposerAnimated: FC<{
       <SandboxNeededNotice />
       <StartingModelNotice />
       <StillRunningStrip key={threadId} threadId={threadId} />
+      <RewoundLine over="box" />
       <div className="relative z-10 w-full">
         <Composer
           disabled={disabled}
@@ -9129,6 +9135,8 @@ const AssistantMessage: FC = () => {
   const setEditingId = useChatRuntimeStore((s) => s.setEditingMessageId);
   const isEditing = editingId === messageId;
   const stepsFold = useStepsFold();
+  const [menuAt, setMenuAt] = useState<MenuPlace | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -9193,6 +9201,11 @@ const AssistantMessage: FC = () => {
       ref={focusReveal.ref}
       onFocus={focusReveal.onFocus}
       onBlur={focusReveal.onBlur}
+      onContextMenu={(event) => {
+        if (isEditing || !opensAnswerMenu(event)) return;
+        event.preventDefault();
+        setMenuAt({ x: event.clientX, y: event.clientY });
+      }}
     >
       <NewLine messageId={messageId} part={null} />
       <CharacterReplyFrame>
@@ -9255,16 +9268,24 @@ const AssistantMessage: FC = () => {
         )}
       </div>
 
-      <div className="aui-assistant-message-footer mt-1.5 -ml-[var(--icon-btn-inset)] flex min-h-8 min-w-0 flex-wrap items-center gap-y-1">
+      <Recap messageId={messageId} />
+      <div className="aui-assistant-message-footer message-row mt-2 flex min-w-0 flex-wrap items-center gap-y-1">
         {/* Match the row height so wrapping live text cannot move the picker. */}
-        <BranchPicker className="mr-0.5 h-8" />
+        <BranchPicker className="mr-0.5 h-7" />
         <LiveGenerationLine />
         <AssistantActionBar />
         <AssistantMessageTime />
       </div>
       </WindowedMessageBody>
       </CharacterReplyFrame>
-      <Recap messageId={messageId} />
+      {menuAt && (
+        <AnswerMenu
+          at={menuAt}
+          onClose={() => setMenuAt(null)}
+          onDetails={() => setDetailsOpen(true)}
+        />
+      )}
+      <MessageResponseDetailsSheet open={detailsOpen} onOpenChange={setDetailsOpen} />
 
       {/* Trailing stop so Shift+Tab enters the action bar; the root's onFocus mounts it. */}
       <span
@@ -9616,7 +9637,8 @@ const RewindMessageButton: FC = () => {
   const isRunning = useAuiState(({ thread }) => thread.isRunning);
   return (
     <TooltipIconButton
-      tooltip={t("rewind.title")}
+      tooltip={t("rewind.toHere")}
+      aria-label={t("rewind.toHere")}
       disabled={isRunning}
       onClick={() =>
         useRewindDialogStore.getState().openRewind({
@@ -9625,7 +9647,7 @@ const RewindMessageButton: FC = () => {
         })
       }
     >
-      <HugeiconsIcon icon={UndoIcon} strokeWidth={1.75} className="size-icon" />
+      <HugeiconsIcon icon={RotateCcwIcon} strokeWidth={1.75} className="size-icon" />
     </TooltipIconButton>
   );
 };
@@ -9809,27 +9831,24 @@ async function exportMessageMarkdown(content: string): Promise<void> {
     }
   }
 }
+/** What stands under an answer. Rarer commands are a right-click on the answer away: see AnswerMenu. */
 const AssistantActionBar: FC = () => {
   const t = useT();
-  const aui = useAui();
   const reloadUnavailableReason = useContext(ReplyReloadUnavailableContext);
-  const moreMenuTriggerRef = useRef<HTMLButtonElement>(null);
-  // Not built on DropdownMenuContent, so clear the titlebar and cap the height here.
-  const moreMenuCollisionPadding = useWindowChromeCollisionPadding(undefined);
   const researchRunId = useResearchMessageRunId();
   const researchActive = useThreadResearchActive();
-  const activeProjectId = useChatRuntimeStore((s) => s.activeProjectId);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const ttsEnabled = useVoiceSettingsStore((s) => s.ttsEnabled);
-  // On by default; off moves Edit response into the More menu.
-  const inlineEdit = useChatPreferencesStore((s) => s.showInlineEditResponse);
   const inSideChat = useInDetachedChat();
+  const inCharacterChat = useInCharacterChat();
+  const code = useWorkspaceModeStore((s) => s.mode === "code") && !inSideChat && !inCharacterChat;
+  // Trying again further up would throw away the work that came after it.
+  const retryable = useAuiState(({ message }) => message.isLast) || !code;
   // Only the reply being written has no bar; while speaking it stays, for it holds the only Stop control.
   const hidden = useAuiState(({ message }) => message.status?.type === "running" && message.speech == null);
   const reloadButton = (
     <TooltipIconButton
-      tooltip={reloadUnavailableReason ?? t("messageActions.refresh")}
-      aria-label={t("messageActions.refresh")}
+      tooltip={reloadUnavailableReason ?? t("messageActions.tryAgain")}
+      aria-label={t("messageActions.tryAgain")}
       aria-disabled={reloadUnavailableReason ? true : undefined}
       className={reloadUnavailableReason ? "opacity-50" : undefined}
     >
@@ -9839,136 +9858,155 @@ const AssistantActionBar: FC = () => {
 
   if (hidden) return null;
   return (
-    <>
-      <ActionBarPrimitive.Root
-        // Always in sight. Replies scrolled away unmount theirs with the rest of their body.
-        autohide="never"
-        className="aui-assistant-action-bar-root col-start-3 row-start-2 flex min-w-0 flex-wrap items-center gap-1 text-chat-icon-fg [&_button:not([data-slot=message-timing-trigger])]:size-8 [&_button]:!rounded-md [&_button:hover]:bg-chat-icon-bg-hover [&_button:hover]:text-chat-icon-fg-hover"
-      >
-        <CopyButton />
-        {inSideChat && <SendToMainChatButton />}
-        {inlineEdit && <EditAssistantMessageButton />}
-        {!researchRunId && !researchActive && (
-          reloadUnavailableReason ? reloadButton : (
-            <ActionBarPrimitive.Reload asChild={true}>
-              {reloadButton}
-            </ActionBarPrimitive.Reload>
-          )
-        )}
-        {ttsEnabled && (
-          <MessagePrimitive.If speaking={false}>
-            <ActionBarPrimitive.Speak asChild={true}>
-              <TooltipIconButton tooltip={t("messageActions.readAloud")} aria-label={t("messageActions.readAloud")}>
-                <HugeiconsIcon icon={ReadAloudIcon} strokeWidth={1.75} className="size-icon" />
-              </TooltipIconButton>
-            </ActionBarPrimitive.Speak>
-          </MessagePrimitive.If>
-        )}
-        {/* Not gated on ttsEnabled: disabling it mid-read must not remove the only stop control. */}
-        <MessagePrimitive.If speaking={true}>
-          <MessageStopReading />
-        </MessagePrimitive.If>
-        <ForkCountBadge />
-        <ForkMessageButton />
-        <DeleteMessageButton />
-        {/* Non-modal: a modal Radix menu writes `pointer-events: none` on <body>, and
-            that is an INHERITED property, so every open invalidates style for the whole
-            document. On a long thread that recalc is the bulk of the open+close cost. */}
-        <ActionBarMorePrimitive.Root modal={false}>
-          <ActionBarMorePrimitive.Trigger asChild={true}>
-            <TooltipIconButton
-              ref={moreMenuTriggerRef}
-              tooltip={t("settings.chat.menu.more")}
-              className="data-[state=open]:bg-accent"
-            >
-              <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
+    <ActionBarPrimitive.Root
+      // Always in sight. Replies scrolled away unmount theirs with the rest of their body.
+      autohide="never"
+      className="aui-assistant-action-bar-root message-row-buttons col-start-3 row-start-2 min-w-0 flex-wrap text-chat-icon-fg"
+    >
+      <CopyButton />
+      {inSideChat && <SendToMainChatButton />}
+      {code && <ForkMessageButton />}
+      {code && <ForkCountBadge />}
+      {inCharacterChat && <EditAssistantMessageButton />}
+      {!inSideChat && !inCharacterChat && <PinAnswerButton />}
+      {ttsEnabled && (
+        <MessagePrimitive.If speaking={false}>
+          <ActionBarPrimitive.Speak asChild={true}>
+            <TooltipIconButton tooltip={t("messageActions.readAloud")} aria-label={t("messageActions.readAloud")}>
+              <HugeiconsIcon icon={ReadAloudIcon} strokeWidth={1.75} className="size-icon" />
             </TooltipIconButton>
-          </ActionBarMorePrimitive.Trigger>
-          <ActionBarMorePrimitive.Content
-            side="bottom"
-            align="start"
-            collisionPadding={moreMenuCollisionPadding}
-            onCloseAutoFocus={(e) => e.preventDefault()}
-            className={MORE_MENU_CONTENT_CLASS}
-          >
-            {/* Scroll an inner viewport: a scrollbar on the rounded surface squares its corners. */}
-            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-              {/* Keep the click that dismisses the menu off the bar's buttons. */}
-              <MenuDismissGuard triggerRef={moreMenuTriggerRef} />
-              <MessageMenuTime onShowDetails={() => setDetailsOpen(true)} />
-              <ContinueResponseMenuItem />
-              {!inlineEdit && <EditAssistantMessageMenuItem />}
-              <ActionBarPrimitive.ExportMarkdown
-                asChild={true}
-                onExport={exportMessageMarkdown}
-              >
-                <ActionBarMorePrimitive.Item className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground">
-                  <HugeiconsIcon
-                    icon={Download01Icon}
-                    strokeWidth={1.75}
-                    className="size-icon"
-                  />
-                  {t("messageActions.exportMarkdown")}
-                </ActionBarMorePrimitive.Item>
-              </ActionBarPrimitive.ExportMarkdown>
-              {activeProjectId && (
-                <ActionBarMorePrimitive.Item
-                  onSelect={() => {
-                    // Not getCopyText, which drops reasoning, tools and citations. Stripped: saved
-                    // tokens would teach the model ids that resolve to nothing.
-                    const text = stripSearchImageTokens(
-                      replySourceMarkdown(
-                        aui.message().getState().content,
-                        toolResultModelText,
-                      ),
-                    );
-                    if (!text.trim()) {
-                      toast.info(translate("messageActions.toast.noContent"));
-                      return;
-                    }
-                    const state = aui.threadListItem().getState();
-                    // The title is the whole chat's, so mark the reply apart.
-                    const title = state.title ? `${state.title} - reply` : "reply";
-                    // activeProjectId can lag a thread switch; resolve the destination from this thread.
-                    const remoteId =
-                      state.remoteId ||
-                      useChatRuntimeStore.getState().activeThreadId;
-                    void (async () => {
-                      const thread = remoteId
-                        ? await getStoredChatThread(remoteId).catch(() => null)
-                        : null;
-                      if (!thread?.projectId) {
-                        toast.info(translate("messageActions.toast.notInProject"));
-                        return;
-                      }
-                      await saveMarkdownAsProjectSource(
-                        thread.projectId,
-                        text,
-                        title,
-                      );
-                    })();
-                  }}
-                  className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
-                >
-                  <HugeiconsIcon
-                    icon={FolderAttachmentIcon}
-                    strokeWidth={1.75}
-                    className="size-icon"
-                  />
-                  {t("messageActions.saveToProjectSources")}
-                </ActionBarMorePrimitive.Item>
-              )}
-              <BookmarkTurnMenuItem className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground" />
-            </div>
-          </ActionBarMorePrimitive.Content>
-        </ActionBarMorePrimitive.Root>
-        <MessageTiming side="top" className="h-8 px-2" />
-      </ActionBarPrimitive.Root>
-      <MessageResponseDetailsSheet
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-      />
-    </>
+          </ActionBarPrimitive.Speak>
+        </MessagePrimitive.If>
+      )}
+      {/* Not gated on ttsEnabled: disabling it mid-read must not remove the only stop control. */}
+      <MessagePrimitive.If speaking={true}>
+        <MessageStopReading />
+      </MessagePrimitive.If>
+      {!inSideChat && !inCharacterChat && <AskInSideChatButton />}
+      {retryable && !researchRunId && !researchActive && (
+        reloadUnavailableReason ? reloadButton : (
+          <ActionBarPrimitive.Reload asChild={true}>
+            {reloadButton}
+          </ActionBarPrimitive.Reload>
+        )
+      )}
+      {inCharacterChat && <DeleteMessageButton />}
+      <MessageTiming side="top" className="ms-1 whitespace-nowrap rounded-md px-1 py-0.5 font-sans text-ui-11p5 text-muted-foreground" />
+    </ActionBarPrimitive.Root>
+  );
+};
+
+/** The answer goes along, so that "this" in the question means something. The side chat reads the rest itself. */
+const AskInSideChatButton: FC = () => {
+  const t = useT();
+  const aui = useAui();
+  if (!panelViewsAvailable()) return null;
+  return (
+    <TooltipIconButton
+      tooltip={t("chatComposer.quotes.askInSideChat")}
+      aria-label={t("chatComposer.quotes.askInSideChat")}
+      onClick={() => askInSideChat(cutMiddle(stripSearchImageTokens(aui.message().getCopyText()), 4_000))}
+    >
+      <HugeiconsIcon icon={MessageMultiple02Icon} strokeWidth={1.75} className="size-icon" />
+    </TooltipIconButton>
+  );
+};
+
+type MenuPlace = { x: number; y: number };
+
+/** Links, pictures and marked text have menus of their own, and Shift asks for the system's. */
+function opensAnswerMenu(event: ReactMouseEvent<HTMLElement>): boolean {
+  if (event.defaultPrevented || event.shiftKey || !window.getSelection()?.isCollapsed) return false;
+  const target = event.target as Element;
+  return !target.closest("a, img, video, audio, button, input, textarea, [contenteditable], [data-slot=context-menu-trigger]");
+}
+
+/** Mounted while open. Not modal: a modal menu writes `pointer-events: none` on <body>, which is
+ *  inherited, so each opening would work out the style of the whole document again. */
+const AnswerMenu: FC<{ at: MenuPlace; onClose: () => void; onDetails: () => void }> = ({ at, onClose, onDetails }) => {
+  const t = useT();
+  const aui = useAui();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const collisionPadding = useWindowChromeCollisionPadding(undefined);
+  const activeProjectId = useChatRuntimeStore((s) => s.activeProjectId);
+  return (
+    <ActionBarMorePrimitive.Root modal={false} open={true} onOpenChange={(open) => !open && onClose()}>
+      {createPortal(
+        <ActionBarMorePrimitive.Trigger
+          ref={triggerRef}
+          tabIndex={-1}
+          aria-hidden={true}
+          className="pointer-events-none fixed size-0"
+          style={{ left: at.x, top: at.y }}
+        />,
+        document.body,
+      )}
+      <ActionBarMorePrimitive.Content
+        side="bottom"
+        align="start"
+        collisionPadding={collisionPadding}
+        onCloseAutoFocus={(e) => e.preventDefault()}
+        className={MORE_MENU_CONTENT_CLASS}
+      >
+        {/* Scroll an inner viewport: a scrollbar on the rounded surface squares its corners. */}
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          {/* Keep the click that dismisses the menu off the bar's buttons. */}
+          <MenuDismissGuard triggerRef={triggerRef} />
+          <MessageMenuTime onShowDetails={onDetails} />
+          <ContinueResponseMenuItem />
+          <EditAssistantMessageMenuItem />
+          <ActionBarPrimitive.ExportMarkdown asChild={true} onExport={exportMessageMarkdown}>
+            <ActionBarMorePrimitive.Item className={MORE_MENU_ITEM_CLASS}>
+              <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-icon" />
+              {t("messageActions.exportMarkdown")}
+            </ActionBarMorePrimitive.Item>
+          </ActionBarPrimitive.ExportMarkdown>
+          {activeProjectId && (
+            <ActionBarMorePrimitive.Item
+              onSelect={() => {
+                // Not getCopyText, which drops reasoning, tools and citations. Stripped: saved
+                // tokens would teach the model ids that resolve to nothing.
+                const text = stripSearchImageTokens(
+                  replySourceMarkdown(
+                    aui.message().getState().content,
+                    toolResultModelText,
+                  ),
+                );
+                if (!text.trim()) {
+                  toast.info(translate("messageActions.toast.noContent"));
+                  return;
+                }
+                const state = aui.threadListItem().getState();
+                // The title is the whole chat's, so mark the reply apart.
+                const title = state.title ? `${state.title} - reply` : "reply";
+                // activeProjectId can lag a thread switch; resolve the destination from this thread.
+                const remoteId =
+                  state.remoteId ||
+                  useChatRuntimeStore.getState().activeThreadId;
+                void (async () => {
+                  const thread = remoteId
+                    ? await getStoredChatThread(remoteId).catch(() => null)
+                    : null;
+                  if (!thread?.projectId) {
+                    toast.info(translate("messageActions.toast.notInProject"));
+                    return;
+                  }
+                  await saveMarkdownAsProjectSource(
+                    thread.projectId,
+                    text,
+                    title,
+                  );
+                })();
+              }}
+              className={MORE_MENU_ITEM_CLASS}
+            >
+              <HugeiconsIcon icon={FolderAttachmentIcon} strokeWidth={1.75} className="size-icon" />
+              {t("messageActions.saveToProjectSources")}
+            </ActionBarMorePrimitive.Item>
+          )}
+        </div>
+      </ActionBarMorePrimitive.Content>
+    </ActionBarMorePrimitive.Root>
   );
 };
 
@@ -10093,8 +10131,8 @@ const UserMessage: FC = () => {
               </div>
             ) : null}
             <UserMessageFooter>
-              <UserActionBar />
               <BranchPicker className="aui-user-branch-picker ml-[calc(6px*var(--ui-space-scale,1))] shrink-0" />
+              <UserActionBar />
             </UserMessageFooter>
           </div>
         </WindowedMessageBody>
@@ -10130,8 +10168,8 @@ const CharacterUserMessageBody: FC<{
             <MessagePrimitive.Parts components={parts} />
           </div>
         ) : null}
-        <div className="aui-user-message-footer mt-1.5 -ml-[var(--icon-btn-inset)] flex min-h-8 min-w-0 flex-wrap items-center gap-y-1">
-          <BranchPicker className="mr-0.5 h-8" />
+        <div className="aui-user-message-footer message-row mt-2 flex min-w-0 flex-wrap items-center gap-y-1">
+          <BranchPicker className="mr-0.5 h-7" />
           {/* The time is already in the name line. */}
           <UserActionBar showTime={false} />
         </div>
@@ -10140,71 +10178,39 @@ const CharacterUserMessageBody: FC<{
   </PersonaMessageFrame>
 );
 
+/** In Code a message is a point to go back to; in Chat it is text to put better. */
 const UserActionBar: FC<{ showTime?: boolean }> = ({ showTime }) => {
-  const t = useT();
-  const ownsResearchMessage = useOwnsResearchMessage();
-  const researchActive = useThreadResearchActive();
+  const inSideChat = useInDetachedChat();
+  const inCharacterChat = useInCharacterChat();
+  const code = useWorkspaceModeStore((s) => s.mode === "code") && !inSideChat && !inCharacterChat;
   return (
     <UserMessageActionBar showTime={showTime}>
-      <CopyButton />
-      {!ownsResearchMessage && !researchActive && (
-        <ActionBarPrimitive.Edit asChild={true}>
-          <TooltipIconButton tooltip={t("messageActions.edit")} className="aui-user-action-edit">
-            <HugeiconsIcon
-              icon={Edit03Icon}
-              strokeWidth={1.75}
-              className={EDIT_GLYPH}
-            />
-          </TooltipIconButton>
-        </ActionBarPrimitive.Edit>
+      {code ? (
+        <>
+          <ForkCountBadge />
+          <ForkMessageButton />
+          <RewindMessageButton />
+        </>
+      ) : (
+        <EditMessageButton />
       )}
-      <RewindMessageButton />
-      <ForkCountBadge />
-      <DeleteMessageButton />
-      <UserMoreMenu />
+      <CopyButton />
+      {inCharacterChat && <DeleteMessageButton />}
     </UserMessageActionBar>
   );
 };
 
-const UserMoreMenu: FC = () => {
+const EditMessageButton: FC = () => {
   const t = useT();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const collisionPadding = useWindowChromeCollisionPadding(undefined);
-  const messageId = useAuiState(({ message }) => message.id);
-  const { forkMessage, forkDisabled } = useForkMessageAction(messageId);
+  const ownsResearchMessage = useOwnsResearchMessage();
+  const researchActive = useThreadResearchActive();
+  if (ownsResearchMessage || researchActive) return null;
   return (
-    // Non-modal: see AssistantActionBar.
-    <ActionBarMorePrimitive.Root modal={false}>
-      <ActionBarMorePrimitive.Trigger asChild={true}>
-        <TooltipIconButton
-          ref={triggerRef}
-          tooltip={t("settings.chat.menu.more")}
-          className="data-[state=open]:bg-accent"
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.75} className="size-icon" />
-        </TooltipIconButton>
-      </ActionBarMorePrimitive.Trigger>
-      <ActionBarMorePrimitive.Content
-        side="bottom"
-        align="end"
-        collisionPadding={collisionPadding}
-        onCloseAutoFocus={(e) => e.preventDefault()}
-        className={MORE_MENU_CONTENT_CLASS}
-      >
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <MenuDismissGuard triggerRef={triggerRef} />
-          <ActionBarMorePrimitive.Item
-            disabled={forkDisabled}
-            onSelect={() => void forkMessage()}
-            className={MORE_MENU_ITEM_CLASS}
-          >
-            <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-[calc(var(--icon-size)*0.97)]" />
-            {t("messageActions.forkFromHere")}
-          </ActionBarMorePrimitive.Item>
-          <BookmarkTurnMenuItem ownTurn={true} className={MORE_MENU_ITEM_CLASS} />
-        </div>
-      </ActionBarMorePrimitive.Content>
-    </ActionBarMorePrimitive.Root>
+    <ActionBarPrimitive.Edit asChild={true}>
+      <TooltipIconButton tooltip={t("messageActions.edit")} className="aui-user-action-edit">
+        <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className={EDIT_GLYPH} />
+      </TooltipIconButton>
+    </ActionBarPrimitive.Edit>
   );
 };
 

@@ -5,14 +5,20 @@ import { type ReactElement, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { cleanBranchPrefix, type SeparateCopies, useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
+import {
+  cleanBranchPrefix,
+  type RewindFiles,
+  type SeparateCopies,
+  useChatPreferencesStore,
+} from "@/features/chat/stores/chat-preferences-store";
 import { useT } from "@/i18n";
 import { SettingsRow } from "../components/settings-row";
 import { SettingsSection } from "../components/settings-section";
 
 export function CodeTab(): ReactElement {
   const t = useT();
-  const { separateCopies, setSeparateCopies, archiveAfterPull, setArchiveAfterPull } = useChatPreferencesStore();
+  const { separateCopies, setSeparateCopies, rewindFiles, setRewindFiles, archiveAfterPull, setArchiveAfterPull } =
+    useChatPreferencesStore();
   return (
     <div className="flex flex-col gap-6">
       <SettingsSection title={t("settings.code.branches")}>
@@ -25,6 +31,20 @@ export function CodeTab(): ReactElement {
             <SelectContent align="end">
               <SelectItem value="beside">{t("settings.code.copiesBeside")}</SelectItem>
               <SelectItem value="inside">{t("settings.code.copiesInside")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+      </SettingsSection>
+      <SettingsSection title={t("rewind.title")}>
+        <SettingsRow label={t("settings.code.rewind")} description={t("settings.code.rewindDescription")}>
+          <Select value={rewindFiles} onValueChange={(value) => setRewindFiles(value as RewindFiles)}>
+            <SelectTrigger size="sm" aria-label={t("settings.code.rewind")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="ask">{t("settings.code.rewindAsk")}</SelectItem>
+              <SelectItem value="undo">{t("settings.code.rewindUndo")}</SelectItem>
+              <SelectItem value="keep">{t("settings.code.rewindKeep")}</SelectItem>
             </SelectContent>
           </Select>
         </SettingsRow>

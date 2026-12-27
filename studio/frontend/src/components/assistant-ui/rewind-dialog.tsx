@@ -2,8 +2,11 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useAui, useAuiState } from "@assistant-ui/react";
+import { FileValidationIcon as FileKeepIcon, RotateCcwIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type FC, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -14,15 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   collectRewindTurnIds,
-  defaultRewindMode,
   isThreadIncognito,
   type RewindMode,
   type RewindResult,
@@ -32,8 +27,10 @@ import {
   rewindSkippedCount,
   rewindTouchesConversation,
   rewindTouchesFiles,
+  useChatPreferencesStore,
   useRewindDialogStore,
 } from "@/features/chat";
+import { rewindConversation } from "@/features/chat/utils/rewind-chat";
 import { useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 
@@ -47,83 +44,28 @@ type DryRun =
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-function toastRestoreResult(
-  t: Translate,
-  remoteId: string,
-  result: RewindResult,
-) {
+/** For files that went back while the chat stays: the only case without a line that takes it back. */
+function toastFiles(t: Translate, remoteId: string, result: RewindResult) {
   const changed = rewindChangedCount(result);
   const skipped = rewindSkippedCount(result) + result.errors.length;
-  if (changed === 0 && skipped > 0) {
-    // Every file was skipped: a failure, so the caller stops before moving the conversation.
-    toast.error(t("rewind.restoreFailed"), {
-      description: t("rewind.skippedCount", { count: skipped }),
-    });
-    return false;
-  }
-  const title =
-    changed === 0
-      ? t("rewind.nothingRestored")
-      : changed === 1
-        ? t("rewind.restoredOne")
-        : t("rewind.restoredMany", { count: changed });
-  const undoTurnId = result.undo_turn_id;
-  toast.success(title, {
-    ...(skipped > 0
-      ? { description: t("rewind.skippedCount", { count: skipped }) }
-      : {}),
-    ...(undoTurnId
-      ? {
-          action: {
-            label: t("rewind.undo"),
-            onClick: () => {
-              rewindChatThread(remoteId, {
-                turn_ids: [undoTurnId],
-                dry_run: false,
-              }).then(
-                (undo) => {
-                  const skippedUndo =
-                    rewindSkippedCount(undo) + undo.errors.length;
-                  if (rewindChangedCount(undo) === 0) {
-                    toast.error(t("rewind.undoFailed"), {
-                      ...(skippedUndo > 0
-                        ? {
-                            description: t("rewind.skippedCount", {
-                              count: skippedUndo,
-                            }),
-                          }
-                        : {}),
-                    });
-                  } else {
-                    toast.success(t("rewind.undone"), {
-                      ...(skippedUndo > 0
-                        ? {
-                            description: t("rewind.skippedCount", {
-                              count: skippedUndo,
-                            }),
-                          }
-                        : {}),
-                    });
-                  }
-                },
-                (error: unknown) =>
-                  toast.error(t("rewind.undoFailed"), {
-                    description: errorMessage(error),
-                  }),
-              );
-            },
-          },
-        }
-      : {}),
+  const undoTurn = result.undo_turn_id;
+  const undo = () =>
+    rewindChatThread(remoteId, { turn_ids: [undoTurn ?? ""], dry_run: false }).then(
+      (undone) =>
+        rewindChangedCount(undone) === 0 ? toast.error(t("rewind.undoFailed")) : toast.success(t("rewind.undone")),
+      (error: unknown) => toast.error(t("rewind.undoFailed"), { description: errorMessage(error) }),
+    );
+  toast.success(changed === 1 ? t("rewind.restoredOne") : t("rewind.restoredMany", { count: changed }), {
+    ...(skipped > 0 ? { description: t("rewind.skippedCount", { count: skipped }) } : {}),
+    ...(undoTurn ? { action: { label: t("rewind.undo"), onClick: () => void undo() } } : {}),
   });
-  return true;
 }
 
-const FileList: FC<{ label: string; files: string[] }> = ({ label, files }) =>
+const FileList: FC<{ label?: string; files: string[] }> = ({ label, files }) =>
   files.length === 0 ? null : (
     <div className="grid gap-1">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <ul className="max-h-24 overflow-y-auto font-mono text-xs">
+      {label ? <p className="text-muted-foreground text-xs">{label}</p> : null}
+      <ul className="max-h-24 overflow-y-auto font-mono text-muted-foreground text-xs leading-5">
         {files.map((file) => (
           <li key={file} className="truncate" title={file}>
             {file}
@@ -171,8 +113,9 @@ const RewindFlow: FC<{
     <RewindChoices
       key={messageId}
       messageId={messageId}
-      preview={entries.find((entry) => entry.id === messageId)?.text ?? ""}
       turnIds={collectRewindTurnIds(branch, messageId)}
+      // Somebody who opened the list wants to choose.
+      alwaysAsk={initialMessageId === null}
       onBack={initialMessageId === null ? () => setMessageId(null) : undefined}
       onClose={onClose}
     />
@@ -220,14 +163,17 @@ const RewindPicker: FC<{
 
 const RewindChoices: FC<{
   messageId: string;
-  preview: string;
   turnIds: string[];
+  alwaysAsk: boolean;
   onBack?: () => void;
   onClose: () => void;
-}> = ({ messageId, preview, turnIds, onBack, onClose }) => {
+}> = ({ messageId, turnIds, alwaysAsk, onBack, onClose }) => {
   const t = useT();
   const aui = useAui();
   const remoteId = useAuiState(({ threadListItem }) => threadListItem.remoteId);
+  const usual = useChatPreferencesStore((s) => s.rewindFiles);
+  const setUsual = useChatPreferencesStore((s) => s.setRewindFiles);
+  const [dontAsk, setDontAsk] = useState(false);
   // A temporary chat keeps no file history (and has no row the route can find).
   const tracked = Boolean(remoteId) && !isThreadIncognito(remoteId ?? "");
   const [dryRun, setDryRun] = useState<DryRun>(
@@ -235,7 +181,6 @@ const RewindChoices: FC<{
       ? { state: "loading" }
       : { state: "done", result: null },
   );
-  const [mode, setMode] = useState<RewindMode>("conversation");
   const [busy, setBusy] = useState(false);
   const turnKey = turnIds.join("\n");
 
@@ -244,9 +189,7 @@ const RewindChoices: FC<{
     let cancelled = false;
     rewindChatThread(remoteId, { turn_ids: turnKey.split("\n"), dry_run: true }).then(
       (result) => {
-        if (cancelled) return;
-        setDryRun({ state: "done", result });
-        setMode(defaultRewindMode(rewindChangedCount(result) > 0));
+        if (!cancelled) setDryRun({ state: "done", result });
       },
       (error: unknown) => {
         if (!cancelled) setDryRun({ state: "error", message: errorMessage(error) });
@@ -261,127 +204,130 @@ const RewindChoices: FC<{
   // Rows can exist with nothing left to put back (right after a rewind): that is no change.
   const hasChanges = result !== null && rewindChangedCount(result) > 0;
 
-  const rewind = async (chosen: RewindMode) => {
+  const rewind = async (mode: RewindMode) => {
     if (aui.thread().getState().isRunning) {
       toast.error(t("rewind.waitForResponse"));
       onClose();
       return;
     }
-    if (rewindTouchesFiles(chosen) && remoteId) {
+    let outcome = result;
+    if (rewindTouchesFiles(mode) && remoteId) {
       setBusy(true);
       try {
-        const restored = await rewindChatThread(remoteId, {
-          turn_ids: turnIds,
-          dry_run: false,
-        });
-        if (!toastRestoreResult(t, remoteId, restored)) {
-          setBusy(false);
-          return;
-        }
+        outcome = await rewindChatThread(remoteId, { turn_ids: turnIds, dry_run: false });
       } catch (error) {
         setBusy(false);
+        toast.error(t("rewind.restoreFailed"), { description: errorMessage(error) });
+        return;
+      }
+      if (rewindChangedCount(outcome) === 0) {
+        setBusy(false);
         toast.error(t("rewind.restoreFailed"), {
-          description: errorMessage(error),
+          description: t("rewind.skippedCount", { count: rewindSkippedCount(outcome) + outcome.errors.length }),
         });
         return;
       }
     }
-    if (rewindTouchesConversation(chosen)) {
-      try {
-        aui.thread().message({ id: messageId }).composer().beginEdit();
-      } catch {
-        // The message left the branch while the dialog was open.
-      }
+    if (dontAsk && mode !== "files") setUsual(mode === "both" ? "undo" : "keep");
+    if (!rewindTouchesConversation(mode)) {
+      if (remoteId && outcome) toastFiles(t, remoteId, outcome);
+    } else {
+      rewindConversation(aui, messageId, { result: outcome, kept: mode === "conversation" });
     }
     onClose();
   };
 
-  // Only the conversation can go back: no choice to make, so no dialog.
-  const conversationOnly = dryRun.state !== "loading" && !hasChanges;
+  // Nothing to choose: only the chat can go back, or the answer is known.
+  const known: RewindMode | null =
+    dryRun.state === "loading"
+      ? null
+      : !hasChanges
+        ? "conversation"
+        : alwaysAsk || usual === "ask"
+          ? null
+          : usual === "undo"
+            ? "both"
+            : "conversation";
   // biome-ignore lint/correctness/useExhaustiveDependencies: fires once, when the check settles.
   useEffect(() => {
-    if (!conversationOnly) return;
+    if (!known) return;
     if (dryRun.state === "error") {
       toast.error(t("rewind.checkFailed", { error: dryRun.message }));
     }
     // Files changed since, but none can be put back: say so, or the rewind reads as a full restore.
     const skipped = result ? result.conflicts.length + result.untracked.length : 0;
-    if (skipped > 0) {
+    if (skipped > 0 && !hasChanges) {
       toast.warning(t("rewind.filesNotRestored", { count: skipped }));
     }
-    void rewind("conversation");
-  }, [conversationOnly]);
+    void rewind(known);
+  }, [known]);
 
-  if (!hasChanges || result === null) return null;
+  if (known || !hasChanges || result === null) return null;
 
-  const options: { value: RewindMode; label: string }[] = [
-    { value: "both", label: t("rewind.modeBoth") },
-    { value: "conversation", label: t("rewind.modeConversation") },
-    { value: "files", label: t("rewind.modeFiles") },
-  ];
-
+  const files = [...result.restored, ...result.recreated, ...result.deleted];
   return (
     <Dialog open={true} onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent className="corner-squircle dialog-soft-surface gap-4 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-ui-21">
-            {t("rewind.confirmTitle")}
-          </DialogTitle>
+          <DialogTitle className="text-ui-18">{t("rewind.toHere")}</DialogTitle>
+          <DialogDescription>{t("rewind.toHereDescription")}</DialogDescription>
         </DialogHeader>
-        <p className="line-clamp-3 rounded-lg bg-muted px-4 py-3 text-sm wrap-break-word">
-          {preview || (
-            <span className="text-muted-foreground">
-              {t("rewind.attachmentOnly")}
-            </span>
-          )}
-        </p>
-        <div className="grid gap-2">
-          <Label htmlFor="rewind-restore">{t("rewind.restoreLabel")}</Label>
-          <Select
-            value={mode}
-            onValueChange={(value) => setMode(value as RewindMode)}
-            disabled={busy}
-          >
-            <SelectTrigger id="rewind-restore" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
         <div className="grid gap-2 text-sm">
-          <p>
-            {t("rewind.summary", {
-              restore: result.restored.length,
-              remove: result.deleted.length,
-              recreate: result.recreated.length,
-            })}
-          </p>
+          <p>{files.length === 1 ? t("rewind.changedOne") : t("rewind.changedMany", { count: files.length })}</p>
+          <FileList files={files} />
           <FileList label={t("rewind.conflicts")} files={result.conflicts} />
           <FileList label={t("rewind.untracked")} files={result.untracked} />
-          <DialogDescription className="text-xs">
-            {t("rewind.scopeNote")}
-          </DialogDescription>
         </div>
-        <DialogFooter>
-          {onBack ? (
-            <Button variant="ghost" onClick={onBack} disabled={busy}>
-              {t("rewind.back")}
-            </Button>
-          ) : null}
-          <Button variant="outline" onClick={onClose} disabled={busy}>
-            {t("rewind.cancel")}
+        <div className="grid gap-2">
+          <Choice
+            icon={RotateCcwIcon}
+            title={t("rewind.undoFiles")}
+            detail={t("rewind.undoFilesDetail")}
+            disabled={busy}
+            onPick={() => void rewind("both")}
+          />
+          <Choice
+            icon={FileKeepIcon}
+            title={t("rewind.keepFiles")}
+            detail={t("rewind.keepFilesDetail")}
+            disabled={busy}
+            onPick={() => void rewind("conversation")}
+          />
+        </div>
+        <Label className="flex items-center gap-2 font-normal text-muted-foreground text-sm">
+          <Checkbox checked={dontAsk} onCheckedChange={(value) => setDontAsk(value === true)} disabled={busy} />
+          {t("rewind.dontAsk")}
+        </Label>
+        <DialogFooter className="sm:justify-between">
+          <Button variant="ghost" className="-ms-3 text-muted-foreground" onClick={() => void rewind("files")} disabled={busy}>
+            {t("rewind.onlyFiles")}
           </Button>
-          <Button onClick={() => void rewind(mode)} disabled={busy}>
-            {t("rewind.confirm")}
+          <Button variant="outline" onClick={onBack ?? onClose} disabled={busy}>
+            {onBack ? t("rewind.back") : t("rewind.cancel")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
+
+const Choice: FC<{
+  icon: IconSvgElement;
+  title: string;
+  detail: string;
+  disabled: boolean;
+  onPick: () => void;
+}> = ({ icon, title, detail, disabled, onPick }) => (
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onPick}
+    className="flex w-full cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3 text-start outline-none transition-colors hover:bg-accent focus-visible:border-ring focus-visible:bg-accent disabled:opacity-50"
+  >
+    <HugeiconsIcon icon={icon} strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+    <span className="grid gap-0.5">
+      <span className="font-medium text-sm">{title}</span>
+      <span className="text-muted-foreground text-xs leading-relaxed">{detail}</span>
+    </span>
+  </button>
+);

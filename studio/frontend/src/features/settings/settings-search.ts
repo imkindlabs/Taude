@@ -200,7 +200,6 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.chat.recap",
     "settings.chat.webSearch.images",
     "settings.chat.showLinkPreviews",
-    "settings.chat.inlineEditResponse",
     "settings.chat.showReplyTimes",
     "settings.chat.showGenerationDetails",
     "settings.chat.generationStatsUpdates",

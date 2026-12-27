@@ -15,5 +15,5 @@ export const AssistantMessageTime: FC = () => {
 
 const ReplyTime: FC = () => {
   const finishedAt = useAuiState(({ message }) => replyFinishedTimestamp(message));
-  return finishedAt === undefined ? null : <MessageWhen at={finishedAt} className="ms-auto" />;
+  return finishedAt === undefined ? null : <MessageWhen at={finishedAt} />;
 };

@@ -2,10 +2,11 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import {
-  ActionBarMorePrimitive,
   useAui,
   useAuiState,
 } from "@assistant-ui/react";
+import "@/i18n/en/surfaces";
+import { PinIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   type FC,
@@ -24,6 +25,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+
+import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 
 import {
   completeProgressiveMounts,
@@ -78,59 +81,28 @@ function useIsTurnBookmarked(
   );
 }
 
-function useTurnBookmark(
-  ownTurn: boolean,
-): { bookmarked: boolean; toggle: () => void } | null {
+/** Marks the answer: filled in while it is pinned, and a mark on the rail beside the chat. */
+export const PinAnswerButton: FC = () => {
+  const t = useT();
   const incognito = useChatRuntimeStore((state) => state.incognito);
   const key = useAuiState(
     ({ thread, message, threadListItem }) =>
-      `${threadListItem.remoteId ?? ""}\n${ownTurn ? message.id : (turnOpenerIdAt(thread.messages, message.index) ?? "")}`,
+      `${threadListItem.remoteId ?? ""}\n${turnOpenerIdAt(thread.messages, message.index) ?? ""}`,
   );
   const [threadId, openerId] = key.split("\n");
-  const bookmarked = useIsTurnBookmarked(threadId, openerId);
-  const toggleBookmarkedTurn = useBookmarkedTurnsStore(
-    (state) => state.toggleBookmarkedTurn,
-  );
-  if (incognito || !threadId || !openerId) {
-    return null;
-  }
-  return { bookmarked, toggle: () => toggleBookmarkedTurn(threadId, openerId) };
-}
-
-type BookmarkTurnMenuItemProps = { className?: string; ownTurn?: boolean };
-
-// gated so a disabled rail mounts no thread subscriptions per message
-export const BookmarkTurnMenuItem: FC<BookmarkTurnMenuItemProps> = (props) => {
-  const enabled = useChatPreferencesStore((state) => state.showTurnNavigation);
-  return enabled ? <BookmarkTurnMenuItemInner {...props} /> : null;
-};
-
-const BookmarkTurnMenuItemInner: FC<BookmarkTurnMenuItemProps> = ({
-  className,
-  ownTurn = false,
-}) => {
-  const t = useT();
-  // Without the rail a bookmark has nowhere to show.
-  const railShown = useAuiState(
-    ({ thread }) =>
-      threadTurns(thread.messages).openerIds.length >= MIN_NAVIGATOR_TURNS,
-  );
-  const turnBookmark = useTurnBookmark(ownTurn);
-  if (!railShown || !turnBookmark) {
-    return null;
-  }
+  const pinned = useIsTurnBookmarked(threadId, openerId);
+  if (incognito || !threadId || !openerId) return null;
+  const label = t(pinned ? "messageActions.unpin" : "messageActions.pin");
   return (
-    <ActionBarMorePrimitive.Item
-      onSelect={turnBookmark.toggle}
-      className={className}
+    <TooltipIconButton
+      tooltip={label}
+      aria-label={label}
+      aria-pressed={pinned}
+      className={cn(pinned && "text-switched-on!")}
+      onClick={() => useBookmarkedTurnsStore.getState().toggleBookmarkedTurn(threadId, openerId)}
     >
-      <HugeiconsIcon
-        icon={BookmarkIcon}
-        strokeWidth={1.75}
-        className={cn("size-icon", turnBookmark.bookmarked && "fill-current")}
-      />
-      {t(turnBookmark.bookmarked ? "turns.removeBookmark" : "turns.bookmark")}
-    </ActionBarMorePrimitive.Item>
+      <HugeiconsIcon icon={PinIcon} strokeWidth={1.75} className={cn("size-icon", pinned && "fill-current")} />
+    </TooltipIconButton>
   );
 };
 

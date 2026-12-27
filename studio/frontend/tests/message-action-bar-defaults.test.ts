@@ -4,19 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  installLocalStorageFake,
-  readSrc,
-  registerBundlerResolver,
-} from "./helpers/kit.ts";
+import { readSrc } from "./helpers/kit.ts";
 
-registerBundlerResolver();
-const { store } = installLocalStorageFake();
-const { useChatPreferencesStore } = await import(
-  "../src/features/chat/stores/chat-preferences-store.ts"
-);
-
-const KEY = "unsloth_chat_preferences";
 const THREAD = readSrc("components/assistant-ui/thread.tsx");
 
 function component(name: string): string {
@@ -25,51 +14,36 @@ function component(name: string): string {
   return THREAD.slice(start, THREAD.indexOf("\n};", start));
 }
 
-test("Edit response is inline by default", () => {
-  assert.equal(
-    useChatPreferencesStore.getInitialState().showInlineEditResponse,
-    true,
-  );
-});
 
-test("a pre-version record carrying the old off default is moved to on", async () => {
-  store.set(
-    KEY,
-    JSON.stringify({ state: { showInlineEditResponse: false }, version: 0 }),
-  );
-  await useChatPreferencesStore.persist.rehydrate();
-  assert.equal(useChatPreferencesStore.getState().showInlineEditResponse, true);
-});
 
-test("an off choice saved after the migration is kept", async () => {
-  store.set(
-    KEY,
-    JSON.stringify({ state: { showInlineEditResponse: false }, version: 1 }),
-  );
-  await useChatPreferencesStore.persist.rehydrate();
-  assert.equal(
-    useChatPreferencesStore.getState().showInlineEditResponse,
-    false,
-  );
-});
 
-test("a reply's bar ends in Delete then More; its More menu has no Delete", () => {
+const names = (bar: string) => [...bar.matchAll(/<(\w+Button|MessageStopReading|MessageTiming|ForkCountBadge)\b/g)].map((m) => m[1]);
+
+test("a reply's bar: copy, fork, pin, read aloud, side chat, again, speed", () => {
   const bar = component("AssistantActionBar");
-  const menuAt = bar.indexOf("<ActionBarMorePrimitive.Root");
-  assert.ok(bar.slice(0, menuAt).includes("<DeleteMessageButton />"));
-  assert.ok(!bar.slice(menuAt).includes("Delete"));
+  const order = ["<CopyButton", "<ForkMessageButton", "<PinAnswerButton", "ActionBarPrimitive.Speak", "<AskInSideChatButton", "ActionBarPrimitive.Reload", "<MessageTiming"].map((part) => bar.indexOf(part));
+  assert.ok(order.every((at, index) => at > (order[index - 1] ?? 0)), String(order));
+  assert.match(bar, /\{code && <ForkMessageButton \/>\}/);
+  // Deleting and editing an answer belong to role play; elsewhere they are a right-click away or gone.
+  assert.match(bar, /\{inCharacterChat && <DeleteMessageButton \/>\}/);
+  assert.match(bar, /\{inCharacterChat && <EditAssistantMessageButton \/>\}/);
+  assert.ok(!bar.includes("ActionBarMorePrimitive"));
 });
 
-test("a prompt's bar is Copy, Edit, Rewind, Delete, then More with Fork and Bookmark", () => {
+test("a prompt's bar: fork, rewind and copy in Code, edit and copy in Chat", () => {
   const bar = component("UserActionBar");
-  assert.match(
-    bar,
-    /<RewindMessageButton \/>\s*<ForkCountBadge \/>\s*<DeleteMessageButton \/>\s*<UserMoreMenu \/>\s*<\/UserMessageActionBar>/,
-  );
-  assert.ok(!bar.includes("ForkMessageButton"));
-  assert.ok(!bar.includes("Bookmark"));
-  const menu = component("UserMoreMenu");
-  assert.ok(menu.indexOf("Fork from here") < menu.indexOf("<BookmarkTurnMenuItem ownTurn={true}"));
+  assert.match(bar, /\{code \? \(\s*<>\s*<ForkCountBadge \/>\s*<ForkMessageButton \/>\s*<RewindMessageButton \/>\s*<\/>\s*\) : \(\s*<EditMessageButton \/>\s*\)\}\s*<CopyButton \/>/);
+  assert.deepEqual(names(bar).filter((name) => name === "DeleteMessageButton").length, 1);
+  assert.match(bar, /\{inCharacterChat && <DeleteMessageButton \/>\}/);
+});
+
+test("the rarer commands open with a right-click on the answer, links and marked text excepted", () => {
+  const menu = THREAD.slice(THREAD.indexOf("const AnswerMenu: FC"), THREAD.indexOf("// A character reply shows the model"));
+  for (const item of ["<MessageMenuTime", "<ContinueResponseMenuItem />", "<EditAssistantMessageMenuItem />", "ExportMarkdown", "saveToProjectSources"]) {
+    assert.ok(menu.includes(item), item);
+  }
+  assert.match(THREAD, /if \(isEditing \|\| !opensAnswerMenu\(event\)\) return;/);
+  assert.match(THREAD, /event\.shiftKey \|\| !window\.getSelection\(\)\?\.isCollapsed/);
 });
 
 test("the reply footer and bar wrap, so the wider bar never scrolls a narrow thread", () => {

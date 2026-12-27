@@ -28,6 +28,7 @@ import {
   InternetIcon,
   McpServerIcon,
   MoreHorizontalIcon,
+  PinIcon,
   PlusMinusSquare01Icon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
@@ -41,6 +42,7 @@ import { useChatProjects } from "../hooks/use-chat-projects";
 import { useChatActive } from "../runtime-provider";
 import { taskProgress } from "../lib/task-list";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { useBookmarkedTurnsStore } from "../stores/bookmarked-turns-store";
 import { useChatEdits } from "../stores/chat-edits-store";
 import { mayOpenPull, pullRequestUrl } from "../lib/git-actions";
 import { useResearchRunStore } from "../stores/research-run-store";
@@ -52,9 +54,13 @@ import { ProjectSection } from "./project-rows";
 import { useTaskList } from "./task-list";
 import { openAppsPage } from "@/features/connectors";
 
-const useSummaryStore = create<{ sources: SummarySource[]; hasMessages: boolean }>(() => ({
+/** A pinned answer, by the words that asked for it. */
+type Pinned = { id: string; asked: string };
+
+const useSummaryStore = create<{ sources: SummarySource[]; hasMessages: boolean; pinned: Pinned[] }>(() => ({
   sources: [],
   hasMessages: false,
+  pinned: [],
 }));
 
 export function chatHasMessages(): boolean {
@@ -86,7 +92,18 @@ export function SummaryBridge() {
   useEffect(() => {
     if (shown) useSummaryStore.setState({ hasMessages });
   }, [hasMessages, shown]);
-  useEffect(() => () => useSummaryStore.setState({ sources: [], hasMessages: false }), []);
+  const remoteId = useAuiState(({ threadListItem }) => threadListItem.remoteId);
+  const marks = useBookmarkedTurnsStore((state) => (remoteId ? state.bookmarkedByThread[remoteId] : undefined));
+  useEffect(() => {
+    if (!shown || !settled) return;
+    const pinned = !marks
+      ? []
+      : settled
+          .filter((message) => marks.includes(message.id))
+          .map(({ id, content }) => ({ id, asked: content.map((part) => (part.type === "text" ? part.text : "")).join(" ").trim() }));
+    useSummaryStore.setState({ pinned });
+  }, [marks, settled, shown]);
+  useEffect(() => () => useSummaryStore.setState({ sources: [], hasMessages: false, pinned: [] }), []);
   return null;
 }
 
@@ -334,6 +351,25 @@ function SourcesSection({ onJump, onClose }: { onJump: (messageId: string) => vo
   );
 }
 
+function PinnedSection({ onJump }: { onJump: (messageId: string) => void }) {
+  const t = useT();
+  const pinned = useSummaryStore((state) => state.pinned);
+  if (pinned.length === 0) return null;
+  return (
+    <SummarySection id="pinned" label={t("library.chats.badges.pinned")}>
+      {pinned.map(({ id, asked }) => (
+        <SummaryRow
+          key={id}
+          data="pinned"
+          icon={summaryGlyph(PinIcon)}
+          label={asked || t("rewind.attachmentOnly")}
+          onClick={() => onJump(id)}
+        />
+      ))}
+    </SummarySection>
+  );
+}
+
 function ActivitySection({ onClose }: { onClose: () => void }) {
   const t = useT();
   const plan = useTaskList();
@@ -516,6 +552,7 @@ export function ChatSummaryPage({
   const create = () => afterClose(onClose, () => triggerShortcut("openComposerMenu"));
   return (
     <div data-chat-summary="">
+      <PinnedSection onJump={onJump} />
       <ActivitySection onClose={onClose} />
       <GitSection onClose={onClose} />
       <ProjectSection onClose={onClose} />

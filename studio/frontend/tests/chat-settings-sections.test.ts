@@ -138,7 +138,6 @@ test("Thinking and tools groups the visibility rows out of Display", () => {
     "settings.chat.showResponseModel",
     "settings.chat.showReplyTimes",
     "settings.chat.showGenerationDetails",
-    "settings.chat.inlineEditResponse",
     "settings.chat.turnNavigation",
   ]);
 });

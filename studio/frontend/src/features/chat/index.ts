@@ -214,7 +214,6 @@ export {
 } from "./stores/rewind-dialog-store";
 export {
   collectRewindTurnIds,
-  defaultRewindMode,
   isRewindCommand,
   type RewindMode,
   type RewindResult,

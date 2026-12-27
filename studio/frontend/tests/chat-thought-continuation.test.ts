@@ -309,17 +309,9 @@ test("a closed thought with no recorded time stays untimed", () => {
   assert.deepEqual(tracker.metadata(), {});
 });
 
-test("Continue response leads the More menu and yields to the Resume bar", () => {
+test("Continue response leads the answer's menu and yields to the Resume bar", () => {
   const thread = readSrc("components/assistant-ui/thread.tsx");
-  assert.match(
-    thread,
-    /<ContinueResponseMenuItem \/>\n\s*\{!inlineEdit && <EditAssistantMessageMenuItem \/>\}/,
-  );
-  // Bar order: Edit, Refresh, Read aloud (or Stop reading), Fork, Delete.
-  assert.match(
-    thread,
-    /\{inlineEdit && <EditAssistantMessageButton \/>\}\n\s*\{!researchRunId && !researchActive && \(\n\s*reloadUnavailableReason \? reloadButton : \(\n\s*<ActionBarPrimitive\.Reload[\s\S]*?<\/ActionBarPrimitive\.Reload>\n\s*\)\n\s*\)\}\n\s*\{ttsEnabled && \(\n\s*<MessagePrimitive\.If speaking=\{false\}>\n\s*<ActionBarPrimitive\.Speak[\s\S]*?<MessageStopReading \/>\n\s*<\/MessagePrimitive\.If>\n\s*<ForkCountBadge \/>\n\s*<ForkMessageButton \/>\n\s*<DeleteMessageButton \/>/,
-  );
+  assert.match(thread, /<ContinueResponseMenuItem \/>\n\s*<EditAssistantMessageMenuItem \/>/);
   // A stopped reply already offers Resume; a reply being edited continues from the saved text;
   // a blocked reply shows the item disabled with the reason.
   assert.match(

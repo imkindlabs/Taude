@@ -67,10 +67,11 @@ test("turn navigation is on by default and stays off once turned off", async () 
   assert.match(prefs, /showTurnNavigation: saved\?\.showTurnNavigation !== false,/);
 });
 
-test("Bookmark is offered only once the rail shows, from the rail's own turn minimum", () => {
+test("an answer can be pinned in a chat of any length: the overview lists it before there is a rail", () => {
   const source = readSrc("components/assistant-ui/turn-navigation.tsx");
-  const item = source.slice(source.indexOf("const BookmarkTurnMenuItemInner"));
-  assert.match(item, /threadTurns\(thread\.messages\)\.openerIds\.length >= MIN_NAVIGATOR_TURNS/);
-  assert.match(item, /if \(!railShown \|\| !turnBookmark\) \{\n\s*return null;/);
+  const pin = source.slice(source.indexOf("const PinAnswerButton"), source.indexOf("async function jumpToMessageIn"));
+  assert.match(pin, /if \(incognito \|\| !threadId \|\| !openerId\) return null;/);
+  assert.ok(!pin.includes("MIN_NAVIGATOR_TURNS"));
+  assert.match(readSrc("features/chat/components/chat-summary.tsx"), /<PinnedSection onJump=\{onJump\} \/>/);
   assert.match(source, /if \(openerIds\.length < MIN_NAVIGATOR_TURNS\) \{\n\s*return null;/);
 });
