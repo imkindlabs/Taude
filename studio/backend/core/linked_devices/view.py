@@ -149,6 +149,26 @@ def _passages(attachment: Any) -> Optional[list[dict]]:
     ]
 
 
+# Marks the note among what a message can carry.
+REWIND = "rewind"
+
+
+def rewind_note(message: dict) -> Optional[str]:
+    """What a message sent after a rewind says about files that kept their changes, for the model alone.
+    The interface writes and reads the same thing: rewind-note.ts."""
+    note = (message.get("metadata") or {}).get("quote")
+    if isinstance(note, dict) and note.get("messageId") == REWIND and isinstance(note.get("text"), str):
+        return note["text"]
+    return None
+
+
+def is_file(attachment: dict) -> bool:
+    """Neither a picture nor picked passages, which the phone shows in their own way."""
+    content = attachment.get("content")
+    pictured = any(isinstance(p, dict) and p.get("type") == "image" for p in (content if isinstance(content, list) else []))
+    return not pictured and _passages(attachment) is None
+
+
 def _attachments(message: dict) -> list[dict]:
     parts = []
     for attachment in message.get("attachments") or []:
@@ -274,7 +294,7 @@ def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool
     details = _details(metadata, fold, running)
     if details:
         view["info"] = details
-    quotes = metadata.get("quotes") or metadata.get("quote") or []
+    quotes = [] if rewind_note(message) else metadata.get("quotes") or metadata.get("quote") or []
     quotes = [*(quotes if isinstance(quotes, list) else [quotes])]
     for attachment in message.get("attachments") or []:
         quotes += _passages(attachment) or []

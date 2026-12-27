@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.linked_devices import efforts
 from core.linked_devices.folding import with_folded
-from core.linked_devices.view import QUOTES_TAG
+from core.linked_devices.view import QUOTES_TAG, REWIND, is_file, rewind_note
 
 PICTURE_BYTES = 20 * 1024 * 1024
 FILE_CHARS = 2_000_000
@@ -83,6 +83,11 @@ class Turn(_Body):
     parentId: Optional[str] = Field(default = None, max_length = 256)
     # The message this one is a changed version of: its pictures, files and quotes go along.
     replaces: Optional[str] = Field(default = None, max_length = 256)
+    # The message the chat was taken back to before this one was written: the files with it go along, but not its
+    # pictures and quotes, which the phone has put back into its message box.
+    rewound: Optional[str] = Field(default = None, max_length = 256)
+    # What the model has to know about files that kept their changes, as rewind.py worded it.
+    note: Optional[str] = Field(default = None, max_length = 8_000)
     # Wait for the answer that is being written, instead of being refused.
     wait: bool = False
     # A new chat that is never written down.
@@ -242,9 +247,11 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
     else:
         branch = _shown_branch(messages)
         parent = branch[-1]["id"] if branch else None
-    older = known.get(turn.replaces) if turn.replaces else None
+    older = known.get(turn.replaces or turn.rewound or "")
     if older is not None and older.get("role") == "user":
         kept = [a for a in older.get("attachments") or [] if isinstance(a, dict)]
+        if not turn.replaces:
+            kept = [a for a in kept if is_file(a)]
         attachments = [*({**a, "id": str(uuid.uuid4())} for a in kept), *attachments]
     newest = max((int(m.get("createdAt") or 0) for m in messages), default = 0)
     message = studio_db.upsert_chat_message(
@@ -255,7 +262,11 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
             "role": "user",
             "content": [{"type": "text", "text": text}] if text else [],
             "attachments": attachments,
-            "metadata": {"device": True, **({"spoken": True} if turn.spoken else {})},
+            "metadata": {
+                "device": True,
+                **({"spoken": True} if turn.spoken else {}),
+                **({"quote": {"messageId": REWIND, "text": turn.note}} if turn.note else {}),
+            },
             # The order of a chat is by time, and a phone's turn is always the newest.
             "createdAt": max(now, newest + 1),
         }
@@ -360,15 +371,6 @@ def _pictures_of(message: dict) -> list[dict]:
         and isinstance(part.get("image"), str)
         and part["image"].startswith("data:")
     ]
-
-
-def rewind_note(message: dict) -> Optional[str]:
-    """What a message sent after a rewind on the computer says about files that kept their changes.
-    The interface writes and reads the same thing: rewind-note.ts."""
-    note = (message.get("metadata") or {}).get("quote")
-    if isinstance(note, dict) and note.get("messageId") == "rewind" and isinstance(note.get("text"), str):
-        return note["text"]
-    return None
 
 
 def messages_for_model(

@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, servers, short, turns, view
+from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, rewind, servers, short, turns, view
 from core.linked_devices.visits import NoSite, visits
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
@@ -984,6 +984,56 @@ def fork(
         current_subject,
     )
     return {"threadId": made.thread.id, "title": made.thread.title}
+
+
+class RewindRequest(_Body):
+    messageId: Id
+
+
+class RewindFilesRequest(_Body):
+    messageId: Optional[Id] = None
+    # Puts the files forward again: the "undoTurn" of the answer before.
+    undoTurn: Optional[Annotated[str, Field(pattern = r"^rewind:[0-9a-f]{32}$")]] = None
+
+
+def _rewound(thread_id: str, turn_ids: list[str], subject: str, *, look: bool) -> dict:
+    from routes.chat_history import ChatRewindRequest, rewind_thread_files
+
+    return rewind_thread_files(thread_id, ChatRewindRequest(turn_ids = turn_ids, dry_run = look), subject)
+
+
+@device_router.post("/threads/{thread_id}/rewind")
+def look_back(
+    thread_id: str,
+    body: RewindRequest,
+    device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """The files that were changed since a message. Nothing happens to them here."""
+    _thread(thread_id)
+    try:
+        since = rewind.turns_since(thread_id, body.messageId)
+    except turns.TurnRefused as refused:
+        raise _refuse(refused) from None
+    return {
+        **rewind.told(_rewound(thread_id, since, current_subject, look = True), kept = True),
+        "mayUndo": device["level"] == access.FULL,
+    }
+
+
+@device_router.post("/threads/{thread_id}/rewind/files")
+def rewind_files(
+    thread_id: str,
+    body: RewindFilesRequest,
+    _device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    _thread(thread_id)
+    try:
+        since = [body.undoTurn] if body.undoTurn else rewind.turns_since(thread_id, body.messageId or "")
+    except turns.TurnRefused as refused:
+        raise _refuse(refused) from None
+    return rewind.told(_rewound(thread_id, since, current_subject, look = False), kept = False)
 
 
 @device_router.get("/search")
