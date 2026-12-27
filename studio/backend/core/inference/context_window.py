@@ -9,6 +9,8 @@ import json
 import os
 import bisect
 import re
+import threading
+from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any, Optional
 
@@ -184,7 +186,36 @@ def estimate_messages_tokens_dense(messages: list[dict]) -> int:
 _DENSE_RUN_CHARS = 64
 # Two characters per token, not one: stays below the measured cost of every sample, so no turn is over-priced.
 _DENSE_RUN_CHARS_PER_TOKEN = 2
-_DENSE_RUN_RE = re.compile(r"\S{%d,}" % _DENSE_RUN_CHARS)
+# From the start of a word only: tried from each of its letters, every short word cost its square.
+_DENSE_RUN_RE = re.compile(r"(?<!\S)\S{%d,}" % _DENSE_RUN_CHARS)
+
+# A long turn is counted again and again while it is fitted, and nearly all of it stays the same.
+# Remembered by hash, so that no text is kept.
+_CONSERVATIVE_TOKENS: "OrderedDict[tuple[int, int, bool], int]" = OrderedDict()
+_CONSERVATIVE_TOKENS_MAX = 8192
+_CONSERVATIVE_TOKENS_LOCK = threading.Lock()
+
+
+def _conservative_tokens(text: str, dense_ascii: bool) -> int:
+    key = (hash(text), len(text), dense_ascii)
+    with _CONSERVATIVE_TOKENS_LOCK:
+        known = _CONSERVATIVE_TOKENS.get(key)
+        if known is not None:
+            _CONSERVATIVE_TOKENS.move_to_end(key)
+            return known
+    wide = len(text) - _ascii_count(text)
+    if dense_ascii:
+        tokens = max(1, wide + (len(text) - wide) // _DENSE_RUN_CHARS_PER_TOKEN)
+    else:
+        # ASCII only: a run of CJK is already charged a token a character above.
+        runs = sum(_ascii_count(match.group(0)) for match in _DENSE_RUN_RE.finditer(text))
+        plain = len(text) - wide - runs
+        tokens = max(1, wide + runs // _DENSE_RUN_CHARS_PER_TOKEN + plain // 4)
+    with _CONSERVATIVE_TOKENS_LOCK:
+        _CONSERVATIVE_TOKENS[key] = tokens
+        while len(_CONSERVATIVE_TOKENS) > _CONSERVATIVE_TOKENS_MAX:
+            _CONSERVATIVE_TOKENS.popitem(last = False)
+    return tokens
 
 
 def estimate_messages_tokens_conservative(
@@ -198,14 +229,7 @@ def estimate_messages_tokens_conservative(
         except Exception:
             total += 1
             continue
-        wide = len(text) - _ascii_count(text)
-        if dense_ascii:
-            total += max(1, wide + (len(text) - wide) // _DENSE_RUN_CHARS_PER_TOKEN)
-            continue
-        # ASCII only: a run of CJK is already charged a token a character above.
-        runs = sum(_ascii_count(match.group(0)) for match in _DENSE_RUN_RE.finditer(text))
-        plain = len(text) - wide - runs
-        total += max(1, wide + runs // _DENSE_RUN_CHARS_PER_TOKEN + plain // 4)
+        total += _conservative_tokens(text, dense_ascii)
     return total
 
 

@@ -34342,21 +34342,35 @@ def _clip_turn_tool_results(
     floor = [
         m for m in messages[:start] if m.get("role") in ("system", "developer") or id(m) in kept_ids
     ] + turn
-    over = count_tokens(floor) - target
-    for message in turn:
-        if over <= 0:
-            break
-        text = message.get("content")
-        if message.get("role") != "tool" or not isinstance(text, str):
-            continue
-        if len(text) - _CLIPPED_RESULT_MIN_CHARS <= _CLIP_NOTICE_CHARS:
-            continue
-        # The caller's counter: chars per token differ by script (CJK vs Latin).
+    if count_tokens(floor) > target:
+        long = [
+            (m, m["content"], _clip_text(m["content"], _CLIPPED_RESULT_MIN_CHARS))
+            for m in turn
+            if m.get("role") == "tool"
+            and isinstance(m.get("content"), str)
+            and len(m["content"]) - _CLIPPED_RESULT_MIN_CHARS > _CLIP_NOTICE_CHARS
+        ]
+
+        def fits(shortened: int) -> bool:
+            # The caller's counter: chars per token differ by script (CJK vs Latin).
+            for at, (message, text, clipped) in enumerate(long):
+                message["content"] = clipped if at < shortened else text
+            return count_tokens(floor) <= target
+
+        # The oldest results are cut first, and only as many as it takes. Found by halving: a turn of
+        # hundreds of results was counted once for each of them, at every step, also when it could not fit.
+        if not fits(len(long)):
+            return False
+        low, high = 0, len(long)
+        while high - low > 1:
+            middle = (low + high) // 2
+            if fits(middle):
+                high = middle
+            else:
+                low = middle
+        fits(high)
+        message, text, _ = long[high - 1]
         low, high = _CLIPPED_RESULT_MIN_CHARS, len(text) - _CLIP_NOTICE_CHARS
-        message["content"] = _clip_text(text, low)
-        over = count_tokens(floor) - target
-        if over > 0:
-            continue
         while high - low > 64:
             middle = (low + high) // 2
             message["content"] = _clip_text(text, middle)
@@ -34365,9 +34379,6 @@ def _clip_turn_tool_results(
             else:
                 high = middle
         message["content"] = _clip_text(text, low)
-        over = count_tokens(floor) - target
-    if over > 0:
-        return False
     for original, clipped in zip(messages[start:], turn):
         if clipped.get("content") is not original.get("content"):
             original["content"] = clipped["content"]
