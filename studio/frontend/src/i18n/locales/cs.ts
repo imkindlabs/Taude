@@ -769,6 +769,9 @@ export const cs = {
     },
   },
   toolApproval: {
+    allow: "Povolit",
+    always: "Vždy povolit",
+    deny: "Zamítnout",
     sandboxed: "Zůstává v sandboxu systému. Vidí jen: {paths}.",
     sandboxedNoPaths: "Zůstává v sandboxu systému. Uvedené cesty zůstávají skryté.",
     readOnly: "{path} (jen čtení)",
@@ -2305,6 +2308,10 @@ export const cs = {
         approveToolRequest: {
           label: "Schválit požadavek",
           description: "Povolit volání nástroje, které čeká na schválení",
+        },
+        alwaysAllowToolRequest: {
+          label: "Vždy povolit požadavek",
+          description: "Povolit čekající volání nástroje a tentýž nástroj i příště",
         },
         declineToolRequest: {
           label: "Odmítnout požadavek",

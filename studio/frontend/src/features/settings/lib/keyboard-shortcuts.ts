@@ -60,6 +60,7 @@ export type ShortcutId =
   | "logOut"
   | "openSettings"
   | "approveToolRequest"
+  | "alwaysAllowToolRequest"
   | "declineToolRequest"
   | "attachFiles"
   | "openComposerMenu"
@@ -226,9 +227,6 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   }),
   def("logOut", null),
   def("openSettings", "Mod+Comma"),
-  // Bare ⏎ / Esc register only while a tool call is waiting.
-  def("approveToolRequest", "Enter", { allowBareKey: true }),
-  def("declineToolRequest", "Escape", { allowBareKey: true }),
 
   // ⌘U is free on macOS (view source is ⌥⌘U); Ctrl+U's view source yields to the page.
   def("attachFiles", "Mod+KeyU"),
@@ -255,6 +253,12 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   def("forkWithPrompt", "Mod+Alt+Enter"),
   // ⌘. is the macOS cancel chord. Safari's Stop loading shares it, but only while a page loads.
   def("stopGeneration", "Mod+Period"),
+  // These register only while a tool call is waiting. Bare ⏎ belongs to the message box when that has
+  // focus; ⌘⏎ answers from there too, as long as nothing is written in it. After the sending actions, so
+  // that whoever moved one of those onto ⌘⏎ keeps it.
+  def("approveToolRequest", "Enter", { allowBareKey: true, defaultAlternateBinding: "Mod+Enter" }),
+  def("alwaysAllowToolRequest", "Mod+Shift+Enter"),
+  def("declineToolRequest", "Escape", { allowBareKey: true }),
 
   def("copyChatAsMarkdown", null),
   // ⌥⌘C is Firefox's element picker and Safari's console.
@@ -317,6 +321,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     "openComposerMenu",
     "openProjectPicker",
     "approveToolRequest",
+    "alwaysAllowToolRequest",
     "declineToolRequest",
   ]),
   group("voice", ["startDictation", "readLastReplyAloud", "toggleAutoReadAloud"]),

@@ -441,7 +441,7 @@ test("a tool call cannot be answered from behind a dialog", async () => {
     assert.notEqual(at, -1, `${id} is gone`);
     assert.match(
       source.slice(at, source.indexOf("\n  });", at)),
-      /claims: chatUncovered,/,
+      /claims: (chatUncovered|mayAllow),/,
       `${id} answers from behind a dialog`,
     );
   }

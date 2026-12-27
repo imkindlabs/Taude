@@ -20,6 +20,7 @@ import {
   parseBinding,
 } from "../lib/keyboard-shortcuts";
 import {
+  type ShortcutOverrides,
   resolveBinding,
   shortcutOwningBinding,
   useKeyboardShortcutsStore,
@@ -272,6 +273,35 @@ export function useShortcut(
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [bindings, enabled, skipInTextFields, textFieldException, repeats]);
+}
+
+/** The chord that works even in a text field when there is one, else the first. */
+function anyFieldBinding(overrides: ShortcutOverrides, id: ShortcutId): ShortcutBinding | null {
+  const own = SHORTCUT_SLOTS.map((slot) => resolveBinding(overrides, id, slot))
+    .filter((value) => value !== null && shortcutOwningBinding(overrides, value) === id)
+    .map((value) => parseBinding(value))
+    .filter((binding): binding is ShortcutBinding => binding !== null);
+  return own.find((binding) => !typesInTextField(binding)) ?? own[0] ?? null;
+}
+
+export function useAnyFieldShortcutLabel(id: ShortcutId): string | null {
+  const overrides = useKeyboardShortcutsStore((s) => s.overrides);
+  return useMemo(() => {
+    const binding = anyFieldBinding(overrides, id);
+    return binding ? formatBindingLabel(binding) : null;
+  }, [overrides, id]);
+}
+
+/** Whether id would act on this press in a text field, so that the field can leave it alone. */
+export function shortcutTakes(id: ShortcutId, event: KeyboardEvent): boolean {
+  const { overrides } = useKeyboardShortcutsStore.getState();
+  const named = SHORTCUT_SLOTS.some((slot) => {
+    const value = resolveBinding(overrides, id, slot);
+    if (!value || shortcutOwningBinding(overrides, value) !== id) return false;
+    const binding = parseBinding(value);
+    return binding !== null && !typesInTextField(binding) && matchesBinding(binding, event);
+  });
+  return named && (triggers.get(id) ?? []).some((trigger) => trigger.claims());
 }
 
 /** Null when unassigned; never the shipped default, which may have been rebound. */

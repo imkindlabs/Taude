@@ -424,6 +424,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.keyboardShortcuts.actions.logOut.label",
     "settings.keyboardShortcuts.actions.openSettings.label",
     "settings.keyboardShortcuts.actions.approveToolRequest.label",
+    "settings.keyboardShortcuts.actions.alwaysAllowToolRequest.label",
     "settings.keyboardShortcuts.actions.declineToolRequest.label",
     "settings.keyboardShortcuts.actions.attachFiles.label",
     "settings.keyboardShortcuts.actions.openComposerMenu.label",

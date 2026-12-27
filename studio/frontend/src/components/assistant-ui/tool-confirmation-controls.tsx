@@ -40,8 +40,12 @@ import type {
 } from "@assistant-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChatActive, useChatNavigationStore } from "@/features/chat";
+import { useInDetachedChat } from "@/features/chat/runtime-provider";
 import { useChatShortcutClaims } from "@/features/chat/side-chat-focus";
 import { GITHUB_TOOL_NAME } from "@/features/github/call-label";
+import { AnswerKeys } from "./answer-keys";
+import { ANSWER_SETTLE_MS, isOnScreen } from "./answer-line";
+import { useAnswerTurn, useEmptyDraft } from "./answer-turn";
 
 export function ToolConfirmationControls({
   toolCallId,
@@ -171,27 +175,46 @@ export function ToolConfirmationControls({
   const chatActive = useChatActive();
   const cardRef = useRef<HTMLDivElement>(null);
   const claimsShortcut = useChatShortcutClaims(cardRef);
-  const soleRequest = useChatRuntimeStore(
-    (s) => Object.keys(s.toolConfirmations).length === 1,
-  );
+  const detached = useInDetachedChat();
   // A sidebar selection handles Escape without consuming it; dismissing it must not deny.
   const selectionActive = useChatNavigationStore((s) => s.selectionActive);
-  const keyboardReady =
+  const answerable =
     !disclosure &&
     chatActive &&
-    !fullAccessOpen &&
-    soleRequest &&
-    !selectionActive &&
     showControls &&
     pending === null &&
     !((autoAllowed || chatFullAccess) && !failed);
+  const holdsKeys = useAnswerTurn(detached ? (confirmation?.threadId ?? "") : "page", answerable);
+  const keyboardReady = holdsKeys && !fullAccessOpen && !selectionActive;
+  const { empty: draftEmpty, emptyNow } = useEmptyDraft(keyboardReady);
+  const readySince = useRef(0);
+  useEffect(() => {
+    if (keyboardReady && draftEmpty) readySince.current = performance.now();
+  }, [keyboardReady, draftEmpty]);
   // Under a dialog the chords must not answer a call the user cannot see.
   const chatUncovered = () =>
     claimsShortcut() && !isSurfaceBackgrounded(COMPOSER_INPUT_SELECTOR);
-  useShortcut("approveToolRequest", () => void resolve("allow"), {
+  // Allowing by accident is worse than pressing twice: a written message keeps its keys, a press right
+  // after the question appears doesn't count, and one that is scrolled away is shown first.
+  const mayAllow = () => emptyNow() && chatUncovered();
+  const allowByKey = (always: boolean) => {
+    const now = performance.now();
+    if (now - readySince.current < ANSWER_SETTLE_MS) return;
+    const card = cardRef.current;
+    const view = card?.closest(".aui-thread-viewport") ?? document.documentElement;
+    if (card && !isOnScreen(card.getBoundingClientRect(), view.getBoundingClientRect())) {
+      card.scrollIntoView({ block: "center" });
+      readySince.current = now;
+      return;
+    }
+    void (always ? resolve("allow", !alwaysApp, false, alwaysApp ?? "") : resolve("allow"));
+  };
+  useShortcut("approveToolRequest", () => allowByKey(false), {
     enabled: keyboardReady,
-    claims: chatUncovered,
+    claims: mayAllow,
     skipInTextFields: true,
+    // Only for a chord that types nothing: bare Enter still belongs to the message.
+    textFieldException: COMPOSER_INPUT_SELECTOR,
   });
   useShortcut("declineToolRequest", () => void resolve("deny"), {
     enabled: keyboardReady,
@@ -217,6 +240,13 @@ export function ToolConfirmationControls({
   const offerAlways = !disclosure && toolName !== GITHUB_TOOL_NAME && (!computer || !!alwaysApp);
   const offerFullAccess = !disclosure && fullAccessAllowed && permissionMode !== "full" &&
     !!confirmation?.sessionId && !!confirmation?.runId;
+
+  useShortcut("alwaysAllowToolRequest", () => allowByKey(true), {
+    enabled: keyboardReady && offerAlways,
+    claims: mayAllow,
+    skipInTextFields: true,
+    textFieldException: COMPOSER_INPUT_SELECTOR,
+  });
 
   if (!showControls) return null;
   if (rememberedApproval === "pending" || ((autoAllowed || chatFullAccess) && !failed)) return null;
@@ -281,7 +311,8 @@ export function ToolConfirmationControls({
           disabled={pending !== null || failure === "gone"}
           onClick={() => void resolve("allow")}
         >
-          <span className="cap-centered">{disclosure ? "Share image once" : "Allow"}</span>
+          <span className="cap-centered">{disclosure ? "Share image once" : t("toolApproval.allow")}</span>
+          {keyboardReady ? <AnswerKeys id="approveToolRequest" resting={!draftEmpty} /> : null}
         </Button>
         {offerAlways ? null : fullAccessMenu}
       </div>
@@ -295,8 +326,9 @@ export function ToolConfirmationControls({
             onClick={() => void resolve("allow", !alwaysApp, false, alwaysApp ?? "")}
           >
             <span className="cap-centered">
-              {alwaysApp ? t("computerUse.approval.alwaysAllowApp", { app: alwaysApp }) : "Always allow"}
+              {alwaysApp ? t("computerUse.approval.alwaysAllowApp", { app: alwaysApp }) : t("toolApproval.always")}
             </span>
+            {keyboardReady ? <AnswerKeys id="alwaysAllowToolRequest" resting={!draftEmpty} /> : null}
           </Button>
           {fullAccessMenu}
         </div>
@@ -309,7 +341,8 @@ export function ToolConfirmationControls({
         disabled={pending !== null || failure === "gone"}
         onClick={() => void resolve("deny")}
       >
-        <span className="cap-centered">Deny</span>
+        <span className="cap-centered">{t("toolApproval.deny")}</span>
+        {keyboardReady ? <AnswerKeys id="declineToolRequest" /> : null}
       </Button>
       {offerFullAccess ? (
         <AlertDialog open={fullAccessOpen} onOpenChange={setFullAccessOpen}>

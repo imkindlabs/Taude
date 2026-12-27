@@ -707,6 +707,9 @@ export const ar = {
     },
   },
   toolApproval: {
+    allow: "السماح",
+    always: "السماح دائمًا",
+    deny: "الرفض",
     sandboxed: "يبقى داخل بيئة نظام التشغيل المعزولة. لا يرى إلا: {paths}.",
     sandboxedNoPaths: "يبقى داخل بيئة نظام التشغيل المعزولة. تبقى المسارات المذكورة مخفية عنه.",
     readOnly: "{path} (قراءة فقط)",
@@ -2172,6 +2175,10 @@ export const ar = {
         approveToolRequest: {
           label: "الموافقة على الطلب",
           description: "السماح باستدعاء الأداة قيد الانتظار",
+        },
+        alwaysAllowToolRequest: {
+          label: "السماح بالطلب دائمًا",
+          description: "السماح باستدعاء الأداة قيد الانتظار، وبالأداة نفسها من الآن فصاعدًا",
         },
         declineToolRequest: {
           label: "رفض الطلب",

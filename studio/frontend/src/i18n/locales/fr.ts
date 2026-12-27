@@ -707,6 +707,9 @@ export const fr = {
     },
   },
   toolApproval: {
+    allow: "Autoriser",
+    always: "Toujours autoriser",
+    deny: "Refuser",
     sandboxed: "Reste dans le bac à sable du système. Il ne voit que : {paths}.",
     sandboxedNoPaths: "Reste dans le bac à sable du système. Les chemins cités lui restent cachés.",
     readOnly: "{path} (lecture seule)",
@@ -2183,6 +2186,10 @@ export const fr = {
         approveToolRequest: {
           label: "Approuver la demande",
           description: "Autoriser l’appel d’outil en attente",
+        },
+        alwaysAllowToolRequest: {
+          label: "Toujours autoriser la demande",
+          description: "Autoriser l’appel d’outil en attente, puis le même outil par la suite",
         },
         declineToolRequest: {
           label: "Refuser la demande",

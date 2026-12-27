@@ -769,6 +769,9 @@ export const tr = {
     },
   },
   toolApproval: {
+    allow: "İzin ver",
+    always: "Her zaman izin ver",
+    deny: "Reddet",
     sandboxed: "İşletim sistemi korumalı alanında kalır. Yalnızca şunları görür: {paths}.",
     sandboxedNoPaths: "İşletim sistemi korumalı alanında kalır. Adı geçen yollar gizli kalır.",
     readOnly: "{path} (salt okunur)",
@@ -2300,6 +2303,10 @@ export const tr = {
         approveToolRequest: {
           label: "İsteği onayla",
           description: "Onay bekleyen araç çağrısına izin verin",
+        },
+        alwaysAllowToolRequest: {
+          label: "İsteğe her zaman izin ver",
+          description: "Bekleyen araç çağrısına ve bundan sonra aynı araca izin verin",
         },
         declineToolRequest: {
           label: "İsteği reddet",

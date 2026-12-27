@@ -733,6 +733,9 @@ export const sv = {
     },
   },
   toolApproval: {
+    allow: "Tillåt",
+    always: "Tillåt alltid",
+    deny: "Neka",
     sandboxed: "Stannar i OS-sandlådan. Ser bara: {paths}.",
     sandboxedNoPaths: "Stannar i OS-sandlådan. Sökvägarna den nämner förblir dolda.",
     readOnly: "{path} (skrivskyddad)",
@@ -2251,6 +2254,10 @@ export const sv = {
         approveToolRequest: {
           label: "Godkänn begäran",
           description: "Tillåt verktygsanropet som väntar på godkännande",
+        },
+        alwaysAllowToolRequest: {
+          label: "Tillåt alltid begäran",
+          description: "Tillåt det väntande verktygsanropet, och samma verktyg framöver",
         },
         declineToolRequest: {
           label: "Neka begäran",

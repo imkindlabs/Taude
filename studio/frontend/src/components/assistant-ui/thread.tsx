@@ -380,6 +380,7 @@ import {
   useKeyboardShortcutsStore,
   useShortcut,
   useShortcutLabel,
+  shortcutTakes,
   useShortcutAvailable,
   useSettingsDialogStore,
   isMacPlatform,
@@ -7154,6 +7155,14 @@ function useImeComposerInputHandlers({
         }
         // No composition is open: WebKit's 229 keydown after compositionend armed the ref (#25364).
         setCompositionState(false);
+      }
+      // An empty box has nothing to send: these keys then answer the question that is waiting.
+      if (
+        !imeKey &&
+        (shortcutTakes("approveToolRequest", e.nativeEvent) ||
+          shortcutTakes("alwaysAllowToolRequest", e.nativeEvent))
+      ) {
+        return;
       }
       if (submitOnEnter && !skipEnterRef?.current) {
         const intent = composerSubmitIntent(

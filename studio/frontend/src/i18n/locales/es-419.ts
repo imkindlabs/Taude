@@ -773,6 +773,9 @@ export const es419 = {
     },
   },
   toolApproval: {
+    allow: "Permitir",
+    always: "Permitir siempre",
+    deny: "Denegar",
     sandboxed: "Se queda en el sandbox del sistema. Solo puede ver: {paths}.",
     sandboxedNoPaths: "Se queda en el sandbox del sistema. Las rutas que nombra quedan ocultas.",
     readOnly: "{path} (solo lectura)",
@@ -2315,6 +2318,10 @@ export const es419 = {
           label: "Aprobar solicitud",
           description:
             "Permitir la llamada a herramienta que espera aprobación",
+        },
+        alwaysAllowToolRequest: {
+          label: "Permitir siempre la solicitud",
+          description: "Permitir la llamada en espera y la misma herramienta de ahora en adelante",
         },
         declineToolRequest: {
           label: "Rechazar solicitud",

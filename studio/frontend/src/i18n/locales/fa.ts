@@ -768,6 +768,9 @@ export const fa = {
     },
   },
   toolApproval: {
+    allow: "اجازه",
+    always: "همیشه اجازه بده",
+    deny: "رد",
     sandboxed: "در سندباکس سیستم‌عامل می‌ماند. فقط این‌ها را می‌بیند: {paths}.",
     sandboxedNoPaths: "در سندباکس سیستم‌عامل می‌ماند. مسیرهای نام‌برده از آن پنهان می‌مانند.",
     readOnly: "{path} (فقط خواندنی)",
@@ -2292,6 +2295,10 @@ export const fa = {
         approveToolRequest: {
           label: "تأیید درخواست",
           description: "اجازه به فراخوانی ابزاری که منتظر تأیید است",
+        },
+        alwaysAllowToolRequest: {
+          label: "همیشه اجازه دادن به درخواست",
+          description: "اجازه به فراخوانی ابزار در انتظار، و به همان ابزار از این پس",
         },
         declineToolRequest: {
           label: "رد درخواست",

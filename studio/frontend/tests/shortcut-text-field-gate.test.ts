@@ -8,9 +8,10 @@ import { readSrcAsync, registerBundlerResolver } from "./helpers/kit.ts";
 
 registerBundlerResolver();
 
-const { COMPOSER_INPUT_SELECTOR, isTextEntryFocused } = await import(
+const { COMPOSER_INPUT_SELECTOR, isTextEntryFocused, typesInTextField } = await import(
   "../src/features/settings/hooks/use-shortcut.ts"
 );
+const { parseBinding } = await import("../src/features/settings/lib/keyboard-shortcuts.ts");
 
 function focus(el: { tagName?: string; isContentEditable?: boolean } | null) {
   (globalThis as { document?: unknown }).document = {
@@ -54,7 +55,7 @@ test("the composer exception frees the composer and nothing else", () => {
   assert.equal(isTextEntryFocused(COMPOSER_INPUT_SELECTOR), true);
 });
 
-test("the decline chord takes the exception and the approve chord does not", async () => {
+test("answers reach past the message box only on a chord that types nothing there", async () => {
   const controls = await readSrcAsync(
     "components/assistant-ui/tool-confirmation-controls.tsx",
   );
@@ -62,12 +63,17 @@ test("the decline chord takes the exception and the approve chord does not", asy
     controls,
     /useShortcut\(\n?\s*"declineToolRequest",[\s\S]{0,800}?textFieldException: COMPOSER_INPUT_SELECTOR,/,
   );
-  const approve = controls.slice(
-    controls.indexOf('"approveToolRequest",'),
-    controls.indexOf('"declineToolRequest",'),
-  );
-  assert.ok(approve.includes("skipInTextFields: true"));
-  assert.ok(!approve.includes("textFieldException"));
+  // Bare Enter in the box belongs to the message, whatever exception the shortcut names.
+  assert.equal(typesInTextField(parseBinding("Enter")!), true);
+  assert.equal(typesInTextField(parseBinding("Mod+Enter")!), false);
+  for (const id of ["approveToolRequest", "alwaysAllowToolRequest"]) {
+    const at = controls.indexOf(`useShortcut("${id}",`);
+    assert.ok(at !== -1, `${id} lost its call site`);
+    const call = controls.slice(at, controls.indexOf("\n  });", at));
+    assert.match(call, /skipInTextFields: true/);
+    assert.match(call, /claims: mayAllow,/);
+  }
+  assert.match(controls, /const mayAllow = \(\) => emptyNow\(\) && chatUncovered\(\);/);
 });
 
 test("the selector matches the class the composer actually carries", async () => {

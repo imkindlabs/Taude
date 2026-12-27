@@ -707,6 +707,9 @@ export const ptBR = {
     },
   },
   toolApproval: {
+    allow: "Permitir",
+    always: "Sempre permitir",
+    deny: "Negar",
     sandboxed: "Fica na sandbox do sistema. Só pode ver: {paths}.",
     sandboxedNoPaths: "Fica na sandbox do sistema. Os caminhos citados ficam ocultos.",
     readOnly: "{path} (somente leitura)",
@@ -2176,6 +2179,10 @@ export const ptBR = {
         approveToolRequest: {
           label: "Aprovar solicitação",
           description: "Permitir a chamada de ferramenta em espera",
+        },
+        alwaysAllowToolRequest: {
+          label: "Sempre permitir solicitação",
+          description: "Permitir a chamada em espera e a mesma ferramenta daqui em diante",
         },
         declineToolRequest: {
           label: "Recusar solicitação",

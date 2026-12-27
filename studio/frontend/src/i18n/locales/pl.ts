@@ -772,6 +772,9 @@ export const pl = {
     },
   },
   toolApproval: {
+    allow: "Zezwól",
+    always: "Zawsze zezwalaj",
+    deny: "Odmów",
     sandboxed: "Pozostaje w piaskownicy systemu. Widzi tylko: {paths}.",
     sandboxedNoPaths: "Pozostaje w piaskownicy systemu. Wymienione ścieżki pozostają ukryte.",
     readOnly: "{path} (tylko odczyt)",
@@ -2316,6 +2319,10 @@ export const pl = {
           label: "Zatwierdź żądanie",
           description:
             "Zezwól na wywołanie narzędzia oczekujące na zatwierdzenie",
+        },
+        alwaysAllowToolRequest: {
+          label: "Zawsze zezwalaj na żądanie",
+          description: "Zezwól na oczekujące wywołanie narzędzia i na to samo narzędzie w przyszłości",
         },
         declineToolRequest: {
           label: "Odrzuć żądanie",

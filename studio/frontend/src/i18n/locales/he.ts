@@ -727,6 +727,9 @@ export const he = {
     },
   },
   toolApproval: {
+    allow: "אישור",
+    always: "לאפשר תמיד",
+    deny: "דחייה",
     sandboxed: "נשאר בארגז החול של מערכת ההפעלה. רואה רק: {paths}.",
     sandboxedNoPaths: "נשאר בארגז החול של מערכת ההפעלה. הנתיבים שצוינו נשארים מוסתרים.",
     readOnly: "{path} (קריאה בלבד)",
@@ -2214,6 +2217,10 @@ export const he = {
         approveToolRequest: {
           label: "אשר בקשה",
           description: "אשר את קריאת הכלי הממתינה לאישור",
+        },
+        alwaysAllowToolRequest: {
+          label: "אשר תמיד בקשה",
+          description: "אשר את קריאת הכלי הממתינה, ואת אותו הכלי מעתה והלאה",
         },
         declineToolRequest: {
           label: "דחה בקשה",

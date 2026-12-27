@@ -708,6 +708,9 @@ export const ja = {
     },
   },
   toolApproval: {
+    allow: "許可",
+    always: "常に許可",
+    deny: "拒否",
     sandboxed: "OS サンドボックス内で実行されます。見えるのは次のみです: {paths}。",
     sandboxedNoPaths: "OS サンドボックス内で実行されます。指定されたパスは見えません。",
     readOnly: "{path} (読み取り専用)",
@@ -2161,6 +2164,10 @@ export const ja = {
         approveToolRequest: {
           label: "リクエストを承認",
           description: "承認待ちのツール呼び出しを許可します",
+        },
+        alwaysAllowToolRequest: {
+          label: "リクエストを常に許可",
+          description: "承認待ちのツール呼び出しと、以後の同じツールを許可します",
         },
         declineToolRequest: {
           label: "リクエストを拒否",

@@ -743,6 +743,9 @@ export const th = {
     },
   },
   toolApproval: {
+    allow: "อนุญาต",
+    always: "อนุญาตเสมอ",
+    deny: "ปฏิเสธ",
     sandboxed: "ยังอยู่ใน sandbox ของระบบ มองเห็นได้เฉพาะ: {paths}",
     sandboxedNoPaths: "ยังอยู่ใน sandbox ของระบบ เส้นทางที่ระบุจะยังถูกซ่อนไว้",
     readOnly: "{path} (อ่านอย่างเดียว)",
@@ -2233,6 +2236,10 @@ export const th = {
         approveToolRequest: {
           label: "อนุมัติคำขอ",
           description: "อนุญาตการเรียกใช้เครื่องมือที่กำลังรอการอนุมัติ",
+        },
+        alwaysAllowToolRequest: {
+          label: "อนุญาตคำขอเสมอ",
+          description: "อนุญาตการเรียกใช้เครื่องมือที่รออยู่ และเครื่องมือเดียวกันนับจากนี้",
         },
         declineToolRequest: {
           label: "ปฏิเสธคำขอ",

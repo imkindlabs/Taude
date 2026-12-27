@@ -741,6 +741,9 @@ export const zhTW = {
     },
   },
   toolApproval: {
+    allow: "允許",
+    always: "一律允許",
+    deny: "拒絕",
     sandboxed: "仍在系統沙盒中執行。僅可見：{paths}。",
     sandboxedNoPaths: "仍在系統沙盒中執行。所列路徑對其保持隱藏。",
     readOnly: "{path}（唯讀）",
@@ -2218,6 +2221,10 @@ export const zhTW = {
         approveToolRequest: {
           label: "核准請求",
           description: "允許等待核准的工具呼叫",
+        },
+        alwaysAllowToolRequest: {
+          label: "一律允許請求",
+          description: "允許等待中的工具呼叫，之後也允許同一工具",
         },
         declineToolRequest: {
           label: "拒絕請求",

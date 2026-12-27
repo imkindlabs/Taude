@@ -707,6 +707,9 @@ export const hi = {
     },
   },
   toolApproval: {
+    allow: "अनुमति दें",
+    always: "हमेशा अनुमति दें",
+    deny: "अस्वीकार करें",
     sandboxed: "OS सैंडबॉक्स में ही रहता है। केवल यह दिखता है: {paths}।",
     sandboxedNoPaths: "OS सैंडबॉक्स में ही रहता है। बताए गए पाथ इससे छिपे रहते हैं।",
     readOnly: "{path} (केवल पढ़ने के लिए)",
@@ -2175,6 +2178,10 @@ export const hi = {
         approveToolRequest: {
           label: "अनुरोध स्वीकारें",
           description: "प्रतीक्षारत टूल कॉल की अनुमति दें",
+        },
+        alwaysAllowToolRequest: {
+          label: "अनुरोध को हमेशा अनुमति दें",
+          description: "प्रतीक्षारत टूल कॉल को और आगे से उसी टूल को अनुमति दें",
         },
         declineToolRequest: {
           label: "अनुरोध अस्वीकारें",

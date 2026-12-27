@@ -773,6 +773,9 @@ export const nl = {
     },
   },
   toolApproval: {
+    allow: "Toestaan",
+    always: "Altijd toestaan",
+    deny: "Weigeren",
     sandboxed: "Blijft in de OS-sandbox. Ziet alleen: {paths}.",
     sandboxedNoPaths: "Blijft in de OS-sandbox. De genoemde paden blijven verborgen.",
     readOnly: "{path} (alleen lezen)",
@@ -2319,6 +2322,10 @@ export const nl = {
         approveToolRequest: {
           label: "Verzoek goedkeuren",
           description: "De toolaanroep toestaan die op goedkeuring wacht",
+        },
+        alwaysAllowToolRequest: {
+          label: "Verzoek altijd toestaan",
+          description: "De wachtende toolaanroep toestaan, en dezelfde tool voortaan ook",
         },
         declineToolRequest: {
           label: "Verzoek afwijzen",

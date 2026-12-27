@@ -704,6 +704,9 @@ export const it = {
     },
   },
   toolApproval: {
+    allow: "Consenti",
+    always: "Consenti sempre",
+    deny: "Nega",
     sandboxed: "Resta nella sandbox del sistema. Vede solo: {paths}.",
     sandboxedNoPaths: "Resta nella sandbox del sistema. I percorsi indicati restano nascosti.",
     readOnly: "{path} (sola lettura)",
@@ -1904,6 +1907,10 @@ export const it = {
         approveToolRequest: {
           label: "Approva la richiesta",
           description: "Consenti la chiamata allo strumento in attesa",
+        },
+        alwaysAllowToolRequest: {
+          label: "Consenti sempre la richiesta",
+          description: "Consenti la chiamata in attesa e lo stesso strumento d’ora in poi",
         },
         declineToolRequest: {
           label: "Rifiuta la richiesta",

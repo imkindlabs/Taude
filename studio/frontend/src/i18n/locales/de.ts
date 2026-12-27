@@ -707,6 +707,9 @@ export const de = {
     },
   },
   toolApproval: {
+    allow: "Erlauben",
+    always: "Immer erlauben",
+    deny: "Ablehnen",
     sandboxed: "Bleibt in der OS-Sandbox. Sichtbar ist nur: {paths}.",
     sandboxedNoPaths: "Bleibt in der OS-Sandbox. Die genannten Pfade bleiben verborgen.",
     readOnly: "{path} (nur lesen)",
@@ -2182,6 +2185,10 @@ export const de = {
         approveToolRequest: {
           label: "Anfrage genehmigen",
           description: "Den wartenden Tool-Aufruf zulassen",
+        },
+        alwaysAllowToolRequest: {
+          label: "Anfrage immer zulassen",
+          description: "Den wartenden Tool-Aufruf zulassen und dasselbe Tool auch künftig",
         },
         declineToolRequest: {
           label: "Anfrage ablehnen",

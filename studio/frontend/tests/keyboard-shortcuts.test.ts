@@ -1070,10 +1070,9 @@ test("the chords that need one target do not fire where there are two", async ()
     thread,
     /enabled: lastId !== undefined && chatActive && !inComparePane && !forkDisabled/,
   );
-  assert.match(
-    toolCard,
-    /soleRequest &&\n\s*!selectionActive &&\n\s*showControls &&/,
-  );
+  // Two waiting questions: only the first in line answers to the keys, and shows them.
+  assert.match(toolCard, /const holdsKeys = useAnswerTurn\([^\n]+, answerable\);/);
+  assert.match(toolCard, /const keyboardReady = holdsKeys && /);
 });
 
 // These surfaces' open flags outlive what they open, so leaving without closing reopens them.
@@ -1245,12 +1244,12 @@ test("one Escape does not both drop a selection and deny a tool call", async () 
 
   // The tool card stands down: a dropped selection is recoverable, a denied call is not.
   assert.match(toolCard, /const selectionActive = useChatNavigationStore\(/);
-  assert.match(toolCard, /!selectionActive &&/);
-  for (const id of ["approveToolRequest", "declineToolRequest"]) {
+  assert.match(toolCard, /const keyboardReady = holdsKeys && !fullAccessOpen && !selectionActive;/);
+  for (const id of ["approveToolRequest", "alwaysAllowToolRequest", "declineToolRequest"]) {
     const at = toolCard.indexOf(`"${id}",`);
     assert.ok(at !== -1, `${id} lost its call site`);
     assert.match(
-      toolCard.slice(at, toolCard.indexOf("\n  );", at)),
+      toolCard.slice(at, toolCard.indexOf("\n  });", at)),
       /enabled: keyboardReady/,
     );
   }

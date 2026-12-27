@@ -770,6 +770,9 @@ export const vi = {
     },
   },
   toolApproval: {
+    allow: "Cho phép",
+    always: "Luôn cho phép",
+    deny: "Từ chối",
     sandboxed: "Vẫn chạy trong sandbox của hệ điều hành. Chỉ thấy: {paths}.",
     sandboxedNoPaths: "Vẫn chạy trong sandbox của hệ điều hành. Các đường dẫn được nêu vẫn bị ẩn.",
     readOnly: "{path} (chỉ đọc)",
@@ -2304,6 +2307,10 @@ export const vi = {
         approveToolRequest: {
           label: "Phê duyệt yêu cầu",
           description: "Cho phép lệnh gọi công cụ đang chờ phê duyệt",
+        },
+        alwaysAllowToolRequest: {
+          label: "Luôn cho phép yêu cầu",
+          description: "Cho phép lệnh gọi công cụ đang chờ, và cùng công cụ đó từ nay về sau",
         },
         declineToolRequest: {
           label: "Từ chối yêu cầu",

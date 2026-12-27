@@ -769,6 +769,9 @@ export const id = {
     },
   },
   toolApproval: {
+    allow: "Izinkan",
+    always: "Selalu izinkan",
+    deny: "Tolak",
     sandboxed: "Tetap di sandbox OS. Hanya dapat melihat: {paths}.",
     sandboxedNoPaths: "Tetap di sandbox OS. Jalur yang disebut tetap tersembunyi.",
     readOnly: "{path} (hanya baca)",
@@ -2302,6 +2305,10 @@ export const id = {
         approveToolRequest: {
           label: "Setujui permintaan",
           description: "Izinkan panggilan alat yang menunggu persetujuan",
+        },
+        alwaysAllowToolRequest: {
+          label: "Selalu izinkan permintaan",
+          description: "Izinkan panggilan alat yang menunggu, dan alat yang sama seterusnya",
         },
         declineToolRequest: {
           label: "Tolak permintaan",

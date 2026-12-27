@@ -707,6 +707,9 @@ export const zhCN = {
     },
   },
   toolApproval: {
+    allow: "允许",
+    always: "始终允许",
+    deny: "拒绝",
     sandboxed: "仍在系统沙盒中运行。仅可见：{paths}。",
     sandboxedNoPaths: "仍在系统沙盒中运行。所列路径对其保持隐藏。",
     readOnly: "{path}（只读）",
@@ -2157,6 +2160,10 @@ export const zhCN = {
         approveToolRequest: {
           label: "批准请求",
           description: "允许正在等待批准的工具调用",
+        },
+        alwaysAllowToolRequest: {
+          label: "始终允许请求",
+          description: "允许正在等待的工具调用，以后也允许同一工具",
         },
         declineToolRequest: {
           label: "拒绝请求",

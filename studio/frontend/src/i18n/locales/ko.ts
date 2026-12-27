@@ -707,6 +707,9 @@ export const ko = {
     },
   },
   toolApproval: {
+    allow: "허용",
+    always: "항상 허용",
+    deny: "거부",
     sandboxed: "OS 샌드박스 안에서 실행됩니다. 볼 수 있는 경로: {paths}.",
     sandboxedNoPaths: "OS 샌드박스 안에서 실행됩니다. 지정한 경로는 보이지 않습니다.",
     readOnly: "{path} (읽기 전용)",
@@ -2160,6 +2163,10 @@ export const ko = {
         approveToolRequest: {
           label: "요청 승인",
           description: "대기 중인 도구 호출을 허용합니다",
+        },
+        alwaysAllowToolRequest: {
+          label: "요청 항상 허용",
+          description: "대기 중인 도구 호출과 이후 같은 도구를 허용합니다",
         },
         declineToolRequest: {
           label: "요청 거부",

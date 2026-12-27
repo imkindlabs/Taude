@@ -704,6 +704,9 @@ export const en = {
     },
   },
   toolApproval: {
+    allow: "Allow",
+    always: "Always allow",
+    deny: "Deny",
     sandboxed: "Stays in the OS sandbox. It can see only: {paths}.",
     sandboxedNoPaths: "Stays in the OS sandbox. The paths it names stay hidden from it.",
     readOnly: "{path} (read-only)",
@@ -2179,6 +2182,10 @@ export const en = {
         approveToolRequest: {
           label: "Approve request",
           description: "Allow the tool call waiting for approval",
+        },
+        alwaysAllowToolRequest: {
+          label: "Always allow request",
+          description: "Allow the waiting tool call, and the same tool from then on",
         },
         declineToolRequest: {
           label: "Decline request",

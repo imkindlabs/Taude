@@ -770,6 +770,9 @@ export const uk = {
     },
   },
   toolApproval: {
+    allow: "Дозволити",
+    always: "Завжди дозволяти",
+    deny: "Відхилити",
     sandboxed: "Залишається в пісочниці ОС. Бачить лише: {paths}.",
     sandboxedNoPaths: "Залишається в пісочниці ОС. Названі шляхи лишаються прихованими.",
     readOnly: "{path} (лише читання)",
@@ -2312,6 +2315,10 @@ export const uk = {
         approveToolRequest: {
           label: "Схвалити запит",
           description: "Дозволити виклик інструмента, що очікує схвалення",
+        },
+        alwaysAllowToolRequest: {
+          label: "Завжди дозволяти запит",
+          description: "Дозволити виклик, що очікує, і той самий інструмент надалі",
         },
         declineToolRequest: {
           label: "Відхилити запит",

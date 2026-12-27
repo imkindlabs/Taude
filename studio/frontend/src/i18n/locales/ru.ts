@@ -707,6 +707,9 @@ export const ru = {
     },
   },
   toolApproval: {
+    allow: "Разрешить",
+    always: "Всегда разрешать",
+    deny: "Запретить",
     sandboxed: "Остаётся в песочнице ОС. Видит только: {paths}.",
     sandboxedNoPaths: "Остаётся в песочнице ОС. Указанные пути остаются скрытыми.",
     readOnly: "{path} (только чтение)",
@@ -2176,6 +2179,10 @@ export const ru = {
         approveToolRequest: {
           label: "Одобрить запрос",
           description: "Разрешить ожидающий вызов инструмента",
+        },
+        alwaysAllowToolRequest: {
+          label: "Всегда разрешать запрос",
+          description: "Разрешить ожидающий вызов и тот же инструмент в дальнейшем",
         },
         declineToolRequest: {
           label: "Отклонить запрос",
