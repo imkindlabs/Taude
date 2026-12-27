@@ -23,6 +23,8 @@ data class Settings(
     val showThinking: Boolean = false,
     /** Offer what could be said next, when an answer asks for it. */
     val suggest: Boolean = true,
+    /** What a rewind does with the files changed since: ask, undo or keep. */
+    val rewindFiles: String = "ask",
     val wrapCode: Boolean = false,
     /** Plus and minus next to the numbers of changed lines. */
     val signs: Boolean = false,

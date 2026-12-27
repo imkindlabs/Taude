@@ -21,6 +21,7 @@ import app.bleep.data.Home
 import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
+import app.bleep.data.Rewound
 import app.bleep.data.Row
 import app.bleep.data.Settings
 import app.bleep.data.Source
@@ -128,11 +129,28 @@ class Hub(val app: Application) {
     /** Counts up when the app itself puts text into a message box, so the box takes it over. */
     val written = MutableStateFlow<Map<String, Int>>(emptyMap())
 
+    /** Chats taken back to an earlier message, until the next one goes on from there. An app started anew has them whole again. */
+    val rewound = MutableStateFlow<Map<String, Rewound>>(emptyMap())
+
+    /** The turn as a chat needs it that was taken back: it goes on from there, and the computer is told why. */
+    private fun onward(turn: Turn): Turn {
+        val talk = turn.threadId?.let { sourceOf(it)?.talk(it)?.value }
+        val back = talk?.upTo(rewound.value[turn.threadId])?.rewound ?: return turn
+        return if (turn.parentId != null) turn.copy(note = back.note) else turn.copy(parentId = back.parent, rewound = back.message, note = back.note, wait = false)
+    }
+
     /** The model picked for an open chat's next message, until that message went. */
     val picks = MutableStateFlow<Map<String, String>>(emptyMap())
 
     private val sending = MutableStateFlow(files.read<List<Outgoing>>("outgoing")?.map { it.copy(waiting = it.problem == null) } ?: emptyList())
     val outgoing = sending.asStateFlow()
+
+    /** Chats whose last answer nobody has looked at on this phone. */
+    val unread = MutableStateFlow(files.read<Set<String>>("unread") ?: emptySet())
+
+    private fun reading(thread: String) = inFront.value && walked.value.now.let { it.kind == Place.CHAT && it.id == thread }
+
+    fun answered(thread: String) { if (!reading(thread)) unread.update { it + thread } }
 
     /** True while the app is on screen. */
     val inFront = MutableStateFlow(false)
@@ -155,6 +173,8 @@ class Hub(val app: Application) {
         scope.launch {
             remote.flatMapLatest { it?.home ?: flowOf(Home()) }.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }
+        scope.launch { combine(walked, inFront) { _, _ -> unread.value.firstOrNull(::reading) }.collect { open -> if (open != null) unread.update { it - open } } }
+        scope.launch { unread.drop(1).debounce(400).collect { write("unread", it) } }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
         scope.launch { walked.drop(1).debounce(400).collect { write("places", it.kept()) } }
         scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filter { (key, draft) -> !draft.empty && !Place.isPrivate(key) }) } }
@@ -383,7 +403,7 @@ class Hub(val app: Application) {
         )
         // What was said in a call never stood in the box, but it is part of the message all the same.
         val whole = if (turn.text == draft.text.trim()) draft else draft.copy(text = turn.text)
-        val out = Outgoing(turn, thread, whole, System.currentTimeMillis(), atOnce = atOnce)
+        val out = Outgoing(onward(turn), thread, whole, System.currentTimeMillis(), atOnce = atOnce)
         sending.update { it + out }
         draft(key) { Draft() }
         // Its empty page is not a place to come back to.
@@ -399,7 +419,7 @@ class Hub(val app: Application) {
     /** Sends what was in an open chat's box, although the box already holds something else. */
     fun sendDraft(thread: String, draft: Draft) {
         val out = Outgoing(
-            Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread]),
+            onward(Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread])),
             thread, draft, System.currentTimeMillis(),
         )
         sending.update { it + out }

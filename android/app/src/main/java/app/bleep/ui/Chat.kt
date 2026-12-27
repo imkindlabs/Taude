@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -109,6 +110,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -203,6 +205,8 @@ fun ChatPage(app: Hub, place: Place) {
         }
     }
     LaunchedEffect(mine.lastOrNull()?.turn?.messageId) { if (mine.isNotEmpty()) follow = true }
+    val back = talk.rewound
+    LaunchedEffect(back) { if (back != null) follow = true }
     // Left behind, a chat that is gone is not found again with an arrow.
     val gone by rememberUpdatedState(talk.deleted)
     DisposableEffect(thread) { onDispose { if (gone && app.places.value.now.id != thread) app.forgetPlace(thread) } }
@@ -244,7 +248,7 @@ fun ChatPage(app: Hub, place: Place) {
     val under = with(density) { frame.covered.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
         val widest = minOf(maxWidth, 720.dp)
-        if (shown != null && shown.isEmpty()) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
+        if (shown != null && shown.isEmpty() && back == null) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
         // Not both: an empty list on top would hide the words from a screen reader.
         else LazyColumn(
             Modifier.widthIn(max = 720.dp).fillMaxSize().nestedScroll(touchy).dim(placed, 0f),
@@ -267,6 +271,7 @@ fun ChatPage(app: Hub, place: Place) {
                     if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(12.dp.toPx()))
                 }) { BitView(app, place, bit, talk.head?.mode, widest) }
             }
+            if (back != null && mine.isEmpty()) item("rewound", "rewound") { RewoundLine(app, thread, back) }
             if (work != null && project != null && !shown.isNullOrEmpty()) item("work", "work") { WorkChip(app, thread, project, work) }
         }
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))
@@ -360,7 +365,7 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
     }
 }
 
-private fun quotesOf(message: Message): List<Quoted> = message.quotes.mapNotNull {
+fun quotesOf(message: Message): List<Quoted> = message.quotes.mapNotNull {
     val quote = it as? JsonObject ?: return@mapNotNull null
     fun word(vararg names: String) = names.firstNotNullOfOrNull { name -> (quote[name] as? JsonPrimitive)?.contentOrNull }.orEmpty()
     Quoted(word("text", "quote"), word("note", "comment")).takeIf { q -> q.text.isNotBlank() }
@@ -380,9 +385,16 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
     Row(verticalAlignment = Alignment.CenterVertically) {
         // It was said in a call and not written.
         if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Spoken" }, look.faint, 17.dp)
-        Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
-        if (remote?.mayWrite == true) Small(Icons.Pencil, "Change and send again") { app.stage.open { EditSheet(app, it, place, bit) } }
-        Words("(${ago(message.at)})", Modifier.padding(start = 6.dp), Type.tiny, look.soft)
+        When(message.at, Modifier.padding(end = 2.dp))
+        val may = remote?.mayWrite == true
+        // The last drawn sign ends where the bubble does, not its larger touch area.
+        Row(Modifier.offset(x = 9.dp)) {
+            if (place.tab == Tabs.CODE) {
+                if (may) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
+                if (may) Small(Icons.Rewind, "Rewind to here") { rewind(app, place, message, bit.parent) }
+            } else if (may) Small(Icons.Pencil, "Change and send again") { app.stage.open { EditSheet(app, it, place, bit) } }
+            Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
+        }
     }
 }
 
@@ -428,7 +440,19 @@ fun Tap(text: String, color: androidx.compose.ui.graphics.Color = look.blue, onC
 
 @Composable
 fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, color: androidx.compose.ui.graphics.Color = look.soft, onClick: () -> Unit) =
-    IconButton(icon, name, onClick, color = color, iconSize = 17.dp)
+    IconButton(icon, name, onClick, color = color, size = 40.dp, wide = 36.dp, iconSize = 17.dp)
+
+@Composable
+private fun When(at: Long, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val time = remember(at) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at)) }
+    Words(stamp(time, at), modifier, Type.note.copy(fontFeatureSettings = "tnum"), look.faint, 1)
+}
+
+private fun fork(app: Hub, place: Place, message: String) = app.act {
+    val made = app.remote.value?.fork(place.id, message) ?: return@act
+    app.go(Place(place.tab, Place.CHAT, made.threadId, made.title))
+}
 
 /** Sends a message again in other words; what came after it stays in the older version on the computer. */
 @Composable
@@ -525,18 +549,21 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
             }, kind = Look3.MAIN, height = 44.dp)
             WideButton("Change it", { app.draft(place.id) { it.copy(text = "Change the plan: ") } }, height = 44.dp)
         }
-        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             // The drawn signs line up with the text, not their larger touch areas.
-            Row(Modifier.offset(x = (-11).dp)) {
+            Row(Modifier.offset(x = (-9).dp)) {
                 Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
-                Small(Icons.Share, "Share") { shareText(context, message.text) }
+                if (may && place.tab == Tabs.CODE) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
                 val speaking = Speaker.now == message.id
                 Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.text) }
                 if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
             }
-            Spacer(Modifier.weight(1f))
-            val speed = message.info?.tps?.takeIf { it > 0 }?.let { if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it) }
-            Words(listOfNotNull(speed, "(${ago(message.at + (message.info?.ms?.toLong() ?: 0))})").joinToString("  "), style = Type.note, color = look.faint, lines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                message.info?.tps?.takeIf { it > 0 }?.let {
+                    Words(if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it), Modifier.padding(end = 10.dp), Type.note.copy(fontFeatureSettings = "tnum"), look.faint, 1)
+                }
+                When(message.at + (message.info?.ms?.toLong() ?: 0))
+            }
         }
     }
 }
@@ -551,6 +578,8 @@ fun incomplete(why: String) = when (why) {
 fun again(app: Hub, place: Place, question: String) = app.act {
     val pick = app.picks.value[place.id]
     app.sourceOf(place.id)?.retry(place.id, question, Hub.freshId(), pick, null)
+    // The chat goes on from this answer now, so there is nothing left to go back to.
+    app.rewound.update { it - place.id }
 }
 
 /** Sends [words] without touching what stands in the box. */
@@ -676,13 +705,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
             if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
             Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.text) }, value = "")
-            if (remote?.mayWrite == true && !place.private) Line("Go on in a new chat from here", icon = Icons.Fork, value = "", onClick = {
-                layer.close()
-                app.act {
-                    val made = remote?.fork(place.id, message.id) ?: return@act
-                    app.go(Place(place.tab, Place.CHAT, made.threadId, made.title))
-                }
-            })
+            if (remote?.mayWrite == true && !place.private) Line("New chat from here", icon = Icons.Fork, value = "", onClick = { layer.close(); fork(app, place, message.id) })
         }
         SheetEnd()
     }

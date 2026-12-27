@@ -145,7 +145,10 @@ private val NO_TALK = MutableStateFlow(Talk())
 @Composable
 fun talkOf(remote: Remote?, thread: String): Talk {
     val flow = remember(remote, thread) { if (remote == null || thread.isEmpty()) NO_TALK else remote.talk(thread) }
-    return flow.collectAsStateWithLifecycle().value
+    val back by hub.rewound.collectAsStateWithLifecycle()
+    val talk = flow.collectAsStateWithLifecycle().value
+    val rewound = back[thread] ?: return talk
+    return remember(talk, rewound) { talk.upTo(rewound) }
 }
 
 /** The step of a chat that waits for a yes or no. */

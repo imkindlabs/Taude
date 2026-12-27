@@ -60,7 +60,10 @@ class Notes(private val hub: Hub) {
             if (ask == null) before[row.id]?.ask?.let { gone -> manager.cancel(gone.id, ASK_ID); asked.remove(gone.id); seen.remove(gone.id) }
             val was = before[row.id]
             // Whoever stopped an answer knows that it ended.
-            if (was?.run != null && row.run == null && !row.stopped && !front && set.tellDone) done(row)
+            if (was?.run != null && row.run == null && !row.stopped) {
+                hub.answered(row.id)
+                if (!front && set.tellDone) done(row)
+            }
         }
         if (front) {
             manager.activeNotifications.filter { it.notification.channelId != WORK }.forEach { manager.cancel(it.tag, it.id) }

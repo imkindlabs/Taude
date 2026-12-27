@@ -42,6 +42,13 @@ fun ago(at: Long, now: Long = maxOf(clock, at)): String {
     }
 }
 
+/** "14:32 (2 min ago)". [time] is the time of day as this phone writes it; longer ago the date says more than counting. */
+fun stamp(time: String, at: Long, now: Long = maxOf(clock, at)): String = when {
+    at <= 0 -> ""
+    now - at < 7L * 24 * 60 * 60_000 -> "$time (${ago(at, now)})"
+    else -> "${ago(at, now)}, $time"
+}
+
 fun agoShort(at: Long): String {
     val minutes = (maxOf(clock, at) - at) / 60_000
     return when {
@@ -96,7 +103,7 @@ fun effortName(level: String?, levels: List<String> = emptyList()): String = whe
     null, "" -> ""
     "off", "none" -> "Off"
     "high" -> if (levels == listOf("off", "high")) "On" else "High"
-    "xhigh" -> "Extra high"
+    "xhigh" -> "xHigh"
     else -> level.replaceFirstChar { it.uppercase() }
 }
 

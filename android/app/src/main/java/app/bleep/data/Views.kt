@@ -324,6 +324,9 @@ data class Turn(
     val parentId: String? = null,
     /** The message this is a changed version of. Its pictures, files and quotes go along. */
     val replaces: String? = null,
+    /** The message the chat was taken back to, and what the model has to know about the files since. */
+    val rewound: String? = null,
+    val note: String? = null,
     val wait: Boolean = false,
     val private: Boolean = false,
     val connectors: List<String>? = null,
@@ -333,5 +336,15 @@ data class Turn(
 
 @Serializable
 data class Started(val threadId: String, val messageId: String, val runId: String, val answerId: String? = null, val waiting: Boolean = false)
+
+/** The files a chat changed since a message. [stuck] were changed by somebody else too. */
+@Serializable
+data class LookedBack(
+    val files: List<String> = emptyList(),
+    val stuck: List<String> = emptyList(),
+    val undoTurn: String? = null,
+    val note: String? = null,
+    val mayUndo: Boolean = false,
+)
 
 val NO_ARGS = JsonObject(emptyMap())

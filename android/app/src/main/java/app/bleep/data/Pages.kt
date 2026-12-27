@@ -142,6 +142,13 @@ data class Work(
 
 private fun project(id: String) = "/api/chat/projects/${id.inPath()}"
 
+/** What a chat changed since [message]. Nothing happens to it here. */
+suspend fun Remote.lookBack(thread: String, message: String): LookedBack = ask("POST", "/api/linked/threads/${thread.inPath()}/rewind", body { put("messageId", message) }, again = true)
+
+/** Puts the files back to before [message], or forward again to before that was done. */
+suspend fun Remote.rewindFiles(thread: String, message: String? = null, undoTurn: String? = null): LookedBack =
+    ask("POST", "/api/linked/threads/${thread.inPath()}/rewind/files", body { if (message != null) put("messageId", message); if (undoTurn != null) put("undoTurn", undoTurn) })
+
 suspend fun Remote.machine(): Machine = ask("GET", "/api/linked/machine")
 suspend fun Remote.files(project: String, path: String): FileList = ask("GET", "${project(project)}/files?path=${path.inQuery()}")
 suspend fun Remote.findFiles(project: String, words: String): FileHits = ask("GET", "${project(project)}/files/search?q=${words.inQuery()}")

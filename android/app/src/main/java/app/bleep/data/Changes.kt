@@ -15,6 +15,29 @@ data class Talk(
     val run: String? = null,
     val deleted: Boolean = false,
     val queue: List<Waiting> = emptyList(),
+    /** Set while the chat is shown only up to where it was taken back to. */
+    val rewound: Rewound? = null,
+) {
+    /** The chat as somebody sees it who took it back. Once it goes on from there, or on the computer, that is over. */
+    fun upTo(rewound: Rewound?): Talk {
+        val at = if (rewound == null) -1 else messages.indexOfFirst { it.id == rewound.message }
+        return if (at < 0) this else copy(messages = messages.take(at), rewound = rewound)
+    }
+}
+
+/** A chat taken back to an earlier message. The computer hears of it with the next one, so until then it can be undone. */
+data class Rewound(
+    /** The message that came back into the box, and the one before it. */
+    val message: String,
+    val parent: String,
+    /** What the model has to know about files that kept their changes. */
+    val note: String? = null,
+    val before: Draft = Draft(),
+    val put: Draft = Draft(),
+    val files: Int = 0,
+    val undoTurn: String? = null,
+    /** Files that were sent with the message. Only the computer has them, and it attaches them again. */
+    val along: List<String> = emptyList(),
 )
 
 @Serializable

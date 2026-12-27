@@ -1291,3 +1291,23 @@ def test_the_window_hears_which_chats_work_and_which_ask():
     assert overview.standing() == {"busy": "working", "asks": "working"}
     runs.reconcile_runs(error = "stopped")
     assert overview.standing() == {}
+
+
+def test_the_list_shows_the_last_words_of_an_answer_no_window_had_open():
+    from core.linked_devices import overview
+    from storage import chat_generation_runs_db as runs
+
+    thread, message = turns.save_user_message(_turn(text = "Go"))
+    runs.create_run(
+        run_id = "run-0001", owner_subject = "unsloth", thread_id = thread["id"], user_message_id = message["id"],
+        assistant_message_id = "answer-0001", request_payload = {"messages": [{"role": "user", "content": "Go"}]},
+    )
+    said = {"choices": [{"delta": {"content": "The **total** is right now."}}]}
+    runs.append_events("run-0001", runs.get_worker_token("run-0001"), [("chunk", said)])
+
+    def line():
+        return overview.home(overview.RunWatch())["threads"][0]["line"]
+
+    assert line() == "The total is right now."
+    runs.reconcile_runs(error = "over")
+    assert line() == "The total is right now."

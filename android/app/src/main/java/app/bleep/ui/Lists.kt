@@ -191,13 +191,19 @@ private fun RowMenu(app: Hub, layer: Layer, chat: Chat) = Sheet(layer, chat.titl
 
 // --- A row ---------------------------------------------------------------------------------------------
 
+/** How a chat stands, or nothing when there is nothing to know about it. The same signs as on the computer. */
 @Composable
-fun ChatSign(chat: Chat, modifier: Modifier = Modifier) = when (chat.state) {
-    Chat.ASK -> StateSquare(look.blue, modifier = modifier)
-    Chat.WORK -> StateSquare(look.ink, breathing = true, modifier = modifier)
-    Chat.FAILED -> StateSquare(look.warn, modifier = modifier)
-    else -> Box(Modifier.size(8.dp))
+fun ChatSign(chat: Chat, unread: Boolean, modifier: Modifier = Modifier) = when {
+    chat.state == Chat.ASK -> Box(
+        modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(look.amber).semantics { contentDescription = "Needs you" }, Alignment.Center,
+    ) { Words("?", style = Type.button.copy(fontSize = Type.tiny.fontSize, lineHeight = Type.tiny.lineHeight), color = androidx.compose.ui.graphics.Color.Black) }
+    chat.state == Chat.WORK -> Working(modifier)
+    chat.state == Chat.FAILED -> Sign(Icons.Alert, modifier.semantics { contentDescription = "Failed" }, look.warn, 18.dp)
+    unread -> Sign(Icons.Tick, modifier.semantics { contentDescription = "Not read yet" }, look.blue, 19.dp)
+    else -> {}
 }
+
+val Chat.quiet get() = state != Chat.ASK && state != Chat.WORK && state != Chat.FAILED
 
 /** A chat in a list. Pulled to the left it shows Pin and Archive; pulled far it archives at once. */
 @Composable
@@ -212,6 +218,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
     var wide by remember { mutableStateOf(0) }
     var caught by remember { mutableStateOf(false) }
     val working = chat.run != null
+    val unread = chat.id in app.unread.collectAsStateWithLifecycle().value
     val chosen = chat.id in chosenChats
     val shut = { scope.launch { pulled.animateTo(0f, spring(0.9f, 500f)) } }
 
@@ -274,7 +281,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
         ) {
             AnimatedVisibility(chosenChats.isNotEmpty(), enter = expandHorizontally(spring(0.9f, 500f)) + fadeIn(), exit = shrinkHorizontally(spring(0.95f, 600f)) + fadeOut()) { Box(Modifier.padding(end = 14.dp)) { ChosenBox(chosen) } }
             Column(Modifier.weight(1f)) {
-                Words(chat.title, style = Type.row, lines = 1)
+                Words(chat.title, style = if (unread) Type.row.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else Type.row, lines = 1)
                 val active = chat.state == Chat.ASK || chat.state == Chat.WORK
                 val second = when {
                     active -> doing(chat)
@@ -288,14 +295,13 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                     if (pull != null) Counts(pull.added, pull.removed)
                 }
             }
-            Box(Modifier.padding(start = 14.dp).widthIn(min = 20.dp), Alignment.CenterEnd) {
-                when {
-                    chat.state == Chat.ASK || chat.state == Chat.WORK || chat.state == Chat.FAILED -> ChatSign(chat)
-                    chat.pull != null -> Sign(pullSign(chat.pull.state), Modifier.semantics { contentDescription = "Pull request ${chat.pull.number}, ${chat.pull.state}" }, pullColor(chat.pull.state, look), 19.dp)
-                    else -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (chat.pinned) Sign(Icons.Pin, Modifier.padding(end = 6.dp), look.faint, 14.dp)
-                        Words(agoShort(chat.at), style = Type.note, color = look.faint)
-                    }
+            // How the chat stands, then its pull request, then the time when neither has more to say.
+            Row(Modifier.padding(start = 14.dp).widthIn(min = 20.dp), Arrangement.spacedBy(10.dp, Alignment.End), Alignment.CenterVertically) {
+                ChatSign(chat, unread)
+                chat.pull?.let { Sign(pullSign(it.state), Modifier.semantics { contentDescription = "Pull request ${it.number}, ${it.state}" }, pullColor(it.state, look), 19.dp) }
+                if (chat.quiet && !unread && chat.pull == null) {
+                    if (chat.pinned) Sign(Icons.Pin, color = look.faint, size = 14.dp)
+                    Words(agoShort(chat.at), style = Type.note, color = look.faint)
                 }
             }
         }
@@ -627,7 +633,7 @@ private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, on
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
-            if (chat.state == Chat.ASK || chat.state == Chat.WORK || chat.state == Chat.FAILED) ChatSign(chat, Modifier.padding(start = 12.dp))
+            ChatSign(chat, chat.id in app.unread.collectAsStateWithLifecycle().value, Modifier.padding(start = 12.dp))
         }
     }
 }

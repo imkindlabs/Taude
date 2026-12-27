@@ -188,6 +188,9 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     Group(title = "A message while the model works") {
         Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
     }
+    Group(title = "Going back to an earlier message") {
+        Several("Files changed since", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind stands under your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
+    }
     Group(title = "After an answer") {
         SwitchLine("Offer what to say next", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "When it ends with an offer, one tap says yes", Icons.Spark)
     }

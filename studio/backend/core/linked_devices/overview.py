@@ -77,7 +77,7 @@ def _doing(fold: RunFold) -> str:
                 return step_line(part)
             break
     words = (fold.text or fold.reasoning).strip().splitlines()
-    return words[-1][-SNIPPET_CHARS:] if words else fold.status
+    return without_marks(words[-1][-SNIPPET_CHARS:]) if words else fold.status
 
 
 def step_line(part: dict) -> str:
@@ -135,8 +135,14 @@ def _asks(run_id: str) -> bool:
 # --- The list ----------------------------------------------------------------------------------
 
 
-def _last_words(thread_ids: list[str]) -> dict[str, dict]:
-    """The newest message of each chat, read in one query."""
+@lru_cache(maxsize = 512)
+def _words_of_run(run_id: str) -> str:
+    """Of a finished reply that only its run holds: no window was open to save it with the chat."""
+    return _plain(json.dumps(fold_run(run_id).content()))
+
+
+def _last_words(thread_ids: list[str], going: set[str]) -> dict[str, dict]:
+    """The newest message of each chat, read in one query. *going* are the runs that are not over."""
     from storage import studio_db
 
     out: dict[str, dict] = {}
@@ -153,9 +159,11 @@ def _last_words(thread_ids: list[str]) -> dict[str, dict]:
                 ids,
             ).fetchall()
             for row in rows:
+                text = _plain(row["content_json"])
+                run_id = None if text else is_unsaved({"metadata": json.loads(row["metadata_json"] or "{}")})
                 out[row["thread_id"]] = {
                     "role": row["role"],
-                    "text": _plain(row["content_json"]),
+                    "text": _words_of_run(run_id) if run_id and run_id not in going else text,
                     "failed": '"generationStatus": "failed"' in (row["metadata_json"] or ""),
                     "stopped": '"incomplete": {"reason": "cancelled"}' in (row["metadata_json"] or ""),
                 }
@@ -221,8 +229,8 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
     projects = studio_db.list_chat_projects()
     code = {p["id"] for p in projects if p.get("workingFolder")}
     pinned = set(studio_db.get_chat_pins() or [])
-    words = _last_words([t["id"] for t in threads])
     running = {run["thread_id"]: run for run in active_runs()}
+    words = _last_words([t["id"] for t in threads], {run["id"] for run in running.values()})
     waiting = queue.counts()
     pulls = project_pull.kept()
     watch.keep({run["id"] for run in running.values()})
