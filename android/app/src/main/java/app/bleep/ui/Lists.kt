@@ -449,11 +449,8 @@ fun AwayNote(app: Hub) {
 @Composable
 fun CodeActions(app: Hub) {
     val at = rememberAnchor()
-    Row {
-        IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
-        Spacer(Modifier.width(2.dp))
-        IconButton(Icons.More, "List options", { app.stage.open { ListWindow(app, it, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
-    }
+    IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
+    IconButton(Icons.More, "List options", { app.stage.open { ListWindow(app, it, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
 }
 
 @Composable

@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
@@ -17,8 +18,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -28,9 +31,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -88,6 +91,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -103,6 +107,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -117,6 +122,7 @@ import app.bleep.nav.Places
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -431,39 +437,97 @@ private fun shrinking(frame: Frame): NestedScrollConnection {
 }
 
 @Composable
-private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu: () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().height(headerHeight())) {
-    val roomy = maxWidth >= 360.dp
+private fun Header(app: Hub, places: Places, home: Home, large: String?, onMenu: () -> Unit) = Box(Modifier.fillMaxWidth().height(headerHeight())) {
     LaunchedEffect(places.now) { chosenChats.clear() }
-    if (chosenChats.isNotEmpty()) return@BoxWithConstraints ChoosingHeader(app, home)
-    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    val here = rememberAnchor()
+    var again by remember { mutableStateOf<Again?>(null) }
+    LaunchedEffect(again) {
+        delay(AGAIN)
+        again = null
+    }
+    if (chosenChats.isNotEmpty()) return@Box ChoosingHeader(app, home)
+    Row(Modifier.fillMaxSize().anchor(here).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Icons.Menu, "Menu", onMenu, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
-        // On the side of the thumb, so the name stands right beside the menu.
-        Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val ahead = roomy || places.canGoForward
-            Arrow(app, places, forward = false, joined(first = true, last = !ahead))
-            if (ahead) {
-                Spacer(Modifier.width(2.dp))
-                Arrow(app, places, forward = true, joined(first = false, last = true))
-            }
+        Pill(Modifier.padding(start = 8.dp)) {
+            Arrows(app, places) { again = it }
+            HeaderActions(app, places.now, home)
         }
-        Row(Modifier.padding(start = 6.dp)) { HeaderActions(app, places.now, home) }
+    }
+    // The next page may have more buttons, and then something else stands under the thumb. A quick second tap still means the same.
+    again?.let { last ->
+        val density = LocalDensity.current
+        Box(
+            Modifier.offset { IntOffset((last.spot.left - here.bounds.left).roundToInt(), (last.spot.top - here.bounds.top).roundToInt()) }
+                .size(with(density) { DpSize(last.spot.width.toDp(), last.spot.height.toDp()) })
+                .pointerInput(last) {
+                    detectTapGestures {
+                        val now = app.places.value
+                        again = Again(last.forward, last.spot)
+                        if (last.forward && now.canGoForward) app.forward() else if (!last.forward && now.canGoBack) app.back()
+                    }
+                },
+        )
     }
 }
+
+/** The arrow that was just tapped, and where it stood. Every tap is a new one, so that the wait starts over. */
+private class Again(val forward: Boolean, val spot: Rect)
+
+private const val AGAIN = 600L
+
+/** Buttons that belong together stand in one piece, round only at its two ends, whichever of them are there. */
+@Composable
+private fun Pill(modifier: Modifier, buttons: @Composable () -> Unit) = Layout(buttons, modifier.clip(joined(first = true, last = true))) { parts, limits ->
+    val gap = 2.dp.roundToPx()
+    val all = parts.map { it.measure(limits.copy(minWidth = 0, minHeight = 0)) }.filter { it.width > 0 }
+    var wide = 0
+    val starts = all.map { part -> wide.also { wide += part.width + minOf(gap, part.width) } }
+    if (all.isNotEmpty()) wide -= minOf(gap, all.last().width)
+    val high = all.maxOfOrNull { it.height } ?: 0
+    layout(wide, high) { all.forEachIndexed { i, part -> part.placeRelative(starts[i], (high - part.height) / 2) } }
+}
+
+/**
+ * Back and forward, on the side of the thumb, and only the one that leads somewhere.
+ * After a tap on one of them nothing moves for a moment: the other would come up right under the thumb,
+ * and the next tap would undo the last.
+ */
+@Composable
+private fun Arrows(app: Hub, places: Places, onTap: (Again) -> Unit) {
+    val can = places.canGoBack to places.canGoForward
+    var shown by remember { mutableStateOf(can) }
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(places) {
+        if (tapped) delay(REST)
+        tapped = false
+        shown = can
+    }
+    listOf(false to shown.first, true to shown.second).forEach { (forward, there) ->
+        AnimatedVisibility(there, enter = expandHorizontally(expandFrom = Alignment.Start) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()) {
+            Arrow(app, places, forward) { spot ->
+                tapped = true
+                onTap(Again(forward, spot))
+            }
+        }
+    }
+}
+
+private const val REST = 900L
 
 /** How high the buttons in the header are. */
 val KEY = 46.dp
 
 @Composable
-private fun Arrow(app: Hub, places: Places, forward: Boolean, shape: RoundedCornerShape) {
+private fun Arrow(app: Hub, places: Places, forward: Boolean, onTap: (Rect) -> Unit) {
     val can = if (forward) places.canGoForward else places.canGoBack
     val feel = touch
     val at = rememberAnchor()
     IconButton(
         if (forward) Icons.ChevronRight else Icons.ChevronLeft, if (forward) "Forward" else "Back",
-        { if (forward) app.forward() else app.back() },
-        Modifier.anchor(at), fill = look.knob, shape = shape, enabled = can, size = KEY, wide = 38.dp, iconSize = 22.dp,
+        { onTap(at.bounds); if (forward) app.forward() else app.back() },
+        Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), enabled = can, size = KEY, wide = 42.dp, iconSize = 22.dp,
         onHold = {
             feel.hold()
             app.stage.open { layer -> PlacesWindow(app, layer, at, forward) }
@@ -570,13 +634,12 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
         !linked || place.kind == Place.SETTINGS -> {}
         place.tab == Tabs.CODE -> CodeActions(app)
         place.tab == Tabs.CHAT -> {
-            IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
-            Spacer(Modifier.width(2.dp))
+            IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
             val inside = place.private
             IconButton(
                 if (inside) Icons.Cross else Icons.Private, if (inside) "Leave the private chat" else "Private chat",
                 { if (inside) app.endPrivate(place.id) else app.go(Place(Tabs.CHAT, id = Place.PRIVATE)) },
-                fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp,
+                fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp,
             )
         }
         place.tab == Tabs.IMAGES -> ImagesActions(app)

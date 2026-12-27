@@ -662,9 +662,8 @@ fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
 fun ChatActions(app: Hub, place: Place, home: Home) {
     val at = rememberAnchor()
     if (place.private) {
-        IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
-        Spacer(Modifier.width(2.dp))
-        return IconButton(Icons.Cross, "End the private chat", { endAsking(app, place.id) }, fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
+        IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
+        return IconButton(Icons.Cross, "End the private chat", { endAsking(app, place.id) }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
     }
     val remote by app.remote.collectAsStateWithLifecycle()
     val talk = talkOf(remote, place.id)
@@ -676,7 +675,7 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
         val share = (used / size.toFloat()).coerceIn(0f, 1f)
         val color = if (share >= 0.9f) look.warn else look.blueFill
         val rest = look.pressed
-        Box(Modifier.size(KEY).clip(joined(first = true, last = false)).background(look.knob).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
+        Box(Modifier.size(KEY).clip(joined(first = false, last = false)).background(look.knob).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
             Canvas(Modifier.size(30.dp)) {
                 val wide = Stroke(3.dp.toPx(), cap = StrokeCap.Butt)
                 val inset = 1.5.dp.toPx()
@@ -686,9 +685,8 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
             }
             Words("${(share * 100).roundToInt()}", style = Type.tiny.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), lines = 1)
         }
-        Spacer(Modifier.width(2.dp))
     }
-    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = used == null || size == null || size <= 0, last = true), size = KEY, iconSize = 22.dp)
+    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
 }
 
 @Composable

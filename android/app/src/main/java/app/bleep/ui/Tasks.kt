@@ -104,7 +104,7 @@ private fun clock(): (String) -> String {
 @Composable
 fun TasksActions(app: Hub) {
     val remote by app.remote.collectAsStateWithLifecycle()
-    if (remote?.mayAll == true) IconButton(Icons.Plus, "New task", { app.stage.open { TaskSheet(app, it, null) } }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 22.dp)
+    if (remote?.mayAll == true) IconButton(Icons.Plus, "New task", { app.stage.open { TaskSheet(app, it, null) } }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
 }
 
 @Composable
