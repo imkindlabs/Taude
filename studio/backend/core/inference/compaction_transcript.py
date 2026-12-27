@@ -36,8 +36,10 @@ def write(
     messages: list[dict],
     *,
     locate_cut: bool = False,
+    forgotten: Optional[list[dict]] = None,
 ) -> Optional[str]:
-    """Return the exported path, optionally annotated for the recovery prompt."""
+    """Return the exported path, optionally annotated for the recovery prompt. ``forgotten`` are those of
+    the messages that the model no longer gets: a file that has them all is left as it is."""
     if not thread_id:
         return None
     path = path_for(thread_id)
@@ -46,6 +48,9 @@ def write(
     from core.inference import cut_thought
 
     cut = cut_thought.recent(thread_id)
+    keys = None if forgotten is None or cut is not None else _keys(messages)
+    if keys is not None and _has(path, keys, messages, forgotten):
+        return path
     try:
         lines = [f"# Chat transcript ({thread_id})", ""]
         # Keep the range stable when a later fit rewrites a different subset of the branch.
@@ -82,6 +87,11 @@ def write(
                     "",
                 ]
         _replace_file(path, "\n".join(lines))
+        _written.pop(path, None)
+        if keys is not None:
+            _written[path] = (len(keys), hash(tuple(keys)), _stamp(path))
+            while len(_written) > _WRITTEN_MAX:
+                del _written[next(iter(_written))]
         if locate_cut and cut is not None:
             last = first + emitted.count("\n")
             location = f"{path} (lines {first}-{last}"
@@ -91,6 +101,36 @@ def write(
         return path
     except Exception:  # noqa: BLE001 -- the search still works without it
         return None
+
+
+# What the file of a chat was last written for, and the file it became. It is the whole chat, megabytes in a
+# long one, and was written again at every step of an answer.
+_written: dict[str, tuple[int, int, Optional[tuple]]] = {}
+_WRITTEN_MAX = 32
+
+
+def _keys(messages: list[dict]) -> Optional[list[int]]:
+    from core.inference.context_window import message_key
+
+    keys = [message_key(message) for message in messages]
+    return None if None in keys else keys
+
+
+def _has(path: str, keys: list[int], messages: list[dict], forgotten: list[dict]) -> bool:
+    count, lot, stamp = _written.get(path, (0, 0, None))
+    if not count or stamp is None or stamp != _stamp(path) or lot != hash(tuple(keys[:count])):
+        return False
+    gone = {id(message) for message in forgotten}
+    return not any(id(message) in gone for message in messages[count:])
+
+
+def _stamp(path: str) -> Optional[tuple]:
+    """Changes when a tool writes to the file, or puts another one in its place."""
+    try:
+        found = os.lstat(path)
+    except OSError:
+        return None
+    return found.st_ino, found.st_size, found.st_mtime_ns
 
 
 def _replace_file(path: str, text: str) -> None:

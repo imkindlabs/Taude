@@ -842,14 +842,120 @@ def archive_turns(
     content hash; live bounds repeat copies; cancel_check is polled."""
     if not thread_id or not evicted or not enabled():
         return 0
+    from core.inference.context_window import message_key
+
     # Incognito and API-only threads are skipped (see can_archive); compacted chats are always persisted.
     if not can_archive(thread_id):
         logger.debug("conversation_archive.skipped_unpersisted_thread thread_id=%s", thread_id)
         return 0
+    # Kept of one branch only: on another the same turns have other places, and other copies.
+    path = [message_key(message) for message in branch or ()]
+    seen = _PutAway.of(thread_id, path) if path and None not in path else None
+    keys = [message_key(message) for message in evicted] if seen else []
+    start = seen.of_these(evicted, keys) if seen else 0
+    if start and start == len(keys):
+        return 0
     # A request's own compaction goes first and stays marked busy: another slot's stream ending must not
     # restart the gap worker under it. Only a stream's end restarts it, so none starts before this stream.
+    outcome: dict = {}
     with _busy(restart = False):
-        return _archive_turns(thread_id, evicted, live, branch, cancel_check)
+        written = _archive_turns(thread_id, evicted[start:], live, branch, cancel_check, outcome)
+    if seen:
+        seen.note(path, keys, start, outcome)
+    return written
+
+
+class _PutAway:
+    """The turns of one chat that are known to be in its archive. Each step of an answer drops the same old
+    turns again, and looking them all up read the whole chat from the database every time: many seconds in a
+    long one. Holds while the chat only gets longer, and while nobody else changes its archive."""
+
+    _chats: "OrderedDict[str, _PutAway]" = OrderedDict()
+    _lock = threading.Lock()
+    _MAX_CHATS = 8
+    # A step can ask for the turns a summary stands for, for those after them, and for both at once.
+    _MAX_LISTS = 4
+    # Turns kept by their words alone are tried again after this long: the model for the rest may be there now.
+    _WORDS_ONLY_S = 600.0
+
+    def __init__(self, thread_id: str, archive: tuple) -> None:
+        self.thread_id = thread_id
+        self.archive = archive
+        # The branch as far as these turns go: what comes after them may still change.
+        self.messages = 0
+        self.branch = hash(())
+        # Of the turns that start with this message: how many, the lot of them, and until when it holds.
+        self.lists: "OrderedDict[int, tuple[int, int, float]]" = OrderedDict()
+
+    @classmethod
+    def of(cls, thread_id: str, path: list[int]) -> "Optional[_PutAway]":
+        archive = _archive_state(thread_id)
+        if archive is None:
+            return None
+        with cls._lock:
+            seen = cls._chats.get(thread_id)
+            if (
+                seen is None
+                or seen.archive != archive
+                or seen.branch != hash(tuple(path[: seen.messages]))
+            ):
+                seen = cls._chats[thread_id] = cls(thread_id, archive)
+            cls._chats.move_to_end(thread_id)
+            while len(cls._chats) > cls._MAX_CHATS:
+                cls._chats.popitem(last = False)
+            return seen
+
+    def of_these(self, evicted: list[dict], keys: list[Optional[int]]) -> int:
+        """How many of ``evicted`` are there: all that were asked for last time, or none."""
+        with self._lock:
+            count, lot, until = self.lists.get(keys[0], (0, 0, 0.0))
+        if not count or time.monotonic() > until or hash(tuple(keys[:count])) != lot:
+            return 0
+        if count < len(evicted):
+            # A turn that has grown since is looked up as a whole.
+            first = evicted[count]
+            if first.get("role") != "user" and not first.get("tool_calls"):
+                return 0
+        return count
+
+    def note(self, path: list[int], keys: list[Optional[int]], before: int, outcome: dict) -> None:
+        archive = _archive_state(self.thread_id)
+        # A turn is not told apart from its copy here, so as far as the last one of them.
+        last = next((n for n in range(len(path), 0, -1) if path[n - 1] == keys[-1]), len(path))
+        with self._lock:
+            if archive is None:
+                self.lists.clear()
+                return
+            self.archive = archive
+            self.messages = max(self.messages, last)
+            self.branch = hash(tuple(path[: self.messages]))
+            if not outcome.get("complete") or None in keys:
+                return
+            until = self.lists[keys[0]][2] if before and keys[0] in self.lists else float("inf")
+            if outcome.get("words_only"):
+                until = min(until, time.monotonic() + self._WORDS_ONLY_S)
+            self.lists[keys[0]] = (len(keys), hash(tuple(keys)), until)
+            self.lists.move_to_end(keys[0])
+            while len(self.lists) > self._MAX_LISTS:
+                self.lists.popitem(last = False)
+
+
+def _archive_state(thread_id: str) -> Optional[tuple]:
+    """Changes when a turn is written, removed or indexed anew, here or elsewhere."""
+    conn = None
+    try:
+        conn = rag_db.get_connection()
+        row = conn.execute(
+            "SELECT COUNT(*), MAX(rowid) FROM documents WHERE scope=?",
+            (store.conversation_archive_scope(thread_id),),
+        ).fetchone()
+        model = config.effective_embedding_model()
+        return store._db_file(conn), tuple(row), embeddings.embedding_identity(model)
+    except Exception:  # noqa: BLE001 -- without it every turn is looked up, as before
+        return None
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _message_key(message: dict) -> str:
@@ -919,7 +1025,9 @@ def _archive_turns(
     live: Optional[list[dict]],
     branch: Optional[list[dict]],
     cancel_check: Optional[Callable[[], bool]],
+    outcome: dict,
 ) -> int:
+    """``outcome["complete"]``: every one of these turns is in the archive now."""
     # Track the turn's span separately: _archivable may drop messages, and the branch check needs it.
     superseded = []
     groups = [
@@ -928,9 +1036,10 @@ def _archive_turns(
         if (archivable := _archivable(group))
     ]
     if not groups:
+        outcome["complete"] = True
         return 0
     try:
-        return _archive_groups(thread_id, groups, live, branch, cancel_check)
+        return _archive_groups(thread_id, groups, live, branch, cancel_check, outcome)
     finally:
         if superseded:
             _retire_superseded(thread_id, superseded, branch or live)
@@ -974,7 +1083,9 @@ def _archive_groups(
     live: Optional[list[dict]],
     branch: Optional[list[dict]],
     cancel_check: Optional[Callable[[], bool]],
+    outcome: Optional[dict] = None,
 ) -> int:
+    outcome = {} if outcome is None else outcome
     model = config.effective_embedding_model()
     scope = store.conversation_archive_scope(thread_id)
     # Conversation order from the persisted thread, not arrival order (`_transcript_positions`).
@@ -984,6 +1095,7 @@ def _archive_groups(
     written = 0
     # Only an embedder failure falls back to keyword copies; a failing store would refuse those too.
     dense_failed = False
+    needs_download = False
     embedded = False
     embed_error = None
     conn = None
@@ -1050,6 +1162,7 @@ def _archive_groups(
                 snapshots.append(hits)
                 collected += need
         if not pending:
+            outcome["complete"] = not skipped
             return 0
 
         if cancel_check is not None and cancel_check():
@@ -1244,9 +1357,10 @@ def _archive_groups(
                 globals()["_INGEST_FAILED"] = False
         if embed_error is not None:
             raise embed_error
+        outcome["complete"] = len(complete) == len(needs) and not skipped
     except embeddings.EmbeddingModelDownloadRequiredError as exc:
         globals()["_INGEST_FAILED"] = True
-        dense_failed = True
+        dense_failed = needs_download = True
         _log_embedder_pending(model, exc)
     except Exception as exc:
         # Failing to archive must not raise; what was written before the failure stays searchable.
@@ -1271,6 +1385,7 @@ def _archive_groups(
             live_positions,
             cancel_check,
             replace_clipped = replace_clipped,
+            outcome = outcome if needs_download else {},
         )
 
     # Re-check after commit: a concurrent delete sweep could strand deleted content. Delete drops rows first, sweeps archives last, so either order converges.
@@ -1299,6 +1414,7 @@ def _archive_turns_lexically(
     cancel_check: Optional[Callable[[], bool]],
     *,
     replace_clipped: bool,
+    outcome: Optional[dict] = None,
 ) -> int:
     """Keyword-only copies of evicted turns, one per evicted occurrence (``_write_budget``); returns how many were written."""
     seat_memo, live_memo = {}, {}
@@ -1371,6 +1487,9 @@ def _archive_turns_lexically(
                 thread_id,
                 written,
             )
+        if outcome is not None:
+            outcome["complete"] = not (cancel_check is not None and cancel_check())
+            outcome["words_only"] = True
         return written
     except Exception:
         logger.warning(

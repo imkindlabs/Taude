@@ -2806,9 +2806,8 @@ def _archive_and_recall(
 
         # A refit can evict a turn still carrying a kept block: archive the client's wording.
         prefixes = _stored_recall_prefixes(thread_id)
-        gone = [
-            _without_recall(message, prefixes) for message in evicted_messages(before, conversation)
-        ]
+        forgotten = evicted_messages(before, conversation)
+        gone = [_without_recall(message, prefixes) for message in forgotten]
         if background:
             # llama.cpp only: its streams gate the idle-gap worker (`inference_running`).
             conversation_archive.note_branch(thread_id, before, cancel_check)
@@ -2829,7 +2828,9 @@ def _archive_and_recall(
         counts = {"archived_messages": archived}
         if conversation_archive.can_archive(thread_id):
             from core.inference import compaction_transcript
-            transcript = compaction_transcript.write(thread_id, branch_messages or before)
+            transcript = compaction_transcript.write(
+                thread_id, branch_messages or before, forgotten = forgotten
+            )
             if transcript:
                 conversation = compaction_transcript.link_in_block(conversation, transcript)
                 result["conversation"] = conversation

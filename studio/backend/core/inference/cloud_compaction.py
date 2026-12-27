@@ -401,6 +401,26 @@ def messages_digest(messages: list[dict]) -> str:
     return digest.hexdigest()
 
 
+# A summary covers more and more of a chat, and is looked for at each step of an answer.
+_covered_digests: dict[int, str] = {}
+
+
+def _covered_digest(messages: list[dict]) -> str:
+    from core.inference.context_window import message_key
+
+    keys = [message_key(message) for message in messages]
+    if None in keys:
+        return messages_digest(messages)
+    key = hash(tuple(keys))
+    digest = _covered_digests.get(key)
+    if digest is None:
+        digest = messages_digest(messages)
+        while len(_covered_digests) >= 64:
+            _covered_digests.pop(next(iter(_covered_digests)), None)
+        _covered_digests[key] = digest
+    return digest
+
+
 def render_transcript(messages: list[dict]) -> str:
     lines = []
     for message in messages:
@@ -821,7 +841,7 @@ def stored_summary(
         if covered <= 0 or covered >= len(body):
             continue
         if covered not in digests:
-            digests[covered] = messages_digest(body[:covered])
+            digests[covered] = _covered_digest(body[:covered])
         if digests[covered] == record.get("covered_digest"):
             return record
     return None

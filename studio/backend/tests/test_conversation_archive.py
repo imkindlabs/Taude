@@ -5571,9 +5571,12 @@ def test_direct_web_read_tail_is_searchable_after_rearchiving(
 
     if full_copy_first:
         assert conversation_archive.archive_turns(THREAD, group, branch = group) == 1
+    # An older version of the program, and then this one again: each starts with nothing in mind.
+    conversation_archive._PutAway._chats.clear()
     with monkeypatch.context() as old_archive:
         old_archive.setattr(conversation_archive, "_is_direct_web_read", lambda _args: False)
         assert conversation_archive.archive_turns(THREAD, group, branch = group) == 1
+    conversation_archive._PutAway._chats.clear()
     assert conversation_archive.archive_turns(THREAD, group, branch = group) == (not full_copy_first)
     assert conversation_archive.archive_turns(THREAD, group, branch = group) == 0
 
