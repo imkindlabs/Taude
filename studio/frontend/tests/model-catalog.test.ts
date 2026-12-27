@@ -20,6 +20,7 @@ const {
   getExternalReasoningCapabilities,
   getPublishedExternalMaxOutputTokens,
   reasoningFieldsAfterCatalogRefresh,
+  servedThoughtDefaults,
 } = await import("../src/features/chat/provider-capabilities.ts");
 const {
   isGeminiApiProviderType,
@@ -521,4 +522,19 @@ test("Vertex is the Gemini API for replay and stop handling", () => {
   assert.equal(externalStopWindow("vertex", vertex), Number.POSITIVE_INFINITY);
   assert.equal(externalStopWindow("gemini", "https://generativelanguage.googleapis.com/v1beta"), Number.POSITIVE_INFINITY);
   assert.equal(externalStopWindow("gemini", "https://litellm.example/v1"), null);
+});
+
+test("a llama.cpp server's own default for earlier thoughts is followed, and only that server's", () => {
+  const home = { id: "home", baseUrl: "http://127.0.0.1:8080/v1" };
+  const key = (connection: typeof home) => JSON.stringify(["llama_cpp", connection.id, connection.baseUrl]);
+  const model = (keeps?: boolean) => ({ id: "qwen", reasoning: { supported_efforts: ["low"], keeps_thoughts: keeps } });
+  setProviderModelCatalog(key(home), [model(true)]);
+  const keeps = (type: string, connection?: typeof home | null) =>
+    servedThoughtDefaults(type, "Qwen", connection).preserve_thinking_default;
+  assert.equal(keeps("llama_cpp", home), true);
+  assert.equal(keeps("llama_cpp", { ...home, id: "other" }), false);
+  assert.equal(keeps("llama_cpp", null), false);
+  assert.equal(keeps("openai", home), false);
+  setProviderModelCatalog(key(home), [model(false)]);
+  assert.equal(keeps("llama_cpp", home), false);
 });

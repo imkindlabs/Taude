@@ -3533,8 +3533,9 @@ def _single_text(content: Any) -> Optional[str]:
 
 
 @functools.lru_cache(maxsize = 8)
-def _template_replays_past_thought(template: str, preserve_thinking: bool) -> bool:
-    """Whether a past non-tool turn's reasoning reaches the render; Gemma 4 keeps only tool-call turns'."""
+def _template_replays_past_thought(template: str, preserve_thinking: Optional[bool]) -> bool:
+    """Whether a past non-tool turn's reasoning reaches the render; Gemma 4 keeps only tool-call turns'.
+    None leaves it to the template."""
     from core.inference.chat_template_helpers import compile_runtime_chat_template
 
     marker = "unsloth-promoted-thought-probe"
@@ -3548,7 +3549,7 @@ def _template_replays_past_thought(template: str, preserve_thinking: bool) -> bo
             messages = messages,
             add_generation_prompt = True,
             enable_thinking = True,
-            preserve_thinking = preserve_thinking,
+            **({} if preserve_thinking is None else {"preserve_thinking": preserve_thinking}),
         )
     except Exception:
         return False

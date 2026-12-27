@@ -492,6 +492,7 @@ class ProviderModelReasoningInfo(BaseModel):
     mandatory: bool = False
     default_effort: Optional[str] = None
     default_enabled: Optional[bool] = None
+    keeps_thoughts: Optional[bool] = None
 
 
 class ProviderSpeechModelInfo(BaseModel):

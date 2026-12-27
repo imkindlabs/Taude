@@ -297,6 +297,7 @@ import {
   externalReasoningTakesEffort,
   getExternalReasoningCapabilities,
   providerSupportsPreserveThinking,
+  servedThoughtDefaults,
   getProviderCapabilities,
   kimiSearchExcludesThinking,
   modelCatalogVersion,
@@ -3747,9 +3748,9 @@ export function ChatPage({
           : true
         : adoptedThinking,
       supportsPreserveThinking: providerSupportsPreserveThinking(provider?.providerType),
-      preserveThinking: resolvePreserveThinkingOnLoad({
-        supports_preserve_thinking: providerSupportsPreserveThinking(provider?.providerType),
-      }),
+      preserveThinking: resolvePreserveThinkingOnLoad(
+        servedThoughtDefaults(provider?.providerType, selection.modelId, provider),
+      ),
       supportsTools: supportsStudioToolsHere,
       deepResearchEnabled: resolveToolsEnabledOnLoad(supportsStudioToolsHere)
         .deepResearchEnabled,
@@ -3869,6 +3870,11 @@ export function ChatPage({
         reasoningConfig: provider?.reasoningConfig,
       },
     );
+    useChatRuntimeStore.setState({
+      preserveThinking: resolvePreserveThinkingOnLoad(
+        servedThoughtDefaults(provider?.providerType, selection.modelId, provider),
+      ),
+    });
     useChatRuntimeStore.setState(
       reasoningFieldsAfterCatalogRefresh(
         useChatRuntimeStore.getState(),
@@ -4842,9 +4848,9 @@ export function ChatPage({
               : true
             : adoptedThinking,
           supportsPreserveThinking: providerSupportsPreserveThinking(selectedProvider?.providerType),
-          preserveThinking: resolvePreserveThinkingOnLoad({
-            supports_preserve_thinking: providerSupportsPreserveThinking(selectedProvider?.providerType),
-          }),
+          preserveThinking: resolvePreserveThinkingOnLoad(
+            servedThoughtDefaults(selectedProvider?.providerType, selectedExternal?.modelId, selectedProvider),
+          ),
           supportsTools: supportsStudioToolsHere,
           supportsBuiltinWebSearch,
           supportsBuiltinCodeExecution,

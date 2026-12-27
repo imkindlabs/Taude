@@ -240,7 +240,7 @@ test("a llama.cpp model still loading when Studio opened gets its thinking contr
     asked += 1;
     return loading
       ? new Response("{}", { status: 502 })
-      : Response.json([{ id: model, reasoning: { supported_efforts: ["low", "high"] } }]);
+      : Response.json([{ id: model, reasoning: { supported_efforts: ["low", "high"], keeps_thoughts: false } }]);
   }) as typeof fetch;
   const open = async (now: number) => {
     ensureServedModelControls(`external::late::${model}`, now);

@@ -1024,7 +1024,18 @@ def _served_reasoning(served_template: str, model: str) -> Optional[dict[str, An
         "default_effort": "none"
         if off and default == off
         else default or flags["reasoning_effort_default"],
+        "keeps_thoughts": _keeps_thoughts(served_template, flags),
     }
+
+
+def _keeps_thoughts(served_template: str, flags: dict[str, Any]) -> bool:
+    """Whether earlier thoughts stay in the prompt unless somebody says otherwise. Dropping them makes the
+    server read everything after the first one again, for each new message."""
+    from core.inference.llama_cpp import _template_replays_past_thought
+
+    if not flags["supports_preserve_thinking"]:
+        return False
+    return bool(flags["preserve_thinking_default"]) or _template_replays_past_thought(served_template, None)
 
 
 def _resident_model_ids(models: list[dict[str, Any]]) -> list[str]:

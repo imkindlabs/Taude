@@ -92,6 +92,8 @@ export interface ProviderModelReasoningInfo {
   mandatory?: boolean | null;
   default_effort?: string | null;
   default_enabled?: boolean | null;
+  /** Only for the user's own llama.cpp server: its template keeps earlier thoughts by itself. */
+  keeps_thoughts?: boolean | null;
 }
 
 export interface ProviderModelCapabilityInfo {

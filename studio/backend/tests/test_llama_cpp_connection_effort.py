@@ -293,3 +293,25 @@ def test_discovery_does_not_reload_an_evicted_model_or_cache_a_miss_for_chat():
 
         _run(go)
     assert queries == [{"model": ["a"], "autoload": ["false"]}, {"model": ["a"]}]
+
+
+KEEPS = (
+    "{%- set preserve_thinking = preserve_thinking | default(true) -%}"
+    "{%- for message in messages -%}{%- if message.reasoning_content and preserve_thinking -%}"
+    "<think>{{ message.reasoning_content }}</think>{%- endif -%}{{ message.content }}{%- endfor -%}"
+    "{%- if enable_thinking -%}<think>{%- endif -%}"
+)
+
+
+@pytest.mark.parametrize(
+    ("template", "model", "keeps"),
+    [
+        (KEEPS, "house-model", True),
+        (KEEPS.replace("default(true)", "default(false)"), "house-model", False),
+        # As for a model that is loaded here: this family does better with its thoughts.
+        (KEEPS.replace("default(true)", "default(false)"), "Qwen4-35B-A3B", True),
+        (PLAIN_TEMPLATE, "Qwen4-35B-A3B", False),
+    ],
+)
+def test_a_served_model_says_whether_it_keeps_its_thoughts(template, model, keeps):
+    assert ep_mod._served_reasoning(template, model)["keeps_thoughts"] is keeps

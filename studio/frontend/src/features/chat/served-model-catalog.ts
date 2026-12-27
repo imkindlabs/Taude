@@ -41,7 +41,8 @@ export function ensureServedModelControls(
   const { providers, connectionsEnabled } = useExternalProvidersStore.getState();
   const provider = connectionsEnabled && providers.find((p) => p.id === selection.providerId);
   if (!provider || provider.providerType !== "llama_cpp") return;
-  if (resolveModelCatalogEntry("llama_cpp", selection.modelId, provider)) return;
+  const known = resolveModelCatalogEntry("llama_cpp", selection.modelId, provider);
+  if (known && !(known.reasoning && known.keepsThoughts === undefined)) return;
   if (now - (askedAt.get(provider.id) ?? Number.NEGATIVE_INFINITY) < RETRY_MS) return;
   askedAt.set(provider.id, now);
   void refreshServedModelCatalog(provider);

@@ -1627,6 +1627,20 @@ export function providerModelReplaysReasoning(
   );
 }
 
+/** What a connected server says about earlier thoughts, in the form a loaded model says it. */
+export function servedThoughtDefaults(
+  providerType: string | null | undefined,
+  modelId: string | null | undefined,
+  connection?: { id?: string; baseUrl?: string | null } | null,
+): { supports_preserve_thinking: boolean; preserve_thinking_default: boolean } {
+  return {
+    supports_preserve_thinking: providerSupportsPreserveThinking(providerType),
+    preserve_thinking_default:
+      providerType === "llama_cpp" &&
+      resolveModelCatalogEntry(providerType, modelId, connection ?? undefined)?.keepsThoughts === true,
+  };
+}
+
 /** Sent as a llama-server / vLLM template kwarg, so the model's template must still read it. */
 export function providerSupportsPreserveThinking(
   providerType: string | null | undefined,
