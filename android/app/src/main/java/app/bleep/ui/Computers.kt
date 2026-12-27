@@ -133,7 +133,7 @@ fun ComputerPage(app: Hub) {
                         style = Type.row, lines = 2,
                     )
                     val context = running?.context?.takeIf { load == null }
-                    Words(if (load != null) "This can take a minute" else if (context != null) "Holds ${thousands(context)} tokens of a chat" else if (running?.id != null) "Ready" else "Start one below", style = Type.note, color = look.soft)
+                    Words(if (load != null) "This can take a minute" else if (context != null) "Holds ${thousands(context)} tokens of a chat" else if (running?.id != null) "Ready" else if (models.models.any { it.from == null }) "Start one below" else "Download one on your computer to start it from here", style = Type.note, color = look.soft)
                 }
                 if (running?.id != null && source.mayAll && load == null) WideButton("Stop", {
                     app.stage.open { Question(it, "Stop the model?", "It frees the computer's memory. Chats that are going on stop too.", "Stop", { app.act { source.unload() } }) }

@@ -719,12 +719,12 @@ async def voice(
         )
     engine, model = choice
     # Called directly, so nobody else fills in what the address line and the headers would carry.
-    result = await transcribe_audio_raw(
+    answer = await transcribe_audio_raw(
         request, model = model, engine = engine, language = language, current_subject = current_subject,
         title = "Recording", context_length = 0, vocabulary = None,
     )
-    result = result if isinstance(result, dict) else getattr(result, "model_dump", dict)()
-    return {"text": str(result.get("text") or "")}
+    heard = json.loads(answer.body) if isinstance(answer, Response) else answer
+    return {"text": str(heard.get("text") or "")}
 
 
 assert set(access.LEVELS) == {"watch", "chat", "full"}

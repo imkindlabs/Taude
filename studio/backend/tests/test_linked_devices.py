@@ -812,13 +812,14 @@ def test_routes_called_directly_get_every_value(monkeypatch):
     import inspect
 
     from fastapi.params import Param
+    from fastapi.responses import JSONResponse
     from routes import inference, linked_devices
 
     given = {}
 
     async def hears(request, **values):
         given.update(values)
-        return {"text": "hello"}
+        return JSONResponse({"text": "hello", "language": None})
 
     wanted = {
         name for name, value in inspect.signature(inference.transcribe_audio_raw).parameters.items()
