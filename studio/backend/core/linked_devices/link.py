@@ -12,7 +12,7 @@ import socket
 import threading
 from typing import Any, Optional
 
-from core.linked_devices.gate import DeviceGate
+from core.linked_devices.gate import DeviceGate, cut
 from loggers import get_logger
 
 logger = get_logger(__name__)
@@ -25,7 +25,7 @@ _TUNNEL_SECONDS = 60.0
 _MOVED_SECONDS = 20.0
 
 _lock = threading.RLock()
-_servers: dict[str, tuple[Any, Any, tuple]] = {}
+_servers: dict[str, tuple[Any, Any, tuple, DeviceGate]] = {}
 _port: Optional[int] = None
 _addresses: list[str] = []
 _wanted: list[str] = []
@@ -95,7 +95,7 @@ def _serve(app: Any, loop: Any, name: str, gate: DeviceGate, sockets: list) -> N
         for sock in sockets:
             sock.close()
         raise RuntimeError("listener_start_failed")
-    _servers[name] = (server, future, tuple(sockets))
+    _servers[name] = (server, future, tuple(sockets), gate)
 
 
 def _bind(addresses: list[str]) -> tuple[list, list[str], int]:
@@ -153,8 +153,10 @@ def _stop_server(name: str) -> None:
     held = _servers.pop(name, None)
     if held is None:
         return
-    server, _future, sockets = held
+    server, _future, sockets, door = held
     server.should_exit = True
+    # A server that stops still waits for what it is answering, and a phone listens for hours.
+    cut(door = door)
     for sock in sockets:
         try:
             sock.close()

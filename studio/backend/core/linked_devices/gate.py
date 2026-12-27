@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 import time
 from collections import OrderedDict
+from contextlib import contextmanager
 from datetime import timedelta
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any, Awaitable, Callable, Iterator, Optional
 from urllib.parse import urlsplit
 
 from core.linked_devices import access, box, pairing
@@ -26,6 +28,7 @@ logger = get_logger(__name__)
 
 PATH = "/b/1"
 DEVICE_STATE = "linked_device"
+LINE_STATE = "linked_device_line"
 CLOCK_MS = 10 * 60 * 1000
 MAX_BODY_BYTES = 200 * 1024 * 1024
 _SEEN_MAX = 50_000
@@ -58,6 +61,70 @@ class _Seen:
 
 class _Refused(Exception):
     pass
+
+
+class Line:
+    """One request being answered. The list and an open chat each stay open for hours."""
+
+    def __init__(self, device_id: str, door: "DeviceGate") -> None:
+        self.device_id = device_id
+        self.door = door
+        self.listens = False
+        self.cut = False
+        self._loop = asyncio.get_running_loop()
+        self._work: Optional[asyncio.Task] = None
+
+    async def run(self, work: Awaitable[None]) -> None:
+        self._work = asyncio.ensure_future(work)
+        if self.cut:
+            self._work.cancel()
+        await self._work
+
+    def end(self) -> None:
+        def stop() -> None:
+            self.cut = True
+            if self._work is not None:
+                self._work.cancel()
+
+        try:
+            self._loop.call_soon_threadsafe(stop)
+        except RuntimeError:
+            pass  # The loop is gone, and its lines with it.
+
+
+_lines: set[Line] = set()
+_lines_lock = threading.Lock()
+
+
+@contextmanager
+def _line(device_id: str, door: "DeviceGate") -> Iterator[Line]:
+    line = Line(device_id, door)
+    with _lines_lock:
+        _lines.add(line)
+    try:
+        yield line
+    finally:
+        with _lines_lock:
+            _lines.discard(line)
+
+
+def cut(
+    device_id: Optional[str] = None, *, door: Optional["DeviceGate"] = None,
+    listening: bool = False, but: Optional[Line] = None,
+) -> int:
+    """End what is being answered now, for one device or at one door: a missing key only stops what comes next.
+    *listening* leaves out everything but the live lines, which the device opens again by itself."""
+    with _lines_lock:
+        found = [
+            line for line in _lines
+            if line is not but
+            and (device_id is None or line.device_id == device_id)
+            and (door is None or line.door is door)
+            and (line.listens or not listening)
+        ]
+    for line in found:
+        line.end()
+    return len(found)
 
 
 class _Asked:
@@ -159,6 +226,16 @@ class _Answer:
         await self.data(json.dumps(body).encode())
         await self.end()
 
+    async def cut_off(self) -> None:
+        """No END frame: the device sees that this was not the end, asks again, and hears nothing."""
+        if not self._started:
+            await _nothing(self._send)
+            return
+        try:
+            await asyncio.wait_for(self._write(b"", more = False), 2)
+        except asyncio.TimeoutError:
+            pass  # It does not read any more. Leaving closes the connection.
+
     async def _write(self, data: bytes, more: bool = True) -> None:
         await self._send({"type": "http.response.body", "body": data, "more_body": more})
 
@@ -200,6 +277,19 @@ class DeviceGate:
             return
         try:
             device_id, salt, first, more = await self._header(receive)
+        except (box.BoxError, _Refused, ValueError):
+            await asyncio.sleep(_WRONG_PAUSE_SECONDS)
+            await _nothing(send)
+            return
+        # Known before its key is looked up, so a device removed in between is either refused or cut.
+        with _line(device_id.hex(), self) as line:
+            await self._answer(line, device_id, salt, first, more, scope, receive, send)
+
+    async def _answer(
+        self, line: Line, device_id: bytes, salt: bytes, first: bytes, more: bool, scope: dict,
+        receive: Receive, send: Send,
+    ) -> None:
+        try:
             key, device, linking = await asyncio.to_thread(self._holder, device_id)
             opener = box.Opener(box.ask_key(key, salt))
             asked = _Asked(receive, opener, list(opener.feed(first)), more)
@@ -222,7 +312,7 @@ class DeviceGate:
             await self._link(linking, asked, answer)
             return
         assert device is not None
-        await self._forward(device, asked, answer, scope)
+        await self._forward(line, device, asked, answer, scope)
 
     @staticmethod
     async def _header(receive: Receive) -> tuple[bytes, bytes, bytes, bool]:
@@ -294,7 +384,9 @@ class DeviceGate:
 
         await answer.say(200, {**given, **await asyncio.to_thread(line.told_to_device)})
 
-    async def _forward(self, device: dict, asked: _Asked, answer: _Answer, outer: dict) -> None:
+    async def _forward(
+        self, line: Line, device: dict, asked: _Asked, answer: _Answer, outer: dict
+    ) -> None:
         method, target = str(asked.head.get("m") or ""), str(asked.head.get("p") or "")
         split = urlsplit(target)
         if not target.startswith("/") or split.scheme or split.netloc:
@@ -306,10 +398,12 @@ class DeviceGate:
             await answer.say(403, {"code": "not_allowed", "needs": needed})
             return
         scope = _inner_scope(device, method, split, asked.head, outer, self.app)
-        await _run(self.app, scope, asked, answer)
+        scope["state"][LINE_STATE] = line
+        line.listens = split.path.endswith("/live")
+        await _run(self.app, scope, line, asked, answer)
 
 
-async def _run(app: Any, scope: dict, asked: _Asked, answer: _Answer) -> None:
+async def _run(app: Any, scope: dict, line: Line, asked: _Asked, answer: _Answer) -> None:
     started = False
     ended = False
 
@@ -330,7 +424,11 @@ async def _run(app: Any, scope: dict, asked: _Asked, answer: _Answer) -> None:
                 await answer.end()
 
     try:
-        await app(scope, asked.body, send)
+        await line.run(app(scope, asked.body, send))
+    except asyncio.CancelledError:
+        if not line.cut:
+            raise
+        await answer.cut_off()
     except Exception:
         logger.exception("A linked device's request failed")
         if not started:

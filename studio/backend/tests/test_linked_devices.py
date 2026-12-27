@@ -7,10 +7,12 @@ import asyncio
 import base64
 import json
 import time
+from types import SimpleNamespace
 
 import pytest
 
 from core.linked_devices import access, box, folding, gate, link, pairing, queue, short, turns, view
+from routes import linked_devices as linked_routes
 from storage import linked_devices_db as devices
 
 ASK_KEY = "735106a538c7ae52724f3121e051b15622c8154029921ee841ce0061d638f125"
@@ -198,6 +200,133 @@ def test_everyone_else_gets_the_same_empty_answer(linked):
     assert answers == {(404, b"")}
     devices.remove(device["id"])
     assert call(door, phone.ask("GET", "/api/linked/me")[1]) == (404, b"")
+
+
+async def _open_line(door, phone, path = "/api/linked/live"):
+    """A phone that listens: what it was sent so far, and the task that ends when the line does."""
+    salt, body = phone.ask("GET", path)
+    asked, sent, heard = [{"type": "http.request", "body": body, "more_body": False}], [], asyncio.Event()
+
+    async def receive():
+        if asked:
+            return asked.pop()
+        await asyncio.Event().wait()
+
+    async def send(message):
+        sent.append(message)
+        if len(sent) >= 3:
+            heard.set()
+
+    scope = {"type": "http", "method": "POST", "path": gate.PATH, "headers": [], "query_string": b""}
+    task = asyncio.create_task(door(scope, receive, send))
+    await asyncio.wait_for(heard.wait(), 5)
+    return salt, sent, task
+
+
+async def _talks_on(_scope, receive, send):
+    """Stands in for a live line: it never ends by itself."""
+    await receive()
+    await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/x-ndjson")]})
+    while True:
+        await send({"type": "http.response.body", "body": b"{}\n", "more_body": True})
+        await asyncio.sleep(0.01)
+
+
+def _was_cut(phone, salt, sent):
+    # The connection ends properly, but without the seal's own last frame: the phone knows it was not the end.
+    assert sent[-1] == {"type": "http.response.body", "body": b"", "more_body": False}
+    status, _body, ended = phone.read(salt, b"".join(m.get("body", b"") for m in sent[1:]))
+    return status == 200 and not ended
+
+
+def test_a_removed_phone_hears_nothing_more_on_an_open_line(linked, monkeypatch):
+    phone, device = linked()
+    other, _other = linked()
+    door = gate.DeviceGate(_talks_on)
+    monkeypatch.setattr(linked_routes.private, "end_all", lambda _device: None)
+
+    async def go():
+        salt, sent, line = await _open_line(door, phone)
+        away = await _open_line(door.via("away"), phone, "/api/linked/threads/t/live")
+        _salt, _sent, kept = await _open_line(door, other)
+        await linked_routes.remove_device(device["id"], owner = "unsloth")
+        await asyncio.wait_for(asyncio.gather(line, away[2]), 2)
+        assert _was_cut(phone, salt, sent) and _was_cut(phone, away[0], away[1])
+        assert not kept.done()
+        kept.cancel()
+        await asyncio.gather(kept, return_exceptions = True)
+
+    asyncio.run(go())
+    assert call(door, phone.ask("GET", "/api/linked/live")[1]) == (404, b"")
+    assert not gate._lines
+
+
+def test_switching_the_line_off_ends_what_is_open(linked, monkeypatch):
+    phone, _device = linked()
+    door, away = gate.DeviceGate(_talks_on), gate.DeviceGate(_talks_on).via("away")
+    server = SimpleNamespace(should_exit = False)
+    monkeypatch.setitem(link._servers, "wifi", (server, None, (), door))
+
+    async def go():
+        salt, sent, line = await _open_line(door, phone)
+        _salt, _sent, kept = await _open_line(away, phone)
+        await asyncio.to_thread(link._stop_server, "wifi")
+        await asyncio.wait_for(line, 2)
+        assert server.should_exit and _was_cut(phone, salt, sent) and not kept.done()
+        kept.cancel()
+        await asyncio.gather(kept, return_exceptions = True)
+
+    asyncio.run(go())
+
+
+def test_another_level_only_makes_the_live_lines_start_over(linked):
+    phone, device = linked()
+    door = gate.DeviceGate(_talks_on)
+
+    async def go():
+        salt, sent, line = await _open_line(door, phone)
+        _salt, _sent, working = await _open_line(door, phone, "/api/linked/models")
+        await asyncio.to_thread(linked_routes.change_device, device["id"], linked_routes.DeviceChange(level = "watch"), "unsloth")
+        await asyncio.wait_for(line, 2)
+        assert _was_cut(phone, salt, sent) and not working.done()
+        await asyncio.to_thread(linked_routes.change_device, device["id"], linked_routes.DeviceChange(name = "Mine"), "unsloth")
+        await asyncio.sleep(0.05)
+        assert not working.done()
+        working.cancel()
+        await asyncio.gather(working, return_exceptions = True)
+
+    asyncio.run(go())
+
+
+def test_a_phone_that_unlinks_itself_is_answered(linked, monkeypatch):
+    phone, device = linked()
+    monkeypatch.setattr(linked_routes.private, "end_all", lambda _device: None)
+
+    async def app(scope, receive, send):
+        if scope["path"].endswith("/live"):
+            return await _talks_on(scope, receive, send)
+        given = await linked_routes.unlink_me(linked_routes.Request(scope), device)
+        await given(scope, receive, send)
+
+    door = gate.DeviceGate(app)
+
+    async def go():
+        _salt, _sent, line = await _open_line(door, phone)
+        salt, body = phone.ask("DELETE", "/api/linked/me")
+        asked, sent = [{"type": "http.request", "body": body, "more_body": False}], []
+
+        async def receive():
+            return asked.pop() if asked else {"type": "http.disconnect"}
+
+        async def send(message):
+            sent.append(message)
+
+        await door({"type": "http", "method": "POST", "path": gate.PATH, "headers": [], "query_string": b""}, receive, send)
+        await asyncio.wait_for(line, 2)
+        return phone.read(salt, b"".join(m.get("body", b"") for m in sent[1:]))
+
+    status, _body, ended = asyncio.run(go())
+    assert (status, ended) == (204, True)
 
 
 def test_a_recorded_request_does_not_work_twice(linked):
@@ -951,7 +1080,7 @@ def test_an_idle_line_is_let_go_by_the_phone_first(monkeypatch):
     monkeypatch.setattr(link, "_servers", {})
     try:
         link._serve(app, loop, "test", app, [door])
-        server, future, _ = link._servers["test"]
+        server, future, *_ = link._servers["test"]
         kept = server.config.timeout_keep_alive
         server.should_exit = True
         future.result(10)

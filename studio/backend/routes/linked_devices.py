@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, link, machine, overview, pairing, private, queue, short, turns, view
+from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, short, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -126,14 +126,22 @@ def change_device(
 ) -> dict:
     if not devices.update(device_id, name = body.name, level = body.level):
         raise HTTPException(status_code = 404, detail = "This device is no longer linked.")
+    if body.level is not None:
+        # It asks what it may do whenever it opens its live line.
+        gate.cut(device_id, listening = True)
     logger.info("linked_devices.changed subject=%s level=%s", owner, body.level)
     return _shown(devices.get(device_id) or {})
 
 
+async def _unlink(device_id: str, but: Optional[gate.Line] = None) -> None:
+    await asyncio.to_thread(devices.remove, device_id)
+    gate.cut(device_id, but = but)
+    private.end_all(device_id)
+
+
 @owner_router.delete("/{device_id}", status_code = 204)
 async def remove_device(device_id: str, owner: str = Depends(_owner_at_the_computer)) -> Response:
-    await asyncio.to_thread(devices.remove, device_id)
-    private.end_all(device_id)
+    await _unlink(device_id)
     logger.info("linked_devices.removed subject=%s", owner)
     return Response(status_code = 204)
 
@@ -194,9 +202,9 @@ def rename_me(body: RenameRequest, device: dict = Depends(_this_device)) -> dict
 
 
 @device_router.delete("/me", status_code = 204)
-async def unlink_me(device: dict = Depends(_this_device)) -> Response:
-    await asyncio.to_thread(devices.remove, device["id"])
-    private.end_all(device["id"])
+async def unlink_me(request: Request, device: dict = Depends(_this_device)) -> Response:
+    # Its own question still gets its answer.
+    await _unlink(device["id"], but = request.scope["state"].get(gate.LINE_STATE))
     return Response(status_code = 204)
 
 
