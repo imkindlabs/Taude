@@ -17,6 +17,7 @@ from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.inference.tool_budget import DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE, UNLIMITED_TOOL_CALLS
 from core.linked_devices import efforts
 from core.linked_devices.folding import with_folded
 from core.linked_devices.view import QUOTES_TAG, REWIND, is_file, rewind_note
@@ -443,6 +444,15 @@ def _wants_skill_tools(
     return []
 
 
+def _call_limit(settings: dict, project: Optional[dict]) -> int:
+    """As in the window (features/chat/utils/tool-call-limit.ts): a coding job goes on until it is done."""
+    in_code = bool(project and project.get("workingFolder"))
+    saved = settings.get("maxToolCallsInCode" if in_code else "maxToolCallsPerMessage")
+    if isinstance(saved, int) and not isinstance(saved, bool):
+        return saved
+    return UNLIMITED_TOOL_CALLS if in_code else DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE
+
+
 def tool_fields(
     turn: Turn, thread: dict, project: Optional[dict], settings: dict, *, supports_tools: bool,
     full_access: bool, words: Iterable[str] = (),
@@ -482,7 +492,7 @@ def tool_fields(
         enable_tools = True,
         enabled_tools = enabled,
         mcp_enabled = apps,
-        max_tool_calls_per_message = int(settings.get("maxToolCallsPerMessage") or 25),
+        max_tool_calls_per_message = _call_limit(settings, project),
         tool_call_timeout = 9999 if minutes >= 9999 else minutes * 60,
         background_tool_calls = True,
     )

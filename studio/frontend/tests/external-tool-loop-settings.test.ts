@@ -147,7 +147,7 @@ test("the gate matches the external request's own Unsloth-tools test", () => {
     adapter.indexOf("run_tools_locally: true"),
   );
   for (const field of [
-    "max_tool_calls_per_message: runtime.maxToolCallsPerMessage",
+    "max_tool_calls_per_message: toolCallLimit(runtime, codeWorkspace)",
     "tool_call_timeout:",
     "deduplicate_tool_calls: runtime.deduplicateToolCalls",
   ]) {

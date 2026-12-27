@@ -8777,6 +8777,8 @@ export const id = {
       maxCalls: "Maks Panggilan Alat per Pesan",
       maxCallsInfo:
         "Batas panggilan alat/fungsi yang boleh dilakukan model dalam satu respons. 0 menonaktifkan penggunaan alat; Maks menghapus batasnya. Mengaktifkan MCP mengaturnya ke Maks.",
+      maxCallsInCodeInfo:
+        "Jumlah alat terbanyak yang boleh dipakai satu pesan di Code. Maks tidak memberi batas: pekerjaan berlanjut sampai selesai. 0 mematikan alat. Chat punya batas sendiri.",
       maxDuration: "Durasi Maks Panggilan Alat",
       maxDurationInfo:
         "Batas waktu nyata per panggilan. Panggilan Python dan Terminal yang masih berjalan saat batas terlampaui dipindahkan ke latar belakang dan terus berjalan, dan model dapat memeriksa atau menghentikannya. Alat lain dihentikan. Maks menunggu hingga setiap panggilan selesai.",

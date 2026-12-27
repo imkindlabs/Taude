@@ -8621,6 +8621,8 @@ export const sv = {
       maxCalls: "Max antal verktygsanrop per meddelande",
       maxCallsInfo:
         "Tak för hur många verktygs-/funktionsanrop modellen får göra i ett och samma svar. 0 stänger av verktygsanvändning; Max tar bort taket. När MCP slås på sätts det till Max.",
+      maxCallsInCodeInfo:
+        "Så många verktyg får ett meddelande högst använda i Code. Max sätter ingen gräns: ett jobb pågår tills det är klart. 0 stänger av verktyg. Chatt har en egen gräns.",
       maxDuration: "Maxtid per verktygsanrop",
       maxDurationInfo:
         "Tidsgräns per anrop. Python- och Terminal-anrop som fortfarande körs när tiden går ut flyttas till bakgrunden och fortsätter köras, och modellen kan kontrollera eller stoppa dem. Övriga verktyg stoppas. Max väntar tills varje anrop är klart.",

@@ -487,6 +487,7 @@ import {
 } from "../utils/parse-assistant-content";
 import { audioPlayerTag, replayTextWithoutClips } from "../utils/audio-player-tag";
 import { createSegmentedAssistantText } from "../utils/incremental-assistant-content";
+import { toolCallLimit } from "../utils/tool-call-limit";
 import {
   createTrailingPlaceholderWatch,
   stripTrailingTemplatePlaceholder,
@@ -2639,7 +2640,6 @@ export async function buildLocalTokenCountExtras(
     deepResearchEnabled,
     permissionMode,
     sandboxLevel,
-    maxToolCallsPerMessage,
     ragAutoInject,
     ragAutoInjectMinScore,
     residentCheckpoint,
@@ -2661,10 +2661,8 @@ export async function buildLocalTokenCountExtras(
   }
 
   const ragProjectId = await resolveProjectId(threadId);
-  const codeToolsEnabled = codeToolsOn({
-    ...state,
-    codeWorkspace: await projectRunsCommands(ragProjectId),
-  });
+  const codeWorkspace = await projectRunsCommands(ragProjectId);
+  const codeToolsEnabled = codeToolsOn({ ...state, codeWorkspace });
   const projectRagEnabled = ragProjectId
     ? await projectHasSources(ragProjectId)
     : false;
@@ -2713,7 +2711,7 @@ export async function buildLocalTokenCountExtras(
     permission_mode: permissionMode,
     sandbox_level: sandboxLevel,
     // Off suppresses the loop, and the relay renders no schemas or nudge: same zero.
-    max_tool_calls_per_message: maxToolCallsPerMessage,
+    max_tool_calls_per_message: toolCallLimit(state, codeWorkspace),
     background_tool_calls: offersBackgroundTasks(threadId),
     // Full access changes tool descriptions and adds a nudge, so the count needs the flag.
     bypass_permissions: bypassPermissions,
@@ -5772,10 +5770,8 @@ export function createOpenAIStreamAdapter(
         resolvedThreadId,
         readThreadRecord,
       );
-      const codeToolsEnabled = codeToolsOn({
-        ...runtime,
-        codeWorkspace: await projectRunsCommands(ragProjectId),
-      });
+      const codeWorkspace = await projectRunsCommands(ragProjectId);
+      const codeToolsEnabled = codeToolsOn({ ...runtime, codeWorkspace });
       const projectRagEnabled = ragProjectId
         ? await projectHasSources(ragProjectId)
         : false;
@@ -7705,7 +7701,7 @@ export function createOpenAIStreamAdapter(
                       ? {}
                       : { confirm_tool_calls: permissionMode === "ask" }),
                     bypass_permissions: bypassPermissions,
-                    max_tool_calls_per_message: runtime.maxToolCallsPerMessage,
+                    max_tool_calls_per_message: toolCallLimit(runtime, codeWorkspace),
                     tool_call_timeout:
                       runtime.toolCallTimeout >= 9999
                         ? 9999
@@ -7976,7 +7972,7 @@ export function createOpenAIStreamAdapter(
                   auto_heal_tool_calls: runtime.autoHealToolCalls,
                   nudge_tool_calls: runtime.nudgeToolCalls,
                   deduplicate_tool_calls: runtime.deduplicateToolCalls,
-                  max_tool_calls_per_message: runtime.maxToolCallsPerMessage,
+                  max_tool_calls_per_message: toolCallLimit(runtime, codeWorkspace),
                   tool_call_timeout: (() => {
                     const mins = runtime.toolCallTimeout;
                     return mins >= 9999 ? 9999 : mins * 60;

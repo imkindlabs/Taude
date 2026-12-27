@@ -8458,6 +8458,8 @@ export const es = {
       maxCalls: "Máximo de llamadas a herramientas por mensaje",
       maxCallsInfo:
         "Límite de llamadas a herramientas o funciones que el modelo puede hacer en una misma respuesta. 0 desactiva el uso de herramientas; Máx. quita el límite. Al activar MCP se pone en Máx.",
+      maxCallsInCodeInfo:
+        "Máximo de herramientas que puede usar un mensaje en Code. Máx. no pone límite: un trabajo sigue hasta terminar. 0 desactiva las herramientas. Chat tiene su propio límite.",
       maxDuration: "Duración máxima de una llamada a herramienta",
       maxDurationInfo:
         "Límite de tiempo real por llamada. Las llamadas de Python y Terminal que sigan en curso al cumplirse pasan a segundo plano y continúan, y el modelo puede consultarlas o detenerlas. Las demás herramientas se detienen. Máx. espera a que terminen todas las llamadas.",

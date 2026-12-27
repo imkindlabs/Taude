@@ -3,3 +3,5 @@
 
 # Used when a request leaves max_tool_calls_per_message unset; matches the Studio UI default.
 DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE = 50
+# What "Max" sends; the tool loops count no calls from here on.
+UNLIMITED_TOOL_CALLS = 9999

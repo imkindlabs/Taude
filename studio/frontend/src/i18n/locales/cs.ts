@@ -8793,6 +8793,8 @@ export const cs = {
       maxCalls: "Max. počet volání nástrojů na zprávu",
       maxCallsInfo:
         "Strop pro počet volání nástrojů a funkcí, která model smí provést v jedné odpovědi. 0 používání nástrojů vypne; Max. strop zruší. Zapnutím MCP se nastaví Max.",
+      maxCallsInCodeInfo:
+        "Kolik nástrojů smí jedna zpráva v Code nejvýše použít. Max. nestanovuje limit: úloha pokračuje, dokud není hotová. 0 nástroje vypne. Chat má vlastní limit.",
       maxDuration: "Max. doba volání nástroje",
       maxDurationInfo:
         "Limit reálného času na jedno volání. Volání nástrojů Python a Terminál, která po jeho uplynutí ještě běží, se přesunou na pozadí a pokračují; model je může kontrolovat nebo zastavit. Ostatní nástroje se zastaví. Max. čeká na dokončení každého volání.",

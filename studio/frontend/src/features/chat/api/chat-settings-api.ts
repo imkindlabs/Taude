@@ -61,6 +61,8 @@ export interface PersistedChatSettings {
   nudgeToolCalls?: boolean;
   deduplicateToolCalls?: boolean;
   maxToolCallsPerMessage?: number;
+  /** The same for Code, where one job may take hundreds of steps. */
+  maxToolCallsInCode?: number;
   toolCallTimeout?: number;
   reasoningEnabled?: boolean;
   toolsEnabled?: boolean;

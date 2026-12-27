@@ -749,6 +749,7 @@ class ChatSettingsPayload(BaseModel):
     nudgeToolCalls: Optional[bool] = None
     deduplicateToolCalls: Optional[bool] = None
     maxToolCallsPerMessage: Optional[int] = Field(default = None, ge = 0)
+    maxToolCallsInCode: Optional[int] = Field(default = None, ge = 0)
     toolCallTimeout: Optional[int] = Field(default = None, ge = 1)
 
     # Install-wide, not per-browser, so other sessions read them back.
@@ -813,7 +814,12 @@ class ChatSettingsPayload(BaseModel):
             raise ValueError("pinnedChatIds must not contain duplicate IDs")
         return value
 
-    @field_validator("researchModelTimeoutSeconds", "maxToolCallsPerMessage", mode = "before")
+    @field_validator(
+        "researchModelTimeoutSeconds",
+        "maxToolCallsPerMessage",
+        "maxToolCallsInCode",
+        mode = "before",
+    )
     @classmethod
     def _not_a_boolean(cls, value: Any) -> Any:
         # bool subclasses int, so False would persist as the 0 sentinel for every later run.

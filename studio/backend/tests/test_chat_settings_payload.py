@@ -140,6 +140,8 @@ def test_sandbox_level_survives_the_payload(level):
 def test_max_tool_calls_off_survives_the_payload():
     payload = ChatSettingsPayload.model_validate({"maxToolCallsPerMessage": 0})
     assert payload.model_dump(exclude_unset = True) == {"maxToolCallsPerMessage": 0}
+    in_code = ChatSettingsPayload.model_validate({"maxToolCallsInCode": 9999})
+    assert in_code.model_dump(exclude_unset = True) == {"maxToolCallsInCode": 9999}
 
 
 def test_preset_edited_keys_round_trip_and_merge_per_key():
@@ -186,6 +188,8 @@ def test_preset_edited_keys_rejects_a_key_the_recommendation_does_not_set():
         {"maxToolCallsPerMessage": False},
         {"maxToolCallsPerMessage": True},
         {"maxToolCallsPerMessage": -1},
+        {"maxToolCallsInCode": False},
+        {"maxToolCallsInCode": -1},
         {"toolCallTimeout": 0},
         {"unknownSetting": True},
     ],

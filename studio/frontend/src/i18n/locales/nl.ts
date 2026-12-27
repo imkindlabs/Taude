@@ -8844,6 +8844,8 @@ export const nl = {
       maxCalls: "Max. toolaanroepen per bericht",
       maxCallsInfo:
         "Limiet op het aantal tool-/functieaanroepen dat het model binnen één antwoord mag doen. 0 schakelt toolgebruik uit; Max haalt de limiet weg. Als je MCP inschakelt, wordt dit op Max gezet.",
+      maxCallsInCodeInfo:
+        "Hoeveel tools één bericht in Code hoogstens mag gebruiken. Max stelt geen grens: een klus gaat door tot hij klaar is. 0 zet tools uit. Chat heeft een eigen grens.",
       maxDuration: "Max. duur van een toolaanroep",
       maxDurationInfo:
         "Tijdslimiet per aanroep. Python- en Terminal-aanroepen die dan nog lopen, gaan naar de achtergrond en lopen door; het model kan ze controleren of stoppen. Andere tools worden gestopt. Bij Max wordt gewacht tot elke aanroep klaar is.",

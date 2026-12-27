@@ -3378,6 +3378,8 @@ type ChatRuntimeStore = {
   chatAutoCompactThreadId: string | null;
   keepRunningWhenTabClosed: boolean;
   maxToolCallsPerMessage: number;
+  /** The same for a chat of a coding project. */
+  maxToolCallsInCode: number;
   toolCallTimeout: number;
   kvCacheDtype: string | null;
   mlxKvQuant: MlxKvQuant | null;
@@ -3702,6 +3704,7 @@ type ChatRuntimeStore = {
   ) => void;
   setKeepRunningWhenTabClosed: (enabled: boolean) => void;
   setMaxToolCallsPerMessage: (value: number) => void;
+  setMaxToolCallsInCode: (value: number) => void;
   setToolCallTimeout: (value: number) => void;
   setGpuMemoryMode: (mode: "auto" | "manual") => void;
   setGpuLayers: (value: number) => void;
@@ -3753,6 +3756,7 @@ type ScalarSettingKey =
   | "autoCompactPercentByModel"
   | "keepRunningWhenTabClosed"
   | "maxToolCallsPerMessage"
+  | "maxToolCallsInCode"
   | "toolCallTimeout"
   | "reasoningEnabled"
   | "toolsEnabled"
@@ -3807,6 +3811,7 @@ const SCALAR_SETTING_KEYS = [
   "autoCompactPercentByModel",
   "keepRunningWhenTabClosed",
   "maxToolCallsPerMessage",
+  "maxToolCallsInCode",
   "toolCallTimeout",
   "reasoningEnabled",
   "toolsEnabled",
@@ -5643,6 +5648,7 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   chatAutoCompactThreadId: null,
   keepRunningWhenTabClosed: DEFAULT_KEEP_RUNNING_WHEN_TAB_CLOSED,
   maxToolCallsPerMessage: DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE,
+  maxToolCallsInCode: UNLIMITED_TOOL_CALLS,
   toolCallTimeout: 10,
   expandQuantizations: loadBool(CHAT_EXPAND_QUANTIZATIONS_KEY, true),
   showAllQuantizations: loadBool(CHAT_SHOW_ALL_QUANTIZATIONS_KEY, false),
@@ -7806,6 +7812,11 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
         keepRunningWhenTabClosed,
         queuedSettingsEpoch: state.queuedSettingsEpoch + 1,
       };
+    }),
+  setMaxToolCallsInCode: (maxToolCallsInCode) =>
+    set((state) => {
+      setScalarSettingVersion("maxToolCallsInCode", maxToolCallsInCode, state.maxToolCallsInCode);
+      return { maxToolCallsInCode, queuedSettingsEpoch: state.queuedSettingsEpoch + 1 };
     }),
   setMaxToolCallsPerMessage: (maxToolCallsPerMessage) =>
     set((state) => {

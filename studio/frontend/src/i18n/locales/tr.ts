@@ -8771,6 +8771,8 @@ export const tr = {
       maxCalls: "Mesaj Başına Maks. Araç Çağrısı",
       maxCallsInfo:
         "Modelin tek bir yanıtta yapabileceği araç/işlev çağrılarının üst sınırı. 0 araç kullanımını devre dışı bırakır; Maks. sınırı kaldırır. MCP açıldığında değer Maks. olarak ayarlanır.",
+      maxCallsInCodeInfo:
+        "Code'da bir mesajın en fazla kaç araç kullanabileceği. Maks. sınır koymaz: iş bitene kadar sürer. 0 araçları kapatır. Sohbetin kendi sınırı vardır.",
       maxDuration: "Maks. Araç Çağrısı Süresi",
       maxDurationInfo:
         "Çağrı başına gerçek süre sınırı. Süre dolduğunda hâlâ çalışan Python ve Terminal çağrıları arka plana alınıp çalışmaya devam eder; model bunları denetleyebilir veya durdurabilir. Diğer araçlar durdurulur. Maks., her çağrının bitmesini bekler.",

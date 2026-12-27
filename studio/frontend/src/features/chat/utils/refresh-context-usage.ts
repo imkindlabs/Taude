@@ -205,6 +205,7 @@ export function currentContextUsageSettingsKey(
     state.permissionMode,
     state.sandboxLevel,
     state.maxToolCallsPerMessage,
+    state.maxToolCallsInCode,
     browserTools,
     localMediaToolsForTurn({ ...state, createImageEnabled }),
   ]);

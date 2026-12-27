@@ -50,6 +50,7 @@ const QUEUED_SETTING_KEYS = [
   "nudgeToolCalls",
   "deduplicateToolCalls",
   "maxToolCallsPerMessage",
+  "maxToolCallsInCode",
   "toolCallTimeout",
   "autoCompactEnabled",
   "autoCompactPercent",

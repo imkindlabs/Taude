@@ -8773,6 +8773,8 @@ export const vi = {
       maxCalls: "Số lệnh gọi công cụ tối đa mỗi tin nhắn",
       maxCallsInfo:
         "Giới hạn số lệnh gọi công cụ/hàm mà mô hình có thể thực hiện trong một phản hồi. 0 tắt việc dùng công cụ; Tối đa bỏ giới hạn. Bật MCP sẽ đặt giá trị này thành Tối đa.",
+      maxCallsInCodeInfo:
+        "Số công cụ tối đa một tin nhắn được dùng trong Code. Tối đa không đặt giới hạn: công việc tiếp tục cho đến khi xong. 0 tắt công cụ. Chat có giới hạn riêng.",
       maxDuration: "Thời lượng tối đa của lệnh gọi công cụ",
       maxDurationInfo:
         "Giới hạn thời gian thực cho mỗi lệnh gọi. Các lệnh gọi Python và Terminal vẫn đang chạy khi hết thời gian sẽ chuyển xuống nền và tiếp tục chạy, và mô hình có thể kiểm tra hoặc dừng chúng. Các công cụ khác sẽ bị dừng. Tối đa sẽ chờ mọi lệnh gọi hoàn tất.",

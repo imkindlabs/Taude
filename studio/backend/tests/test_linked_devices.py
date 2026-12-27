@@ -560,6 +560,25 @@ def test_tools_keep_the_folder_lock():
     assert plain["enable_tools"] is False
 
 
+def test_a_coding_job_from_the_phone_runs_until_it_is_done():
+    folder = {"id": "p1", "workingFolder": "C:/x"}
+
+    def limit(project, settings):
+        return turns.tool_fields(
+            _turn(), {"id": "t1"}, project, settings, supports_tools = True, full_access = False
+        )["max_tool_calls_per_message"]
+
+    # It was 25 for everything, whatever the window did.
+    assert limit(folder, {}) == turns.UNLIMITED_TOOL_CALLS
+    # The limit for chats is not one for coding, and the other way round.
+    assert limit(folder, {"maxToolCallsPerMessage": 10}) == turns.UNLIMITED_TOOL_CALLS
+    assert limit(folder, {"maxToolCallsInCode": 80, "maxToolCallsPerMessage": 10}) == 80
+    # "None" is a choice as well.
+    assert limit(folder, {"maxToolCallsInCode": 0}) == 0
+    assert turns._call_limit({}, None) == turns.DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE
+    assert turns._call_limit({"maxToolCallsPerMessage": 10, "maxToolCallsInCode": 80}, {"id": "p2"}) == 10
+
+
 def test_the_same_message_twice_is_saved_once():
     from storage import studio_db
 

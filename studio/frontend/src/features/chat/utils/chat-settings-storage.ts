@@ -336,6 +336,7 @@ export function sanitizeChatSettings(value: unknown): PersistedChatSettings {
   );
   const keepRunningWhenTabClosed = sanitizeBool(value.keepRunningWhenTabClosed);
   const maxToolCallsPerMessage = sanitizeInt(value.maxToolCallsPerMessage, 0);
+  const maxToolCallsInCode = sanitizeInt(value.maxToolCallsInCode, 0);
   const toolCallTimeout = sanitizeInt(value.toolCallTimeout, 1);
 
   if (inferenceParams) settings.inferenceParams = inferenceParams;
@@ -403,6 +404,7 @@ export function sanitizeChatSettings(value: unknown): PersistedChatSettings {
   if (maxToolCallsPerMessage !== undefined) {
     settings.maxToolCallsPerMessage = maxToolCallsPerMessage;
   }
+  if (maxToolCallsInCode !== undefined) settings.maxToolCallsInCode = maxToolCallsInCode;
   if (toolCallTimeout !== undefined) settings.toolCallTimeout = toolCallTimeout;
   assignSanitizedMirroredSettings(value, settings);
 
@@ -471,6 +473,7 @@ export function isEmptyChatSettings(settings: PersistedChatSettings): boolean {
     settings.autoCompactPercentByModel === undefined &&
     settings.keepRunningWhenTabClosed === undefined &&
     settings.maxToolCallsPerMessage === undefined &&
+    settings.maxToolCallsInCode === undefined &&
     settings.toolCallTimeout === undefined &&
     hasNoMirroredSettings(settings)
   );

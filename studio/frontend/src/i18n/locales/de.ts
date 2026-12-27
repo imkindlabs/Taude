@@ -8471,6 +8471,8 @@ export const de = {
       maxCalls: "Max. Tool-Aufrufe pro Nachricht",
       maxCallsInfo:
         "Obergrenze für Tool-/Funktionsaufrufe, die das Modell innerhalb einer Antwort ausführen darf. 0 deaktiviert die Tool-Nutzung; Max. hebt die Grenze auf. Beim Einschalten von MCP wird sie auf Max. gesetzt.",
+      maxCallsInCodeInfo:
+        "So viele Werkzeugaufrufe darf eine Nachricht in Code höchstens nutzen. Max. setzt keine Grenze: Eine Aufgabe läuft, bis sie fertig ist. 0 schaltet Werkzeuge aus. Chat hat eine eigene Grenze.",
       maxDuration: "Max. Dauer eines Tool-Aufrufs",
       maxDurationInfo:
         "Zeitlimit pro Aufruf. Python- und Terminal-Aufrufe, die bei Ablauf noch laufen, wandern in den Hintergrund und laufen weiter; das Modell kann sie prüfen oder stoppen. Andere Tools werden gestoppt. Bei Max. wird auf das Ende jedes Aufrufs gewartet.",

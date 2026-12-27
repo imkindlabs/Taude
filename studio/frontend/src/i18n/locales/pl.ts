@@ -8831,6 +8831,8 @@ export const pl = {
       maxCalls: "Maks. liczba wywołań narzędzi na wiadomość",
       maxCallsInfo:
         "Limit wywołań narzędzi i funkcji, które model może wykonać w jednej odpowiedzi. 0 wyłącza narzędzia; „Maks.” znosi limit. Włączenie MCP ustawia „Maks.”.",
+      maxCallsInCodeInfo:
+        "Ile narzędzi najwyżej może użyć jedna wiadomość w Code. Maks. nie wyznacza limitu: zadanie trwa, aż zostanie ukończone. 0 wyłącza narzędzia. Czat ma własny limit.",
       maxDuration: "Maks. czas wywołania narzędzia",
       maxDurationInfo:
         "Limit czasu rzeczywistego na jedno wywołanie. Wywołania Python i Terminal, które po jego upływie nadal trwają, przechodzą w tło i działają dalej, a model może je sprawdzać lub zatrzymywać. Pozostałe narzędzia są zatrzymywane. „Maks.” czeka na zakończenie każdego wywołania.",

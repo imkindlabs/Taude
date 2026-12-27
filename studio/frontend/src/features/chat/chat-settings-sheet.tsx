@@ -147,6 +147,7 @@ import {
 import { effectiveMinPMode, isMinPMode } from "./lib/min-p-policy";
 import { mlxSpecFallbackMessage } from "./lib/mlx-spec-fallback";
 import { resolveQwenThinkingParams } from "./utils/qwen-sampling-table";
+import { toolCallLimit } from "./utils/tool-call-limit";
 
 // Only character chats show it, so ordinary chats do not load it.
 const CharacterChatPanel = lazy(() =>
@@ -2011,9 +2012,11 @@ export function ChatSettingsPanel({
 
 function MaxToolCallsSlider() {
   const t = useT();
-  const maxToolCalls = useChatRuntimeStore((s) => s.maxToolCallsPerMessage);
-  const setMaxToolCalls = useChatRuntimeStore(
-    (s) => s.setMaxToolCallsPerMessage,
+  // The open chat decides which of the two limits this is.
+  const inCode = useChatRuntimeStore((s) => s.codeWorkspace);
+  const maxToolCalls = useChatRuntimeStore((s) => toolCallLimit(s, s.codeWorkspace));
+  const setMaxToolCalls = useChatRuntimeStore((s) =>
+    s.codeWorkspace ? s.setMaxToolCallsInCode : s.setMaxToolCallsPerMessage,
   );
 
   // Slider range 0-51; 51 maps to UNLIMITED_TOOL_CALLS ("Max")
@@ -2029,7 +2032,7 @@ function MaxToolCallsSlider() {
       step={1}
       onChange={(v) => setMaxToolCalls(v >= 51 ? UNLIMITED_TOOL_CALLS : v)}
       format={(v) => (v >= 51 ? t("runSettings.max") : v === 0 ? t("runSettings.off") : undefined)}
-      info={t("runSettings.tools.maxCallsInfo")}
+      info={t(inCode ? "runSettings.tools.maxCallsInCodeInfo" : "runSettings.tools.maxCallsInfo")}
     />
   );
 }
