@@ -35,6 +35,12 @@ data class Colors(
     val page: Color,
     val queue: Color,
     val card: Color,
+    /** Small windows, which lie over everything. */
+    val window: Color,
+    /** Buttons on the ground, in the header. */
+    val knob: Color,
+    /** What the person wrote. */
+    val bubble: Color,
     val raised: Color,
     val pressed: Color,
     val line: Color,
@@ -64,27 +70,29 @@ data class Colors(
 
 val Dark = Colors(
     dark = true,
-    ground = Color(0xFF100F0E), page = Color(0xFF171615), queue = Color(0xFF1C1A19), card = Color(0xFF242221),
-    raised = Color(0xFF312D2B), pressed = Color(0xFF3A3633), line = Color(0xFF373330),
-    ink = Color(0xFFEFEBE7), soft = Color(0xFFAAA29C), faint = Color(0xFF7D756F), inkOnInk = Color(0xFF171615),
-    blue = Color(0xFF6EA8F5), blueFill = Color(0xFF3B7FE0), blueWash = Color(0xFF1F2B3D),
+    ground = Color(0xFF0B0B0B), page = Color(0xFF191919), queue = Color(0xFF1C1C1C), card = Color(0xFF212121),
+    window = Color(0xFF2C2C2C), knob = Color(0xFF2C2C2C), bubble = Color(0xFF1B2D41),
+    raised = Color(0xFF313131), pressed = Color(0xFF3D3D3D), line = Color(0xFF353535),
+    ink = Color(0xFFEFEFEF), soft = Color(0xFFA3A3A3), faint = Color(0xFF757575), inkOnInk = Color(0xFF191919),
+    blue = Color(0xFF6AABF1), blueFill = Color(0xFF3B7FE0), blueWash = Color(0xFF1B2D41),
     send = Color(0xFFCC4B45), warn = Color(0xFFED716A), warnWash = Color(0xFF3A201E), logo = Color(0xFFFF1420),
     green = Color(0xFF4CBF73), purple = Color(0xFFA89AF0), amber = Color(0xFFE5B04A),
-    added = Color(0xFF14281A), removed = Color(0xFF331A1B), code = Color(0xFF100F0E),
-    words = Colors.Code(Color(0xFFE58FB0), Color(0xFF93CC8A), Color(0xFF8DB8F2), Color(0xFF857D77), Color(0xFFE8BE7C)),
+    added = Color(0xFF14281A), removed = Color(0xFF331A1B), code = Color(0xFF111111),
+    words = Colors.Code(Color(0xFFE58FB0), Color(0xFF93CC8A), Color(0xFF8DB8F2), Color(0xFF808080), Color(0xFFE8BE7C)),
 )
 
 val Light = Colors(
     dark = false,
     // White boxes have to stand out from the page, so the page itself is not white.
-    ground = Color(0xFFE9E7E4), page = Color(0xFFF6F5F2), queue = Color(0xFFEFEDEA), card = Color(0xFFFFFFFF),
-    raised = Color(0xFFEAE8E4), pressed = Color(0xFFDDDAD5), line = Color(0xFFDAD6D1),
-    ink = Color(0xFF0F1114), soft = Color(0xFF66615C), faint = Color(0xFF908A84), inkOnInk = Color(0xFFFEFEFD),
+    ground = Color(0xFFE9E9E8), page = Color(0xFFF7F7F6), queue = Color(0xFFF0F0EF), card = Color(0xFFFFFFFF),
+    window = Color(0xFFFFFFFF), knob = Color(0xFFFAFAFA), bubble = Color(0xFFDFEBFA),
+    raised = Color(0xFFECECEB), pressed = Color(0xFFDEDEDD), line = Color(0xFFDCDCDB),
+    ink = Color(0xFF131313), soft = Color(0xFF636363), faint = Color(0xFF8E8E8E), inkOnInk = Color(0xFFFEFEFE),
     blue = Color(0xFF1D64C8), blueFill = Color(0xFF2F74D8), blueWash = Color(0xFFE4EDFA),
     send = Color(0xFFCC4B45), warn = Color(0xFFCE4035), warnWash = Color(0xFFFBE9E7), logo = Color(0xFFFF1420),
     green = Color(0xFF1F9A4C), purple = Color(0xFF6F5BD0), amber = Color(0xFFA9730A),
-    added = Color(0xFFE3F5E7), removed = Color(0xFFFCE8E7), code = Color(0xFFFDFCFB),
-    words = Colors.Code(Color(0xFFB0306A), Color(0xFF2F7D32), Color(0xFF1D5FBF), Color(0xFF8A837D), Color(0xFF93610A)),
+    added = Color(0xFFE3F5E7), removed = Color(0xFFFCE8E7), code = Color(0xFFFDFDFD),
+    words = Colors.Code(Color(0xFFB0306A), Color(0xFF2F7D32), Color(0xFF1D5FBF), Color(0xFF858585), Color(0xFF93610A)),
 )
 
 private val LocalColors = staticCompositionLocalOf { Dark }
@@ -96,19 +104,20 @@ private val LocalStill = staticCompositionLocalOf { false }
 val still: Boolean @Composable @ReadOnlyComposable get() = LocalStill.current
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-private fun grotesk(weight: Int) =
-    Font(R.font.space_grotesk, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+private fun geist(weight: Int) =
+    Font(R.font.geist, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun fira(weight: Int) =
     Font(R.font.fira_code, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
-val Heading = FontFamily(grotesk(500), grotesk(600), grotesk(700))
+/** One face for everything that is read. Letters it does not have come from the phone. */
+val Letters = FontFamily(geist(400), geist(500), geist(600), geist(700))
 val Mono = FontFamily(fira(400), fira(500), fira(600))
 
 /** Text sizes. They grow with the phone's own text size. */
 object Type {
-    private fun of(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, family: FontFamily = FontFamily.Default) = TextStyle(
+    private fun of(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, family: FontFamily = Letters) = TextStyle(
         fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, fontFamily = family,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
@@ -118,12 +127,12 @@ object Type {
     val small = of(14, 20)
     val note = of(13, 18)
     val tiny = of(12, 16)
-    val tab = of(11, 14, FontWeight.Medium)
+    val tab = of(12, 16, FontWeight.Medium)
     val label = of(15, 20, FontWeight.Medium)
-    val title = of(15, 19, FontWeight.SemiBold, Heading)
-    val head = of(20, 26, FontWeight.SemiBold, Heading)
-    val big = of(26, 32, FontWeight.SemiBold, Heading)
-    val section = of(13, 18, FontWeight.Medium, Heading)
+    val title = of(16, 21, FontWeight.Medium)
+    val head = of(20, 26, FontWeight.SemiBold)
+    val big = of(27, 34, FontWeight.SemiBold)
+    val section = of(14, 20)
     val button = of(15, 20, FontWeight.Medium)
     // Two letters must stay two letters in code.
     val code = of(13, 20, family = Mono).copy(fontFeatureSettings = "calt 0, liga 0")

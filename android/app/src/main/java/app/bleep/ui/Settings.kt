@@ -235,8 +235,16 @@ private fun AboutPage(app: Hub) {
         Line("Built on Unsloth", detail = "The app on your computer began as Unsloth Desktop, by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
     }
     Group(title = "Also in here") {
-        Line("Letters", detail = "Space Grotesk and Fira Code, under the SIL Open Font Licence 1.1")
-        Line("Signs", detail = "Hugeicons, under the MIT licence")
-        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0")
+        Line("Letters", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = {
+            app.stage.open { layer ->
+                val words = remember { listOf("geist", "fira_code").joinToString("\n\n\n") { name -> context.assets.open("licences/$name.txt").bufferedReader().use { it.readText().trim() } } }
+                Sheet(layer, "Licence of the letters", full = true) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) { Words(words, style = Type.small, color = look.soft) }
+                    SheetEnd()
+                }
+            }
+        })
+        Line("Signs", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette)
+        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box)
     }
 }

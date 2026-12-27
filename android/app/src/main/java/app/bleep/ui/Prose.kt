@@ -3,14 +3,6 @@
 
 package app.bleep.ui
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.Placeholder
-import app.bleep.text.Mark
-import app.bleep.text.Formula
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -25,6 +17,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +28,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -49,14 +44,24 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -68,8 +73,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.bleep.text.Block
+import app.bleep.text.Formula
 import app.bleep.text.Item
 import app.bleep.text.Kind
+import app.bleep.text.Mark
 import app.bleep.text.Rich
 import app.bleep.text.Side
 import app.bleep.text.TintKind
@@ -84,9 +91,9 @@ fun BlockView(block: Block, modifier: Modifier = Modifier, growing: Boolean = fa
         is Block.Head -> RichText(
             block.text, modifier.padding(top = if (block.level <= 2) 8.dp else 4.dp).semantics { heading() },
             when (block.level) {
-                1 -> style.copy(fontSize = style.fontSize * 1.3f, lineHeight = style.lineHeight * 1.25f, fontWeight = FontWeight.SemiBold, fontFamily = Heading)
-                2 -> style.copy(fontSize = style.fontSize * 1.15f, lineHeight = style.lineHeight * 1.1f, fontWeight = FontWeight.SemiBold, fontFamily = Heading)
-                else -> style.copy(fontWeight = FontWeight.SemiBold, fontFamily = Heading)
+                1 -> style.copy(fontSize = style.fontSize * 1.3f, lineHeight = style.lineHeight * 1.25f, fontWeight = FontWeight.SemiBold)
+                2 -> style.copy(fontSize = style.fontSize * 1.15f, lineHeight = style.lineHeight * 1.1f, fontWeight = FontWeight.SemiBold)
+                else -> style.copy(fontWeight = FontWeight.SemiBold)
             },
             color, growing,
         )
@@ -184,7 +191,41 @@ fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.
             if (seen < length) addStyle(SpanStyle(color = Color.Transparent), seen.toInt(), length)
         }
     }
-    BasicText(text, modifier, style.copy(color = color), inlineContent = pictures)
+    val codes = remember(rich) { rich.marks.filter { it.kind == Kind.CODE && it.end > it.start } }
+    if (codes.isEmpty()) return BasicText(text, modifier, style.copy(color = color), inlineContent = pictures)
+    var placed by remember { mutableStateOf<TextLayoutResult?>(null) }
+    BasicText(
+        text,
+        modifier.drawBehind {
+            val now = placed ?: return@drawBehind
+            // What is behind code must not show before the code itself.
+            for (mark in codes) if (mark.start < seen) codeBoxes(now, mark.start, minOf(mark.end, seen.toInt().coerceAtMost(length)), colors)
+        },
+        style.copy(color = color), inlineContent = pictures, onTextLayout = { placed = it },
+    )
+}
+
+/** A small box around code between other words, one on every line it runs over. */
+private fun DrawScope.codeBoxes(text: TextLayoutResult, start: Int, end: Int, colors: Colors) {
+    val last = text.layoutInput.text.length
+    if (start >= end || end > last) return
+    val round = CornerRadius(6.dp.toPx())
+    for (line in text.getLineForOffset(start)..text.getLineForOffset(end - 1)) {
+        val from = maxOf(start, text.getLineStart(line))
+        val to = minOf(end, text.getLineEnd(line, visibleEnd = true))
+        if (from >= to) continue
+        val a = text.getBoundingBox(from)
+        val z = text.getBoundingBox(to - 1)
+        val spare = if (to == end && android.os.Build.VERSION.SDK_INT < 35) 3.sp.toPx() else 0f
+        val left = minOf(a.left, z.left) - 3.dp.toPx()
+        val right = maxOf(a.right, z.right) - spare + 3.dp.toPx()
+        val middle = (text.getLineTop(line) + text.getLineBottom(line)) / 2
+        val half = (text.layoutInput.style.fontSize.toPx() * 0.66f)
+        val at = Offset(left, middle - half)
+        val size = Size(right - left, half * 2)
+        drawRoundRect(colors.raised.copy(alpha = if (colors.dark) 0.62f else 0.8f), at, size, round)
+        drawRoundRect(colors.line, at, size, round, style = Stroke(1.dp.toPx()))
+    }
 }
 
 fun Rich.shown(colors: Colors, upTo: Int = Int.MAX_VALUE, inPlace: List<Mark> = emptyList(), open: (String) -> Unit): AnnotatedString = buildAnnotatedString {
@@ -202,7 +243,13 @@ fun Rich.shown(colors: Colors, upTo: Int = Int.MAX_VALUE, inPlace: List<Mark> = 
         Kind.STRIKE -> addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = colors.soft), mark.start, mark.end)
         Kind.CODE -> {
             addStyle(SpanStyle(fontFamily = Mono, fontSize = 14.sp, fontFeatureSettings = "calt 0, liga 0"), mark.start, mark.end)
-            if (upTo > mark.start) addStyle(SpanStyle(background = colors.raised), mark.start, minOf(mark.end, upTo))
+            addStyle(SpanStyle(color = colors.blue), mark.start, mark.end)
+            // Room for the edge of the box that is drawn around it. Newer phones put half of the space on each side of a letter.
+            val halves = android.os.Build.VERSION.SDK_INT >= 35
+            val gap = SpanStyle(letterSpacing = if (halves) 6.sp else 3.sp)
+            if (mark.start > 0 && text[mark.start - 1] != '\n') addStyle(gap, mark.start - 1, mark.start)
+            if (!halves) addStyle(gap, mark.end - 1, mark.end)
+            else if (mark.end < text.length && text[mark.end] != '\n') addStyle(gap, mark.end, mark.end + 1)
         }
         Kind.MATHS -> addStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontStyle = FontStyle.Italic), mark.start, mark.end)
         Kind.LINK -> addLink(
