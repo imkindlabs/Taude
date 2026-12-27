@@ -1126,7 +1126,7 @@ export function ProjectsPage({
                             <span
                               role="img"
                               aria-label={t("projectsPage.unread")}
-                              className="size-2 shrink-0 rounded-full bg-primary"
+                              className="size-2 shrink-0 rounded-full bg-(--switched-on)"
                             />
                           ) : null}
                           <span className="flex-1" />

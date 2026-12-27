@@ -6259,8 +6259,8 @@ export function AppSidebar() {
                 )}
                 aria-hidden
               >
-                {/* Accent, not a warning colour: a finished reply is news, not a fault. */}
-                <span className="size-2 rounded-full bg-primary" />
+                {/* Blue, not a warning colour: a finished reply is news, not a fault. */}
+                <span className="size-2 rounded-full bg-(--switched-on)" />
               </span>
             ) : null}
             {showScheduledMark ? (
