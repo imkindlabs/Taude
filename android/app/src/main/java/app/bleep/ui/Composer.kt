@@ -439,9 +439,15 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 lineLimits = TextFieldLineLimits.MultiLine(1, 7),
                 decorator = TextFieldDecorator { inner ->
                     Box {
-                        if (text.text.isEmpty() && next != null) Row(Modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Write this") { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }, verticalAlignment = Alignment.CenterVertically) {
+                        // Only its own button takes it: a tap on the words is a wish to write something else.
+                        if (text.text.isEmpty() && next != null) Row(verticalAlignment = Alignment.CenterVertically) {
                             Words(next, Modifier.weight(1f, fill = false), color = colors.soft, lines = 2)
-                            Box(Modifier.padding(start = 10.dp).size(38.dp, 26.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp)), Alignment.Center) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
+                            Box(
+                                Modifier.padding(start = 10.dp).size(44.dp, 28.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp))
+                                    .clickable(onClickLabel = "Write this", role = Role.Button) { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }
+                                    .semantics { contentDescription = "Take the suggestion" },
+                                Alignment.Center,
+                            ) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
                         }
                         else if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink, lines = if (wide) Int.MAX_VALUE else 1)
                         // What is said goes on after what was typed.
