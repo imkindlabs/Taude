@@ -3464,6 +3464,10 @@ export const zhTW = {
           label: "行號",
           description: "為聊天中的程式碼區塊顯示行號。",
         },
+        tabSize: {
+          label: "定位字元寬度",
+          description: "程式碼中一個定位字元佔幾個空格。",
+        },
         wordWrap: {
           label: "自動換行",
           description: "程式碼區塊中的長行自動換行，而不是水平捲動。",

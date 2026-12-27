@@ -3528,6 +3528,10 @@ export const sv = {
           label: "Radnummer",
           description: "Numrera raderna i kodblock i chatten.",
         },
+        tabSize: {
+          label: "Tabbstorlek",
+          description: "Hur många blanksteg bred en tabb i kod är.",
+        },
         wordWrap: {
           label: "Radbrytning",
           description: "Bryt långa rader i kodblock i stället för att rulla i sidled.",

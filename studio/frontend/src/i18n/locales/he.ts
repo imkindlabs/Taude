@@ -3449,6 +3449,10 @@ export const he = {
           label: "מספרי שורות",
           description: "מספור השורות של בלוקי קוד בצ׳אט.",
         },
+        tabSize: {
+          label: "גודל טאב",
+          description: "כמה רווחים תופס טאב בקוד.",
+        },
         wordWrap: {
           label: "גלישת שורות",
           description: "גלישת שורות ארוכות בבלוקי קוד במקום גלילה הצידה.",

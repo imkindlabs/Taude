@@ -47,6 +47,7 @@ const FIELD_GROUP = {
   codeLineNumbers: "code",
   codeWordWrap: "code",
   codeLigatures: "code",
+  codeTabSize: "code",
   chatWidth: "chat",
   composerOutline: "chat",
   sentAttachments: "layout",

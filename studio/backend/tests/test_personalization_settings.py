@@ -95,6 +95,7 @@ def test_customization_defaults():
     assert c.codeLineNumbers is False
     assert c.codeWordWrap is False
     assert c.codeLigatures is True
+    assert c.codeTabSize == 4
     assert c.colors.light.accent is None
     assert c.headingFont is None
     assert c.chatFont is None
@@ -530,6 +531,7 @@ def test_personalization_route_roundtrip_real_shape(monkeypatch):
                 "codeLineNumbers": True,
                 "codeWordWrap": True,
                 "codeLigatures": False,
+                "codeTabSize": 8,
                 "sidebarMenu": [
                     {"id": "darkMode", "visible": True},
                     {"id": "api", "visible": False},

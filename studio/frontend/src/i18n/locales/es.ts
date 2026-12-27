@@ -3430,6 +3430,10 @@ export const es = {
           label: "Números de línea",
           description: "Numerar las líneas de los bloques de código en el chat.",
         },
+        tabSize: {
+          label: "Tamaño de tabulación",
+          description: "Cuántos espacios ocupa una tabulación en el código.",
+        },
         wordWrap: {
           label: "Ajuste de línea",
           description: "Ajustar las líneas largas en los bloques de código en lugar de desplazarse en horizontal.",

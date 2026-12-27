@@ -194,6 +194,7 @@ import {
   pageDownload,
   useBrowserStore,
 } from "./store";
+import { useFileWrap } from "./use-file-wrap";
 import { requestFrameSnapshot, sendFrameCommand, useFrameAvailable } from "./page-frame";
 import { type SurfaceId, useSurfaceViews } from "./surfaces";
 import { NewTabSearchContext } from "./new-tab-search";
@@ -2106,6 +2107,7 @@ function BrowserFileToolbar({
   const canAnnotate = useBrowserStore((state) => state.sendAnnotations !== null);
   const annotating = useBrowserStore((state) => state.annotateTabId === tab.id);
   const view = useBrowserStore((state) => state.fileViews[tab.id]) ?? DEFAULT_FILE_VIEW;
+  const wrapped = useFileWrap(view);
   const { copied, copy } = useCopyFeedback(2000);
   const { goBack, goForward } = useBrowserStore.getState();
   const download = tabDownload(tab);
@@ -2306,12 +2308,12 @@ function BrowserFileToolbar({
           ) : null}
           {showsSource ? (
             <DropdownMenuCheckboxItem
-              checked={view.wrap || kind === "text"}
+              checked={wrapped || kind === "text"}
               disabled={kind === "text"}
               onCheckedChange={(wrap) => setView({ wrap })}
               onSelect={(event) => event.preventDefault()}
             >
-              <HugeiconsIcon icon={view.wrap || kind === "text" ? LineWrapDisableIcon : LineWrapIcon} strokeWidth={1.75} className="size-4" />
+              <HugeiconsIcon icon={wrapped || kind === "text" ? LineWrapDisableIcon : LineWrapIcon} strokeWidth={1.75} className="size-4" />
               {t("browser.file.wrap")}
             </DropdownMenuCheckboxItem>
           ) : null}
@@ -2331,6 +2333,7 @@ function FloatingFileToolbar({
   const canAnnotate = useBrowserStore((state) => state.sendAnnotations !== null);
   const annotating = useBrowserStore((state) => state.annotateTabId === tab.id);
   const view = useBrowserStore((state) => state.fileViews[tab.id]) ?? DEFAULT_FILE_VIEW;
+  const wrapped = useFileWrap(view);
   const { copied, copy } = useCopyFeedback(2000);
   const download = tabDownload(tab);
   const blob = download?.blob;
@@ -2409,13 +2412,13 @@ function FloatingFileToolbar({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem
-                checked={view.wrap || kind === "text"}
+                checked={wrapped || kind === "text"}
                 disabled={kind === "text"}
                 onCheckedChange={(wrap) => setView({ wrap })}
                 onSelect={(event) => event.preventDefault()}
               >
                 <HugeiconsIcon
-                  icon={view.wrap || kind === "text" ? LineWrapDisableIcon : LineWrapIcon}
+                  icon={wrapped || kind === "text" ? LineWrapDisableIcon : LineWrapIcon}
                   strokeWidth={1.75}
                   className="size-4"
                 />

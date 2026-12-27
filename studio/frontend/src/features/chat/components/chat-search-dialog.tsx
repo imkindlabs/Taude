@@ -72,7 +72,10 @@ import type {
 import type { ModelInventoryFormat } from "@/features/hub/inventory/api";
 import { isHiddenModelId } from "@/features/hub/lib/hidden-models";
 import { useHubInventory } from "@/features/hub/inventory/use-hub-inventory";
-import { modelLabelKey } from "@/features/library/file-kind";
+import { KIND_ICONS, fileKind, modelLabelKey } from "@/features/library/file-kind";
+import { pathMatches } from "@/components/assistant-ui/plus-search-match";
+import { useFoundProjectFiles } from "../hooks/use-found-project-files";
+import { splitProjectPath } from "../utils/project-files";
 import { useChatProjects } from "../hooks/use-chat-projects";
 import { useChatSidebarItems } from "../hooks/use-chat-sidebar-items";
 import {
@@ -206,6 +209,7 @@ export function ChatSearchDialog() {
   const deferredQuery = useDeferredValue(query);
   // The deferred value must not hold a previous filter over a reopened dialog.
   const activeQuery = query === "" ? "" : deferredQuery;
+  const { found: projectFiles, looking } = useFoundProjectFiles(isOpen, activeQuery);
   const [rowLimit, setRowLimit] = useState(INITIAL_ROW_COUNT);
   const [menuKey, setMenuKey] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -337,7 +341,14 @@ export function ChatSearchDialog() {
           .sort((a, b) => b.time - a.time),
       ),
       projects: filterRows(rowsByKind.projects, search),
-      files: filterRows(rowsByKind.files, search),
+      files: [
+        ...(projectFiles && search.trim()
+          ? projectFiles.paths
+              .filter((path) => pathMatches(path, search.trim()))
+              .map((path) => projectFileRow(projectFiles.projectId, path))
+          : []),
+        ...filterRows(rowsByKind.files, search),
+      ],
       models: filterRows(
         queryTokens(search).length > 0
           ? rowsByKind.models
@@ -345,7 +356,7 @@ export function ChatSearchDialog() {
         search,
       ),
     }),
-    [chats, rowsByKind, t, navigate],
+    [chats, rowsByKind, projectFiles, t, navigate],
   );
   const matched = useMemo(() => matchAll(activeQuery), [matchAll, activeQuery]);
 
@@ -489,9 +500,9 @@ export function ChatSearchDialog() {
   const loadingByTab: Record<ChatSearchTab, boolean> = {
     chats: loading,
     projects: !projectsLoaded,
-    files: !sources.ready,
+    files: !sources.ready || looking,
     models: !downloadedReady || !sources.ready,
-    all: loading || !projectsLoaded || !sources.ready || !downloadedReady,
+    all: loading || !projectsLoaded || !sources.ready || !downloadedReady || looking,
   };
   const sourceLoading = loadingByTab[tab];
   const emptyText = sourceLoading
@@ -799,6 +810,25 @@ function chatRow(
                 ...(item.projectId ? { project: item.projectId } : {}),
               },
       }),
+  };
+}
+
+/** A file of the open project; it opens beside the chat. */
+function projectFileRow(projectId: string, path: string): Row {
+  const { dir, name } = splitProjectPath(path);
+  return {
+    key: `file:${path}`,
+    kind: "files",
+    title: name,
+    // Its folder stands where other rows have their date.
+    meta: dir,
+    time: 0,
+    haystack: foldSearchText(path),
+    icon: KIND_ICONS[fileKind({ name, contentType: "" })],
+    open: () =>
+      void import("./chat-files-menu")
+        .then(({ openProjectFile }) => openProjectFile(projectId, path))
+        .catch((error) => toast.error(error instanceof Error ? error.message : String(error))),
   };
 }
 

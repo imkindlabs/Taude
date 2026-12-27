@@ -3601,6 +3601,10 @@ export const vi = {
           label: "Số dòng",
           description: "Đánh số dòng cho khối mã trong trò chuyện.",
         },
+        tabSize: {
+          label: "Kích thước tab",
+          description: "Một tab trong mã rộng bao nhiêu dấu cách.",
+        },
         wordWrap: {
           label: "Ngắt dòng",
           description: "Ngắt các dòng dài trong khối mã thay vì cuộn ngang.",

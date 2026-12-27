@@ -25,6 +25,7 @@ import { ImageView } from "./image-view";
 import { registerArtifactFrame } from "./page-frame";
 import { stageEditsPrompt } from "./stage-edits";
 import { DEFAULT_FILE_VIEW, useBrowserStore } from "./store";
+import { useFileWrap } from "./use-file-wrap";
 import { useTextPlace } from "./use-text-place";
 import { VideoFile } from "./video-file";
 
@@ -87,6 +88,7 @@ function TextFile({
   const [text, setText] = useState<string | null>(null);
   const [resolvedHtml, setResolvedHtml] = useState<string | null>(null);
   const view = useBrowserStore((state) => (tabId ? state.fileViews[tabId] : undefined)) ?? DEFAULT_FILE_VIEW;
+  const wrapped = useFileWrap(view);
   const requestEdits = useBrowserStore((state) => state.requestEdits);
   // HTML runs only once previewed, so opening to source does not run it.
   const [previewed, setPreviewed] = useState(view.mode === "preview");
@@ -146,11 +148,11 @@ function TextFile({
   }, [text, name, kind]);
   if (text === null) return <Spinner className="m-auto size-6" />;
   const changes = Boolean(diff) && view.mode === "changes";
-  const diffView = changes ? <DiffPane diff={diff ?? ""} source={text} name={name} scale={scale} wrap={view.wrap} /> : null;
+  const diffView = changes ? <DiffPane diff={diff ?? ""} source={text} name={name} scale={scale} wrap={wrapped} /> : null;
   const preview = truncateAttachmentPreviewText(text);
   const source = (kind === "html" || kind === "react" || kind === "markdown") && view.mode === "source";
   const sourceView = language ? (
-    <div className={cn("size-full overflow-auto", view.wrap && WRAP_CLASS)} style={{ zoom: scale }}>
+    <div className={cn("size-full overflow-auto", wrapped && WRAP_CLASS)} style={{ zoom: scale }}>
       <CodeSourceView code={preview.text} language={language} className="px-5 py-4" />
     </div>
   ) : (
@@ -158,7 +160,7 @@ function TextFile({
       style={{ zoom: scale }}
       className={cn(
         "size-full overflow-auto px-6 py-4 font-mono text-sm leading-relaxed select-text",
-        kind === "text" || view.wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
+        kind === "text" || wrapped ? "whitespace-pre-wrap break-words" : "whitespace-pre",
       )}
     >
       {preview.text}
@@ -281,6 +283,7 @@ export function FileView({
   const [failed, setFailed] = useState(false);
   const pageTarget = useBrowserStore((state) => (tabId ? state.fileViews[tabId]?.pageTarget : undefined));
   const view = useBrowserStore((state) => (tabId ? state.fileViews[tabId] : undefined)) ?? DEFAULT_FILE_VIEW;
+  const wrapped = useFileWrap(view);
   const marking = useBrowserStore((state) => Boolean(tabId) && state.annotateTabId === tabId);
   const zoomImage = useCallback(
     (next: number) => tabId && useBrowserStore.getState().setZoom(tabId, next),
@@ -301,7 +304,7 @@ export function FileView({
   useTextPlace(textRoot, placeKey && `${placeKey} ${view.mode}`, lasting);
 
   if (diff && view.mode === "changes" && (docKind || media)) {
-    return <DiffPane diff={diff} name={name} scale={scale} wrap={view.wrap} />;
+    return <DiffPane diff={diff} name={name} scale={scale} wrap={wrapped} />;
   }
   if (docKind) {
     if (blob.size > MAX_DOCUMENT_PREVIEW_BYTES) return <Unavailable message={t("library.preview.cannotPreview")} />;

@@ -122,6 +122,7 @@ import {
   useActivitySidebarFits,
 } from "../stores/activity-sidebar-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { useFilesProject } from "../stores/files-project-store";
 import { useSideChatFileSessions } from "../stores/side-chat-files";
 import { userPromptPreview } from "../utils/rewind";
 import {
@@ -1031,11 +1032,6 @@ function ChatFilesContents({
     </div>
   );
 }
-
-const useFilesProject = create<{
-  projectId: string | null;
-  turns: number;
-}>(() => ({ projectId: null, turns: 0 }));
 
 export function useFilesProjectTurns(): number {
   return useFilesProject((state) => state.turns);

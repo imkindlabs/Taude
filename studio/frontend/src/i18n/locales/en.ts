@@ -3421,6 +3421,10 @@ export const en = {
           label: "Line numbers",
           description: "Number the lines of code blocks in chat.",
         },
+        tabSize: {
+          label: "Tab size",
+          description: "How many spaces wide a tab in code is.",
+        },
         wordWrap: {
           label: "Word wrap",
           description: "Wrap long lines in code blocks instead of scrolling sideways.",

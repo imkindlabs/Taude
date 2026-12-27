@@ -237,6 +237,9 @@ export const MAX_IMPORTED_FONT_DATA_URL_LENGTH = 2_200_000;
 /** Keeps the persisted store under typical ~5M-unit localStorage quotas. */
 export const MAX_TOTAL_IMPORTED_FONT_DATA_URL_LENGTH = 4_400_000;
 
+export const CODE_TAB_SIZES = [2, 4, 8] as const;
+export type CodeTabSize = (typeof CODE_TAB_SIZES)[number];
+
 export type AppearanceCustomization = {
   colors: { light: CustomModeColors; dark: CustomModeColors };
   uiFont: string | null;
@@ -263,6 +266,7 @@ export type AppearanceCustomization = {
   codeLineNumbers: boolean;
   codeWordWrap: boolean;
   codeLigatures: boolean;
+  codeTabSize: CodeTabSize;
   sidebarMenu: SidebarMenuItemPref[];
   sidebarNav: SidebarNavItemPref[];
   /** Rows still following their automatic rule; only Projects has one. */
@@ -295,6 +299,7 @@ export const DEFAULT_CUSTOMIZATION: AppearanceCustomization = {
   codeLineNumbers: false,
   codeWordWrap: false,
   codeLigatures: true,
+  codeTabSize: 4,
   sidebarMenu: SIDEBAR_MENU_ITEM_IDS.map((id) => ({
     id,
     visible: SIDEBAR_MENU_DEFAULT_VISIBLE[id],
@@ -507,6 +512,7 @@ export function sanitizeCustomization(value: unknown): AppearanceCustomization {
     codeLineNumbers: source.codeLineNumbers === true,
     codeWordWrap: source.codeWordWrap === true,
     codeLigatures: source.codeLigatures !== false,
+    codeTabSize: CODE_TAB_SIZES.find((size) => size === source.codeTabSize) ?? 4,
     sidebarMenu: sanitizeSidebarMenu(source.sidebarMenu),
     sidebarNav,
     sidebarNavAuto: sanitizeSidebarNavAuto(source.sidebarNavAuto, sidebarNav),
@@ -673,7 +679,7 @@ if (typeof window !== "undefined") {
 const DEFAULT_SANS_STACK = "var(--font-sans-default)";
 const DEFAULT_HEADING_STACK =
   '"Space Grotesk Variable", var(--font-sans)';
-const DEFAULT_MONO_STACK = "JetBrains Mono, monospace";
+const DEFAULT_MONO_STACK = '"Fira Code", monospace';
 
 function hexLuminance(hex: string): number {
   const channel = (i: number) => {
@@ -985,6 +991,7 @@ export function applyCustomizationToDocument(
   // Older builds scaled the root font size; clear any stale inline value.
   style.removeProperty("font-size");
 
+  setVar("--code-tab-size", c.codeTabSize === 4 ? null : String(c.codeTabSize));
   if (c.codeFontSize !== null) {
     el.setAttribute("data-code-font-size", "");
     setVar("--custom-code-font-size", `${c.codeFontSize}px`);

@@ -3635,6 +3635,10 @@ export const nl = {
           label: "Regelnummers",
           description: "Nummer de regels van codeblokken in de chat.",
         },
+        tabSize: {
+          label: "Tabgrootte",
+          description: "Hoeveel spaties breed een tab in code is.",
+        },
         wordWrap: {
           label: "Regelterugloop",
           description: "Lange regels in codeblokken laten teruglopen in plaats van horizontaal te scrollen.",

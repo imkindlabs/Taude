@@ -3381,6 +3381,10 @@ export const ko = {
           label: "줄 번호",
           description: "채팅 코드 블록의 줄에 번호를 붙입니다.",
         },
+        tabSize: {
+          label: "탭 크기",
+          description: "코드에서 탭 하나가 차지하는 공백 수입니다.",
+        },
         wordWrap: {
           label: "자동 줄바꿈",
           description: "코드 블록의 긴 줄을 가로로 스크롤하지 않고 줄바꿈합니다.",

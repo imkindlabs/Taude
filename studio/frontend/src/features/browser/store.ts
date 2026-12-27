@@ -66,7 +66,8 @@ export type FileViewState = {
   mode: FileViewMode;
   consoleOpen: boolean;
   errorCount: number;
-  wrap: boolean;
+  /** Null until chosen for this file: then Appearance > Code decides. */
+  wrap: boolean | null;
   /** A PDF page to scroll to; a new object asks again for the same page. */
   pageTarget: { page: number } | null;
 };
@@ -75,7 +76,7 @@ export const DEFAULT_FILE_VIEW: FileViewState = {
   mode: "preview",
   consoleOpen: false,
   errorCount: 0,
-  wrap: false,
+  wrap: null,
   pageTarget: null,
 };
 

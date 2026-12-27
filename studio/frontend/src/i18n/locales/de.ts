@@ -3437,6 +3437,10 @@ export const de = {
           label: "Zeilennummern",
           description: "Zeilen von Codeblöcken im Chat nummerieren.",
         },
+        tabSize: {
+          label: "Tabulatorbreite",
+          description: "Wie viele Leerzeichen ein Tabulator im Code breit ist.",
+        },
         wordWrap: {
           label: "Zeilenumbruch",
           description: "Lange Zeilen in Codeblöcken umbrechen statt seitlich zu scrollen.",

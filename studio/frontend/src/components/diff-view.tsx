@@ -418,7 +418,7 @@ export function DiffView({
         { "--diff-number": `${digits ? digits + 3 : 2}ch` } as CSSProperties
       }
       className={cn(
-        "py-1.5 font-mono text-xs leading-[1.55] select-text [tab-size:4]",
+        "py-1.5 font-mono text-xs leading-[1.55] select-text",
         !wrap && "min-w-max",
         className,
       )}

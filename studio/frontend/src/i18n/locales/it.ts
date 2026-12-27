@@ -3180,6 +3180,10 @@ export const it = {
           label: "Numeri di riga",
           description: "Numera le righe dei blocchi di codice nella chat.",
         },
+        tabSize: {
+          label: "Dimensione tabulazione",
+          description: "Quanti spazi occupa una tabulazione nel codice.",
+        },
         wordWrap: {
           label: "A capo automatico",
           description: "Manda a capo le righe lunghe nei blocchi di codice invece di scorrere in orizzontale.",

@@ -3590,6 +3590,10 @@ export const tr = {
           label: "Satır numaraları",
           description: "Sohbetteki kod bloklarının satırlarını numaralandırır.",
         },
+        tabSize: {
+          label: "Sekme boyutu",
+          description: "Koddaki bir sekmenin kaç boşluk genişliğinde olduğu.",
+        },
         wordWrap: {
           label: "Satır kaydırma",
           description: "Kod bloklarındaki uzun satırları yana kaydırmak yerine alt satıra geçirir.",

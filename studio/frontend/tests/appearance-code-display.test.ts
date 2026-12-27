@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { readSrc } from "./helpers/kit.ts";
@@ -75,4 +76,29 @@ test("Expand code lifts one block's cap and is offered only while the block over
   assert.match(css, /\[data-code-expanded\] \[data-streamdown="code-block-body"\] \{\s*max-height: none;\s*mask-image: none;/);
   assert.match(css, /scrollbar-gutter: stable;/);
   assert.match(css, /linear-gradient\(#000, #000\);\s*mask-size: 100% 100%, calc\(1rem \* var\(--ui-space-scale, 1\)\) 100%;/);
+});
+
+test("the tab size is one of three, four unless chosen, and only then in the style", () => {
+  const sizes = [undefined, 2, 8, 3, "8"].map((codeTabSize) => sanitizeCustomization({ codeTabSize }).codeTabSize);
+  assert.deepEqual(sizes, [4, 2, 8, 4, 4]);
+  assert.match(readSrc("index.css"), /tab-size: var\(--code-tab-size, 4\);/);
+  assert.doesNotMatch(readSrc("components/diff-view.tsx"), /tab-size/);
+});
+
+test("the server keeps every code setting, or it would come back as it was", () => {
+  const server = readFileSync(new URL("../../backend/routes/settings.py", import.meta.url), "utf8");
+  for (const name of Object.keys(DEFAULT_CUSTOMIZATION).filter((key) => key.startsWith("code")))
+    assert.match(server, new RegExp(`^    ${name}: `, "m"), name);
+});
+
+test("the usual code font is one the app brings along", () => {
+  const css = readSrc("index.css");
+  for (const [, font] of css.matchAll(/--font-mono: "?(?!var\()([^",;]+)/g))
+    assert.match(css, new RegExp(`@font-face \\{\\s*font-family: "${font}";`), font);
+  assert.match(readSrc("features/settings/components/appearance-custom-controls.tsx"), /code: "Fira Code",/);
+});
+
+test("a file's long lines wrap as in Appearance until chosen for that file", () => {
+  assert.match(readSrc("features/browser/use-file-wrap.ts"), /return view\.wrap \?\? usual;/);
+  assert.match(readSrc("features/browser/store.ts"), /wrap: null,/);
 });

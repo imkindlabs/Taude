@@ -99,6 +99,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.appearance.code.lineNumbers.label",
     "settings.appearance.code.wordWrap.label",
     "settings.appearance.code.ligatures.label",
+    "settings.appearance.code.tabSize.label",
     "settings.appearance.composer.title",
     "settings.appearance.custom.chatWidth.label",
     "settings.chat.composerPosition",

@@ -56,6 +56,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  CODE_TAB_SIZES,
   CODE_FONT_SIZE_RANGE,
   type CustomModeColors,
   DEFAULT_CUSTOMIZATION,
@@ -150,14 +151,13 @@ const DEFAULT_FONT_NAMES = {
   ui: DEFAULT_SANS_NAME,
   heading: "Space Grotesk Variable",
   chat: DEFAULT_SANS_NAME,
-  code: "JetBrains Mono",
+  code: "Fira Code",
 } as const;
 
 const BUNDLED_FONTS = [
   "Inter Variable",
   "Space Grotesk Variable",
   "Figtree Variable",
-  "JetBrains Mono",
   "Fira Code",
 ] as const;
 
@@ -199,6 +199,7 @@ const CANDIDATE_DEVICE_FONTS = [
   "Impact",
   "Inconsolata",
   "Iosevka",
+  "JetBrains Mono",
   "Lato",
   "Liberation Mono",
   "Liberation Sans",
@@ -895,6 +896,32 @@ export function CodeDisplaySwitch({
       checked={checked}
       onCheckedChange={(next) => patch({ [field]: next })}
     />
+  );
+}
+
+export function CodeTabSizeSelect() {
+  const t = useT();
+  const size = useAppearanceCustomStore((s) => s.customization.codeTabSize);
+  const patch = useAppearanceCustomStore((s) => s.patch);
+  return (
+    <Select
+      value={String(size)}
+      onValueChange={(value) => {
+        const next = CODE_TAB_SIZES.find((one) => String(one) === value);
+        if (next) patch({ codeTabSize: next });
+      }}
+    >
+      <SelectTrigger className="w-20" aria-label={t("settings.appearance.code.tabSize.label")}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {CODE_TAB_SIZES.map((one) => (
+          <SelectItem key={one} value={String(one)}>
+            {one}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 

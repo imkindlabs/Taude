@@ -3597,6 +3597,10 @@ export const id = {
           label: "Nomor baris",
           description: "Beri nomor pada baris blok kode di chat.",
         },
+        tabSize: {
+          label: "Ukuran tab",
+          description: "Berapa spasi lebar sebuah tab dalam kode.",
+        },
         wordWrap: {
           label: "Bungkus baris",
           description: "Bungkus baris panjang di blok kode alih-alih menggulir ke samping.",

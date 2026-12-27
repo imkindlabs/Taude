@@ -3420,6 +3420,10 @@ export const ptBR = {
           label: "Números de linha",
           description: "Numerar as linhas dos blocos de código no chat.",
         },
+        tabSize: {
+          label: "Tamanho da tabulação",
+          description: "Quantos espaços uma tabulação ocupa no código.",
+        },
         wordWrap: {
           label: "Quebra de linha",
           description: "Quebrar linhas longas nos blocos de código em vez de rolar para o lado.",

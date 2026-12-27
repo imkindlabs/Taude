@@ -3375,6 +3375,10 @@ export const zhCN = {
           label: "行号",
           description: "为聊天中的代码块显示行号。",
         },
+        tabSize: {
+          label: "制表符宽度",
+          description: "代码中一个制表符占几个空格。",
+        },
         wordWrap: {
           label: "自动换行",
           description: "代码块中的长行自动换行，而不是横向滚动。",

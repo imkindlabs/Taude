@@ -3614,6 +3614,10 @@ export const cs = {
           label: "Čísla řádků",
           description: "Číslovat řádky bloků kódu v chatu.",
         },
+        tabSize: {
+          label: "Velikost tabulátoru",
+          description: "Kolik mezer je široký tabulátor v kódu.",
+        },
         wordWrap: {
           label: "Zalamování řádků",
           description: "Zalamovat dlouhé řádky v blocích kódu místo vodorovného posouvání.",

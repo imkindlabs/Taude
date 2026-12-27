@@ -3369,6 +3369,10 @@ export const ja = {
           label: "行番号",
           description: "チャット内のコードブロックに行番号を表示します。",
         },
+        tabSize: {
+          label: "タブの幅",
+          description: "コード内のタブを空白何文字分で表示するか。",
+        },
         wordWrap: {
           label: "折り返し",
           description: "コードブロックの長い行を横スクロールせずに折り返します。",

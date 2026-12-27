@@ -3632,6 +3632,10 @@ export const pl = {
           label: "Numery wierszy",
           description: "Numeruj wiersze bloków kodu na czacie.",
         },
+        tabSize: {
+          label: "Rozmiar tabulatora",
+          description: "Ile spacji szerokości ma tabulator w kodzie.",
+        },
         wordWrap: {
           label: "Zawijanie wierszy",
           description: "Zawijaj długie wiersze w blokach kodu zamiast przewijać w poziomie.",

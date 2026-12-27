@@ -19,6 +19,7 @@ import {
   ChatFontRow,
   ChatWidthSelect,
   CodeDisplaySwitch,
+  CodeTabSizeSelect,
   CodeFontRow,
   CodeFontSizeRow,
   ElementOutlineSliderRow,
@@ -346,6 +347,12 @@ export function AppearanceTab() {
             />
           </SettingsRow>
         ))}
+        <SettingsRow
+          label={t("settings.appearance.code.tabSize.label")}
+          description={t("settings.appearance.code.tabSize.description")}
+        >
+          <CodeTabSizeSelect />
+        </SettingsRow>
       </SettingsSection>
 
       {isTauri ? (

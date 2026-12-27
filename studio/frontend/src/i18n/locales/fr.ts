@@ -3437,6 +3437,10 @@ export const fr = {
           label: "Numéros de ligne",
           description: "Numéroter les lignes des blocs de code dans le chat.",
         },
+        tabSize: {
+          label: "Taille des tabulations",
+          description: "Nombre d'espaces qu'occupe une tabulation dans le code.",
+        },
         wordWrap: {
           label: "Retour à la ligne",
           description: "Renvoyer à la ligne les lignes longues des blocs de code au lieu de défiler horizontalement.",

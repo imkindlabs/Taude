@@ -398,7 +398,7 @@
 	--font-sans: var(--font-sans-default);
 	--font-heading: "Space Grotesk Variable", var(--font-sans);
 	--font-serif: Source Serif 4, serif;
-	--font-mono: JetBrains Mono, monospace;
+	--font-mono: "Fira Code", monospace;
 	--shadow-color: hsl(0 0% 0%);
 	--shadow-opacity: 0;
 	--shadow-blur: 0px;
@@ -585,7 +585,7 @@ html.client-mac {
 	--sidebar-ring: #dfdfdf;
 	--destructive-foreground: oklch(1 0 0);
 	--font-serif: Source Serif 4, serif;
-	--font-mono: JetBrains Mono, monospace;
+	--font-mono: "Fira Code", monospace;
 	--shadow-color: hsl(0 0% 0%);
 	--shadow-opacity: 0;
 	--shadow-blur: 0px;
@@ -10901,4 +10901,9 @@ html.webkit-cpu-paint .holiday-glint { display: none; }
 .terminal-shell {
 	width: 100%;
 	height: 100%;
+}
+
+/* Appearance > Code > Tab size; everything inherits it from here. */
+html {
+	tab-size: var(--code-tab-size, 4);
 }
