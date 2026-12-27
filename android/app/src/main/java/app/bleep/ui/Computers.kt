@@ -3,6 +3,8 @@
 
 package app.bleep.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import kotlinx.serialization.json.put
 import app.bleep.data.body
 import android.Manifest
@@ -102,11 +104,13 @@ fun ComputerPage(app: Hub) {
     val reach = reachNow()
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     var machine by remember(source) { mutableStateOf<Machine?>(null) }
+    // Whether the list of models has come from the computer yet, and is not just empty.
+    var listed by remember(source) { mutableStateOf(false) }
     val life = LocalLifecycleOwner.current
     LaunchedEffect(source, reach) {
         if (reach != Reach.HERE) return@LaunchedEffect
         life.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            runCatching { source.refreshModels() }
+            listed = runCatching { source.refreshModels() }.isSuccess || listed
             while (true) {
                 machine = runCatching { source.machine() }.getOrNull() ?: machine
                 delay(3000)
@@ -128,12 +132,23 @@ fun ComputerPage(app: Hub) {
                         when {
                             load != null -> "Starting ${modelName(load.name.ifBlank { load.id })}"
                             running?.id != null -> modelName(running.name ?: running.id)
+                            reach == Reach.LOOKING -> "Connecting"
+                            reach != Reach.HERE -> "Can't be reached"
                             else -> "No model is running"
                         },
                         style = Type.row, lines = 2,
                     )
                     val context = running?.context?.takeIf { load == null }
-                    Words(if (load != null) "This can take a minute" else if (context != null) "Holds ${thousands(context)} tokens of a chat" else if (running?.id != null) "Ready" else if (models.models.any { it.from == null }) "Start one below" else "Download one on your computer to start it from here", style = Type.note, color = look.soft)
+                    val detail = when {
+                        load != null -> "This can take a minute"
+                        context != null -> "Holds ${thousands(context)} tokens of a chat"
+                        running?.id != null -> "Ready"
+                        reach != Reach.HERE -> null
+                        models.models.any { it.from == null } -> if (source.mayAll) "Start one below" else "Start one on your computer"
+                        listed -> "Download one on your computer to start it from here"
+                        else -> null
+                    }
+                    if (detail != null) Words(detail, style = Type.note, color = look.soft)
                 }
                 if (running?.id != null && source.mayAll && load == null) WideButton("Stop", {
                     app.stage.open { Question(it, "Stop the model?", "It frees the computer's memory. Chats that are going on stop too.", "Stop", { app.act { source.unload() } }) }
@@ -328,8 +343,10 @@ private fun ByHand(onCode: (LinkCode) -> Unit) {
         if (ready) onCode(LinkCode(clean, listOfNotNull(LinkCode.address(place.text.toString())), "")) else asked = true
     }
     Words("The 16 letters and numbers under the square on your computer.", Modifier.padding(vertical = 14.dp), Type.small, look.soft)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Field(
-        code, "XXXX XXXX XXXX XXXX", Modifier.fillMaxWidth(), Type.head.copy(fontFamily = Mono, fontSize = Type.title.fontSize * 1.2f),
+        code, "XXXX XXXX XXXX XXXX", Modifier.focusRequester(focus).fillMaxWidth(), Type.head.copy(fontFamily = Mono, fontSize = Type.title.fontSize * 1.2f),
         options = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
         change = InputTransformation.allCaps(Locale.current), onDone = ::go,
     )
