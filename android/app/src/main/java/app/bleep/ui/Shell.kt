@@ -19,9 +19,11 @@ import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -251,8 +253,11 @@ fun BleepScreen(app: Hub) {
                     }.background(look.ground),
                 ) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                        val large = largeName(places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { LocalConfiguration.current.screenHeightDp >= 480 }
-                        Header(app, places, tabs, home, large, onMenu = toggle)
+                        val large = largeName(places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
+                        // Between a keyboard and a header nothing is left of a phone held sideways.
+                        val density = LocalDensity.current
+                        val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
+                        AnimatedVisibility(!(isFlat && typing), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Header(app, places, tabs, home, large, onMenu = toggle) }
                         LargeName(large, frame)
                         Box(
                             Modifier.fillMaxSize().then(if (large != null) Modifier.nestedScroll(shrinking(frame)) else Modifier)
@@ -648,11 +653,12 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     val nav = WindowInsets.navigationBars.getBottom(density)
     val ime = WindowInsets.ime.getBottom(density)
     val typing = ime > nav
+    val flat = isFlat
     val call = Call.now?.takeIf { it.place.sameAs(place) }
     val light = callLight(call)
     val barWanted = place.kind != Place.SETTINGS && call == null && !typing && !(frame.reading && place.kind == Place.CHAT) &&
         // Held sideways a phone has little height, and all of it is for reading.
-        !((settings.roomyChats || LocalConfiguration.current.screenHeightDp < 480) && place.kind == Place.CHAT)
+        !((settings.roomyChats || flat) && place.kind == Place.CHAT)
     val bar by animateFloatAsState(if (barWanted) 1f else 0f, spring(0.95f, 700f), label = "bar")
     val page = look.page
     val glow = look.glow
@@ -668,20 +674,34 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(24.dp))
-        Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 12.dp)) {
+        val chats = place.kind == Place.CHAT || (place.kind == Place.START && (place.tab == Tabs.CHAT || place.tab == Tabs.CODE)) || place.kind == Place.PROJECT
+        val images = place.kind == Place.START && place.tab == Tabs.IMAGES
+        if (flat) {
+            // Held sideways there is width to spare and no height: the tabs stand beside the box.
+            Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), Arrangement.Center, Alignment.Bottom) {
+                val room = 68.dp * tabs.size
+                if (bar > 0f) TabBar(app, tabs, place, Modifier.padding(bottom = 5.dp).width(room * bar).graphicsLayer { alpha = bar })
+                if (linked && (chats || images)) Column(Modifier.padding(start = 12.dp * bar).weight(1f, fill = false).widthIn(max = 720.dp)) {
+                    NeedsYou(app, place, home)
+                    if (chats) ChatBox(app, place, home) else ImageBox(app)
+                }
+            }
+        } else Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 12.dp)) {
             NeedsYou(app, place, home)
             when {
                 !linked -> {}
-                place.kind == Place.CHAT || (place.kind == Place.START && (place.tab == Tabs.CHAT || place.tab == Tabs.CODE)) || place.kind == Place.PROJECT ->
-                    ChatBox(app, place, home)
-                place.kind == Place.START && place.tab == Tabs.IMAGES -> ImageBox(app)
+                chats -> ChatBox(app, place, home)
+                images -> ImageBox(app)
             }
         }
-        Box(Modifier.fillMaxWidth().height(66.dp * bar + 10.dp * (1f - bar)).graphicsLayer { alpha = bar }) {
-            if (bar > 0f) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).offset { IntOffset(0, ((1f - bar) * 24.dp.toPx()).roundToInt()) })
+        if (!flat) Box(Modifier.fillMaxWidth().height(66.dp * bar + 10.dp * (1f - bar)).graphicsLayer { alpha = bar }) {
+            if (bar > 0f) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).padding(start = 28.dp, end = 28.dp, top = 14.dp).offset { IntOffset(0, ((1f - bar) * 24.dp.toPx()).roundToInt()) })
         }
     }
 }
+
+/** A phone held sideways: wide, and hardly any height. */
+val isFlat: Boolean @Composable get() = LocalConfiguration.current.screenHeightDp < 480
 
 /** One quiet line when something waits for the person, the same on every tab. */
 @Composable
@@ -716,7 +736,7 @@ private fun NeedsYou(app: Hub, place: Place, home: Home) {
  * tab under the finger opens on letting go. Lifting far above the bar changes nothing.
  */
 @Composable
-private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 14.dp).height(46.dp)) {
+private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth().height(46.dp)) {
     val feel = touch
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()

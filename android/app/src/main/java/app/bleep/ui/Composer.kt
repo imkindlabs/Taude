@@ -400,8 +400,9 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         ask != null -> "Or say what to do instead"
         working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
         open -> "Reply"
-        place.tab == Tabs.CODE -> "Start a session"
-        else -> "Ask anything"
+        // With very large letters the model's name leaves room for one word.
+        place.tab == Tabs.CODE -> if (density.fontScale > 1.35f) "Start" else "Start a session"
+        else -> if (density.fontScale > 1.35f) "Ask" else "Ask anything"
     }
     Layout(
         content = {
