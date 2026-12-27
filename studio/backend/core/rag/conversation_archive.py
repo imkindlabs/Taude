@@ -76,6 +76,17 @@ def _writes(fn):
     return wrapper
 
 
+def _never_fetches(fn):
+    """An answer waits on these. Without the embedder on the disk they go by words alone, and it is fetched aside."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with embeddings.from_disk_only():
+            return fn(*args, **kwargs)
+
+    return wrapper
+
+
 class _RecallSession:
     """Lexical results, transcripts and branch decisions shared by the recalls of one compaction."""
 
@@ -806,6 +817,7 @@ def _embedder_free() -> bool:
     return not _gap_closed()
 
 
+@_never_fetches
 def _prewarm_batch(model: str, identity: str, texts: list[str]) -> int:
     if not _embedder_free():
         return 0
@@ -818,6 +830,7 @@ def _prewarm_batch(model: str, identity: str, texts: list[str]) -> int:
     return len(texts)
 
 
+@_never_fetches
 def archive_turns(
     thread_id: str,
     evicted: list[dict],
@@ -1393,6 +1406,7 @@ def degraded() -> bool:
 
 
 # Short enough to notice a returning store within a turn or two; long enough to share one probe.
+@_never_fetches
 def reachable() -> bool:
     """Probes with a real encode of x, never empty (empty input upsets llama); never memoised across requests, callers memoise per fit."""
     if not enabled():
@@ -2916,6 +2930,7 @@ def transcript_page(thread_id, branch, arguments, *, top_k, fits):
     return "There is no room left in this context to search earlier conversation."
 
 
+@_never_fetches
 def recall(
     thread_id: str,
     query: str,

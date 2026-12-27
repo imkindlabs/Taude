@@ -191,6 +191,24 @@ def download_required_message(name: str) -> str:
     return f"Embedding model {name!r} is not downloaded yet. {DOWNLOAD_REQUIRED_HINT}"
 
 
+_disk_only: ContextVar[bool] = ContextVar("embeddings_disk_only", default = False)
+
+
+@contextmanager
+def from_disk_only():
+    """For work an answer waits on: a model that is not on the disk yet raises
+    ``EmbeddingModelDownloadRequiredError`` and is fetched aside, instead of being waited for."""
+    token = _disk_only.set(True)
+    try:
+        yield
+    finally:
+        _disk_only.reset(token)
+
+
+def disk_only() -> bool:
+    return _disk_only.get()
+
+
 def is_download_required_error(error: str | None) -> bool:
     """A stored error text from EmbeddingModelDownloadRequiredError: a wait, not a bad file."""
     return bool(error) and DOWNLOAD_REQUIRED_HINT in error

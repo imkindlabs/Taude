@@ -564,7 +564,40 @@ class LlamaServerBackend:
             from .embeddings import EmbeddingModelDownloadRequiredError, download_required_message
 
             raise EmbeddingModelDownloadRequiredError(download_required_message(model))
+        from .embeddings import disk_only
+
+        if disk_only():
+            from .embeddings import EmbeddingModelDownloadRequiredError
+
+            self._fetch_aside(desired, candidates)
+            raise EmbeddingModelDownloadRequiredError(f"Embedding model {model!r} is being downloaded.")
         return self._resolve_uncached_model_path(desired, candidates)
+
+    # A failed fetch is tried again, though not with every message.
+    _FETCH_AGAIN_S = 600.0
+    _fetching: dict[str, float] = {}
+    _fetching_lock = threading.Lock()
+
+    @classmethod
+    def _fetch_aside(cls, desired: str, candidates: list[str]) -> None:
+        """Brings the file to the disk without this backend's lock, so nobody waits for it."""
+        with cls._fetching_lock:
+            began = cls._fetching.get(desired)
+            if began is not None and time.monotonic() - began < cls._FETCH_AGAIN_S:
+                return
+            cls._fetching[desired] = float("inf")
+
+        def fetch() -> None:
+            try:
+                cls()._resolve_uncached_model_path(desired, candidates)
+            except Exception as err:  # noqa: BLE001 - words alone keep the archive searchable
+                logger.warning("fetching the embedder %s failed: %s", desired, err)
+            finally:
+                with cls._fetching_lock:
+                    cls._fetching[desired] = time.monotonic()
+
+        # The account decides which token may be used, so it goes along.
+        account_thread(target = fetch, name = "embedder-fetch", daemon = True).start()
 
     @staticmethod
     def _planned_family_path(model: str, repo_id: str) -> str | None:
