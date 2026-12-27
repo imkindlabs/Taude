@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -167,6 +168,11 @@ private fun TellPage(app: Hub, settings: Settings) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         may = it
         if (!it) context.startActivity(Intent(Phone.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Phone.EXTRA_APP_PACKAGE, context.packageName))
+    }
+    // It may have been changed in the phone's own settings meanwhile.
+    LifecycleResumeEffect(Unit) {
+        may = Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        onPauseOrDispose { }
     }
     if (!may) Column(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(14.dp)) {
         Words("Your phone doesn't let Bleep notify you yet.", style = Type.small)

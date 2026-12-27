@@ -41,6 +41,7 @@ class Notes(private val hub: Hub) {
     private val manager = app.getSystemService(NotificationManager::class.java)
     private var before: Map<String, Row> = emptyMap()
     private val asked = HashSet<String>()
+    private val seen = HashSet<String>()
 
     init {
         manager.createNotificationChannel(NotificationChannel(WORK, "Work going on", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
@@ -48,18 +49,22 @@ class Notes(private val hub: Hub) {
         manager.createNotificationChannel(NotificationChannel(DONE, "Answers that are done", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
-    /** Called with every change of the list. */
+    /** Called with every change of the list, and when the app is opened or left. */
     fun look(home: Home, front: Boolean) {
         val now = home.threads.associateBy { it.id }
         val set = hub.settings.value
         for (row in home.threads) {
             val ask = row.ask
-            if (ask != null && !front && set.tellAsk && asked.add(ask.id)) askFor(row, home)
-            if (ask == null) before[row.id]?.ask?.let { gone -> manager.cancel(gone.id, ASK_ID); asked.remove(gone.id) }
+            if (ask != null && !front && set.tellAsk && asked.add(ask.id)) askFor(row, home, quiet = ask.id in seen)
+            if (ask != null && front) seen.add(ask.id)
+            if (ask == null) before[row.id]?.ask?.let { gone -> manager.cancel(gone.id, ASK_ID); asked.remove(gone.id); seen.remove(gone.id) }
             val was = before[row.id]
             if (was?.run != null && row.run == null && !front && set.tellDone) done(row)
         }
-        if (front) manager.activeNotifications.filter { it.notification.channelId != WORK }.forEach { manager.cancel(it.tag, it.id) }
+        if (front) {
+            manager.activeNotifications.filter { it.notification.channelId != WORK }.forEach { manager.cancel(it.tag, it.id) }
+            asked.clear()
+        }
         before = now
     }
 
@@ -79,15 +84,16 @@ class Notes(private val hub: Hub) {
 
     /**
      * Deny can always be pressed. Allow is only offered when the whole command fits in sight, for a phone
-     * that may answer, and the phone has to be unlocked for it.
+     * that may answer, and the phone has to be unlocked for it. A question that was already seen in the
+     * app lies there without a sound.
      */
-    private fun askFor(row: Row, home: Home) {
+    private fun askFor(row: Row, home: Home, quiet: Boolean) {
         val ask = row.ask ?: return
         val remote = hub.remote.value ?: return
         val wish = wishOf(ask.tool, ask.args, ask.paths)
         val short = !ask.cut && ask.paths == null && '\n' !in wish.text && wish.text.length <= 60 && wish.dangers.isEmpty()
         val lines = listOf(wish.text) + wish.dangers
-        val note = base(ASK, row).setSubText(home.projects.firstOrNull { it.id == row.project }?.name)
+        val note = base(ASK, row).setSilent(quiet).setSubText(home.projects.firstOrNull { it.id == row.project }?.name)
             .setContentText("${askTitle(ask.tool)}: ${wish.text.lineSequence().first()}")
             .setStyle(NotificationCompat.BigTextStyle().bigText("${askTitle(ask.tool)}\n${lines.joinToString("\n").take(700)}"))
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -119,7 +125,9 @@ class Notes(private val hub: Hub) {
         if (first == null) return builder.setContentTitle(if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(
             PendingIntent.getActivity(app, 1, Intent(app, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
         ).build()
-        builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(doing(first)).setContentIntent(open(first)).setProgress(0, 0, true)
+        builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(doing(first)).setContentIntent(open(first))
+        // Nothing moves while everything waits for the person.
+        if (rows.any { it.ask == null }) builder.setProgress(0, 0, true)
         if (rows.size == 1 && hub.remote.value?.mayWrite == true) builder.addAction(NotificationCompat.Action.Builder(null, "Stop", press(Pressed.STOP, first.run.orEmpty(), 7)).build())
         return builder.build()
     }

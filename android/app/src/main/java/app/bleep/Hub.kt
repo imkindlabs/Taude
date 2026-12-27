@@ -144,7 +144,7 @@ class Hub(val app: Application) {
                 .distinctUntilChanged { a, b -> a === b }.collectLatest { it?.watchHome() }
         }
         scope.launch {
-            remote.flatMapLatest { it?.home ?: flowOf(Home()) }.collect { notes.look(it, inFront.value) }
+            remote.flatMapLatest { it?.home ?: flowOf(Home()) }.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
         scope.launch { walked.drop(1).debounce(400).collect { write("places", it) } }
