@@ -174,6 +174,9 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     Group(title = "A message while the model works") {
         Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
     }
+    Group(title = "After an answer") {
+        SwitchLine("Offer what to say next", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "When it ends with an offer, one tap says yes", Icons.Spark)
+    }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
     // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
     if (phoneCan) Group(title = "Speaking") {

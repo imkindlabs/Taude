@@ -294,7 +294,9 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val mayWrite = remote?.mayWrite != false
     val ears = rememberEars(app)
     // One line until something is written, then the words get a line of their own.
-    val wide = focused || !draft.empty || ask != null || ears.on
+    val next = remember(talk.messages.lastOrNull(), settings.suggest) { if (settings.suggest) nextFor(talk.messages) else null }
+        .takeIf { open && !working && mayWrite && ask == null && draft.empty && !ears.on && talk.queue.isEmpty() }
+    val wide = focused || !draft.empty || ask != null || ears.on || next != null
     val grown by animateFloatAsState(if (wide) 1f else 0f, spring(0.92f, 480f), label = "grown")
     LaunchedEffect(focused || !draft.empty || ears.on) { frame.writing = focused || !draft.empty || ears.on }
     val context = LocalContext.current
@@ -367,7 +369,11 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 lineLimits = TextFieldLineLimits.MultiLine(1, 7),
                 decorator = TextFieldDecorator { inner ->
                     Box {
-                        if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink, lines = if (wide) Int.MAX_VALUE else 1)
+                        if (text.text.isEmpty() && next != null) Row(Modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Write this") { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }, verticalAlignment = Alignment.CenterVertically) {
+                            Words(next, Modifier.weight(1f, fill = false), color = colors.soft, lines = 2)
+                            Box(Modifier.padding(start = 10.dp).size(38.dp, 26.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp)), Alignment.Center) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
+                        }
+                        else if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink, lines = if (wide) Int.MAX_VALUE else 1)
                         inner()
                     }
                 },
@@ -376,7 +382,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             else IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, fill = colors.raised, enabled = mayWrite, iconSize = 22.dp)
             if (ears.on) Wave(ears, Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 6.dp)) else ModelName(app, place, choice, starting?.id, wide, grown, box)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (ears.on) IconButton(Icons.Tick, "Keep the text", ::keepWords, fill = colors.raised)
+                if (ears.on) IconButton(Icons.Tick, "Keep the text", { keepWords() }, fill = colors.raised)
                 else IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
                 AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                     Box(
@@ -388,7 +394,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(if (run != null) colors.ink else colors.faint)) }
                 }
                 val ready = (!draft.empty || ears.on) && mayWrite
-                AnimatedVisibility(ready || (wide && !working), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                AnimatedVisibility(ready || (wide && !working && next == null), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                     val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
                     Box(
                         Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
@@ -535,7 +541,7 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
         app.draft(key) { it.copy(quotes = it.quotes.mapIndexed { i, q -> if (i == at) q.copy(note = words) else q }) }
     }
     // Only Cancel throws away what was typed.
-    Question(layer, "About this part", remember(quote.text) { Markdown.plain(quote.text) }, "Keep", ::keep, onLeave = ::keep) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
+    Question(layer, "About this part", remember(quote.text) { Markdown.plain(quote.text) }, "Keep", { keep() }, onLeave = { keep() }) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
 }
 
 // --- The + window ------------------------------------------------------------------------------------

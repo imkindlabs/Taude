@@ -19,6 +19,8 @@ data class Settings(
     /** A message written while the model works: wait for the end, or stop it and go first. */
     val sendAtOnce: Boolean = false,
     val showThinking: Boolean = false,
+    /** Offer what could be said next, when an answer asks for it. */
+    val suggest: Boolean = true,
     val wrapCode: Boolean = false,
     /** Plus and minus next to the numbers of changed lines. */
     val signs: Boolean = false,
