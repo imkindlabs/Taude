@@ -634,6 +634,23 @@ async def start_turn(turn: Turn, request: Any, subject: str, *, level: str, time
     )
 
 
+def keep_model(thread: dict, wanted: str) -> None:
+    """The chat goes on with the model it was last sent to, here and on the computer."""
+    from core.inference.model_ids import public_model_id
+    from routes.inference import _connection_model_ref, get_llama_cpp_backend
+    from storage import studio_db
+
+    variant = None
+    if not _connection_model_ref(wanted):
+        loaded = loaded_model()
+        if loaded and public_model_id(loaded["id"]) == wanted:
+            # A device never sees where a file lies, but the computer needs it to start the model again.
+            wanted = loaded["id"]
+            variant = getattr(get_llama_cpp_backend(), "hf_variant", None) if loaded["gguf"] else None
+    if (thread.get("modelId") or "") != wanted:
+        studio_db.update_chat_thread(thread["id"], {"modelId": wanted, "modelGgufVariant": variant})
+
+
 async def answer(
     turn: Turn, thread: dict, head_id: str, request: Any, subject: str, *, level: str,
     timezone: str,
@@ -658,6 +675,8 @@ async def answer(
         requestPayload = payload,
     )
     started = await start_chat_generation_run(run, request, subject, pictures = True, chat_model = True)
+    if turn.model:
+        await asyncio.to_thread(keep_model, thread, turn.model)
     return {
         "threadId": thread["id"],
         "messageId": head_id,

@@ -46,6 +46,22 @@ def test_a_new_chat_keeps_what_it_was_started_with():
     assert "web_search" in fields["enabled_tools"] and fields["mcp_server_ids"] == ["mail"]
 
 
+def test_the_chat_goes_on_with_the_model_it_was_last_sent_to(monkeypatch):
+    path = r"C:\Users\someone\models\Qwen4-35B-Q4_K_M.gguf"
+    monkeypatch.setattr(turns, "loaded_model", lambda: {"id": path, "gguf": False})
+    thread, _message = turns.save_user_message(turn(model = "external::a::qwen"))
+
+    def after(wanted):
+        turns.keep_model(studio_db.get_chat_thread(thread["id"]), wanted)
+        kept = studio_db.get_chat_thread(thread["id"])
+        return kept["modelId"], overview.thread_head(kept, None)["model"]
+
+    assert after("external::b::other") == ("external::b::other", "external::b::other")
+    # The computer keeps where the file lies, the device sees its name.
+    assert after("Qwen4-35B-Q4_K_M") == (path, "Qwen4-35B-Q4_K_M")
+    assert after("unsloth/Something-GGUF") == ("unsloth/Something-GGUF", "unsloth/Something-GGUF")
+
+
 def test_a_new_chat_that_says_nothing_goes_by_the_computer():
     thread, _message = turns.save_user_message(turn())
     head = overview.thread_head(studio_db.get_chat_thread(thread["id"]), None)
