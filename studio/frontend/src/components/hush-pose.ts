@@ -5,7 +5,7 @@ import type { BleepPose } from "@/assets/bleep";
 
 /** How long he takes to keep quiet; afterwards he only breathes, blinks and glances around. */
 export const HUSH_SECONDS = 3.4;
-const REST_LOOP = 5;
+export const HUSH_REST_SECONDS = 5;
 
 const mix = (from: number, to: number, k: number): number => from + (to - from) * k;
 const smooth = (k: number): number => k * k * (3 - 2 * k);
@@ -36,7 +36,7 @@ const blink = (t: number, at: number): number =>
  */
 export function hushPose(t: number, rest: BleepPose): BleepPose {
   const breath = 0.2 + 0.2 * Math.sin(t * 2.4);
-  const later = t > HUSH_SECONDS ? (t - HUSH_SECONDS) % REST_LOOP : 0;
+  const later = t > HUSH_SECONDS ? (t - HUSH_SECONDS) % HUSH_REST_SECONDS : 0;
   const landed = Math.max(0, t - 1.95);
   const hit = t > 1.95 ? Math.exp(-7 * landed) * Math.cos(20 * landed) : 0;
   const wink = along(t, [

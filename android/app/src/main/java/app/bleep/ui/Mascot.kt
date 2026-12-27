@@ -139,6 +139,7 @@ fun poseFor(tool: String): String = when {
 /**
  * [blocks] is how many blocks the box holds across: 17 close up, 32 with his stage. He moves at most
  * [perSecond] times a second, and not at all when the phone saves its battery or wants no motion.
+ * An act with something [after] it is played once, and in full.
  */
 @Composable
 fun Mascot(
@@ -150,6 +151,7 @@ fun Mascot(
     perSecond: Int = 8,
     restFrame: Int = 0,
     restAfterMs: Long = Long.MAX_VALUE,
+    after: String? = null,
 ) {
     val context = LocalContext.current
     val frames by produceState(MascotFrames.ready()) { if (value == null) value = withContext(Dispatchers.Default) { MascotFrames.load(context) } }
@@ -157,23 +159,31 @@ fun Mascot(
     val across = if (small) 17 else 32
     val block = remember(size, density) { floor(with(density) { size.toPx() } / across).coerceAtLeast(1f) }
     var frame by remember(state) { mutableIntStateOf(restFrame) }
+    var act by remember(state) { mutableStateOf(state) }
     val calm = still
     var saving by remember { mutableStateOf(false) }
     LaunchedEffect(state, moving, calm, frames) {
         val all = frames ?: return@LaunchedEffect
         saving = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
         if (!moving || calm || saving) {
+            act = after ?: state
             frame = restFrame
             return@LaunchedEffect
         }
-        val step = (all.fps / perSecond).coerceAtLeast(1)
         val end = if (restAfterMs == Long.MAX_VALUE) restAfterMs else System.currentTimeMillis() + restAfterMs
         while (System.currentTimeMillis() < end || frame != 0) {
+            val step = if (after != null && act == state) 1 else (all.fps / perSecond).coerceAtLeast(1)
             delay(1000L * step / all.fps)
-            frame = (frame + step).let { if (it >= all.count(state)) 0 else it }
+            val next = frame + step
+            if (next < all.count(act)) {
+                frame = next
+            } else {
+                act = after ?: state
+                frame = 0
+            }
         }
     }
     Canvas(modifier.size(size).clearAndSetSemantics {}) {
-        frames?.run { draw(state, frame, block, small) }
+        frames?.run { draw(act, frame, block, small) }
     }
 }
