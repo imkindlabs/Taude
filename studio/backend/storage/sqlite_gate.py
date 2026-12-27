@@ -81,18 +81,32 @@ def forget_setup_state() -> None:
         _setup_done.clear()
 
 
+# A virus scanner reads the whole -wal file each time it is opened after a change, and every request opens it.
+# With chat text in it that took a quarter of a second at SQLite's usual 4 MB, and seconds when several requests came
+# together while an answer was being written. At this size it is a few milliseconds.
+_WAL_PAGES = 64
+_WAL_BYTES = 256 * 1024
+
+
+def _tune_wal(conn: sqlite3.Connection) -> None:
+    """Settings of a connection, not of the file, so each one gets them."""
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute(f"PRAGMA wal_autocheckpoint={_WAL_PAGES}").fetchone()
+    conn.execute(f"PRAGMA journal_size_limit={_WAL_BYTES}").fetchone()
+
+
 def apply_wal_synchronous(conn: sqlite3.Connection, key: tuple | None = None) -> None:
     """Use synchronous=NORMAL only if WAL is really in force; journal_mode=WAL can silently decline.
 
     With a file identity *key*, a confirmed WAL file skips the journal_mode probe on later connections:
     WAL is persistent in the file, while synchronous is per connection and is still set every time."""
     if is_set_up(key, "wal"):
-        conn.execute("PRAGMA synchronous=NORMAL")
+        _tune_wal(conn)
         return
     try:
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
     except (sqlite3.Error, TypeError, IndexError):
         return
     if isinstance(mode, str) and mode.lower() == "wal":
-        conn.execute("PRAGMA synchronous=NORMAL")
+        _tune_wal(conn)
         mark_set_up(key, "wal")
