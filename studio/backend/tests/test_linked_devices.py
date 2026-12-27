@@ -804,3 +804,28 @@ def test_an_idle_line_is_let_go_by_the_phone_first(monkeypatch):
         pytest.skip("the phone app is not part of this copy")
     there = int(re.search(r"ConnectionPool\(\d+, (\d+), TimeUnit\.SECONDS\)", phone.read_text(encoding = "utf-8"))[1])
     assert there + 10 <= kept
+
+
+def test_routes_called_directly_get_every_value(monkeypatch):
+    """FastAPI fills in ``Query`` and ``Header`` defaults only for a real request. A route that calls
+    another one's function itself has to pass them, or the other gets the placeholder."""
+    import inspect
+
+    from fastapi.params import Param
+    from routes import inference, linked_devices
+
+    given = {}
+
+    async def hears(request, **values):
+        given.update(values)
+        return {"text": "hello"}
+
+    wanted = {
+        name for name, value in inspect.signature(inference.transcribe_audio_raw).parameters.items()
+        if isinstance(value.default, Param)
+    }
+    monkeypatch.setattr(inference, "transcribe_audio_raw", hears)
+    said = asyncio.run(linked_devices.voice(object(), None, {}, "owner"))
+    assert said == {"text": "hello"}
+    assert wanted and wanted <= set(given)
+    assert not any(isinstance(value, Param) for value in given.values())

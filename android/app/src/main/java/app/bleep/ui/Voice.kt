@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import app.bleep.line.Refused
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -95,11 +96,20 @@ class Ears(private val app: Hub, private val context: Context) {
         recording = null
         if (!keep || sound.size() < RATE / 2) return
         val wave = wave(sound.toByteArray())
+        writeDown(wave, then)
+    }
+
+    /** What was said is kept until it is written down, so nobody has to say it twice. */
+    private fun writeDown(wave: ByteArray, then: (String) -> Unit) {
         app.stage.say("Writing down what you said")
         app.act {
-            val words = app.remote.value?.hear(wave, "audio/wav").orEmpty().trim()
-            app.stage.hush()
-            if (words.isEmpty()) app.stage.say("Nothing was heard.") else then(words)
+            try {
+                val words = app.remote.value?.hear(wave, "audio/wav").orEmpty().trim()
+                app.stage.hush()
+                if (words.isEmpty()) app.stage.say("Nothing was heard.") else then(words)
+            } catch (no: Refused) {
+                app.stage.say(no.message.orEmpty(), "Try again") { writeDown(wave, then) }
+            }
         }
     }
 

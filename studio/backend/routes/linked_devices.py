@@ -689,8 +689,10 @@ async def voice(
     """Spoken words as text, with the voice model this computer uses."""
     from routes.inference import transcribe_audio_raw
 
+    # Called directly, so nobody else fills in what the address line and the headers would carry.
     result = await transcribe_audio_raw(
-        request, language = language, current_subject = current_subject, context_length = 0,
+        request, language = language, current_subject = current_subject,
+        title = "Recording", context_length = 0, vocabulary = None,
     )
     result = result if isinstance(result, dict) else getattr(result, "model_dump", dict)()
     return {"text": str(result.get("text") or "")}
