@@ -166,12 +166,44 @@ fun stepNoun(parts: List<Part>, state: String): String {
 
 private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url")
 
-/** One step as a line: "Run npm test". */
+private fun Part.first(name: String) = arg(name)?.trim()?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim()
+
+/** One step as a line. It is told as going on, as over, or as something that never happened. */
 fun stepTitle(part: Part): String {
     if (part.t == Part.THINK) return if (part.open) "Thinking" else "Thought"
-    val what = (part.arg("description") ?: part.arg("command") ?: part.arg("path") ?: part.arg("query") ?: part.arg("url") ?: part.arg("name") ?: part.arg("code"))
-        ?.trim()?.lineSequence()?.firstOrNull().orEmpty()
-    return "${stepDoing(part.name)} $what".trim()
+    val ran = part.name == "terminal" || part.name == "python"
+    // The model's own words for a command say more than the command.
+    if (ran) part.first("description")?.let { return it }
+    val file = part.arg("path").orEmpty().trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\').ifBlank { "a file" }
+    fun say(going: String, over: String, plain: String) = when (part.state) {
+        "run" -> going
+        "done", "failed" -> over
+        else -> plain
+    }
+    return when (part.name) {
+        "terminal" -> say("Running a command", "Ran a command", "Run a command")
+        "python" -> say("Running some Python", "Ran some Python", "Run some Python")
+        "edit_file" -> say("Changing $file", "Changed $file", "Change $file")
+        "view_image" -> say("Looking at $file", "Looked at $file", "Look at $file")
+        "web_search" -> say("Searching the web", "Searched the web", "Search the web")
+        "fetch_url" -> say("Reading a page", "Read a page", "Read a page")
+        "search_knowledge_base" -> say("Looking in your documents", "Looked in your documents", "Look in your documents")
+        "search_conversation" -> say("Looking back in the chat", "Looked back in the chat", "Look back in the chat")
+        "read_skill" -> say("Opening a skill", "Opened a skill", "Open a skill")
+        "render_html" -> say("Making a page", "Made a page", "Make a page")
+        "update_todos" -> say("Planning", "Planned", "Plan")
+        "generate_image" -> say("Making a picture", "Made a picture", "Make a picture")
+        "github" -> say("Using GitHub", "Used GitHub", "Use GitHub")
+        else -> if (part.name.startsWith("mcp__")) appName(part.name).let { say("Using $it", "Used $it", "Use $it") } else part.name.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    }
 }
+
+/** What exactly it was about: the command, the search, the page. */
+fun stepDetail(part: Part): String? = when (part.name) {
+    "terminal" -> part.arg("command")?.trim()?.replace(Regex("\\s*\n\\s*"), " ")
+    "python" -> part.first("code")
+    "edit_file" -> part.arg("path")?.takeIf { '/' in it || '\\' in it }
+    else -> part.first("query") ?: part.first("url") ?: part.first("name")
+}?.takeIf { it.isNotBlank() }
 
 fun rowOf(home: app.bleep.data.Home, id: String): Row? = home.threads.firstOrNull { it.id == id }

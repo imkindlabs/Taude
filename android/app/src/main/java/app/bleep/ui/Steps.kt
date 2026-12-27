@@ -70,8 +70,9 @@ fun StepsLine(app: Hub, place: Place, bit: Bit.Steps) {
         Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Show the steps") { app.stage.open { StepsSheet(app, it, place, bit) } }.heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Words(text, Modifier.weight(1f, fill = false), Type.small, colors.soft, 1)
-        Sign(Icons.ChevronRight, Modifier.padding(start = 3.dp), colors.faint, 16.dp)
+        bit.parts.firstOrNull { it.t == Part.TOOL }?.let { Sign(stepIcon(it), Modifier.padding(end = 9.dp), colors.soft, 18.dp) }
+        Words(text, Modifier.weight(1f, fill = false), Type.small.copy(fontSize = Type.label.fontSize), colors.soft, 1)
+        Sign(Icons.ChevronRight, Modifier.padding(start = 3.dp), colors.soft, 16.dp)
     }
 }
 
@@ -116,14 +117,18 @@ private fun StepsSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Steps) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(SmallBox).clickable { at = i }.padding(horizontal = 4.dp)) {
                     // A line runs from step to step.
                     Column(Modifier.width(28.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.width(1.dp).height(12.dp).background(if (i == 0) androidx.compose.ui.graphics.Color.Transparent else look.line))
-                        Sign(stepIcon(step), Modifier.padding(vertical = 4.dp), if (step.state == "failed" || step.state == "denied") look.warn else look.soft, 18.dp)
+                        Box(Modifier.width(1.dp).height(11.dp).background(if (i == 0) androidx.compose.ui.graphics.Color.Transparent else look.line))
+                        Sign(stepIcon(step), Modifier.padding(vertical = 4.dp), if (step.state == "failed" || step.state == "denied") look.warn else look.ink, 20.dp)
                         Box(Modifier.width(1.dp).weight(1f).background(if (i == parts.lastIndex) androidx.compose.ui.graphics.Color.Transparent else look.line))
                     }
-                    Column(Modifier.weight(1f).padding(start = 10.dp, top = 12.dp, bottom = 12.dp)) {
-                        Words(if (step.t == Part.THINK) step.x.trim().lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim('*', '#', ' ') else stepTitle(step), style = Type.small, lines = 2)
-                        val state = stateWords(step)
-                        if (state != null) Words(state, style = Type.note, color = if (step.state == "failed" || step.state == "denied") look.warn else look.soft)
+                    Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 14.dp)) {
+                        val bad = step.state == "failed" || step.state == "denied"
+                        if (step.t == Part.THINK) Words(step.x.trim().lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim('*', '#', ' '), style = Type.body.copy(fontSize = Type.label.fontSize), lines = 2)
+                        else {
+                            Words(stepTitle(step), style = Type.title, lines = 2)
+                            stepDetail(step)?.let { Words(it, Modifier.padding(top = 3.dp), Type.code, look.soft, 2) }
+                        }
+                        stateWords(step)?.let { Words(it, Modifier.padding(top = 3.dp), Type.small, if (bad) look.warn else look.soft) }
                     }
                     Sign(Icons.ChevronRight, Modifier.align(Alignment.CenterVertically), look.faint, 16.dp)
                 }
