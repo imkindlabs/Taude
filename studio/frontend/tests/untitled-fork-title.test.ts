@@ -7,9 +7,14 @@ import test from "node:test";
 
 import { readSrc } from "./helpers/kit.ts";
 
-const { claimUntitledForkTitle, claimUntitledRunTitle, noteRunStartTitle } = await import(
-  "../src/features/chat/utils/untitled-fork-title.ts"
-);
+const {
+  claimUntitledForkTitle,
+  claimUntitledRunTitle,
+  forgetFirstName,
+  hasFirstName,
+  noteFirstName,
+  noteRunStartTitle,
+} = await import("../src/features/chat/utils/untitled-fork-title.ts");
 
 test("assistant-ui titles only a thread it created, never one opened as regular", () => {
   const shipped = readFileSync(
@@ -104,6 +109,7 @@ test("every run start is recorded and checked when the run ends", () => {
   const source = readSrc("features/chat/runtime-provider.tsx");
   const runStart = source.slice(source.indexOf('useAuiEvent("thread.runStart"'));
   assert.match(runStart.slice(0, 400), /noteRunStartTitle\(threadId, /);
+  assert.match(runStart.slice(0, 700), /if \(isUntitled\(state\?\.title\)\) void nameAtStart\(threadId\)/);
   const helper = source.slice(source.indexOf("const nameUntitledThread"));
   assert.match(helper.slice(0, 900), /startedUntitled = claimUntitledRunTitle\(threadId, state\)/);
   assert.match(
@@ -119,4 +125,29 @@ test("a chat titled by assistant-ui and by the run-end check makes one title req
     method.slice(0, 400),
     /const pending =\s*titleByRemoteId\.get\(remoteId\) \?\? resolveTitle\(remoteId, messages\);\s*titleByRemoteId\.set\(remoteId, pending\);/,
   );
+});
+
+test("the words a chat goes by while its first answer runs give way to its real title, not to one the user chose", () => {
+  noteRunStartTitle("long", { status: "regular", remoteId: "r6" });
+  noteFirstName("r6", "Fix the cart");
+  assert.equal(hasFirstName("r6", "Fix the cart"), true);
+  assert.equal(
+    claimUntitledRunTitle("long", { status: "regular", remoteId: "r6", title: "Fix the cart" }),
+    true,
+  );
+  noteRunStartTitle("long", { status: "regular", remoteId: "r6" });
+  assert.equal(
+    claimUntitledRunTitle("long", { status: "regular", remoteId: "r6", title: "Mine" }),
+    false,
+  );
+  forgetFirstName("r6");
+  assert.equal(hasFirstName("r6", "Fix the cart"), false);
+  assert.equal(hasFirstName(undefined, undefined), false);
+});
+
+test("a temporary chat gets no name at its start, and one given meanwhile is kept", () => {
+  const source = readSrc("features/chat/runtime-provider.tsx");
+  const start = source.slice(source.indexOf("const nameAtStart"), source.indexOf('useAuiEvent("thread.runEnd"'));
+  assert.match(start, /if \(!record \|\| !isUntitled\(record\.title\)\) return;/);
+  assert.match(start, /!isUntitled\(item\.getState\(\)\.title\)\) return;\s*noteFirstName\(remoteId, title\);\s*await item\.rename\(title\);/);
 });

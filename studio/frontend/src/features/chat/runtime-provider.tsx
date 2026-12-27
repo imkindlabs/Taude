@@ -194,6 +194,10 @@ import { takeCarriedDraft } from "./utils/draft-project-pick";
 import {
   claimUntitledForkTitle,
   claimUntitledRunTitle,
+  forgetFirstName,
+  hasFirstName,
+  isUntitled,
+  noteFirstName,
   noteRunStartTitle,
 } from "./utils/untitled-fork-title";
 import type { MessageRecord, ModelType, ThreadRecord } from "./types";
@@ -2385,8 +2389,10 @@ function createStudioDbAdapter(
       return defaultTitle;
     }
 
-    if (thread.title && thread.title !== "New Chat") {
-      return thread.title;
+    if (!isUntitled(thread.title)) {
+      const waits = autoTitle && hasFirstName(remoteId, thread.title);
+      forgetFirstName(remoteId);
+      if (!waits) return thread.title;
     }
 
     const firstUserIndex = messages.findIndex((m) => m.role === "user");
@@ -4746,6 +4752,27 @@ function ThreadBackendAutosave({
     [aui],
   );
 
+  // A first answer can take hours: until it is over, the chat goes by the words it began with.
+  const nameAtStart = useCallback(
+    async (threadId: string) => {
+      const runtime = aui.threads().__internal_getAssistantRuntime?.();
+      if (!runtime) return;
+      await pendingFirstSavesRef.current.get(threadId);
+      const item = runtime.threads.getItemById(threadId);
+      const { status, remoteId } = item.getState();
+      if (status !== "regular" || !remoteId) return;
+      // A temporary chat has no record, and gets no name.
+      const record = await getStoredChatThread(remoteId);
+      if (!record || !isUntitled(record.title)) return;
+      const { messages } = runtime.threads.getById(threadId).getState();
+      const title = fallbackTitleFromUserText(titleTextOf(messages.find((m) => m.role === "user")));
+      if (isUntitled(title) || !isUntitled(item.getState().title)) return;
+      noteFirstName(remoteId, title);
+      await item.rename(title);
+    },
+    [aui],
+  );
+
   useAuiEvent("thread.runEnd", ({ threadId }) => {
     checkpoints().stop(threadId);
     queueSave(threadId);
@@ -4757,11 +4784,10 @@ function ThreadBackendAutosave({
     const runtime = aui.threads().__internal_getAssistantRuntime?.();
     const state = runtime?.threads.getItemById(threadId).getState();
     noteRunStartTitle(threadId, state ?? {});
-    if (!state?.remoteId) {
-      saveFirstThreadSnapshot(threadId);
-      return;
-    }
-    queueSave(threadId);
+    if (state?.remoteId) queueSave(threadId);
+    else saveFirstThreadSnapshot(threadId);
+    // The name is cosmetic; the end of the answer asks for one again.
+    if (isUntitled(state?.title)) void nameAtStart(threadId).catch(() => undefined);
   });
 
   return null;

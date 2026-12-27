@@ -31,8 +31,24 @@ interface ThreadItemTitleState {
 
 const untitledAtRunStart = new Set<string>();
 
-function isUntitled(title: string | undefined): boolean {
+export function isUntitled(title: string | undefined): boolean {
   return !title || title === "New Chat";
+}
+
+/** What a chat is called while its first answer is still going, by its saved id. */
+const firstNames = new Map<string, string>();
+
+export function noteFirstName(remoteId: string, title: string): void {
+  firstNames.set(remoteId, title);
+}
+
+export function forgetFirstName(remoteId: string): void {
+  firstNames.delete(remoteId);
+}
+
+/** It still has that name: nobody gave it another one meanwhile. */
+export function hasFirstName(remoteId: string | undefined, title: string | undefined): boolean {
+  return Boolean(remoteId && title) && firstNames.get(remoteId as string) === title;
 }
 
 /** A chat created before its first send (files, queued send) opens as "regular", so assistant-ui never names it. */
@@ -52,6 +68,6 @@ export function claimUntitledRunTitle(
     untitledAtRunStart.delete(threadId) &&
     item.status === "regular" &&
     Boolean(item.remoteId) &&
-    isUntitled(item.title)
+    (isUntitled(item.title) || hasFirstName(item.remoteId, item.title))
   );
 }
