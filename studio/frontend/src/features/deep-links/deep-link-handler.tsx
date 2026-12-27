@@ -5,6 +5,7 @@ import { isTauri } from "@/lib/api-base";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { parseChatLink } from "./chat-link";
 import { createDeepLinkIntentGate } from "./deep-link-intent";
 import { parseUnslothDeepLink } from "./parse-deep-link";
 
@@ -45,6 +46,13 @@ export function DeepLinkHandler({
       if (sharedIntent) {
         acceptIntent.clear();
         void restoreMainWindow().catch(() => undefined);
+        return true;
+      }
+
+      const thread = urls.map(parseChatLink).find(Boolean);
+      if (thread) {
+        void restoreMainWindow().catch(() => undefined);
+        void navigate({ to: "/chat", search: { thread } });
         return true;
       }
 

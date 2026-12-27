@@ -25,6 +25,7 @@ export interface ActiveChatMenu {
   newSection: () => void;
   copyMarkdown: () => void;
   copySessionId: () => void;
+  copyLink: () => void;
   archive: () => void;
   remove: () => void;
   /** Null where this install cannot put chats to sleep. */

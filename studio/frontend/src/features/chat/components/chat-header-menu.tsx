@@ -451,6 +451,9 @@ function ChatMenuItems({
             {t("settings.keyboardShortcuts.actions.copyChatAsMarkdown.label")}
             <Shortcut id="copyChatAsMarkdown" />
           </DropdownMenuItem>
+          {menu.item.type === "single" ? (
+            <DropdownMenuItem onSelect={menu.copyLink}>{t("linkMenu.copyLink")}</DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={menu.copySessionId}>
             {t("settings.keyboardShortcuts.actions.copySessionId.label")}
             <Shortcut id="copySessionId" />

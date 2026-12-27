@@ -110,7 +110,8 @@ import {
 import { SIDEBAR_SURFACE } from "@/lib/surface-registry";
 import { cn } from "@/lib/utils";
 import { createNavigationNonce } from "@/lib/navigation-nonce";
-import { copyToClipboardFrom } from "@/lib/copy-to-clipboard";
+import { chatLink } from "@/features/deep-links";
+import { copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
 import { isTauri } from "@/lib/api-base";
 import { useTauriRepairController } from "@/hooks/tauri-repair-context";
 import { useFullInstallUpgrade } from "@/hooks/use-full-install-upgrade";
@@ -4223,6 +4224,11 @@ export function AppSidebar() {
               <P.Item onSelect={() => void copyChatItemAsMarkdown(item)}>
                 <span>{t("settings.keyboardShortcuts.actions.copyChatAsMarkdown.label")}</span>
               </P.Item>
+              {item.type === "single" ? (
+                <P.Item onSelect={() => void copyLinkToChat(item)}>
+                  <span>{t("linkMenu.copyLink")}</span>
+                </P.Item>
+              ) : null}
               <P.Item onSelect={() => void copyChatSessionId(item)}>
                 <span>{t("settings.keyboardShortcuts.actions.copySessionId.label")}</span>
               </P.Item>
@@ -4603,6 +4609,12 @@ export function AppSidebar() {
     }
   }
 
+  async function copyLinkToChat(item: SidebarItem) {
+    const link = chatLink(item.id, isTauri ? undefined : window.location.origin);
+    if (await copyToClipboard(link)) toast.success(t("linkMenu.linkCopied"));
+    else toast.error(t("linkMenu.copyFailed"));
+  }
+
   async function copyChatSessionId(item: SidebarItem) {
     const threadIds = getSidebarItemThreadIds(item);
     const ids = threadIds.length > 0 ? threadIds : [item.id];
@@ -4867,6 +4879,7 @@ export function AppSidebar() {
         newSection: () => setSectionDialog({ mode: "create", chatIds: [item.id] }),
         copyMarkdown: () => void copyChatItemAsMarkdown(item),
         copySessionId: () => void copyChatSessionId(item),
+        copyLink: () => void copyLinkToChat(item),
         archive: () => void handleArchiveThread(item),
         sleep: sleepSupported
           ? {
