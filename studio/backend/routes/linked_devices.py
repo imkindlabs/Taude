@@ -679,6 +679,27 @@ def _around(content_json: str, words: list[str]) -> Optional[str]:
     return ("…" if start else "") + text[start : at + 110] + ("…" if len(text) > at + 110 else "")
 
 
+# Lightest first. The picker's own choice lives in the desktop window, where this route can't see it.
+_VOICE_ENGINES = ("gguf", "mtmd", "audiocpp", "transformers")
+
+
+def _voice_choice(status: dict, language: Optional[str]) -> Optional[tuple[str, str]]:
+    """The engine and model that can write down speech right now: one that is running, else one that
+    is already on the disk. Never one that would first have to be downloaded."""
+    engines = [(name, status.get(name) or {}) for name in _VOICE_ENGINES]
+    ready = [(name, engine) for name, engine in engines if engine.get("available")]
+    for name, engine in ready:
+        if engine.get("loaded_model"):
+            return name, engine["loaded_model"]
+    english = (language or "").lower().split("-")[0] == "en"
+    for name, engine in ready:
+        models = [m for m in engine.get("downloaded_models") or [] if english or not m.endswith(".en")]
+        if models:
+            usual = engine.get("default_model")
+            return name, usual if usual in models else models[0]
+    return None
+
+
 @device_router.post("/voice")
 async def voice(
     request: Request,
@@ -687,11 +708,19 @@ async def voice(
     current_subject: str = Depends(get_current_subject),
 ) -> dict:
     """Spoken words as text, with the voice model this computer uses."""
-    from routes.inference import transcribe_audio_raw
+    from routes.inference import stt_status, transcribe_audio_raw
 
+    status = json.loads((await stt_status(model = None, current_subject = current_subject)).body)
+    choice = _voice_choice(status, language)
+    if choice is None:
+        raise HTTPException(
+            status_code = 409,
+            detail = "Your computer has no voice model yet. Choose one there, in Settings under Voice.",
+        )
+    engine, model = choice
     # Called directly, so nobody else fills in what the address line and the headers would carry.
     result = await transcribe_audio_raw(
-        request, language = language, current_subject = current_subject,
+        request, model = model, engine = engine, language = language, current_subject = current_subject,
         title = "Recording", context_length = 0, vocabulary = None,
     )
     result = result if isinstance(result, dict) else getattr(result, "model_dump", dict)()

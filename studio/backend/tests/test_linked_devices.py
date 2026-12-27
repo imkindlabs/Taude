@@ -825,7 +825,34 @@ def test_routes_called_directly_get_every_value(monkeypatch):
         if isinstance(value.default, Param)
     }
     monkeypatch.setattr(inference, "transcribe_audio_raw", hears)
+
+    class Status:
+        body = json.dumps({"gguf": {"available": True, "downloaded_models": ["small"]}})
+
+    async def status(**_values):
+        return Status()
+
+    monkeypatch.setattr(inference, "stt_status", status)
     said = asyncio.run(linked_devices.voice(object(), None, {}, "owner"))
     assert said == {"text": "hello"}
+    assert (given["engine"], given["model"]) == ("gguf", "small")
     assert wanted and wanted <= set(given)
     assert not any(isinstance(value, Param) for value in given.values())
+
+
+def test_speech_goes_to_a_voice_model_that_is_there():
+    from routes.linked_devices import _voice_choice
+
+    def engine(*downloaded, loaded=None, available=True, usual=None):
+        return {"available": available, "loaded_model": loaded, "downloaded_models": list(downloaded),
+                "default_model": usual}
+
+    assert _voice_choice({}, None) is None
+    assert _voice_choice({"transformers": engine("small", available=False), "gguf": engine()}, None) is None
+    assert _voice_choice({"transformers": engine("small"), "gguf": engine("base", "small", usual="small")}, None) \
+        == ("gguf", "small")
+    # The one that is running needs no more memory.
+    assert _voice_choice({"gguf": engine("small"), "mtmd": engine("asr", loaded="asr")}, None) == ("mtmd", "asr")
+    # A model that knows only English is for English.
+    assert _voice_choice({"gguf": engine("base.en")}, "de-DE") is None
+    assert _voice_choice({"gguf": engine("base.en")}, "en-US") == ("gguf", "base.en")
