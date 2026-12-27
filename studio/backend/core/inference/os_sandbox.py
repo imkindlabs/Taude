@@ -213,6 +213,8 @@ class ToolLaunchPlan:
     approved_write_paths: tuple[str, ...] = ()
     # Scratch outside a chosen project folder, owned by tools.py: a backend never deletes it.
     private_temp_dir: str | None = None
+    # It may serve a website: where the lock would hide that from this computer too, it gets a door.
+    visited: bool = False
 
 
 @dataclass

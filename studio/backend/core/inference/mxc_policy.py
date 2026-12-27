@@ -564,6 +564,7 @@ def build_launch_request(
     *,
     run_id: str | None = None,
     cwd_alias: str | None = None,
+    door = None,
 ) -> dict:
     if sys.platform != "win32":
         raise MxcPolicyError("MXC policy construction is Windows-only")
@@ -606,6 +607,8 @@ def build_launch_request(
     ]
     if approved_read:
         readonly = _without_nested(readonly + approved_read)
+    if door is not None:
+        readonly = _without_nested(readonly + [_safe_canonical_path(str(door.INSIDE), directory = True)])
     _reject_grants_over_dacl_journal([*readwrite, *readonly])
     # Tier 3 walks every readonly tree per launch, so a one-time grant skips it. Read fresh: a grant on a stale cached on would outlive another process opt-out
     mxc_read_grants.refresh_saved_switches()
@@ -638,6 +641,8 @@ def build_launch_request(
             # cmd would otherwise run a curl.bat the workload left in the current directory.
             NoDefaultCurrentDirectoryInExePath = "1",
         )
+    if door is not None:
+        command_line = door.wrap(command_line, workload_env)
     ui_policy = _studio_ui_policy()
     config = {
         "version": MXC_SCHEMA_VERSION,

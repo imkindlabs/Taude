@@ -156,10 +156,24 @@ def capability_snapshot(
     )
 
 
+def _door(plan):
+    """A door for a command that may serve a website. Without one it runs just the same."""
+    if not getattr(plan, "visited", False):
+        return None
+    try:
+        from .site_doors import Door
+
+        return Door()
+    except Exception:  # noqa: BLE001 - a website nobody can open is still worth starting
+        logger.warning("The command starts without a door for visitors", exc_info = True)
+        return None
+
+
 def prepare(plan, capability):
     lease, alias_limitations = _workdir_alias(plan)
     grant_lease = None
     call_temp = None
+    door = None
     try:
         if plan.private_temp_dir is not None:
             # Fresh per call: the reused project scratch also serves unconfined calls, whose links would fail the scans.
@@ -173,10 +187,9 @@ def prepare(plan, capability):
             )
         # Before the request is built, so a revocation racing this launch either finishes first or waits.
         grant_lease, tried = mxc_read_grants.hold_before_build()
-        request = (
-            mxc_policy.build_launch_request(plan, cwd_alias = lease.root)
-            if lease
-            else mxc_policy.build_launch_request(plan)
+        door = _door(plan)
+        request = mxc_policy.build_launch_request(
+            plan, **({"cwd_alias": lease.root} if lease else {}), **({"door": door} if door else {})
         )
         grant_lease = mxc_read_grants.hold_for_request(request, grant_lease, tried = tried)
     except Exception as exc:
@@ -186,6 +199,8 @@ def prepare(plan, capability):
             grant_lease.release()
         if call_temp is not None:
             shutil.rmtree(call_temp, ignore_errors = True)
+        if door is not None:
+            door.close()
         raise SandboxBuildError(f"Windows MXC policy construction failed: {exc}") from exc
     launch_limitations = tuple(request.get("launchLimitations", ())) + alias_limitations
     record = _record(
@@ -223,11 +238,14 @@ def prepare(plan, capability):
     if call_temp is not None:
         prepared.cleanup_callbacks.append(lambda: shutil.rmtree(call_temp, ignore_errors = True))
     if grant_lease is not None:
-        # Appended first so it runs last (LIFO): the grants outlive the workload that may use them.
+        # Appended early so it runs late (LIFO): the grants outlive the workload that may use them.
         prepared.cleanup_callbacks.append(grant_lease.release)
     if lease is not None:
         # Runs on every exit path, spawned or not; release_runtime drops it first once the workload is gone.
         prepared.cleanup_callbacks.append(lease.release)
+
+    if door is not None:
+        prepared.cleanup_callbacks.append(door.close)
 
     def launch(_prepared, kwargs):
         try:

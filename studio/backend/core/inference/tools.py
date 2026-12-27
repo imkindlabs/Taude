@@ -16458,6 +16458,15 @@ def _render_html_result(arguments: dict) -> str:
     )
 
 
+def _may_serve(task, source: str) -> bool:
+    """Whether a call may stay to serve a website. One that cannot outlive its turn never does."""
+    if task is None:
+        return False
+    from .site_doors import reads_like_a_server
+
+    return task.explicit or reads_like_a_server(source)
+
+
 def _run_code_tool_backgroundable(
     name: str,
     arguments: dict,
@@ -26822,6 +26831,7 @@ def _python_exec(
                     # A background task outlives the window: an isolated launch keeps its own clock.
                     timeout_seconds = timeout if task is None else task.ceiling_s,
                     execution_kind = "python",
+                    visited = _may_serve(task, code),
                     cancel_event = cancel_event,
                     private_temp_dir = private_temp_dir,
                 ),
@@ -26845,6 +26855,8 @@ def _python_exec(
         pgid = _capture_process_group(proc)
         _cap_tool_memory(proc, pgid, not disable_sandbox)
         _adopt_tool_pid(proc.pid)
+        if task is not None:
+            task.pid = proc.pid
 
         if cancel_event is not None:
             watcher = threading.Thread(
@@ -27152,6 +27164,7 @@ def _bash_exec(
                     # A background task outlives the window: an isolated launch keeps its own clock.
                     timeout_seconds = timeout if task is None else task.ceiling_s,
                     execution_kind = "terminal",
+                    visited = _may_serve(task, command),
                     cancel_event = cancel_event,
                     egress_proxy = bool(contained & _OS_SANDBOX_PROXIED_COMMANDS),
                     private_temp_dir = private_temp_dir,
@@ -27192,6 +27205,8 @@ def _bash_exec(
         pgid = _capture_process_group(proc)
         _cap_tool_memory(proc, pgid, not disable_sandbox)
         _adopt_tool_pid(proc.pid)
+        if task is not None:
+            task.pid = proc.pid
 
         if cancel_event is not None:
             watcher = threading.Thread(

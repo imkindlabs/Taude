@@ -130,6 +130,8 @@ class ToolTask:
     # Of the whole source: `command` is a preview, so a long script would not match itself.
     source_digest: str = ""
     note: str = ""
+    # The process that was started, once it was: what it serves is found by it.
+    pid: Optional[int] = None
 
     def tee(self, text: str) -> None:
         """Output sink handed to the executor: keeps the latest output and feeds the card while foreground."""
@@ -337,6 +339,13 @@ def thread_tasks(thread_id: str, account_id: Optional[str] = None) -> list[ToolT
             if t.account_id == account_id and t.thread_id == thread_id and t.state != "foreground"
         ]
     return sorted(tasks, key = lambda t: t.started_at)
+
+
+def running_tasks(account_id: Optional[str] = None) -> list[ToolTask]:
+    """Every command of this account that still runs, in any chat, oldest first."""
+    account = account_id if account_id is not None else _account_id()
+    with _registry_lock:
+        return [one for one in _tasks.values() if one.account_id == account and one.running()]
 
 
 def _room_locked(account_id: str, thread_id: str) -> bool:
@@ -561,7 +570,26 @@ _CAP_NOTE = (
 )
 
 
-def _handoff_statuses(task: ToolTask, label: str) -> list[str]:
+def _where_to_open(task: ToolTask) -> str:
+    """For the model: the address that works in the person's browser. Empty when nothing is served."""
+    from . import site_doors, websites
+
+    try:
+        ports = websites.of_process(task.pid) if task.running() else []
+    except Exception:  # noqa: BLE001 - a notice without the address is still right
+        logger.debug("could not look for the task's website", exc_info = True)
+        return ""
+    if not ports:
+        return ""
+    where = " and ".join(f"http://localhost:{port}" for port in ports[:3])
+    line = f"The user can open it at {where}"
+    if site_doors.address(ports[0]):
+        # Each command has a lock of its own, and Windows lets none of them see another's port.
+        line += " (that address, not 127.0.0.1). Your other commands cannot reach it: test a server inside the command that starts it"
+    return line + "."
+
+
+def _handoff_statuses(task: ToolTask, label: str, where: str = "") -> list[str]:
     """Largest first. The card recognizes each by its opening and the progress line."""
     if task.explicit:
         opening = f"Started in the background as task {label}, and it keeps running."
@@ -572,11 +600,13 @@ def _handoff_statuses(task: ToolTask, label: str) -> list[str]:
         )
     ref = f'{{"task_id": "{label}"}}'
     progress = f"- See its progress: {BACKGROUND_TASK_TOOL_NAME} with {ref}"
+    site = f"\n- {where}" if where else ""
     return [
-        f"[{opening} Do not start it again.\n{progress}\n"
+        f"[{opening} Do not start it again.\n{progress}{site}\n"
         f'- Wait for it to finish: {BACKGROUND_TASK_TOOL_NAME} with {{"task_id": "{label}", "action": "wait"}}\n'
         f'- Stop it: {BACKGROUND_TASK_TOOL_NAME} with {{"task_id": "{label}", "action": "stop"}}\n'
         "If there is nothing else to do now, tell the user it is running in the background and end your reply.]",
+        *([f"[{opening} Do not start it again.\n{progress}{site}]"] if site else []),
         f"[{opening} Do not start it again.\n{progress}]",
         f"[In the background as task {label}. Do not start it again.\n{progress}]",
     ]
@@ -591,7 +621,7 @@ def handoff_text(task: ToolTask) -> str:
     def fits(text: str) -> bool:
         return len(text) <= cap and _model_text_fits(text)
 
-    statuses = _handoff_statuses(task, task.label)
+    statuses = _handoff_statuses(task, task.label, _where_to_open(task))
     status = next((text for text in statuses if fits(text)), statuses[-1])
     rows, total = task.tail(_HANDOFF_LINES, _HANDOFF_CHARS)
     while rows:
@@ -626,7 +656,8 @@ def _state_line(task: ToolTask) -> str:
             if task.explicit or task.backgrounded_at is None
             else f" (moved to the background after {format_duration(task.window_s)})"
         )
-        return f"State: running for {elapsed}{moved}"
+        where = _where_to_open(task)
+        return f"State: running for {elapsed}{moved}" + (f"\n{where}" if where else "")
     if task.state == "stopped" and task.stopped_by:
         return f"State: {STOPPED_BY_TEXT.get(task.stopped_by, 'stopped')} after {elapsed}"
     code = task.exit_code
@@ -669,7 +700,7 @@ def list_text(thread_id: str) -> str:
         return "There are no background tasks in this chat."
     rows = []
     for task in tasks:
-        state = _state_line(task).removeprefix("State: ")
+        state = _state_line(task).removeprefix("State: ").replace("\n", ". ").rstrip(".")
         rows.append(f"- {task.label}: {state}: {_first_line(task.command, 120)}")
     return (
         "Background tasks in this chat:\n"
