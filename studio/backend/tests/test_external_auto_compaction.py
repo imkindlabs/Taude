@@ -14,7 +14,7 @@ from fastapi import HTTPException
 from starlette.requests import Request
 
 import routes.inference as ri
-from core.inference import external_provider as ep_mod
+from core.inference import cloud_compaction, external_provider as ep_mod
 from core.inference.context_window import estimate_messages_tokens_conservative
 from models.inference import ChatCompletionRequest
 
@@ -77,8 +77,11 @@ class _AnthropicCompactingHandler(BaseHTTPRequestHandler):
 
 
 def _is_summary_call(body: dict) -> bool:
-    first = (body.get("messages") or [{}])[0]
-    return first.get("role") == "system" and str(first.get("content") or "").startswith(
+    messages = body.get("messages") or [{}]
+    # Asked at the end of the chat itself, on a server that still holds it.
+    if messages[-1].get("content") == cloud_compaction.IN_PLACE_START:
+        return True
+    return messages[0].get("role") == "system" and str(messages[0].get("content") or "").startswith(
         "You write the handover summary"
     )
 

@@ -34693,6 +34693,8 @@ class _ExternalCompactionPlan:
         "summary_failed",
         "summary_error",
         "record",
+        "turn",
+        "room_for_said",
     )
 
 
@@ -34741,12 +34743,21 @@ def _plan_external_compaction(
     except Exception:  # noqa: BLE001 -- a protection heuristic must never break a chat
         plan.pins = set()
 
+    plan.turn = None
+    plan.room_for_said = cloud_compaction.said_chars(plan.budget or payload.context_window)
+
     thread_id = str(payload.thread_id) if payload.thread_id else None
     record = cloud_compaction.stored_summary(thread_id, plan.body, written) if summarise else None
     plan.covered = int(record["covered_messages"]) if record else 0
     plan.summary = record["summary"] if record else None
     plan.current = (
-        cloud_compaction.apply_summary(messages, plan.summary, plan.covered, keep_ids = plan.pins)
+        cloud_compaction.apply_summary(
+            messages,
+            plan.summary,
+            plan.covered,
+            keep_ids = plan.pins,
+            room_for_said = plan.room_for_said,
+        )
         if record
         else messages
     )
@@ -34784,6 +34795,10 @@ def _plan_external_compaction(
         if cut > plan.covered:
             plan.cut = cut
             plan.to_summarise = plan.body[plan.covered : cut]
+            newest = turn
+            if newest is None:
+                newest = max(i for i, m in enumerate(plan.body) if m.get("role") == "user")
+            plan.turn = plan.body[newest]
         elif over:
             # Nothing older than the newest turn is left to summarise.
             plan.summary_failed = False
@@ -34799,9 +34814,11 @@ async def _finish_external_compaction(
     tools: Optional[list[dict]] = None,
     branch: Optional[list[dict]] = None,
     tool_loop: bool = False,
+    ask_in_place: Optional[Callable[[list[dict], int, float], Any]] = None,
 ) -> tuple[list[dict], Optional[dict], Optional[int]]:
     """Summarise what the plan asked for (falling back to eviction when the call fails), then
-    let the evicting fit catch whatever still does not fit."""
+    let the evicting fit catch whatever still does not fit. ``ask_in_place`` sends a request the
+    way the chat itself is sent, for a server that still has the chat in memory."""
     from core.inference import cloud_compaction
     from core.inference.context_window import (
         estimate_message_tokens_without_unpriced_media,
@@ -34854,8 +34871,42 @@ async def _finish_external_compaction(
                 total_timeout = cloud_compaction.summary_total_timeout(limit),
             )
 
+        async def _summarise_in_place() -> Optional[str]:
+            """None when it cannot be asked this way, or the server gave nothing usable."""
+            request = cloud_compaction.in_place_request(current, plan.turn)
+            # A refused prompt was too long already.
+            if ask_in_place is None or request is None or not room or plan.force == "overflow":
+                return None
+            asked = count(request)
+            for limit in (reply_tokens, 2 * reply_tokens):
+                if asked + limit + 500 > room:
+                    return None
+                wait = cloud_compaction.summary_first_line_timeout(asked)
+                try:
+                    return cloud_compaction.in_place_summary(
+                        await cloud_compaction.collect_summary(
+                            ask_in_place(
+                                request, limit, wait + cloud_compaction.SUMMARY_IDLE_TIMEOUT_S
+                            ),
+                            first_line_timeout = wait,
+                            total_timeout = cloud_compaction.summary_total_timeout(limit),
+                        )
+                    )
+                except cloud_compaction.SummaryCutOff:
+                    if limit > reply_tokens:
+                        raise
+                except cloud_compaction.SummaryTimedOut:
+                    raise
+                except cloud_compaction.SummaryFailed as exc:
+                    logger.info(
+                        "external_provider.summary_not_in_place", error = str(exc), model = model
+                    )
+                    return None
+            return None
+
         try:
-            chunks = cloud_compaction.summary_chunks(
+            in_place = await _summarise_in_place()
+            chunks = [] if in_place else cloud_compaction.summary_chunks(
                 plan.to_summarise,
                 estimate_message_tokens_without_unpriced_media,
                 # Room for the instructions, the summary so far and the reply.
@@ -34882,6 +34933,7 @@ async def _finish_external_compaction(
                     if retry_tokens <= reply_tokens:
                         raise
                     summary = await _summarise(request, retry_tokens, first_line_timeout)
+            summary = in_place or summary
         except cloud_compaction.SummaryFailed as exc:
             logger.warning("external_provider.summary_failed", error = str(exc), model = model)
             summary_failed = True
@@ -34899,7 +34951,11 @@ async def _finish_external_compaction(
             )
             plan.summary, plan.covered = summary, plan.cut
             current = cloud_compaction.apply_summary(
-                plan.messages, summary, plan.covered, keep_ids = plan.pins
+                plan.messages,
+                summary,
+                plan.covered,
+                keep_ids = plan.pins,
+                room_for_said = plan.room_for_said,
             )
             summarised_now = True
 
@@ -36454,6 +36510,26 @@ async def _proxy_to_external_provider(
                 )
             if plan.to_summarise and not _non_stream_custom_responses:
                 yield cloud_compaction.COMPACTING_SSE_LINE
+
+            def _ask_in_place(messages: list[dict], limit: int, read_timeout: float):
+                # As the chat is sent, or the server finds nothing of it in memory.
+                return client.stream_chat_completion(
+                    messages = _date_a_fitted_system_turn(messages, request, run_studio_tool_loop),
+                    model = model,
+                    tools = tools,
+                    tool_choice = "none" if tools else None,
+                    max_tokens = limit,
+                    temperature = None,
+                    top_p = None,
+                    enable_thinking = payload.enable_thinking,
+                    reasoning_effort = payload.reasoning_effort,
+                    preserve_thinking = payload.preserve_thinking,
+                    enable_prompt_caching = payload.enable_prompt_caching,
+                    thread_id = payload.thread_id,
+                    continue_final_message = True,
+                    read_timeout = read_timeout,
+                )
+
             fitted, truncation, fallback_max_tokens = await _finish_external_compaction(
                 plan,
                 payload,
@@ -36462,6 +36538,9 @@ async def _proxy_to_external_provider(
                 tools = tools,
                 branch = _request_branch,
                 tool_loop = run_studio_tool_loop and not _calls_disabled and not _recall_withdrawn,
+                ask_in_place = (
+                    _ask_in_place if provider_type in cloud_compaction.IN_PLACE_PROVIDERS else None
+                ),
             )
             if plan.record is not None:
                 _written_summaries.append(plan.record)

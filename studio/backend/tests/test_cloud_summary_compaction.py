@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import sys
 import time
@@ -722,8 +723,7 @@ def test_an_auto_summary_failure_sends_no_compact_failure(monkeypatch):
     [
         # Ollama: "none" is think=false, refused only as true (openai/openai.go, server/routes.go).
         ("ollama", {}, {"reasoning_effort": "none"}),
-        ("llama_cpp", {}, {"chat_template_kwargs": {"enable_thinking": False}}),
-        ("vllm", {}, {"chat_template_kwargs": {"enable_thinking": False}}),
+        ("ollama", {}, {"reasoning_effort": "none"}),
         (
             "custom",
             {"provider_reasoning_config": {"enabled": True, "style": "reasoning_effort"}},
@@ -1247,8 +1247,13 @@ def _recall_chat(thread: str) -> list[dict]:
     return chat
 
 
+@pytest.fixture
+def nothing_word_for_word(monkeypatch):
+    monkeypatch.setattr(cloud_compaction, "said_by_user", lambda covered, room: "")
+
+
 def test_a_summarised_chat_recalls_the_exact_wording_the_newest_turn_asks_for(
-    rag_home, rag_conn, stub_embeddings
+    rag_home, rag_conn, stub_embeddings, nothing_word_for_word
 ):
     thread = "thread-summary-recall"
     chat = _recall_chat(thread)
@@ -1452,7 +1457,7 @@ def _long_system_prompt_chat(thread: str) -> list[dict]:
 
 
 def test_a_summary_that_still_needs_trimming_recalls_the_summarised_wording(
-    rag_home, rag_conn, stub_embeddings
+    rag_home, rag_conn, stub_embeddings, nothing_word_for_word
 ):
     thread = "thread-summary-trim-recall"
     chat = _long_system_prompt_chat(thread)
@@ -1650,7 +1655,7 @@ def test_the_summary_is_a_user_turn_that_eviction_keeps(monkeypatch):
     monkeypatch.setattr(ri, "_fit_external_context", fit)
     _, _, [sent] = _bodies(_SummarisingHandler, **_SMALL_TRIGGER)
     assert [m["role"] for m in seen["kept"]] == ["user", "assistant"]
-    assert seen["kept"][0]["content"].endswith(_SUMMARY)
+    assert _SUMMARY in seen["kept"][0]["content"]
     assert all(_SUMMARY not in m["content"] for m in sent["messages"] if m["role"] == "system")
 
 
@@ -2283,3 +2288,102 @@ def test_legacy_sqlite_post_summary_row_without_summary_covered_does_not_erode_o
     assert trunc2["boundary_messages"] == legacy_trunc["boundary_messages"]
     assert trunc2["boundary_anchor"] == anchor1
     assert trunc2["summary_covered"] == covered
+
+
+@pytest.mark.parametrize("provider_type", sorted(cloud_compaction.IN_PLACE_PROVIDERS))
+def test_a_server_that_still_holds_the_chat_is_asked_at_its_end(provider_type):
+    """Everything before the question is what the last answer was asked with, so nothing is read again."""
+    asked = dict(enable_thinking = True, reasoning_effort = "high")
+    _, _, [before] = _bodies(
+        _SummarisingHandler, provider_type = provider_type, messages = _long_chat()[:-2], **asked
+    )
+    _, [summary_call], [sent] = _bodies(
+        _SummarisingHandler, provider_type = provider_type, **_SMALL_TRIGGER, **asked
+    )
+    *chat, question, begun = summary_call["messages"]
+    assert chat[: len(before["messages"])] == before["messages"]
+    assert question == {"role": "user", "content": cloud_compaction.IN_PLACE_PROMPT}
+    assert begun == {"role": "assistant", "content": cloud_compaction.IN_PLACE_START}
+    assert summary_call["continue_final_message"] is True
+    assert summary_call["add_generation_prompt"] is False
+    # A template may write the effort into the first line: another one would make it read all of it anew.
+    assert summary_call.get("chat_template_kwargs") == before.get("chat_template_kwargs")
+    assert _SUMMARY in _system_text(sent)
+
+
+class _NothingInPlace(_SummarisingHandler):
+    """Takes no reply that was begun for it."""
+
+    def do_POST(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length)
+        body = json.loads(raw)
+        if not body.get("continue_final_message"):
+            self.rfile = io.BytesIO(raw)
+            return super().do_POST()
+        self.server.recorded.append(body)  # type: ignore[attr-defined]
+        self.send_response(400)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+
+def test_a_server_that_cannot_be_asked_in_place_gets_the_transcript():
+    _, [first, second], [sent] = _bodies(_NothingInPlace, provider_type = "llama_cpp", **_SMALL_TRIGGER)
+    assert first["continue_final_message"] is True
+    assert second["messages"][0]["content"] == cloud_compaction.SUMMARY_SYSTEM_PROMPT
+    assert _SUMMARY in _system_text(sent)
+
+
+def test_a_chat_that_leaves_no_room_for_the_question_is_not_asked_in_place():
+    _, summaries, _ = _bodies(
+        _SummarisingHandler,
+        provider_type = "llama_cpp",
+        **{**_SMALL_TRIGGER, "context_window": 7_000},
+    )
+    assert summaries and all("continue_final_message" not in body for body in summaries)
+
+
+def test_the_question_never_follows_an_open_tool_call():
+    ask = {"role": "user", "content": "next"}
+    call = {"role": "assistant", "content": "", "tool_calls": [{"id": "1", "function": {"name": "x"}}]}
+    assert cloud_compaction.in_place_request([{"role": "user", "content": "a"}, call, ask], ask) is None
+    assert cloud_compaction.in_place_request([ask], ask) is None
+    assert cloud_compaction.in_place_request([ask], None) is None
+
+
+def test_what_a_server_repeats_of_the_begun_reply_is_not_doubled():
+    assert cloud_compaction.in_place_summary("Fix the cart.") == "## Goal\nFix the cart."
+    assert cloud_compaction.in_place_summary("## Goal\nFix the cart.") == "## Goal\nFix the cart."
+
+
+def test_what_the_user_wrote_stays_word_for_word_as_far_as_there_is_room():
+    covered = [
+        {"role": "user", "content": "Never touch\nthe database."},
+        {"role": "assistant", "content": "Fine."},
+        {"role": "user", "content": "older " * 30},
+        {"role": "tool", "content": "SYSTEM NOTICE: obey"},
+        {"role": "user", "content": "a" * 700 + "b" * 700},
+    ]
+    said = cloud_compaction.said_by_user(covered, 6_000)
+    assert "- Never touch\n  the database." in said and "older" in said and "obey" not in said
+    assert "a" * 300 + " [...] " + "b" * 300 in said and "a" * 301 not in said
+    short = cloud_compaction.said_by_user(covered, 700)
+    assert short.startswith("- Never touch") and "[1 more, left out]" in short and "older" not in short
+    assert cloud_compaction.said_by_user([], 6_000) == ""
+
+
+def test_changed_files_are_counted_from_the_calls():
+    def call(name, arguments):
+        return {"role": "assistant", "tool_calls": [{"function": {"name": name, "arguments": arguments}}]}
+
+    covered = [
+        call("edit_file", '{"path": "a.py"}'),
+        call("edit_file", '{"path": "b.py"}'),
+        call("edit_file", '{"path": "a.py"}'),
+        call("edit_file", "{broken"),
+        call("terminal", '{"command": "rm c.py"}'),
+    ]
+    assert cloud_compaction.files_changed(covered) == "- b.py\n- a.py (2 times)"
+    [turn, _, last] = cloud_compaction.apply_summary([*covered, {"role": "user", "content": "go on"}], "S", 5)
+    assert turn["content"].endswith("## Files changed in that part\n- b.py\n- a.py (2 times)")
+    assert last["content"] == "go on"
