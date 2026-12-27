@@ -1077,6 +1077,10 @@ export const he = {
     saved: "הצ'אט נשמר בהיסטוריה",
     saveFailed: "לא ניתן היה לשמור את הצ'אט",
   },
+  memoryNote: {
+    saved: "נשמר בזיכרון",
+    forgotten: "נשכח",
+  },
   chatMenu: {
     find: "חיפוש בצ'אט",
     openIn: "פתיחה ב",

@@ -1141,6 +1141,10 @@ export const uk = {
     saved: "Чат збережено в історії",
     saveFailed: "Не вдалося зберегти чат",
   },
+  memoryNote: {
+    saved: "Запам’ятовано",
+    forgotten: "Забуто",
+  },
   chatMenu: {
     find: "Знайти в чаті",
     openIn: "Відкрити в",

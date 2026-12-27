@@ -1089,6 +1089,10 @@ export const th = {
     saved: "บันทึกแชตลงในประวัติแล้ว",
     saveFailed: "บันทึกแชตไม่สำเร็จ",
   },
+  memoryNote: {
+    saved: "จำไว้แล้ว",
+    forgotten: "ลืมแล้ว",
+  },
   chatMenu: {
     find: "ค้นหาในแชต",
     openIn: "เปิดใน",

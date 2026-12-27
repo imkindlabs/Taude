@@ -1129,6 +1129,10 @@ export const tr = {
     saved: "Sohbet geçmişinize kaydedildi",
     saveFailed: "Sohbet kaydedilemedi",
   },
+  memoryNote: {
+    saved: "Hatırlandı",
+    forgotten: "Unutuldu",
+  },
   chatMenu: {
     find: "Sohbette bul",
     openIn: "Şurada aç",

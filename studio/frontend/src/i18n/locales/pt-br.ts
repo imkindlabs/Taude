@@ -1042,6 +1042,10 @@ export const ptBR = {
     saved: "Chat salvo no seu histórico",
     saveFailed: "Não foi possível salvar o chat",
   },
+  memoryNote: {
+    saved: "Memorizado",
+    forgotten: "Esquecido",
+  },
   chatMenu: {
     find: "Buscar no chat",
     openIn: "Abrir em",

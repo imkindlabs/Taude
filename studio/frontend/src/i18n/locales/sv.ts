@@ -1094,6 +1094,10 @@ export const sv = {
     saved: "Chatten sparades i din historik",
     saveFailed: "Chatten kunde inte sparas",
   },
+  memoryNote: {
+    saved: "Ihågkommet",
+    forgotten: "Bortglömt",
+  },
   chatMenu: {
     find: "Sök i chatten",
     openIn: "Öppna i",

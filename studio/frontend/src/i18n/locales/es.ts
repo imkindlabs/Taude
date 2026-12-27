@@ -1043,6 +1043,10 @@ export const es = {
     saved: "Chat guardado en tu historial",
     saveFailed: "No se ha podido guardar el chat",
   },
+  memoryNote: {
+    saved: "Recordado",
+    forgotten: "Olvidado",
+  },
   chatMenu: {
     find: "Buscar en el chat",
     openIn: "Abrir en",

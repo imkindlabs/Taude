@@ -1041,6 +1041,10 @@ export const hi = {
     saved: "चैट आपके इतिहास में सहेजी गई",
     saveFailed: "चैट सहेजी नहीं जा सकी",
   },
+  memoryNote: {
+    saved: "याद रखा गया",
+    forgotten: "भुला दिया गया",
+  },
   chatMenu: {
     find: "चैट में खोजें",
     openIn: "यहाँ खोलें",

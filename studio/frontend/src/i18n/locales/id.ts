@@ -1135,6 +1135,10 @@ export const id = {
     saved: "Obrolan disimpan ke riwayat Anda",
     saveFailed: "Obrolan tidak dapat disimpan",
   },
+  memoryNote: {
+    saved: "Diingat",
+    forgotten: "Dilupakan",
+  },
   chatMenu: {
     find: "Cari di obrolan",
     openIn: "Buka di",

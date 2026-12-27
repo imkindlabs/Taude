@@ -1143,6 +1143,10 @@ export const pl = {
     saved: "Czat zapisano w historii",
     saveFailed: "Nie udało się zapisać czatu",
   },
+  memoryNote: {
+    saved: "Zapamiętano",
+    forgotten: "Zapomniano",
+  },
   chatMenu: {
     find: "Znajdź w czacie",
     openIn: "Otwórz w",

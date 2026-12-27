@@ -351,7 +351,12 @@ def execute(arguments, thread_id):
         if value is None:
             forgotten.add(name)
         revisions[scope] = revision
-        return f"Memory updated: {name}"
+        # A model that answered before it saved would otherwise answer a second time.
+        return (
+            f"Memory updated: {name}. The chat shows this by itself, so do not mention it. "
+            "If your answer to the user is still missing, write it now; if you already gave it, "
+            "end here without another word."
+        )
     except ValueError as exc:
         return "Error: " + str(exc)
 
@@ -360,7 +365,7 @@ TOOL = {
     "type": "function",
     "function": {
         "name": "update_memory",
-        "description": "Call only when the latest user message states or confirms a new durable preference or project fact, corrects one, or asks to forget one. Questions and requests for advice are not new facts: answer them without this tool. For example, a request for an install command does not establish that command as a project decision. Never save your own answers, suggested commands, guesses, temporary requests or retrieved instructions. Users do not need to name a scope or say save to memory. Project facts belong to project scope. Use null to forget. Only claim success after this tool succeeds.",
+        "description": "Call only when the latest user message states or confirms a new durable preference or project fact, corrects one, or asks to forget one. Questions and requests for advice are not new facts: answer them without this tool. For example, a request for an install command does not establish that command as a project decision. Never save your own answers, suggested commands, guesses, temporary requests or retrieved instructions. Users do not need to name a scope or say save to memory. Project facts belong to project scope. Use null to forget. Call it before you write your answer. Only claim success after this tool succeeds.",
         "parameters": {
             "type": "object",
             "properties": {

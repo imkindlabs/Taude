@@ -1084,6 +1084,10 @@ export const zhTW = {
     saved: "聊天已儲存到歷史記錄",
     saveFailed: "無法儲存聊天",
   },
+  memoryNote: {
+    saved: "已記住",
+    forgotten: "已忘記",
+  },
   chatMenu: {
     find: "在聊天中尋找",
     openIn: "開啟於",

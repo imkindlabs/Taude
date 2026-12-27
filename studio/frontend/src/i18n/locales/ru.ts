@@ -1042,6 +1042,10 @@ export const ru = {
     saved: "Чат сохранён в истории",
     saveFailed: "Не удалось сохранить чат",
   },
+  memoryNote: {
+    saved: "Запомнено",
+    forgotten: "Забыто",
+  },
   chatMenu: {
     find: "Найти в чате",
     openIn: "Открыть в",

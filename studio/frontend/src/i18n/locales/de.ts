@@ -1043,6 +1043,10 @@ export const de = {
     saved: "Chat im Verlauf gespeichert",
     saveFailed: "Der Chat konnte nicht gespeichert werden",
   },
+  memoryNote: {
+    saved: "Gemerkt",
+    forgotten: "Vergessen",
+  },
   chatMenu: {
     find: "Im Chat suchen",
     openIn: "Öffnen in",

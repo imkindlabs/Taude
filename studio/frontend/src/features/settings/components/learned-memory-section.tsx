@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createNavigationNonce } from "@/lib/navigation-nonce";
 import { refreshContextUsage, useChatRuntimeStore } from "@/features/chat";
 import { listChatProjects } from "@/features/chat/api/chat-api";
+import { parseExternalModelId } from "@/features/chat/external-providers";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   getMemoryContext,
@@ -173,9 +174,11 @@ function MemoryEditor({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [omitted, setOmitted] = useState(0);
-  const contextLength = useChatRuntimeStore(
-    (state) => state.loadedContextLength ?? 4096,
-  );
+  const loadedLength = useChatRuntimeStore((state) => state.loadedContextLength ?? 4096);
+  const checkpoint = useChatRuntimeStore((state) => state.params.checkpoint);
+  // A model behind a connection has its own window, which the server asks for.
+  const { providerId, modelId } = parseExternalModelId(checkpoint) ?? {};
+  const contextLength = providerId ? null : loadedLength;
   const query = new URLSearchParams({
     ...(projectId ? { project_id: projectId } : {}),
     ...(threadId ? { thread_id: threadId } : {}),
@@ -197,7 +200,7 @@ function MemoryEditor({
     let cancelled = false;
     setOmitted(0);
     if (threadId && memory?.enabled && memory.thread_enabled)
-      void getMemoryContext(threadId, contextLength)
+      void getMemoryContext(threadId, contextLength, providerId ? { providerId, model: modelId } : null)
         .then(({ omitted }) => {
           if (!cancelled) setOmitted(omitted);
         })
@@ -208,6 +211,8 @@ function MemoryEditor({
   }, [
     threadId,
     contextLength,
+    providerId,
+    modelId,
     memory?.enabled,
     memory?.thread_enabled,
     memory?.revision,

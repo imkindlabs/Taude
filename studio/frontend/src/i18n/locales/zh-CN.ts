@@ -1040,6 +1040,10 @@ export const zhCN = {
     saved: "聊天已保存到历史记录",
     saveFailed: "无法保存聊天",
   },
+  memoryNote: {
+    saved: "已记住",
+    forgotten: "已忘记",
+  },
   chatMenu: {
     find: "在聊天中查找",
     openIn: "打开方式",

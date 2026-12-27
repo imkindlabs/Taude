@@ -1135,6 +1135,10 @@ export const vi = {
     saved: "Đã lưu cuộc trò chuyện vào lịch sử",
     saveFailed: "Không thể lưu cuộc trò chuyện",
   },
+  memoryNote: {
+    saved: "Đã ghi nhớ",
+    forgotten: "Đã quên",
+  },
   chatMenu: {
     find: "Tìm trong cuộc trò chuyện",
     openIn: "Mở trong",

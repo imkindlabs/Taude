@@ -1041,6 +1041,10 @@ export const ja = {
     saved: "チャットを履歴に保存しました",
     saveFailed: "チャットを保存できませんでした",
   },
+  memoryNote: {
+    saved: "記憶しました",
+    forgotten: "忘れました",
+  },
   chatMenu: {
     find: "チャット内を検索",
     openIn: "次で開く",

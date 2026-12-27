@@ -166,12 +166,14 @@ async function fetchMemoryContext(
 
 export async function getMemoryContext(
   threadId: string,
-  contextLength: number,
+  contextLength: number | null,
+  connection?: MemoryConnection | null,
 ) {
   const body = await fetchMemoryContext(
     threadId,
     contextLength,
     "Could not load chat memory.",
+    connection,
   );
   if (
     !hasOmittedCount(body) ||

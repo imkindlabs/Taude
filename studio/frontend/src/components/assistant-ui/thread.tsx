@@ -107,6 +107,7 @@ import {
   composerInsetFromColumn,
   readViewportBox,
 } from "@/components/assistant-ui/composer-column-inset";
+import { MemoryNote } from "@/components/assistant-ui/memory-note";
 import { MessageTiming } from "@/components/assistant-ui/message-timing";
 import { attachThreadFastCopy } from "@/components/assistant-ui/thread-fast-copy";
 import { attachWheelHoverSuppression } from "@/components/assistant-ui/thread-wheel-hover";
@@ -10031,6 +10032,7 @@ const AssistantActionBar: FC = () => {
       )}
       {inCharacterChat && <DeleteMessageButton />}
       <MessageTiming side="top" className="ms-1 whitespace-nowrap rounded-md px-1 py-0.5 font-sans text-ui-11p5 text-muted-foreground" />
+      <MemoryNote />
     </ActionBarPrimitive.Root>
   );
 };

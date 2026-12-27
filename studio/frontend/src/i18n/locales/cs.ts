@@ -1136,6 +1136,10 @@ export const cs = {
     saved: "Chat byl uložen do historie",
     saveFailed: "Chat se nepodařilo uložit",
   },
+  memoryNote: {
+    saved: "Zapamatováno",
+    forgotten: "Zapomenuto",
+  },
   chatMenu: {
     find: "Najít v chatu",
     openIn: "Otevřít v",

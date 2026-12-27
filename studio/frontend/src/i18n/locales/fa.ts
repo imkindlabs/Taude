@@ -1131,6 +1131,10 @@ export const fa = {
     saved: "گفت‌وگو در تاریخچه ذخیره شد",
     saveFailed: "گفت‌وگو ذخیره نشد",
   },
+  memoryNote: {
+    saved: "به خاطر سپرده شد",
+    forgotten: "فراموش شد",
+  },
   chatMenu: {
     find: "جستجو در گفت‌وگو",
     openIn: "باز کردن در",

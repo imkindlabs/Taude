@@ -1041,6 +1041,10 @@ export const ar = {
     saved: "تم حفظ المحادثة في سجلك",
     saveFailed: "تعذّر حفظ المحادثة",
   },
+  memoryNote: {
+    saved: "تم التذكّر",
+    forgotten: "تم النسيان",
+  },
   chatMenu: {
     find: "البحث في المحادثة",
     openIn: "فتح في",

@@ -1040,6 +1040,10 @@ export const ko = {
     saved: "채팅을 기록에 저장했습니다",
     saveFailed: "채팅을 저장하지 못했습니다",
   },
+  memoryNote: {
+    saved: "기억함",
+    forgotten: "잊음",
+  },
   chatMenu: {
     find: "채팅에서 찾기",
     openIn: "다음에서 열기",

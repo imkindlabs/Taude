@@ -4943,6 +4943,10 @@ export const it = {
     saved: "Chat salvata nella cronologia",
     saveFailed: "Impossibile salvare la chat",
   },
+  memoryNote: {
+    saved: "Memorizzato",
+    forgotten: "Dimenticato",
+  },
   chatMenu: {
     find: "Cerca nella chat",
     openIn: "Apri in",

@@ -145,9 +145,10 @@ def test_repeating_a_forget_keeps_the_loop_breaker(db):
 
     async def check():
         start_reply()
-        assert await asyncio.to_thread(_write, "editor", None, "project-chat") == (
-            "Memory updated: personal.editor"
-        )
+        done = await asyncio.to_thread(_write, "editor", None, "project-chat")
+        assert done.startswith("Memory updated: personal.editor. ")
+        # An answer given before saving must not be given again after it.
+        assert "end here without another word" in done
         project_miss = await asyncio.to_thread(
             memory.execute, {"scope": "project", "key": "editor", "value": None}, "project-chat"
         )

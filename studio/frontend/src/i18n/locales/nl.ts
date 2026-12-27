@@ -1145,6 +1145,10 @@ export const nl = {
     saved: "Chat opgeslagen in je geschiedenis",
     saveFailed: "De chat kon niet worden opgeslagen",
   },
+  memoryNote: {
+    saved: "Onthouden",
+    forgotten: "Vergeten",
+  },
   chatMenu: {
     find: "Zoeken in chat",
     openIn: "Openen in",
