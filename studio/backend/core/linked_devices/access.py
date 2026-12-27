@@ -24,14 +24,17 @@ _STUDIO = "/api/inference"
 
 _RULES: tuple[tuple[str, str, str], ...] = (
     # The phone's own addresses. Each one that changes something checks its level again by path.
-    (WATCH, "GET", r"/api/linked/(me|home|live|models|machine)"),
+    (WATCH, "GET", r"/api/linked/(me|home|live|models|machine|connectors|skills)"),
+    (WATCH, "GET", rf"/api/linked/skills/{_ID}"),
+    # A skill is a text that is on the computer already; the switch is for every chat there.
+    (FULL, "PUT", rf"/api/linked/skills/{_ID}"),
     (WATCH, "GET", rf"/api/linked/threads/{_ID}(/(live|older))?"),
     (WATCH, "GET", rf"/api/linked/threads/{_ID}/messages/{_ID}(/(whole|pictures/{_ID}))?"),
     (WATCH, "GET", r"/api/linked/search"),
     (WATCH, "PUT", r"/api/linked/me"),
     (WATCH, "DELETE", r"/api/linked/me"),
     (CHAT, "POST", r"/api/linked/(turn|stop|approve|voice)"),
-    (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork)"),
+    (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork|keep)"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/queue/send"),
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}/queue/{_ID}"),
     (CHAT, "PATCH", rf"/api/linked/threads/{_ID}"),

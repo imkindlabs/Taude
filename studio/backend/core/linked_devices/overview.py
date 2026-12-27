@@ -334,6 +334,12 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
         "mode": settings.get("permissionMode"),
         "full": settings.get("fullAccess") is True,
         "search": settings.get("toolsEnabled"),
+        # Which connected apps it uses; not said when the chat goes by what is usual on the computer.
+        "connectors": (
+            (settings.get("mcpChatServerIds") if settings["mcpEnabledForChat"] else [])
+            if isinstance(settings.get("mcpEnabledForChat"), bool)
+            else None
+        ),
     }
     if project:
         head["project"] = {

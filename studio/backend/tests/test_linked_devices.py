@@ -824,6 +824,21 @@ def test_an_error_behind_the_short_text_does_not_reach_the_phone(monkeypatch):
     assert refused.value.message == "The model didn't answer."
 
 
+@pytest.mark.parametrize(
+    "address, near",
+    [
+        ("http://127.0.0.1:8080/v1", True), ("http://localhost:11434", True), ("http://[::1]:1/v1", True),
+        ("http://192.168.1.20:1234/v1", True), ("http://desk.local/v1", True),
+        ("https://api.example.com/v1", False), ("https://127.0.0.1.example.com/v1", False),
+        ("https://8.8.8.8/v1", False), ("http://0.0.0.0/v1", False), ("not an address", False), (None, False),
+    ],
+)
+def test_whether_a_connection_stays_in_the_house(address, near):
+    from routes.linked_devices import _is_near
+
+    assert _is_near(address) is near
+
+
 def test_thinking_is_not_part_of_a_short_answer():
     reply = {"choices": [{"message": {"content": "<think>\nhm\n</think>\n\nFix the total"}}]}
 

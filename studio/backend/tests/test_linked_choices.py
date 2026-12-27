@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""What a phone picks for a chat: it stays with the chat, and it never gets the phone more than it may have."""
+
+from __future__ import annotations
+
+import pytest
+
+from core.linked_devices import overview, turns
+from routes import linked_devices as routes
+from storage import linked_devices_db as devices
+from storage import studio_db
+
+
+@pytest.fixture(autouse = True)
+def _fresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    devices.reset_for_tests()
+    yield
+    devices.reset_for_tests()
+
+
+def turn(number = 1, **fields):
+    return turns.Turn(messageId = f"message-{number}", runId = f"run-number-{number}", text = "Hi", **fields)
+
+
+def tools(words = (), project = None, **settings):
+    return turns.tool_fields(
+        turn(), {"id": "t1"}, project, settings, supports_tools = True, full_access = False, words = words
+    )
+
+
+def test_a_new_chat_keeps_what_it_was_started_with():
+    thread, _message = turns.save_user_message(
+        turn(mode = "ask", effort = "low", search = True, connectors = ["mail"])
+    )
+    kept = studio_db.get_chat_thread(thread["id"])
+    head = overview.thread_head(kept, None)
+    assert (head["mode"], head["effort"], head["thinking"], head["search"]) == ("ask", "low", True, True)
+    assert head["connectors"] == ["mail"] and head["full"] is False
+    # The second message says nothing about it and goes by the chat.
+    fields = tools(**turns._settings(kept, None))
+    assert fields["permission_mode"] == "ask" and fields["confirm_tool_calls"] is True
+    assert "web_search" in fields["enabled_tools"] and fields["mcp_server_ids"] == ["mail"]
+
+
+def test_a_new_chat_that_says_nothing_goes_by_the_computer():
+    thread, _message = turns.save_user_message(turn())
+    head = overview.thread_head(studio_db.get_chat_thread(thread["id"]), None)
+    assert not {"mode", "effort", "search", "connectors"} & set(head)
+
+
+@pytest.mark.parametrize(
+    "wanted, settings, level, allowed",
+    [
+        (["mail"], {}, "full", True),
+        (["mail"], {}, "chat", False),
+        (["mail"], {"mcpEnabledForChat": True, "mcpChatServerIds": ["mail", "wiki"]}, "chat", True),
+        (["mail"], {"mcpEnabledForChat": True, "mcpChatServerIds": ["wiki"]}, "chat", False),
+        (["mail"], {"mcpEnabledForChat": True}, "chat", True),
+        (["mail"], {"mcpEnabledForChat": False, "mcpChatServerIds": ["mail"]}, "chat", False),
+        ([], {}, "chat", True),
+        (None, {}, "chat", True),
+    ],
+)
+def test_who_may_switch_on_an_app(wanted, settings, level, allowed):
+    if allowed:
+        turns.check_connectors(wanted, settings, level)
+    else:
+        with pytest.raises(turns.TurnRefused) as refused:
+            turns.check_connectors(wanted, settings, level)
+        assert refused.value.status == 403
+
+
+def test_a_project_limits_the_apps():
+    project = {"id": "p1", "mcpServerIds": ["wiki"]}
+    on = {"mcpEnabledForChat": True}
+    assert tools(project = project, **on)["mcp_server_ids"] == ["wiki"]
+    assert tools(project = project, mcpChatServerIds = ["mail", "wiki"], **on)["mcp_server_ids"] == ["wiki"]
+    # Nothing left is no apps at all, and not all of them.
+    assert tools(project = project, mcpChatServerIds = ["mail"], **on).get("mcp_enabled", False) is False
+    assert "mcp_server_ids" not in tools(**on) and tools(**on)["mcp_enabled"] is True
+
+
+def test_a_skill_called_by_its_name_works_with_everything_else_off(monkeypatch):
+    monkeypatch.setattr(
+        turns, "usable_skills",
+        lambda _project: [{"name": "tidy-up"}, {"name": "inner", "user_invocable": False}],
+    )
+    assert "read_skill" in tools(words = ["@tidy-up please"])["enabled_tools"]
+    assert "read_skill" in tools(words = ["use @tidy-up."])["enabled_tools"]
+    for words in ("tidy-up", "me@tidy-up", "@tidy-up/x", "@inner", "@other"):
+        assert tools(words = [words])["enable_tools"] is False, words
+
+
+def test_the_list_of_skills_and_one_switched_on():
+    from core.inference.skills import create_skill, set_skill_enabled
+
+    name = "tidy-up"
+    create_skill(name, "Puts files in order.", "Look first, then move.")
+    set_skill_enabled(name, False)
+    assert routes.skills(None, {})["skills"] == [
+        {"name": name, "about": "Puts files in order.", "on": False, "source": "agents"}
+    ]
+    assert routes.skill(name, None, {})["text"].strip() == "Look first, then move."
+    assert routes.switch_skill(name, routes.SkillSwitch(on = True), {}) == {"name": name, "on": True}
+    assert next(o for o in routes.skills(None, {})["skills"] if o["name"] == name)["on"] is True
+    for call in (lambda: routes.skill("nope", None, {}), lambda: routes.switch_skill("nope", routes.SkillSwitch(on = True), {})):
+        with pytest.raises(routes.HTTPException) as gone:
+            call()
+        assert gone.value.status_code == 404
+
+
+def test_apps_are_told_by_name_only(monkeypatch):
+    rows = [
+        {"id": "mail", "display_name": "Mail", "is_enabled": 1, "url": "https://x/?key=secret", "headers": {"A": "secret"}},
+        {"id": "wiki", "display_name": "Wiki", "is_enabled": 0, "url": "stdio:secret"},
+    ]
+    monkeypatch.setattr("storage.mcp_servers_db.list_servers", lambda: rows)
+    told = routes.connectors(None, {})
+    assert told["connectors"] == [{"id": "mail", "name": "Mail", "on": True}, {"id": "wiki", "name": "Wiki", "on": False}]
+    assert told["usual"] == [] and "secret" not in str(told)

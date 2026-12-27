@@ -12,6 +12,7 @@ import json
 import re
 import time
 import uuid
+from collections.abc import Iterable
 from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,6 +26,8 @@ FILE_CHARS = 2_000_000
 _PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
 _CODE_TOOLS = ("python", "terminal", "edit_file", "view_image")
 _REPLAYED_PICTURE_TURNS = 4
+# As Chat reads a skill called by its name (skill-tools.ts).
+_SKILL_NAMED = re.compile(r"(?:^|\s)@([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)(?=$|\s|[.,;:!?)](?:$|\s))")
 
 
 class TurnRefused(Exception):
@@ -72,12 +75,47 @@ class Turn(_Body):
     effort: Optional[Effort] = None
     mode: Optional[Mode] = None
     search: Optional[bool] = None
+    # The connected apps the model may use: just these, or none. Not said means as the chat has it.
+    connectors: Optional[list[Annotated[str, Field(max_length = 256)]]] = Field(
+        default = None, max_length = 200
+    )
     # Answer this message again, or put a new one in its place.
     parentId: Optional[str] = Field(default = None, max_length = 256)
     # The message this one is a changed version of: its pictures, files and quotes go along.
     replaces: Optional[str] = Field(default = None, max_length = 256)
     # Wait for the answer that is being written, instead of being refused.
     wait: bool = False
+    # A new chat that is never written down.
+    private: bool = False
+
+
+def chosen_settings(choice: Any) -> dict[str, Any]:
+    """What a phone picked, as a chat keeps it. Nothing here can loosen the folder lock or give full access."""
+    settings: dict[str, Any] = {}
+    if choice.effort is not None:
+        off = choice.effort in ("off", "none")
+        settings["reasoningEnabled"] = not off
+        if not off:
+            settings["reasoningEffort"] = choice.effort
+    if choice.mode is not None:
+        settings["permissionMode"] = choice.mode
+        settings["fullAccess"] = False
+    if choice.search is not None:
+        settings["toolsEnabled"] = choice.search
+    if choice.connectors is not None:
+        settings["mcpEnabledForChat"] = bool(choice.connectors)
+        settings["mcpChatServerIds"] = list(dict.fromkeys(choice.connectors))
+    return settings
+
+
+def check_connectors(wanted: Optional[list[str]], settings: dict, level: str) -> None:
+    """Any phone may switch an app off. One that isn't trusted with everything may not add one."""
+    if not wanted or level == "full":
+        return
+    now = settings.get("mcpChatServerIds")
+    if settings.get("mcpEnabledForChat") and (now is None or set(wanted) <= set(now)):
+        return
+    raise TurnRefused("not_allowed", "This phone may not switch on connected apps.", 403)
 
 
 def now_ms() -> int:
@@ -181,6 +219,9 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
                 "updatedAt": now,
             }
         )
+        # Kept with the chat, or its second message would no longer know what the first was sent with.
+        if chosen := chosen_settings(turn):
+            thread = keep_settings(thread["id"], chosen) or thread
     messages = studio_db.list_chat_messages(thread["id"])
     known = {message["id"]: message for message in messages}
     if turn.messageId in known:
@@ -211,6 +252,15 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
         }
     )
     return thread, message
+
+
+def keep_settings(thread_id: str, settings: dict, patch: Optional[dict] = None) -> Optional[dict]:
+    from routes.chat_history import _settings_write_from_patch
+    from storage import studio_db
+
+    write = _settings_write_from_patch({"settingsPatch": settings}) if settings else None
+    studio_db.update_chat_thread(thread_id, patch or {}, settings_write = write)
+    return studio_db.get_chat_thread(thread_id)
 
 
 def _settings(thread: dict, model: Optional[str]) -> dict:
@@ -316,19 +366,32 @@ def messages_for_model(
     return out, used_tools
 
 
-def _wants_skill_tools(code: bool, others: bool) -> list[str]:
-    from core.inference.skills import enabled_skills
+def usable_skills(project: Optional[dict]) -> list[dict]:
+    """The skills a chat in this project has, its folder's own ones included."""
+    from core.inference.skills import enabled_skills, project_skills, project_skills_scope
 
-    if not enabled_skills():
+    with project_skills_scope(project_skills(project) if project else None):
+        return enabled_skills()
+
+
+def _wants_skill_tools(
+    code: bool, others: bool, project: Optional[dict], words: Iterable[str]
+) -> list[str]:
+    skills = usable_skills(project)
+    if not skills:
         return []
     if code:
         return ["read_skill", "create_skill"]
-    return ["read_skill"] if others else []
+    named = {skill["name"] for skill in skills if skill.get("user_invocable") is not False}
+    # With everything else off a skill still works when it is called by its name.
+    if named and (others or any(found in named for text in words for found in _SKILL_NAMED.findall(text))):
+        return ["read_skill"]
+    return []
 
 
 def tool_fields(
     turn: Turn, thread: dict, project: Optional[dict], settings: dict, *, supports_tools: bool,
-    full_access: bool,
+    full_access: bool, words: Iterable[str] = (),
 ) -> dict:
     from core.inference.tools import project_session_id
 
@@ -349,8 +412,8 @@ def tool_fields(
         return {**fields, "enable_tools": False}
     code = bool(project and project.get("workingFolder")) or bool(settings.get("codeToolsEnabled"))
     search = turn.search if turn.search is not None else bool(settings.get("toolsEnabled"))
-    apps = bool(settings.get("mcpEnabledForChat"))
-    skills = _wants_skill_tools(code, search or apps)
+    apps, servers = _connectors(turn, project, settings)
+    skills = _wants_skill_tools(code, search or apps, project, words)
     enabled = [
         *(["web_search"] if search else []),
         *skills,
@@ -376,10 +439,22 @@ def tool_fields(
     ):
         if isinstance(settings.get(key), bool):
             fields[name] = settings[key]
-    servers = settings.get("mcpChatServerIds")
-    if apps and isinstance(servers, list):
+    if apps and servers is not None:
         fields["mcp_server_ids"] = servers
     return fields
+
+
+def _connectors(turn: Turn, project: Optional[dict], settings: dict) -> tuple[bool, Optional[list[str]]]:
+    """Whether apps are on, and which: None is all of them. A project's own choice is never widened."""
+    if turn.connectors is not None:
+        on, picked = bool(turn.connectors), list(turn.connectors)
+    else:
+        on, picked = bool(settings.get("mcpEnabledForChat")), settings.get("mcpChatServerIds")
+    picked = picked if isinstance(picked, list) else None
+    allowed = (project or {}).get("mcpServerIds")
+    if isinstance(allowed, list):
+        picked = [one for one in picked if one in allowed] if picked is not None else allowed
+    return on and picked != [], picked
 
 
 def _effort(turn: Turn, settings: dict) -> Optional[str]:
@@ -502,10 +577,17 @@ def build_payload(
         "messages": messages,
         **fields,
         **tool_fields(
-            turn, thread, project, settings, supports_tools = tools, full_access = full_access
+            turn, thread, project, settings, supports_tools = tools, full_access = full_access,
+            words = [_text_of(m["content"]) for m in messages if m["role"] == "user"],
         ),
         "user_message_id": head_id,
     }
+
+
+def _text_of(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    return "\n".join(p.get("text") or "" for p in content if isinstance(p, dict) and p.get("type") == "text")
 
 
 async def start_turn(turn: Turn, request: Any, subject: str, *, level: str, timezone: str) -> dict:
@@ -519,6 +601,8 @@ async def start_turn(turn: Turn, request: Any, subject: str, *, level: str, time
             return {"threadId": turn.threadId, "messageId": turn.messageId, "runId": turn.runId}
         raise TurnRefused("busy", "The model is still answering in this chat.")
     await asyncio.to_thread(check_model, turn)
+    if turn.connectors:
+        await asyncio.to_thread(lambda: check_connectors(turn.connectors, _settings({}, None), level))
     thread, message = await asyncio.to_thread(save_user_message, turn)
     return await answer(
         turn, thread, message["id"], request, subject, level = level, timezone = timezone
