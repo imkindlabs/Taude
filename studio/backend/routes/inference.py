@@ -6574,7 +6574,30 @@ def _full_access_tip(code_tools: list[str]) -> str:
     )
 
 
-def _project_folder_tip(tool_names, plan_only: bool = False) -> str:
+# How to work in someone's project, which no tool description says. Never per request: it is part of the
+# beginning of the chat, and a changed beginning is read again from the first word.
+_PROJECT_WORK_TIP = (
+    "Look before you change anything: read the files involved and how the code around them does the "
+    "same kind of thing. Make the smallest change that does what was asked, in the style that is "
+    "already there, and leave unrelated code, names and files alone. After a change, run the "
+    "project's own tests or the program itself and read what comes out. If something fails, find out "
+    "why before trying the next thing, and never weaken a test to make it pass. The user's message may "
+    "be short, spoken or misspelled: go by its most likely meaning, and ask only if two meanings would "
+    "lead to different work. Do all of what was asked before you stop, and do not end by announcing a "
+    "step that you could take now. Before something that cannot be undone, such as deleting files, "
+    "discarding changes in git or publishing, say what it would do and wait for a yes, unless the user "
+    "asked for exactly that. Finish with a few plain sentences: what you changed and in which files, "
+    "what you ran and what came out, and what does not work or was not checked. Never say that "
+    "something works if you have not seen it work."
+)
+_PROJECT_WORK_COMPACT_TIP = (
+    "Read a file before you change it, and change only what was asked. Then run the project's tests and "
+    "read what comes out. Never say that something works if you have not seen it work. Finish with a few "
+    "plain sentences: what you changed, in which files, and what the tests said."
+)
+
+
+def _project_folder_tip(tool_names, plan_only: bool = False, compact: bool = False) -> str:
     """The tool schemas say "sandbox" outside Full access, so models deny a chosen folder they can reach."""
     readers = [name for name in ("terminal", "python") if name in tool_names]
     if not readers:
@@ -6597,7 +6620,7 @@ def _project_folder_tip(tool_names, plan_only: bool = False) -> str:
             " Plan only is on: read whatever you need, but change nothing and run nothing that could. "
             "Finish with a short plan of the exact changes you would make, for the user to approve."
             if plan_only
-            else ""
+            else " " + (_PROJECT_WORK_COMPACT_TIP if compact else _PROJECT_WORK_TIP)
         )
     )
 
@@ -6808,7 +6831,7 @@ def _build_tool_action_nudge(
     )
     if skill_sections is not None and has_skills and skill_tip:
         skill_sections.append(skill_tip)
-    folder_tip = _project_folder_tip(tool_names, user_folder == "plan") if user_folder else ""
+    folder_tip = _project_folder_tip(tool_names, user_folder == "plan", compact) if user_folder else ""
     if full_access_only:
         tips = [memory_tip]
         if full_access and has_code:
@@ -34805,6 +34828,20 @@ def _plan_external_compaction(
     return plan
 
 
+def _ready_the_archive() -> None:
+    from core.rag import embeddings
+    from state.tool_policy import conversation_recall_allowed
+
+    if not conversation_recall_allowed():
+        return
+    try:
+        # Never a reason for a download: that is asked for where the archive is used.
+        with embeddings.from_disk_only():
+            embeddings.warm()
+    except Exception as exc:  # noqa: BLE001 - using it says what is wrong; this only saves time
+        logger.debug("external_provider.archive_not_ready", error = str(exc))
+
+
 async def _finish_external_compaction(
     plan: _ExternalCompactionPlan,
     payload,
@@ -34831,6 +34868,12 @@ async def _finish_external_compaction(
     current = plan.current
     summary_failed = plan.summary_failed
     summarised_now = False
+    # Its first start takes as long as a short summary, and what is summarised goes into it next.
+    archive_ready = (
+        asyncio.create_task(asyncio.to_thread(_ready_the_archive))
+        if plan.to_summarise and thread_id
+        else None
+    )
     if plan.to_summarise:
         reply_tokens = cloud_compaction.summary_max_tokens(plan.budget)
         # The whole window when it is known: the threshold only says when to compact.
@@ -35028,6 +35071,8 @@ async def _finish_external_compaction(
         room_for = plan.context_length or payload.context_window
         sent_tokens, _, _ = await asyncio.to_thread(_sent_recall, current, thread_id, count)
         keep_sent = bool(room_for) and sent_tokens <= prompt_budget(room_for, max_tokens)
+        if archive_ready is not None:
+            await archive_ready
         recalled = await asyncio.to_thread(
             _archive_and_recall,
             current,

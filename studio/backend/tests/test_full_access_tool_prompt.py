@@ -329,7 +329,7 @@ def test_a_chosen_project_folder_is_named_in_every_mode(full_access):
     assert "rather than asking the user to upload or paste them" in nudge
     # A read can fail or an approval be denied: the model reports that, not a blanket "no access".
     assert "if a read fails or is denied, say what failed" in nudge
-    assert nudge == plain + " " + _project_folder_tip({"python", "terminal"})
+    assert nudge == plain + " " + _project_folder_tip({"python", "terminal"}, compact = True)
     assert ("where Unsloth Studio is running" in nudge) == full_access
 
 
@@ -570,3 +570,21 @@ def test_the_mkdir_clause_is_scoped_to_parents_outside_the_convention_prefixes(t
     assert measured["outcome"] == "created", measured
     assert measured["host"] is False, "the absent prefix is not created on the host"
     assert measured["workdir"] == ["reports"], measured
+
+
+def test_a_project_chat_is_told_how_to_work_and_a_plan_is_not():
+    names = {"python", "terminal"}
+    working, planning = _project_folder_tip(names), _project_folder_tip(names, plan_only = True)
+    small = _project_folder_tip(names, compact = True)
+    for tip in (working, small):
+        assert "Never say that something works if you have not seen it work." in " ".join(tip.split())
+    assert len(small) < len(working)
+    # A plan changes and runs nothing, so nothing there may ask for a test run.
+    assert "Plan only is on" in planning and "tests" not in planning
+
+
+def test_the_way_of_working_belongs_to_projects_only():
+    tools = [{"type": "function", "function": {"name": name}} for name in ("python", "terminal")]
+    chat = _build_tool_action_nudge(tools = tools, model_name = "Qwen4-35B")
+    code = _build_tool_action_nudge(tools = tools, model_name = "Qwen4-35B", user_folder = True)
+    assert "smallest change" in code and "smallest change" not in chat
