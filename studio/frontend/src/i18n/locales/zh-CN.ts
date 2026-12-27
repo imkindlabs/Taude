@@ -8217,6 +8217,7 @@ export const zhCN = {
       forkUnsaved: "无法分叉未保存的聊天",
       forkFailed: "无法分叉此聊天",
       forkFailedDescription: "聊天设置未能保存，分叉结果会不一致。请重试。",
+      pinFailed: "无法保存固定",
       deleteFailed: "无法删除消息",
       markdownExportFailed: "无法保存 Markdown 导出文件。",
       noContent: "没有可保存的内容。",

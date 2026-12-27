@@ -8389,6 +8389,7 @@ export const zhTW = {
       forkUnsaved: "無法為未儲存的聊天建立分支",
       forkFailed: "無法為此聊天建立分支",
       forkFailedDescription: "聊天設定無法儲存，分支結果會不一致。請重試。",
+      pinFailed: "無法儲存釘選",
       deleteFailed: "無法刪除訊息",
       markdownExportFailed: "無法儲存 Markdown 匯出檔案。",
       noContent: "沒有可儲存的內容。",

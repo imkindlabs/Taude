@@ -8482,6 +8482,7 @@ export const fr = {
       forkFailed: "Impossible de bifurquer ce chat",
       forkFailedDescription:
         "Ses paramètres n'ont pas pu être enregistrés, le fork ne serait donc pas identique. Veuillez réessayer.",
+      pinFailed: "L'épingle n'a pas pu être enregistrée",
       deleteFailed: "Échec de la suppression du message",
       markdownExportFailed: "Impossible d'enregistrer l'export Markdown.",
       noContent: "Aucun contenu à enregistrer.",

@@ -8280,6 +8280,7 @@ export const ja = {
       forkUnsaved: "保存されていないチャットはフォークできません",
       forkFailed: "このチャットをフォークできませんでした",
       forkFailedDescription: "設定を保存できなかったため、フォークが元のチャットと一致しなくなります。もう一度お試しください。",
+      pinFailed: "ピン留めを保存できませんでした",
       deleteFailed: "メッセージを削除できませんでした",
       markdownExportFailed: "Markdown のエクスポートを保存できませんでした。",
       noContent: "保存する内容がありません。",

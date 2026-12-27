@@ -152,6 +152,11 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
                 WindowRow("Background tasks", { then { { BehindSheet(app, it, place.id) } } }, Icons.Terminal, end = { if (behind > 0) Words("$behind", style = Type.small, color = look.blue) })
                 WindowLine()
             }
+            val pins = talk.head?.pins.orEmpty()
+            if (pins.isNotEmpty()) {
+                WindowRow("Pinned answers", { then { { PinsSheet(app, it, place) } } }, Icons.Pinned, end = { Words("${pins.size}", style = Type.small, color = look.blue) })
+                WindowLine()
+            }
             if (may) {
                 val pinned = row?.pinned == true
                 WindowRow(if (pinned) "Unpin" else "Pin", { layer.close(); app.edit(place.id, "pinned", !pinned) }, if (pinned) Icons.Unpin else Icons.Pin)

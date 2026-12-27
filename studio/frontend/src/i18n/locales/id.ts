@@ -8777,6 +8777,7 @@ export const id = {
       forkFailed: "Tidak dapat mencabangkan chat ini",
       forkFailedDescription:
         "Pengaturannya tidak dapat disimpan, sehingga cabang tidak akan sesuai. Silakan coba lagi.",
+      pinFailed: "Sematan tidak dapat disimpan",
       deleteFailed: "Gagal menghapus pesan",
       markdownExportFailed: "Tidak dapat menyimpan ekspor Markdown.",
       noContent: "Tidak ada konten untuk disimpan.",

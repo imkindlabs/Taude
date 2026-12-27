@@ -8413,6 +8413,7 @@ export const ptBR = {
       forkFailed: "Não foi possível bifurcar este chat",
       forkFailedDescription:
         "Não foi possível salvar as configurações dele, então o fork ficaria diferente. Tente novamente.",
+      pinFailed: "Não foi possível salvar a fixação",
       deleteFailed: "Falha ao excluir a mensagem",
       markdownExportFailed: "Não foi possível salvar a exportação em Markdown.",
       noContent: "Nenhum conteúdo para salvar.",

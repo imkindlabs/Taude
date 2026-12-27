@@ -45,3 +45,10 @@ test("clearing storage in another window drops this window's bookmarks", () => {
   for (const listener of listeners) listener({ key: null });
   assert.deepEqual(useBookmarkedTurnsStore.getState().bookmarkedByThread, {});
 });
+
+test("pins from before the computer kept them are remembered as not told yet", () => {
+  const { merge } = useBookmarkedTurnsStore.persist.getOptions();
+  const now = useBookmarkedTurnsStore.getInitialState();
+  assert.deepEqual(merge?.({ bookmarkedByThread: { t1: ["u1"], t2: ["u5"] } }, now)?.ownThreads, ["t1", "t2"]);
+  assert.deepEqual(merge?.({ bookmarkedByThread: { t1: ["u1"] }, ownThreads: [] }, now)?.ownThreads, []);
+});

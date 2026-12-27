@@ -8831,6 +8831,7 @@ export const pl = {
       forkFailed: "Nie udało się rozgałęzić tego czatu",
       forkFailedDescription:
         "Nie udało się zapisać jego ustawień, więc rozgałęzienie nie byłoby zgodne z oryginałem. Spróbuj ponownie.",
+      pinFailed: "Nie udało się zapisać przypięcia",
       deleteFailed: "Nie udało się usunąć wiadomości",
       markdownExportFailed: "Nie udało się zapisać eksportu Markdown.",
       noContent: "Brak treści do zapisania.",

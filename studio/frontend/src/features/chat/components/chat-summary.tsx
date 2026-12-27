@@ -42,6 +42,7 @@ import { useChatProjects } from "../hooks/use-chat-projects";
 import { useChatActive } from "../runtime-provider";
 import { taskProgress } from "../lib/task-list";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { usePinnedAnswers } from "../hooks/use-pinned-answers";
 import { useBookmarkedTurnsStore } from "../stores/bookmarked-turns-store";
 import { useChatEdits } from "../stores/chat-edits-store";
 import { mayOpenPull, pullRequestUrl } from "../lib/git-actions";
@@ -93,6 +94,7 @@ export function SummaryBridge() {
     if (shown) useSummaryStore.setState({ hasMessages });
   }, [hasMessages, shown]);
   const remoteId = useAuiState(({ threadListItem }) => threadListItem.remoteId);
+  usePinnedAnswers(remoteId);
   const marks = useBookmarkedTurnsStore((state) => (remoteId ? state.bookmarkedByThread[remoteId] : undefined));
   useEffect(() => {
     if (!shown || !settled) return;

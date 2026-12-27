@@ -8480,6 +8480,7 @@ export const th = {
       forkFailed: "ไม่สามารถแยกแชทนี้ได้",
       forkFailedDescription:
         "ไม่สามารถบันทึกการตั้งค่าของแชทได้ แชทที่แยกออกจึงจะไม่ตรงกัน โปรดลองอีกครั้ง",
+      pinFailed: "บันทึกการปักหมุดไม่ได้",
       deleteFailed: "ลบข้อความไม่สำเร็จ",
       markdownExportFailed: "ไม่สามารถบันทึกไฟล์ส่งออก Markdown ได้",
       noContent: "ไม่มีเนื้อหาให้บันทึก",

@@ -986,6 +986,19 @@ def fork(
     return {"threadId": made.thread.id, "title": made.thread.title}
 
 
+class PinRequest(_Body):
+    messageId: Id
+    pinned: StrictBool
+
+
+@device_router.put("/threads/{thread_id}/pins")
+def pin_answer(thread_id: str, body: PinRequest, _device: dict = Depends(_this_device)) -> dict:
+    from storage import pinned_answers_db
+
+    _thread(thread_id)
+    return {"pins": pinned_answers_db.pin(thread_id, [body.messageId], body.pinned)}
+
+
 class RewindRequest(_Body):
     messageId: Id
 

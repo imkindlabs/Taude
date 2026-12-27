@@ -133,3 +133,15 @@ test("the turn card stays out of select-all copies, and each marker names its tu
   assert.match(nav, /"aui-turn-preview [^"]*\bselect-none\b/);
   assert.match(nav, /aria-label=\{t\(\s*isBookmarked \? "turns\.bookmarkedLabel" : "turns\.label",/);
 });
+
+test("what the computer says about a chat's pins counts, once it has heard of the ones pinned here", () => {
+  useBookmarkedTurnsStore.setState({ bookmarkedByThread: { t1: ["u1"], t2: ["u5"] }, ownThreads: ["t1", "t2"] });
+  store().setShared("t1", ["u1", "u3"]);
+  assert.deepEqual(store().bookmarkedByThread, { t2: ["u5"], t1: ["u1", "u3"] });
+  assert.deepEqual(store().ownThreads, ["t2"]);
+  const before = useBookmarkedTurnsStore.getState();
+  store().setShared("t1", ["u1", "u3"]);
+  assert.equal(useBookmarkedTurnsStore.getState(), before);
+  store().setShared("t1", []);
+  assert.deepEqual(store().bookmarkedByThread, { t2: ["u5"] });
+});

@@ -101,6 +101,7 @@ import app.bleep.data.Reach
 import app.bleep.data.Tabs
 import app.bleep.data.Talk
 import app.bleep.data.ThreadProject
+import app.bleep.data.pin
 import app.bleep.line.NotReached
 import app.bleep.nav.Place
 import app.bleep.text.Markdown
@@ -269,7 +270,7 @@ fun ChatPage(app: Hub, place: Place) {
                 val glow by animateColorAsState(if (bit.key == lit) look.blueWash else look.blueWash.copy(alpha = 0f), tween(500), label = "found")
                 Box(Modifier.fillMaxWidth().drawBehind {
                     if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(12.dp.toPx()))
-                }) { BitView(app, place, bit, talk.head?.mode, widest) }
+                }) { BitView(app, place, bit, talk.head?.mode, talk.head?.pins.orEmpty(), widest) }
             }
             if (back != null && mine.isEmpty()) item("rewound", "rewound") { RewoundLine(app, thread, back) }
             if (work != null && project != null && !shown.isNullOrEmpty()) item("work", "work") { WorkChip(app, thread, project, work) }
@@ -311,7 +312,7 @@ private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
 }
 
 @Composable
-private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, wide: androidx.compose.ui.unit.Dp) = when (bit) {
+private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<String>, wide: androidx.compose.ui.unit.Dp) = when (bit) {
     is Bit.Mine -> MineView(app, place, bit, wide)
     is Bit.Going -> GoingView(app, bit, wide)
     is Bit.Prose -> {
@@ -329,7 +330,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, wide: andro
     is Bit.Choice -> ChoiceCard(app, place, bit)
     is Bit.Plan -> PlanCard(bit.items)
     is Bit.Now -> NowLine(bit)
-    is Bit.End -> EndLine(app, place, bit, mode)
+    is Bit.End -> EndLine(app, place, bit, mode, bit.question in pins)
     is Bit.Wrong -> WrongCard(app, place, bit)
     is Bit.Open -> OpenLine(app, place, bit)
 }
@@ -388,7 +389,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
         When(message.at, Modifier.padding(end = 2.dp))
         val may = remote?.mayWrite == true
         // The last drawn sign ends where the bubble does, not its larger touch area.
-        Row(Modifier.offset(x = 9.dp)) {
+        Row(Modifier.offset(x = 8.dp)) {
             if (place.tab == Tabs.CODE) {
                 if (may) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
                 if (may) Small(Icons.Rewind, "Rewind to here") { rewind(app, place, message, bit.parent) }
@@ -440,7 +441,7 @@ fun Tap(text: String, color: androidx.compose.ui.graphics.Color = look.blue, onC
 
 @Composable
 fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, color: androidx.compose.ui.graphics.Color = look.soft, onClick: () -> Unit) =
-    IconButton(icon, name, onClick, color = color, size = 40.dp, wide = 36.dp, iconSize = 17.dp)
+    IconButton(icon, name, onClick, color = color, size = 40.dp, wide = 34.dp, iconSize = 17.dp)
 
 @Composable
 private fun When(at: Long, modifier: Modifier = Modifier) {
@@ -527,7 +528,7 @@ fun NowLine(bit: Bit.Now) {
 }
 
 @Composable
-private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
+private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned: Boolean) {
     val context = LocalContext.current
     val message = bit.message
     val remote by app.remote.collectAsStateWithLifecycle()
@@ -551,16 +552,19 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?) {
         }
         FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             // The drawn signs line up with the text, not their larger touch areas.
-            Row(Modifier.offset(x = (-9).dp)) {
+            Row(Modifier.offset(x = (-8).dp)) {
                 Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
                 if (may && place.tab == Tabs.CODE) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
+                if (may && bit.question != null && !place.private) {
+                    Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin this answer" else "Pin this answer", if (pinned) look.blue else look.soft) { app.act { app.remote.value?.pin(place.id, bit.question, !pinned) } }
+                }
                 val speaking = Speaker.now == message.id
                 Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.text) }
                 if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 message.info?.tps?.takeIf { it > 0 }?.let {
-                    Words(if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it), Modifier.padding(end = 10.dp), Type.note.copy(fontFeatureSettings = "tnum"), look.faint, 1)
+                    Words(if (it >= 100) "${it.toInt()} tok/s" else "%.1f tok/s".format(Locale.US, it), Modifier.padding(end = 8.dp), Type.note.copy(fontFeatureSettings = "tnum"), look.faint, 1)
                 }
                 When(message.at + (message.info?.ms?.toLong() ?: 0))
             }
@@ -717,6 +721,34 @@ private fun quote(app: Hub, layer: Layer, place: Place, words: String) {
     val quote = Quoted(words.trim().take(2000))
     app.draft(place.id) { it.copy(quotes = it.quotes + quote) }
     app.stage.open { QuoteNote(app, it, place.id, at, quote) }
+}
+
+private fun shortened(text: String, most: Int): String =
+    text.replace(Regex("\\s+"), " ").trim().let { if (it.length > most) it.take(most).substringBeforeLast(' ') + "…" else it }
+
+/** The answers somebody pinned in this chat. A tap goes to it. */
+@Composable
+fun PinsSheet(app: Hub, layer: Layer, place: Place) {
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val talk = talkOf(remote, place.id)
+    val pins = talk.head?.pins.orEmpty()
+    LaunchedEffect(pins.isEmpty()) { if (pins.isEmpty()) layer.close() }
+    Sheet(layer, "Pinned answers") {
+        LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp).clip(Box14), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            items(pins, { it }) { id ->
+                val at = talk.messages.indexOfFirst { it.id == id }
+                val asked = talk.messages.getOrNull(at)
+                // One from far back is not on this phone yet; the chat fetches it on the way there.
+                val said = remember(at, talk.messages.size) { talk.messages.drop(at + 1).takeIf { at >= 0 }?.firstOrNull { !it.mine }?.parts?.lastOrNull { it.t == Part.TEXT && it.x.isNotBlank() }?.let { shortened(Markdown.plain(it.x), 90) } }
+                Line(
+                    asked?.text?.trim()?.ifEmpty { null } ?: "Further back in this chat", Modifier.animateItem(), detail = said, icon = Icons.Pinned, value = "",
+                    onClick = { layer.close(); app.aim.value = Aim(place.id, id, emptyList()) },
+                    end = { IconButton(Icons.Unpin, "Unpin", { app.act { remote?.pin(place.id, id, false) } }, color = look.soft) },
+                )
+            }
+        }
+        SheetEnd()
+    }
 }
 
 @Composable

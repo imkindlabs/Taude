@@ -8364,6 +8364,7 @@ export const ar = {
       forkFailed: "تعذّر تفريع هذه المحادثة",
       forkFailedDescription:
         "تعذّر حفظ إعداداتها، فلن يكون التفرع مطابقًا لها. يُرجى إعادة المحاولة.",
+      pinFailed: "تعذّر حفظ التثبيت",
       deleteFailed: "فشل حذف الرسالة",
       markdownExportFailed: "تعذّر حفظ ملف تصدير Markdown.",
       noContent: "لا يوجد محتوى لحفظه.",

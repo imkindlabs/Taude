@@ -8742,6 +8742,7 @@ export const fa = {
       forkFailed: "انشعاب گرفتن از این گفتگو ممکن نشد",
       forkFailedDescription:
         "تنظیمات آن ذخیره نشد و انشعاب با آن یکسان نمی‌بود. لطفاً دوباره تلاش کنید.",
+      pinFailed: "سنجاق ذخیره نشد",
       deleteFailed: "حذف پیام ناموفق بود",
       markdownExportFailed: "ذخیرهٔ خروجی Markdown ممکن نشد.",
       noContent: "محتوایی برای ذخیره وجود ندارد.",

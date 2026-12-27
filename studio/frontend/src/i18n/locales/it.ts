@@ -8458,6 +8458,7 @@ export const it = {
       forkFailed: "Impossibile diramare questa chat",
       forkFailedDescription:
         "Non è stato possibile salvarne le impostazioni, quindi la diramazione non corrisponderebbe. Riprova.",
+      pinFailed: "Impossibile salvare il fissaggio",
       deleteFailed: "Impossibile eliminare il messaggio",
       markdownExportFailed: "Impossibile salvare l'esportazione Markdown.",
       noContent: "Nessun contenuto da salvare.",

@@ -8447,6 +8447,7 @@ export const he = {
       forkUnsaved: "אי אפשר לפצל צ'אט שלא נשמר",
       forkFailed: "לא ניתן לפצל את הצ'אט הזה",
       forkFailedDescription: "לא ניתן היה לשמור את ההגדרות שלו, ולכן הפיצול לא היה תואם. נסה שוב.",
+      pinFailed: "לא ניתן היה לשמור את ההצמדה",
       deleteFailed: "מחיקת ההודעה נכשלה",
       markdownExportFailed: "לא ניתן לשמור את ייצוא ה-Markdown.",
       noContent: "אין תוכן לשמירה.",

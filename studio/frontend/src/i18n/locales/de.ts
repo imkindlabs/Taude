@@ -8471,6 +8471,7 @@ export const de = {
       forkFailed: "Dieser Chat konnte nicht abgezweigt werden",
       forkFailedDescription:
         "Seine Einstellungen konnten nicht gespeichert werden, die Abzweigung würde also nicht übereinstimmen. Bitte versuche es erneut.",
+      pinFailed: "Das Anheften konnte nicht gespeichert werden",
       deleteFailed: "Nachricht konnte nicht gelöscht werden",
       markdownExportFailed: "Markdown-Export konnte nicht gespeichert werden.",
       noContent: "Kein Inhalt zum Speichern.",

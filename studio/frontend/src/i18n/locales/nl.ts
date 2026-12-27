@@ -8844,6 +8844,7 @@ export const nl = {
       forkFailed: "Kan deze chat niet afsplitsen",
       forkFailedDescription:
         "De instellingen konden niet worden opgeslagen, waardoor de afsplitsing niet zou overeenkomen. Probeer het opnieuw.",
+      pinFailed: "Vastzetten kon niet worden opgeslagen",
       deleteFailed: "Kan het bericht niet verwijderen",
       markdownExportFailed: "Kan de Markdown-export niet opslaan.",
       noContent: "Geen inhoud om op te slaan.",

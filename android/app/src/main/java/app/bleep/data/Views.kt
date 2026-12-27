@@ -115,6 +115,8 @@ data class ThreadHead(
     val connectors: List<String>? = null,
     /** How many commands still run although the answer went on without them. */
     val background: Int = 0,
+    /** Pinned answers, by the message that asked for them. */
+    val pins: List<String> = emptyList(),
 )
 
 @Immutable

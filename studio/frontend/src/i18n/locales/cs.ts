@@ -8792,6 +8792,7 @@ export const cs = {
       forkFailed: "Tento chat se nepodařilo rozvětvit",
       forkFailedDescription:
         "Jeho nastavení se nepodařilo uložit, takže by větev neodpovídala originálu. Zkuste to znovu.",
+      pinFailed: "Připnutí se nepodařilo uložit",
       deleteFailed: "Zprávu se nepodařilo smazat",
       markdownExportFailed: "Export do Markdownu se nepodařilo uložit.",
       noContent: "Není co uložit.",

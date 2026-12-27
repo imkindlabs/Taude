@@ -149,6 +149,10 @@ suspend fun Remote.lookBack(thread: String, message: String): LookedBack = ask("
 suspend fun Remote.rewindFiles(thread: String, message: String? = null, undoTurn: String? = null): LookedBack =
     ask("POST", "/api/linked/threads/${thread.inPath()}/rewind/files", body { if (message != null) put("messageId", message); if (undoTurn != null) put("undoTurn", undoTurn) })
 
+/** Pins the answer to [message], for every screen the chat is on. */
+suspend fun Remote.pin(thread: String, message: String, on: Boolean) =
+    call("PUT", "/api/linked/threads/${thread.inPath()}/pins", body { put("messageId", message); put("pinned", on) })
+
 suspend fun Remote.machine(): Machine = ask("GET", "/api/linked/machine")
 suspend fun Remote.files(project: String, path: String): FileList = ask("GET", "${project(project)}/files?path=${path.inQuery()}")
 suspend fun Remote.findFiles(project: String, words: String): FileHits = ask("GET", "${project(project)}/files/search?q=${words.inQuery()}")

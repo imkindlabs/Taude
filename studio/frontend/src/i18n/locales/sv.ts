@@ -8621,6 +8621,7 @@ export const sv = {
       forkFailed: "Det gick inte att förgrena chatten",
       forkFailedDescription:
         "Dess inställningar kunde inte sparas, så förgreningen skulle inte stämma överens. Försök igen.",
+      pinFailed: "Fästningen kunde inte sparas",
       deleteFailed: "Det gick inte att ta bort meddelandet",
       markdownExportFailed: "Det gick inte att spara Markdown-exporten.",
       noContent: "Inget innehåll att spara.",

@@ -386,6 +386,8 @@ def running_behind(thread_id: str) -> int:
 
 
 def thread_head(thread: dict, project: Optional[dict]) -> dict:
+    from storage import pinned_answers_db
+
     settings = thread.get("settings") if isinstance(thread.get("settings"), dict) else {}
     head = {
         "id": thread["id"],
@@ -405,6 +407,8 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
             else None
         ),
         "background": running_behind(thread["id"]) or None,
+        # Pinned answers, by the message that asked for them.
+        "pins": pinned_answers_db.pinned(thread["id"]) or None,
     }
     if project:
         head["project"] = {
@@ -474,7 +478,7 @@ async def follow_thread(
 ) -> AsyncIterator[bytes]:
     """The chat as it stands, then the smallest changes to it, whichever screen makes them."""
     from storage import chat_generation_runs_db as runs
-    from storage import studio_db
+    from storage import pinned_answers_db, studio_db
 
     loop = asyncio.get_running_loop()
     follower = f"device:{device_id}:{run_subscribers.new_follower_token()}"
@@ -496,6 +500,7 @@ async def follow_thread(
                 revision.get(thread_id),
                 tuple((r["id"], r["status"]) for r in running),
                 running_behind(thread_id),
+                pinned_answers_db.revision(thread_id),
             )
             asked = queue.revision(thread_id)
             if asked != queued_at:

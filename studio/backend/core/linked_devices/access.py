@@ -37,6 +37,7 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/(retry|edit|fork|keep|rewind)"),
     # Putting the files back is more than taking the chat back.
     (FULL, "POST", rf"/api/linked/threads/{_ID}/rewind/files"),
+    (CHAT, "PUT", rf"/api/linked/threads/{_ID}/pins"),
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/queue/send"),
     # Ending a command is what Stop does too.
     (CHAT, "POST", rf"/api/linked/threads/{_ID}/background/{_ID}/stop"),

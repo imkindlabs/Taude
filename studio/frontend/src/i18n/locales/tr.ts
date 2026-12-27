@@ -8770,6 +8770,7 @@ export const tr = {
       forkFailed: "Bu sohbet çatallanamadı",
       forkFailedDescription:
         "Ayarları kaydedilemediği için çatal aynı olmazdı. Lütfen yeniden deneyin.",
+      pinFailed: "Sabitleme kaydedilemedi",
       deleteFailed: "Mesaj silinemedi",
       markdownExportFailed: "Markdown dışa aktarması kaydedilemedi.",
       noContent: "Kaydedilecek içerik yok.",

@@ -8457,6 +8457,7 @@ export const es = {
       forkFailed: "No se pudo bifurcar este chat",
       forkFailedDescription:
         "No se pudieron guardar sus ajustes, así que la bifurcación no coincidiría. Inténtalo de nuevo.",
+      pinFailed: "No se ha podido guardar lo fijado",
       deleteFailed: "No se pudo eliminar el mensaje",
       markdownExportFailed: "No se pudo guardar la exportación en Markdown.",
       noContent: "No hay contenido que guardar.",

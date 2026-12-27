@@ -8384,6 +8384,7 @@ export const hi = {
       forkFailed: "यह चैट फ़ोर्क नहीं हो सकी",
       forkFailedDescription:
         "इसकी सेटिंग्स सहेजी नहीं जा सकीं, इसलिए फ़ोर्क इससे मेल नहीं खाता। कृपया फिर से कोशिश करें।",
+      pinFailed: "पिन सहेजा नहीं जा सका",
       deleteFailed: "संदेश हटाया नहीं जा सका",
       markdownExportFailed: "Markdown एक्सपोर्ट सहेजा नहीं जा सका।",
       noContent: "सहेजने के लिए कोई सामग्री नहीं है।",

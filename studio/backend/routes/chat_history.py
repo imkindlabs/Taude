@@ -48,6 +48,7 @@ from utils.api_errors import safe_validation_errors
 from utils.account_context import is_owner_context, via_api_key_context
 from utils.paths.project_folder_identity import project_working_folder_stable_identity
 from utils.utils import safe_curated_detail, log_and_http_error
+from storage import pinned_answers_db
 from storage.studio_db import (
     ChatForkActiveGenerationError,
     MAX_PINNED_CHAT_IDS,
@@ -3010,6 +3011,29 @@ def rewind_thread_files(
         from core import library
         library.invalidate_listing()
     return report.as_dict()
+
+
+class PinnedAnswers(BaseModel):
+    ids: list[str]
+
+
+class PinAnswersRequest(BaseModel):
+    ids: list[Annotated[str, Field(min_length = 1, max_length = 256)]] = Field(max_length = pinned_answers_db.MOST)
+    pinned: bool
+
+
+@router.get("/threads/{thread_id}/pinned-answers", response_model = PinnedAnswers)
+def get_pinned_answers(thread_id: str, current_subject: str = Depends(get_current_subject)):
+    return PinnedAnswers(ids = pinned_answers_db.pinned(thread_id))
+
+
+@router.put("/threads/{thread_id}/pinned-answers", response_model = PinnedAnswers)
+def put_pinned_answers(
+    thread_id: str, payload: PinAnswersRequest, current_subject: str = Depends(get_current_subject)
+):
+    if get_chat_thread(thread_id) is None:
+        raise HTTPException(status_code = 404, detail = f"Thread {thread_id} not found")
+    return PinnedAnswers(ids = pinned_answers_db.pin(thread_id, payload.ids, payload.pinned))
 
 
 @router.post("/threads/{thread_id}/fork", response_model = ChatForkResponse)

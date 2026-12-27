@@ -47,6 +47,7 @@ import {
 import { restoreWindowedMessage } from "@/components/assistant-ui/message-window-controller";
 import { THREAD_GUTTER_SHIFT_PROPERTY } from "@/components/assistant-ui/thread-gutter";
 import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-aware-autoscroll";
+import { togglePinnedAnswer } from "@/features/chat/hooks/use-pinned-answers";
 import {
   useBookmarkedTurnsStore,
   useChatPreferencesStore,
@@ -99,7 +100,7 @@ export const PinAnswerButton: FC = () => {
       aria-label={label}
       aria-pressed={pinned}
       className={cn(pinned && "text-switched-on!")}
-      onClick={() => useBookmarkedTurnsStore.getState().toggleBookmarkedTurn(threadId, openerId)}
+      onClick={() => void togglePinnedAnswer(threadId, openerId)}
     >
       <HugeiconsIcon icon={PinIcon} strokeWidth={1.75} className={cn("size-icon", pinned && "fill-current")} />
     </TooltipIconButton>
@@ -295,9 +296,6 @@ const TurnRail: FC<{ viewportRef: RefObject<HTMLElement | null> }> = ({
   const incognito = useChatRuntimeStore((state) => state.incognito);
   const bookmarkedIds = useBookmarkedTurnsStore((state) =>
     threadId ? state.bookmarkedByThread[threadId] : undefined,
-  );
-  const toggleBookmarkedTurn = useBookmarkedTurnsStore(
-    (state) => state.toggleBookmarkedTurn,
   );
   const openerIds = useMemo(
     () => (signature ? signature.split("\n") : []),
@@ -786,7 +784,7 @@ const TurnRail: FC<{ viewportRef: RefObject<HTMLElement | null> }> = ({
                   previewBookmarked ? "turns.removeBookmark" : "turns.bookmark",
                 )}
                 onClick={() =>
-                  preview && toggleBookmarkedTurn(threadId, preview.openerId)
+                  preview && void togglePinnedAnswer(threadId, preview.openerId)
                 }
                 className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-accent"
               >

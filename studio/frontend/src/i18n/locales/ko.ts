@@ -8318,6 +8318,7 @@ export const ko = {
       forkUnsaved: "저장되지 않은 채팅은 포크할 수 없습니다",
       forkFailed: "이 채팅을 포크하지 못했습니다",
       forkFailedDescription: "설정을 저장하지 못해 포크가 원본과 달라질 수 있습니다. 다시 시도해 주세요.",
+      pinFailed: "고정을 저장하지 못했습니다",
       deleteFailed: "메시지를 삭제하지 못했습니다",
       markdownExportFailed: "Markdown 내보내기를 저장하지 못했습니다.",
       noContent: "저장할 내용이 없습니다.",

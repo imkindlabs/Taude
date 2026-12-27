@@ -8430,6 +8430,7 @@ export const en = {
       forkFailed: "Could not fork this chat",
       forkFailedDescription:
         "Its settings could not be saved, so the fork would not match. Please retry.",
+      pinFailed: "The pin could not be saved",
       deleteFailed: "Failed to delete message",
       markdownExportFailed: "Could not save Markdown export.",
       noContent: "No content to save.",

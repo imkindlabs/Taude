@@ -8773,6 +8773,7 @@ export const vi = {
       forkFailed: "Không thể rẽ nhánh cuộc trò chuyện này",
       forkFailedDescription:
         "Không thể lưu cài đặt của cuộc trò chuyện nên nhánh sẽ không khớp. Vui lòng thử lại.",
+      pinFailed: "Không thể lưu mục đã ghim",
       deleteFailed: "Không thể xóa tin nhắn",
       markdownExportFailed: "Không thể lưu bản xuất Markdown.",
       noContent: "Không có nội dung để lưu.",
