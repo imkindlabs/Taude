@@ -95,6 +95,7 @@ from core.inference.context_window import (
     fit_rolling_context,
     has_unpriced_media,
     image_dimensions,
+    message_key,
     messages_with_priced_images,
     messages_without_unpriced_media,
     retrieval_budget,
@@ -2852,7 +2853,7 @@ def _archive_and_recall(
                 query_messages = query_messages,
             )
 
-        def assemble(blocks: dict[str, dict]):
+        def assemble(blocks: dict[int, dict]):
             retained_room = _kept_recall_cap()
             room = min(budget, retained_room)
             pinned = {index for index in attached if keys[index] in blocks}
@@ -3091,13 +3092,14 @@ def _without_recall(message: dict, prefixes: list[str]) -> dict:
 
 def _sticky_recall_state(
     thread_id: str, conversation: list[dict]
-) -> tuple[str, dict[int, str], set[int], dict[str, dict]]:
+) -> tuple[int, dict[int, int], set[int], dict[int, dict]]:
     with _STICKY_RECALL_LOCK:
         state = _STICKY_RECALL.get(_sticky_key(thread_id)) or {}
     stored = state.get("blocks") or {}
     prefixes = [block["prefix"] for block in stored.values()]
     plain = [_without_recall(message, prefixes) for message in conversation]
-    digests = [_message_digest(message) for message in plain]
+    # Asked for at each step, over the whole chat: written out as text, a long one took a second a time.
+    digests = [message_key(message) or _message_digest(message) for message in plain]
     first = next(
         (
             index
@@ -3106,11 +3108,11 @@ def _sticky_recall_state(
         ),
         len(plain),
     )
-    head = _message_digest(digests[: first + 1])
+    head = hash(tuple(digests[: first + 1]))
     keys = {}
     chain = head
     for index, digest in enumerate(digests):
-        chain = _message_digest([chain, digest])
+        chain = hash((chain, digest))
         if plain[index].get("role") == "user":
             keys[index] = chain
     blocks = stored if state.get("head") == head else {}
@@ -3120,7 +3122,7 @@ def _sticky_recall_state(
     return head, keys, attached, blocks
 
 
-def _remember_recall(thread_id: str, head: str, blocks: dict[str, dict]) -> None:
+def _remember_recall(thread_id: str, head: int, blocks: dict[int, dict]) -> None:
     key = _sticky_key(thread_id)
     with _STICKY_RECALL_LOCK:
         _STICKY_RECALL.pop(key, None)
