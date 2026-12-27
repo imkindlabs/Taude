@@ -312,7 +312,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     // One line until something is written, then the words get a line of their own.
     val next = remember(talk.messages.lastOrNull(), settings.suggest) { if (settings.suggest) nextFor(talk.messages) else null }
         .takeIf { open && !working && mayWrite && ask == null && draft.empty && !ears.on && talk.queue.isEmpty() }
-    val wide = focused || !draft.empty || ask != null || ears.on || next != null
+    val wide = focused || !draft.empty || ask != null || ears.on || ears.heard.isNotEmpty() || next != null
     val grown by animateFloatAsState(if (wide) 1f else 0f, spring(0.92f, 480f), label = "grown")
     LaunchedEffect(focused || !draft.empty || ears.on) { frame.writing = focused || !draft.empty || ears.on }
     val context = LocalContext.current
@@ -354,7 +354,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     }
     val hint = when {
         !mayWrite -> "This phone may only look"
-        ears.on -> "Listening"
+        ears.on -> if (ears.warming) "Listening. The first words take a moment" else "Listening"
         ask != null -> "Or say what to do instead"
         working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
         open -> "Reply"
@@ -390,7 +390,11 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                             Box(Modifier.padding(start = 10.dp).size(38.dp, 26.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp)), Alignment.Center) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
                         }
                         else if (text.text.isEmpty()) Words(ears.heard.ifEmpty { hint }, color = if (ears.heard.isEmpty()) colors.soft else colors.ink, lines = if (wide) Int.MAX_VALUE else 1)
-                        inner()
+                        // What is said goes on after what was typed.
+                        if (text.text.isNotEmpty() && ears.heard.isNotEmpty()) Column {
+                            inner()
+                            Words(ears.heard, style = Type.body, color = colors.soft)
+                        } else inner()
                     }
                 },
             ) }

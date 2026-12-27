@@ -34,13 +34,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.bleep.BuildConfig
 import app.bleep.Hub
+import app.bleep.text.LiveWords
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,8 +58,12 @@ class Ears(private val app: Hub, private val context: Context) {
     var on by mutableStateOf(false)
         private set
 
-    /** Words heard so far, when the phone itself listens. */
+    /** Words heard so far. They stay in sight until the last of them are written down. */
     var heard by mutableStateOf("")
+        private set
+
+    /** The computer is still getting its speech model ready. */
+    var warming by mutableStateOf(false)
         private set
 
     /** How loud it was lately, 0..1, newest last. */
@@ -63,6 +71,8 @@ class Ears(private val app: Hub, private val context: Context) {
     var askFor: () -> Unit = {}
 
     private var recording: Job? = null
+    private var writing: Job? = null
+    private var live: LiveWords? = null
     private val sound = ByteArrayOutputStream()
     private var phone: SpeechRecognizer? = null
     private var earlier = ""
@@ -94,21 +104,61 @@ class Ears(private val app: Hub, private val context: Context) {
         }
         recording?.cancel()
         recording = null
-        if (!keep || sound.size() < RATE / 2) return
-        val wave = wave(sound.toByteArray())
-        writeDown(wave, then)
+        writing?.cancel()
+        writing = null
+        val said = sound.toByteArray()
+        val words = live
+        if (!keep || words == null || said.size < RATE / 2) {
+            heard = ""
+            return
+        }
+        writeDown(words, said, then)
     }
 
     /** What was said is kept until it is written down, so nobody has to say it twice. */
-    private fun writeDown(wave: ByteArray, then: (String) -> Unit) {
-        app.stage.say("Writing down what you said")
+    private fun writeDown(live: LiveWords, said: ByteArray, then: (String) -> Unit) {
+        val slow = app.scope.launch { delay(900); app.stage.say("Writing down what you said") }
         app.act {
             try {
-                val words = app.remote.value?.hear(wave, "audio/wav").orEmpty().trim()
-                app.stage.hush()
+                val words = live.finish(said)
+                if (slow.isCompleted) app.stage.hush()
                 if (words.isEmpty()) app.stage.say("Nothing was heard.") else then(words)
+                heard = ""
             } catch (no: Refused) {
-                app.stage.say(no.message.orEmpty(), "Try again") { writeDown(wave, then) }
+                app.stage.say(no.message.orEmpty(), "Try again") { writeDown(live, said, then) }
+            } finally {
+                slow.cancel()
+                if (!on) heard = ""
+            }
+        }
+    }
+
+    /** Asks the computer over and over while somebody speaks, as often as it can answer. */
+    private fun write(live: LiveWords) {
+        writing = app.scope.launch(Dispatchers.Default) {
+            var rest = 900L
+            var first = true
+            while (isActive) {
+                delay(rest)
+                val said = sound.toByteArray()
+                if (said.size - live.heard < RATE) continue
+                val began = System.currentTimeMillis()
+                val slow = if (first) app.scope.launch { delay(2_500); warming = on } else null
+                try {
+                    live.look(said)
+                    first = false
+                    withContext(Dispatchers.Main) { if (on) heard = live.words }
+                } catch (no: Refused) {
+                    // Told at once: nobody should speak for minutes to a computer that can't listen.
+                    withContext(Dispatchers.Main) { if (on) { stop(keep = false); app.stage.say(no.message.orEmpty()) } }
+                    return@launch
+                } catch (_: IOException) {
+                    // The line is away for a moment. The recording goes on and is heard at the end.
+                } finally {
+                    slow?.cancel()
+                    warming = false
+                }
+                rest = (System.currentTimeMillis() - began).coerceIn(500, 5_000)
             }
         }
     }
@@ -121,6 +171,9 @@ class Ears(private val app: Hub, private val context: Context) {
     @SuppressLint("MissingPermission")
     private fun record() {
         sound.reset()
+        val words = LiveWords(RATE) { app.remote.value?.hear(wave(it), "audio/wav").orEmpty() }
+        live = words
+        write(words)
         recording = app.scope.launch(Dispatchers.IO) {
             val size = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE / 5)
             val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size * 2)
@@ -131,9 +184,20 @@ class Ears(private val app: Hub, private val context: Context) {
                 }
                 mic.startRecording()
                 val piece = ShortArray(RATE / 15)
+                // A test phone has no microphone: a debug build can be given a recording to hear instead.
+                val spoken = if (BuildConfig.DEBUG) java.io.File(context.filesDir, "say.wav").takeIf { it.exists() }?.inputStream()?.buffered()?.also { it.skip(44) } else null
+                val bytes = ByteArray(piece.size * 2)
+                suspend fun read(): Int {
+                    if (spoken == null) return mic.read(piece, 0, piece.size)
+                    delay(1000L / 15)
+                    val got = spoken.read(bytes).coerceAtLeast(0) / 2
+                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(piece, 0, got)
+                    piece.fill(0, got)
+                    return piece.size
+                }
                 val raw = ByteBuffer.allocate(piece.size * 2).order(ByteOrder.LITTLE_ENDIAN)
                 while (isActive && sound.size() < RATE * 2 * MOST_SECONDS) {
-                    val n = mic.read(piece, 0, piece.size)
+                    val n = read()
                     if (n <= 0) break
                     raw.clear()
                     var sum = 0.0
@@ -211,6 +275,7 @@ class Ears(private val app: Hub, private val context: Context) {
     fun close() {
         on = false
         recording?.cancel()
+        writing?.cancel()
         dropPhone()
     }
 
