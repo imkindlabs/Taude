@@ -3485,6 +3485,9 @@ pub fn start_backend(
     if let Some(root) = crate::studio_home::chosen_root() {
         cmd.env(crate::studio_home::STUDIO_HOME_ENV, root);
     }
+    if let Some((name, files)) = crate::studio_home::own_projects_folder() {
+        cmd.env(name, files);
+    }
 
     // read_output_stream decodes UTF-8; without these Python uses the locale code page.
     #[cfg(windows)]

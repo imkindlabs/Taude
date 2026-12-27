@@ -56,6 +56,15 @@ fn asked_root(asked: Option<std::ffi::OsString>) -> Option<PathBuf> {
     asked.map(PathBuf::from).filter(|root| root.is_absolute())
 }
 
+/// The files of its projects lie in that folder too. The usual place is Documents.
+pub(crate) fn own_projects_folder() -> Option<(&'static str, PathBuf)> {
+    const PROJECTS_ENV: &str = "UNSLOTH_STUDIO_PROJECTS_HOME";
+    if std::env::var_os(PROJECTS_ENV).is_some() {
+        return None;
+    }
+    asked_root(std::env::var_os(ASKED_HOME_ENV)).map(|root| (PROJECTS_ENV, root.join("files")))
+}
+
 /// Such a copy also keeps its own window settings and sign-in, and runs beside the usual one: all of that
 /// goes by the app's identifier.
 pub(crate) fn identifier(usual: &str) -> String {
