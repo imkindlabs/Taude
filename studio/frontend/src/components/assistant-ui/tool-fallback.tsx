@@ -253,7 +253,7 @@ function ToolFallbackTrigger({
   const approvalOutcome = useAuiState(({ part }) => approvalOutcomeOf(part));
   const isCancelled =
     isToolCallCancelled(status) || approvalOutcome === "cancelled";
-  const label = autoMatched ? "Unsloth found tools" : toolFallbackLabel(status, approvalOutcome);
+  const label = autoMatched ? "Found tools" : toolFallbackLabel(status, approvalOutcome);
   const name = toolArgText(toolName);
   const StatusIcon =
     statusType === "complete"
