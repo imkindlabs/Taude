@@ -44,6 +44,7 @@ function toSidebarItem(row: SidebarRowRecord): SidebarItem | null {
     ...(row.modifiedAt ? { modifiedAt: row.modifiedAt } : {}),
     ...(row.modelIds?.length ? { modelIds: row.modelIds } : {}),
     ...(row.type === "single" ? { isFork: Boolean(row.isFork) } : {}),
+    ...(row.forkedFrom ? { forkedFrom: row.forkedFrom } : {}),
     ...(row.isScheduled ? { isScheduled: true } : {}),
     projectId: row.projectId ?? null,
     ...(row.sleepUntil ? { sleepUntil: row.sleepUntil } : {}),

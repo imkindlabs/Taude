@@ -568,6 +568,8 @@ class ChatSidebarRow(BaseModel):
     modifiedAt: Optional[int] = None
     modelIds: Optional[list[str]] = None
     isFork: Optional[bool] = None
+    # The chat a fork was taken from, which may be gone.
+    forkedFrom: Optional[str] = None
     isScheduled: Optional[bool] = None
     threadTitles: Optional[list[str]] = None
     projectId: Optional[str] = None

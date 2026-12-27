@@ -133,6 +133,7 @@ def _group_threads(threads: list[dict], archived: bool = False) -> list[dict]:
                     **({"modifiedAt": t["modifiedAt"]} if t.get("modifiedAt") else {}),
                     **({"modelIds": [t["modelId"]]} if t.get("modelId") else {}),
                     "isFork": bool(t.get("forkedFromThreadId")),
+                    **({"forkedFrom": t["forkedFromThreadId"]} if t.get("forkedFromThreadId") else {}),
                     "projectId": t.get("projectId"),
                 }
             )

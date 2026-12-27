@@ -3379,7 +3379,7 @@ def list_chat_sidebar_rows(
                    created_at,
                    {_SIDEBAR_ACTIVITY_SQL} AS activity_at,
                    NULLIF(modified_at, 0) AS modified_at,
-                   CASE WHEN COALESCE(forked_from_thread_id, '') <> '' THEN 1 ELSE 0 END AS is_fork,
+                   NULLIF(forked_from_thread_id, '') AS forked_from,
                    CASE WHEN COALESCE(scheduled_task_id, '') <> '' THEN 1 ELSE 0 END AS is_scheduled,
                    CASE WHEN sleep_event IS NOT NULL OR COALESCE(sleep_until, 0) > ?
                         THEN 1 ELSE 0 END AS asleep,
@@ -3405,7 +3405,7 @@ def list_chat_sidebar_rows(
                    MAX(modified_at) AS modified_at,
                    MAX(CASE WHEN member_rank = 1 THEN title END) AS title,
                    MAX(CASE WHEN member_rank = 1 THEN project_id END) AS project_id,
-                   MAX(CASE WHEN member_rank = 1 THEN is_fork END) AS is_fork,
+                   MAX(CASE WHEN member_rank = 1 THEN forked_from END) AS forked_from,
                    MAX(CASE WHEN member_rank = 1 THEN is_scheduled END) AS is_scheduled,
                    MAX(asleep) AS asleep,
                    MAX(sleep_until) AS sleep_until,
@@ -3502,7 +3502,9 @@ def list_chat_sidebar_rows(
         if model_ids:
             item["modelIds"] = model_ids
         if not row["is_pair"]:
-            item["isFork"] = bool(row["is_fork"])
+            item["isFork"] = bool(row["forked_from"])
+            if row["forked_from"]:
+                item["forkedFrom"] = row["forked_from"]
             if row["is_scheduled"]:
                 item["isScheduled"] = True
         else:
