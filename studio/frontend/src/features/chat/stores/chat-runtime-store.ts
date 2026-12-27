@@ -4945,7 +4945,7 @@ export function reconcilePinnedReasoningEffort(opts: {
   checkpoint: string;
   caps: ExternalReasoningCapabilities;
   providerType: string | null | undefined;
-  apiType?: "chat_completions" | "responses";
+  apiType?: "chat_completions" | "responses" | "messages";
 }): void {
   const state = useChatRuntimeStore.getState();
   if (state.params.checkpoint !== opts.checkpoint) return;

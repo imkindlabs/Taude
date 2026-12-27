@@ -1515,6 +1515,7 @@ _openrouter_catalog: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _openrouter_catalog_locks: dict[str, asyncio.Lock] = {}
 _anthropic_output_caps: dict[tuple[str, str, str], Optional[int]] = {}
 _ANTHROPIC_DEFAULT_MAX_TOKENS = 32000
+_OWN_SERVER_MAX_TOKENS = 8192
 _OPENROUTER_MODEL_KEYS = (
     "id",
     "context_length",
@@ -2160,6 +2161,9 @@ class ExternalProviderClient:
             if managed_loopback or provider_type == "claude_agent"
             else validate_provider_base_url(base_url)
         )
+        # Such a server is often named by its bare address, as Anthropic's own tools ask for it.
+        if self._own_messages_server and urlsplit(self.base_url).path in ("", "/"):
+            self.base_url = _append_provider_path(self.base_url, "/v1")
         self._managed_loopback = managed_loopback
         self._first_token_minutes = first_token_timeout_minutes
         # Strip legacy `/openai` suffix from Google bases so pre-switch configs route; custom proxies keep it.
@@ -2177,6 +2181,11 @@ class ExternalProviderClient:
         self._timeout = httpx.Timeout(timeout, connect = 10.0)
         # The remote-Unsloth relay's peer heartbeats its own wait, so it keeps the plain stall bound.
         self._stream_timeout = httpx.Timeout(timeout, connect = 10.0, read = _STREAM_STALL_TIMEOUT_S)
+
+    @property
+    def _own_messages_server(self) -> bool:
+        """A custom connection whose server is asked in the format of Anthropic's Messages API."""
+        return self.provider_type == "custom" and self.api_type == "messages"
 
     def _stream_bounds(self, read_timeout: Optional[float] = None) -> _StreamBounds:
         """A caller's own read_timeout (compaction) replaces the first-token wait with a per-read bound."""
@@ -2243,6 +2252,13 @@ class ExternalProviderClient:
                 headers["Authorization"] = f"Bearer {bearer_token}"
             elif bearer_token is None:
                 headers["api-key"] = self.api_key
+        elif self._own_messages_server:
+            headers["anthropic-version"] = "2023-06-01"
+            if self.api_key:
+                headers["x-api-key"] = self.api_key
+                # Some servers of this format read only the other header; Anthropic's own takes one.
+                if (urlparse(self.base_url).hostname or "").lower() != "api.anthropic.com":
+                    headers["Authorization"] = f"Bearer {self.api_key}"
         # Skip auth when the key is empty (optional for local providers); httpx rejects an empty `Bearer `.
         elif self.api_key:
             headers[auth_header] = f"{auth_prefix}{self.api_key}"
@@ -2283,6 +2299,8 @@ class ExternalProviderClient:
         """Return False for providers needing request/response translation (e.g. Anthropic)."""
         from core.inference.providers import get_provider_info, speaks_native_gemini
 
+        if self._own_messages_server:
+            return False
         info = get_provider_info(self.provider_type) or {}
         # Google-hosted Gemini uses native translator; non-Google bases stay OAI-compat for LiteLLM/proxies.
         if self.provider_type == "gemini":
@@ -2299,6 +2317,9 @@ class ExternalProviderClient:
         """Usage counts hidden or summarized thinking with no reasoning split (Anthropic, Copilot)."""
         if self.provider_type == "github_copilot":
             return True
+        if self._own_messages_server:
+            # Only Claude shortens its thinking on the way; others stream all of it.
+            return self._header_vars.get("MODEL", "").strip().lower().startswith("claude-")
         return not self._is_openai_compatible() and self.provider_type != "gemini"
 
     async def stream_chat_completion(
@@ -3325,6 +3346,11 @@ class ExternalProviderClient:
             )
         return _anthropic_output_caps[key]
 
+    async def _own_server_output_cap(self, model: str) -> int:
+        """The format wants a limit with every question: half of the model's window, where the server tells it."""
+        window = await self.served_context_window(model) or await self.listed_context_window(model)
+        return min(window // 2, _ANTHROPIC_DEFAULT_MAX_TOKENS) if window else _OWN_SERVER_MAX_TOKENS
+
     async def _stream_anthropic(
         self,
         messages: list[dict[str, Any]],
@@ -3348,6 +3374,12 @@ class ExternalProviderClient:
     ) -> AsyncGenerator[str, None]:
         """call Anthropic Messages and translate its SSE into OpenAI stream events."""
         import json as _json
+
+        if self._own_messages_server:
+            # Anthropic runs these itself; a server of one's own does not know them.
+            enabled_tools = None
+        # Another maker's model behind the same format: Claude's rules and extras do not apply to it.
+        other_model = self._own_messages_server and not model.strip().lower().startswith("claude-")
 
         system_parts: list[str] = []
         filtered: list[dict[str, Any]] = []
@@ -3650,7 +3682,9 @@ class ExternalProviderClient:
         body: dict[str, Any] = {
             "model": model,
             "messages": filtered,
-            "max_tokens": max_tokens or await self._anthropic_output_cap(model) or 1024,
+            "max_tokens": max_tokens
+            or await self._anthropic_output_cap(model)
+            or (await self._own_server_output_cap(model) if other_model else 1024),
             "stream": True,
         }
         if temperature is not None and not sampling_removed:
@@ -3658,7 +3692,7 @@ class ExternalProviderClient:
         if top_k is not None and top_k > 0 and not sampling_removed:
             body["top_k"] = top_k
         # Anthropic caches a prefix only with cache_control; None means on (frontend default), False opts out.
-        prompt_caching_enabled = enable_prompt_caching is not False
+        prompt_caching_enabled = enable_prompt_caching is not False and not other_model
         # 1h TTL: 2x write vs 1.25x, reads 0.1x for both, so 1h wins after one extra hit.
         cache_marker: dict[str, Any] = {"type": "ephemeral"}
         if prompt_cache_ttl in ("5m", "1h"):
@@ -3724,8 +3758,21 @@ class ExternalProviderClient:
             and thinking_spec.can_disable
         ):
             body["thinking"] = {"type": thinking_spec.disable_type}
+        if other_model:
+            if top_p is not None:
+                body["top_p"] = top_p
+            if effort == "none":
+                body["thinking"] = {"type": "disabled"}
+                if await self._served_owner(model) == "llamacpp":
+                    # llama-server takes the format but skips its "disabled"; it heeds the template's switch.
+                    body["chat_template_kwargs"] = {"enable_thinking": False}
+            elif effort:
+                budget = {"low": 1024, "medium": 4096, "high": 16384}.get(effort, 32768)
+                # The budget counts toward the reply's limit, so leave the answer a share of it.
+                room = max(1024, body["max_tokens"] // 2)
+                body["thinking"] = {"type": "enabled", "budget_tokens": min(budget, room)}
         # the shared control maps to adaptive effort on Claude 4.6+ and manual `budget_tokens` on Claude 4.5.
-        if effort and effort != "none":
+        elif effort and effort != "none":
             # Anthropic rejects `top_k` while thinking is enabled.
             body.pop("top_k", None)
             # Claude 4.5/4.6 require `temperature=1` and forbid `top_p` with thinking; Claude 4.7 rejects temperature.
@@ -4012,6 +4059,8 @@ class ExternalProviderClient:
                 container_id_emitted = False
                 # Log cache usage from message_start and message_delta at stream end; verifiable without dashboard.
                 last_usage: dict[str, Any] = {}
+                # llama-server adds its own speeds to the format.
+                served_timings: Optional[dict[str, Any]] = None
 
                 def _content_chunk(text: str) -> str:
                     chunk = {
@@ -4549,6 +4598,8 @@ class ExternalProviderClient:
                                         }
                                     }
                                 )
+                            if isinstance(event.get("timings"), dict):
+                                served_timings = event["timings"]
                             delta_usage = event.get("usage")
                             if isinstance(delta_usage, dict):
                                 last_usage.update(
@@ -4665,6 +4716,9 @@ class ExternalProviderClient:
                                 "anthropic",
                                 last_usage,
                             )
+                            if usage_line and served_timings:
+                                chunk = _json.loads(usage_line[len("data:") :])
+                                usage_line = f"data: {_json.dumps({**chunk, 'timings': served_timings})}"
                             if usage_line:
                                 yield usage_line
                             yield "data: [DONE]"

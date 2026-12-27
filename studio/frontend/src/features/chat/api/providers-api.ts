@@ -41,7 +41,7 @@ export interface ProviderRegistryEntry {
   available_but_off?: boolean;
 }
 
-export type ProviderApiType = "chat_completions" | "responses";
+export type ProviderApiType = "chat_completions" | "responses" | "messages";
 export type ConnectionApiType = ProviderApiType | "systemone";
 
 export interface ProviderConfig {

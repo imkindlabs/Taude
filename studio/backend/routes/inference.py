@@ -4312,6 +4312,7 @@ from core.inference.providers import (
     provider_heals_text_tool_calls,
     HOSTED_TOOL_NAMES,
     answers_decisions_only,
+    speaks_messages,
     claude_agent_enabled,
     get_base_url,
     get_provider_info,
@@ -33561,7 +33562,7 @@ def _build_external_messages(
     document_provider = provider_type in _INPUT_DOCUMENT_PROVIDERS or (
         provider_type == "custom" and api_type == "responses"
     )
-    anthropic = provider_type == "anthropic"
+    anthropic = speaks_messages(provider_type, api_type)
     responses_native_parts = provider_type == "openai" or (
         provider_type == "custom" and api_type == "responses"
     )
@@ -33851,7 +33852,7 @@ def _build_external_messages(
         if isinstance(tc, dict) and isinstance(tc.get("id"), str)
     } | {entry["tool_call_id"] for entry in result if isinstance(entry.get("tool_call_id"), str)}
     if originals:
-        replay_ids = _replay_tool_call_id_map(originals, provider_type)
+        replay_ids = _replay_tool_call_id_map(originals, "anthropic" if anthropic else provider_type)
         for entry in result:
             if entry.get("tool_calls"):
                 entry["tool_calls"] = _replay_tool_call_ids(entry["tool_calls"], replay_ids)

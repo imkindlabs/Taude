@@ -23,7 +23,7 @@ from core.inference.external_provider import (
     _is_kimi_k3,
     with_studio_timings,
 )
-from core.inference.providers import is_deepseek_api
+from core.inference.providers import is_deepseek_api, speaks_messages
 
 
 # The cancel paths only set a threading.Event, so poll it (same interval as the Codex client).
@@ -91,7 +91,9 @@ class OAICompatTransport:
         self.native_tool_format = native_tool_format
         self._thought_closers_for = thought_closers_for
         # Anthropic can leave a hosted call pending beside a client call; its continuation accepts only tool results.
-        self.tool_result_only_continuation = client.provider_type == "anthropic"
+        self.tool_result_only_continuation = speaks_messages(
+            client.provider_type, getattr(client, "api_type", None)
+        )
         self._initial_message_count: int | None = None
         self.sent_messages: list[dict[str, Any]] | None = None
         self._last_tools: list[dict[str, Any]] | None = None

@@ -407,7 +407,7 @@ export async function syncExternalProvidersFromBackend(
         extraHeaders: extraHeadersFromSaved(config.extra_headers),
         reasoningConfig:
           config.provider_type === "custom" &&
-          config.api_type !== "responses" && config.api_type !== "systemone"
+          (config.api_type ?? "chat_completions") === "chat_completions"
             ? normalizeCustomReasoningConfig(config.reasoning_config)
             : undefined,
         requestUsage:

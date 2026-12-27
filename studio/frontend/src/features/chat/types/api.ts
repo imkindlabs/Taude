@@ -783,7 +783,7 @@ export interface OpenAIChatCompletionsRequest {
   external_model?: string;
   encrypted_api_key?: string;
   provider_base_url?: string | null;
-  provider_api_type?: "chat_completions" | "responses";
+  provider_api_type?: "chat_completions" | "responses" | "messages";
   provider_reasoning_config?: CustomReasoningConfig;
   provider_request_usage?: boolean;
   /** Boolean toggle for OpenAI/Anthropic ephemeral cache_control. For Gemini the backend also accepts

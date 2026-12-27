@@ -3110,6 +3110,7 @@ export function ChatProvidersSettings({
                     <SelectContent>
                       <SelectItem value="chat_completions">OpenAI Chat Completions</SelectItem>
                       <SelectItem value="responses">OpenAI Responses</SelectItem>
+                      <SelectItem value="messages">Anthropic Messages</SelectItem>
                       <SelectItem value="systemone">System One (decisions)</SelectItem>
                     </SelectContent>
                   </Select>

@@ -3715,7 +3715,7 @@ class ChatCompletionRequest(BaseModel):
         None,
         description = "[x-unsloth] Saved provider config ID. Its stored key is used when encrypted_api_key is omitted.",
     )
-    provider_api_type: Literal["chat_completions", "responses"] = "chat_completions"
+    provider_api_type: Literal["chat_completions", "responses", "messages"] = "chat_completions"
     provider_reasoning_config: Optional[ProviderReasoningConfig] = Field(
         None,
         description = "[x-unsloth] Explicit Custom reasoning dialect; saved provider configuration takes precedence.",

@@ -651,6 +651,11 @@ def answers_decisions_only(provider_type: str | None, api_type: str | None = Non
     )
 
 
+def speaks_messages(provider_type: str | None, api_type: str | None = None) -> bool:
+    """Whether a connection is asked in the format of Anthropic's Messages API."""
+    return provider_type == "anthropic" or (provider_type == "custom" and api_type == "messages")
+
+
 VERTEX_EXPRESS_BASE_URL = "https://aiplatform.googleapis.com/v1/publishers/google"
 
 

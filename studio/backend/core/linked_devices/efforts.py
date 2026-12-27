@@ -117,6 +117,10 @@ def connection_stops(kind: str, model: str, connection: Optional[dict] = None) -
     connection = connection or {}
     if kind == "github_copilot":
         return []
+    if kind == "custom" and connection.get("api_type") == "messages":
+        if model.strip().lower().startswith("claude-"):
+            return connection_stops("anthropic", model)
+        return [OFF, *_USUAL]
     if kind == "custom" and connection.get("api_type", "chat_completions") != "responses":
         # Only what its owner said it takes: guessing from a name could break every question.
         config = connection.get("reasoning_config") or {}

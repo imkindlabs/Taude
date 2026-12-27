@@ -151,11 +151,15 @@ export function servesMediaRequests(
   return !isDecisionConnection(provider) && provider.providerType !== "claude_agent";
 }
 
+function chatApiType(apiType: string | undefined): ProviderApiType {
+  return apiType === "responses" || apiType === "messages" ? apiType : "chat_completions";
+}
+
 export function connectionApiFields(
   apiType: ConnectionApiType | undefined,
 ): Pick<ExternalProviderConfig, "apiType" | "decisionsOnly"> {
   return {
-    apiType: apiType === "responses" ? "responses" : "chat_completions",
+    apiType: chatApiType(apiType),
     decisionsOnly: apiType === "systemone",
   };
 }
@@ -432,7 +436,7 @@ export function externalModelTakesVideo(
   return (
     isCustomProviderType(providerType) &&
     providerType !== REMOTE_UNSLOTH_PROVIDER_TYPE &&
-    !(providerType === LEGACY_CUSTOM_PROVIDER_TYPE && provider.apiType === "responses")
+    !(providerType === LEGACY_CUSTOM_PROVIDER_TYPE && chatApiType(provider.apiType) !== "chat_completions")
   );
 }
 
@@ -819,11 +823,11 @@ function normalizeProvider(raw: ExternalProviderConfig): ExternalProviderConfig 
     providerType,
     name: raw.name.trim(),
     baseUrl: raw.baseUrl.trim(),
-    apiType: raw.apiType === "responses" ? "responses" : "chat_completions",
+    apiType: chatApiType(raw.apiType),
     reasoningConfig:
       providerType === "custom" &&
       (raw.backendProviderType === undefined || raw.backendProviderType === "custom") &&
-      raw.apiType !== "responses" && raw.decisionsOnly !== true
+      chatApiType(raw.apiType) === "chat_completions" && raw.decisionsOnly !== true
         ? normalizeCustomReasoningConfig(raw.reasoningConfig)
         : undefined,
     requestUsage: providerType === "custom" ? raw.requestUsage === true : undefined,

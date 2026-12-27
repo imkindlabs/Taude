@@ -7196,7 +7196,7 @@ export function createOpenAIStreamAdapter(
       );
       const externalReasoningFields: ReasoningRequestFields =
         externalProvider?.providerType === "custom" &&
-        externalProvider.apiType !== "responses"
+        (externalProvider.apiType ?? "chat_completions") === "chat_completions"
           ? customReasoningRequestFields(
               externalProvider.reasoningConfig,
               externalReasoningEnabled,

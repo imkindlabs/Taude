@@ -200,7 +200,7 @@ export interface ExternalRoutingFields {
   provider_type: string;
   external_model: string;
   provider_base_url: string | null;
-  provider_api_type: "chat_completions" | "responses";
+  provider_api_type: "chat_completions" | "responses" | "messages";
   provider_reasoning_config?: CustomReasoningConfig;
   provider_request_usage?: true;
   encrypted_api_key?: string;
@@ -265,7 +265,7 @@ export async function buildExternalRoutingFields(
   const reasoningConfig =
     provider.providerType === "custom" &&
     (provider.backendProviderType === undefined || provider.backendProviderType === "custom") &&
-    provider.apiType !== "responses" && !provider.decisionsOnly
+    (provider.apiType ?? "chat_completions") === "chat_completions" && !provider.decisionsOnly
       ? normalizeCustomReasoningConfig(provider.reasoningConfig)
       : undefined;
   return {
@@ -377,7 +377,8 @@ function titleReasoningFields(
   const caps = titleReasoningCaps(connection);
   const responsesRoute =
     VERBATIM_EFFORT_PROVIDER_TYPES.has(provider.providerType) ||
-    provider.apiType === "responses";
+    provider.apiType === "responses" ||
+    provider.apiType === "messages";
   if (responsesRoute && !caps.supportsReasoning) return {};
   const clamp = responsesRoute && caps.reasoningStyle === "reasoning_effort";
   return {
@@ -396,7 +397,7 @@ function titleMaxTokens(connection: ResolvedExternalConnection): number {
   const caps = titleReasoningCaps(connection);
   const uncontrolled =
     toExternalBackendProviderType(provider.providerType) === "custom" &&
-    provider.apiType !== "responses";
+    (provider.apiType ?? "chat_completions") === "chat_completions";
   const forcedReasoning = (caps.supportsReasoning || uncontrolled) && !caps.supportsReasoningOff;
   return Math.max(24, floor, forcedReasoning ? 1024 : 0);
 }

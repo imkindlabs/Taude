@@ -116,7 +116,7 @@ export function externalReasoningTakesEffort(
 export function resolveExternalReasoningEffort(opts: {
   caps: ExternalReasoningCapabilities;
   providerType: string | null | undefined;
-  apiType?: "chat_completions" | "responses";
+  apiType?: "chat_completions" | "responses" | "messages";
   current: ReasoningEffortLevel;
   pinned?: string | null;
   restore?: boolean;
@@ -590,7 +590,7 @@ function isDeepSeekBaseUrl(baseUrl: string | null | undefined): boolean {
 function usesOpenAIHostedResponses(
   providerType: string | null | undefined,
   baseUrl: string | null | undefined,
-  apiType: "chat_completions" | "responses" | undefined,
+  apiType: "chat_completions" | "responses" | "messages" | undefined,
 ): boolean {
   if (providerType === "openai") {
     return isOpenAICloudBaseUrl(baseUrl);
@@ -607,7 +607,7 @@ export function providerSupportsBuiltinCodeExecution(
   providerType: string | null | undefined,
   modelId: string | null | undefined,
   baseUrl?: string | null,
-  apiType?: "chat_completions" | "responses",
+  apiType?: "chat_completions" | "responses" | "messages",
 ): boolean {
   const normalized = modelId?.trim().toLowerCase() ?? "";
   if (!normalized) return false;
@@ -635,7 +635,7 @@ const PROVIDER_TYPES_WITH_CODE_SANDBOX = new Set(["openai", "anthropic", "gemini
 export function providerHostsCodeExecution(
   providerType: string | null | undefined,
   baseUrl?: string | null,
-  apiType?: "chat_completions" | "responses",
+  apiType?: "chat_completions" | "responses" | "messages",
 ): boolean {
   return (
     PROVIDER_TYPES_WITH_CODE_SANDBOX.has(providerType ?? "") ||
@@ -660,7 +660,7 @@ export function providerSupportsBuiltinImageGeneration(
   providerType: string | null | undefined,
   modelId: string | null | undefined,
   baseUrl?: string | null,
-  apiType?: "chat_completions" | "responses",
+  apiType?: "chat_completions" | "responses" | "messages",
 ): boolean {
   const normalized = modelId?.trim().toLowerCase() ?? "";
   if (!normalized) return false;
@@ -745,6 +745,21 @@ const CUSTOM_RESPONSES_CAPABILITIES: ProviderCapabilities = {
   // The Responses translator drops presence_penalty.
   presencePenalty: false,
 };
+
+// Anthropic's Messages format has no field for the other three.
+const CUSTOM_MESSAGES_CAPABILITIES: ProviderCapabilities = {
+  temperature: true,
+  topP: true,
+  topK: true,
+  minP: false,
+  repetitionPenalty: false,
+  presencePenalty: false,
+};
+
+/** On a server that speaks Anthropic's format, Claude's own rules hold only for Claude's models. */
+function isClaudeModel(modelId: string | null | undefined): boolean {
+  return /^claude-/i.test(modelId?.trim() ?? "");
+}
 
 const ALL_SUPPORTED: ProviderCapabilities = {
   temperature: true,
@@ -864,7 +879,7 @@ const OPENROUTER_MISTRAL_5 = /^~?mistralai\/mistral-5-(?:nano|flash)(?:-[0-9]{8}
 
 export function getProviderCapabilities(
   providerType: string | null | undefined,
-  apiType?: "chat_completions" | "responses",
+  apiType?: "chat_completions" | "responses" | "messages",
   modelId?: string | null,
   baseUrl?: string | null,
 ): ProviderCapabilities | null {
@@ -881,6 +896,11 @@ export function getProviderCapabilities(
       return PROVIDER_CAPABILITIES.openai;
     }
     return CUSTOM_RESPONSES_CAPABILITIES;
+  }
+  if (providerType === "custom" && apiType === "messages") {
+    return isClaudeModel(modelId)
+      ? getProviderCapabilities("anthropic", undefined, modelId)
+      : CUSTOM_MESSAGES_CAPABILITIES;
   }
   if (
     providerType === "anthropic" &&
@@ -1272,18 +1292,17 @@ export interface ExternalReasoningResolveOptions {
   id?: string;
   isReasoningProvider?: boolean;
   baseUrl?: string | null;
-  apiType?: "chat_completions" | "responses";
+  apiType?: "chat_completions" | "responses" | "messages";
   reasoningConfig?: unknown;
 }
 
 export function effectiveExternalReasoningProviderType(
   providerType: string | null | undefined,
-  apiType?: "chat_completions" | "responses",
+  apiType?: "chat_completions" | "responses" | "messages",
 ): string {
   const normalizedProvider = providerType?.trim().toLowerCase() ?? "";
-  return normalizedProvider === "custom" && apiType === "responses"
-    ? "openai"
-    : normalizedProvider;
+  if (normalizedProvider !== "custom") return normalizedProvider;
+  return apiType === "responses" ? "openai" : apiType === "messages" ? "anthropic" : normalizedProvider;
 }
 
 // Thinking off sends "none".
@@ -1421,10 +1440,23 @@ export function getExternalReasoningCapabilities(
   if (providerType === "github_copilot") {
     return withEnableThinkingStyle({ supportsReasoning: false });
   }
+  if (
+    providerType?.trim().toLowerCase() === "custom" &&
+    options?.apiType === "messages" &&
+    !isClaudeModel(modelId)
+  ) {
+    const caps = withReasoningEffortStyle({
+      supportsReasoning: true,
+      supportsReasoningOff: true,
+      reasoningEffortLevels: ["none", "low", "medium", "high"],
+    });
+    return { ...caps, defaultEffort: "medium" };
+  }
   // Check the connection before the catalog: known models must not opt Custom in.
   if (
     providerType?.trim().toLowerCase() === "custom" &&
-    options?.apiType !== "responses"
+    options?.apiType !== "responses" &&
+    options?.apiType !== "messages"
   ) {
     const config = normalizeCustomReasoningConfig(options?.reasoningConfig);
     if (!config?.enabled) {

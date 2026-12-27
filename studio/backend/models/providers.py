@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, 
 
 from utils.first_token_timeout import MAX_MINUTES as FIRST_TOKEN_MAX_MINUTES
 
-ProviderApiType = Literal["chat_completions", "responses", "systemone"]
+ProviderApiType = Literal["chat_completions", "responses", "messages", "systemone"]
 ProviderCompactionMode = Literal["summary", "rolling", "checkpoint"]
 
 
