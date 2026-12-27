@@ -963,9 +963,9 @@ def test_an_error_behind_the_short_text_does_not_reach_the_phone(monkeypatch):
     ],
 )
 def test_whether_a_connection_stays_in_the_house(address, near):
-    from routes.linked_devices import _is_near
+    from core.linked_devices.servers import is_near
 
-    assert _is_near(address) is near
+    assert is_near(address) is near
 
 
 def test_thinking_is_not_part_of_a_short_answer():

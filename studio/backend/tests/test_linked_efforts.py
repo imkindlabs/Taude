@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from core.linked_devices import efforts, turns
+from core.linked_devices import efforts, servers, turns
 
 ON_OFF = "{% for m in messages %}{{ m.content }}{% endfor %}{% if enable_thinking is false %}<think></think>{% endif %}"
 LEVELS = (
@@ -44,7 +44,8 @@ def _known(monkeypatch):
             }
         },
     )
-    monkeypatch.setattr(efforts, "_served", {})
+    monkeypatch.setattr(servers, "_said", {})
+    monkeypatch.setattr(servers, "_state", {})
     monkeypatch.setattr(efforts, "_indexed", None)
 
 
@@ -106,7 +107,7 @@ def test_a_model_with_a_level_of_its_own_gets_that_one():
 class Server:
     """As much of a llama.cpp server as is asked."""
 
-    def __init__(self, template, wait = 0.0):
+    def __init__(self, template, wait = 0.0, health = 200):
         self.asked = []
         outer = self
 
@@ -115,7 +116,7 @@ class Server:
                 outer.asked.append(self.path)
                 time.sleep(wait)
                 body = json.dumps({"chat_template": template}).encode()
-                self.send_response(200)
+                self.send_response(health if self.path == "/health" else 200)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 try:
@@ -143,20 +144,23 @@ class Server:
 )
 def test_a_server_of_ones_own_says_it_itself(template, stops, usual):
     server = Server(template)
-    asyncio.run(efforts.ask_servers([server.row()]))
+    asyncio.run(servers.ask([server.row()]))
+    assert servers.state(server.row()) == "on"
     assert efforts.connection_stops("llama_cpp", "mine", server.row()) == stops
     assert efforts.connection_usual("llama_cpp", "mine", server.row()) == usual
     # Another connection with the same name for something else is not taken for it.
     assert efforts.connection_stops("llama_cpp", "mine", server.row(id = "c2")) == []
-    assert all("autoload=false" in path for path in server.asked), "asking must not load a model"
+    loads = [path for path in server.asked if path.startswith("/props") and "autoload=false" not in path]
+    assert not loads, "asking must not load a model"
 
 
 def test_a_server_that_is_off_or_slow_holds_nobody_up():
     slow = Server(ON_OFF, wait = 5)
     off = {**slow.row(), "id": "c3", "base_url": "http://127.0.0.1:9/v1"}
     began = time.monotonic()
-    asyncio.run(efforts.ask_servers([slow.row(), off, slow.row(is_enabled = False)], patience = 0.3))
+    asyncio.run(servers.ask([slow.row(), off, slow.row(is_enabled = False)], patience = 0.8))
     assert time.monotonic() - began < 3
+    assert (servers.state(off), servers.state(slow.row())) == ("off", "on")
     assert efforts.connection_stops("llama_cpp", "mine", slow.row()) == []
 
 
@@ -174,3 +178,32 @@ def test_the_turn_sends_a_level_the_model_has(monkeypatch, tmp_path):
         return payload.get("reasoning_effort")
 
     assert (sent("low"), sent("max"), sent("off")) == ("high", "max", "none")
+
+
+def test_a_server_that_loads_its_model_is_starting():
+    loading = Server(ON_OFF, health = 503)
+    asyncio.run(servers.ask([loading.row()]))
+    assert servers.state(loading.row()) == "starting"
+    assert not any(path.startswith("/props") for path in loading.asked)
+    # Another kind of server has no such word. One that refuses the key is up all the same.
+    other = Server(ON_OFF, health = 401)
+    asyncio.run(servers.ask([other.row(provider_type = "vllm")]))
+    assert servers.state(other.row()) == "on"
+
+
+def test_nobody_far_away_is_asked(monkeypatch):
+    asked = []
+
+    async def look(connection, _patience):
+        asked.append(connection["base_url"])
+        return "off"
+
+    monkeypatch.setattr(servers, "_look", look)
+    rows = [
+        {"id": str(k), "provider_type": kind, "base_url": url, "is_enabled": True}
+        for k, (kind, url) in enumerate(
+            [("openai", "https://api.openai.com/v1"), ("ollama", "http://192.168.1.4:11434/v1"), ("custom", "")]
+        )
+    ]
+    asyncio.run(servers.ask(rows))
+    assert asked == ["http://192.168.1.4:11434/v1"]

@@ -764,7 +764,7 @@ private fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
                     if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
-                }, detail = model.from ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
+                }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
             if (far.isNotEmpty()) WindowTitle("With an API key")
             far.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }

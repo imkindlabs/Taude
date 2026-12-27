@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import app.bleep.Hub
 import app.bleep.data.Machine
+import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
 import app.bleep.data.machine
@@ -112,7 +113,10 @@ fun ComputerPage(app: Hub) {
         if (reach != Reach.HERE) return@LaunchedEffect
         life.repeatOnLifecycle(Lifecycle.State.STARTED) {
             listed = runCatching { source.refreshModels() }.isSuccess || listed
+            var turn = 0
             while (true) {
+                // A server of one's own may be started or stopped meanwhile.
+                if (++turn % 4 == 0) runCatching { source.refreshModels() }
                 runCatching { source.machine() }.getOrNull()?.let {
                     machine = it
                     if (!fresh) source.keepMachine(it)
@@ -128,10 +132,12 @@ fun ComputerPage(app: Hub) {
     ) {
         AwayNote(app)
         val running = me?.model ?: models.now
+        // A server of one's own runs beside Bleep and not inside it.
+        val own = if (running?.id != null) null else models.models.filter { it.near }.let { near -> near.firstOrNull { it.state == "on" } ?: near.firstOrNull { it.state == "starting" } }
         Group(title = "Running now") {
             Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 72.dp).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val load = starting
-                Mascot(if (load != null) "load" else if (running?.id != null && reach == Reach.HERE) "idle" else "sleep", 40.dp, moving = reach == Reach.HERE, restAfterMs = 30_000)
+                Mascot(if (load != null || reach == Reach.HERE && own?.state == "starting") "load" else if ((running?.id != null || own != null) && reach == Reach.HERE) "idle" else "sleep", 40.dp, moving = reach == Reach.HERE, restAfterMs = 30_000)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Words(
                         when {
@@ -139,16 +145,18 @@ fun ComputerPage(app: Hub) {
                             running?.id != null -> modelName(running.name ?: running.id)
                             reach == Reach.LOOKING -> "Connecting"
                             reach != Reach.HERE -> "Can't be reached"
+                            own != null -> (if (own.state == "starting") "Starting " else "") + modelName(own.name)
                             else -> "No model is running"
                         },
                         style = Type.row, lines = 2,
                     )
-                    val context = running?.context?.takeIf { load == null }
+                    val context = (running?.context ?: own?.context?.takeIf { reach == Reach.HERE && own.state == "on" })?.takeIf { load == null }
                     val detail = when {
                         load != null -> "This can take a minute"
                         context != null -> "Holds ${thousands(context)} tokens of a chat"
                         running?.id != null -> "Ready"
                         reach != Reach.HERE -> null
+                        own != null -> if (own.state == "starting") "This can take a minute" else "Ready"
                         models.models.any { it.from == null } -> if (source.mayAll) "Start one below" else "Start one on your computer"
                         listed -> "Download one on your computer to start it from here"
                         else -> null
@@ -178,12 +186,29 @@ fun ComputerPage(app: Hub) {
                     end = { if (model.loaded) Words("Running", style = Type.note, color = look.green) else if (starting?.id == model.id) Words("Starting", style = Type.note, color = look.soft) else if (source.mayAll) Words("Start", Modifier.dim(starting == null, 0.4f), style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
             }
         }
-        val far = models.models.filter { it.from != null }.groupBy { it.from.orEmpty() }
-        if (far.isNotEmpty()) Group(title = "Connected with an API key") { far.forEach { (name, all) -> Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }) } }
+        val (near, far) = models.models.filter { it.from != null }.partition { it.near }
+        ConnectionList("Your own servers", near)
+        ConnectionList("Connected with an API key", far)
         Group(title = "Link") {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })
             Line("Remove this link", icon = Icons.Link, color = look.warn, onClick = { askUnlink(app, source) })
+        }
+    }
+}
+
+@Composable
+private fun ConnectionList(title: String, models: List<Model>) {
+    if (models.isEmpty()) return
+    Group(title = title) {
+        models.groupBy { it.from.orEmpty() }.forEach { (name, all) ->
+            Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }, end = {
+                when (all.first().state) {
+                    "on" -> Words("Running", style = Type.note, color = look.green)
+                    "starting" -> Words("Starting", style = Type.note, color = look.soft)
+                    "off" -> Words("Off", style = Type.note, color = look.soft)
+                }
+            })
         }
     }
 }

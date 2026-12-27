@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, short, turns, view
+from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, servers, short, turns, view
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
 from storage import linked_devices_db as devices
@@ -249,30 +249,12 @@ async def models(_device: dict = Depends(_this_device)) -> dict:
     ]
     from storage import providers_db
 
-    await efforts.ask_servers(await asyncio.to_thread(providers_db.list_providers))
+    await servers.ask(await asyncio.to_thread(providers_db.list_providers))
     listed += await asyncio.to_thread(_connection_models)
     return {
         "models": [{k: v for k, v in item.items() if v is not None} for item in listed],
         "now": await asyncio.to_thread(turns.running_model),
     }
-
-
-def _is_near(address: Optional[str]) -> bool:
-    """Whether a connection leads to this computer or one on the same network, and not to a company."""
-    from ipaddress import ip_address
-    from urllib.parse import urlsplit
-
-    try:
-        host = (urlsplit(address or "").hostname or "").lower().rstrip(".")
-    except ValueError:
-        return False
-    if host == "localhost" or host.endswith((".localhost", ".local", ".lan", ".home.arpa")):
-        return True
-    try:
-        place = ip_address(host)
-    except ValueError:
-        return False
-    return (place.is_private or place.is_loopback or place.is_link_local) and not place.is_unspecified
 
 
 def _connection_models() -> list[dict]:
@@ -291,7 +273,9 @@ def _connection_models() -> list[dict]:
             "from": provider["display_name"],
             "kind": provider["provider_type"],
             # Only said when it is so: whether the words stay in the house.
-            "near": _is_near(provider.get("base_url")) or None,
+            "near": servers.is_near(provider.get("base_url")) or None,
+            "state": servers.state(provider),
+            "context": getattr(servers.said(provider, name), "context", None),
             "efforts": efforts.connection_stops(provider["provider_type"], name, provider),
             "usual": efforts.connection_usual(provider["provider_type"], name, provider),
         }

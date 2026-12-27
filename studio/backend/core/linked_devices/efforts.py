@@ -6,9 +6,10 @@ picks a level the model does not have."""
 
 from __future__ import annotations
 
-import asyncio
 import re
 from typing import Any, Optional
+
+from core.linked_devices import servers
 
 OFF = "off"
 _SCALE = ("minimal", "low", "medium", "high", "xhigh", "max")
@@ -53,8 +54,6 @@ _OFF_IS_A_LEVEL = ("openai", "azure")
 # They serve a model under any name its owner gave it, so it is looked up by that name everywhere.
 _OWN_SERVERS = ("llama_cpp", "vllm")
 
-# What a llama.cpp server says about the model it runs, from its own template: the stops, and where it stands unasked.
-_served: dict[tuple[str, str, str], tuple[list[str], Optional[str]]] = {}
 _indexed: Optional[tuple[dict, dict[str, dict], dict[str, dict]]] = None
 
 
@@ -68,6 +67,17 @@ def _from_catalog(entry: dict, kind: str) -> list[str]:
     if not levels:
         return [OFF, "high"] if may_stop else []
     return [OFF, *levels] if may_stop else levels
+
+
+def _from_server(reasoning: Optional[dict]) -> list[str]:
+    """From what a llama.cpp server says about the model it runs."""
+    if not reasoning:
+        return []
+    levels = _ordered(reasoning["supported_efforts"])
+    if reasoning["mandatory"]:
+        return levels
+    # Without levels it is only on or off.
+    return [OFF, *(levels or ["high"])]
 
 
 def _names(providers: Any, catalog: dict) -> tuple[dict[str, dict], dict[str, dict]]:
@@ -120,7 +130,8 @@ def connection_stops(kind: str, model: str, connection: Optional[dict] = None) -
         entry = _by_name(providers, catalog, model)
         if entry is not None:
             return _from_catalog(entry, kind)
-        return _served.get(_key(connection, model), ([], None))[0]
+        said = servers.said(connection, model)
+        return _from_server(said.reasoning) if said else []
     space = {"openai_codex": "openai", "qwencloud": "qwen"}.get(kind, kind)
     known = catalog.get(space) or {}
     for name in catalog_lookup_ids(kind, model):
@@ -131,8 +142,10 @@ def connection_stops(kind: str, model: str, connection: Optional[dict] = None) -
 
 def connection_usual(kind: str, model: str, connection: dict) -> Optional[str]:
     """Where a model of the owner's own server stands when nobody chose a level."""
-    stops_, own = _served.get(_key(connection, model), ([], None))
-    return own if kind in _OWN_SERVERS and connection_stops(kind, model, connection) == stops_ else None
+    said = servers.said(connection, model)
+    if kind not in _OWN_SERVERS or said is None or said.reasoning is None:
+        return None
+    return _own(said.reasoning["default_effort"], connection_stops(kind, model, connection))
 
 
 def usual(flags: Optional[dict]) -> Optional[str]:
@@ -143,40 +156,6 @@ def usual(flags: Optional[dict]) -> Optional[str]:
 def _own(level: Optional[str], stops_: list[str]) -> Optional[str]:
     level = OFF if level == "none" else level
     return level if level in stops_ else None
-
-
-def _key(connection: dict, model: str) -> tuple[str, str, str]:
-    return str(connection.get("id") or ""), str(connection.get("base_url") or ""), model
-
-
-async def ask_servers(connections: list[dict], patience: float = 1.5) -> None:
-    """Ask the owner's own llama.cpp servers what the model they run can do. Nothing is started by it."""
-    from core.inference.external_provider import ExternalProviderClient, _served_reasoning
-
-    async def one(connection: dict) -> None:
-        # Without the saved key, like the context window: a server that wants one just says nothing.
-        client = await asyncio.to_thread(
-            ExternalProviderClient, provider_type = "llama_cpp", base_url = connection["base_url"], api_key = ""
-        )
-        for model in [name for name in connection.get("models") or [] if isinstance(name, str)][:4]:
-            template = await client.served_chat_template(model, autoload = False)
-            if template:
-                said = await asyncio.to_thread(_served_reasoning, template, model)
-                levels = _ordered(said["supported_efforts"]) if said else []
-                quiet = [OFF] if said and not said["mandatory"] else []
-                # Only on or off, or nothing to choose at all.
-                stops_ = [*quiet, *(levels or (["high"] if quiet else []))]
-                _served[_key(connection, model)] = stops_, _own(said and said["default_effort"], stops_)
-
-    own = [row for row in connections if row["is_enabled"] and row["provider_type"] == "llama_cpp" and row.get("base_url")]
-    if not own:
-        return
-    asking = [asyncio.create_task(one(row)) for row in own]
-    _done, late = await asyncio.wait(asking, timeout = patience)
-    for task in late:
-        task.cancel()
-    # A server that is off or odd is no reason to have no list.
-    await asyncio.gather(*asking, return_exceptions = True)
 
 
 def fit(level: Optional[str], offered: list[str], own: Optional[str] = None) -> Optional[str]:

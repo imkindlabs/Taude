@@ -203,6 +203,8 @@ data class Model(
     val kind: String? = null,
     /** Behind a connection, but on the computer itself or on the same network. */
     val near: Boolean = false,
+    /** For a server of one's own: "on", "starting" or "off". Null when it was not asked. */
+    val state: String? = null,
     /** It can look at pictures. */
     val sees: Boolean = false,
     /** The stops of its effort bar, lowest first. Empty when there is nothing to choose. */
