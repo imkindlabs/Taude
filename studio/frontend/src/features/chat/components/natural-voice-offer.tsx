@@ -27,7 +27,7 @@ export function NaturalVoiceOffer({ voice, name, size, onDownload }: {
           return voiceClip(voice)(told);
         }}
         preview={preview}
-        className="h-8 w-auto gap-2 bg-foreground/8 px-3 text-ui-13 hover:bg-foreground/12"
+        className="h-8 w-auto gap-2 bg-wash-10 px-3 text-ui-13 hover:bg-wash-15"
       >
         <span className="text-foreground">{t("settings.voice.readAloud.listen")}</span>
       </VoicePlay>

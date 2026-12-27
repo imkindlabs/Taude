@@ -890,6 +890,8 @@ export const zhCN = {
     preview: "格式化预览",
   },
   promptQueue: {
+    later: "排队稍后发送",
+    forkWithPrompt: "用此消息创建分支",
     loading: "正在加载排队的消息",
     listLabel: "排队的消息",
     regionLabel: "消息队列，第 {current} 条，共 {total} 条",
@@ -2318,6 +2320,10 @@ export const zhCN = {
         queueMessage: {
           label: "将消息排队",
           description: "把草稿发送到队列末尾",
+        },
+        forkWithPrompt: {
+          label: "用此消息创建分支",
+          description: "在此聊天的分支中发送草稿",
         },
         steerMessage: {
           label: "引导回复",

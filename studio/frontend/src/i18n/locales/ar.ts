@@ -891,6 +891,8 @@ export const ar = {
     preview: "معاينة منسقة",
   },
   promptQueue: {
+    later: "وضع في الانتظار",
+    forkWithPrompt: "تفريع مع هذه الرسالة",
     loading: "جارٍ تحميل الرسائل في الطابور",
     listLabel: "الرسائل في الطابور",
     regionLabel: "طابور الرسائل، {current} من {total}",
@@ -2333,6 +2335,10 @@ export const ar = {
         queueMessage: {
           label: "إضافة الرسالة إلى الطابور",
           description: "إرسال المسودة إلى نهاية الطابور",
+        },
+        forkWithPrompt: {
+          label: "تفريع مع هذه الرسالة",
+          description: "إرسال المسودة في فرع من هذه المحادثة",
         },
         steerMessage: {
           label: "توجيه الرد",

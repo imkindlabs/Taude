@@ -939,6 +939,8 @@ export const th = {
     preview: "ตัวอย่างแบบจัดรูปแบบ",
   },
   promptQueue: {
+    later: "เข้าคิวไว้ส่งทีหลัง",
+    forkWithPrompt: "แยกแชตด้วยข้อความนี้",
     loading: "กำลังโหลดพรอมต์ในคิว",
     listLabel: "พรอมต์ในคิว",
     regionLabel: "คิวพรอมต์ {current} จาก {total}",
@@ -2394,6 +2396,10 @@ export const th = {
         queueMessage: {
           label: "นำข้อความเข้าคิว",
           description: "ส่งฉบับร่างไปไว้ท้ายคิวพรอมต์",
+        },
+        forkWithPrompt: {
+          label: "แยกแชตด้วยข้อความนี้",
+          description: "ส่งฉบับร่างในแชตที่แยกออกมา",
         },
         steerMessage: {
           label: "แทรกคำตอบ",

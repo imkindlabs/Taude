@@ -892,6 +892,8 @@ export const ru = {
     preview: "Предпросмотр форматирования",
   },
   promptQueue: {
+    later: "В очередь на потом",
+    forkWithPrompt: "Ответвить с этим сообщением",
     loading: "Загрузка сообщений из очереди",
     listLabel: "Сообщения в очереди",
     regionLabel: "Очередь сообщений, {current} из {total}",
@@ -2337,6 +2339,10 @@ export const ru = {
         queueMessage: {
           label: "Поставить сообщение в очередь",
           description: "Отправить черновик в конец очереди",
+        },
+        forkWithPrompt: {
+          label: "Ответвить с этим сообщением",
+          description: "Отправить черновик в ответвлении этого чата",
         },
         steerMessage: {
           label: "Скорректировать ответ",

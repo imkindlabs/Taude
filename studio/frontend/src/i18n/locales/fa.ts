@@ -975,6 +975,8 @@ export const fa = {
     preview: "پیش‌نمایش قالب‌بندی‌شده",
   },
   promptQueue: {
+    later: "گذاشتن برای بعد",
+    forkWithPrompt: "انشعاب با این پیام",
     loading: "در حال بارگذاری پرامپت‌های صف",
     listLabel: "پرامپت‌های در صف",
     regionLabel: "صف پرامپت، {current} از {total}",
@@ -2456,6 +2458,10 @@ export const fa = {
         queueMessage: {
           label: "افزودن پیام به صف",
           description: "ارسال پیش‌نویس به انتهای صف پرامپت",
+        },
+        forkWithPrompt: {
+          label: "انشعاب با این پیام",
+          description: "فرستادن پیش‌نویس در انشعابی از این گفت‌وگو",
         },
         steerMessage: {
           label: "هدایت پاسخ",

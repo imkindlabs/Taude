@@ -939,6 +939,8 @@ export const sv = {
     preview: "Formaterad förhandsvisning",
   },
   promptQueue: {
+    later: "Köa till senare",
+    forkWithPrompt: "Förgrena med det här meddelandet",
     loading: "Läser in köade uppmaningar",
     listLabel: "Köade uppmaningar",
     regionLabel: "Uppmaningskö, {current} av {total}",
@@ -2412,6 +2414,10 @@ export const sv = {
         queueMessage: {
           label: "Köa meddelande",
           description: "Lägg utkastet sist i promptkön",
+        },
+        forkWithPrompt: {
+          label: "Förgrena med det här meddelandet",
+          description: "Skicka utkastet i en förgrening av chatten",
         },
         steerMessage: {
           label: "Styr svaret",

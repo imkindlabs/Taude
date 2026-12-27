@@ -4,7 +4,7 @@
 "use client";
 
 import { Slottable } from "@radix-ui/react-slot";
-import { type ComponentPropsWithRef, forwardRef } from "react";
+import { type ComponentPropsWithRef, type ReactNode, forwardRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 
 export type TooltipIconButtonProps = ComponentPropsWithRef<typeof Button> & {
   tooltip: string;
+  /** Shown instead of the words, which a screen reader still gets. */
+  tooltipContent?: ReactNode;
   side?: "top" | "bottom" | "left" | "right";
   tooltipClassName?: string;
 };
@@ -23,7 +25,7 @@ export type TooltipIconButtonProps = ComponentPropsWithRef<typeof Button> & {
 export const TooltipIconButton = forwardRef<
   HTMLButtonElement,
   TooltipIconButtonProps
->(({ children, tooltip, side = "bottom", className, tooltipClassName, ...rest }, ref) => {
+>(({ children, tooltip, tooltipContent, side = "bottom", className, tooltipClassName, ...rest }, ref) => {
   return (
     // No grace area: the label is wider than the icon, so the path to it covers the next icon in
     // a row and kept this label up (and that icon's away) while the pointer rested there.
@@ -41,7 +43,7 @@ export const TooltipIconButton = forwardRef<
         </Button>
       </TooltipTrigger>
       <TooltipContent side={side} className={cn("tooltip-compact", tooltipClassName)}>
-        {tooltip}
+        {tooltipContent ?? tooltip}
       </TooltipContent>
     </Tooltip>
   );

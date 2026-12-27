@@ -891,6 +891,8 @@ export const ja = {
     preview: "書式付きプレビュー",
   },
   promptQueue: {
+    later: "あとで送るためにキューに入れる",
+    forkWithPrompt: "このメッセージで分岐",
     loading: "キューのメッセージを読み込んでいます",
     listLabel: "キューのメッセージ",
     regionLabel: "メッセージキュー、{total} 件中 {current} 件目",
@@ -2322,6 +2324,10 @@ export const ja = {
         queueMessage: {
           label: "メッセージをキューに追加",
           description: "下書きをキューの最後に送信します",
+        },
+        forkWithPrompt: {
+          label: "このメッセージで分岐",
+          description: "下書きをこのチャットの分岐で送信します",
         },
         steerMessage: {
           label: "応答を修正",

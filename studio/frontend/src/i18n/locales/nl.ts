@@ -985,6 +985,8 @@ export const nl = {
     preview: "Opgemaakt voorbeeld",
   },
   promptQueue: {
+    later: "In de wachtrij voor later",
+    forkWithPrompt: "Aftakken met dit bericht",
     loading: "Prompts in wachtrij laden",
     listLabel: "Prompts in wachtrij",
     regionLabel: "Promptwachtrij, {current} van {total}",
@@ -2486,6 +2488,10 @@ export const nl = {
         queueMessage: {
           label: "Bericht in wachtrij zetten",
           description: "Het concept achteraan de promptwachtrij zetten",
+        },
+        forkWithPrompt: {
+          label: "Aftakken met dit bericht",
+          description: "Stuur het concept in een aftakking van deze chat",
         },
         steerMessage: {
           label: "Antwoord bijsturen",

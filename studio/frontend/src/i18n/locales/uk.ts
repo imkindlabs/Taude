@@ -984,6 +984,8 @@ export const uk = {
     preview: "Відформатований попередній перегляд",
   },
   promptQueue: {
+    later: "У чергу на потім",
+    forkWithPrompt: "Відгалузити з цим повідомленням",
     loading: "Завантаження запитів у черзі",
     listLabel: "Запити в черзі",
     regionLabel: "Черга запитів, {current} з {total}",
@@ -2475,6 +2477,10 @@ export const uk = {
         queueMessage: {
           label: "Додати повідомлення в чергу",
           description: "Додати чернетку в кінець черги запитів",
+        },
+        forkWithPrompt: {
+          label: "Відгалузити з цим повідомленням",
+          description: "Надіслати чернетку у відгалуженні цього чату",
         },
         steerMessage: {
           label: "Скерувати відповідь",

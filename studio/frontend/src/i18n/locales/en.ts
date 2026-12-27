@@ -889,6 +889,8 @@ export const en = {
     preview: "Formatted preview",
   },
   promptQueue: {
+    later: "Queue for later",
+    forkWithPrompt: "Fork with this prompt",
     loading: "Loading queued prompts",
     listLabel: "Queued prompts",
     regionLabel: "Prompt queue, {current} of {total}",
@@ -2340,6 +2342,10 @@ export const en = {
         queueMessage: {
           label: "Queue message",
           description: "Send the draft to the end of the prompt queue",
+        },
+        forkWithPrompt: {
+          label: "Fork with this prompt",
+          description: "Send the draft in a fork of this chat",
         },
         steerMessage: {
           label: "Steer response",

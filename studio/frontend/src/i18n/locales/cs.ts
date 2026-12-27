@@ -979,6 +979,8 @@ export const cs = {
     preview: "Formátovaný náhled",
   },
   promptQueue: {
+    later: "Zařadit na později",
+    forkWithPrompt: "Větev s touto zprávou",
     loading: "Načítání promptů ve frontě",
     listLabel: "Prompty ve frontě",
     regionLabel: "Fronta promptů, {current} z {total}",
@@ -2470,6 +2472,10 @@ export const cs = {
         queueMessage: {
           label: "Zařadit zprávu do fronty",
           description: "Zařadit koncept na konec fronty promptů",
+        },
+        forkWithPrompt: {
+          label: "Větev s touto zprávou",
+          description: "Poslat koncept ve větvi tohoto chatu",
         },
         steerMessage: {
           label: "Usměrnit odpověď",

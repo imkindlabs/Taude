@@ -893,6 +893,8 @@ export const fr = {
     preview: "Aperçu mis en forme",
   },
   promptQueue: {
+    later: "Mettre en attente",
+    forkWithPrompt: "Dupliquer avec ce message",
     loading: "Chargement des messages en file d’attente",
     listLabel: "Messages en file d’attente",
     regionLabel: "File d’attente des messages, {current} sur {total}",
@@ -2344,6 +2346,10 @@ export const fr = {
         queueMessage: {
           label: "Mettre le message en file",
           description: "Envoyer le brouillon à la fin de la file",
+        },
+        forkWithPrompt: {
+          label: "Dupliquer avec ce message",
+          description: "Envoyer le brouillon dans une copie de ce chat",
         },
         steerMessage: {
           label: "Réorienter la réponse",

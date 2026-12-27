@@ -893,6 +893,8 @@ export const es = {
     preview: "Vista previa con formato",
   },
   promptQueue: {
+    later: "Dejar para después",
+    forkWithPrompt: "Bifurcar con este mensaje",
     loading: "Cargando mensajes en cola",
     listLabel: "Mensajes en cola",
     regionLabel: "Cola de mensajes, {current} de {total}",
@@ -2340,6 +2342,10 @@ export const es = {
         queueMessage: {
           label: "Poner el mensaje en cola",
           description: "Enviar el borrador al final de la cola",
+        },
+        forkWithPrompt: {
+          label: "Bifurcar con este mensaje",
+          description: "Enviar el borrador en una bifurcación de este chat",
         },
         steerMessage: {
           label: "Dirigir la respuesta",

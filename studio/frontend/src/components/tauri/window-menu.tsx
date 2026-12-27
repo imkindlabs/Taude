@@ -3,16 +3,14 @@
 
 import { type AppMenuAction, offeredMenuAction } from "@/app/use-app-menu-actions";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
 import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import {
   triggerShortcut,
@@ -184,9 +182,13 @@ export function WindowMenu({ className, iconClass }: { className: string; iconCl
   const t = useT();
   const stopDrag = (event: MouseEvent) => event.stopPropagation();
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild={true}>
+    <NonModalDropdownMenu
+      align="start"
+      sideOffset={4}
+      className="pill-menu-items w-40"
+      trigger={(ref) => (
         <button
+          ref={ref}
           type="button"
           title={t("desktopShell.menu.title")}
           aria-label={t("desktopShell.menu.title")}
@@ -196,21 +198,20 @@ export function WindowMenu({ className, iconClass }: { className: string; iconCl
         >
           <HugeiconsIcon icon={Menu01Icon} strokeWidth={1.75} className={iconClass} />
         </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={4} className="pill-menu-items w-40">
-        <Group name={t("desktopShell.menu.file")}>
-          <FileEntries />
-        </Group>
-        <Group name={t("desktopShell.menu.view")}>
-          <ViewEntries />
-        </Group>
-        <Group name={t("desktopShell.menu.go")}>
-          <GoEntries />
-        </Group>
-        <Group name={t("shell.navigation.help")}>
-          <HelpEntries />
-        </Group>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      )}
+    >
+      <Group name={t("desktopShell.menu.file")}>
+        <FileEntries />
+      </Group>
+      <Group name={t("desktopShell.menu.view")}>
+        <ViewEntries />
+      </Group>
+      <Group name={t("desktopShell.menu.go")}>
+        <GoEntries />
+      </Group>
+      <Group name={t("shell.navigation.help")}>
+        <HelpEntries />
+      </Group>
+    </NonModalDropdownMenu>
   );
 }

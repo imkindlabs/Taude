@@ -556,6 +556,8 @@ import {
   ReadAloudIcon,
 } from "@/lib/action-bar-icons";
 import { ForkIcon } from "@/lib/fork-icon";
+import { forkPoint, useCarriedPrompt } from "@/features/chat/utils/fork-with-prompt";
+import { SendKeys } from "./send-keys";
 import { markComposerScrollable, markComposerScrollEdges } from "@/lib/composer-scroll-fade";
 import { useSurfaceRef } from "@/lib/surface-registry";
 import { cn } from "@/lib/utils";
@@ -1843,6 +1845,7 @@ function startPromptQueue(
   target: PromptQueueTarget,
   waitForCurrentRun = false,
   behavior: ComposerFollowUpBehavior = "queue",
+  later = false,
 ) {
   const filtered = items.map(normalizeQueuedPrompt).filter(queuedPromptHasContent);
   if (filtered.length === 0) {
@@ -1860,6 +1863,16 @@ function startPromptQueue(
   const openRun = findPromptQueueRunByTarget(target);
   if (openRun) dropTakenOverPrompts(openRun);
   const existingRun = findPromptQueueRunByTarget(target);
+  if (later) {
+    // Nothing is being answered, so it waits until the person sends it.
+    if (existingRun) {
+      existingRun.items.push(...newItems);
+      syncPromptQueueUI();
+    } else {
+      addPromptQueueRun(newItems, { paused: true });
+    }
+    return;
+  }
   if (existingRun) {
     if (existingRun.deepResearchConsumed) {
       target.consumeDeepResearch();
@@ -3726,12 +3739,15 @@ const Composer: FC<{
   const richTextPaste = useChatPreferencesStore((s) => s.richTextPaste);
   const sendShortcut = useChatPreferencesStore((s) => s.sendShortcut);
   const submitIntentRef = useRef<ComposerSubmitIntent>("default");
+  /** The queue was asked for by name, also while nothing is being answered. */
+  const queueAskedRef = useRef(false);
   const submitOnKey = useCallback(
     (event: KeyboardEvent<HTMLTextAreaElement>, intent: ComposerSubmitIntent) => {
       const form = event.currentTarget.form;
       if (typeof form?.requestSubmit !== "function") return;
       // preventDefault here keeps a queue/steer chord bound to Enter from reaching useShortcut.
       const named = followUpShortcutBehavior(event);
+      queueAskedRef.current = named === "queue";
       submitIntentRef.current = named
         ? followUpSubmitIntent(
             useChatPreferencesStore.getState().followUpBehavior,
@@ -3742,6 +3758,7 @@ const Composer: FC<{
         form.requestSubmit();
       } finally {
         submitIntentRef.current = "default";
+        queueAskedRef.current = false;
       }
     },
     [],
@@ -5101,6 +5118,7 @@ const Composer: FC<{
         temporary: boolean;
       },
       behavior: ComposerFollowUpBehavior = "queue",
+      later = false,
     ) => {
       const reservationKey = JSON.stringify([referenceThreadId, items]);
       // replace only invalid reservations so one attempt owns each prompt
@@ -5157,6 +5175,7 @@ const Composer: FC<{
               target,
               reservation.waitForCurrentRun,
               reservation.behavior,
+              later,
             );
             onStarted?.();
           } else if (
@@ -5197,6 +5216,7 @@ const Composer: FC<{
     (
       waitForCurrentRun: boolean,
       behavior: ComposerFollowUpBehavior = "queue",
+      later = false,
     ): boolean => {
       const composer = aui.composer();
       const attachments = composer.getState().attachments;
@@ -5230,6 +5250,7 @@ const Composer: FC<{
           },
           undefined,
           behavior,
+          later,
         );
         return true;
       }
@@ -5283,6 +5304,7 @@ const Composer: FC<{
           },
           capturedAt,
           behavior,
+          later,
         );
       };
 
@@ -5355,7 +5377,7 @@ const Composer: FC<{
 
   // Hoisted so the parked-send release can use it; reads the live composer, not rendered text.
   const queueComposerText = useCallback(
-    (waitForCurrentRun: boolean, behavior: ComposerFollowUpBehavior = "queue") => {
+    (waitForCurrentRun: boolean, behavior: ComposerFollowUpBehavior = "queue", later = false) => {
       const queuedPrompt = aui.composer().getState().text.trim();
       if (!queuedPrompt) {
         return;
@@ -5382,6 +5404,7 @@ const Composer: FC<{
         },
         undefined,
         behavior,
+        later,
       );
     },
     [armJustSent, aui, clearStoredDraft, startHydratedPromptQueue],
@@ -6033,10 +6056,12 @@ const Composer: FC<{
         useChatPreferencesStore.getState().followUpBehavior,
         behavior,
       );
+      queueAskedRef.current = behavior === "queue";
       try {
         formRef.current?.requestSubmit();
       } finally {
         submitIntentRef.current = "default";
+        queueAskedRef.current = false;
       }
     },
     [],
@@ -6047,6 +6072,18 @@ const Composer: FC<{
     skipInTextFields: true,
     textFieldException: COMPOSER_INPUT_SELECTOR,
   };
+  const forkWithPrompt = useForkWithPrompt({
+    threadId: referenceThreadId,
+    threadBusy: Boolean(disabled) || threadScopedSettingsPending,
+    onSent: clearStoredDraft,
+  });
+  useShortcut(
+    "forkWithPrompt",
+    () => {
+      if (isSurfaceInForeground(COMPOSER_INPUT_SELECTOR)) void forkWithPrompt();
+    },
+    { ...followUpShortcutOptions, enabled: followUpShortcutOptions.enabled && !incognito && !disableQueue },
+  );
   useShortcut(
     "queueMessage",
     () => submitWithFollowUp("queue"),
@@ -6158,6 +6195,8 @@ const Composer: FC<{
       cancelReplyRef.current = takeAskUserLiteralReply();
       const command = !cancelReplyRef.current;
       const intent = submitIntentRef.current;
+      const later = queueAskedRef.current || intent === "opposite";
+      queueAskedRef.current = false;
       const behavior = composerFollowUpBehavior(
         useChatPreferencesStore.getState().followUpBehavior,
         intent,
@@ -6359,6 +6398,19 @@ const Composer: FC<{
           liveThreadIsRunning || livePreStreamRunActive,
           behavior,
         );
+        return;
+      }
+
+      // The other way to send, with no reply to wait for: it stays in the queue until it is sent from there.
+      if (later && !overlay && !disableQueue && aui.thread().getState().messages.length > 0) {
+        event.preventDefault();
+        if (canQueueCurrentPrompt) {
+          queueComposerText(false, "queue", true);
+        } else if (!(canQueueTextAttachmentsPrompt && queueTextAttachmentsPrompt(false, "queue", true))) {
+          toast.error(translate("chatComposer.toast.messageNotQueued"), {
+            description: translate("chatComposer.toast.queueTextAndReadyOnly"),
+          });
+        }
         return;
       }
 
@@ -8175,6 +8227,37 @@ const ComposerRightControls: FC<{
     send: shortcutLabels.send,
     opposite: shortcutLabels.opposite,
   });
+  const started = useAuiState(({ thread }) => thread.messages.length > 0);
+  const forkable = useAuiState(
+    ({ thread, threadListItem }) =>
+      Boolean(threadListItem.remoteId) && forkPoint(thread.messages, thread.isRunning) !== undefined,
+  );
+  const temporary = useChatRuntimeStore((s) => s.incognito);
+  const forkKeys = useShortcutLabel("forkWithPrompt");
+  const aside = useInDetachedChat();
+  const forkWay =
+    forkable && !temporary && !aside ? [{ label: t("promptQueue.forkWithPrompt"), keys: forkKeys }] : [];
+  const sendWays = (
+    <SendKeys
+      ways={[
+        { label: t("promptQueue.sendLabel"), keys: shortcutLabels.send },
+        ...(started ? [{ label: t("promptQueue.later"), keys: shortcutLabels.opposite }] : []),
+        ...forkWay,
+      ]}
+    />
+  );
+  const followUpWays = (
+    <SendKeys
+      ways={[
+        { label: followUpLabel, keys: shortcutLabels.send },
+        {
+          label: t(followUpBehavior === "queue" ? "promptQueue.steerButton" : "promptQueue.queueButton"),
+          keys: shortcutLabels.opposite,
+        },
+        ...forkWay,
+      ]}
+    />
+  );
   const queueEntry = usePromptQueueUI((s) =>
     findPromptQueueEntry(s, queueThreadIds),
   );
@@ -8326,7 +8409,8 @@ const ComposerRightControls: FC<{
                 ? t("chatComposer.waitingForDocuments")
                 : t("promptQueue.sendTooltip", { shortcut: shortcutLabels.send })
             }
-            side="bottom"
+            tooltipContent={pendingSend ? undefined : sendWays}
+            side="top"
             type="submit"
             variant="send"
             size="icon"
@@ -8377,7 +8461,8 @@ const ComposerRightControls: FC<{
                   ? t("promptQueue.sendTooltip", { shortcut: shortcutLabels.send })
                   : followUpTooltip
               }
-              side="bottom"
+              tooltipContent={queueEntry?.held ? sendWays : followUpWays}
+              side="top"
               type="button"
               variant="send"
               size="icon"
@@ -8431,7 +8516,8 @@ const ComposerRightControls: FC<{
             ) : (
               <TooltipIconButton
                 tooltip={followUpTooltip}
-                side="bottom"
+                tooltipContent={followUpWays}
+                side="top"
                 type="button"
                 variant="send"
                 size="icon"
@@ -9338,6 +9424,73 @@ const ForkCountBadge: FC = () => {
   );
 };
 
+async function forkFrom(threadId: string, messageId: string) {
+  // The fork copies settings_json from the row, so flush pending setting saves first.
+  try {
+    await settleThreadScopedSettingsForCopy(threadId);
+  } catch {
+    // The row lacks on-screen edits, so a fork now would drop them; say so instead.
+    toast.error(translate("messageActions.toast.forkFailed"), {
+      description: translate("messageActions.toast.forkFailedDescription"),
+    });
+    return null;
+  }
+  return forkChatThread(threadId, { messageId, newThreadId: crypto.randomUUID(), createdAt: Date.now() });
+}
+
+/** Sends what is in the message box in a fork of this chat, and nothing in this one. */
+function useForkWithPrompt({ threadId, threadBusy, onSent }: {
+  threadId: string | null;
+  threadBusy: boolean;
+  onSent: () => void;
+}): () => Promise<void> {
+  const aui = useAui();
+  const navigate = useNavigate();
+  const chatActive = useChatActive();
+  const loaded = useAuiState(({ thread }) => !thread.isLoading && thread.messages.length > 0);
+  const carried = useCarriedPrompt((state) => state.carried);
+  useEffect(() => {
+    if (!chatActive || !loaded || threadBusy || !threadId || carried?.threadId !== threadId) return;
+    const prompt = useCarriedPrompt.getState().take(threadId);
+    if (!prompt) return;
+    const composer = aui.composer();
+    flushResourcesSync(() => composer.setText(prompt.text));
+    void Promise.all(prompt.files.map((file) => composer.addAttachment(file))).then(
+      // Through the form, once the box has drawn: it waits for uploads, the model and the rest.
+      () => requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(COMPOSER_INPUT_SELECTOR)?.form?.requestSubmit()),
+      (error) => toast.error(translate("messageActions.toast.forkFailed"), { description: error instanceof Error ? error.message : undefined }),
+    );
+  }, [aui, carried, chatActive, loaded, threadBusy, threadId]);
+  return async () => {
+    if (useForkInFlight.getState().forking) return;
+    const { text, attachments } = aui.composer().getState();
+    const files = attachments.flatMap((attachment) => (attachment.file ? [attachment.file] : []));
+    if (!text.trim() && files.length === 0) return;
+    const { messages, isRunning } = aui.thread().getState();
+    const from = forkPoint(messages, isRunning);
+    const remoteId = aui.threadListItem().getState().remoteId;
+    if (!from || !remoteId) {
+      toast.error(translate("messageActions.toast.forkUnsaved"));
+      return;
+    }
+    useForkInFlight.getState().setForking(true);
+    try {
+      const result = await forkFrom(remoteId, from);
+      if (!result) return;
+      useCarriedPrompt.getState().carry({ threadId: result.thread.id, text, files });
+      void aui.composer().clearAttachments();
+      flushResourcesSync(() => aui.composer().setText(""));
+      onSent();
+      useChatRuntimeStore.getState().setActiveThreadId(result.thread.id);
+      void navigate({ to: "/chat", search: { thread: result.thread.id }, replace: false });
+    } catch (error) {
+      showForkFailedToast(error);
+    } finally {
+      useForkInFlight.getState().setForking(false);
+    }
+  };
+}
+
 const useForkMessageAction = (messageId: string | undefined) => {
   const aui = useAui();
   const navigate = useNavigate();
@@ -9356,22 +9509,8 @@ const useForkMessageAction = (messageId: string | undefined) => {
     }
     setPending(true);
     try {
-      // The fork copies settings_json from the row, so flush pending setting saves first.
-      try {
-        await settleThreadScopedSettingsForCopy(remoteId);
-      } catch {
-        // The row lacks on-screen edits, so a fork now would drop them; say so instead.
-        toast.error(translate("messageActions.toast.forkFailed"), {
-          description:
-            translate("messageActions.toast.forkFailedDescription"),
-        });
-        return;
-      }
-      const result = await forkChatThread(remoteId, {
-        messageId,
-        newThreadId: crypto.randomUUID(),
-        createdAt: Date.now(),
-      });
+      const result = await forkFrom(remoteId, messageId);
+      if (!result) return;
       useChatRuntimeStore.getState().setActiveThreadId(result.thread.id);
       navigate({
         to: "/chat",

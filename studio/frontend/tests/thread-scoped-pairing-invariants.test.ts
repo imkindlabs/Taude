@@ -281,7 +281,7 @@ test("a debounce-fired write is resendable on a terminal event too", () => {
 
 test("forking settles a held edit, not just the debounce", () => {
   const composerSrc = composer;
-  assert.match(composerSrc, /await settleThreadScopedSettingsForCopy\(remoteId\)/);
+  assert.match(composerSrc, /await settleThreadScopedSettingsForCopy\(threadId\)/);
   const settle = slice(store, "export async function settleThreadScopedSettingsForCopy", "\n}");
   assert.match(settle, /commitHeldThreadScopedEditsToTheirThread\(\)/);
   const await_ = slice(store, "export async function awaitThreadScopedSettingsWrite", "\n}");

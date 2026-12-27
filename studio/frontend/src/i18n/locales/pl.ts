@@ -984,6 +984,8 @@ export const pl = {
     preview: "Sformatowany podgląd",
   },
   promptQueue: {
+    later: "Do kolejki na później",
+    forkWithPrompt: "Rozgałęź z tą wiadomością",
     loading: "Wczytywanie promptów w kolejce",
     listLabel: "Prompty w kolejce",
     regionLabel: "Kolejka promptów, {current} z {total}",
@@ -2481,6 +2483,10 @@ export const pl = {
         queueMessage: {
           label: "Dodaj wiadomość do kolejki",
           description: "Dodaj wersję roboczą na koniec kolejki promptów",
+        },
+        forkWithPrompt: {
+          label: "Rozgałęź z tą wiadomością",
+          description: "Wyślij szkic w rozgałęzieniu tego czatu",
         },
         steerMessage: {
           label: "Przekieruj odpowiedź",

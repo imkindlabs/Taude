@@ -890,6 +890,8 @@ export const it = {
     preview: "Anteprima formattata",
   },
   promptQueue: {
+    later: "Metti in coda per dopo",
+    forkWithPrompt: "Duplica con questo messaggio",
     loading: "Caricamento dei messaggi in coda",
     listLabel: "Messaggi in coda",
     regionLabel: "Coda dei messaggi, {current} di {total}",
@@ -2078,6 +2080,10 @@ export const it = {
         queueMessage: {
           label: "Accoda messaggio",
           description: "Invia la bozza in fondo alla coda",
+        },
+        forkWithPrompt: {
+          label: "Duplica con questo messaggio",
+          description: "Invia la bozza in una copia di questa chat",
         },
         steerMessage: {
           label: "Reindirizza la risposta",

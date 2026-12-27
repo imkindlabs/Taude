@@ -978,6 +978,8 @@ export const id = {
     preview: "Pratinjau berformat",
   },
   promptQueue: {
+    later: "Antrekan untuk nanti",
+    forkWithPrompt: "Cabangkan dengan pesan ini",
     loading: "Memuat prompt dalam antrean",
     listLabel: "Prompt dalam antrean",
     regionLabel: "Antrean prompt, {current} dari {total}",
@@ -2467,6 +2469,10 @@ export const id = {
         queueMessage: {
           label: "Antrekan pesan",
           description: "Kirim draf ke akhir antrean prompt",
+        },
+        forkWithPrompt: {
+          label: "Cabangkan dengan pesan ini",
+          description: "Kirim draf di cabang dari obrolan ini",
         },
         steerMessage: {
           label: "Arahkan respons",

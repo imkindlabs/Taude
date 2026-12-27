@@ -74,6 +74,7 @@ export type ShortcutId =
   | "sendMessage"
   | "queueMessage"
   | "steerMessage"
+  | "forkWithPrompt"
   | "stopGeneration"
   | "copyChatAsMarkdown"
   | "copySessionId"
@@ -251,6 +252,7 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   // Unassigned: ⌘⏎ already sends with the opposite follow-up.
   def("queueMessage", null),
   def("steerMessage", null),
+  def("forkWithPrompt", "Mod+Alt+Enter"),
   // ⌘. is the macOS cancel chord. Safari's Stop loading shares it, but only while a page loads.
   def("stopGeneration", "Mod+Period"),
 
@@ -294,6 +296,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     "forkChat",
     "queueMessage",
     "steerMessage",
+    "forkWithPrompt",
     "stopGeneration",
     "attachFiles",
     "openChatFiles",

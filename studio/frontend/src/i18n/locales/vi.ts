@@ -978,6 +978,8 @@ export const vi = {
     preview: "Bản xem trước có định dạng",
   },
   promptQueue: {
+    later: "Xếp hàng để gửi sau",
+    forkWithPrompt: "Rẽ nhánh với tin nhắn này",
     loading: "Đang tải lời nhắc trong hàng đợi",
     listLabel: "Lời nhắc trong hàng đợi",
     regionLabel: "Hàng đợi lời nhắc, {current} trên {total}",
@@ -2471,6 +2473,10 @@ export const vi = {
         queueMessage: {
           label: "Đưa tin nhắn vào hàng đợi",
           description: "Đưa bản nháp vào cuối hàng đợi lời nhắc",
+        },
+        forkWithPrompt: {
+          label: "Rẽ nhánh với tin nhắn này",
+          description: "Gửi bản nháp trong một nhánh của cuộc trò chuyện này",
         },
         steerMessage: {
           label: "Điều hướng phản hồi",

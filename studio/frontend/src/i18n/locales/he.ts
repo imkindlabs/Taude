@@ -926,6 +926,8 @@ export const he = {
     preview: "תצוגה מקדימה מעוצבת",
   },
   promptQueue: {
+    later: "לתור, למועד אחר",
+    forkWithPrompt: "פיצול עם ההודעה הזו",
     loading: "טוען הנחיות בתור",
     listLabel: "הנחיות בתור",
     regionLabel: "תור הנחיות, {current} מתוך {total}",
@@ -2376,6 +2378,10 @@ export const he = {
         queueMessage: {
           label: "הוספת הודעה לתור",
           description: "שלח את הטיוטה לסוף תור ההנחיות",
+        },
+        forkWithPrompt: {
+          label: "פיצול עם ההודעה הזו",
+          description: "שליחת הטיוטה בפיצול של הצ'אט הזה",
         },
         steerMessage: {
           label: "הכוונת התשובה",

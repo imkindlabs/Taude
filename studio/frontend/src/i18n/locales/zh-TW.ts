@@ -934,6 +934,8 @@ export const zhTW = {
     preview: "格式化預覽",
   },
   promptQueue: {
+    later: "排入佇列稍後傳送",
+    forkWithPrompt: "用此訊息建立分支",
     loading: "正在載入佇列中的提示詞",
     listLabel: "佇列中的提示詞",
     regionLabel: "提示詞佇列，第 {current} 個，共 {total} 個",
@@ -2379,6 +2381,10 @@ export const zhTW = {
         queueMessage: {
           label: "將訊息排入佇列",
           description: "將草稿加到提示詞佇列的最後",
+        },
+        forkWithPrompt: {
+          label: "用此訊息建立分支",
+          description: "在此聊天的分支中傳送草稿",
         },
         steerMessage: {
           label: "引導回應",

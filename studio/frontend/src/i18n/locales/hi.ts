@@ -891,6 +891,8 @@ export const hi = {
     preview: "फ़ॉर्मैट किया हुआ पूर्वावलोकन",
   },
   promptQueue: {
+    later: "बाद के लिए कतार में रखें",
+    forkWithPrompt: "इस संदेश के साथ फ़ोर्क करें",
     loading: "कतार के संदेश लोड हो रहे हैं",
     listLabel: "कतार के संदेश",
     regionLabel: "संदेश कतार, {total} में से {current}",
@@ -2336,6 +2338,10 @@ export const hi = {
         queueMessage: {
           label: "संदेश कतार में डालें",
           description: "ड्राफ़्ट को कतार के अंत में भेजें",
+        },
+        forkWithPrompt: {
+          label: "इस संदेश के साथ फ़ोर्क करें",
+          description: "ड्राफ़्ट को इस चैट के फ़ोर्क में भेजें",
         },
         steerMessage: {
           label: "उत्तर बदलें",

@@ -975,6 +975,8 @@ export const tr = {
     preview: "Biçimlendirilmiş önizleme",
   },
   promptQueue: {
+    later: "Sonrası için sıraya al",
+    forkWithPrompt: "Bu mesajla çatalla",
     loading: "Sıradaki istemler yükleniyor",
     listLabel: "Sıradaki istemler",
     regionLabel: "İstem sırası, {current} / {total}",
@@ -2465,6 +2467,10 @@ export const tr = {
         queueMessage: {
           label: "Mesajı sıraya ekle",
           description: "Taslağı istem kuyruğunun sonuna gönderin",
+        },
+        forkWithPrompt: {
+          label: "Bu mesajla çatalla",
+          description: "Taslağı bu sohbetin bir çatalında gönder",
         },
         steerMessage: {
           label: "Yanıtı yönlendir",

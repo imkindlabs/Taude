@@ -890,6 +890,8 @@ export const ko = {
     preview: "서식 미리보기",
   },
   promptQueue: {
+    later: "나중에 보내도록 대기열에 추가",
+    forkWithPrompt: "이 메시지로 분기",
     loading: "대기열 메시지를 불러오는 중",
     listLabel: "대기열 메시지",
     regionLabel: "메시지 대기열, {total}개 중 {current}번째",
@@ -2321,6 +2323,10 @@ export const ko = {
         queueMessage: {
           label: "메시지 대기열에 추가",
           description: "초안을 대기열 끝으로 보냅니다",
+        },
+        forkWithPrompt: {
+          label: "이 메시지로 분기",
+          description: "이 채팅의 분기에서 초안을 보냅니다",
         },
         steerMessage: {
           label: "응답 조정",

@@ -892,6 +892,8 @@ export const ptBR = {
     preview: "Prévia formatada",
   },
   promptQueue: {
+    later: "Deixar na fila para depois",
+    forkWithPrompt: "Bifurcar com esta mensagem",
     loading: "Carregando mensagens na fila",
     listLabel: "Mensagens na fila",
     regionLabel: "Fila de mensagens, {current} de {total}",
@@ -2337,6 +2339,10 @@ export const ptBR = {
         queueMessage: {
           label: "Enfileirar mensagem",
           description: "Enviar o rascunho para o fim da fila",
+        },
+        forkWithPrompt: {
+          label: "Bifurcar com esta mensagem",
+          description: "Enviar o rascunho em uma bifurcação deste chat",
         },
         steerMessage: {
           label: "Direcionar a resposta",

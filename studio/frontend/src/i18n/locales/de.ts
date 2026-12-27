@@ -893,6 +893,8 @@ export const de = {
     preview: "Formatierte Vorschau",
   },
   promptQueue: {
+    later: "Für später einreihen",
+    forkWithPrompt: "Abzweigen und senden",
     loading: "Eingereihte Nachrichten werden geladen",
     listLabel: "Eingereihte Nachrichten",
     regionLabel: "Nachrichtenwarteschlange, {current} von {total}",
@@ -2343,6 +2345,10 @@ export const de = {
         queueMessage: {
           label: "Nachricht einreihen",
           description: "Den Entwurf ans Ende der Warteschlange senden",
+        },
+        forkWithPrompt: {
+          label: "Abzweigen und senden",
+          description: "Den Entwurf in einer Abzweigung dieses Chats senden",
         },
         steerMessage: {
           label: "Antwort steuern",
