@@ -647,20 +647,22 @@ private fun SourcesSheet(layer: Layer, sources: List<Part>) {
 
 @Composable
 fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
-    if (place.private) return TwoLines("Private chat", trouble ?: "Not kept anywhere") { app.stage.open { ChatMenu(app, it, place) } }
+    val at = rememberAnchor()
+    if (place.private) return TwoLines("Private chat", trouble ?: "Not kept anywhere", onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
     val remote by app.remote.collectAsStateWithLifecycle()
     val head = talkOf(remote, place.id).head
     val row = rowOf(home, place.id)
     val title = head?.title ?: row?.title ?: place.title
     val project = head?.project ?: home.projects.firstOrNull { it.id == row?.project }?.let { ThreadProject(it.id, it.name, it.code, it.branch) }
     val detail = trouble ?: project?.let { listOfNotNull(it.name, it.branch?.takeIf(String::isNotBlank)).joinToString(" · ") }
-    TwoLines(title.ifBlank { "New chat" }, detail) { app.stage.open { ChatMenu(app, it, place) } }
+    TwoLines(title.ifBlank { "New chat" }, detail, onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
 }
 
 @Composable
 fun ChatActions(app: Hub, place: Place, home: Home) {
+    val at = rememberAnchor()
     if (place.private) {
-        IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
+        IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
         Spacer(Modifier.width(2.dp))
         return IconButton(Icons.Cross, "End the private chat", { endAsking(app, place.id) }, fill = look.knob, shape = joined(first = false, last = true), size = KEY, iconSize = 22.dp)
     }
@@ -686,7 +688,7 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
         }
         Spacer(Modifier.width(2.dp))
     }
-    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place) } }, fill = look.knob, shape = joined(first = used == null || size == null || size <= 0, last = true), size = KEY, iconSize = 22.dp)
+    IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = used == null || size == null || size <= 0, last = true), size = KEY, iconSize = 22.dp)
 }
 
 @Composable

@@ -549,8 +549,8 @@ fun reachColor(reach: Reach) = when (reach) {
 }
 
 @Composable
-fun TwoLines(title: String, detail: String?, reach: Reach? = null, onClick: (() -> Unit)? = null) = Column(
-    Modifier.fillMaxWidth().clip(SmallBox).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(vertical = 3.dp),
+fun TwoLines(title: String, detail: String?, reach: Reach? = null, onClick: (() -> Unit)? = null, modifier: Modifier = Modifier) = Column(
+    modifier.fillMaxWidth().clip(SmallBox).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(vertical = 3.dp),
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (reach != null) {

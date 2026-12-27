@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
+import app.bleep.data.Message
 import app.bleep.data.Found
 import app.bleep.data.Home
 import app.bleep.data.Pull
@@ -125,45 +127,53 @@ fun RenameChat(app: Hub, layer: Layer, id: String, now: String) {
 }
 
 /** Everything about the open chat in one sheet. */
+/** The small window of a chat, out of its three dots or its name. */
 @Composable
-fun ChatMenu(app: Hub, layer: Layer, place: Place) {
+fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     val home = homeNow()
+    val context = LocalContext.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val talk = talkOf(remote, place.id)
     val row = rowOf(home, place.id)
     val title = talk.head?.title ?: row?.title ?: place.title
     val may = remote?.mayWrite == true
-    if (place.private) return Sheet(layer, "Private chat") {
-        Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp)) {
-            Group {
-                Line("Keep this chat", detail = "It moves to your chats, on your computer", icon = Icons.Download, onClick = { layer.close(); app.keepPrivate(place.id) }, enabled = talk.run == null && talk.messages.isNotEmpty())
-                Line("End it now", detail = "Nothing of it is left", icon = Icons.Bin, color = look.warn, value = "", onClick = { layer.close(); app.endPrivate(place.id) })
-            }
-            val model = talk.head?.model
-            if (!model.isNullOrBlank()) Words("Answered by ${modelName(model)}", Modifier.padding(horizontal = 8.dp), Type.note, look.soft)
-        }
-        SheetEnd()
-    }
-    Sheet(layer, title.ifBlank { "New chat" }) {
-        Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp)) {
+    val model = talk.head?.model
+    fun then(open: (Layer) -> @Composable () -> Unit) { layer.close(); app.stage.open { open(it)() } }
+    Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
+        if (place.private) {
+            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, "It moves to your chats, on your computer", enabled = talk.run == null && talk.messages.isNotEmpty())
+            WindowRow("End it now", { layer.close(); app.endPrivate(place.id) }, Icons.Bin, "Nothing of it is left", warn = true)
+        } else {
             talk.head?.project?.let { project ->
-                Group {
-                    Line("Changed files", detail = listOfNotNull(project.name, project.branch?.takeIf(String::isNotBlank)).joinToString(" · "), icon = Icons.Commit, onClick = { layer.close(); app.stage.open { ChangesSheet(app, it, project.id, project.name) } })
-                    Line("Files of the project", icon = Icons.Folder, onClick = { layer.close(); app.stage.open { ProjectFilesSheet(app, it, project.id, project.name) } })
-                }
+                WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
+                WindowRow("Files of the project", { then { { ProjectFilesSheet(app, it, project.id, project.name) } } }, Icons.Folder)
+                val behind = talk.head.background
+                WindowRow("Background tasks", { then { { BehindSheet(app, it, place.id) } } }, Icons.Terminal, end = { if (behind > 0) Words("$behind", style = Type.small, color = look.blue) })
+                WindowLine()
             }
-            if (may) Group {
-                Line("Rename", icon = Icons.Pencil, value = "", onClick = { layer.close(); app.stage.open { RenameChat(app, it, place.id, title) } })
+            if (may) {
                 val pinned = row?.pinned == true
-                Line(if (pinned) "Unpin" else "Pin", icon = if (pinned) Icons.Unpin else Icons.Pin, value = "", onClick = { layer.close(); app.edit(place.id, "pinned", !pinned) })
-                Line("Archive", icon = Icons.Archive, value = "", onClick = { layer.close(); if (row != null) archiveAsking(app, row) else app.edit(place.id, "archived", true) })
-                Line("Delete", icon = Icons.Bin, color = look.warn, onClick = { layer.close(); askDelete(app, listOf(place.id to title)) { app.forgetPlace(place.id) } })
+                WindowRow(if (pinned) "Unpin" else "Pin", { layer.close(); app.edit(place.id, "pinned", !pinned) }, if (pinned) Icons.Unpin else Icons.Pin)
+                WindowRow("Rename", { then { { RenameChat(app, it, place.id, title) } } }, Icons.Pencil)
             }
-            val model = talk.head?.model
-            if (!model.isNullOrBlank()) Words("Answered by ${modelName(model)}", Modifier.padding(horizontal = 8.dp), Type.note, look.soft)
+            WindowRow("Share", { layer.close(); shareText(context, asText(title, talk.messages)) }, Icons.Share, enabled = talk.messages.isNotEmpty())
+            if (may) {
+                WindowLine()
+                WindowRow("Archive", { layer.close(); if (row != null) archiveAsking(app, row) else app.edit(place.id, "archived", true) }, Icons.Archive)
+                WindowRow("Delete", { layer.close(); askDelete(app, listOf(place.id to title)) { app.forgetPlace(place.id) } }, Icons.Bin, warn = true)
+            }
         }
-        SheetEnd()
+        if (!model.isNullOrBlank()) {
+            WindowLine()
+            Words("Answered by ${modelName(model)}", Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Type.note, look.soft)
+        }
     }
+}
+
+/** A chat as plain text to hand on: who said what, without the steps in between. */
+private fun asText(title: String, messages: List<Message>): String = buildString {
+    append(title.ifBlank { "Chat" }).append("\n")
+    messages.filter { it.text.isNotBlank() }.forEach { append("\n").append(if (it.mine) "Me:" else "Answer:").append("\n").append(it.text.trim()).append("\n") }
 }
 
 @Composable

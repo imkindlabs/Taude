@@ -247,3 +247,30 @@ suspend fun Remote.remember(on: Boolean): Told = ask("PUT", "/api/linked/instruc
 
 /** One thing by its key, or all of them with "*". */
 suspend fun Remote.forget(key: String, revision: Int): Told = ask("PUT", "/api/linked/instructions", body { put("forget", key); put("revision", revision) })
+
+// --- Commands behind the answers -----------------------------------------------------------------------
+
+@Immutable
+@Serializable
+data class Behind(
+    val id: String,
+    val kind: String = "",
+    val command: String = "",
+    val state: String = "",
+    val at: Long = 0,
+    val ms: Long = 0,
+    /** What it ended with; 0 is fine. */
+    val code: Int? = null,
+    /** Who stopped it. */
+    val by: String? = null,
+    val lines: Int = 0,
+    val tail: String? = null,
+) {
+    val running get() = state == "running"
+}
+
+@Serializable
+data class BehindList(val tasks: List<Behind> = emptyList())
+
+suspend fun Remote.behind(thread: String): List<Behind> = ask<BehindList>("GET", "/api/linked/threads/${thread.inPath()}/background").tasks
+suspend fun Remote.stopBehind(thread: String, task: String) = call("POST", "/api/linked/threads/${thread.inPath()}/background/${task.inPath()}/stop")

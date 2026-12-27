@@ -113,6 +113,8 @@ data class ThreadHead(
     val private: Boolean = false,
     /** The connected apps it uses. Null goes by what is usual on the computer. */
     val connectors: List<String>? = null,
+    /** How many commands still run although the answer went on without them. */
+    val background: Int = 0,
 )
 
 @Immutable

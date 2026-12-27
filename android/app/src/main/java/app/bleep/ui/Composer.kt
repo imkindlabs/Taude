@@ -184,6 +184,11 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
             // Where the work happens belongs to a message, so it comes with writing one.
             AnimatedVisibility(LocalFrame.current.writing, enter = expandVertically(spring(0.9f, 500f), Alignment.Bottom) + fadeIn(), exit = shrinkVertically(spring(0.95f, 600f), Alignment.Bottom) + fadeOut()) { ProjectChips(app, place, home) }
         }
+        // Something still runs although the answer is over: easy to forget, so it says so by itself.
+        val behind = talk.head?.background ?: 0
+        AnimatedVisibility(open && behind > 0 && talk.run == null, enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
+            Chip(Icons.Terminal, if (behind == 1) "1 command still runs" else "$behind commands still run", { app.stage.open { BehindSheet(app, it, place.id) } }, Modifier.padding(bottom = 8.dp))
+        }
         val call = Call.now?.takeIf { it.place.sameAs(place) }
         if (call != null) {
             val key = app.draftKey(place)
