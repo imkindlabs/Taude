@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.line.LinkCode
 import app.bleep.ui.BleepScreen
 import app.bleep.ui.FallenPage
+import app.bleep.ui.Framed
 import app.bleep.ui.LinkSheet
 import app.bleep.ui.LocalHub
 import app.bleep.ui.Look
@@ -65,7 +66,7 @@ class MainActivity : FragmentActivity() {
                     var entered by remember { mutableStateOf(!locked) }
                     if (!locked) entered = true
                     if (entered) Shut(locked) {
-                        if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub) else Staged(hub.stage) { BleepScreen(hub) }
+                        if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub) else Framed(hub) { Staged(hub.stage) { BleepScreen(hub) } }
                     }
                     LockPage(locked, onUnlock = ::unlock, onBack = { moveTaskToBack(true) })
                 }

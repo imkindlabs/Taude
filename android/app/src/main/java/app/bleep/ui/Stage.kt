@@ -87,6 +87,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 
 /** Something that lies over the page: a window, a sheet or a question. Back closes the top one. */
 @Stable
@@ -123,6 +125,9 @@ class Stage {
     }
 
     fun closeAll() = layers.forEach { it.close() }
+
+    /** Waits until everything over the page has gone. Before that no field on the page gets the keyboard. */
+    suspend fun clear() { snapshotFlow { layers.isEmpty() }.first { it } }
     internal fun remove(layer: Layer) = layers.remove(layer)
 
     fun say(text: String, action: String? = null, onAction: () -> Unit = {}) {
