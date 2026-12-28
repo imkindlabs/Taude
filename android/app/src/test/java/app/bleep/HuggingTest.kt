@@ -44,7 +44,7 @@ class HuggingTest {
         server.enqueue(MockResponse(200, headersOf("Link", "<$next>; rel=\"next\""), list))
         val page = hugging.list(Order.TRENDING, largest = 5_100_000_000)
         val asked = server.takeRequest()
-        assertEquals("min:0,max:5100M", asked.url.queryParameter("num_parameters"))
+        assertEquals("min:0,max:5100000000", asked.url.queryParameter("num_parameters"))
         assertEquals("trendingScore", asked.url.queryParameter("sort"))
         assertNull(asked.headers["Authorization"])
         val one = page.models.single()
@@ -103,6 +103,21 @@ class HuggingTest {
         assertEquals(270_000_000L, Hugging.named("gemma-3-270m-it"))
         assertEquals(1_700_000_000L, Hugging.named("Qwen3-1.7B"))
         assertNull(Hugging.named("mistral-nemo"))
+    }
+
+    @Test fun `a number that can't be the model's own is not believed`() {
+        // The first of several pieces, which only holds the words.
+        assertNull(Hugging.params(0, null, true))
+        assertEquals(35_000_000_000L, Hugging.params(0, 35_000_000_000, true))
+        // The small helper of a large model was read first.
+        assertEquals(27_000_000_000L, Hugging.params(1_863_907_840, 27_000_000_000, true))
+        assertEquals(4_205_751_296L, Hugging.params(4_205_751_296, 4_000_000_000, true))
+        assertEquals(999_885_952L, Hugging.params(999_885_952, null, false))
+    }
+
+    @Test fun `what is too large never gets into the list`() = runBlocking {
+        server.enqueue(MockResponse(200, body = list))
+        assertTrue(hugging.list(Order.MOST, largest = 1_000_000_000).models.isEmpty())
     }
 
     @Test fun `answers that say no`() {

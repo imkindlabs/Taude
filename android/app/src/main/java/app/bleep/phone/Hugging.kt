@@ -30,7 +30,6 @@ data class Online(
     val arch: String? = null,
     val context: Long? = null,
     val downloads: Long = 0,
-    val likes: Long = 0,
     /** The day it was put there, such as 2026-12-22. */
     val day: String = "",
     val sees: Boolean = false,
@@ -62,7 +61,7 @@ data class Offer(val sizes: List<Size>, val eyes: List<Size>)
 @Immutable
 data class Listing(val models: List<Online>, val next: String? = null)
 
-enum class Order(val sort: String) { TRENDING("trendingScore"), NEW("createdAt"), MOST("downloads"), LIKED("likes") }
+enum class Order(val sort: String) { TRENDING("trendingScore"), NEW("createdAt"), MOST("downloads") }
 
 /** Asks Hugging Face itself, each time: there is no list of models in this app that could grow old. */
 class Hugging(net: OkHttpClient, private val base: String = "https://huggingface.co", private val token: () -> String? = { null }) {
@@ -72,13 +71,15 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
         val ask = buildString {
             append("$base/api/models?filter=gguf&sort=${order.sort}&direction=-1&limit=50")
             if (words.isNotBlank()) append("&search=${words.trim().inQuery()}")
-            if (largest != null) append("&num_parameters=${"min:0,max:${largest / 1_000_000}M".inQuery()}")
+            // In plain digits: with an M behind it the number is quietly read as nothing at all.
+            if (largest != null) append("&num_parameters=${"min:0,max:$largest".inQuery()}")
             append(FIELDS)
         }
-        return page(ask, words.isNotBlank())
+        return page(ask, words.isNotBlank(), largest)
     }
 
-    suspend fun more(next: String, searched: Boolean): Listing = page(next, searched)
+    /** What comes after a [Listing], asked for in the same way. */
+    suspend fun more(next: String, searched: Boolean, largest: Long? = null): Listing = page(next, searched, largest)
 
     /** The conversions for phones and PCs that others made of [repo], the most used first. */
     suspend fun conversions(repo: String): Listing =
@@ -111,9 +112,11 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
         if (!word.isNullOrBlank() && address.startsWith("$base/")) header("Authorization", "Bearer $word")
     }
 
-    private suspend fun page(address: String, searched: Boolean): Listing {
+    private suspend fun page(address: String, searched: Boolean, largest: Long? = null): Listing {
         val (text, next) = get(address)
-        return Listing(Line.json.decodeFromString<List<Raw>>(text).filter { it.isModel(searched) }.map { it.shown() }, next)
+        val models = Line.json.decodeFromString<List<Raw>>(text).filter { it.isModel(searched) }.map { it.shown() }
+        // The number Hugging Face sorts out by is sometimes that of a small extra file.
+        return Listing(if (largest == null) models else models.filter { it.params != null && it.params <= largest }, next)
     }
 
     private suspend fun get(address: String): Pair<String, String?> = withContext(Dispatchers.IO) {
@@ -133,7 +136,6 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
     private data class Raw(
         val id: String,
         val downloads: Long = 0,
-        val likes: Long = 0,
         val createdAt: String = "",
         val gated: JsonElement? = null,
         @SerialName("pipeline_tag") val kind: String? = null,
@@ -148,11 +150,10 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
         }
 
         fun shown(): Online {
-            // Without a template the number belongs to some extra file; the name says it better.
-            val params = if (gguf?.template != null) gguf.total ?: named(id) else named(id) ?: gguf?.total
+            val params = params(gguf?.total, named(id), gguf?.template != null)
             val template = gguf?.template.orEmpty()
             return Online(
-                id, params, gguf?.arch, gguf?.context, downloads, likes, createdAt.take(10),
+                id, params, gguf?.arch, gguf?.context, downloads, createdAt.take(10),
                 sees = kind == "image-text-to-text" || kind == "any-to-any",
                 thinks = "enable_thinking" in template || "<think>" in template || "reasoning_effort" in template,
                 tools = "tool_calls" in template || "tools" in template,
@@ -177,7 +178,7 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
 
     companion object {
         const val AGENT = "Bleep-Android"
-        private const val FIELDS = "&expand[]=gguf&expand[]=downloads&expand[]=likes&expand[]=createdAt&expand[]=pipeline_tag&expand[]=gated"
+        private const val FIELDS = "&expand[]=gguf&expand[]=downloads&expand[]=createdAt&expand[]=pipeline_tag&expand[]=gated"
         private val NEXT = Regex("""<([^>]+)>;\s*rel="next"""")
         private val NAME = Regex("""[\w.-]+/[\w.-]+""")
         private val TALK = setOf("text-generation", "image-text-to-text", "any-to-any", "audio-text-to-text")
@@ -208,6 +209,15 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
         }
 
         fun label(stem: String): String = LABEL.find(stem)?.groupValues?.get(1)?.uppercase() ?: stem.substringAfterLast('/')
+
+        /**
+         * Without a template the number belongs to some extra file, and the name says it better. The first piece of
+         * a model in several has none or hardly any, and the helper of a large model far less than the name says.
+         */
+        internal fun params(total: Long?, named: Long?, itself: Boolean): Long? = when {
+            named != null && (!itself || total == null || total < named * 0.6) -> named
+            else -> total?.takeIf { it >= 1_000_000 }
+        }
 
         /** "35B" or "270M" in a name, in numbers. A mixture such as 30B-A3B has all thirty in memory. */
         fun named(name: String): Long? = Regex("""(?:^|[-_ /])(\d+(?:\.\d+)?)([BM])(?=$|[-_ .])""", RegexOption.IGNORE_CASE).find(name)?.let {
