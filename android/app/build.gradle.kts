@@ -35,6 +35,8 @@ android {
             ndk.abiFilters += "x86_64"
         }
         release {
+            // A virtual phone on a PC wants the same optimized app: gradlew assembleRelease -Pvirtual
+            if (providers.gradleProperty("virtual").isPresent) ndk.abiFilters += "x86_64"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
