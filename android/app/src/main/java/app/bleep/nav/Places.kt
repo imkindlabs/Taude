@@ -17,6 +17,10 @@ data class Place(val tab: String, val kind: String = START, val id: String = "",
         /** A chat that is written down nowhere, before it begins. */
         const val PRIVATE = "private"
         fun isPrivate(id: String) = id == PRIVATE || id.startsWith("$PRIVATE-")
+
+        /** What the id of a chat begins with that lives on this phone and on no computer. */
+        const val HERE = "here-"
+        fun isHere(id: String) = id.startsWith(HERE) || id.startsWith("$PRIVATE-$HERE")
     }
 
     val private get() = isPrivate(id)

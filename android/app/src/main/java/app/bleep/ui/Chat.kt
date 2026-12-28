@@ -101,7 +101,6 @@ import app.bleep.data.Reach
 import app.bleep.data.Tabs
 import app.bleep.data.Talk
 import app.bleep.data.ThreadProject
-import app.bleep.data.pin
 import app.bleep.line.NotReached
 import app.bleep.nav.Place
 import app.bleep.text.Markdown

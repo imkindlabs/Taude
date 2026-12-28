@@ -17,6 +17,8 @@ data class Talk(
     val queue: List<Waiting> = emptyList(),
     /** Set while the chat is shown only up to where it was taken back to. */
     val rewound: Rewound? = null,
+    /** The first message the model still sees, once the chat has outgrown its memory. Only for chats on this phone. */
+    val edge: String? = null,
 ) {
     /** The chat as somebody sees it who took it back. Once it goes on from there, or on the computer, that is over. */
     fun upTo(rewound: Rewound?): Talk {

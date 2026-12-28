@@ -52,6 +52,8 @@ sealed interface Said {
     data class Thought(val text: String) : Said
     /** It reads the chat before it can answer, so far by this many percent. */
     data class Reading(val share: Int) : Said
+    /** Something has to happen first, such as "start": the model is loaded, or "turn": it still answers another chat. */
+    data class Wait(val what: String) : Said
     data class End(val reason: String? = null, val read: Long? = null, val made: Long? = null, val tps: Double? = null) : Said
 
     companion object {

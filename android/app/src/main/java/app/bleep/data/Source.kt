@@ -6,7 +6,7 @@ package app.bleep.data
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonObject
 
-/** Where chats live: on a linked computer ([Remote]) or on this phone, with an API key ([Direct]). */
+/** Where chats live: on a linked computer ([Remote]) or on this phone ([Here]). */
 interface Source {
     val key: String
     val home: StateFlow<Home>
@@ -33,4 +33,23 @@ interface Source {
     suspend fun older(thread: String)
     suspend fun whole(thread: String, message: String, step: String): WholeStep
     suspend fun search(words: String): List<Found>
+
+    /** A new chat that begins like this one, up to [message]. */
+    suspend fun fork(thread: String, message: String): Forked
+
+    /** A private chat that is wanted after all goes on as a normal one, under a new id. */
+    suspend fun keep(thread: String): Forked
+
+    /** Pins the answer to [message]. */
+    suspend fun pin(thread: String, message: String, on: Boolean)
+
+    /** What a chat changed since [message]. Nothing happens to it here. */
+    suspend fun lookBack(thread: String, message: String): LookedBack
+
+    /** Puts the files back to before [message], or forward again to before that was done. */
+    suspend fun rewindFiles(thread: String, message: String? = null, undoTurn: String? = null): LookedBack
+
+    /** The chats that were put away. */
+    suspend fun archived(): List<Row>
+    suspend fun picture(src: String): ByteArray
 }

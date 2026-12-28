@@ -281,12 +281,23 @@ class Remote(
     override suspend fun takeBack(thread: String, item: String): Turn =
         ask("DELETE", "/api/linked/threads/${thread.inPath()}/queue/${item.inPath()}")
 
-    /** A new chat that begins like this one, up to [message]. */
-    suspend fun fork(thread: String, message: String): Forked =
+    override suspend fun fork(thread: String, message: String): Forked =
         ask("POST", "/api/linked/threads/${thread.inPath()}/fork", body { put("messageId", message); put("newThreadId", java.util.UUID.randomUUID().toString()) })
 
-    /** A private chat that is wanted after all goes on as a normal one, under a new id. */
-    suspend fun keep(thread: String): Forked = ask("POST", "/api/linked/threads/${thread.inPath()}/keep")
+    override suspend fun lookBack(thread: String, message: String): LookedBack = ask("POST", "/api/linked/threads/${thread.inPath()}/rewind", body { put("messageId", message) }, again = true)
+
+    override suspend fun rewindFiles(thread: String, message: String?, undoTurn: String?): LookedBack =
+        ask("POST", "/api/linked/threads/${thread.inPath()}/rewind/files", body { if (message != null) put("messageId", message); if (undoTurn != null) put("undoTurn", undoTurn) })
+
+    /** Every screen the chat is on shows it. */
+    override suspend fun pin(thread: String, message: String, on: Boolean) {
+        call("PUT", "/api/linked/threads/${thread.inPath()}/pins", body { put("messageId", message); put("pinned", on) })
+    }
+
+    override suspend fun archived(): List<Row> = ask<Home>("GET", "/api/linked/home?archived=true").threads
+    override suspend fun picture(src: String): ByteArray = bytes(src).body
+
+    override suspend fun keep(thread: String): Forked = ask("POST", "/api/linked/threads/${thread.inPath()}/keep")
 
     suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
     suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }
