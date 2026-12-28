@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -80,11 +79,8 @@ import app.bleep.nav.Place
 import app.bleep.text.Markdown
 import java.io.File
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 
 // --- Images --------------------------------------------------------------------------------------------
 
@@ -282,7 +278,7 @@ fun ProjectFilesSheet(app: Hub, layer: Layer, project: String, name: String) {
     }
     val hits by produceState<List<FileEntry>?>(null, wanted) { value = if (wanted.length < 2) null else runCatching { remote?.findFiles(project, wanted)?.results?.map { FileEntry(it.path) } }.getOrNull() }
     Sheet(layer, if (path.isEmpty()) name else path.substringAfterLast('/'), full = true, onBack = if (path.isEmpty()) null else ({ path = path.substringBeforeLast('/', "") })) {
-        Field(words, "Find a file", Modifier.fillMaxWidth().padding(horizontal = 16.dp), icon = Icons.Search)
+        SearchField(words, "Find a file", Modifier.padding(horizontal = 16.dp))
         if (path.isNotEmpty() && hits == null) Words(path, Modifier.padding(start = 20.dp, top = 10.dp), Type.tiny.copy(fontFamily = Mono), look.soft, 1)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
             val shown = hits ?: entries?.sortedWith(compareBy({ it.kind != "dir" }, { it.name.lowercase() }))

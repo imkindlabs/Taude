@@ -3,6 +3,11 @@
 
 package app.bleep.ui
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -17,7 +22,6 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -368,6 +372,28 @@ fun Field(
         )
     }
 }
+
+/** The same height and letters for every search in the app: a line to type in, not a box that fills the page. */
+@Composable
+fun SearchField(state: TextFieldState, hint: String, modifier: Modifier = Modifier, fill: Color = look.raised) = BasicTextField(
+    state, modifier.fillMaxWidth().semantics { contentDescription = hint },
+    textStyle = Type.search.copy(color = look.ink), cursorBrush = SolidColor(look.blue), lineLimits = TextFieldLineLimits.SingleLine,
+    // A name of a model or a file begins small, and a wrong guess of the keyboard finds nothing.
+    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+    onKeyboardAction = LocalSoftwareKeyboardController.current.let { keys -> KeyboardActionHandler { keys?.hide() } },
+    decorator = { inner ->
+        Row(Modifier.clip(SmallBox).background(fill).height(SEARCH).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Sign(Icons.Search, color = look.soft, size = 17.dp)
+            Box(Modifier.weight(1f).padding(horizontal = 9.dp)) {
+                if (state.text.isEmpty()) Words(hint, style = Type.search, color = look.faint, lines = 1)
+                inner()
+            }
+            if (state.text.isNotEmpty()) IconButton(Icons.Cross, "Clear", { state.clearText() }, color = look.soft, size = SEARCH, iconSize = 16.dp)
+        }
+    },
+)
+
+val SEARCH = 40.dp
 
 fun Modifier.boxed(fill: Color, line: Color, shape: Shape = Box14) = clip(shape).background(fill).border(1.dp, line, shape)
 

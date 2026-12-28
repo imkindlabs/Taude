@@ -71,7 +71,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
         }
     }
     Sheet(layer, "Skills", full = true) {
-        Field(words, "Search skills", Modifier.padding(horizontal = 16.dp).fillMaxWidth(), icon = Icons.Search)
+        SearchField(words, "Search skills", Modifier.padding(horizontal = 16.dp))
         val listed = all
         val asked = words.text.toString().trim().lowercase()
         when {

@@ -127,6 +127,7 @@ object Type {
     val body = of(16, 24)
     val row = of(16, 22)
     val small = of(14, 20)
+    val search = of(15, 20)
     val note = of(13, 18)
     val tiny = of(12, 16)
     val tab = of(12, 16, FontWeight.Medium)

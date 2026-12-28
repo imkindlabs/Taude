@@ -22,13 +22,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -71,7 +69,6 @@ import app.bleep.phone.Access
 import app.bleep.phone.Fetch
 import app.bleep.phone.Fit
 import app.bleep.phone.Fits
-import app.bleep.phone.Gated
 import app.bleep.phone.House
 import app.bleep.phone.Hugging
 import app.bleep.phone.Listing
@@ -284,7 +281,7 @@ fun ModelsPage(app: Hub) {
                 Column(Modifier.padding(top = 24.dp, bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
                     Words("Find models", Modifier.padding(start = 12.dp), Type.section, look.soft)
                     // The keyboard leaves little room, so what is found moves up to be seen.
-                    Field(Finding.words, "Name, maker or a link", Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(2) } }, icon = Icons.Search, fill = look.card, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
+                    SearchField(Finding.words, "Name, maker or a link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(2) } }, look.card)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most used").forEach { (order, name) ->
                             Pick(name, Finding.order == order) { Finding.order = order }
@@ -740,7 +737,7 @@ fun KeyedSheet(app: Hub, layer: Layer, place: Place, only: String? = null) {
     // Hundreds need the whole screen and a search, three do not.
     val many = remember(all, only) { all.count { it.id.startsWith(if (only == null) Here.BEHIND else "${Here.BEHIND}$only::") } } > 8
     Sheet(layer, "Choose a model", full = many) {
-        if (many) Field(words, "Search ${some.size} models", Modifier.fillMaxWidth().padding(horizontal = 16.dp), icon = Icons.Search, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
+        if (many) SearchField(words, "Search ${some.size} models", Modifier.padding(horizontal = 16.dp))
         LazyColumn(Modifier.weight(1f, fill = many), contentPadding = PaddingValues(vertical = 8.dp)) {
             some.groupBy { it.from.orEmpty() }.forEach { (from, models) ->
                 if (only == null) item("h-$from") { Heading(from) }

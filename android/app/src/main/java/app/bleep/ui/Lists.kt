@@ -495,7 +495,7 @@ private fun ListWindow(app: Hub, layer: Layer, at: Anchor) {
     fun group(by: String) { app.set { it.copy(group = by) }; layer.close() }
     Window(layer, at.bounds, 240.dp, "List options") {
         WindowRow("All", { archivedShown = false; layer.close() }, Icons.List, chosen = !archivedShown)
-        WindowRow("Archived", { archivedShown = true; current.shrunk = 0f; layer.close() }, Icons.Archive, chosen = archivedShown)
+        WindowRow("Archived", { archivedShown = true; current.title.shrunk = 0f; layer.close() }, Icons.Archive, chosen = archivedShown)
         WindowLine()
         WindowTitle("Group by")
         WindowRow("Date", { group("date") }, Icons.Clock, chosen = settings.group == "date")
@@ -537,7 +537,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
     }
     Sheet(layer, "Search", full = true) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Field(words, "Titles and everything written", Modifier.weight(1f).focusRequester(focus), icon = Icons.Search)
+            SearchField(words, "Titles and everything written", Modifier.weight(1f).focusRequester(focus))
             IconButton(Icons.Filter, "Show only some", {
                 app.stage.open { small ->
                     Window(small, filterAt.bounds, 230.dp, "Show only") {
@@ -547,7 +547,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
                         }
                     }
                 }
-            }, Modifier.anchor(filterAt), color = if (only == "all") look.ink else look.blue, fill = if (only == "all") look.raised else look.blueWash, size = 48.dp, iconSize = 22.dp)
+            }, Modifier.anchor(filterAt), color = if (only == "all") look.ink else look.blue, fill = if (only == "all") look.raised else look.blueWash, size = SEARCH, iconSize = 20.dp)
         }
         val typed = words.text.toString().trim().lowercase()
         val rows = if (only == "archived") put.filter { typed.length < 2 || typed in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
@@ -626,14 +626,20 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
                 }
             }
         }
+        // Under the thumb, and no larger than what they are: the list above is what the menu is for.
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = look.knob, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
+            val ground = if (look.dark) look.knob else look.raised
+            IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = ground, size = 42.dp, iconSize = 21.dp)
+            IconButton(Icons.Search, "Search", { onClose(); openSearch(app) }, fill = ground, size = 42.dp, iconSize = 20.dp)
+            Spacer(Modifier.weight(1f))
+            val fresh = if (code) "New session" else "New chat"
             Row(
-                Modifier.weight(1f).heightIn(min = KEY).clip(joined(first = true, last = true)).background(look.knob)
-                    .clickable(role = Role.Button) { onClose(); openSearch(app) }.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) { Words("Search", style = Type.row, color = look.soft, lines = 1) }
-            IconButton(Icons.NewChat, if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, color = look.inkOnInk, fill = look.ink, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
+                Modifier.height(42.dp).clip(SmallBox).background(look.ink).clickable(role = Role.Button) { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }.padding(start = 13.dp, end = 16.dp),
+                Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
+            ) {
+                Sign(Icons.NewChat, color = look.inkOnInk, size = 19.dp)
+                Words(fresh, style = Type.button, color = look.inkOnInk, lines = 1)
+            }
         }
     }
 }
