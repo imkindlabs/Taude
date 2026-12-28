@@ -169,9 +169,11 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
                 WindowRow("Delete", { layer.close(); askDelete(app, listOf(place.id to title)) { app.forgetPlace(place.id) } }, Icons.Bin, warn = true)
             }
         }
-        if (!model.isNullOrBlank()) {
+        // A model of this phone has a number for an id, so it goes by the name it answered under.
+        val by = if (Place.isHere(place.id)) talk.messages.lastOrNull { it.info?.model != null }?.info?.model else model
+        if (!by.isNullOrBlank()) {
             WindowLine()
-            Words("Answered by ${modelName(model)}", Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Type.note, look.soft)
+            Words("Answered by ${modelName(by)}", Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Type.note, look.soft)
         }
     }
 }
@@ -602,7 +604,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
                 section(day, list, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             }
             // A page that is not in the bar can still be found.
-            val hidden = Tabs.ALL.filter { it !in if (linked) tabs else Tabs.ALL - Tabs.MODELS }
+            val hidden = if (linked) Tabs.ALL.filter { it !in tabs } else emptyList()
             if (hidden.isNotEmpty()) {
                 item("s-more", "heading") { Heading("More") }
                 items(hidden, { "t-$it" }, { "tab" }) { tab ->

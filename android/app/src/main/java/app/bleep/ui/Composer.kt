@@ -122,6 +122,7 @@ import app.bleep.data.Waiting
 import app.bleep.data.body
 import app.bleep.data.connectors
 import app.bleep.data.isConnection
+import app.bleep.data.onComputer
 import app.bleep.data.settle
 import app.bleep.data.standsAt
 import app.bleep.data.stopped
@@ -306,7 +307,7 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
     val open = place.kind == Place.CHAT
     // The list knows a chat's model before the chat itself is here.
     val listed = if (open && head == null) rowOf(homeNow(), place.id)?.model else null
-    val wanted = if (open) picks[place.id] ?: (head?.model ?: listed)?.takeIf(::isConnection) else settings.model
+    val wanted = if (open) picks[place.id] ?: (head?.model ?: listed)?.takeIf(::isConnection) else settings.onComputer
     val model = models?.settle(wanted, running, fresh = !open)
     val levels = model?.efforts ?: running?.efforts ?: emptyList()
     val effort = if (open) head?.let { if (it.thinking == false) "off" else it.effort } else settings.effort
@@ -852,7 +853,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
 
 /** Takes [model] for the next message of the open chat, or for new ones. */
 fun pickModel(app: Hub, place: Place, model: Model) {
-    if (place.kind == Place.CHAT) app.picks.value += place.id to model.id else app.set { it.copy(model = model.id) }
+    if (place.kind == Place.CHAT) app.picks.value += place.id to model.id else app.set { it.copy(model = model.id, far = if (Here.owns(model.id)) it.far else model.id) }
     if (model.id.startsWith(Here.BEHIND)) app.set { it.copy(lately = (listOf(model.id) + it.lately).distinct().take(12)) }
 }
 

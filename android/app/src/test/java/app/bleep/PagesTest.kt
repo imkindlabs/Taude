@@ -11,7 +11,9 @@ import app.bleep.data.Models
 import app.bleep.data.Pull
 import app.bleep.data.Row
 import app.bleep.data.Running
+import app.bleep.data.onComputer
 import app.bleep.data.settle
+import app.bleep.data.Settings
 import app.bleep.line.Line
 import app.bleep.ui.Piece
 import app.bleep.ui.diffPieces
@@ -115,5 +117,11 @@ class PagesTest {
         assertEquals(listOf("Needs youa", "Workingd", "Pull request openc", "Mergedb", "Doneef"), by("status"))
         assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Otherbc", "shopf"), by("project"))
         assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Recentbcf"), by("none"))
+    }
+
+    @Test fun `a model of this phone never reaches the computer`() {
+        assertEquals("far", Settings(model = "far", far = "far").onComputer)
+        assertEquals("far", Settings(model = "phone::a", far = "far").onComputer)
+        assertNull(Settings(model = "key::a::b").onComputer)
     }
 }

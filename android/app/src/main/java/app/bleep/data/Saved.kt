@@ -41,6 +41,8 @@ data class Settings(
     val stayConnected: Boolean = false,
     // What a new chat starts with.
     val model: String? = null,
+    /** The last one chosen on the computer. Code always runs there, also when new chats begin on this phone. */
+    val far: String? = null,
     val effort: String? = null,
     val mode: String = "auto",
     val search: Boolean = false,
@@ -55,7 +57,12 @@ data class Settings(
     val efforts: Map<String, String> = emptyMap(),
     /** The models behind a key that were used last, newest first. A company can have hundreds. */
     val lately: List<String> = emptyList(),
+    /** What the models of this phone should know about its owner. The computer has its own words for that. */
+    val told: String = "",
 )
+
+/** What the computer is asked for when something new begins there. */
+val Settings.onComputer: String? get() = if (Here.owns(model)) far else model
 
 object Tabs {
     const val CHAT = "chat"

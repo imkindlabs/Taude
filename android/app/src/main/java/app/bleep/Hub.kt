@@ -33,6 +33,7 @@ import app.bleep.data.Tabs
 import app.bleep.data.Turn
 import app.bleep.data.body
 import app.bleep.data.isConnection
+import app.bleep.data.onComputer
 import app.bleep.data.settle
 import app.bleep.line.Box
 import app.bleep.ui.forgetSites
@@ -135,7 +136,7 @@ class Hub(val app: Application) {
     val phone by lazy { Phone(app, files, scope) { inFront.value } }
 
     /** The chats that live on this phone. */
-    val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, scope)
+    val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, { settings.value.told }, scope)
 
     /** All chats in one list: those of the computer in use and those of this phone. */
     val home: StateFlow<Home> = combine(remote.flatMapLatest { it?.home ?: flowOf(Home()) }, here.home) { far, own ->
@@ -561,7 +562,7 @@ class Hub(val app: Application) {
 
     /** The model a new chat would get, by its name; null is the one that runs on the computer. */
     fun modelForNew(source: Source): String? =
-        source.models.value.settle(settings.value.model, source.home.value.model ?: source.models.value.now, fresh = true)?.id
+        source.models.value.settle(settings.value.onComputer, source.home.value.model ?: source.models.value.now, fresh = true)?.id
 
     /** A private chat has no list on the computer to wait in, so its next message waits here. */
     private suspend fun sendIn(source: Source, out: Outgoing, turn: Turn): Started {
