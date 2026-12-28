@@ -110,6 +110,7 @@ import {
 } from "@/components/assistant-ui/composer-column-inset";
 import { MemoryNote } from "@/components/assistant-ui/memory-note";
 import { MessageTiming } from "@/components/assistant-ui/message-timing";
+import { watchPrinting } from "@/components/assistant-ui/printed-chat";
 import { attachThreadFastCopy } from "@/components/assistant-ui/thread-fast-copy";
 import { attachWheelHoverSuppression } from "@/components/assistant-ui/thread-wheel-hover";
 import { threadHasResearchMessage } from "@/components/assistant-ui/thread-research-presence";
@@ -2689,6 +2690,8 @@ export const Thread: FC<{
     if (!viewportEl) return;
     return attachThreadFastCopy(viewportEl);
   }, [viewportEl]);
+
+  useEffect(() => (viewportEl ? watchPrinting(viewportEl) : undefined), [viewportEl]);
 
   useEffect(() => {
     if (!viewportEl) return;

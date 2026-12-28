@@ -10986,3 +10986,46 @@ html.force-reduced-motion .censor-lift {
 	background: var(--foreground);
 	transform-origin: left;
 }
+
+/* Printed chat (printed-chat.ts): the conversation alone, on as many pages as it takes. */
+html[data-printing-chat] * {
+	transition: none !important;
+}
+@media print {
+	html[data-printing-chat] {
+		--thread-max-width: 100%;
+		height: auto;
+		background: none;
+	}
+	[data-print-path] {
+		display: block !important;
+		position: static !important;
+		width: auto !important;
+		max-width: none !important;
+		height: auto !important;
+		min-height: 0 !important;
+		max-height: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		overflow: visible !important;
+		contain: none !important;
+		transform: none !important;
+		background: none !important;
+		mask-image: none !important;
+	}
+	[data-print-path]:not(.aui-thread-viewport) > :not([data-print-path]),
+	[data-print-path] :is(.aui-thread-viewport-footer, .aui-turn-navigator-anchor, .aui-scroll-stabilizer, .message-row),
+	[data-print-path] [data-streamdown="code-block-header"] button {
+		display: none !important;
+	}
+	.aui-thread-viewport[data-print-path] {
+		print-color-adjust: exact;
+	}
+	.aui-thread-viewport[data-print-path] :is(h1, h2, h3, h4) {
+		break-after: avoid;
+	}
+	.aui-thread-viewport[data-print-path] :is(tr, img, svg) {
+		break-inside: avoid;
+	}
+}
