@@ -2429,15 +2429,16 @@ from utils.remote_access_settings import RemoteAccessStopResponseMiddleware  # n
 
 app.add_middleware(RemoteAccessStopResponseMiddleware)
 
+from core.linked_devices.loopback import LoopbackDoor  # noqa: E402
+
+# This far out, what it opens takes the same way in as every other request. Only the key rewrite lies
+# before it, and a device never sends a key.
+app.add_middleware(LoopbackDoor)
+
 from auth.x_api_key import XApiKeyMiddleware  # noqa: E402
 
 # Added last so it is outermost: every Authorization reader below sees the rewritten header.
 app.add_middleware(XApiKeyMiddleware)
-
-from core.linked_devices.loopback import LoopbackDoor  # noqa: E402
-
-# Further out still: what it opens then takes the same way in as every other request.
-app.add_middleware(LoopbackDoor)
 
 app.include_router(auth_router, prefix = "/api/auth", tags = ["auth"])
 app.include_router(

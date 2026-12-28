@@ -1337,7 +1337,7 @@ def test_the_list_shows_the_last_words_of_an_answer_no_window_had_open():
     assert line() == "The total is right now."
 
 
-def test_a_device_gets_in_where_nobody_ever_set_a_password(monkeypatch):
+def test_a_device_gets_in_where_nobody_ever_set_a_password(tmp_path, monkeypatch):
     """The app signs its own window in, so its owner may never have seen a password page."""
     from fastapi import Depends, FastAPI
 
@@ -1345,6 +1345,9 @@ def test_a_device_gets_in_where_nobody_ever_set_a_password(monkeypatch):
     from auth.authentication import get_current_subject
 
     monkeypatch.setattr(gate, "_WRONG_PAUSE_SECONDS", 0)
+    monkeypatch.setattr(storage, "DB_PATH", tmp_path / "auth.db")
+    monkeypatch.setattr(storage, "_BOOTSTRAP_PW_PATH", tmp_path / ".bootstrap_password")
+    monkeypatch.setattr(storage, "_bootstrap_password", None)
     storage.ensure_default_admin()
     assert storage.requires_password_change(storage.DEFAULT_ADMIN_USERNAME)
     app = FastAPI()
