@@ -13,6 +13,7 @@ import type { MessageTree } from "../types.ts";
  */
 export const LAZY_SURFACES: Readonly<Record<string, readonly string[]>> = {
   chatPage: [],
+  computers: ["computers.away"],
   chatComposer: [],
   chatCompare: [],
   chatExtras: [

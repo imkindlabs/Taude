@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
-import { SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { ComputerIcon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ComputersSection } from "@/features/computers/computers-section";
 import { SettingsRow } from "@/features/settings/components/settings-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
@@ -234,7 +235,11 @@ function DeviceRow({
   };
   return (
     <li className="flex flex-wrap items-center gap-3 border-t py-3 first:border-t-0">
-      <HugeiconsIcon icon={SmartPhone01Icon} strokeWidth={1.75} className="size-5 text-muted-foreground" />
+      <HugeiconsIcon
+        icon={device.level === "all" ? ComputerIcon : SmartPhone01Icon}
+        strokeWidth={1.75}
+        className="size-5 text-muted-foreground"
+      />
       <div className="flex min-w-[calc(10rem*var(--ui-space-scale,1))] flex-1 basis-0 flex-col gap-0.5">
         <Input
           value={name}
@@ -251,6 +256,9 @@ function DeviceRow({
           {[device.model !== device.name && device.model, seenText(device, now)].filter(Boolean).join(" · ")}
         </span>
       </div>
+      {device.level === "all" ? (
+        <span className="px-2 text-muted-foreground text-xs">Everything, like here</span>
+      ) : (
       <Select value={device.level} onValueChange={(level) => onChange({ level: level as Level })}>
         <SelectTrigger
           size="sm"
@@ -266,6 +274,7 @@ function DeviceRow({
           ))}
         </SelectContent>
       </Select>
+      )}
       <Button type="button" variant="outline" size="sm" onClick={onRemove}>
         Remove
       </Button>
@@ -395,7 +404,7 @@ export function LinkedDevicesTab(): ReactElement {
         <AddDevice onLinked={refresh} />
       </SettingsSection>
 
-      <SettingsSection title="Your devices">
+      <SettingsSection title="Your devices" description="These may use this computer.">
         {line?.devices.length ? (
           <ul className="flex flex-col">
             {line.devices.map((device) => (
@@ -409,9 +418,11 @@ export function LinkedDevicesTab(): ReactElement {
             ))}
           </ul>
         ) : (
-          <p className="py-3 text-muted-foreground text-sm">No phone is linked yet.</p>
+          <p className="py-3 text-muted-foreground text-sm">No device is linked yet.</p>
         )}
       </SettingsSection>
+
+      <ComputersSection />
 
       <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>

@@ -16,6 +16,8 @@ import {
   shouldUseNativeMacWindowTitlebar,
 } from "@/components/tauri/window-titlebar";
 import { Toaster } from "@/components/ui/sonner";
+import { AddComputer } from "@/features/computers/add-computer";
+import { AwayPage } from "@/features/computers/away-page";
 import { TitleTooltipLayer } from "@/components/ui/title-tooltip";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { WebUpdateBanner } from "@/components/web/update-banner";
@@ -1335,6 +1337,8 @@ export function AppProvider({ children }: AppProviderProps) {
         <DeepLinkHandler onOpenUrls={receiveSharedRunConfigUrls} />
         <TauriWrapper>{children}</TauriWrapper>
         <SttDownloadPrompt />
+        <AwayPage />
+        <AddComputer />
         <Toaster
           position="top-right"
           visibleToasts={2}

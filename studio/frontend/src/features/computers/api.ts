@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+import { authFetch } from "@/features/auth";
+
+export type ComputerState = "here" | "unreachable" | "not_linked" | "gone";
+
+export interface Computer {
+  id: string;
+  name: string;
+  platform: string;
+  ssh: { host: string } | null;
+  createdAt: number;
+  lastSeenAt: number | null;
+}
+
+export interface NearFound {
+  id: string;
+  name: string;
+  platform: string;
+}
+
+/** Somebody who asks to use this computer. */
+export interface NearGuest {
+  session: string;
+  name: string;
+  platform: string;
+  kind: "computer" | "phone";
+  number: string;
+  state: "shown" | "allowed" | "refused" | "done";
+}
+
+/** The one this computer asked. */
+export interface NearHost {
+  id: string;
+  name: string;
+  number: string;
+  state: "asking" | "waiting" | "allowed" | "done" | "refused" | "busy" | "gone" | "wrong" | "bad";
+  same: boolean;
+  computer: string | null;
+}
+
+export interface Near {
+  open: boolean;
+  name: string;
+  problem: string | null;
+  found: NearFound[];
+  guest: NearGuest | null;
+  host: NearHost | null;
+}
+
+/** Carries the short code the window has words for. */
+export class ComputerError extends Error {}
+
+export async function call<T>(path = "", method = "GET", body?: object, signal?: AbortSignal): Promise<T> {
+  const response = await authFetch(`/api/computers${path}`, {
+    method,
+    signal,
+    ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+  });
+  const payload = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    const said = (payload as { detail?: unknown } | null)?.detail;
+    throw new ComputerError(typeof said === "string" ? said : "failed");
+  }
+  return payload as T;
+}
+
+const at = (id: string) => `/${encodeURIComponent(id)}`;
+
+export const listComputers = () => call<{ name: string; computers: Computer[] }>();
+export const computerState = (id: string) => call<{ state: ComputerState }>(`${at(id)}/state`);
+export const renameComputer = (id: string, name: string) => call<Computer>(at(id), "PATCH", { name });
+export const removeComputer = (id: string) => call<null>(at(id), "DELETE");
+export const linkComputer = (link: string) => call<Computer>("/link", "POST", { link });
+export const linkByAddress = (address: string, code: string) => call<Computer>("/link", "POST", { address, code });
+
+export const lookNear = () => call<Near>("/near");
+export const closeNear = () => call<null>("/near", "DELETE");
+export const askNear = (id: string) => call<Near>("/near/ask", "POST", { id });
+export const sayNearSame = (same: boolean) => call<Near>("/near/same", "POST", { same });
+export const allowNear = (session: string, allow: boolean) =>
+  call<Near>("/near/allow", "POST", { session, allow });

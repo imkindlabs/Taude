@@ -11,7 +11,8 @@ export interface LinkedDevice {
   name: string;
   model: string;
   platform: string;
-  level: Level;
+  /** "all" is another computer, which shows this one's own window. */
+  level: Level | "all";
   createdAt: number;
   lastSeenAt: number | null;
   lastRoute: "wifi" | "away" | null;
@@ -66,6 +67,7 @@ async function call<T>(path = "", method = "GET", body?: object): Promise<T> {
 export const loadLine = () => call<LineStatus>();
 export const switchLine = (change: { on?: boolean; away?: boolean }) => call<LineStatus>("", "PUT", change);
 export const newCode = (level: Level) => call<LinkCode>("/code", "POST", { level });
+export const newComputerCode = () => call<LinkCode>("/code", "POST", { level: "all" });
 export const codeState = (linkedBefore: number) => call<CodeState>(`/code?linkedBefore=${linkedBefore}`);
 export const closeCode = () => call<null>("/code", "DELETE");
 export const changeDevice = (id: string, change: { name?: string; level?: Level }) =>

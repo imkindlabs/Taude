@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { FarBadge } from "@/features/computers/far-badge";
 import { WorkspaceModeSwitch } from "@/components/workspace-mode-switch";
 import { useWorkspaceModeSync } from "@/features/chat/hooks/use-workspace-mode-sync";
 import {
@@ -7479,6 +7480,7 @@ export function AppSidebar() {
           showUpdateCard ? "pt-1" : "pt-[calc(3px*var(--ui-space-scale,1))] [html.client-windows_&]:pt-0",
         )}
       >
+        <FarBadge />
         {/* Fade above the profile box, shown only when there's more list below
             the fold; at the bottom (or short lists) it fades so the last row
             shows fully (Gemini-style). Stops at the rail: the thumb ends its

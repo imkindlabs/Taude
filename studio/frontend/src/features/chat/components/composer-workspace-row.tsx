@@ -17,8 +17,11 @@ import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useIsAccountOwner } from "@/features/auth";
 import { triggerShortcut } from "@/features/settings/hooks/use-shortcut";
 import { isLoopbackUrl } from "@/features/browser/address";
+import { RunsOnItems } from "@/features/computers/runs-on-menu";
+import { lookAtComputers } from "@/features/computers/store";
 import { useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
+import { farComputer } from "@/lib/far-computer";
 import { ProjectIcon } from "@/lib/project-icon";
 import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
@@ -72,7 +75,7 @@ const SEARCH_FROM = 6;
 const DEVICE_NAME =
   "composer-device-name min-w-0 max-w-[calc(150px*var(--ui-space-scale,1))] truncate";
 
-const AT_THE_COMPUTER = isTauri || isLoopbackUrl(window.location.origin);
+const AT_THE_COMPUTER = farComputer === null && (isTauri || isLoopbackUrl(window.location.origin));
 
 const HALF_STROKE = 0.5;
 
@@ -130,6 +133,29 @@ export function useIsNewChat(): boolean {
   return emptyThread && !openingChat;
 }
 
+/** Where the work happens: a bare sign on this computer, where there is no name to tell apart. */
+function RunsOnMenu({ icon }: { icon: typeof LaptopIcon }) {
+  const t = useT();
+  return (
+    <DropdownMenu onOpenChange={(open) => open && void lookAtComputers()}>
+      <DropdownMenuTrigger asChild={true}>
+        <button
+          type="button"
+          data-runs-on=""
+          className={ROW_BUTTON}
+          aria-label={t("computers.runsOn")}
+          title={`${t("computers.runsOn")}: ${t("computers.thisComputer")}`}
+        >
+          <HugeiconsIcon icon={icon} strokeWidth={1.75} className={ROW_ICON} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="pill-menu-items w-72">
+        <RunsOnItems />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** The computer that does the work, seen from another one, and a new chat on it. */
 function DeviceMenu({ name, icon, projects, projectId, onPick, onOpenFolder }: {
   name: string;
@@ -143,15 +169,22 @@ function DeviceMenu({ name, icon, projects, projectId, onPick, onOpenFolder }: {
   const code = useWorkspaceModeStore((state) => state.mode === "code");
   const recent = [...projects].sort((x, y) => y.updatedAt - x.updatedAt);
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => open && farComputer && void lookAtComputers()}>
       <DropdownMenuTrigger asChild={true}>
         <button type="button" className={ROW_BUTTON} title={t("chatComposer.workspace.hostTitle")}>
           <HugeiconsIcon icon={icon} strokeWidth={1.75} className={ROW_ICON} />
           <span className={DEVICE_NAME}>{name}</span>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="pill-menu-items w-56">
-        <DropdownMenuLabel className="truncate px-3 pb-1 pt-2 font-normal text-muted-foreground">{name}</DropdownMenuLabel>
+      <DropdownMenuContent side="top" align="start" className={cn("pill-menu-items", farComputer ? "w-72" : "w-56")}>
+        {farComputer ? (
+          <>
+            <RunsOnItems />
+            <DropdownMenuSeparator />
+          </>
+        ) : (
+          <DropdownMenuLabel className="truncate px-3 pb-1 pt-2 font-normal text-muted-foreground">{name}</DropdownMenuLabel>
+        )}
         <DropdownMenuItem onSelect={() => setTimeout(() => triggerShortcut("newChat"), 0)}>
           {t(code ? "shell.navigation.newSession" : "shell.navigation.newChat")}
         </DropdownMenuItem>
@@ -219,7 +252,7 @@ export function ComposerWorkspaceRow() {
   });
 
   if (detached || incognito || (AT_THE_COMPUTER && !isNew && !project)) return null;
-  const deviceName = device?.name || t("chatComposer.workspace.host");
+  const deviceName = farComputer?.name || device?.name || t("chatComposer.workspace.host");
   const branch =
     project?.workingFolderStatus === "ok" ? project.workingFolderBranch : null;
   const listed = [...projects]
@@ -238,7 +271,9 @@ export function ComposerWorkspaceRow() {
     device && device.platform !== "mac" ? ComputerIcon : LaptopIcon;
 
   // Said only to somebody who sits at another computer: at this one there is nothing to tell apart.
-  const devicePill = AT_THE_COMPUTER ? null : (
+  const devicePill = AT_THE_COMPUTER ? (
+    isNew && isOwner ? <RunsOnMenu icon={DeviceIcon} /> : null
+  ) : (
     <DeviceMenu
       name={deviceName}
       icon={DeviceIcon}
