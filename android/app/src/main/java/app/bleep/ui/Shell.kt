@@ -6,11 +6,23 @@ package app.bleep.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.SideEffect
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.animate
@@ -19,17 +31,14 @@ import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -74,7 +83,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -82,7 +90,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -142,14 +149,28 @@ class Frame {
     /** Something is being written, so what belongs to a message shows around the box. */
     var writing by mutableStateOf(false)
 
-    /** The large name of a page: 0 in full, 1 gone into the header because the page was moved up. */
-    var shrunk by mutableFloatStateOf(0f)
+    /** The large name of the page that is open. Every page keeps its own, as it keeps how far it was moved. */
+    var title by mutableStateOf(Title())
+
+    /** Where the header has room for a name: how far from the left, and how wide. */
+    var nameAt by mutableFloatStateOf(0f)
+    var nameRoom by mutableIntStateOf(0)
 
     /** How much of a page's end lies under the box and the bar. */
     var covered by mutableIntStateOf(0)
 
     /** Asks the message box for the keyboard. */
     var write by mutableIntStateOf(0)
+}
+
+/** The large name over a page. [shrunk] is 0 in full, and 1 when it went into the header because the page was moved up. */
+@Stable
+class Title(at: Float = 0f) {
+    var shrunk by mutableFloatStateOf(at)
+
+    companion object {
+        val Saver = androidx.compose.runtime.saveable.Saver<Title, Float>({ if (it.shrunk > 0.5f) 1f else 0f }, { Title(it) })
+    }
 }
 
 val LocalFrame = staticCompositionLocalOf { Frame() }
@@ -242,7 +263,6 @@ fun BleepScreen(app: Hub) {
         frame.reading = false
         // Going somewhere is for looking around; a tap on the box brings the keyboard back.
         focus.clearFocus()
-        frame.shrunk = 0f
         // A call belongs to the chat it is in, and nobody should be heard after walking away from it.
         Call.now?.let { if (!it.place.sameAs(places.now)) it.finish() }
         if (frame.menu.open) frame.menu.set(false)
@@ -253,7 +273,14 @@ fun BleepScreen(app: Hub) {
             val wide = maxWidth >= 720.dp
             val menuWidth = if (wide) 340.dp else minOf(340.dp, maxWidth - 48.dp)
             val menuPx = with(LocalDensity.current) { menuWidth.toPx() }
-            val open = frame.menu.at.value
+            // Asked for only once when it begins and once when it is over. Where the menu is in between is a matter of drawing.
+            val inSight by remember { derivedStateOf { frame.menu.at.value > 0f } }
+            // Its rows are made ready before it is wanted, so that it comes at once.
+            var made by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                delay(900)
+                made = true
+            }
             val shut: () -> Unit = { scope.launch { frame.menu.set(false) } }
             val toggle: () -> Unit = {
                 keyboard?.hide()
@@ -287,51 +314,40 @@ fun BleepScreen(app: Hub) {
             }
             // Around both: what lies in front would otherwise take every touch meant for the menu.
             Box(Modifier.fillMaxSize().sideways(drag)) {
-                if (open > 0f) {
-                    Box(Modifier.width(menuWidth).fillMaxHeight().graphicsLayer { translationX = (open - 1f) * 48.dp.toPx(); alpha = 0.4f + 0.6f * open }) {
-                        SideMenu(home, places, onClose = shut)
-                    }
+                // Between a keyboard and a header nothing is left of a phone held sideways.
+                val density = LocalDensity.current
+                val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
+                val head = animateFloatAsState(if (isFlat && typing) 0f else 1f, spring(1f, 700f), label = "head")
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+                    Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head) }
+                    val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
+                    val headed by remember { derivedStateOf { head.value > 0f } }
+                    if (headed) Box(Modifier.graphicsLayer { alpha = head.value; translationY = (head.value - 1f) * size.height }) { Header(app, places, tabs, home, large, onMenu = toggle) }
+                    Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
                 }
-                Box(
-                    Modifier.fillMaxSize().graphicsLayer {
-                        translationX = open * menuPx
-                        val small = 1f - 0.07f * open
-                        scaleX = small
-                        scaleY = small
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                        clip = open > 0f
-                        shape = RoundedCornerShape((20 * open).dp)
-                    }.background(look.ground),
-                ) {
-                    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                        val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
-                        // Between a keyboard and a header nothing is left of a phone held sideways.
-                        val density = LocalDensity.current
-                        val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
-                        AnimatedVisibility(!(isFlat && typing), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Header(app, places, tabs, home, large, onMenu = toggle) }
-                        LargeName(large, frame)
-                        Box(
-                            Modifier.fillMaxSize().then(if (large != null) Modifier.nestedScroll(shrinking(frame)) else Modifier)
-                                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(look.page),
-                        ) {
-                            Pages(app, places, enabled = !app.stage.covered && open == 0f) { place -> PageBody(app, place, home) }
-                            Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
+                if (inSight) Box(
+                    Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.55f * frame.menu.at.value) }
+                        .pointerInput(Unit) { detectTapGestures { shut() } }
+                        .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
+                )
+                // Comes in over the page, which stays where it is.
+                if (made || inSight) Box(
+                    Modifier.width(menuWidth).fillMaxHeight().layout { item, room ->
+                        val sheet = item.measure(room)
+                        layout(sheet.width, sheet.height) {
+                            // Out of sight it is not there for a screen reader either.
+                            if (frame.menu.at.value > 0f) sheet.placeWithLayer(0, 0) { translationX = (frame.menu.at.value - 1f) * sheet.width }
                         }
-                    }
-                    if (open > 0f) {
-                        Box(
-                            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f * open))
-                                .pointerInput(Unit) { detectTapGestures { shut() } }
-                                .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
-                        )
-                    }
-                }
+                    }.clip(MENU).background(look.line).padding(end = 1.dp).clip(MENU).background(look.page).pointerInput(Unit) { detectTapGestures {} },
+                ) { SideMenu(home, places, onClose = shut) }
             }
             BackHandler(frame.menu.open) { shut() }
             BackHandler(app.stage.covered) { app.stage.back() }
         }
     }
 }
+
+private val MENU = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
 
 // --- Pages -------------------------------------------------------------------------------------------
 
@@ -340,12 +356,12 @@ private data class Shown(val place: Place, val at: Int) {
 }
 
 @Composable
-private fun Pages(app: Hub, places: Places, enabled: Boolean, page: @Composable (Place) -> Unit) {
+private fun Pages(app: Hub, places: Places, tabs: List<String>, enabled: Boolean, page: @Composable AnimatedVisibilityScope.(Place) -> Unit) {
     val now = Shown(places.now.copy(title = ""), places.at)
     val state = remember { SeekableTransitionState(now) }
     val scope = rememberCoroutineScope()
     val kept = rememberSaveableStateHolder()
-    val order by rememberUpdatedState(app.settings.value.tabs)
+    val bar by rememberUpdatedState(tabs)
     LaunchedEffect(now) { if (state.targetState != now || state.currentState != now) state.animateTo(now) }
     PredictiveBackHandler(enabled && places.canGoBack) { moves ->
         val back = Shown(places.list[places.at - 1].copy(title = ""), places.at - 1)
@@ -361,31 +377,69 @@ private fun Pages(app: Hub, places: Places, enabled: Boolean, page: @Composable 
     val calm = still
     rememberTransition(state, "pages").AnimatedContent(
         Modifier.fillMaxSize(),
-        transitionSpec = { move(calm, order) },
+        transitionSpec = { move(calm, bar) },
         contentKey = { it.key },
     ) { shown ->
-        kept.SaveableStateProvider(shown.key) {
-            Box(Modifier.fillMaxSize().background(look.page)) { page(shown.place) }
+        kept.SaveableStateProvider(shown.key) { page(shown.place) }
+    }
+}
+
+/**
+ * Pages lie on each other in the order they were opened, and only the upper one changes. Two that fade at once
+ * would let the dark ground through half way. What is opened out of a page comes from the side; pages next to
+ * each other, such as two tabs or two chats, simply change.
+ */
+private fun AnimatedContentTransitionScope<Shown>.move(calm: Boolean, tabs: List<String>): ContentTransform {
+    val from = initialState
+    val to = targetState
+    val back = to.at < from.at
+    val slide = spring<IntOffset>(1f, 480f, IntOffset(1, 1))
+    val beside = from.place.tab != to.place.tab && from.place.tab in tabs && to.place.tab in tabs || from.place.kind == to.place.kind && to.place.kind != Place.SETTINGS
+    val fade = if (calm) 120 else 170
+    val change = when {
+        calm || beside -> if (back) EnterTransition.None togetherWith fadeOut(tween(fade)) else fadeIn(tween(fade)) togetherWith fadeOut(snap(fade))
+        back -> (slideInHorizontally(slide) { -it / 4 } + fadeIn(tween(200), 0.6f)) togetherWith slideOutHorizontally(slide) { it }
+        else -> slideInHorizontally(slide) { it } togetherWith (slideOutHorizontally(slide) { -it / 4 } + fadeOut(tween(200), 0.6f))
+    }
+    change.targetContentZIndex = to.at.toFloat()
+    return change using SizeTransform(clip = false)
+}
+
+/**
+ * One page with its large name over it. Moving the page up takes the name along into the header. The page is as
+ * high as it will ever be from the start: it is only put elsewhere, never measured again on the way.
+ */
+@Composable
+private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home, head: State<Float>) {
+    val frame = LocalFrame.current
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val name = largeName(app, place, home, remote != null, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
+    val title = rememberSaveable(saver = Title.Saver) { Title() }
+    val chosen = transition.targetState == EnterExitState.Visible
+    if (chosen) SideEffect { frame.title = title }
+    var last by remember { mutableStateOf(name) }
+    if (name != null) last = name
+    val there = animateFloatAsState(if (name != null) 1f else 0f, spring(1f, 600f), label = "large")
+    val tall = LARGE * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val header = headerHeight()
+    Layout(
+        {
+            Box(Modifier.then(if (name != null) Modifier.nestedScroll(shrinking(title, tall)) else Modifier).clip(PAGE).background(look.page), propagateMinConstraints = true) { PageBody(app, place, home) }
+            last?.let { LargeName(it, title, there, chosen, header, tall, inHeader = nameGoesUp(app, place)) }
+        },
+        Modifier.fillMaxSize().background(look.ground),
+    ) { parts, room ->
+        val top = (header.toPx() * head.value).roundToInt()
+        val page = parts[0].measure(Constraints.fixed(room.maxWidth, (room.maxHeight - top).coerceAtLeast(0)))
+        val words = parts.getOrNull(1)?.measure(room.copy(minWidth = 0, minHeight = 0))
+        layout(room.maxWidth, room.maxHeight) {
+            page.placeWithLayer(0, top + (tall.toPx() * there.value * (1f - title.shrunk)).roundToInt())
+            words?.place(0, top)
         }
     }
 }
 
-private fun AnimatedContentTransitionScope<Shown>.move(calm: Boolean, tabs: List<String>): ContentTransform {
-    val from = initialState
-    val to = targetState
-    val slide = spring<IntOffset>(0.95f, 520f)
-    val plain = fadeIn(tween(120)) togetherWith fadeOut(tween(90))
-    val change = when {
-        calm -> plain
-        from.place.kind == Place.START && to.place.kind == Place.START -> {
-            val side = if (tabs.indexOf(to.place.tab) >= tabs.indexOf(from.place.tab)) 1 else -1
-            (slideInHorizontally(slide) { side * it / 8 } + fadeIn(tween(160))) togetherWith (slideOutHorizontally(slide) { -side * it / 8 } + fadeOut(tween(90)))
-        }
-        to.at < from.at -> ((slideInHorizontally(slide) { -it / 4 } + fadeIn(tween(200), 0.6f)) togetherWith slideOutHorizontally(slide) { it }).apply { targetContentZIndex = -1f }
-        else -> slideInHorizontally(slide) { it } togetherWith (slideOutHorizontally(slide) { -it / 4 } + fadeOut(tween(200), 0.6f))
-    }
-    return change using SizeTransform(clip = false)
-}
+private val PAGE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
 @Composable
 private fun PageBody(app: Hub, place: Place, home: Home) {
@@ -449,33 +503,58 @@ private fun largeName(app: Hub, place: Place, home: Home, linked: Boolean, compu
 
 private val LARGE = 54.dp
 
+/** Whether the header has room for the page's name. How a computer stands is worth more when something is not right. */
 @Composable
-private fun LargeName(name: String?, frame: Frame) {
-    var last by remember { mutableStateOf(name) }
-    if (name != null) last = name
-    val there by animateFloatAsState(if (name != null) 1f else 0f, spring(0.95f, 600f), label = "large")
-    val grown = LARGE * LocalDensity.current.fontScale.coerceAtLeast(1f)
-    Box(
-        Modifier.fillMaxWidth().clipToBounds().layout { item, room ->
-            val placed = item.measure(room)
-            val tall = grown.toPx() * there * (1f - frame.shrunk)
-            layout(placed.width, tall.roundToInt()) { placed.place(0, (tall - grown.toPx()).roundToInt()) }
-        }.height(grown).graphicsLayer { alpha = (there * (1f - frame.shrunk * 1.6f)).coerceIn(0f, 1f) }.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
-        Alignment.BottomStart,
-    ) { Words(last.orEmpty(), Modifier.semantics { heading() }, Type.big, lines = 1) }
+private fun nameGoesUp(app: Hub, place: Place) =
+    place.kind == Place.SETTINGS || place.tab == Tabs.MODELS || app.remote.collectAsStateWithLifecycle().value == null || reachNow() == Reach.HERE
+
+/**
+ * One and the same word all the way: large over the page, and on its way up it gets smaller and goes to its place
+ * beside the buttons. Letters that are set for moving keep their shape and distance at every size in between.
+ */
+@Composable
+private fun LargeName(name: String, title: Title, there: State<Float>, chosen: Boolean, header: Dp, tall: Dp, inHeader: Boolean) {
+    val frame = LocalFrame.current
+    val small = Type.title.fontSize.value / Type.big.fontSize.value
+    // In the header there is only one name at a time, also while pages change.
+    val alone = animateFloatAsState(if (chosen) 1f else 0f, tween(if (chosen) 160 else 80), label = "alone")
+    val room = with(LocalDensity.current) { if (inHeader && frame.nameRoom > 0) (frame.nameRoom / small).toDp() else Dp.Infinity }
+    Words(
+        name,
+        Modifier.semantics { heading() }.graphicsLayer {
+            val up = title.shrunk
+            transformOrigin = TransformOrigin(0f, 0.5f)
+            if (inHeader) {
+                // Sideways it hurries, to be past the button before it is as high as that.
+                val aside = 1f - (1f - up) * (1f - up)
+                val size = 1f + (small - 1f) * up
+                scaleX = size
+                scaleY = size
+                translationX = 20.dp.toPx() + (frame.nameAt - 20.dp.toPx()) * aside
+                alpha = there.value * (1f + (alone.value - 1f) * up)
+            } else {
+                translationX = 20.dp.toPx()
+                alpha = there.value * (1f - up * 1.6f).coerceIn(0f, 1f)
+            }
+            // Its middle goes from the middle of its own line to that of the header.
+            val low = tall.toPx() - 10.dp.toPx() - Type.big.lineHeight.toPx() / 2
+            translationY = low + (-header.toPx() / 2 - low) * up - this.size.height / 2
+        }.padding(end = 40.dp).widthIn(max = room),
+        Type.big.copy(textMotion = TextMotion.Animated), lines = 1,
+    )
 }
 
 /** Moving the page up first takes the large name away; it comes back at the very top. */
 @Composable
-private fun shrinking(frame: Frame): NestedScrollConnection {
-    val tall = with(LocalDensity.current) { LARGE.toPx() }
-    return remember(frame, tall) {
+private fun shrinking(title: Title, high: Dp): NestedScrollConnection {
+    val tall = with(LocalDensity.current) { high.toPx() }
+    return remember(title, tall) {
         object : NestedScrollConnection {
             fun move(by: Float): Offset {
-                val before = frame.shrunk
+                val before = title.shrunk
                 val next = (before - by / tall).coerceIn(0f, 1f)
                 if (next == before) return Offset.Zero
-                frame.shrunk = next
+                title.shrunk = next
                 return Offset(0f, (before - next) * tall)
             }
 
@@ -484,8 +563,8 @@ private fun shrinking(frame: Frame): NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = if (available.y > 0) move(available.y) else Offset.Zero
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                val at = frame.shrunk
-                if (at > 0f && at < 1f) animate(at, if (at > 0.5f) 1f else 0f, animationSpec = spring(1f, 500f)) { now, _ -> frame.shrunk = now }
+                val at = title.shrunk
+                if (at > 0f && at < 1f) animate(at, if (at > 0.5f) 1f else 0f, animationSpec = spring(1f, 500f, 0.001f)) { now, _ -> title.shrunk = now }
                 return Velocity.Zero
             }
         }
@@ -512,7 +591,17 @@ private fun Header(app: Hub, places: Places, tabs: List<String>, home: Home, lar
             Sliding(inside && (!chat || places.canGoBack)) { Arrow(app, places, forward = false) { again = it } }
         }
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f)) { HeaderTitle(app, places.now, home, large) }
+        val frame = LocalFrame.current
+        val calm = still
+        // What stands there changes with the page: it comes up quickly instead of jumping.
+        val fresh = remember(places.now.copy(title = "")) { Animatable(if (calm) 1f else 0f) }
+        LaunchedEffect(fresh) { fresh.animateTo(1f, tween(180)) }
+        Box(
+            Modifier.weight(1f).onPlaced {
+                frame.nameAt = it.positionInRoot().x
+                frame.nameRoom = it.size.width
+            }.graphicsLayer { alpha = fresh.value },
+        ) { HeaderTitle(app, places.now, home, large) }
         Pill(Modifier.padding(start = 8.dp)) {
             Sliding(places.canGoForward) { Arrow(app, places, forward = true) { again = it } }
             HeaderActions(app, places.now, home)
@@ -622,7 +711,6 @@ private fun headerHeight(): Dp = with(LocalDensity.current) { maxOf(66.dp, Type.
 
 @Composable
 private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
-    val frame = LocalFrame.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val reach = reachNow()
     val name = remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()
@@ -636,9 +724,9 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
     }
     val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }
     when {
-        // How the computer stands is only worth a word when something is not right.
-        large != null && reach != Reach.HERE && remote != null && place.kind != Place.SETTINGS && place.tab != Tabs.MODELS -> TwoLines(name, state, reach, open)
-        large != null -> Box(Modifier.graphicsLayer { alpha = ((frame.shrunk - 0.5f) * 2f).coerceIn(0f, 1f) }) { TwoLines(large, null) }
+        large != null && !nameGoesUp(app, place) -> TwoLines(name, state, reach, open)
+        // The page's own name comes up here.
+        large != null -> {}
         place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(app, place.id))
         place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reachOf(place.id) == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
@@ -712,7 +800,8 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     val barWanted = place.kind != Place.SETTINGS && call == null && !typing && !(frame.reading && place.kind == Place.CHAT) &&
         // Held sideways a phone has little height, and all of it is for reading.
         !((settings.roomyChats || flat) && place.kind == Place.CHAT)
-    val bar by animateFloatAsState(if (barWanted) 1f else 0f, spring(0.95f, 700f), label = "bar")
+    val bar = animateFloatAsState(if (barWanted) 1f else 0f, spring(1f, 700f), label = "bar")
+    val barThere by remember { derivedStateOf { bar.value > 0f } }
     val page = look.page
     val glow = look.glow
     Column(
@@ -734,8 +823,8 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
             // Held sideways there is width to spare and no height: the tabs stand beside the box.
             Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), Arrangement.Center, Alignment.Bottom) {
                 val room = 68.dp * tabs.size
-                if (bar > 0f) TabBar(app, tabs, place, Modifier.padding(bottom = 5.dp).width(room * bar).graphicsLayer { alpha = bar })
-                if (box || images) Column(Modifier.padding(start = 12.dp * bar).weight(1f, fill = false).widthIn(max = 720.dp)) {
+                if (barThere) TabBar(app, tabs, place, Modifier.padding(bottom = 5.dp).width(room * bar.value).graphicsLayer { alpha = bar.value })
+                if (box || images) Column(Modifier.padding(start = 12.dp * bar.value).weight(1f, fill = false).widthIn(max = 720.dp)) {
                     NeedsYou(app, place, home)
                     if (box) ChatBox(app, place, home) else ImageBox(app)
                 }
@@ -747,9 +836,14 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
                 images -> ImageBox(app)
             }
         }
-        if (!flat) Box(Modifier.fillMaxWidth().height(66.dp * bar + 10.dp * (1f - bar)).graphicsLayer { alpha = bar }) {
-            if (bar > 0f) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).padding(start = 28.dp, end = 28.dp, top = 14.dp).offset { IntOffset(0, ((1f - bar) * 24.dp.toPx()).roundToInt()) })
-        }
+        if (!flat) Box(
+            Modifier.fillMaxWidth().layout { item, room ->
+                val row = item.measure(room.copy(minHeight = 0))
+                layout(row.width, (10.dp.toPx() + 56.dp.toPx() * bar.value).roundToInt()) {
+                    row.placeWithLayer(0, 0) { alpha = bar.value; translationY = (1f - bar.value) * 24.dp.toPx() }
+                }
+            },
+        ) { if (barThere) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).padding(start = 28.dp, end = 28.dp, top = 14.dp)) }
     }
 }
 
@@ -798,9 +892,10 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     val chosen = tabs.indexOf(place.tab).coerceAtLeast(0)
     val box = remember { Animatable(chosen.toFloat()) }
     var held by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (held) 1f else 0f, spring(0.8f, 600f), label = "lift")
+    val lift = animateFloatAsState(if (held) 1f else 0f, spring(0.8f, 600f), label = "lift")
+    val lifted by remember { derivedStateOf { lift.value > 0.02f } }
     LaunchedEffect(chosen, tabs.size, held) { if (!held) box.animateTo(chosen.toFloat(), spring(0.78f, 420f)) }
-    val near = box.value.roundToInt().coerceIn(tabs.indices)
+    val near by remember(tabs.size) { derivedStateOf { box.value.roundToInt().coerceIn(tabs.indices) } }
     val choose by rememberUpdatedState { i: Int ->
         val tab = tabs[i]
         if (tab == place.tab && place.kind == Place.START) frame.write++ else app.openTab(tab)
@@ -846,7 +941,6 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
         },
     ) {
         tabs.forEachIndexed { i, tab ->
-            val close = (1f - abs(box.value - i)).coerceIn(0f, 1f)
             val name = tabName(tab)
             Box(
                 Modifier.weight(1f).fillMaxHeight().semantics {
@@ -858,12 +952,12 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 Alignment.Center,
             ) {
                 // The sign fills as the box arrives. While a finger slides along the bar, the name stands above it.
-                TabSign(tab, close)
-                if (i == near && lift > 0.02f) Words(
+                TabSign(tab) { (1f - abs(box.value - i)).coerceIn(0f, 1f) }
+                if (i == near && lifted) Words(
                     name, Modifier.graphicsLayer {
                         translationX = (box.value - i) * slot
-                        translationY = -lift * with(density) { 50.dp.toPx() }
-                        alpha = lift.coerceIn(0f, 1f)
+                        translationY = -lift.value * with(density) { 50.dp.toPx() }
+                        alpha = lift.value.coerceIn(0f, 1f)
                     }, Type.tab,
                 )
             }
@@ -872,21 +966,19 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
 }
 
 @Composable
-private fun TabSign(tab: String, chosen: Float) = Box(Modifier.size(24.dp)) {
-    if (chosen < 1f) Sign(tabIcon(tab), Modifier.graphicsLayer { alpha = 1f - chosen }, look.soft, 24.dp)
-    if (chosen > 0f) {
-        val (whole, cut) = when (tab) {
-            Tabs.CODE -> Icons.CodeOn to Icons.CodeCut
-            Tabs.IMAGES -> Icons.ImagesOn to Icons.ImagesCut
-            Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
-            Tabs.TASKS -> Icons.ClockOn to Icons.ClockCut
-            Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
-            Tabs.MODELS -> Icons.BoxOn to Icons.BoxCut
-            else -> Icons.ChatOn to Icons.ChatCut
-        }
-        Box(Modifier.graphicsLayer { alpha = chosen }) {
-            Sign(whole, size = 24.dp)
-            Sign(cut, color = look.raised, size = 24.dp)
-        }
+private fun TabSign(tab: String, chosen: () -> Float) = Box(Modifier.size(24.dp)) {
+    Sign(tabIcon(tab), Modifier.graphicsLayer { alpha = 1f - chosen() }, look.soft, 24.dp)
+    val (whole, cut) = when (tab) {
+        Tabs.CODE -> Icons.CodeOn to Icons.CodeCut
+        Tabs.IMAGES -> Icons.ImagesOn to Icons.ImagesCut
+        Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
+        Tabs.TASKS -> Icons.ClockOn to Icons.ClockCut
+        Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
+        Tabs.MODELS -> Icons.BoxOn to Icons.BoxCut
+        else -> Icons.ChatOn to Icons.ChatCut
+    }
+    Box(Modifier.graphicsLayer { alpha = chosen() }) {
+        Sign(whole, size = 24.dp)
+        Sign(cut, color = look.raised, size = 24.dp)
     }
 }

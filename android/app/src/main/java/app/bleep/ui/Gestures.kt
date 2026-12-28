@@ -86,11 +86,12 @@ fun Modifier.sideways(target: Sideways, enabled: Boolean = true): Modifier = com
 /** Something that is open, closed or in between under a finger. 0 is closed and 1 is open. */
 @Stable
 class Slide {
-    val at = Animatable(0f)
+    // Never past its end, however hard it was thrown: a gap would open at the edge of the screen.
+    val at = Animatable(0f).apply { updateBounds(0f, 1f) }
     val open get() = at.targetValue > 0.5f
 
     suspend fun set(open: Boolean, speed: Float = 0f) {
-        at.animateTo(if (open) 1f else 0f, spring(0.92f, 420f), speed)
+        at.animateTo(if (open) 1f else 0f, spring(1f, 480f, 0.0005f), speed)
     }
 
     /** Where the finger has it. The picture follows a moment later, too late to ask it when a flick ends. */
