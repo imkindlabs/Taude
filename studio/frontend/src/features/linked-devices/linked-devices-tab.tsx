@@ -19,7 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Spinner } from "@/components/ui/spinner";
 import { ComputersSection } from "@/features/computers/computers-section";
+import { GuestAsks, useNear } from "@/features/computers/near-parts";
 import { SettingsRow } from "@/features/settings/components/settings-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
@@ -39,6 +41,7 @@ import {
   removeDevice,
   switchLine,
 } from "./api";
+import { LevelChoice } from "./level-choice";
 import { LEVELS, seenText, timeLeft } from "./words";
 
 const POLL_MS = 5_000;
@@ -65,33 +68,6 @@ function State({ on, waiting, text }: { on: boolean; waiting?: boolean; text: st
   );
 }
 
-function LevelChoice({ level, onChange }: { level: Level; onChange: (level: Level) => void }) {
-  return (
-    <div role="radiogroup" aria-label="What this device may do" className="grid gap-2 sm:grid-cols-3">
-      {LEVELS.map((option) => {
-        const chosen = option.id === level;
-        return (
-          // biome-ignore lint/a11y/useSemanticElements: a boxed radio with two lines of text
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={chosen}
-            onClick={() => onChange(option.id)}
-            className={cn(
-              "flex flex-col gap-1 rounded-[10px] border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-              chosen ? "border-switched-on" : "hover:bg-accent",
-            )}
-          >
-            <span className={cn("font-medium text-sm", chosen && "text-switched-on")}>{option.name}</span>
-            <span className="text-muted-foreground text-xs leading-snug">{option.text}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function Code({ code, left, onNew }: { code: LinkCode; left: number; onNew: () => void }) {
   const { copied, copy } = useCopyFeedback(1800);
   const over = left <= 0;
@@ -111,9 +87,8 @@ function Code({ code, left, onNew }: { code: LinkCode; left: number; onNew: () =
         ) : (
           <>
             <ol className="flex list-decimal flex-col gap-1 pl-4 text-sm">
-              <li>Open Bleep on your phone.</li>
-              <li>Tap Link a computer.</li>
-              <li>Point the camera at this code, or type it in.</li>
+              <li>Open Bleep on your phone and go to Computer.</li>
+              <li>Tap Scan a code and point the camera here, or type it in.</li>
             </ol>
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded-md bg-muted px-3 py-2 font-mono text-sm tracking-wider">{code.code}</code>
@@ -131,8 +106,20 @@ function Code({ code, left, onNew }: { code: LinkCode; left: number; onNew: () =
   );
 }
 
-function AddDevice({ onLinked }: { onLinked: () => void }) {
-  const [level, setLevel] = useState<Level>("chat");
+/** A phone on the same Wi-Fi finds this computer while this is in sight. A code works from anywhere. */
+function AddDevice({ on, busy, name, onSwitchOn, onLinked }: {
+  on: boolean;
+  busy: boolean;
+  name: string;
+  onSwitchOn: () => void;
+  onLinked: () => void;
+}) {
+  const { guest, error: nearError, run } = useNear(on);
+  const letIn = guest?.state === "done" ? guest.session : null;
+  useEffect(() => {
+    if (letIn) onLinked();
+  }, [letIn, onLinked]);
+  const [level, setLevel] = useState<Level>("full");
   const [code, setCode] = useState<LinkCode | null>(null);
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -149,11 +136,13 @@ function AddDevice({ onLinked }: { onLinked: () => void }) {
       setNow(Date.now());
       setUntil(Date.now() + made.seconds * 1000);
       setCode(made);
+      // Showing a code also lets devices connect.
+      onLinked();
     } catch (problem) {
       setCode(null);
       setError(problem instanceof Error ? problem.message : String(problem));
     }
-  }, []);
+  }, [onLinked]);
 
   // A code must not stay usable after the page that shows it is gone.
   useEffect(
@@ -162,6 +151,17 @@ function AddDevice({ onLinked }: { onLinked: () => void }) {
     },
     [],
   );
+
+  // Nor after nobody can connect any more.
+  const wasOn = useRef(on);
+  useEffect(() => {
+    if (wasOn.current && !on && showing.current) {
+      showing.current = false;
+      setCode(null);
+      void closeCode().catch(() => undefined);
+    }
+    wasOn.current = on;
+  }, [on]);
 
   useEffect(() => {
     if (!code) return;
@@ -188,21 +188,47 @@ function AddDevice({ onLinked }: { onLinked: () => void }) {
     };
   }, [code, onLinked]);
 
+  if (guest) {
+    return (
+      <div className="py-3">
+        <GuestAsks key={guest.session} guest={guest} error={nearError} run={run} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 py-3">
-      <LevelChoice
-        level={level}
-        onChange={(next) => {
-          setLevel(next);
-          if (code) void show(next);
-        }}
-      />
+      <div className="flex min-h-14 items-center gap-3 rounded-[10px] border px-4 py-3">
+        {on ? (
+          <>
+            <Spinner className="size-4 shrink-0 text-muted-foreground" />
+            <p className="text-sm">
+              Open Bleep on your phone and go to Computer. On this Wi-Fi it finds {name || "this computer"} by itself.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="min-w-0 flex-1 text-sm">A phone on this Wi-Fi can find this computer by itself.</p>
+            <Button type="button" variant="dark" size="sm" disabled={busy} onClick={onSwitchOn}>
+              Let it connect
+            </Button>
+          </>
+        )}
+      </div>
       {code ? (
-        <Code code={code} left={(until - now) / 1000} onNew={() => void show(level)} />
+        <>
+          <LevelChoice
+            level={level}
+            onChange={(next) => {
+              setLevel(next);
+              void show(next);
+            }}
+          />
+          <Code code={code} left={(until - now) / 1000} onNew={() => void show(level)} />
+        </>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={() => void show(level)}>
-            Show a code
+          <Button type="button" variant="outline" size="sm" onClick={() => void show(level)}>
+            Show a code instead
           </Button>
           {came ? (
             <output className="flex items-center gap-1.5 text-sm text-switched-on">
@@ -411,9 +437,15 @@ export function LinkedDevicesTab(): ReactElement {
 
       <SettingsSection
         title="Add a phone"
-        description="Choose what it may do. No device can switch off the folder lock, read your keys or link others."
+        description="You choose what it may do. No device can switch off the folder lock, read your keys or link others."
       >
-        <AddDevice onLinked={refresh} />
+        <AddDevice
+          on={on && line?.wifi.state === "on"}
+          busy={busy || !line}
+          name={line?.computer ?? ""}
+          onSwitchOn={() => change({ on: true })}
+          onLinked={refresh}
+        />
       </SettingsSection>
 
       <SettingsSection title="Your devices" description="These may use this computer.">

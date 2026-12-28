@@ -128,5 +128,6 @@ export const lookNear = () => call<Near>("/near");
 export const closeNear = () => call<null>("/near", "DELETE");
 export const askNear = (id: string) => call<Near>("/near/ask", "POST", { id });
 export const sayNearSame = (same: boolean) => call<Near>("/near/same", "POST", { same });
-export const allowNear = (session: string, allow: boolean) =>
-  call<Near>("/near/allow", "POST", { session, allow });
+/** *level* is what a phone may do. A computer gets everything or nothing. */
+export const allowNear = (session: string, allow: boolean, level?: "watch" | "chat" | "full") =>
+  call<Near>("/near/allow", "POST", { session, allow, ...(level ? { level } : {}) });

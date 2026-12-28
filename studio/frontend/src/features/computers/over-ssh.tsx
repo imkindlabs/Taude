@@ -104,7 +104,7 @@ function Typed({ question, say, onStop }: { question: SshQuestion; say: Say; onS
           </label>
         ) : null}
         <div className="flex gap-2">
-          <Button type="submit" disabled={!value}>
+          <Button type="submit" variant="dark" disabled={!value}>
             {t("computers.ssh.next")}
           </Button>
           <Button type="button" variant="outline" onClick={kind === "phrase" ? () => say({}) : onStop}>
@@ -146,7 +146,7 @@ function Codes({ question, say, onStop }: { question: SshQuestion; say: Say; onS
           </label>
         ))}
         <div className="flex gap-2">
-          <Button type="submit">{t("computers.ssh.next")}</Button>
+          <Button type="submit" variant="dark">{t("computers.ssh.next")}</Button>
           <Button type="button" variant="outline" onClick={onStop}>
             {t("computers.cancel")}
           </Button>
@@ -168,7 +168,7 @@ function Question({ question, say, onStop }: { question: SshQuestion; say: Say; 
           {question.type?.toUpperCase()} {question.fingerprint}
         </code>
         <div className="flex gap-2">
-          <Button type="button" autoFocus={true} onClick={() => say({ yes: true })}>
+          <Button type="button" variant="dark" autoFocus={true} onClick={() => say({ yes: true })}>
             {t("computers.ssh.hostYes")}
           </Button>
           <Button type="button" variant="outline" onClick={onStop}>
@@ -184,7 +184,7 @@ function Question({ question, say, onStop }: { question: SshQuestion; say: Say; 
       <Ask title={t("computers.ssh.setup")} text={t("computers.ssh.setupText")}>
         <p className="select-text text-muted-foreground text-xs">{found.filter(Boolean).join(" · ")}</p>
         <div className="flex gap-2">
-          <Button type="button" autoFocus={true} onClick={() => say({ yes: true })}>
+          <Button type="button" variant="dark" autoFocus={true} onClick={() => say({ yes: true })}>
             {t("computers.ssh.setupYes")}
           </Button>
           <Button type="button" variant="outline" onClick={onStop}>
@@ -351,7 +351,7 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
   }
   if (computer) {
     return (
-      <Button type="button" onClick={() => start({ computer })}>
+      <Button type="button" variant="dark" onClick={() => start({ computer })}>
         {t("computers.away.signIn")}
       </Button>
     );
@@ -380,7 +380,7 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
             placeholder={t("computers.ssh.placeholder")}
             onChange={(event) => setAddress(event.target.value)}
           />
-          <Button type="submit" disabled={!address.trim()}>
+          <Button type="submit" variant="dark" disabled={!address.trim()}>
             {t("computers.near.connect")}
           </Button>
         </div>

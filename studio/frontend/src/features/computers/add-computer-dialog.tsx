@@ -4,7 +4,7 @@
 import "@/i18n/en/surfaces";
 import { ComputerIcon, LaptopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -16,54 +16,12 @@ import { type TranslationKey, useT } from "@/i18n";
 import { workOn } from "@/lib/far-computer";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { cn } from "@/lib/utils";
-import {
-  type Near, allowNear, askNear, closeNear, linkByAddress, linkComputer, lookNear, sayNearSame,
-} from "./api";
+import { askNear, linkByAddress, linkComputer, sayNearSame } from "./api";
+import { BOX, GuestAsks, NearNumber, Problem, useNear, useProblem } from "./near-parts";
 import { OverSsh } from "./over-ssh";
 import { refreshComputers, useComputersStore } from "./store";
 
 const LOOK_MS = 1_000;
-const BOX = "rounded-[10px] border";
-
-const PROBLEMS: Record<string, TranslationKey> = {
-  bad_link: "computers.problem.badLink",
-  wrong_code: "computers.problem.wrongCode",
-  phone_code: "computers.problem.phoneCode",
-  unreachable: "computers.problem.unreachable",
-  no_network: "computers.problem.noNetwork",
-  busy: "computers.problem.busy",
-  refused: "computers.problem.refused",
-  gone: "computers.problem.gone",
-  wrong: "computers.problem.wrong",
-  bad: "computers.problem.gone",
-};
-
-export function useProblem(): (problem: unknown) => string {
-  const t = useT();
-  return (problem) => {
-    const code = problem instanceof Error ? problem.message : String(problem);
-    return t(PROBLEMS[code] ?? "computers.problem.failed");
-  };
-}
-
-/** Three and three, as people read a number out loud. */
-const spoken = (number: string) => `${number.slice(0, 3)} ${number.slice(3)}`;
-
-function Number({ value }: { value: string }) {
-  return (
-    <output className="select-text font-medium text-3xl tabular-nums tracking-[0.12em]" aria-live="polite">
-      {spoken(value)}
-    </output>
-  );
-}
-
-export function Problem({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="text-destructive text-sm">
-      {children}
-    </p>
-  );
-}
 
 export function Added({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
   const t = useT();
@@ -74,7 +32,7 @@ export function Added({ id, name, onClose }: { id: string; name: string; onClose
       <Button type="button" variant="outline" size="sm" onClick={onClose}>
         {t("computers.add.stay")}
       </Button>
-      <Button type="button" size="sm" onClick={() => workOn({ id, name })}>
+      <Button type="button" variant="dark" size="sm" onClick={() => workOn({ id, name })}>
         {t("computers.add.open")}
       </Button>
     </div>
@@ -84,75 +42,21 @@ export function Added({ id, name, onClose }: { id: string; name: string; onClose
 function Nearby({ onAdded }: { onAdded: (id: string, name: string) => void }) {
   const t = useT();
   const problem = useProblem();
-  const [near, setNear] = useState<Near | null>(null);
-  const [error, setError] = useState("");
-  const done = useRef(false);
-  const added = useRef(onAdded);
-  added.current = onAdded;
-
-  const take = useCallback((next: Near) => {
-    setNear(next);
-    if (next.host?.state === "done" && next.host.computer && !done.current) {
-      done.current = true;
-      added.current(next.host.computer, next.host.name);
-    }
-  }, []);
-
-  useEffect(() => {
-    let over = false;
-    let timer = 0;
-    const look = async () => {
-      await lookNear().then((next) => !over && take(next), () => undefined);
-      if (!over) timer = window.setTimeout(look, LOOK_MS);
-    };
-    void look();
-    return () => {
-      over = true;
-      window.clearTimeout(timer);
-      void closeNear().catch(() => undefined);
-    };
-  }, [take]);
-
-  const run = (work: Promise<Near>) => {
-    setError("");
-    work.then(take, (failed) => setError(problem(failed)));
-  };
-
-  const guest = near?.guest;
-  if (guest && (guest.state === "shown" || guest.state === "allowed" || guest.state === "done")) {
-    return (
-      <div className={cn(BOX, "flex flex-col items-start gap-3 p-4")}>
-        <p className="font-medium text-sm">{t("computers.near.asks", { name: guest.name })}</p>
-        <Number value={guest.number} />
-        {guest.state === "shown" ? (
-          <>
-            <p className="text-muted-foreground text-sm">{t("computers.near.asksText", { name: guest.name })}</p>
-            <div className="flex gap-2">
-              <Button type="button" onClick={() => run(allowNear(guest.session, true))}>
-                {t("computers.near.allow")}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => run(allowNear(guest.session, false))}>
-                {t("computers.near.refuse")}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <p className="flex items-center gap-2 text-sm text-switched-on">
-            <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-4" />
-            {t(guest.state === "done" ? "computers.near.letIn" : "computers.near.nowThere", { name: guest.name })}
-          </p>
-        )}
-        {error ? <Problem>{error}</Problem> : null}
-      </div>
-    );
-  }
-
+  const { near, guest, error, run } = useNear(true);
   const host = near?.host;
+  const added = host?.state === "done" ? host.computer : null;
+  const name = host?.name ?? "";
+  useEffect(() => {
+    if (added) onAdded(added, name);
+  }, [added, name, onAdded]);
+
+  if (guest) return <GuestAsks key={guest.session} guest={guest} error={error} run={run} />;
+
   if (host && (host.state === "waiting" || host.state === "allowed" || host.state === "asking")) {
     return (
       <div className={cn(BOX, "flex flex-col items-start gap-3 p-4")}>
         <p className="font-medium text-sm">{t("computers.near.compare", { name: host.name })}</p>
-        {host.number ? <Number value={host.number} /> : <Spinner className="size-5" />}
+        {host.number ? <NearNumber value={host.number} /> : <Spinner className="size-5" />}
         <p className="text-muted-foreground text-sm">
           {t(
             host.state === "allowed" && !host.same
@@ -164,7 +68,7 @@ function Nearby({ onAdded }: { onAdded: (id: string, name: string) => void }) {
           )}
         </p>
         <div className="flex gap-2">
-          <Button type="button" disabled={!host.number || host.same} onClick={() => run(sayNearSame(true))}>
+          <Button type="button" variant="dark" disabled={!host.number || host.same} onClick={() => run(sayNearSame(true))}>
             {host.same ? <Spinner className="size-4" /> : null}
             {t("computers.near.same")}
           </Button>
@@ -194,7 +98,7 @@ function Nearby({ onAdded }: { onAdded: (id: string, name: string) => void }) {
                   className="size-5 text-muted-foreground"
                 />
                 <span className="min-w-0 flex-1 truncate font-medium text-sm">{one.name}</span>
-                <Button type="button" size="sm" onClick={() => run(askNear(one.id))}>
+                <Button type="button" variant="dark" size="sm" onClick={() => run(askNear(one.id))}>
                   {t("computers.near.connect")}
                 </Button>
               </li>
@@ -298,7 +202,7 @@ function ByCode({ onAdded }: { onAdded: (id: string, name: string) => void }) {
             placeholder={t("computers.code.placeholder")}
             onChange={(event) => setText(event.target.value)}
           />
-          <Button type="submit" disabled={busy || !text.trim() || (needsAddress && !address.trim())}>
+          <Button type="submit" variant="dark" disabled={busy || !text.trim() || (needsAddress && !address.trim())}>
             {busy ? <Spinner className="size-4" /> : null}
             {t("computers.code.add")}
           </Button>

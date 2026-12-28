@@ -8083,6 +8083,7 @@ export const en = {
       same: "It's the same",
       asks: "{name} wants to use this computer",
       asksText: "Allow it only if {name} shows the same number. It can then use everything in Bleep here: chats, files, models and settings, also after a restart. Take it back any time in Settings.",
+      asksPhoneText: "Allow it only if {name} shows the same number. You can change what it may do, or remove it, any time.",
       allow: "Allow",
       refuse: "Don't allow",
       nowThere: "Allowed. Now confirm the number on {name}.",
