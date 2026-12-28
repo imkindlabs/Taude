@@ -64,7 +64,9 @@ export function RunsOnItems() {
                 ? t("computers.looking")
                 : state === "not_linked"
                   ? t("computers.notLinked")
-                  : away
+                  : state === "sign_in"
+                    ? t("computers.signIn")
+                    : away
                     ? t("computers.unreachable")
                     : computer.ssh
                       ? t("computers.overSsh")

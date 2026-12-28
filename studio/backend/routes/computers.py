@@ -37,7 +37,8 @@ router = APIRouter()
 
 def _shown(row: dict, state: Optional[str] = None) -> dict:
     return {
-        "id": row["id"], "name": row["name"], "platform": row["platform"], "ssh": row["ssh"],
+        "id": row["id"], "name": row["name"], "platform": row["platform"],
+        "ssh": {"host": row["ssh"]["host"]} if row["ssh"] else None,
         "createdAt": row["createdAt"], "lastSeenAt": row["lastSeenAt"], "state": state,
     }
 
@@ -141,22 +142,99 @@ async def near_allow(
         raise HTTPException(status_code = 409, detail = str(problem)) from None
 
 
+# --- One that is reached over SSH ----------------------------------------------------------------
+
+
+@router.get("/ssh")
+async def ssh_places(_owner: str = Depends(_owner_at_the_computer)) -> dict:
+    """The names this computer's own SSH settings know, and what is going on at the moment."""
+    from core.computers import ssh
+
+    if not ssh.available():
+        return {"available": False, "hosts": [], "session": None}
+    from core.computers import ssh_session
+
+    now = ssh_session.current
+    return {
+        "available": True, "hosts": await asyncio.to_thread(ssh.hosts),
+        "session": now.view() if now is not None else None,
+    }
+
+
+class SshRequest(_Body):
+    # A new one, or one from the list that wants to be signed in to again.
+    address: Optional[Annotated[str, Field(max_length = 300)]] = None
+    computer: Optional[Id] = None
+
+
+@router.post("/ssh")
+async def ssh_start(body: SshRequest, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    from core.computers import ssh, ssh_session
+
+    if body.computer:
+        row = await asyncio.to_thread(computers_db.get, body.computer)
+        if row is None or not row["ssh"]:
+            raise HTTPException(status_code = 404, detail = "gone")
+        place = {name: value for name, value in row["ssh"].items() if name != "there"}
+    else:
+        try:
+            place = ssh.place_of(body.address or "")
+        except ssh.Failed as problem:
+            raise HTTPException(status_code = 400, detail = problem.code) from None
+    return (await ssh_session.start(place, keep, body.computer)).view()
+
+
+class SshAnswer(_Body):
+    question: int
+    yes: StrictBool = False
+    value: Optional[str] = Field(default = None, max_length = 2000, repr = False)
+    values: Optional[list[Annotated[str, Field(max_length = 500)]]] = Field(default = None, max_length = 6, repr = False)
+    # Leave a key there, so that the password is not asked for again.
+    key: StrictBool = False
+
+
+@router.post("/ssh/answer")
+async def ssh_answer(body: SshAnswer, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    from core.computers import ssh_session
+
+    now = ssh_session.current
+    said = {"yes": body.yes, "value": body.value, "values": body.values, "key": body.key}
+    if now is None or not now.answer(body.question, said):
+        raise HTTPException(status_code = 409, detail = "gone")
+    await asyncio.sleep(0)
+    return now.view()
+
+
+@router.delete("/ssh", status_code = 204)
+async def ssh_stop(_owner: str = Depends(_owner_at_the_computer)) -> Response:
+    from core.computers import ssh_session
+
+    await ssh_session.stop()
+    return Response(status_code = 204)
+
+
 # --- One of them ---------------------------------------------------------------------------------
 
 
-async def _state(computer_id: str) -> str:
+async def _state(computer_id: str, wake: bool) -> str:
     computer = await line.get(computer_id)
     if computer is None:
         return "gone"
+    if computer.ssh is not None and not wake:
+        from core.computers import ssh
+
+        # Looking at a list signs in nowhere and starts nothing.
+        if not ssh.connected(computer_id):
+            return "asleep"
     if await computer.hello():
         return "here"
     return computer.problem or "unreachable"
 
 
 @router.get("/{computer_id}/state")
-async def state(computer_id: Id, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+async def state(computer_id: Id, wake: bool = False, _owner: str = Depends(_owner_at_the_computer)) -> dict:
     """Whether it answers now. Asked for each one, so a slow one does not hold up the others."""
-    return {"state": await _state(computer_id)}
+    return {"state": await _state(computer_id, wake)}
 
 
 class LinkRequest(_Body):
@@ -232,11 +310,21 @@ async def rename(computer_id: Id, body: NameRequest, _owner: str = Depends(_owne
     return _shown(row)
 
 
+_leaving: "set[asyncio.Future]" = set()
+
+
 @router.delete("/{computer_id}", status_code = 204)
 async def remove(computer_id: Id, owner: str = Depends(_owner_at_the_computer)) -> Response:
     computer = await line.get(computer_id)
     line.forget(computer_id)
-    if computer is not None:
+    if computer is not None and computer.ssh is not None:
+        from core.computers import ssh
+
+        # Signing in there can take a while, and the person is done with it.
+        work = asyncio.ensure_future(ssh.leave(computer))
+        _leaving.add(work)
+        work.add_done_callback(_leaving.discard)
+    elif computer is not None:
         # So that it is gone from the list over there too. When it is off, it can be removed there later.
         try:
             answer = await asyncio.wait_for(computer.call("DELETE", "/api/linked/me", timeout = 5), 8)
@@ -269,11 +357,10 @@ async def _may_look(request: Request, path: str) -> None:
 
 
 def _away(name: str, code: str) -> JSONResponse:
-    text = (
-        f"{name} doesn't let this computer in any more. Add it again."
-        if code == "not_linked"
-        else f"{name} can't be reached. It may be off, asleep or on another network."
-    )
+    text = {
+        "not_linked": f"{name} doesn't let this computer in any more. Add it again.",
+        "sign_in": f"{name} wants you to sign in again.",
+    }.get(code, f"{name} can't be reached. It may be off, asleep or on another network.")
     return JSONResponse({"detail": text, "code": code}, status_code = 503, headers = {"x-bleep-far": code})
 
 
@@ -315,6 +402,8 @@ async def far(computer_id: Id, path: str, request: Request) -> Response:
         return Response(status_code = 499)
     except line.NotLinked:
         return _away(computer.name, "not_linked")
+    except line.SignIn:
+        return _away(computer.name, "sign_in")
     except line.Unreachable:
         return _away(computer.name, "unreachable")
 

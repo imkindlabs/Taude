@@ -13,6 +13,7 @@ interface ComputersStore {
   states: Record<string, ComputerState | undefined>;
   adding: boolean;
   setAdding: (adding: boolean) => void;
+  refresh: () => Promise<Computer[]>;
 }
 
 export const useComputersStore = create<ComputersStore>((set) => ({
@@ -21,11 +22,15 @@ export const useComputersStore = create<ComputersStore>((set) => ({
   states: {},
   adding: false,
   setAdding: (adding) => set({ adding }),
+  refresh: async () => {
+    const told = await listComputers();
+    set(told);
+    return told.computers;
+  },
 }));
 
 export async function refreshComputers(): Promise<void> {
-  const told = await listComputers();
-  useComputersStore.setState(told);
+  await useComputersStore.getState().refresh();
 }
 
 /** The list, and then for each one whether it answers. A slow one does not hold up the others. */

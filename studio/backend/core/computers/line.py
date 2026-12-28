@@ -32,6 +32,10 @@ class Unreachable(Exception):
     """No address answered. The other computer is off, asleep or on another network."""
 
 
+class SignIn(Unreachable):
+    """The way there is an SSH connection that asks for something, and it asked nobody."""
+
+
 class NotLinked(Exception):
     """Somebody answered, but not to this key: the link was taken away over there."""
 
@@ -208,9 +212,15 @@ class Computer:
         if self.ssh is not None:
             from core.computers import ssh
 
-            address = await ssh.address_of(self)
-            await self._try(address)
-            return address
+            # The connection can be alive while the server at its end was restarted on another port.
+            for again in (False, True):
+                address = await ssh.address_of(self, again = again)
+                try:
+                    await self._try(address)
+                    return address
+                except (httpx.HTTPError, CutOff):
+                    continue
+            raise Unreachable
         order = [a for a in dict.fromkeys([self.good, *self.addresses]) if a]
         if not order:
             raise Unreachable
@@ -242,7 +252,10 @@ class Computer:
             address = await asyncio.shield(self._finding)
         except (Unreachable, NotLinked) as problem:
             self.good = None
-            self.problem = "not_linked" if isinstance(problem, NotLinked) else "unreachable"
+            self.problem = (
+                "not_linked" if isinstance(problem, NotLinked)
+                else "sign_in" if isinstance(problem, SignIn) else "unreachable"
+            )
             raise
         self.problem = None
         return address

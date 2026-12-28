@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import {
   type Near, allowNear, askNear, closeNear, linkByAddress, linkComputer, lookNear, sayNearSame,
 } from "./api";
+import { OverSsh } from "./over-ssh";
 import { refreshComputers, useComputersStore } from "./store";
 
 const LOOK_MS = 1_000;
@@ -347,10 +348,11 @@ function ByCode({ onAdded }: { onAdded: (id: string, name: string) => void }) {
   );
 }
 
-type Way = "near" | "code";
+type Way = "near" | "code" | "ssh";
 const WAYS: { id: Way; name: TranslationKey }[] = [
   { id: "near", name: "computers.add.near" },
   { id: "code", name: "computers.add.code" },
+  { id: "ssh", name: "computers.add.ssh" },
 ];
 
 function Ways({ way, onChange }: { way: Way; onChange: (way: Way) => void }) {
@@ -406,7 +408,13 @@ export function AddComputerDialog() {
         ) : (
           <>
             <Ways way={way} onChange={setWay} />
-            {way === "near" ? <Nearby onAdded={onAdded} /> : <ByCode onAdded={onAdded} />}
+            {way === "near" ? (
+              <Nearby onAdded={onAdded} />
+            ) : way === "code" ? (
+              <ByCode onAdded={onAdded} />
+            ) : (
+              <OverSsh onAdded={onAdded} />
+            )}
           </>
         )}
       </DialogContent>

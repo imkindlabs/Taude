@@ -113,14 +113,17 @@ def list_all() -> list[dict]:
 
 def update(
     device_id: str, *, name: Optional[str] = None, addresses: Optional[list[str]] = None,
-    seen: bool = False,
+    ssh: Optional[dict] = None, seen: bool = False,
 ) -> bool:
     conn = _connect()
     try:
         done = conn.execute(
             "UPDATE computers SET name = COALESCE(?, name), addresses = COALESCE(?, addresses), "
-            "last_seen_at = COALESCE(?, last_seen_at) WHERE id = ?",
-            (name, json.dumps(addresses) if addresses else None, _now() if seen else None, device_id),
+            "ssh = COALESCE(?, ssh), last_seen_at = COALESCE(?, last_seen_at) WHERE id = ?",
+            (
+                name, json.dumps(addresses) if addresses else None, json.dumps(ssh) if ssh else None,
+                _now() if seen else None, device_id,
+            ),
         )
         conn.commit()
         return done.rowcount > 0

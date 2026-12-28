@@ -2434,6 +2434,11 @@ from auth.x_api_key import XApiKeyMiddleware  # noqa: E402
 # Added last so it is outermost: every Authorization reader below sees the rewritten header.
 app.add_middleware(XApiKeyMiddleware)
 
+from core.linked_devices.loopback import LoopbackDoor  # noqa: E402
+
+# Further out still: what it opens then takes the same way in as every other request.
+app.add_middleware(LoopbackDoor)
+
 app.include_router(auth_router, prefix = "/api/auth", tags = ["auth"])
 app.include_router(
     __import__("routes.accounts", fromlist = ["router"]).router,

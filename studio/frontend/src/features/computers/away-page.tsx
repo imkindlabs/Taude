@@ -10,6 +10,7 @@ import { useT } from "@/i18n";
 import { farComputer, workOn } from "@/lib/far-computer";
 import { onFarTrouble } from "@/lib/far-trouble";
 import { type ComputerState, computerState } from "./api";
+import { OverSsh } from "./over-ssh";
 
 const AGAIN_MS = 5_000;
 
@@ -25,7 +26,7 @@ export function AwayPage() {
     if (!farComputer || busy.current) return;
     busy.current = true;
     try {
-      const told = await computerState(farComputer.id);
+      const told = await computerState(farComputer.id, true);
       setState((before) => {
         if (told.state === "here" && before !== "here") {
           // What failed meanwhile is asked for again; a window that never got going starts afresh.
@@ -62,7 +63,8 @@ export function AwayPage() {
     void look.current().finally(() => window.setTimeout(() => setLooking(false), 600));
   };
   const name = farComputer.name;
-  const removed = state !== "unreachable";
+  const signIn = state === "sign_in";
+  const removed = !signIn && state !== "unreachable";
   return (
     <div
       role="alertdialog"
@@ -71,16 +73,21 @@ export function AwayPage() {
     >
       <HugeiconsIcon icon={ComputerIcon} strokeWidth={1.5} className="size-10 text-muted-foreground" />
       <h1 id="far-away-title" className="font-heading font-semibold text-xl">
-        {t(removed ? "computers.away.removed" : "computers.away.title", { name })}
+        {t(signIn ? "computers.away.signInTitle" : removed ? "computers.away.removed" : "computers.away.title", { name })}
       </h1>
       <p className="max-w-md text-muted-foreground text-sm">
-        {t(removed ? "computers.away.removedText" : "computers.away.text")}
+        {t(signIn ? "computers.away.signInText" : removed ? "computers.away.removedText" : "computers.away.text")}
       </p>
+      {signIn ? (
+        <div className="w-full max-w-md">
+          <OverSsh computer={farComputer.id} onAdded={(id, known) => workOn({ id, name: known })} />
+        </div>
+      ) : null}
       <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <Button type="button" autoFocus={true} onClick={() => workOn(null)}>
+        <Button type="button" variant={signIn ? "outline" : "default"} autoFocus={!signIn} onClick={() => workOn(null)}>
           {t("computers.away.back")}
         </Button>
-        {removed ? null : (
+        {removed || signIn ? null : (
           <Button type="button" variant="outline" disabled={looking} onClick={again}>
             {looking ? <Spinner className="size-4" /> : null}
             {t("computers.away.again")}

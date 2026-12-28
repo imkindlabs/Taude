@@ -56,7 +56,9 @@ function Row({ computer, onRemove }: { computer: Computer; onRemove: () => void 
           {t(
             state === undefined
               ? "computers.looking"
-              : state === "here"
+              : state === "sign_in"
+                ? "computers.signIn"
+              : state === "here" || state === "asleep"
                 ? computer.ssh
                   ? "computers.overSsh"
                   : "computers.ready"

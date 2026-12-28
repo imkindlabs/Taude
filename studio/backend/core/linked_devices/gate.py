@@ -30,6 +30,8 @@ logger = get_logger(__name__)
 PATH = "/b/1"
 DEVICE_STATE = "linked_device"
 LINE_STATE = "linked_device_line"
+# The way of a computer that signed in here over SSH, so it comes out of the loopback of this one.
+SSH = "ssh"
 CLOCK_MS = 10 * 60 * 1000
 MAX_BODY_BYTES = 200 * 1024 * 1024
 _SEEN_MAX = 50_000
@@ -59,6 +61,10 @@ class _Seen:
             return False
         self._salts[salt] = now
         return True
+
+
+# One for every door: what was recorded at one must not open another.
+_seen = _Seen()
 
 
 class _Refused(Exception):
@@ -270,13 +276,13 @@ class DeviceGate:
     def __init__(self, app: Any, on_linked: Optional[Callable[[dict], None]] = None) -> None:
         self.app = app
         self.route = "wifi"
-        self._seen = _Seen()
+        self._seen = _seen
         self._on_linked = on_linked
 
     def via(self, route: str) -> "DeviceGate":
         """The same door under another name, so a device's last way in can be shown."""
         other = DeviceGate(self.app, self._on_linked)
-        other.route, other._seen = route, self._seen
+        other.route = route
         return other
 
     async def __call__(self, scope: dict, receive: Receive, send: Send) -> None:
@@ -307,6 +313,8 @@ class DeviceGate:
     ) -> None:
         try:
             key, device, linking = await asyncio.to_thread(self._holder, device_id)
+            if self.route == SSH and (device is None or device["level"] != access.ALL):
+                raise _Refused
             opener = box.Opener(box.ask_key(key, salt))
             asked = _Asked(receive, opener, list(opener.feed(first)), more)
             await asked.begin()

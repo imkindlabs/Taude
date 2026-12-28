@@ -183,6 +183,8 @@ studio = [
     "cryptography>=42.0.0,<=46.0.3; sys_platform == 'win32' and platform_machine == 'ARM64'",
     "httpx>=0.27.0",
     "websockets>=15.0.1",
+    # Computers over SSH. Mirrors studio.txt: it needs a newer cryptography than Windows on ARM has.
+    "asyncssh==2.25.0 ; python_version >= '3.10' and (sys_platform != 'win32' or platform_machine != 'ARM64')",
     "backports.zstd>=1.0.0 ; python_version >= '3.10' and python_version < '3.14'",
     "fastmcp>=4.1.5,<5",
     # Mirrors studio.txt: caio 1.0.0 has no wheel for native ARM64 Python on Windows or for Intel Macs.
