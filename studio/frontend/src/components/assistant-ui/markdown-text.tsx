@@ -10,7 +10,7 @@ import { useIsAccountOwner } from "@/features/auth";
 import { oneCommand } from "@/features/terminal/command";
 import { putInTerminal } from "@/features/terminal/type-in";
 import { useT } from "@/i18n";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import {
   ArtifactCard,
   readIncompleteInfo,
@@ -807,7 +807,7 @@ export function CodeBlockActions({
   }, [wrappable]);
   const expandLabel = expanded ? "Collapse code" : "Expand code";
   const t = useT();
-  const mayRun = useIsAccountOwner() && isTauri;
+  const mayRun = useIsAccountOwner() && isTauriHere;
   const command = mayRun && !disabled && typeof source === "string" ? oneCommand(language, source) : null;
 
   return (

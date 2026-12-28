@@ -8,7 +8,7 @@ import {
   useNativePathLeasesSupported,
 } from "@/features/native-intents";
 import { useT } from "@/i18n";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -44,7 +44,7 @@ export function ProjectFolderPicker({
 }) {
   const t = useT();
   const leasesSupported = useNativePathLeasesSupported();
-  const supported = isTauri && leasesSupported;
+  const supported = isTauriHere && leasesSupported;
   const [picking, setPicking] = useState(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -97,7 +97,7 @@ export function ProjectFolderPicker({
     }
   }
 
-  const unavailable = isTauri
+  const unavailable = isTauriHere
     ? t("projectDialog.sourceFolders.unavailableDesktop")
     : t("projectDialog.sourceFolders.unavailableWeb");
 

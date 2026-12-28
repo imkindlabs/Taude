@@ -39,7 +39,7 @@ import {
   type SystemInfoResponse,
   type SystemGpuInfo,
 } from "@/hooks/use-system";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { openLink } from "@/lib/open-link";
 import { toast } from "@/lib/toast";
@@ -493,7 +493,7 @@ export function ResourcesTab() {
 
   const handleCacheFolder = async () => {
     if (!hfCache) return;
-    if (isTauri) {
+    if (isTauriHere) {
       try {
         await openModelsDir(hfCache.cacheHome);
       } catch (error) {
@@ -526,7 +526,7 @@ export function ResourcesTab() {
   };
 
   const changeCacheFolder = async () => {
-    if (!isTauri) {
+    if (!isTauriHere) {
       setCacheBrowserOpen(true);
       return;
     }
@@ -1444,7 +1444,7 @@ export function ResourcesTab() {
               disabled={!hfCache}
               onClick={() => void handleCacheFolder()}
             >
-              {isTauri
+              {isTauriHere
                 ? t("settings.resources.storage.openAction")
                 : t("settings.resources.storage.copyAction")}
             </Button>
@@ -1463,7 +1463,7 @@ export function ResourcesTab() {
       </SettingsSection>
 
       <FolderBrowser
-        open={!isTauri && cacheBrowserOpen}
+        open={!isTauriHere && cacheBrowserOpen}
         onOpenChange={setCacheBrowserOpen}
         onSelect={(path) => void saveCacheFolder(path)}
         initialPath={hfCache?.cacheHome}

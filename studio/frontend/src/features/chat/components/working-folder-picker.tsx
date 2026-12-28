@@ -9,7 +9,7 @@ import {
   pickNativeDocumentFolder,
   useNativePathLeasesSupported,
 } from "@/features/native-intents";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
@@ -69,8 +69,8 @@ export type WorkingFolderDetail = {
 export function useCanChooseFolder(): boolean {
   const isOwner = useIsAccountOwner();
   const supported = useNativePathLeasesSupported();
-  const browse = useServerFolderPick(!isTauri && isOwner);
-  return (isTauri && supported && isOwner) || browse;
+  const browse = useServerFolderPick(!isTauriHere && isOwner);
+  return (isTauriHere && supported && isOwner) || browse;
 }
 
 export function useFolderChoice({
@@ -96,8 +96,8 @@ export function useFolderChoice({
       mounted.current = false;
     };
   }, []);
-  const native = isTauri && supported && isOwner;
-  const browse = useServerFolderPick(!isTauri && isOwner);
+  const native = isTauriHere && supported && isOwner;
+  const browse = useServerFolderPick(!isTauriHere && isOwner);
   const available = native || browse;
   const [browsing, setBrowsing] = useState(false);
 
@@ -319,7 +319,7 @@ export function WorkingFolderPicker({
         >
           {needsReselect
             ? t("projectDialog.workingFolder.reselect")
-            : !isTauri
+            : !isTauriHere
               ? isOwner
                 ? t("projectDialog.workingFolder.remoteHint")
                 : t("projectDialog.workingFolder.ownerOnly")

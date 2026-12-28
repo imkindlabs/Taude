@@ -1,3 +1,5 @@
+import { farComputer } from './far-computer.ts'
+
 let apiBase = ''
 
 function detectTauri(): boolean {
@@ -44,8 +46,14 @@ export function getApiPort(): number | null {
   return Number.isInteger(port) && port > 0 && port <= 65535 ? port : null
 }
 
+// Who may come in, which computers there are: always about this one, wherever the window works.
+const HERE_ONLY = /^\/api\/(?:auth|computers|linked-devices)(?:[/?#]|$)/
+
 export function apiUrl(path: string): string {
   if (path.startsWith('http')) return path
+  if (farComputer && /^\/(?:api|v1)\//.test(path) && !HERE_ONLY.test(path)) {
+    return `${apiBase}/far/${farComputer.id}${path}`
+  }
   return `${apiBase}${path}`
 }
 
@@ -125,4 +133,10 @@ export function isBackendRouteUrl(url: string): boolean {
   }
 }
 
-export { isTauri }
+/**
+ * The desktop app, and its server on this very computer: a path from its file windows, its terminal and
+ * its folder buttons mean something there. While the window works on another computer they do not.
+ */
+const isTauriHere = isTauri && farComputer === null
+
+export { isTauri, isTauriHere }

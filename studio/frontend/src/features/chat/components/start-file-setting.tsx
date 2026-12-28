@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useIsAccountOwner } from "@/features/auth";
 import { pickNativeStartFile } from "@/features/native-intents";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import {
   chooseStartFile,
@@ -28,9 +28,9 @@ const STATE = {
 /** Which script starts the server behind this connection. Saved at once, apart from the form around it. */
 export function StartFileSetting({ providerId }: { providerId: string }): ReactElement | null {
   const owner = useIsAccountOwner();
-  const file = useStartFile(isTauri && owner ? providerId : null);
+  const file = useStartFile(isTauriHere && owner ? providerId : null);
   const [busy, setBusy] = useState(false);
-  if (!isTauri || !owner) return null;
+  if (!isTauriHere || !owner) return null;
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);

@@ -42,7 +42,7 @@ import {
   loadHuggingFaceCacheSettings,
   updateHuggingFaceCacheSettings,
 } from "@/features/settings";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { TrashIcon } from "@/lib/hugeicons-derived";
@@ -167,7 +167,7 @@ export function OnDeviceFoldersDialog({
   }, []);
 
   const changeDownloadLocation = useCallback(async () => {
-    if (!isTauri) {
+    if (!isTauriHere) {
       setDownloadBrowserOpen(true);
       return;
     }
@@ -589,7 +589,7 @@ export function OnDeviceFoldersDialog({
       />
 
       <FolderBrowser
-        open={!isTauri && downloadBrowserOpen}
+        open={!isTauriHere && downloadBrowserOpen}
         onOpenChange={setDownloadBrowserOpen}
         onSelect={(selectedPath) => void saveDownloadLocation(selectedPath)}
         initialPath={downloadCache?.cacheHome}
@@ -685,7 +685,7 @@ function FolderRow({
             Also scan sub-folders
           </TooltipContent>
         </Tooltip>
-        {isTauri ? (
+        {isTauriHere ? (
           <Tooltip>
             <TooltipTrigger asChild={true}>
               <button

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { noteFarTrouble } from "@/lib/far-trouble";
 import { accountTransitionPending } from "@/lib/account-transition";
 import { apiUrl, getApiPort, isTauri } from "@/lib/api-base";
 import {
@@ -528,6 +529,7 @@ export async function authFetch(
     void redirectToAuth(true);
     return response;
   }
+  if (response.status === 503 && response.headers.has("x-bleep-far")) noteFarTrouble();
   if (response.status !== 401) return response;
 
   const refreshToken = getRefreshToken();

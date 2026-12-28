@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-// First, so every module reads the OS languages (see system-languages.ts).
+// Before all others: which computer the window works on decides what every module reads.
+import "./lib/far-computer";
+// Next, so every module reads the OS languages (see system-languages.ts).
 import "./i18n/system-languages";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

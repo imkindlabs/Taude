@@ -2,9 +2,9 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { authFetch, getAuthToken, refreshSession } from "@/features/auth";
-import { apiUrl, isTauri } from "@/lib/api-base";
+import { apiUrl, isTauriHere } from "@/lib/api-base";
 import { readFastApiError } from "@/lib/format-fastapi-error";
-import { browserDownload } from "@/lib/native-files";
+import { downloadBlobStreaming } from "@/lib/native-files";
 import { DebugLogRequestError } from "../lib/debug-log-error";
 
 export { DebugLogRequestError } from "../lib/debug-log-error";
@@ -186,7 +186,7 @@ export function logArchiveFilename(now: Date = new Date()): string {
 export async function exportAllLogs(): Promise<string | null> {
   const filename = logArchiveFilename();
 
-  if (isTauri) {
+  if (isTauriHere) {
     // Tauri maps camelCase to snake_case, so `filename` is one word. `uiToken` is the multi-account
     // fallback; the command pins host, port and path so it reaches nothing the tab could not.
     const { invoke } = await import("@tauri-apps/api/core");
@@ -224,7 +224,7 @@ export async function exportAllLogs(): Promise<string | null> {
       await readFastApiError(response, "Could not export the logs."),
     );
   }
-  browserDownload(await response.blob(), filename);
+  await downloadBlobStreaming(await response.blob(), filename);
   return null;
 }
 
@@ -236,7 +236,7 @@ export async function openLogsFolder(
   logRoot?: string | null,
   selectedRealpath?: string | null,
 ): Promise<void> {
-  if (!isTauri) return;
+  if (!isTauriHere) return;
   const { invoke } = await import("@tauri-apps/api/core");
   const directory = logRoot || (selectedRealpath && parentDirectory(selectedRealpath));
   if (directory) {
@@ -259,7 +259,7 @@ function parentDirectory(path: string): string | null {
 
 /** Open the folder the archive was saved into, not openLogsFolder, which opens the logs dir. */
 export async function revealSavedArchive(savedPath: string): Promise<void> {
-  if (!isTauri) return;
+  if (!isTauriHere) return;
   const directory = parentDirectory(savedPath);
   if (!directory) return;
   const { invoke } = await import("@tauri-apps/api/core");

@@ -14,7 +14,7 @@ import {
 import { useIsAccountOwner } from "@/features/auth";
 import { FolderBrowser } from "@/features/model-picker";
 import { pickHuggingFaceCacheDir } from "@/features/native-intents";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import { Folder02Icon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -42,7 +42,7 @@ export function DownloadLocationPicker() {
   }
 
   const choose = async () => {
-    if (!isTauri) {
+    if (!isTauriHere) {
       setBrowserOpen(true);
       return;
     }
@@ -111,7 +111,7 @@ export function DownloadLocationPicker() {
         </DropdownMenuContent>
       </DropdownMenu>
       <FolderBrowser
-        open={!isTauri && browserOpen}
+        open={!isTauriHere && browserOpen}
         onOpenChange={setBrowserOpen}
         onSelect={(path) => setDownloadDir(path)}
         initialPath={dir ?? undefined}

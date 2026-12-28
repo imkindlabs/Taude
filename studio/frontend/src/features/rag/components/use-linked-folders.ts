@@ -5,7 +5,7 @@ import {
   pickNativeDocumentFolder,
   useNativePathLeasesSupported,
 } from "@/features/native-intents";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { createScopedSingleFlightRequest } from "@/lib/single-flight-request";
 import { toast } from "@/lib/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -56,7 +56,7 @@ export function useLinkedFolders(
   const nativePathLeasesSupported = useNativePathLeasesSupported();
 
   useEffect(() => {
-    if (!scopeType || (isTauri && nativePathLeasesSupported)) return;
+    if (!scopeType || (isTauriHere && nativePathLeasesSupported)) return;
     let active = true;
     void listServerSourceFolders()
       .then((response) => {
@@ -308,7 +308,7 @@ export function useLinkedFolders(
   const link = useCallback(async (serverFolderId?: string) => {
     if (!scopeType || !scopeId) return;
     if (!serverFolderId) {
-      if (!isTauri || !nativePathLeasesSupported) return;
+      if (!isTauriHere || !nativePathLeasesSupported) return;
     }
     const operationScopeKey = scopeKey;
     setMutating(true);
@@ -440,7 +440,7 @@ export function useLinkedFolders(
     jobs: stateScopeKey === scopeKey ? jobs : {},
     loading: stateScopeKey === scopeKey ? loading : true,
     mutating,
-    desktopSupported: isTauri && nativePathLeasesSupported,
+    desktopSupported: isTauriHere && nativePathLeasesSupported,
     serverFolders,
     link,
     sync: (folderId: string) => run(folderId, "sync"),

@@ -4,6 +4,7 @@
 import { usePlatformStore } from "@/config/env";
 import { useIsAccountOwner } from "@/features/auth";
 import { isTauri } from "@/lib/api-base";
+import { farComputer } from "@/lib/far-computer";
 import { translate, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { type LibraryItem, errorMessage, revealLibraryItem } from "./api";
@@ -14,7 +15,7 @@ export function useRevealLabel(): string | null {
   const owner = useIsAccountOwner();
   const deviceType = usePlatformStore((s) => s.deviceType);
   const fileManager = usePlatformStore((s) => s.fileManager);
-  const local = isTauri || isLoopbackHost(window.location.hostname);
+  const local = farComputer === null && (isTauri || isLoopbackHost(window.location.hostname));
   if (!owner || !local) return null;
   const key = revealLabelFor(fileManager, deviceType);
   return key && t(key);

@@ -23,7 +23,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import {
   FOLDER_SYNC_HELP,
   SOURCE_FOLDER_DESCRIPTION,
@@ -304,7 +304,7 @@ export function LinkedFoldersManager({
           <p className="text-xs leading-snug text-muted-foreground">
             {canLink
               ? SOURCE_FOLDER_DESCRIPTION
-              : `${sourceFolderUnavailableMessage(isTauri)} Existing source folders continue to sync.`}
+              : `${sourceFolderUnavailableMessage(isTauriHere)} Existing source folders continue to sync.`}
           </p>
         </div>
         {scope ? (
@@ -318,7 +318,7 @@ export function LinkedFoldersManager({
             title={
               canLink
                 ? manager.desktopSupported ? "Choose a local folder" : "Choose a server folder"
-                : sourceFolderUnavailableMessage(isTauri)
+                : sourceFolderUnavailableMessage(isTauriHere)
             }
           >
             {manager.mutating ? (

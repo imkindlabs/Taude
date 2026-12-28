@@ -1,4 +1,4 @@
-import { isTauri } from "@/lib/api-base";
+import { isTauri, isTauriHere } from "@/lib/api-base";
 import type {
   NativeIntent,
   NativePathLeaseResponse,
@@ -47,7 +47,7 @@ export async function drainNativeIntents(): Promise<NativeIntent[]> {
 }
 
 export async function pickHuggingFaceCacheDir(): Promise<string | null> {
-  if (!isTauri) return null;
+  if (!isTauriHere) return null;
   return invokeNative<string | null>("pick_hugging_face_cache_dir");
 }
 
@@ -56,7 +56,7 @@ export async function pickHuggingFaceCacheDir(): Promise<string | null> {
 export async function pickNativeModelFolder(
   isOwner: boolean,
 ): Promise<string | null | undefined> {
-  if (!isTauri || !isOwner) return undefined;
+  if (!isTauriHere || !isOwner) return undefined;
   try {
     return await invokeNative<string | null>("pick_native_model_folder");
   } catch {

@@ -16,7 +16,7 @@ import {
 } from "@/features/browser/surfaces";
 import { useIsAccountOwner } from "@/features/auth";
 import { useShortcut } from "@/features/settings";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import {
   ActivityIcon,
   CheckListIcon,
@@ -203,7 +203,7 @@ function ProjectTerminal({ active }: { active: boolean }) {
 }
 
 // The shell runs on this computer, so it is for whoever sits at it.
-if (isTauri) {
+if (isTauriHere) {
   registerSurface("terminal", {
     icon: CommandLineIcon,
     title: "browser.surfaces.terminal",
@@ -240,7 +240,7 @@ function WorkspaceShortcuts() {
     viewShortcut(host.useHasEdits()),
   );
   useShortcut("openSidePanelSideChat", openView(SIDE), viewShortcut(true));
-  useShortcut("openSidePanelTerminal", openView(TERMINAL), viewShortcut(isTauri && useIsAccountOwner()));
+  useShortcut("openSidePanelTerminal", openView(TERMINAL), viewShortcut(isTauriHere && useIsAccountOwner()));
   useShortcut(
     "toggleSidePanel",
     () => useBrowserStore.getState().togglePanel(),

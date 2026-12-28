@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { filesOpenInBrowser, openFileInBrowser, openHtmlInBrowser } from "@/features/browser";
 import { SandboxHtmlPreviews } from "@/features/chat";
 import { formatBytes } from "@/features/hub";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { isDownloadCancelled } from "@/lib/native-files";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +127,7 @@ function SandboxFolderLabel({
     });
   }, [sessionId]);
 
-  if (!isTauri) {
+  if (!isTauriHere) {
     return (
       <span
         className="text-xs font-medium text-muted-foreground"

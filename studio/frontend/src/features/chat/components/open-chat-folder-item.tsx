@@ -17,7 +17,7 @@ import { Upload01Icon } from "@hugeicons/core-free-icons";
 import { FolderOpenIcon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useT } from "@/i18n";
-import { isTauri } from "@/lib/api-base";
+import { isTauriHere } from "@/lib/api-base";
 import { openFilePicker } from "@/lib/open-file-picker";
 import { toast } from "@/lib/toast";
 import { useState, type ComponentProps, type ComponentType } from "react";
@@ -60,7 +60,7 @@ export function OpenChatFolderItem({
   const threadIds = getSidebarItemThreadIds(item);
   const sandboxSessionId = chatFolderSessionId(item);
   if (!sandboxSessionId) return null;
-  if (!isTauri) return <OpenChatFolderUnavailableItem Item={Item} />;
+  if (!isTauriHere) return <OpenChatFolderUnavailableItem Item={Item} />;
   return (
     <Item
       title={t("library.chats.folder.openChatTitle")}
@@ -172,7 +172,7 @@ export function OpenProjectFolderItem({
   const t = useT();
   const sandboxSessionId = sandboxSessionIdFor(undefined, projectId);
   if (!sandboxSessionId) return null;
-  if (!isTauri) {
+  if (!isTauriHere) {
     return (
       <OpenChatFolderUnavailableItem
         Item={Item}
