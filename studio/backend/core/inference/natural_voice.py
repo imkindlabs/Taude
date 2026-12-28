@@ -295,7 +295,7 @@ def _fetch(name: str, size: int, digest: str, stop: threading.Event) -> None:
         with httpx.stream("GET", hf_hub_url(REPO, name), headers = headers, follow_redirects = True, timeout = 30) as answer:
             answer.raise_for_status()
             # Not every server goes on where it stopped; this one sent it all again.
-            with open(part, "ab" if have and answer.status_code == 206 else "wb") as sink:
+            with part.open("ab") if have and answer.status_code == 206 else part.open("wb") as sink:
                 for block in answer.iter_bytes(1 << 16):
                     if stop.is_set():
                         raise _Stopped

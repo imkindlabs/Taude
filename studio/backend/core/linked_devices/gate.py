@@ -151,7 +151,7 @@ class _Asked:
             self._frames.extend(self._opener.feed(message.get("body", b"")))
         return self._frames.pop(0)
 
-    async def open(self) -> None:
+    async def begin(self) -> None:
         kind, data = await self._next()
         if kind != box.HEAD:
             raise box.BoxError("no head")
@@ -293,7 +293,7 @@ class DeviceGate:
             key, device, linking = await asyncio.to_thread(self._holder, device_id)
             opener = box.Opener(box.ask_key(key, salt))
             asked = _Asked(receive, opener, list(opener.feed(first)), more)
-            await asked.open()
+            await asked.begin()
         except (box.BoxError, _Refused, ValueError, KeyError):
             await asyncio.sleep(_WRONG_PAUSE_SECONDS)
             await _nothing(send)
