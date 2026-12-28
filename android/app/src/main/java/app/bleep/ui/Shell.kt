@@ -234,12 +234,19 @@ private fun nothingYet(): Boolean {
     return remote == null && app.here.models.collectAsStateWithLifecycle().value.models.isEmpty()
 }
 
+/** What the pages and everything that opens over them share. It stands around both, or a sheet would talk to nobody. */
+@Composable
+fun Framed(app: Hub, content: @Composable () -> Unit) {
+    val settings by app.settings.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalFrame provides remember { Frame() }, LocalReading provides Reading(settings.wrapCode, settings.codeSize), content = content)
+}
+
 @Composable
 fun BleepScreen(app: Hub) {
     val places by app.places.collectAsStateWithLifecycle()
     val settings by app.settings.collectAsStateWithLifecycle()
     val remote by app.remote.collectAsStateWithLifecycle()
-    val frame = remember { Frame() }
+    val frame = LocalFrame.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
@@ -266,82 +273,80 @@ fun BleepScreen(app: Hub) {
         if (frame.menu.open) frame.menu.set(false)
     }
 
-    CompositionLocalProvider(LocalFrame provides frame, LocalReading provides Reading(settings.wrapCode, settings.codeSize)) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(look.ground)) {
-            val wide = maxWidth >= 720.dp
-            val menuWidth = if (wide) 340.dp else minOf(340.dp, maxWidth - 48.dp)
-            val menuPx = with(LocalDensity.current) { menuWidth.toPx() }
-            // Asked for only once when it begins and once when it is over. Where the menu is in between is a matter of drawing.
-            val inSight by remember { derivedStateOf { frame.menu.at.value > 0f } }
-            // Its rows are made ready before it is wanted, so that it comes at once.
-            var made by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                delay(900)
-                made = true
-            }
-            val shut: () -> Unit = { scope.launch { frame.menu.set(false) } }
-            val toggle: () -> Unit = {
-                keyboard?.hide()
-                focus.clearFocus()
-                scope.launch { frame.menu.set(!frame.menu.open) }
-            }
-
-            val drag = object : Sideways {
-                override fun begins(right: Boolean): Boolean {
-                    if (app.stage.covered) return false
-                    if (!right && !frame.menu.open) return places.now.kind == Place.CHAT && places.now.tab == Tabs.CODE && remote != null && run {
-                        openChanges(app, places.now)
-                        false
-                    }
-                    if (right == frame.menu.open) return false
-                    keyboard?.hide()
-                    frame.menu.grab()
-                    return true
-                }
-
-                override fun moves(by: Float) {
-                    val to = frame.menu.move(by / menuPx)
-                    scope.launch { frame.menu.at.snapTo(to) }
-                }
-
-                override fun ends(speed: Float) {
-                    val at = frame.menu.held
-                    val to = if (abs(speed) > 700) speed > 0 else if (frame.menu.open) at > 0.65f else at > 0.35f
-                    scope.launch { frame.menu.set(to, speed / menuPx) }
-                }
-            }
-            // Around both: what lies in front would otherwise take every touch meant for the menu.
-            Box(Modifier.fillMaxSize().sideways(drag)) {
-                // Between a keyboard and a header nothing is left of a phone held sideways.
-                val density = LocalDensity.current
-                val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
-                val head = animateFloatAsState(if (isFlat && typing) 0f else 1f, spring(1f, 700f), label = "head")
-                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                    Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head) }
-                    val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
-                    val headed by remember { derivedStateOf { head.value > 0f } }
-                    if (headed) Box(Modifier.graphicsLayer { alpha = head.value; translationY = (head.value - 1f) * size.height }) { Header(app, places, tabs, home, large, onMenu = toggle) }
-                    Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
-                }
-                if (inSight) Box(
-                    Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.55f * frame.menu.at.value) }
-                        .pointerInput(Unit) { detectTapGestures { shut() } }
-                        .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
-                )
-                // Comes in over the page, which stays where it is.
-                if (made || inSight) Box(
-                    Modifier.width(menuWidth).fillMaxHeight().layout { item, room ->
-                        val sheet = item.measure(room)
-                        layout(sheet.width, sheet.height) {
-                            // Out of sight it is not there for a screen reader either.
-                            if (frame.menu.at.value > 0f) sheet.placeWithLayer(0, 0) { translationX = (frame.menu.at.value - 1f) * sheet.width }
-                        }
-                    }.clip(MENU).background(look.line).padding(end = 1.dp).clip(MENU).background(look.page).pointerInput(Unit) { detectTapGestures {} },
-                ) { SideMenu(home, places, onClose = shut) }
-            }
-            BackHandler(frame.menu.open) { shut() }
-            BackHandler(app.stage.covered) { app.stage.back() }
+    BoxWithConstraints(Modifier.fillMaxSize().background(look.ground)) {
+        val wide = maxWidth >= 720.dp
+        val menuWidth = if (wide) 340.dp else minOf(340.dp, maxWidth - 48.dp)
+        val menuPx = with(LocalDensity.current) { menuWidth.toPx() }
+        // Asked for only once when it begins and once when it is over. Where the menu is in between is a matter of drawing.
+        val inSight by remember { derivedStateOf { frame.menu.at.value > 0f } }
+        // Its rows are made ready before it is wanted, so that it comes at once.
+        var made by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            delay(900)
+            made = true
         }
+        val shut: () -> Unit = { scope.launch { frame.menu.set(false) } }
+        val toggle: () -> Unit = {
+            keyboard?.hide()
+            focus.clearFocus()
+            scope.launch { frame.menu.set(!frame.menu.open) }
+        }
+
+        val drag = object : Sideways {
+            override fun begins(right: Boolean): Boolean {
+                if (app.stage.covered) return false
+                if (!right && !frame.menu.open) return places.now.kind == Place.CHAT && places.now.tab == Tabs.CODE && remote != null && run {
+                    openChanges(app, places.now)
+                    false
+                }
+                if (right == frame.menu.open) return false
+                keyboard?.hide()
+                frame.menu.grab()
+                return true
+            }
+
+            override fun moves(by: Float) {
+                val to = frame.menu.move(by / menuPx)
+                scope.launch { frame.menu.at.snapTo(to) }
+            }
+
+            override fun ends(speed: Float) {
+                val at = frame.menu.held
+                val to = if (abs(speed) > 700) speed > 0 else if (frame.menu.open) at > 0.65f else at > 0.35f
+                scope.launch { frame.menu.set(to, speed / menuPx) }
+            }
+        }
+        // Around both: what lies in front would otherwise take every touch meant for the menu.
+        Box(Modifier.fillMaxSize().sideways(drag)) {
+            // Between a keyboard and a header nothing is left of a phone held sideways.
+            val density = LocalDensity.current
+            val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
+            val head = animateFloatAsState(if (isFlat && typing) 0f else 1f, spring(1f, 700f), label = "head")
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+                Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head) }
+                val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
+                val headed by remember { derivedStateOf { head.value > 0f } }
+                if (headed) Box(Modifier.graphicsLayer { alpha = head.value; translationY = (head.value - 1f) * size.height }) { Header(app, places, tabs, home, large, onMenu = toggle) }
+                Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
+            }
+            if (inSight) Box(
+                Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.55f * frame.menu.at.value) }
+                    .pointerInput(Unit) { detectTapGestures { shut() } }
+                    .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
+            )
+            // Comes in over the page, which stays where it is.
+            if (made || inSight) Box(
+                Modifier.width(menuWidth).fillMaxHeight().layout { item, room ->
+                    val sheet = item.measure(room)
+                    layout(sheet.width, sheet.height) {
+                        // Out of sight it is not there for a screen reader either.
+                        if (frame.menu.at.value > 0f) sheet.placeWithLayer(0, 0) { translationX = (frame.menu.at.value - 1f) * sheet.width }
+                    }
+                }.clip(MENU).background(look.line).padding(end = 1.dp).clip(MENU).background(look.page).pointerInput(Unit) { detectTapGestures {} },
+            ) { SideMenu(home, places, onClose = shut) }
+        }
+        BackHandler(frame.menu.open) { shut() }
+        BackHandler(app.stage.covered) { app.stage.back() }
     }
 }
 
@@ -451,9 +456,9 @@ private fun PageBody(app: Hub, place: Place, home: Home) {
         place.tab == Tabs.COMPUTER -> ComputerPage(app)
         place.tab == Tabs.MODELS -> ModelsPage(app)
         place.tab == Tabs.CHAT && nothingYet() -> FirstPage(app)
+        place.tab == Tabs.IMAGES && paints(app) -> ImagesPage(app)
         place.tab != Tabs.CHAT && !linked -> NeedsComputer(app, place.tab)
         place.tab == Tabs.CODE -> CodePage(app, home, place)
-        place.tab == Tabs.IMAGES -> ImagesPage(app)
         place.tab == Tabs.FILES -> FilesPage(app)
         place.tab == Tabs.TASKS -> TasksPage(app)
         else -> if (place.private) PrivateStart(app, place) else ChatStart()
@@ -779,7 +784,6 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
                 fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp,
             )
         }
-        place.tab == Tabs.IMAGES -> ImagesActions(app)
         place.tab == Tabs.TASKS -> TasksActions(app)
     }
 }
@@ -818,7 +822,7 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     ) {
         Spacer(Modifier.height(24.dp))
         val chats = place.kind == Place.CHAT || (place.kind == Place.START && (place.tab == Tabs.CHAT || place.tab == Tabs.CODE)) || place.kind == Place.PROJECT
-        val images = linked && place.kind == Place.START && place.tab == Tabs.IMAGES
+        val images = place.kind == Place.START && place.tab == Tabs.IMAGES && paints(app)
         val box = if (place.kind == Place.START && place.tab == Tabs.CHAT) chats && !nothingYet() else chats && sourceNow(place) != null
         if (flat) {
             // Held sideways there is width to spare and no height: the tabs stand beside the box.

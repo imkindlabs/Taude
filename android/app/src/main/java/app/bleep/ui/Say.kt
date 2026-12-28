@@ -18,7 +18,8 @@ import java.util.Date
 import kotlinx.coroutines.delay
 
 /** The time everything on screen agrees on. It moves on twice a minute. */
-private var clock by mutableLongStateOf(System.currentTimeMillis())
+var clock by mutableLongStateOf(System.currentTimeMillis())
+    private set
 
 @Composable
 fun KeepTime() = LaunchedEffect(Unit) {

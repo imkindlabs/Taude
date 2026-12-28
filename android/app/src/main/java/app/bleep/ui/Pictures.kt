@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
+import app.bleep.data.Album
 import app.bleep.data.DraftPicture
 import app.bleep.data.Here
 import app.bleep.data.Part
@@ -107,10 +108,11 @@ object Seen {
     }
 
     /** Whether [src] is a picture of this app's own, on the computer or on this phone, and not one from the web. */
-    fun knows(src: String) = src.startsWith("/api/") || Here.has(src)
+    fun knows(src: String) = src.startsWith("/api/") || Here.has(src) || Album.has(src)
 
     suspend fun bytes(app: Hub, src: String): ByteArray = withContext(Dispatchers.IO) {
         if (Here.has(src)) return@withContext app.here.picture(src)
+        if (Album.has(src)) return@withContext app.album.read(src)
         val remote = app.remote.value ?: throw java.io.IOException("This picture is on your computer.")
         val name = MessageDigest.getInstance("SHA-256").digest("${remote.id}$src".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
         // Of a private chat nothing is kept, not even for a moment.
@@ -150,15 +152,16 @@ fun RemotePicture(app: Hub, src: String, title: String, modifier: Modifier = Mod
 
 /** A picture over the whole screen: two fingers make it bigger, two taps too. */
 @Composable
-fun PictureSheet(app: Hub, layer: Layer, pictures: List<Picture>, first: Int) {
+fun PictureSheet(app: Hub, layer: Layer, pictures: List<Picture>, first: Int, name: ((Int) -> String)? = null, foot: @Composable (Int) -> Unit = {}) {
     val context = LocalContext.current
     val pages = rememberPagerState(first) { pictures.size }
     val now = pictures[pages.currentPage.coerceIn(pictures.indices)]
-    Sheet(layer, now.title.ifBlank { if (pictures.size > 1) "${pages.currentPage + 1} of ${pictures.size}" else "Picture" }, full = true, actions = {
+    Sheet(layer, name?.invoke(pages.currentPage.coerceIn(pictures.indices)) ?: now.title.ifBlank { if (pictures.size > 1) "${pages.currentPage + 1} of ${pictures.size}" else "Picture" }, full = true, actions = {
         IconButton(Icons.Download, "Save to this phone", { app.act { savePicture(context, Seen.bytes(app, now.src), now.title); app.stage.say("Saved to your photos") } })
         IconButton(Icons.Share, "Share", { app.act { sharePicture(context, Seen.bytes(app, now.src)) } })
     }) {
         HorizontalPager(pages, Modifier.weight(1f).fillMaxWidth()) { i -> Zoomed { RemotePicture(app, pictures[i].src, pictures[i].title, Modifier.fillMaxSize(), longest = 2400) } }
+        foot(pages.currentPage.coerceIn(pictures.indices))
         SheetEnd()
     }
 }

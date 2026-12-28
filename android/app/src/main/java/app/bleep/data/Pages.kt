@@ -75,13 +75,13 @@ data class Branch(val name: String, val date: Long = 0, val current: Boolean = f
 data class Branches(val branches: List<Branch> = emptyList())
 
 @Serializable
-data class MadeImage(val id: String, val url: String = "", val prompt: String = "", val width: Int = 0, val height: Int = 0, val seed: Long = 0, @SerialName("created_at") val at: Double = 0.0)
+data class MadeImage(val id: String, val url: String = "", val prompt: String = "", val width: Int = 0, val height: Int = 0, val seed: Long = 0, val model: String = "", @SerialName("generation_seconds") val seconds: Double? = null, @SerialName("created_at") val at: Double = 0.0)
 
 @Serializable
 data class Gallery(val images: List<MadeImage> = emptyList(), @SerialName("has_more") val more: Boolean = false)
 
 @Serializable
-data class ImageJob(val id: String, val status: String = "", val position: Int? = null, val prompt: String = "", val width: Int = 0, val height: Int = 0, val error: String? = null)
+data class ImageJob(val id: String, val status: String = "", val position: Int? = null, val prompt: String = "", val width: Int = 0, val height: Int = 0, val workflow: String? = null, val error: String? = null, @SerialName("finished_at") val finished: Double? = null)
 
 @Serializable
 data class ImageJobs(val jobs: List<ImageJob> = emptyList())
@@ -95,8 +95,35 @@ data class ImageState(
     @SerialName("display_repo_id") val name: String? = null,
     @SerialName("repo_id") val repo: String? = null,
     val family: String? = null,
+    /** What it can do: txt2img, img2img, edit and others. */
+    val workflows: List<String> = emptyList(),
     @SerialName("generation_defaults") val defaults: ImageDefaults? = null,
 )
+
+/** How far the picture is that the computer makes right now. */
+@Serializable
+data class ImageSteps(
+    val active: Boolean = false,
+    val step: Int = 0,
+    @SerialName("total_steps") val steps: Int = 0,
+    val fraction: Float = 0f,
+    /** What it looks like so far, as a small data address. */
+    val preview: String? = null,
+)
+
+/** How far a picture model is that is being started. */
+@Serializable
+data class ImageLoad(val phase: String? = null, val fraction: Float = 0f, val error: String? = null) {
+    val going get() = phase != null && phase != "ready" && phase != "error"
+}
+
+/** A picture model that lies on the computer. */
+@Immutable
+@Serializable
+data class ImageModel(val id: String, val name: String = "", val quant: String? = null, val loaded: Boolean = false)
+
+@Serializable
+data class ImageModels(val models: List<ImageModel> = emptyList())
 
 @Serializable
 data class LibraryItem(
@@ -190,11 +217,28 @@ suspend fun Remote.imageState(): ImageState = ask("GET", "/api/inference/images/
 suspend fun Remote.imageJobs(): ImageJobs = ask("GET", "/api/inference/images/queue")
 suspend fun Remote.gallery(skip: Int): Gallery = ask("GET", "/api/inference/images/gallery?limit=60&offset=$skip")
 suspend fun Remote.library(): Library = ask("GET", "/api/library")
+suspend fun Remote.imageSteps(): ImageSteps = ask("GET", "/api/inference/images/generate-progress")
+suspend fun Remote.imageLoad(): ImageLoad = ask("GET", "/api/inference/images/load-progress")
+suspend fun Remote.imageModels(): List<ImageModel> = ask<ImageModels>("GET", "/api/linked/image-models").models
+suspend fun Remote.startImages(model: String) = call("POST", "/api/linked/image-models/$model/start")
+suspend fun Remote.stopImages() = call("POST", "/api/linked/image-models/stop")
+suspend fun Remote.dropImageJob(job: String) = call("POST", "/api/inference/images/queue/$job/cancel")
+suspend fun Remote.deleteImage(id: String) = call("DELETE", "/api/inference/images/gallery/$id")
 
-suspend fun Remote.makeImage(prompt: String, wide: Int, tall: Int, defaults: ImageDefaults?) = call("POST", "/api/inference/images/queue", body {
+/** The way a model starts from a picture, the one that follows words best first. Null when it can't. */
+val ImageState.starts: String? get() = listOf("edit", "reference", "img2img").firstOrNull { it in workflows }
+
+/** With [from], a picture as a data address, it is made out of that one. */
+suspend fun Remote.makeImage(prompt: String, wide: Int, tall: Int, defaults: ImageDefaults?, from: String? = null, way: String? = null) = call("POST", "/api/inference/images/queue", body {
     put("prompt", prompt)
     put("width", wide)
     put("height", tall)
+    put("live_preview", true)
+    if (from != null) {
+        put("init_image", from)
+        // Close enough to be the same picture, free enough to follow the words.
+        if (way == "img2img") put("strength", 0.65) else put("workflow", way)
+    }
     defaults?.steps?.let { put("steps", it.toInt()) }
     defaults?.guidance?.let { put("guidance", it) }
 })

@@ -85,7 +85,7 @@ private fun Float.between(from: Float, to: Float): Float {
 
 /** What stands in a tab that can't do its work yet: a scene, what the tab is for, and the one thing to do. */
 @Composable
-fun Explained(title: String, note: String, button: String, onClick: () -> Unit, scene: @Composable () -> Unit) {
+fun Explained(title: String, note: String, button: String, onClick: () -> Unit, other: Pair<String, () -> Unit>? = null, scene: @Composable () -> Unit) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val room = maxHeight - under
@@ -97,6 +97,7 @@ fun Explained(title: String, note: String, button: String, onClick: () -> Unit, 
             Words(title, Modifier.padding(top = 26.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
             Words(note, Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
             WideButton(button, onClick, Modifier.padding(top = 22.dp), Look3.MAIN)
+            if (other != null) WideButton(other.first, other.second, Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -107,7 +108,10 @@ fun NeedsComputer(app: Hub, tab: String) {
     val connect: () -> Unit = { app.stage.open { LinkSheet(app, it) } }
     when (tab) {
         Tabs.CODE -> Explained("Code from anywhere", "Your computer does the work in your own projects. From here you say what to do, watch it happen and answer its questions.", "Connect a computer", connect) { CodeScene() }
-        Tabs.IMAGES -> Explained("Pictures from your own model", "Your computer makes them, so nobody else sees what you asked for. Describe one here and it appears.", "Connect a computer", connect) { PictureScene() }
+        Tabs.IMAGES -> Explained(
+            "Say what you want to see", "Your computer paints it with a model of your own, so nobody else sees what you asked for. A company does it with an API key.",
+            "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },
+        ) { PictureScene() }
         Tabs.TASKS -> Explained("Work that starts by itself", "Every morning, every Monday, or once at a time you choose. Your computer does it, and this phone tells you how it went.", "Connect a computer", connect) { Mascot("sleep", 85.dp, restAfterMs = 20_000) }
         else -> Explained("The files of your projects", "Look at what is in them, find a line, or show a file to somebody. They stay on your computer.", "Connect a computer", connect) { Mascot("search", 85.dp, restAfterMs = 20_000) }
     }

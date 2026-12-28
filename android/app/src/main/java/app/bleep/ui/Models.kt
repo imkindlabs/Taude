@@ -613,26 +613,27 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
 
 /** First whose key it is, then the key itself. */
 @Composable
-fun AddKeySheet(app: Hub, layer: Layer, first: House? = null) {
+fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean = false) {
     var house by remember { mutableStateOf(first) }
+    val houses = if (pictures) House.entries.filter { it.paints } else House.entries
     val chosen = house
     layer.onBack = { if (house != null && first == null) { house = null; true } else false }
     if (chosen == null) Sheet(layer, "Add an API key") {
         LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(horizontal = 12.dp)) {
-            itemsIndexed(House.entries, { _, it -> it.name }) { i, it ->
-                Line(it.title, Modifier.padding(bottom = 2.dp).clip(joinedDown(i == 0, i == House.entries.lastIndex)), detail = when (it) {
+            itemsIndexed(houses, { _, it -> it.name }) { i, it ->
+                Line(it.title, Modifier.padding(bottom = 2.dp).clip(joinedDown(i == 0, i == houses.lastIndex)), detail = when (it) {
                     House.OPENROUTER -> "Models of nearly every company with one key"
-                    House.OWN -> "llama.cpp, Ollama, LM Studio, vLLM and others"
+                    House.OWN -> if (pictures) "One that makes pictures the way OpenAI's does" else "llama.cpp, Ollama, LM Studio, vLLM and others"
                     else -> null
                 }, start = { if (it == House.OWN) Box(Modifier.size(30.dp), Alignment.Center) { Sign(Icons.Computer, color = look.soft) } else Logo(connectionMaker(it.kind), it.title, size = 30.dp) }, onClick = { house = it })
             }
         }
         SheetEnd()
-    } else KeySheet(app, layer, chosen, if (first == null) ({ house = null }) else null)
+    } else KeySheet(app, layer, chosen, if (first == null) ({ house = null }) else null, pictures)
 }
 
 @Composable
-private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?) {
+private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?, pictures: Boolean) {
     val context = LocalContext.current
     val key = remember { TextFieldState() }
     val address = remember { TextFieldState() }
@@ -649,7 +650,13 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
             try {
                 val access = app.phone.keys.add(house, key.text.toString(), address.text.toString(), anthropic = anthropic)
                 layer.close()
-                if (access.models.size == 1) {
+                if (pictures) when (access.painters.size) {
+                    0 -> app.stage.say("${access.name} is connected, but it has no model that makes pictures.")
+                    1 -> { app.set { it.copy(painter = painterId(access, access.painters[0])) }; app.stage.say("${access.name} is connected") }
+                    else -> app.stage.open { PaintersSheet(app, it, access.id) }
+                }
+                else if (access.models.isEmpty()) app.stage.say("${access.name} is connected. Its models make pictures.", "Images") { app.go(Place(Tabs.IMAGES)) }
+                else if (access.models.size == 1) {
                     val model = app.here.models.value.models.firstOrNull { it.id.startsWith("${Here.BEHIND}${access.id}::") }
                     if (model != null) pickModel(app, Place(Tabs.CHAT), model)
                     app.stage.say("${access.name} is connected", "Chat") { app.go(Place(Tabs.CHAT)) }
@@ -668,7 +675,7 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
             val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
             if (mine) Field(address, "Address, such as 192.168.1.20:8080", Modifier.fillMaxWidth(), options = plain, onDone = { connect() })
             Field(key, if (mine) "Key, if it wants one" else "Paste your key", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, onDone = { connect() })
-            if (mine) Column(Modifier.clip(Box14)) { SwitchLine("It speaks Anthropic's form", anthropic, { anthropic = it }, "Most servers speak OpenAI's") }
+            if (mine && !pictures) Column(Modifier.clip(Box14)) { SwitchLine("It speaks Anthropic's form", anthropic, { anthropic = it }, "Most servers speak OpenAI's") }
             problem?.let { Words(it, style = Type.small, color = look.warn) }
             Words(
                 if (mine) "Your phone talks to it directly. The key is kept in this phone's own safe." else "The key is kept in this phone's own safe. What you write goes straight from here to ${house.title}, which may charge you for it.",

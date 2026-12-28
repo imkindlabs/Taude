@@ -445,7 +445,8 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         else -> if (density.fontScale > 1.35f) "Ask" else "Ask anything"
     }
     SlashList(app, text, focused && mayWrite && ask == null && !ears.on, commands, box, project, ::run)
-    Layout(
+    WritingBox(
+        grown,
         content = {
             // Over the words: what goes with the message.
             Column {
@@ -528,7 +529,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 }
             }
         },
-        Modifier.fillMaxWidth().anchor(box).then(if (place.private) Modifier.clip(MessageBox).background(colors.card).broken(colors.faint, 20.dp) else Modifier.boxed(colors.card, colors.line, MessageBox)).writesInto(focus, mayWrite)
+        modifier = Modifier.fillMaxWidth().anchor(box).then(if (place.private) Modifier.clip(MessageBox).background(colors.card).broken(colors.faint, 20.dp) else Modifier.boxed(colors.card, colors.line, MessageBox)).writesInto(focus, mayWrite)
             .contentReceiver { content ->
                 if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
                 content.consume { item ->
@@ -537,7 +538,16 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     true
                 }
             },
-    ) { items, room ->
+    )
+}
+
+/**
+ * The box things are written in. At rest it is one line; as [grown] goes to 1 the words get a line of their own.
+ * Its parts in this order: what stands over the words, the words, the button on the left, the model's name, the buttons on the right.
+ */
+@Composable
+fun WritingBox(grown: Float, modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { items, room ->
         fun between(from: Float, to: Float) = from + (to - from) * grown
         val whole = room.maxWidth
         val free = Constraints(maxWidth = whole)
@@ -569,7 +579,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     }
 }
 
-private val MessageBox = RoundedCornerShape(20.dp)
+val MessageBox = RoundedCornerShape(20.dp)
 
 /** A broken line around what is not kept. */
 private fun Modifier.broken(color: Color, corner: Dp) = drawWithContent {
@@ -624,7 +634,7 @@ fun loaded(file: String): ImageBitmap? = produceState<ImageBitmap?>(null, file) 
 }.value
 
 @Composable
-private fun Attachments(app: Hub, key: String, draft: Draft) {
+fun Attachments(app: Hub, key: String, draft: Draft) {
     if (draft.pictures.isEmpty() && draft.files.isEmpty() && draft.quotes.isEmpty()) return
     Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp), Arrangement.spacedBy(6.dp)) {
         draft.quotes.forEachIndexed { i, quote -> QuoteChip(app, key, i, quote) }
@@ -689,6 +699,24 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
 
 // --- The + window ------------------------------------------------------------------------------------
 
+/** Opens the phone's camera and hands over the photo. The window it was opened from goes away. */
+@Composable
+fun rememberCamera(app: Hub, layer: Layer, take: (DraftPicture) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val shot = remember { File(app.files.pictures, "camera.jpg") }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        layer.close()
+        if (taken) app.act {
+            take(app.takePicture(Uri.fromFile(shot), mine = true))
+            shot.delete()
+        }
+    }
+    return {
+        runCatching { camera.launch(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", shot.also { it.parentFile?.mkdirs() })) }
+            .onFailure { layer.close(); app.stage.say("There is no camera app.") }
+    }
+}
+
 @Composable
 private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: String, head: ThreadHead?) {
     // The rest needs tools, and those run on a computer.
@@ -711,15 +739,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
         layer.close()
         if (uris.isNotEmpty()) app.act { app.takeAll(key, uris) }
     }
-    val shot = remember { File(app.files.pictures, "camera.jpg") }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
-        layer.close()
-        if (taken) app.act {
-            val picture = app.takePicture(Uri.fromFile(shot), mine = true)
-            app.draft(key) { it.copy(pictures = it.pictures + picture) }
-            shot.delete()
-        }
-    }
+    val camera = rememberCamera(app, layer) { picture -> app.draft(key) { it.copy(pictures = it.pictures + picture) } }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10), ::add)
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::add)
     fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
@@ -753,10 +773,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             }
             if (head?.full == true) Words("This chat has full access, given on your computer.", Modifier.padding(16.dp, 8.dp), Type.note, look.warn)
         } else {
-            WindowRow("Camera", {
-                runCatching { camera.launch(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", shot.also { it.parentFile?.mkdirs() })) }
-                    .onFailure { layer.close(); app.stage.say("There is no camera app.") }
-            }, Icons.Camera)
+            WindowRow("Camera", camera, Icons.Camera)
             WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
             WindowRow("Files", { files.launch(arrayOf("*/*")) }, Icons.Files)
             if (!tools) return@Window
@@ -769,8 +786,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                 layer.close()
                 app.stage.open { SkillsSheet(app, it, project) { name ->
                     app.draft(key) { draft -> draft.copy(text = withSkill(draft.text, name)) }
-                    // Once the sheet is away, or the box gets no keyboard.
-                    app.scope.launch { delay(280); frame.write++ }
+                    app.scope.launch { app.stage.clear(); frame.write++ }
                 } }
             }, Icons.Book)
             WindowRow("Search the web", {

@@ -59,21 +59,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import app.bleep.Hub
 import app.bleep.data.FileEntry
-import app.bleep.data.ImageJob
-import app.bleep.data.ImageState
 import app.bleep.data.LibraryItem
-import app.bleep.data.MadeImage
 import app.bleep.data.Picture
 import app.bleep.data.Reach
 import app.bleep.data.Tabs
 import app.bleep.data.fileText
 import app.bleep.data.files
 import app.bleep.data.findFiles
-import app.bleep.data.gallery
-import app.bleep.data.imageJobs
-import app.bleep.data.imageState
 import app.bleep.data.library
-import app.bleep.data.makeImage
 import app.bleep.line.Refused
 import app.bleep.nav.Place
 import app.bleep.text.Markdown
@@ -81,130 +74,6 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
-
-// --- Images --------------------------------------------------------------------------------------------
-
-/** What the Images page and the box under it both need. */
-private object Painting {
-    var state by mutableStateOf<ImageState?>(null)
-    var jobs by mutableStateOf<List<ImageJob>>(emptyList())
-    var pictures by mutableStateOf<List<MadeImage>>(emptyList())
-    var more by mutableStateOf(false)
-    var shape by mutableIntStateOf(0)
-    var asked by mutableIntStateOf(0)
-    val words = TextFieldState()
-}
-
-private val SHAPES = listOf(Triple("Square", 1024, 1024), Triple("Tall", 832, 1216), Triple("Wide", 1216, 832))
-
-@Composable
-fun ImagesPage(app: Hub) {
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val reach = reachNow()
-    val life = LocalLifecycleOwner.current
-    LaunchedEffect(remote, reach, Painting.asked) {
-        val source = remote ?: return@LaunchedEffect
-        if (reach != Reach.HERE) return@LaunchedEffect
-        life.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            var done = -1
-            while (true) {
-                runCatching {
-                    Painting.state = source.imageState()
-                    Painting.jobs = source.imageJobs().jobs
-                    val finished = Painting.jobs.count { it.status == "done" }
-                    if (finished != done) {
-                        done = finished
-                        source.gallery(0).let { Painting.pictures = it.images; Painting.more = it.more }
-                    }
-                }
-                // Nothing going on is worth no more than a look now and then.
-                delay(if (Painting.jobs.any { it.status == "running" || it.status == "queued" }) 1500 else 12_000)
-            }
-        }
-    }
-    val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
-    val going = Painting.jobs.filter { it.status == "running" || it.status == "queued" }
-    val failed = Painting.jobs.firstOrNull()?.takeIf { it.status == "failed" }
-    if (Painting.pictures.isEmpty() && going.isEmpty()) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        Empty(Icons.Images, "No pictures yet", if (Painting.state?.loaded == true) "Describe one below. Your computer makes it." else "Start an image model in Bleep on your computer, then describe a picture here.")
-    }
-    LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = under), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (failed != null) item(span = { GridItemSpan(maxLineSpan) }) { Words(failed.error ?: "The last picture could not be made.", Modifier.boxed(look.warnWash, look.warnWash).padding(14.dp), Type.small, look.warn) }
-        items(going, { "job-${it.id}" }) { job ->
-            Column(Modifier.animateItem().aspectRatio(1f).boxed(look.card, look.line).padding(14.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                Mascot(if (job.status == "running") "uncensor" else "idle", 48.dp, moving = job.status == "running")
-                Words(if (job.status == "running") "Painting" else "Next", Modifier.padding(top = 10.dp), Type.note, look.soft)
-                Words(job.prompt, Modifier.padding(top = 4.dp), Type.tiny, look.faint, 2)
-            }
-        }
-        items(Painting.pictures, { it.id }) { made ->
-            RemotePicture(app, "/api/inference/images/gallery/${made.id}/file?thumb=512", made.prompt, Modifier.animateItem().aspectRatio(1f).clip(Box14).clickable {
-                app.stage.open { PictureSheet(app, it, Painting.pictures.map { one -> Picture("/api/inference/images/gallery/${one.id}/file", one.prompt) }, Painting.pictures.indexOf(made).coerceAtLeast(0)) }
-            }, longest = 512, crop = true)
-        }
-        if (Painting.more) item(span = { GridItemSpan(maxLineSpan) }) {
-            LaunchedEffect(Painting.pictures.size) {
-                runCatching { remote?.gallery(Painting.pictures.size) }.getOrNull()?.let { page ->
-                    val known = Painting.pictures.mapTo(HashSet()) { it.id }
-                    Painting.pictures += page.images.filter { it.id !in known }
-                    Painting.more = page.more && page.images.isNotEmpty()
-                }
-            }
-            Words("Loading more", Modifier.padding(14.dp), Type.note, look.soft)
-        }
-    }
-}
-
-@Composable
-fun ImagesActions(app: Hub) {}
-
-@Composable
-fun ImageBox(app: Hub) {
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val colors = look
-    val feel = touch
-    val loaded = Painting.state?.loaded == true
-    val may = remote?.mayWrite == true
-    val ready = Painting.words.text.isNotBlank() && loaded && may
-    fun make() {
-        val prompt = Painting.words.text.toString().trim()
-        val (_, wide, tall) = SHAPES[Painting.shape]
-        feel.catch()
-        Painting.words.clearText()
-        app.act {
-            try {
-                remote?.makeImage(prompt, wide, tall, Painting.state?.defaults)
-                Painting.asked++
-            } catch (no: java.io.IOException) {
-                Painting.words.edit { if (length == 0) append(prompt) }
-                throw no
-            }
-        }
-    }
-    val field = remember { FocusRequester() }
-    Column(Modifier.fillMaxWidth().boxed(colors.card, colors.line).writesInto(field, may).padding(4.dp)) {
-        BasicTextField(
-            Painting.words, Modifier.focusRequester(field).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp).semantics { contentDescription = "Describe a picture" },
-            enabled = may, textStyle = Type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.blue), lineLimits = TextFieldLineLimits.MultiLine(1, 6),
-            decorator = TextFieldDecorator { inner -> Box { if (Painting.words.text.isEmpty()) Words(if (loaded) "Describe a picture" else "No image model is running", color = colors.soft); inner() } },
-        )
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).padding(start = 4.dp), Arrangement.spacedBy(4.dp)) {
-                SHAPES.forEachIndexed { i, (name, wide, tall) ->
-                    val on = Painting.shape == i
-                    Box(Modifier.size(40.dp).clip(SmallBox).background(if (on) colors.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { feel.tick(); Painting.shape = i }.semantics { contentDescription = name }, Alignment.Center) {
-                        val most = 18f
-                        Box(Modifier.size((most * wide / 1216).dp, (most * tall / 1216).dp).boxed(Color.Transparent, if (on) colors.blue else colors.soft, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
-                    }
-                }
-                Words(Painting.state?.name?.let(::modelName) ?: Painting.state?.repo?.let(::modelName).orEmpty(), Modifier.align(Alignment.CenterVertically).padding(start = 6.dp), Type.small, colors.soft, 1)
-            }
-            Box(Modifier.size(48.dp), Alignment.Center) {
-                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.send.copy(alpha = 0.35f)).clickable(enabled = ready, role = Role.Button, onClick = { make() }).semantics { contentDescription = "Make it" }, Alignment.Center) { Sign(Icons.ArrowUp, color = Color.White) }
-            }
-        }
-    }
-}
 
 // --- Files ---------------------------------------------------------------------------------------------
 
