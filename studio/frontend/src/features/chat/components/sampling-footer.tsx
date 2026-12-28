@@ -195,9 +195,8 @@ export default function SamplingFooter({
   const unchanged = saved !== null && sameSampling(saved, current);
 
   return (
-    <div className="flex flex-col gap-3.5 border-t border-[rgb(0_0_0_/_calc(0.13*var(--contrast-edge-gain,1)))] pt-4.75 dark:border-[rgb(255_255_255_/_calc(0.09*var(--contrast-edge-gain,1)))]">
-      {/* Not inline: the sheet is too narrow. */}
-      <div>
+    <div className="flex flex-col">
+      <div className="panel-row">
         <div className="flex min-w-0 items-center gap-2">
           <Checkbox
             id={rememberId}
@@ -208,26 +207,37 @@ export default function SamplingFooter({
           />
           <label
             htmlFor={rememberId}
-            className="cursor-pointer select-none truncate text-ui-13 text-foreground"
+            className="cursor-pointer select-none truncate text-ui-13 font-medium text-nav-fg"
           >
             {t("chatExtras.samplingFooter.remember")}
           </label>
         </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="-mr-2 h-6 shrink-0 rounded-md px-2 text-ui-13 text-muted-foreground"
+          disabled={busy}
+          onClick={reset}
+        >
+          {t("chatExtras.samplingFooter.reset")}
+        </Button>
+      </div>
+      <div className="flex items-center gap-3 px-2.5">
         <p
           id={statusId}
           aria-live="polite"
           data-state={status === "Unsaved changes" ? "dirty" : undefined}
-          className="pt-1 pl-6 text-ui-11 leading-snug text-muted-foreground empty:pt-0 data-[state=dirty]:text-amber-600 dark:data-[state=dirty]:text-amber-400"
+          className="min-w-0 flex-1 text-ui-11 leading-snug text-muted-foreground data-[state=dirty]:text-amber-600 dark:data-[state=dirty]:text-amber-400"
         >
           {status ? t(STATUS_KEYS[status]) : null}
         </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
         {(remember ? !unchanged : saved !== null) && (
           <Button
             type="button"
             variant={remember ? "dark" : "outline"}
             size="sm"
+            className="h-7.5 shrink-0 rounded-md px-2.5 text-ui-13"
             disabled={!loaded || busy}
             onClick={remember ? save : forget}
           >
@@ -238,16 +248,6 @@ export default function SamplingFooter({
             )}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="text-muted-foreground"
-          disabled={busy}
-          onClick={reset}
-        >
-          {t("chatExtras.samplingFooter.reset")}
-        </Button>
       </div>
     </div>
   );

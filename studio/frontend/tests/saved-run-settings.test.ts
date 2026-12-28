@@ -377,7 +377,11 @@ test("run settings use one dropdown and one Save, with no Remember checkbox", ()
   assert.match(page, /\} else \{\s*handleSave\(customName\);/);
   assert.match(
     page,
-    /\(pinnedSet !== null\s*\? selectedSet === pinnedSet && !setUnsaved\s*: atDefault && selectedSet === null\) \|\|\s*extraArgsHydrating \|\|\s*budgetSettling\s*\}\s*onClick=\{\(\) => pickSet\(pinnedSet\)\}/,
+    /const nothingToReset =\s*pinnedSet !== null\s*\? selectedSet === pinnedSet && !setUnsaved\s*: atDefault && selectedSet === null;/,
+  );
+  assert.match(
+    page,
+    /nothingToReset \|\|\s*extraArgsHydrating \|\|\s*budgetSettling\s*\}\s*onClick=\{\(\) => pickSet\(pinnedSet\)\}/,
   );
   // A number the Save or Load click itself committed is not in customName yet, so both name the
   // new set from the committed config.

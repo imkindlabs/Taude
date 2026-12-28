@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type ReactNode, type Ref, createContext, useContext } from "react";
+import { BoxSlider } from "@/components/ui/box-slider";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Slider } from "@/components/ui/slider";
 import { useSliderDraft } from "@/hooks/use-slider-draft";
@@ -10,7 +11,6 @@ import {
   type NumericValueInputHandle,
 } from "./numeric-value-input";
 
-const ROW_CLASS = "flex min-h-8 items-center justify-between gap-3";
 const LABEL_CLASS =
   "min-w-0 truncate text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground";
 export const GpuSliderStackedContext = createContext(true);
@@ -56,49 +56,49 @@ export function AdvancedGpuSlider({
       onChange={onChange}
       displayValue={format?.(shown)}
       ariaLabel={label}
-      className={NUMBER_INPUT_CLASS}
-      fixedWidth={true}
-      size={8}
+      className={stacked ? "panel-number-input" : NUMBER_INPUT_CLASS}
+      fixedWidth={!stacked}
+      size={stacked ? 4 : 8}
       disabled={disabled}
     />
   );
-  const slider = (
-    <Slider
-      min={min}
-      max={max}
-      step={step}
-      {...sliderProps}
-      aria-label={label}
-      disabled={disabled}
-      className={stacked ? undefined : "ml-12 mr-7 min-w-0 flex-1"}
-    />
-  );
-  if (!stacked) {
+  if (stacked) {
     return (
-      <div className="config-row flex min-h-8 items-center">
-        <div className="relative flex shrink-0 items-center">
-          <span className={LABEL_CLASS}>{label}</span>
-          {info && (
-            <span className="absolute left-full ml-1.5 flex items-center">
-              <InfoHint>{info}</InfoHint>
-            </span>
-          )}
-        </div>
-        {slider}
-        <div className="ml-auto flex shrink-0 items-center">{input}</div>
-      </div>
+      <BoxSlider
+        label={label}
+        info={info}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        valueText={format?.(shown)}
+        {...sliderProps}
+        value={shown}
+      >
+        {input}
+      </BoxSlider>
     );
   }
   return (
-    <div className="space-y-2">
-      <div className={ROW_CLASS}>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{label}</span>
-          {info && <InfoHint>{info}</InfoHint>}
-        </div>
-        {input}
+    <div className="config-row flex min-h-8 items-center">
+      <div className="relative flex shrink-0 items-center">
+        <span className={LABEL_CLASS}>{label}</span>
+        {info && (
+          <span className="absolute left-full ml-1.5 flex items-center">
+            <InfoHint>{info}</InfoHint>
+          </span>
+        )}
       </div>
-      {slider}
+      <Slider
+        min={min}
+        max={max}
+        step={step}
+        {...sliderProps}
+        aria-label={label}
+        disabled={disabled}
+        className="ml-12 mr-7 min-w-0 flex-1"
+      />
+      <div className="ml-auto flex shrink-0 items-center">{input}</div>
     </div>
   );
 }

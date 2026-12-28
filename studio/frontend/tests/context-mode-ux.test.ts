@@ -97,7 +97,7 @@ test("an unplanned Auto editor focuses empty with an Auto placeholder", () => {
 test("the existing info hint owns the mode explanation and fitted result", () => {
   assert.match(
     panelCode,
-    /<InfoHint> \{t\("modelConfigPage\.context\.ggufHint", \{ max: max\.toLocaleString\(\) \}\)\}[\s\S]*t\("modelConfigPage\.context\.autoSelected", \{ tokens: activeLoadedContext\.toLocaleString\(\) \}\)[\s\S]*<\/InfoHint>/,
+    /const info = \( <> \{t\("modelConfigPage\.context\.ggufHint", \{ max: max\.toLocaleString\(\) \}\)\}[\s\S]*t\("modelConfigPage\.context\.autoSelected", \{ tokens: activeLoadedContext\.toLocaleString\(\) \}\)[\s\S]*<\/> \);[\s\S]*<InfoHint>\{info\}<\/InfoHint>[\s\S]*<BoxSlider label=\{t\("modelConfigPage\.context\.label"\)\} info=\{info\}/,
   );
   assert.match(
     enText("modelConfigPage.context.ggufHint"),
@@ -151,16 +151,16 @@ test("the context slider's left gap counts from the label text, with a tighter r
   );
   assert.match(
     panelCode,
-    /className=\{stacked \? undefined : "ml-12 mr-7 min-w-0 flex-1"\} aria-label=\{t\("modelConfigPage\.context\.label"\)\}/,
+    /className="ml-12 mr-7 min-w-0 flex-1" aria-label=\{t\("modelConfigPage\.context\.label"\)\}/,
   );
   assert.equal(enText("modelConfigPage.context.label"), "Context");
 });
 
-test("the Run settings sidebar puts the context slider on its own row", () => {
+test("the Run settings sidebar shows the context as one box, as its other settings", () => {
   assert.match(panelCode, /stacked=\{variant === "sidebar"\}/);
   assert.match(
     panelCode,
-    /<div className="space-y-2"> <div className="config-row flex min-h-8 items-center"> \{label\} \{input\} <\/div> \{slider\} <\/div>/,
+    /const boxed = stacked && nativeContextLength != null;[\s\S]*\{boxed \? \( <div onKeyDownCapture=\{\(\) => \{ keyed\.current = true; \}\} onPointerDownCapture=\{\(\) => \{ keyed\.current = false; \}\} > <BoxSlider/,
   );
 });
 

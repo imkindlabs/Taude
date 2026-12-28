@@ -41,7 +41,9 @@ test("the wrapper can express a spoken value for a position", () => {
 
 test("the context slider says Auto rather than zero", () => {
   // aria-valuenow carries the raw position, so Auto needs saying in words.
-  assert.match(panel, /thumbValueText=\{\(v\) =>/);
+  assert.match(panel, /const spokenValue = \(v: number\) =>/);
+  assert.match(panel, /thumbValueText=\{spokenValue\}/);
+  assert.match(panel, /valueText=\{spokenValue\(sliderProps\.value\[0\]\)\}/);
   assert.match(panel, /!\(isMaxPosition\(v\) && value === 0\)/);
   assert.match(panel, /: t\("modelConfigPage\.common\.auto"\)/);
   assert.equal(enText("modelConfigPage.common.auto"), "Auto");

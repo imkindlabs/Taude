@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedControl } from "@/components/segmented-control";
+import { BoxSlider } from "@/components/ui/box-slider";
 import { InfoHint } from "@/components/ui/info-hint";
 import {
   Select,
@@ -10,14 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import {
   type RagMode,
   useChatRuntimeStore,
 } from "@/features/chat/stores/chat-runtime-store";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { cn } from "@/lib/utils";
 
 const MODE_LABEL: Record<RagMode, string> = {
   hybrid: "Hybrid",
@@ -45,30 +44,17 @@ function SliderRow({
   format?: (v: number) => string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2",
-        disabled && "pointer-events-none opacity-50",
-      )}
+    <BoxSlider
+      label={label}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      onValueChange={([v]) => onChange(v)}
     >
-      <div className="flex min-h-8 items-center justify-between">
-        <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-          {label}
-        </span>
-        <span className="text-ui-13 tabular-nums text-muted-foreground">
-          {format(value)}
-        </span>
-      </div>
-      <Slider
-        value={[value]}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        onValueChange={([v]) => onChange(v)}
-        aria-label={label}
-      />
-    </div>
+      <span className="shrink-0 pe-2.5 tabular-nums">{format(value)}</span>
+    </BoxSlider>
   );
 }
 
@@ -93,9 +79,9 @@ export function RetrievalSettingsSection() {
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
+    <div className="flex flex-col gap-1">
+      <div className="panel-row !pr-0">
+        <span className="shrink-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
           Search mode
         </span>
         <Select
@@ -105,7 +91,7 @@ export function RetrievalSettingsSection() {
           <SelectTrigger
             icon={ChevronDownStandardIcon}
             iconClassName="size-3.5"
-            className="panel-select-trigger w-full"
+            className="panel-select-trigger h-7.5! w-auto min-w-0"
             aria-label="Search mode"
           >
             <SelectValue />
@@ -118,27 +104,17 @@ export function RetrievalSettingsSection() {
         </Select>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex min-h-8 items-center justify-between">
-          <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-            Passages (top K)
-          </span>
-          <span className="text-ui-13 tabular-nums text-muted-foreground">
-            {ragTopK}
-          </span>
-        </div>
-        <Slider
-          value={[ragTopK]}
-          min={1}
-          max={20}
-          step={1}
-          onValueChange={([value]) => setRagTopK(value)}
-          aria-label="Number of passages to retrieve"
-        />
-      </div>
+      <SliderRow
+        label="Passages (top K)"
+        value={ragTopK}
+        min={1}
+        max={20}
+        step={1}
+        onChange={setRagTopK}
+      />
 
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col">
+      <div className="flex flex-col gap-1.5 pt-1.5">
+        <div className="flex flex-col px-2.5">
           <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
             Auto-retrieve documents
             <InfoHint>
@@ -174,7 +150,7 @@ export function RetrievalSettingsSection() {
         />
       </div>
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 px-2.5 pt-1.5">
         <div className="flex flex-col">
           <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
             OCR scanned pages
@@ -197,7 +173,7 @@ export function RetrievalSettingsSection() {
         />
       </div>
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 px-2.5 pt-1.5">
         <div className="flex flex-col">
           <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
             Describe figures &amp; charts

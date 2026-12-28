@@ -64,6 +64,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BoxSlider } from "@/components/ui/box-slider";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { usePlatformStore } from "@/config/env";
@@ -123,6 +124,7 @@ import {
   type Ref,
   type SetStateAction,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -586,35 +588,54 @@ function MaxSeqLengthSetting({
     onChange,
   );
   const dragging = draft !== null;
+  const stacked = useContext(GpuSliderStackedContext);
+  const info =
+    hint ?? (isMlx
+      ? t("modelConfigPage.context.mlxHint") +
+        (fittedToMemory
+          ? ` ${t("modelConfigPage.context.mlxFittedHint")}`
+          : "")
+      : t("modelConfigPage.context.maxSeqLengthHint"));
+  const input = (
+    <NumericValueInput
+      ref={inputRef}
+      value={draft ?? value}
+      min={MAX_SEQ_LENGTH_MIN}
+      max={inputMax}
+      step={MAX_SEQ_LENGTH_STEP}
+      onChange={onChange}
+      displayValue={isMlx && windowUnknown && !dragging ? unknownLabel : undefined}
+      formatValue={formatCount}
+      derived={isMlx && !pinned && !dragging}
+      ariaLabel={label}
+      className={stacked ? "panel-number-input" : NUMBER_INPUT_CLASS}
+      fixedWidth={!stacked}
+      size={stacked ? 4 : 8}
+    />
+  );
+  if (stacked) {
+    return (
+      <BoxSlider
+        label={label}
+        info={info}
+        min={MAX_SEQ_LENGTH_MIN}
+        max={max}
+        step={MAX_SEQ_LENGTH_STEP}
+        {...sliderProps}
+        value={sliderProps.value[0]}
+      >
+        {input}
+      </BoxSlider>
+    );
+  }
   return (
     <div className="space-y-2">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>{label}</span>
-          <InfoHint>
-            {hint ?? (isMlx
-              ? t("modelConfigPage.context.mlxHint") +
-                (fittedToMemory
-                  ? ` ${t("modelConfigPage.context.mlxFittedHint")}`
-                  : "")
-              : t("modelConfigPage.context.maxSeqLengthHint"))}
-          </InfoHint>
+          <InfoHint>{info}</InfoHint>
         </div>
-        <NumericValueInput
-          ref={inputRef}
-          value={draft ?? value}
-          min={MAX_SEQ_LENGTH_MIN}
-          max={inputMax}
-          step={MAX_SEQ_LENGTH_STEP}
-          onChange={onChange}
-          displayValue={isMlx && windowUnknown && !dragging ? unknownLabel : undefined}
-          formatValue={formatCount}
-          derived={isMlx && !pinned && !dragging}
-          ariaLabel={label}
-          className={NUMBER_INPUT_CLASS}
-          fixedWidth={true}
-          size={8}
-        />
+        {input}
       </div>
       <Slider
         min={MAX_SEQ_LENGTH_MIN}
@@ -684,29 +705,39 @@ function GgufContextLengthSetting({
       <HugeiconsIcon icon={ArrowTurnBackwardIcon} className="size-4" strokeWidth={2} />
     </button>
   );
+  const info = (
+    <>
+      {t("modelConfigPage.context.ggufHint", { max: max.toLocaleString() })}
+      {isAuto && activeLoadedContext != null
+        ? ` ${t("modelConfigPage.context.autoSelected", { tokens: activeLoadedContext.toLocaleString() })}`
+        : ""}
+      {isAuto && refitsLoadedContext != null
+        ? ` ${t("modelConfigPage.context.refitted", { tokens: refitsLoadedContext.toLocaleString() })}`
+        : ""}
+      {nativeContextLength != null
+        ? ` ${t("modelConfigPage.context.native", { tokens: nativeContextLength.toLocaleString() })}`
+        : ""}
+    </>
+  );
   const label = (
     // The hint and reset float after the label, so the slider's left gap counts from its text.
     <div className="relative flex shrink-0 items-center">
       <span className={LABEL_CLASS}>{t("modelConfigPage.context.label")}</span>
       <span className="absolute left-full ml-1.5 flex items-center gap-1">
-        <InfoHint>
-          {t("modelConfigPage.context.ggufHint", { max: max.toLocaleString() })}
-          {isAuto && activeLoadedContext != null
-            ? ` ${t("modelConfigPage.context.autoSelected", { tokens: activeLoadedContext.toLocaleString() })}`
-            : ""}
-          {isAuto && refitsLoadedContext != null
-            ? ` ${t("modelConfigPage.context.refitted", { tokens: refitsLoadedContext.toLocaleString() })}`
-            : ""}
-          {nativeContextLength != null
-            ? ` ${t("modelConfigPage.context.native", { tokens: nativeContextLength.toLocaleString() })}`
-            : ""}
-        </InfoHint>
+        <InfoHint>{info}</InfoHint>
         {stacked ? null : reset}
       </span>
     </div>
   );
+  const spokenValue = (v: number) =>
+    !(isMaxPosition(v) && value === 0)
+      ? t("modelConfigPage.context.tokens", { tokens: (isMaxPosition(v) ? max : v).toLocaleString() })
+      : activeLoadedContext != null && autoValue != null
+        ? t("modelConfigPage.context.autoCurrently", { tokens: autoValue.toLocaleString() })
+        : t("modelConfigPage.common.auto");
+  const boxed = stacked && nativeContextLength != null;
   const slider =
-    nativeContextLength != null ? (
+    nativeContextLength != null && !stacked ? (
       <Slider
         min={min}
         max={max}
@@ -718,15 +749,9 @@ function GgufContextLengthSetting({
         onPointerDownCapture={() => {
           keyed.current = false;
         }}
-        className={stacked ? undefined : "ml-12 mr-7 min-w-0 flex-1"}
+        className="ml-12 mr-7 min-w-0 flex-1"
         aria-label={t("modelConfigPage.context.label")}
-        thumbValueText={(v) =>
-          !(isMaxPosition(v) && value === 0)
-            ? t("modelConfigPage.context.tokens", { tokens: (isMaxPosition(v) ? max : v).toLocaleString() })
-            : activeLoadedContext != null && autoValue != null
-              ? t("modelConfigPage.context.autoCurrently", { tokens: autoValue.toLocaleString() })
-              : t("modelConfigPage.common.auto")
-        }
+        thumbValueText={spokenValue}
       />
     ) : null;
   const input = (
@@ -744,21 +769,35 @@ function GgufContextLengthSetting({
         emptyOnFocus={isAuto && autoValue == null}
         placeholder={isAuto ? t("modelConfigPage.common.auto") : undefined}
         ariaLabel={t("modelConfigPage.context.label")}
-        className={NUMBER_INPUT_CLASS}
-        fixedWidth={true}
-        size={8}
+        className={boxed ? "panel-number-input" : NUMBER_INPUT_CLASS}
+        fixedWidth={!boxed}
+        size={boxed ? 4 : 8}
       />
     </div>
   );
   return (
     <div className="space-y-1">
-      {stacked ? (
-        <div className="space-y-2">
-          <div className="config-row flex min-h-8 items-center">
-            {label}
+      {boxed ? (
+        <div
+          onKeyDownCapture={() => {
+            keyed.current = true;
+          }}
+          onPointerDownCapture={() => {
+            keyed.current = false;
+          }}
+        >
+          <BoxSlider
+            label={t("modelConfigPage.context.label")}
+            info={info}
+            min={min}
+            max={max}
+            step={CONTEXT_SLIDER_STEP}
+            {...sliderProps}
+            value={sliderProps.value[0]}
+            valueText={spokenValue(sliderProps.value[0])}
+          >
             {input}
-          </div>
-          {slider}
+          </BoxSlider>
         </div>
       ) : (
         <div className="config-row flex min-h-8 items-center">
@@ -1398,11 +1437,11 @@ function AdvancedGroup({
   children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="space-y-3 pt-2">
+    <section aria-label={title} data-model-group="" className="space-y-3 pt-2">
       <h3 className="text-ui-10 font-semibold uppercase leading-none tracking-wider text-muted-foreground">
         {title}
       </h3>
-      <div className="space-y-5">{children}</div>
+      <div className="flex flex-col gap-(--model-row-gap,calc(var(--spacing)*5))">{children}</div>
     </section>
   );
 }
@@ -1828,7 +1867,7 @@ function NpuAdvancedSettings({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-(--model-row-gap,calc(var(--spacing)*5))">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>{t("modelConfigPage.npu.powerMode")}</span>
@@ -1972,7 +2011,7 @@ function MlxAdvancedSettings({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-(--model-row-gap,calc(var(--spacing)*5))">
       {servedByMlx && (
         <div className="space-y-1">
       <div className={ROW_CLASS}>
@@ -3138,7 +3177,7 @@ function ExtraArgsRow({
 
   return (
     <div className="space-y-2">
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="config-row flex min-w-0 items-center gap-1.5">
         <span className={LABEL_CLASS}>{t("modelConfigPage.extraArgs.label")}</span>
         <InfoHint>
           <div className="flex flex-col gap-1.5">
@@ -4902,9 +4941,31 @@ export function ModelConfigPage({
     onRun(effectiveLoadConfig, classifiedIsDiffusion);
   };
 
+  const nothingToLoad = isActiveModel && atBaseline && !budgetReloadRequired;
+  const nothingToReset =
+    pinnedSet !== null
+      ? selectedSet === pinnedSet && !setUnsaved
+      : atDefault && selectedSet === null;
+  const shareControls = (target.isGguf || (servedByMlx && !resolvedIsDiffusion)) && (
+    <SharedRunConfigControls
+      className="text-muted-foreground"
+      target={target}
+      config={config}
+      ready={!extraArgsHydrating}
+      canImport={variant !== "sidebar"}
+      isDiffusion={resolvedIsDiffusion}
+      disabled={
+        sharedExtraArgsRefused ||
+        (!extraArgsLoadable && !sharedExtraArgsCleared)
+      }
+      onImport={handleSharedConfigImport}
+    />
+  );
+
   return (
     <GpuSliderStackedContext.Provider value={variant === "sidebar"}>
     <div
+      data-model-panel={variant === "sidebar" || undefined}
       className="hint-on-hover flex flex-col"
       onChange={(event) => {
         if (isRunConfigEditorChange(event)) {
@@ -4969,7 +5030,10 @@ export function ModelConfigPage({
         remember={remember}
         hasSavedSettings={savedRemember}
       />
-      <div data-pinned-footer-above={variant === "page" || undefined} className="space-y-5">
+      <div
+        data-pinned-footer-above={variant === "page" || undefined}
+        className={variant === "sidebar" ? "flex flex-col gap-1" : "space-y-5"}
+      >
         {/* LoRA adapters keep the precision they were trained in, so they get no switch. */}
         {!target.isGguf &&
           (!targetIsMlx || localMlxCheckpoint) &&
@@ -5228,7 +5292,7 @@ export function ModelConfigPage({
       <div
         data-pinned-footer={variant === "page" || undefined}
         className={cn(
-          "mt-5",
+          variant === "page" && "mt-5",
           // Sticky offsets start inside the scroller's 18px padding: -bottom-4.5 reaches the panel edge,
           // and the negative margins cover that padding with the panel's fill.
           variant === "page" &&
@@ -5236,7 +5300,13 @@ export function ModelConfigPage({
         )}
       >
       {/* pt-4.25 plus the 1px rule: 18px above the picker, as below the buttons. */}
-      <div className="flex flex-col gap-3.5 border-t border-border pt-4.25">
+      <div
+        className={cn(
+          "flex flex-col",
+          variant === "sidebar" ? "gap-1 pt-1" : "gap-3.5 border-t border-border pt-4.25",
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-1.5 [&>:first-child]:flex-1">
         <RunSettingsPicker
           modelName={modelName}
           sets={savedSets}
@@ -5253,12 +5323,21 @@ export function ModelConfigPage({
           onNamingSubmit={submitNaming}
           onDelete={setPendingDelete}
         />
+        {variant === "sidebar" && !naming ? shareControls : null}
+        </div>
         {/* Always rendered so a status change never moves the buttons; the sidebar's name box already does. */}
         <div
           className={cn(
             "-mt-1.5 -mb-0.5 flex min-h-[calc(1.375em+0.25rem)] min-w-0 items-center gap-2",
             // The sidebar's name box takes this row; the page keeps it, its checkbox disabled meanwhile.
-            naming && variant === "sidebar" && "hidden",
+            // For the untouched default it says what the box above already says.
+            variant === "sidebar" && "my-0 min-h-7.5 px-2.5",
+            variant === "sidebar" &&
+              (naming !== null ||
+                (selectedSet === null &&
+                  customName === null &&
+                  saveStatusKey !== "modelConfigPage.saveStatus.unsaved")) &&
+              "hidden",
           )}
         >
           <Checkbox
@@ -5299,13 +5378,12 @@ export function ModelConfigPage({
             {saveStatus}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {!(pleTable || saveOnly) && (
+        <div data-model-actions="" className={cn("flex flex-wrap items-center", variant === "sidebar" ? "gap-1.5 empty:hidden" : "gap-2")}>
+          {!(pleTable || saveOnly) && !(variant === "sidebar" && nothingToLoad) && (
             <Button
               variant="dark"
               type="button"
               size="sm"
-              className="bg-control-accent text-control-accent-foreground hover:bg-control-accent/85"
               disabled={
                 sharedVariantUnresolved ||
                 ((config.engine ?? "auto") !== "auto" && !engineReady) ||
@@ -5314,7 +5392,7 @@ export function ModelConfigPage({
                 (!extraArgsLoadable && !sharedExtraArgsCleared) ||
                 sharedExtraArgsRefused ||
                 extraArgsHydrating ||
-                (isActiveModel && atBaseline && !budgetReloadRequired)
+                nothingToLoad
               }
               onClick={handleRun}
             >
@@ -5322,15 +5400,11 @@ export function ModelConfigPage({
             </Button>
           )}
           {/* Saves without loading; an edited Default becomes its custom setting. */}
+          {variant === "sidebar" && !canSave ? null : (
           <Button
             type="button"
             variant={saveOnly ? "dark" : "outline"}
             size="sm"
-            className={
-              saveOnly
-                ? "bg-control-accent text-control-accent-foreground hover:bg-control-accent/85"
-                : undefined
-            }
             // Same gates as Load: an unclassified model or an in-flight budget PUT would persist
             // settings the load path strips or has already captured.
             disabled={
@@ -5344,14 +5418,14 @@ export function ModelConfigPage({
           >
             {t("common.save")}
           </Button>
+          )}
+          {variant === "sidebar" && nothingToReset ? null : (
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={
-              (pinnedSet !== null
-                ? selectedSet === pinnedSet && !setUnsaved
-                : atDefault && selectedSet === null) ||
+              nothingToReset ||
               extraArgsHydrating ||
               budgetSettling
             }
@@ -5359,21 +5433,8 @@ export function ModelConfigPage({
           >
             {t("modelConfigPage.actions.resetAll")}
           </Button>
-          {(target.isGguf || (servedByMlx && !resolvedIsDiffusion)) && (
-            <SharedRunConfigControls
-              className="text-muted-foreground"
-              target={target}
-              config={config}
-              ready={!extraArgsHydrating}
-              canImport={variant !== "sidebar"}
-              isDiffusion={resolvedIsDiffusion}
-              disabled={
-                sharedExtraArgsRefused ||
-                (!extraArgsLoadable && !sharedExtraArgsCleared)
-              }
-              onImport={handleSharedConfigImport}
-            />
           )}
+          {variant === "sidebar" ? null : shareControls}
         </div>
       </div>
       </div>

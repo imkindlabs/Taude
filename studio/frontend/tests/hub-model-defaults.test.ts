@@ -53,7 +53,7 @@ test("the Hub gear mounts the shared Run settings panel, keyed per model and qua
 
 test("save-only Run settings drop Load and make Save the primary action", () => {
   const page = read("features/model-picker/components/model-config-page.tsx");
-  assert.match(page, /\{!\(pleTable \|\| saveOnly\) && \(\s*<Button/);
+  assert.match(page, /\{!\(pleTable \|\| saveOnly\) && !\(variant === "sidebar" && nothingToLoad\) && \(\s*<Button/);
   assert.match(page, /variant=\{saveOnly \? "dark" : "outline"\}/);
 });
 

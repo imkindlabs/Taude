@@ -100,7 +100,7 @@ function MemoryFigure({
     };
   }, [candidates]);
   return (
-    <div className="flex min-h-8 min-w-0 items-center justify-between gap-3">
+    <div data-memory-line="" className="flex min-h-8 min-w-0 items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-muted-foreground">
           {label}
@@ -111,6 +111,7 @@ function MemoryFigure({
         <TooltipTrigger asChild>
           <button
             ref={buttonRef}
+        data-memory-figure=""
             type="button"
             aria-label={t("modelConfigPage.memoryEstimate.figureValue", { label, value })}
             className={`relative inline-flex h-8 w-auto min-w-[calc(64px*var(--ui-space-scale,1))] max-w-full shrink-0 cursor-default! items-center justify-center overflow-hidden rounded-full border-transparent bg-[var(--panel-input-surface)] px-3.5 text-ui-13 font-medium leading-none tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${tone ?? "text-foreground"}`}
@@ -149,7 +150,7 @@ function MemoryBreakdownLine({
   exceeds?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
+    <div data-memory-detail="" className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
       <span className="min-w-0 text-ui-12 text-muted-foreground">{label}</span>
       <span
         className={`whitespace-nowrap pr-2 text-ui-12 tabular-nums ${exceeds ? MEMORY_VALUE_TONE.exceeds : muted ? "text-muted-foreground" : "text-foreground"}`}
