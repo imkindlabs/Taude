@@ -2059,7 +2059,7 @@ test("on a small screen a pick closes the picker at once", () => {
   const picker = readSrc(
     "components/assistant-ui/composer-model-picker/composer-model-picker.tsx",
   );
-  assert.match(picker, /closeOnPick\.current = smallScreen;/);
+  assert.match(picker, /closeOnPick\.current = smallScreen \|\| effortElsewhere;/);
   assert.match(
     picker,
     /rawSource\.onPick\(id, meta\);\s+\}\s+if \(closeOnPick\.current\) \{\s+rawSource\.onOpenChange\(false\);/,
