@@ -40,7 +40,7 @@ test("the Hugging Face and Context7 MCP rows show their logos", () => {
 
 test("the in-app Unsloth MCP row says it is this app and opens its tool list", () => {
   const mcp = readSrc("features/chat/mcp-composer-button.tsx");
-  assert.match(readSrc("features/chat/mcp-presets.ts"), /label: "Unsloth \(this app\)",/);
+  assert.match(readSrc("features/chat/mcp-presets.ts"), /label: THIS_APP_LABEL,/);
   assert.match(mcp, /preset\.id === MCP_PINNED_PRESET && isOwner \?/);
   assert.match(mcp, /openDialog\(\(\) => setStudioToolsOpen\(true\)\)/);
   assert.match(mcp, /<StudioMcpToolsDialog open=\{studioToolsOpen\} onOpenChange=\{setStudioToolsOpen\} \/>/);
@@ -54,8 +54,8 @@ test("the Unsloth tools dialog still opens with its error when the first load fa
 
 test("Connected apps lists Unsloth itself, with what it can do", () => {
   const mcp = readSrc("features/chat/mcp-composer-button.tsx");
-  assert.match(mcp, /const UNSLOTH_APP_DESCRIPTION = "Ask it to load models, make images, train and export";/);
-  assert.match(mcp, /renderPresetRow\(unsloth, \{ key: "apps-unsloth-studio", description: UNSLOTH_APP_DESCRIPTION \}\)/);
+  assert.match(mcp, /type McpPreset, THIS_APP_DESCRIPTION \} from "\.\/mcp-presets";/);
+  assert.match(mcp, /renderPresetRow\(unsloth, \{ key: "apps-unsloth-studio", description: THIS_APP_DESCRIPTION \}\)/);
   assert.match(mcp, /\.indexOf\("gmail"\);\s*items\.splice\(gmail \+ 1, 0, unslothRow\);/);
 });
 
@@ -81,7 +81,7 @@ test("preset MCP servers show their logos in Connected apps", () => {
 
 test("Your connected apps lists Unsloth and set-up editors as local apps", () => {
   const page = readSrc("features/connectors/connectors-page.tsx");
-  assert.match(page, /apps: unslothServer && named\("Unsloth \(this app\)"\)/);
+  assert.match(page, /apps: unslothServer && named\(THIS_APP_LABEL\)/);
   assert.match(page, /\.filter\(\(app\) => app\.server_id && named\(app\.display_name\)\)/);
   assert.match(page, /\{tab !== "skills" && rows > 0 && \(/);
   assert.match(readSrc("features/connectors/local-app-row.tsx"), /detail: "Runs on this computer",/);

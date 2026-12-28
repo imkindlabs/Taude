@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { subscribeToMcpServerMutationSettlements } from "../api/mcp-server-mutation-tracker";
 import { type McpServerConfig, listMcpServers } from "../api/mcp-servers-api";
 import { EditorLogo } from "../editor-preview/editor-logo";
+import { THIS_APP_LABEL } from "../mcp-presets";
 import { UNSLOTH_STUDIO_TOOLS_MCP_URL, normalizeMcpUrl } from "../mcp-server-url";
 import { withProjectServer } from "../utils/project-servers";
 import { ProjectSettingsCard, ProjectSettingsEmpty, ProjectSettingsRow, ProjectSettingsSection } from "./project-settings-card";
@@ -60,7 +61,8 @@ export function ProjectMcpSection({ value, onChange }: {
       <ProjectSettingsCard>
         {servers?.length ? (
           servers.map((server) => {
-            const name = server.display_name || server.id;
+            const own = normalizeMcpUrl(server.url) === STUDIO_URL;
+            const name = own ? THIS_APP_LABEL : server.display_name || server.id;
             return (
               <ProjectSettingsRow key={server.id} icon={<ServerLogo server={server} />} label={name}>
                 <Switch

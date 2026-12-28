@@ -52,6 +52,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
+import { THIS_APP_LABEL } from "@/features/chat/mcp-presets";
 import { UNSLOTH_STUDIO_TOOLS_MCP_URL, normalizeMcpUrl } from "@/features/chat/mcp-server-url";
 import {
   type ConnectorAuthState,
@@ -776,7 +777,7 @@ export function ConnectorsPage() {
       if (unslothServer) applyServer(server);
       else addServer(server);
       broadcastMcpServerChange();
-      toast.success("Unsloth (this app) is on for chat");
+      toast.success(`${THIS_APP_LABEL} is on for chat`);
     } catch (error) {
       toast.error(t("desktopStartup.somethingWrong"), { description: errorText(error) });
     } finally {
@@ -1333,12 +1334,12 @@ export function ConnectorsPage() {
   const named = (name: string) => terms.every((term) => name.toLowerCase().includes(term));
   // Built in and running here, so listed once set up, with on/off but no sign-in, address or remove.
   const localRows: Record<"apps" | "servers", ReactNode[]> = {
-    apps: unslothServer && named("Unsloth (this app)")
+    apps: unslothServer && named(THIS_APP_LABEL)
       ? [
           <LocalAppRow
             key={UNSLOTH_APP_ID}
             id={UNSLOTH_APP_ID}
-            name="Unsloth (this app)"
+            name={THIS_APP_LABEL}
             logo={<ConnectorLogo connectorId={UNSLOTH_APP_ID} name="Unsloth" className="size-6" />}
             enabled={unslothServer.is_enabled}
             busy={localBusy === UNSLOTH_APP_ID}

@@ -78,7 +78,7 @@ import { EditorLogo } from "./editor-preview/editor-logo";
 import { StudioMcpToolsDialog } from "@/features/settings/components/studio-mcp-tools-dialog";
 import { EDITOR_MCP } from "./editor-mcp-catalog";
 import { ManagedAppDialog, type ManagedAppId } from "./managed-app-dialog";
-import { MCP_PRESETS, type McpPreset } from "./mcp-presets";
+import { MCP_PRESETS, type McpPreset, THIS_APP_DESCRIPTION } from "./mcp-presets";
 import { mcpSigninName, usePendingMcpSignins } from "./mcp-oauth-signins";
 import { normalizeMcpUrl } from "./mcp-server-url";
 import { useChatActive } from "./runtime-provider";
@@ -87,12 +87,10 @@ import { noteConnectorUse, newlyEnabledExamples, noteMcpExamples, usePlusMenuPre
 import { useEnabledMcpServersStore } from "./stores/enabled-mcp-servers-store";
 
 const MCP_PINNED_PRESET = "unsloth-studio";
-const MCP_SUGGESTED_EXAMPLES = ["unsloth-docs", "huggingface", "blender", "unreal"];
+const MCP_SUGGESTED_EXAMPLES = ["huggingface", "blender", "unreal"];
 const MCP_RECENT_EXAMPLES = 3;
 const MCP_MORE_EDITOR_ORDER: readonly EditorMcpId[] = ["godot", "unity", "figma", "roblox", "unreal"];
 const MCP_SUGGEST_UNTIL = 1;
-
-const UNSLOTH_APP_DESCRIPTION = "Ask it to load models, make images, train and export";
 
 const PRESET_LOGOS: Partial<Record<string, string>> = {
   "unsloth-studio": "rounded.png",
@@ -845,8 +843,8 @@ export function useMcpMenu({
     const unsloth = presets.find((preset) => preset.id === MCP_PINNED_PRESET);
     // Listed with the apps too: few people know chat can drive Unsloth itself.
     const unslothRow =
-      unsloth && matchesPlusQuery("unslothApp", query, `${unsloth.label ?? unsloth.displayName} ${UNSLOTH_APP_DESCRIPTION}`)
-        ? renderPresetRow(unsloth, { key: "apps-unsloth-studio", description: UNSLOTH_APP_DESCRIPTION })
+      unsloth && matchesPlusQuery("unslothApp", query, `${unsloth.label ?? unsloth.displayName} ${THIS_APP_DESCRIPTION}`)
+        ? renderPresetRow(unsloth, { key: "apps-unsloth-studio", description: THIS_APP_DESCRIPTION })
         : null;
     const appIds = rankMenuConnectors(
       menuConnectors(servers, catalog, query),

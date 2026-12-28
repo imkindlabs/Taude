@@ -13,19 +13,18 @@ export type McpPreset = {
   disablesWebSearch?: boolean;
 };
 
-// Unsloth's tools, then keyless remote presets (rate-limited); Hugging Face runs anonymously.
+/** What the app's own tools are called wherever they can be switched on: by what they do, as the app's
+ * bare name in a list of connections says nothing. */
+export const THIS_APP_LABEL = "Control Unsloth";
+export const THIS_APP_DESCRIPTION = "The model can work this app for you: load a model, make a picture, read aloud";
+
+// This app's tools, then keyless remote presets (rate-limited); Hugging Face runs anonymously.
 export const MCP_PRESETS: readonly McpPreset[] = [
   {
     id: "unsloth-studio",
     displayName: "Unsloth",
     url: UNSLOTH_STUDIO_TOOLS_MCP_URL,
-    label: "Unsloth (this app)",
-  },
-  {
-    id: "unsloth-docs",
-    displayName: "Unsloth Docs",
-    url: "https://unsloth.ai/docs/~gitbook/mcp",
-    description: "Search the Unsloth documentation.",
+    label: THIS_APP_LABEL,
   },
   {
     id: "context7",

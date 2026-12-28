@@ -6,6 +6,7 @@ import { PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactNode } from "react";
 import type { ConnectorEntry } from "./api";
+import { THIS_APP_DESCRIPTION, THIS_APP_LABEL } from "@/features/chat/mcp-presets";
 import { AppIcon, UNSLOTH_APP_ID } from "./connector-layout";
 import { buildConnectorGallery, googleAppTiles, googleWorkspaceMatches } from "./connector-model";
 import { GOOGLE_WORKSPACE_ID } from "./google-workspace";
@@ -57,10 +58,7 @@ export function TileSection({ title, tiles }: { title: string; tiles: readonly G
   );
 }
 
-const UNSLOTH_APP = {
-  label: "Unsloth (this app)",
-  description: "Ask it to load models, make images, train and export.",
-};
+const UNSLOTH_APP = { label: THIS_APP_LABEL, description: `${THIS_APP_DESCRIPTION}.` };
 
 export function ConnectorGallery({ catalog, addedIds, query, hasSavedResults, onPick, onGoogle, onAddUnsloth }: {
   catalog: readonly ConnectorEntry[];
