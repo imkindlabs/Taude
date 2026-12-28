@@ -470,7 +470,8 @@ def _inner_scope(
 ) -> dict:
     from auth.authentication import create_access_token
 
-    token = create_access_token(device["subject"], timedelta(minutes = _TOKEN_MINUTES))
+    # Signed in like the app's own window: its owner may never have set a password, and is not asked for one here.
+    token = create_access_token(device["subject"], timedelta(minutes = _TOKEN_MINUTES), desktop = True)
     asked = head.get("h") if isinstance(head.get("h"), dict) else {}
     headers = [
         (b"host", b"127.0.0.1"),

@@ -1335,3 +1335,32 @@ def test_the_list_shows_the_last_words_of_an_answer_no_window_had_open():
     assert line() == "The total is right now."
     runs.reconcile_runs(error = "over")
     assert line() == "The total is right now."
+
+
+def test_a_device_gets_in_where_nobody_ever_set_a_password(monkeypatch):
+    """The app signs its own window in, so its owner may never have seen a password page."""
+    from fastapi import Depends, FastAPI
+
+    from auth import storage
+    from auth.authentication import get_current_subject
+
+    monkeypatch.setattr(gate, "_WRONG_PAUSE_SECONDS", 0)
+    storage.ensure_default_admin()
+    assert storage.requires_password_change(storage.DEFAULT_ADMIN_USERNAME)
+    app = FastAPI()
+
+    @app.get("/api/linked/me")
+    async def me(subject: str = Depends(get_current_subject)) -> dict:
+        return {"subject": subject}
+
+    key = box.new_key()
+    device = devices.add(
+        subject = storage.DEFAULT_ADMIN_USERNAME, name = "Pixel", model = "p", platform = "Android",
+        level = "chat", key = key,
+    )
+    phone = Phone(bytes.fromhex(device["id"]), key)
+    salt, sent = phone.ask("GET", "/api/linked/me")
+    status, raw = call(gate.DeviceGate(app, "wifi"), sent)
+    assert status == 200
+    code, body, _ = phone.read(salt, raw)
+    assert (code, json.loads(body)) == (200, {"subject": storage.DEFAULT_ADMIN_USERNAME})

@@ -79,7 +79,7 @@ async def _there(scope, receive, send):
 @pytest.fixture
 def study(monkeypatch):
     """The other computer, on a free port."""
-    monkeypatch.setattr("auth.authentication.create_access_token", lambda subject, _left: f"for-{subject}")
+    monkeypatch.setattr("auth.authentication.create_access_token", lambda subject, _left, **_how: f"for-{subject}")
     monkeypatch.setattr(link, "told_to_device", lambda: {"computer": "Study", "addresses": []})
     server = uvicorn.Server(uvicorn.Config(gate.DeviceGate(_there), host = "127.0.0.1", port = 0, log_level = "error", lifespan = "off"))
     sock = socket.socket()
