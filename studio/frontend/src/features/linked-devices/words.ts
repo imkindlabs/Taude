@@ -1,28 +1,38 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import type { InterpolationValues, Locale, TranslationKey } from "@/i18n";
+import "../../i18n/en/surfaces.ts";
+import { formatRelativeTime } from "../../i18n/relative-time.ts";
 import type { Level, LinkedDevice } from "./api";
 
-export const LEVELS: { id: Level; name: string; text: string }[] = [
-  { id: "watch", name: "Look", text: "Read chats and watch the model work." },
-  { id: "chat", name: "Chat", text: "Also write messages and answer the model's questions." },
-  { id: "full", name: "Everything", text: "Also start and stop models, commit, push and open the websites you are building." },
-];
+type Translate = (key: TranslationKey, values?: InterpolationValues) => string;
+
+export const LEVELS = [
+  { id: "watch", name: "computers.devices.levels.watch", text: "computers.devices.levels.watchText" },
+  { id: "chat", name: "computers.devices.levels.chat", text: "computers.devices.levels.chatText" },
+  { id: "full", name: "computers.devices.levels.full", text: "computers.devices.levels.fullText" },
+] as const satisfies readonly { id: Level; name: TranslationKey; text: TranslationKey }[];
 
 const MINUTE = 60_000;
 
-export function seenText(device: Pick<LinkedDevice, "lastSeenAt" | "lastRoute">, now: number): string {
-  if (!device.lastSeenAt) return "Not used yet";
+export function seenText(
+  device: Pick<LinkedDevice, "lastSeenAt" | "lastRoute">,
+  now: number,
+  t: Translate,
+  locale: Locale,
+): string {
+  if (!device.lastSeenAt) return t("computers.devices.seen.never");
   const minutes = Math.floor(Math.max(0, now - device.lastSeenAt) / MINUTE);
-  const where = device.lastRoute === "away" ? "from away" : "on this Wi-Fi";
-  if (minutes < 2) return `Here now, ${where}`;
-  const [count, unit] =
-    minutes < 60
-      ? [minutes, "minute"]
-      : minutes < 60 * 24
-        ? [Math.floor(minutes / 60), "hour"]
-        : [Math.floor(minutes / 1440), "day"];
-  return `${count} ${unit}${count === 1 ? "" : "s"} ago, ${where}`;
+  const when =
+    minutes < 2
+      ? t("computers.devices.seen.now")
+      : minutes < 60
+        ? formatRelativeTime(locale, -minutes, "minute")
+        : minutes < 60 * 24
+          ? formatRelativeTime(locale, -Math.floor(minutes / 60), "hour")
+          : formatRelativeTime(locale, -Math.floor(minutes / 1440), "day");
+  return t(device.lastRoute === "away" ? "computers.devices.seen.away" : "computers.devices.seen.wifi", { when });
 }
 
 export function timeLeft(seconds: number): string {

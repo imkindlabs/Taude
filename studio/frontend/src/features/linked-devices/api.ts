@@ -2,6 +2,8 @@
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
 import { authFetch } from "@/features/auth";
+import { type TranslationKey, translate } from "@/i18n";
+import "@/i18n/en/surfaces";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
 
 export type Level = "watch" | "chat" | "full";
@@ -41,18 +43,22 @@ export interface CodeState {
   linked: { id: string; name: string; model: string }[];
 }
 
-const PROBLEMS: Record<string, string> = {
-  no_network: "This computer isn't on a network. Connect it to Wi-Fi first.",
-  bind_failed: "Another program is using Bleep's ports. Close it and try again.",
-  listener_start_failed: "The connection could not open. Turn it off and on again.",
-  server_starting: "Bleep is still starting. Try again in a moment.",
-  no_tunnel_program: "The tunnel program could not be downloaded. Check your internet; Bleep keeps trying.",
-  tunnel_failed: "The tunnel could not open. Check your internet; Bleep keeps trying.",
-  tunnel_lost: "The tunnel closed. Bleep is opening it again.",
-  tunnel_busy: "Cloudflare gives this network no more tunnels for now. Bleep tries again in 15 minutes.",
+const PROBLEMS: Record<string, TranslationKey> = {
+  no_network: "computers.devices.problem.network",
+  bind_failed: "computers.devices.problem.ports",
+  listener_start_failed: "computers.devices.problem.closed",
+  server_starting: "computers.devices.problem.starting",
+  no_tunnel_program: "computers.devices.problem.program",
+  tunnel_failed: "computers.devices.problem.tunnel",
+  tunnel_lost: "computers.devices.problem.lost",
+  tunnel_busy: "computers.devices.problem.busy",
 };
 
-export const problemText = (code: string | null): string | null => (code ? (PROBLEMS[code] ?? code) : null);
+/** In the reader's language. An answer that is not one of ours is shown as it is. */
+export function problemText(code: string | null): string | null {
+  const key = code ? PROBLEMS[code] : undefined;
+  return key ? translate(key) : code;
+}
 
 async function call<T>(path = "", method = "GET", body?: object): Promise<T> {
   const response = await authFetch(`/api/linked-devices${path}`, {

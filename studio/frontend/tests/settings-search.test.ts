@@ -439,7 +439,7 @@ const NOT_SEARCHED = new Set([
   "settings.about.backendVersion",
   "Access & monitoring",
   "Allow MCP",
-  "Connection",
+  "computers.devices.connection",
   "Keyless API status",
   "Memory in this chat",
   "Role-play",

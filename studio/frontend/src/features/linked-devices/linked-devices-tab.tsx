@@ -24,6 +24,8 @@ import { ComputersSection } from "@/features/computers/computers-section";
 import { GuestAsks, useNear } from "@/features/computers/near-parts";
 import { SettingsRow } from "@/features/settings/components/settings-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { type TranslationKey, useLocale, useT } from "@/i18n";
+import "@/i18n/en/surfaces";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { cn } from "@/lib/utils";
@@ -47,10 +49,10 @@ import { LEVELS, seenText, timeLeft } from "./words";
 const POLL_MS = 5_000;
 const CODE_POLL_MS = 1_200;
 
-function tunnelText(tunnel: LineStatus["tunnel"]): string {
-  if (tunnel.fetching) return "Downloading the tunnel program (about 55 MB, only once)…";
-  if (tunnel.state === "on") return "Open";
-  return tunnel.state === "starting" ? "Opening… This can take a minute." : "Closed";
+function tunnelText(tunnel: LineStatus["tunnel"]): TranslationKey {
+  if (tunnel.fetching) return "computers.devices.tunnelFetching";
+  if (tunnel.state === "on") return "computers.devices.tunnelOpen";
+  return tunnel.state === "starting" ? "computers.devices.tunnelOpening" : "computers.devices.tunnelClosed";
 }
 
 function State({ on, waiting, text }: { on: boolean; waiting?: boolean; text: string }) {
@@ -69,35 +71,36 @@ function State({ on, waiting, text }: { on: boolean; waiting?: boolean; text: st
 }
 
 function Code({ code, left, onNew }: { code: LinkCode; left: number; onNew: () => void }) {
+  const t = useT();
   const { copied, copy } = useCopyFeedback(1800);
   const over = left <= 0;
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-[10px] border p-4">
       <div className={cn("rounded-md bg-white p-3 transition-opacity", over && "opacity-15")}>
-        <QRCode value={code.link} size={168} aria-label="Code to scan with your phone" />
+        <QRCode value={code.link} size={168} aria-label={t("computers.devices.codeLabel")} />
       </div>
       <div className="flex min-w-[calc(14rem*var(--ui-space-scale,1))] flex-1 basis-0 flex-col gap-3">
         {over ? (
           <>
-            <p className="font-medium text-sm">This code is over</p>
+            <p className="font-medium text-sm">{t("computers.devices.codeOver")}</p>
             <Button type="button" className="self-start" onClick={onNew}>
-              New code
+              {t("computers.devices.newCode")}
             </Button>
           </>
         ) : (
           <>
             <ol className="flex list-decimal flex-col gap-1 pl-4 text-sm">
-              <li>Open Bleep on your phone and go to Computer.</li>
-              <li>Tap Scan a code and point the camera here, or type it in.</li>
+              <li>{t("computers.devices.stepOpen")}</li>
+              <li>{t("computers.devices.stepScan")}</li>
             </ol>
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded-md bg-muted px-3 py-2 font-mono text-sm tracking-wider">{code.code}</code>
               <Button type="button" variant="outline" size="sm" onClick={() => void copy(code.code)}>
-                {copied ? "Copied" : "Copy"}
+                {t(copied ? "computers.code.copied" : "computers.code.copy")}
               </Button>
             </div>
             <p className="text-muted-foreground text-xs tabular-nums">
-              Works once, for one device. {timeLeft(left)} left.
+              {t("computers.devices.codeLeft", { time: timeLeft(left) })}
             </p>
           </>
         )}
@@ -114,6 +117,7 @@ function AddDevice({ on, busy, name, onSwitchOn, onLinked }: {
   onSwitchOn: () => void;
   onLinked: () => void;
 }) {
+  const t = useT();
   const { guest, error: nearError, run } = useNear(on);
   const letIn = guest?.state === "done" ? guest.session : null;
   useEffect(() => {
@@ -202,14 +206,14 @@ function AddDevice({ on, busy, name, onSwitchOn, onLinked }: {
           <>
             <Spinner className="size-4 shrink-0 text-muted-foreground" />
             <p className="text-sm">
-              Open Bleep on your phone and go to Computer. On this Wi-Fi it finds {name || "this computer"} by itself.
+              {t("computers.devices.finds", { name: name || t("computers.thisComputer") })}
             </p>
           </>
         ) : (
           <>
-            <p className="min-w-0 flex-1 text-sm">A phone on this Wi-Fi can find this computer by itself.</p>
+            <p className="min-w-0 flex-1 text-sm">{t("computers.devices.canFind")}</p>
             <Button type="button" variant="dark" size="sm" disabled={busy} onClick={onSwitchOn}>
-              Let it connect
+              {t("computers.devices.letIt")}
             </Button>
           </>
         )}
@@ -228,12 +232,12 @@ function AddDevice({ on, busy, name, onSwitchOn, onLinked }: {
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" size="sm" onClick={() => void show(level)}>
-            Show a code instead
+            {t("computers.devices.showCode")}
           </Button>
           {came ? (
             <output className="flex items-center gap-1.5 text-sm text-switched-on">
               <HugeiconsIcon icon={Tick02Icon} className="size-4" />
-              {came} is linked
+              {t("computers.devices.linked", { name: came })}
             </output>
           ) : null}
         </div>
@@ -258,6 +262,8 @@ function DeviceRow({
   onChange: (change: { name?: string; level?: Level }) => void;
   onRemove: () => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [name, setName] = useState(device.name);
   useEffect(() => setName(device.name), [device.name]);
   const save = () => {
@@ -276,7 +282,7 @@ function DeviceRow({
         <Input
           value={name}
           maxLength={60}
-          aria-label={`Name of ${device.name}`}
+          aria-label={t("computers.list.name", { name: device.name })}
           onChange={(event) => setName(event.target.value)}
           onBlur={save}
           onKeyDown={(event) => {
@@ -285,36 +291,42 @@ function DeviceRow({
           className="h-8 border-transparent bg-transparent px-2 font-medium text-sm hover:border-border dark:bg-transparent"
         />
         <span className="px-2 text-muted-foreground text-xs">
-          {[device.model !== device.name && device.model, seenText(device, now)].filter(Boolean).join(" · ")}
+          {device.model !== device.name ? (
+            <>
+              <bdi>{device.model}</bdi> ·{" "}
+            </>
+          ) : null}
+          <bdi>{seenText(device, now, t, locale)}</bdi>
         </span>
       </div>
       {device.level === "all" ? (
-        <span className="px-2 text-muted-foreground text-xs">Everything, like here</span>
+        <span className="px-2 text-muted-foreground text-xs">{t("computers.devices.everything")}</span>
       ) : (
       <Select value={device.level} onValueChange={(level) => onChange({ level: level as Level })}>
         <SelectTrigger
           size="sm"
           className="w-[calc(7.5rem*var(--ui-space-scale,1))]"
-          aria-label={`What ${device.name} may do`}>
+          aria-label={t("computers.devices.may", { name: device.name })}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {LEVELS.map((level) => (
             <SelectItem key={level.id} value={level.id}>
-              {level.name}
+              {t(level.name)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       )}
       <Button type="button" variant="outline" size="sm" onClick={onRemove}>
-        Remove
+        {t("computers.list.remove")}
       </Button>
     </li>
   );
 }
 
 export function LinkedDevicesTab(): ReactElement {
+  const t = useT();
   const [line, setLine] = useState<LineStatus | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -363,27 +375,26 @@ export function LinkedDevicesTab(): ReactElement {
   return (
     <div className="settings-page">
       <header className="flex min-w-0 flex-col gap-1">
-        <h1 data-settings-label="Linked devices" className="font-heading font-semibold text-xl">
-          Linked devices
+        <h1 data-settings-label={t("settings.tabs.linkedDevices")} className="font-heading font-semibold text-xl">
+          {t("settings.tabs.linkedDevices")}
         </h1>
         <p className="text-muted-foreground text-xs">
-          Use Bleep from your phone: chat, watch code being written and answer the model's questions. Everything
-          sent is encrypted with a key that only your phone and this computer have.
+          {t("computers.devices.text")}
         </p>
       </header>
 
-      <SettingsSection title="Connection">
+      <SettingsSection title={t("computers.devices.connection")}>
         <SettingsRow
-          label="Let devices connect"
+          label={t("computers.devices.letConnect")}
           description={
             on ? (
               wifiProblem ? (
                 <span className="text-destructive">{wifiProblem}</span>
               ) : (
-                <State on={line?.wifi.state === "on"} text="Open on this Wi-Fi" />
+                <State on={line?.wifi.state === "on"} text={t("computers.devices.openHere")} />
               )
             ) : (
-              "On the same Wi-Fi. Windows may ask once whether Bleep may use the network: choose Allow."
+              t("computers.devices.letConnectDescription")
             )
           }
         >
@@ -391,14 +402,14 @@ export function LinkedDevicesTab(): ReactElement {
             checked={on}
             disabled={busy || !line}
             onCheckedChange={(next) => change({ on: next })}
-            aria-label="Let devices connect"
+            aria-label={t("computers.devices.letConnect")}
           />
         </SettingsRow>
         <SettingsRow
-          label="Away from home"
+          label={t("computers.devices.away")}
           description={
             <span className="flex flex-col gap-1">
-              Reach this computer from anywhere. It goes through a Cloudflare tunnel, which can't read what is sent.
+              {t("computers.devices.awayDescription")}
               {on && line?.away ? (
                 awayProblem ? (
                   <span className="text-destructive">{awayProblem}</span>
@@ -407,13 +418,10 @@ export function LinkedDevicesTab(): ReactElement {
                     <State
                       on={line.tunnel.state === "on"}
                       waiting={line.tunnel.state === "starting"}
-                      text={tunnelText(line.tunnel)}
+                      text={t(tunnelText(line.tunnel))}
                     />
                     {line.tunnel.state === "on" ? (
-                      <span>
-                        It gets a new address each time Bleep starts. A device learns it when it connects on this
-                        Wi-Fi, so leave Bleep open while you are out.
-                      </span>
+                      <span>{t("computers.devices.awayAddress")}</span>
                     ) : null}
                   </>
                 )
@@ -425,7 +433,7 @@ export function LinkedDevicesTab(): ReactElement {
             checked={line?.away ?? false}
             disabled={busy || !on}
             onCheckedChange={(next) => change({ away: next })}
-            aria-label="Away from home"
+            aria-label={t("computers.devices.away")}
           />
         </SettingsRow>
         {error ? (
@@ -436,8 +444,8 @@ export function LinkedDevicesTab(): ReactElement {
       </SettingsSection>
 
       <SettingsSection
-        title="Add a phone"
-        description="You choose what it may do. No device can switch off the folder lock, read your keys or link others."
+        title={t("computers.devices.add")}
+        description={t("computers.devices.addDescription")}
       >
         <AddDevice
           on={on && line?.wifi.state === "on"}
@@ -448,7 +456,7 @@ export function LinkedDevicesTab(): ReactElement {
         />
       </SettingsSection>
 
-      <SettingsSection title="Your devices" description="These may use this computer.">
+      <SettingsSection title={t("computers.devices.yours")} description={t("computers.devices.yoursDescription")}>
         {line?.devices.length ? (
           <ul className="flex flex-col">
             {line.devices.map((device) => (
@@ -462,7 +470,7 @@ export function LinkedDevicesTab(): ReactElement {
             ))}
           </ul>
         ) : (
-          <p className="py-3 text-muted-foreground text-sm">No device is linked yet.</p>
+          <p className="py-3 text-muted-foreground text-sm">{t("computers.devices.none")}</p>
         )}
       </SettingsSection>
 
@@ -471,13 +479,11 @@ export function LinkedDevicesTab(): ReactElement {
       <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {removing?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It loses its key right away. To use it again, link it with a new code.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("computers.list.removeTitle", { name: removing?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("computers.devices.removeText")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("computers.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -486,7 +492,7 @@ export function LinkedDevicesTab(): ReactElement {
                 if (gone) void run(() => removeDevice(gone.id));
               }}
             >
-              Remove
+              {t("computers.list.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

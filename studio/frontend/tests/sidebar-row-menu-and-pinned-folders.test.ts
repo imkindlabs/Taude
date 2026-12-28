@@ -239,19 +239,11 @@ test("a pinned folder stays in Pinned when the sidebar is one list", () => {
   );
 });
 
-test("the sort options are names, with nothing written under them", () => {
-  const options = APP_SIDEBAR.slice(
-    APP_SIDEBAR.indexOf("const CHAT_SORT_OPTIONS"),
-    APP_SIDEBAR.indexOf("const ORGANIZE_OPTIONS"),
-  );
-  assert.ok(!options.includes("hint"), "the sort options still carry captions");
-  assert.match(
-    APP_SIDEBAR,
-    /\{config\.options\.map\(\(option\) => \(\n\s*<DropdownMenuRadioItem key=\{option\.value\} value=\{option\.value\}>\n\s*\{t\(option\.key\)\}\n\s*<\/DropdownMenuRadioItem>/,
-  );
-  assert.match(APP_SIDEBAR, /options: CHAT_SORT_OPTIONS,/);
+test("the sort options are names, with nothing written under them", async () => {
+  const menu = await readSrcAsync("components/sidebar-list-menu.tsx");
+  assert.doesNotMatch(menu, /hint/i);
   for (const key of ["priorityHint", "lastUpdatedHint", "manualOrderHint"]) {
-    assert.ok(!APP_SIDEBAR.includes(key), `${key} is still read`);
+    assert.ok(!APP_SIDEBAR.includes(key) && !menu.includes(key), `${key} is still read`);
   }
 });
 

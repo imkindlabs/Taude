@@ -383,7 +383,13 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.apiKeys.mcp.title",
     "settings.general.modelAutoSwitch.keepKv",
   ],
-  "linked-devices": ["computers.list.title"],
+  "linked-devices": [
+    "computers.devices.letConnect",
+    "computers.devices.away",
+    "computers.devices.add",
+    "computers.devices.yours",
+    "computers.list.title",
+  ],
   // the English card labels cannot match localized keys, so the header carries both entries.
   "remote-lan": ["settings.remoteLan.title", "settings.remoteLan.description"],
   agents: [
@@ -745,6 +751,10 @@ export const SETTINGS_SEARCH_KEYWORDS: Partial<
   "settings.chat.generationStatsUpdates": "settings.chat.generationStatsUpdatesKeywords",
   // match protocol and agent names omitted from the title.
   "settings.apiKeys.mcp.title": "settings.apiKeys.mcp.keywords",
+  "computers.devices.letConnect": "computers.devices.keywords",
+  "computers.devices.away": "computers.devices.keywords",
+  "computers.devices.add": "computers.devices.keywords",
+  "computers.devices.yours": "computers.devices.keywords",
   // the intro names only some agents; every listed one has to find this page.
   "settings.agents.agent": "settings.agents.agentKeywords",
 };
@@ -800,12 +810,6 @@ export const UNTRANSLATED_ROWS: Partial<
     { label: "Keyless API access", keywords: KEYLESS_KEYWORDS },
     { label: "Browser access (CORS)", keywords: "origin website cross-origin allow" },
     { label: "Global HTTPS", keywords: `cloudflare tunnel public ${NETWORK_KEYWORDS}` },
-  ],
-  "linked-devices": [
-    { label: "Let devices connect", keywords: NETWORK_KEYWORDS },
-    { label: "Away from home", keywords: `cloudflare tunnel internet anywhere ${NETWORK_KEYWORDS}` },
-    { label: "Add a phone", keywords: "link pair qr code android iphone mobile app" },
-    { label: "Your devices", keywords: "unlink revoke phones linked paired" },
   ],
   "remote-lan": [
     { label: "Remote access", keywords: `cloudflare tunnel public ${NETWORK_KEYWORDS}` },

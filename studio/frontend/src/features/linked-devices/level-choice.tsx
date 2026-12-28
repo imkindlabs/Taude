@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import { useT } from "@/i18n";
+import "@/i18n/en/surfaces";
 import { cn } from "@/lib/utils";
 import type { Level } from "./api";
 import { LEVELS } from "./words";
 
 export function LevelChoice({ level, onChange }: { level: Level; onChange: (level: Level) => void }) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label="What this device may do" className="grid w-full gap-2 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={t("computers.devices.mayThis")} className="grid w-full gap-2 sm:grid-cols-3">
       {LEVELS.map((option) => {
         const chosen = option.id === level;
         return (
@@ -23,8 +26,8 @@ export function LevelChoice({ level, onChange }: { level: Level; onChange: (leve
               chosen ? "border-switched-on" : "hover:bg-accent",
             )}
           >
-            <span className={cn("font-medium text-sm", chosen && "text-switched-on")}>{option.name}</span>
-            <span className="text-muted-foreground text-xs leading-snug">{option.text}</span>
+            <span className={cn("font-medium text-sm", chosen && "text-switched-on")}>{t(option.name)}</span>
+            <span className="text-muted-foreground text-xs leading-snug">{t(option.text)}</span>
           </button>
         );
       })}

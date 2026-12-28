@@ -158,9 +158,8 @@ const WORKSPACES: {
   },
 ];
 
-// Pages that are not translated yet are named in plain words.
-const SETTINGS_TAB_NAMES: Partial<Record<SettingsTab, string>> = { "linked-devices": "Linked devices" };
 const SETTINGS_TAB_LABELS: Partial<Record<SettingsTab, TranslationKey>> = {
+  "linked-devices": "settings.tabs.linkedDevices",
   general: "settings.tabs.general",
   profile: "settings.tabs.profile",
   accounts: "settings.tabs.accounts",
@@ -192,7 +191,7 @@ const SETTINGS_TAB_LABELS: Partial<Record<SettingsTab, TranslationKey>> = {
 
 function settingsTabName(tab: SettingsTab, t: (key: TranslationKey) => string): string {
   const key = SETTINGS_TAB_LABELS[tab];
-  return SETTINGS_TAB_NAMES[tab] ?? (key ? t(key) : tab);
+  return key ? t(key) : tab;
 }
 
 export function CommandPalette() {

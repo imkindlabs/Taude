@@ -287,15 +287,13 @@ class SettingsPanelBoundary extends Component<
 
 interface TabDef {
   id: SettingsTab;
-  /** Plain words for a page that is not translated yet. */
-  label?: string;
   labelKey?: TranslationKey;
   icon?: typeof Settings01Icon;
   iconComponent?: FC<{ className?: string }>;
 }
 
 const tabName = (tab: TabDef, t: (key: TranslationKey) => string): string =>
-  tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id);
+  tab.labelKey ? t(tab.labelKey) : tab.id;
 
 const TABS: TabDef[] = [
   { id: "general", labelKey: "settings.tabs.general", icon: Settings01Icon },
@@ -356,7 +354,7 @@ const TABS: TabDef[] = [
   },
   {
     id: "linked-devices",
-    label: "Linked devices",
+    labelKey: "settings.tabs.linkedDevices",
     icon: SmartPhone01Icon,
   },
   {
