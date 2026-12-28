@@ -127,7 +127,8 @@ test("the marker key belongs to nothing else in the app", async () => {
 
   assert.deepEqual(
     owners.map((f) => f.slice(f.indexOf("/src/"))),
-    ["/src/hooks/server-stop-intent.ts"],
+    // The second only lists it among what stays the same while the window works on another computer.
+    ["/src/hooks/server-stop-intent.ts", "/src/lib/far-computer.ts"],
   );
 });
 

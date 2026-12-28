@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { noteFarTrouble } from "@/lib/far-trouble";
 import { accountTransitionPending } from "@/lib/account-transition";
-import { apiUrl, getApiPort, isTauri } from "@/lib/api-base";
+import { apiUrl, getApiPort, isTauri, noteFarTrouble } from "@/lib/api-base";
 import {
   clearAuthTokens,
   ensureAuthSessionMark,

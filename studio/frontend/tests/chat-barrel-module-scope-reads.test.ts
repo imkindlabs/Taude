@@ -1215,7 +1215,6 @@ function barrelInitClosure(files: string[]): Set<string> {
  */
 const KNOWN_DEEP_CYCLE_READS = new Map<string, number>([
   ["components/ui/sidebar.tsx: SIDEBAR_WIDTH_DEFAULT", 1],
-  ["features/chat/attachment-content.ts: MAX_OPEN_DOCUMENT_ARCHIVE_BYTES", 1],
   ["features/training/stores/training-config-store.ts: TRAINING_CONFIG_PERSISTENCE_NAME", 1],
   ["features/training/stores/training-config-store.ts: TRAINING_CONFIG_PERSISTENCE_VERSION", 1],
 ]);
@@ -1242,6 +1241,13 @@ test("no module-scope read of a chat barrel value", () => {
     return out;
   };
 
+  // A module that imports nothing, or only such modules, cannot be entered a second time while it loads.
+  const outsideAnyCycle = (file: string): boolean =>
+    runtimeEdges(file).every((spec) => {
+      const next = resolve(spec, file);
+      return next !== null && runtimeEdges(next).length === 0;
+    });
+
   const prone = proneExportSets(files, sources, resolve);
   const carriesProne = (target: string, exported?: string): boolean => {
     const set = prone.get(target);
@@ -1261,7 +1267,7 @@ test("no module-scope read of a chat barrel value", () => {
       if (target === null) return false;
       // A deep import into a module the barrel's initialization reaches is the same hazard.
       if (atRisk.has(target)) {
-        if (runtimeEdges(target).length === 0) return false;
+        if (outsideAnyCycle(target)) return false;
         return carriesProne(target, exported);
       }
       // A bridge only knows the name travelled, not where it was declared, so stay conservative.

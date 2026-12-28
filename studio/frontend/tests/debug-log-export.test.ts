@@ -115,11 +115,12 @@ function makeWorld(options: {
     },
     "@/lib/api-base": {
       isTauri: options.isTauri,
+      isTauriHere: options.isTauri,
       apiUrl: (path: string) => `${API_BASE}${path}`,
     },
     "@/lib/format-fastapi-error": formatFastApiError,
     "@/lib/native-files": {
-      browserDownload: async (blob: Blob, filename: string) => {
+      downloadBlobStreaming: async (blob: Blob, filename: string) => {
         downloads.push({ filename, bytes: blob.size });
       },
     },

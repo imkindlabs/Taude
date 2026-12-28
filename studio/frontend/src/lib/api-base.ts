@@ -1,4 +1,5 @@
 import { farComputer } from './far-computer.ts'
+import { noteFarTrouble } from './far-trouble.ts'
 
 let apiBase = ''
 
@@ -139,4 +140,4 @@ export function isBackendRouteUrl(url: string): boolean {
  */
 const isTauriHere = isTauri && farComputer === null
 
-export { isTauri, isTauriHere }
+export { isTauri, isTauriHere, noteFarTrouble }

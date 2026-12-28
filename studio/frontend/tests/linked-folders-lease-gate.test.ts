@@ -22,7 +22,7 @@ const PREFLIGHT = readText("../../src-tauri/src/preflight.rs");
 test("the picker is gated on the backend capability, not on isTauri alone", () => {
   assert.match(
     HOOK,
-    /desktopSupported:\s*isTauri\s*&&\s*nativePathLeasesSupported/,
+    /desktopSupported:\s*isTauriHere\s*&&\s*nativePathLeasesSupported/,
     "desktopSupported must require the lease capability as well as Tauri",
   );
   assert.ok(
@@ -51,7 +51,7 @@ test("link() refuses without the capability, not just the button", () => {
 });
 
 test("the unsupported branch distinguishes desktop connections from browser clients", () => {
-  assert.ok(MANAGER.includes("sourceFolderUnavailableMessage(isTauri)"));
+  assert.ok(MANAGER.includes("sourceFolderUnavailableMessage(isTauriHere)"));
 });
 
 test("the capability is read from /api/health and only latches on true", () => {
