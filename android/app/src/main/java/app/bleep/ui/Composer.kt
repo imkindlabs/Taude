@@ -491,36 +491,40 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             if (ears.on) IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }, fill = colors.raised)
             else IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, fill = colors.raised, enabled = mayWrite, iconSize = 22.dp)
             if (ears.on) Wave(ears, Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 6.dp)) else ModelName(app, place, choice, starting?.id, wide, grown, box)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (ears.on) IconButton(Icons.Tick, "Keep the text", { keepWords() }, fill = colors.raised)
-                else IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
-                AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
-                    Box(
-                        Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
-                            feel.catch()
-                            app.act { run?.let { app.sourceOf(place.id)?.stop(place.id, it) } }
-                        }.semantics { contentDescription = "Stop" },
-                        Alignment.Center,
-                    ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(if (run != null) colors.ink else colors.faint)) }
-                }
-                val ready = (!draft.empty || ears.on) && mayWrite
-                // Code is read and not listened to, so only a chat can be talked with.
-                val talks = place.tab == Tabs.CHAT && !ready && !working && mayWrite && ask == null && remote != null
-                AnimatedVisibility(talks, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
-                    IconButton(Icons.Talk, "Talk", { talk() }, Modifier.padding(start = 6.dp), color = colors.inkOnInk, fill = colors.ink, iconSize = 21.dp)
-                }
-                AnimatedVisibility(ready || (wide && !working && next == null && !talks), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
-                    val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
-                    Box(
-                        Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
-                            enabled = ready, role = Role.Button,
-                            onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
-                            onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
-                        ) {
-                            if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()
-                        }.semantics { contentDescription = "Send" },
-                        Alignment.Center,
-                    ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
+            // They unfold when something changes here. On another page they are simply there: unfolding while the
+            // pages change would have the whole box measured again for every picture of it.
+            androidx.compose.runtime.key(place.tab, place.id) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (ears.on) IconButton(Icons.Tick, "Keep the text", { keepWords() }, fill = colors.raised)
+                    else IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
+                    AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                        Box(
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
+                                feel.catch()
+                                app.act { run?.let { app.sourceOf(place.id)?.stop(place.id, it) } }
+                            }.semantics { contentDescription = "Stop" },
+                            Alignment.Center,
+                        ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(if (run != null) colors.ink else colors.faint)) }
+                    }
+                    val ready = (!draft.empty || ears.on) && mayWrite
+                    // Code is read and not listened to, so only a chat can be talked with.
+                    val talks = place.tab == Tabs.CHAT && !ready && !working && mayWrite && ask == null && remote != null
+                    AnimatedVisibility(talks, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                        IconButton(Icons.Talk, "Talk", { talk() }, Modifier.padding(start = 6.dp), color = colors.inkOnInk, fill = colors.ink, iconSize = 21.dp)
+                    }
+                    AnimatedVisibility(ready || (wide && !working && next == null && !talks), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                        val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
+                        Box(
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
+                                enabled = ready, role = Role.Button,
+                                onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
+                                onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
+                            ) {
+                                if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()
+                            }.semantics { contentDescription = "Send" },
+                            Alignment.Center,
+                        ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
+                    }
                 }
             }
         },
@@ -805,8 +809,8 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
     LaunchedEffect(phone) { if (phone) app.here.refreshModels() }
     fun pick(model: Model) {
         pickModel(app, place, model)
-        // It stays open only when there is an effort to choose too.
-        if (model.efforts.size < 2) layer.close()
+        // Also when it was chosen already: that is a way to say "this one".
+        layer.close()
     }
     @Composable
     fun Keyed(model: Model) = WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) })
