@@ -288,7 +288,7 @@ fun BleepScreen(app: Hub) {
                     }.background(look.ground),
                 ) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                        val large = largeName(places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
+                        val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
                         // Between a keyboard and a header nothing is left of a phone held sideways.
                         val density = LocalDensity.current
                         val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
@@ -422,8 +422,8 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
 // --- The header --------------------------------------------------------------------------------------
 
 /** Pages that are a place of their own say their name in large letters over the page. A chat has its own name in the header. */
-private fun largeName(place: Place, home: Home, linked: Boolean, computer: String): String? = when {
-    place.kind == Place.SETTINGS -> settingsTitle(place.id) ?: "Settings"
+private fun largeName(app: Hub, place: Place, home: Home, linked: Boolean, computer: String): String? = when {
+    place.kind == Place.SETTINGS -> settingsTitle(app, place.id) ?: "Settings"
     place.kind == Place.PROJECT -> home.projects.firstOrNull { it.id == place.id }?.name ?: place.title.ifBlank { "Project" }
     place.kind != Place.START || place.tab == Tabs.CHAT || !linked && place.tab != Tabs.MODELS -> null
     // This page is about one computer, so it bears its name.
@@ -566,7 +566,7 @@ private fun PlacesWindow(app: Hub, layer: Layer, at: Anchor, forward: Boolean) {
     Window(layer, at.bounds, 272.dp, "Places") {
         // A page one came by several times is listed once, where it lies nearest.
         list.withIndex().distinctBy { (_, place) -> Triple(place.tab.takeIf { place.kind != Place.SETTINGS }, place.kind, place.id) }.take(10).forEach { (i, place) ->
-            WindowRow(placeName(place), {
+            WindowRow(placeName(app, place), {
                 layer.close()
                 if (forward) app.forward(i + 1) else app.back(i + 1)
             }, if (place.kind == Place.SETTINGS) Icons.Settings else tabIcon(place.tab))
@@ -574,8 +574,8 @@ private fun PlacesWindow(app: Hub, layer: Layer, at: Anchor, forward: Boolean) {
     }
 }
 
-private fun placeName(place: Place) = when (place.kind) {
-    Place.SETTINGS -> settingsTitle(place.id) ?: "Settings"
+private fun placeName(app: Hub, place: Place) = when (place.kind) {
+    Place.SETTINGS -> settingsTitle(app, place.id) ?: "Settings"
     Place.START -> if (place.tab == Tabs.CHAT) "New chat" else tabName(place.tab)
     else -> place.title.ifBlank { tabName(place.tab) }
 }
@@ -622,7 +622,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
         // How the computer stands is only worth a word when something is not right.
         large != null && reach != Reach.HERE && remote != null && place.kind != Place.SETTINGS && place.tab != Tabs.MODELS -> TwoLines(name, state, reach, open)
         large != null -> Box(Modifier.graphicsLayer { alpha = ((frame.shrunk - 0.5f) * 2f).coerceIn(0f, 1f) }) { TwoLines(large, null) }
-        place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(place.id))
+        place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(app, place.id))
         place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reachOf(place.id) == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
         remote == null -> TwoLines(if (place.tab == Tabs.COMPUTER) "Computer" else "", null)

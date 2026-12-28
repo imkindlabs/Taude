@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
+import app.bleep.data.Remote
 import app.bleep.data.Told
 import app.bleep.data.forget
 import app.bleep.data.remember
@@ -34,7 +35,23 @@ import kotlinx.coroutines.flow.debounce
 @Composable
 fun YouPage(app: Hub) {
     val remote by app.remote.collectAsStateWithLifecycle()
-    val source = remote ?: return
+    val source = remote?.takeIf { it.computer.collectAsStateWithLifecycle().value.level == "full" }
+    if (source != null) ToComputer(app, source)
+    if (source == null || app.here.models.collectAsStateWithLifecycle().value.models.isNotEmpty()) ToPhone(app)
+}
+
+/** What the models of this phone are told, those behind its keys too. */
+@Composable
+private fun ToPhone(app: Hub) {
+    val words = remember { TextFieldState(app.settings.value.told) }
+    LaunchedEffect(Unit) { snapshotFlow { words.text.toString() }.collect { text -> if (text != app.settings.value.told) app.set { it.copy(told = text) } } }
+    Group(title = "Instructions on this phone", note = "Every chat with a model on this phone, or behind one of its keys, begins with this.") {
+        Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
+    }
+}
+
+@Composable
+private fun ToComputer(app: Hub, source: Remote) {
     val words = remember(source) { TextFieldState() }
     var told by remember(source) { mutableStateOf<Told?>(null) }
     var kept by remember(source) { mutableStateOf("") }

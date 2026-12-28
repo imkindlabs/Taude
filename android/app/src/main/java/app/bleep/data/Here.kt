@@ -73,6 +73,8 @@ class Here(
     private val store: Store,
     private val pictures: File,
     private val minds: () -> Minds,
+    /** What the person wants every model here to know. */
+    private val told: () -> String = { "" },
     private val scope: CoroutineScope,
     private val one: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
     private val clock: () -> Long = System::currentTimeMillis,
@@ -435,6 +437,7 @@ class Here(
         append("You are a helpful assistant in Bleep, an app on the user's phone. Answer in the language the user writes in. Get to the point, and say so when you don't know something. ")
         append("Today is ${LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(java.util.Locale.ENGLISH))}.")
         if (spoken) append(" The user talks with you, and your answer is read aloud: use a few short sentences and no lists, tables or code.")
+        told().trim().let { if (it.isNotEmpty()) append("\n\nThe user wrote this for you, about themselves and how you should answer:\n").append(it) }
     }
 
     private fun word(message: Message, sees: Boolean): Word? {
@@ -506,6 +509,9 @@ class Here(
         chat.talk.update { talk -> talk.copy(head = talk.head?.let { it.copy(pins = if (on) (it.pins - message) + message else it.pins - message) }) }
         keep(chat)
     }
+
+    /** Deletes every chat on this phone, those that were put away too. */
+    suspend fun clear() = (shownHome.value.threads + away).forEach { delete(it.id) }
 
     override suspend fun delete(thread: String) = withContext(one) {
         val chat = chat(thread)

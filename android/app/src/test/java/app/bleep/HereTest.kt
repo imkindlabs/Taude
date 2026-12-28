@@ -69,7 +69,8 @@ class HereTest {
     }
 
     private val minds = Fake()
-    private fun here() = Here(store, File(place.root, "pictures"), { minds }, scope)
+    private var told = ""
+    private fun here() = Here(store, File(place.root, "pictures"), { minds }, { told }, scope)
     private var count = 0
     private fun turn(text: String, thread: String? = null, wait: Boolean = true) = Turn("m${++count}", "r$count", text, thread, model = "phone::a".takeIf { thread == null }, wait = wait)
     private fun <T> soon(work: suspend () -> T): T = runBlocking { withTimeout(10_000) { work() } }
@@ -106,6 +107,21 @@ class HereTest {
         // The same message twice is one message.
         soon { later.send(Turn("m2", "r9", "Again", id)) }
         assertEquals(4, later.talk(id).value.messages.size)
+    }
+
+    @Test fun `the owner's own words come first, and clearing leaves nothing`() {
+        val here = here()
+        told = " I am a baker. "
+        val first = soon { here.send(turn("One")) }.threadId
+        here.done(first)
+        assertTrue(minds.told.last().first().let { it.role == Word.RULES && it.text.endsWith("\nI am a baker.") })
+        val second = soon { here.send(turn("Two")) }.threadId
+        here.done(second)
+        soon { here.change(second, buildJsonObject { put("archived", true) }) }
+        assertTrue(here.running.value.isEmpty())
+        soon { here.clear() }
+        assertTrue(here.home.value.threads.isEmpty() && soon { here.archived() }.isEmpty())
+        assertTrue(soon { here().archived() }.isEmpty() && here().home.value.threads.isEmpty())
     }
 
     @Test fun `thoughts are kept apart and not told again`() {

@@ -65,7 +65,8 @@ import java.io.IOException
 
 private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "safe" to "Privacy", "about" to "About Bleep")
 
-fun settingsTitle(page: String): String? = PAGES[page]
+/** What a page is called. The memory is the computer's, so without one there are only instructions. */
+fun settingsTitle(app: Hub, page: String): String? = if (page == "you" && app.remote.value?.computer?.value?.level != "full") "Instructions" else PAGES[page]
 
 @Composable
 fun SettingsPage(app: Hub, page: String) {
@@ -85,14 +86,15 @@ fun SettingsPage(app: Hub, page: String) {
                 else -> {
                     val computer = remote?.computer?.collectAsStateWithLifecycle()?.value
                     Group {
-                        Line(computer?.name ?: "Link your computer", detail = if (computer != null) levelWords(computer.level) else "Nothing is linked yet", icon = Icons.Computer, onClick = {
+                        Line(computer?.name ?: "Link your computer", detail = if (computer != null) levelWords(computer.level) else "Use its models, projects and tools from here", icon = Icons.Computer, onClick = {
                             app.stage.open { if (computer != null) ComputersSheet(app, it) else LinkSheet(app, it) }
                         })
+                        Line("Models and API keys", detail = modelsWords(app), icon = Icons.Box, onClick = { app.go(Place(Tabs.MODELS)) })
                     }
                     Group {
                         Line(PAGES.getValue("look"), detail = "Light or dark, vibration, letters in code", icon = Icons.Palette, onClick = { open("look") })
-                        Line(PAGES.getValue("tabs"), detail = "Which ones, and in what order", icon = Icons.Tabs, onClick = { open("tabs") })
-                        if (computer?.level == "full") Line(PAGES.getValue("you"), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
+                        Line(PAGES.getValue("tabs"), detail = if (computer != null) "Which ones, and in what order" else "Which one opens first", icon = Icons.Tabs, onClick = { open("tabs") })
+                        Line(settingsTitle(app, "you").orEmpty(), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
                         Line(PAGES.getValue("chats"), detail = "Sending while the model works, speaking", icon = Icons.Text, onClick = { open("chats") })
                     }
                     Group {
@@ -105,6 +107,17 @@ fun SettingsPage(app: Hub, page: String) {
             Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars).height(8.dp))
         }
     }
+}
+
+/** What is on this phone, in a few words. */
+@Composable
+private fun modelsWords(app: Hub): String {
+    val own = app.phone.shelf.own.collectAsStateWithLifecycle().value.size
+    val keys = app.phone.keys.all.collectAsStateWithLifecycle().value.size
+    return listOfNotNull(
+        if (own == 1) "1 model on this phone" else if (own > 1) "$own models on this phone" else null,
+        if (keys == 1) "1 key" else if (keys > 1) "$keys keys" else null,
+    ).joinToString(", ").ifEmpty { "Run one on this phone, or use a company's" }
 }
 
 /** One of a few, all in sight. */
@@ -157,11 +170,13 @@ private fun LookPage(app: Hub, settings: Settings) {
 
 @Composable
 private fun TabsPage(app: Hub, settings: Settings) {
+    // Without a computer there are only three, and all of them are needed.
+    val linked = app.remote.collectAsStateWithLifecycle().value != null
     val chosen = Tabs.usable(settings.tabs)
     val rest = Tabs.ALL.filter { it !in chosen }
     val feel = touch
     fun keep(tabs: List<String>) = app.set { it.copy(tabs = tabs) }
-    Group(title = "In the bar", note = "At least two stay. Slide along the bar to go through them.", modifier = Modifier.animateContentSize()) {
+    if (linked) Group(title = "In the bar", note = "At least two stay. Slide along the bar to go through them.", modifier = Modifier.animateContentSize()) {
         chosen.forEachIndexed { i, tab ->
             Line(tabName(tab), icon = tabIcon(tab), end = {
                 IconButton(Icons.ArrowUp, "Move ${tabName(tab)} forward", { feel.tick(); keep(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0, color = look.soft)
@@ -170,7 +185,7 @@ private fun TabsPage(app: Hub, settings: Settings) {
             })
         }
     }
-    if (rest.isNotEmpty()) Group(title = "Not in the bar") {
+    if (linked && rest.isNotEmpty()) Group(title = "Not in the bar") {
         rest.forEach { tab -> Line(tabName(tab), icon = tabIcon(tab), value = "", onClick = { feel.tick(); keep(chosen + tab) }, end = { Sign(Icons.Plus, color = look.blue) }) }
     }
     Group(title = "When Bleep starts") {
@@ -178,7 +193,7 @@ private fun TabsPage(app: Hub, settings: Settings) {
         Line("Open", value = settings.first?.let(::tabName) ?: "Where I left it", modifier = Modifier.anchor(box), onClick = {
             app.stage.open { layer ->
                 Window(layer, box.bounds, 220.dp, "What opens first") {
-                    (listOf(null) + Tabs.ALL).forEach { tab ->
+                    (listOf(null) + if (linked) Tabs.ALL else Tabs.ALONE).forEach { tab ->
                         WindowRow(tab?.let(::tabName) ?: "Where I left it", { feel.tick(); app.set { it.copy(first = tab) }; layer.close() }, icon = tab?.let(::tabIcon) ?: Icons.Clock, chosen = settings.first == tab)
                     }
                 }
@@ -191,23 +206,26 @@ private fun TabsPage(app: Hub, settings: Settings) {
 @Composable
 private fun ChatsPage(app: Hub, settings: Settings) {
     val context = LocalContext.current
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val linked = remote != null
     Group(title = "A message while the model works") {
         Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
     }
-    Group(title = "Going back to an earlier message") {
+    if (linked) Group(title = "Going back to an earlier message") {
         Several("Files changed since", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind stands under your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
     }
     Group(title = "After an answer") {
         SwitchLine("Offer what to say next", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "When it ends with an offer, one tap says yes", Icons.Spark)
     }
-    val remote by app.remote.collectAsStateWithLifecycle()
-    Group(title = "Reading aloud") {
+    if (linked) Group(title = "Reading aloud") {
         Several("Who reads", listOf("computer" to "Your computer", "phone" to "This phone"), settings.mouth, "Your computer's voice sounds natural. The phone reads whenever that one can't.") { value -> app.set { it.copy(mouth = value) } }
         if (settings.mouth == "computer") Line("Voice", detail = "Pick one, or listen to them first", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
     // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
-    if (phoneCan) Group(title = "Speaking") {
+    if (!linked) Group(title = "Speaking") {
+        Line(if (phoneCan) "This phone listens" else "This phone can't write down speech", detail = if (phoneCan) "By itself. What you say is sent to nobody." else "It could only send it to a company. A linked computer can listen instead.", icon = if (phoneCan) Icons.Mic else Icons.MicOff)
+    } else if (phoneCan) Group(title = "Speaking") {
         Several("Who listens", listOf("computer" to "Your computer", "phone" to "This phone"), settings.ears, "Either way nothing leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
     } else Group(title = "Speaking") {
         Line("Your computer listens", detail = "What you say goes there, sealed, and nowhere else.", icon = Icons.Mic)
@@ -274,14 +292,15 @@ private fun TellPage(app: Hub, settings: Settings) {
         may = Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         onPauseOrDispose { }
     }
+    val linked = app.remote.collectAsStateWithLifecycle().value != null
     if (!may) Column(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(14.dp)) {
         Words("Your phone doesn't let Bleep notify you yet.", style = Type.small)
         WideButton("Allow", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.padding(top = 12.dp), Look3.MAIN, height = 44.dp)
     }
-    Group(note = "Bleep stays connected while something runs, and lets go when it is done. Nothing goes through a company's servers.") {
-        SwitchLine("When something needs you", settings.tellAsk, { on -> app.set { it.copy(tellAsk = on) } }, "A question before a risky step", Icons.Shield, may)
+    Group(note = if (linked) "Bleep stays connected while something runs, and lets go when it is done. Nothing goes through a company's servers." else null) {
+        if (linked) SwitchLine("When something needs you", settings.tellAsk, { on -> app.set { it.copy(tellAsk = on) } }, "A question before a risky step", Icons.Shield, may)
         SwitchLine("When an answer is done", settings.tellDone, { on -> app.set { it.copy(tellDone = on) } }, "Only when Bleep is not open", Icons.Tick, may)
-        SwitchLine("Stay connected all the time", settings.stayConnected, { on -> app.set { it.copy(stayConnected = on) } }, "Also hears of work you started on the computer. Uses more battery.", Icons.Wifi, may)
+        if (linked) SwitchLine("Stay connected all the time", settings.stayConnected, { on -> app.set { it.copy(stayConnected = on) } }, "Also hears of work you started on the computer. Uses more battery.", Icons.Wifi, may)
     }
 }
 
@@ -292,12 +311,19 @@ private fun SafePage(app: Hub, settings: Settings) {
     Group(note = if (can) "While this is on, notifications say that something is waiting, but not what." else "Set a screen lock on your phone first.") {
         SwitchLine("Lock Bleep", settings.lock, { on -> app.set { it.copy(lock = on) } }, "Asks for your finger, face or code when you were away for a minute", Icons.Finger, can)
     }
-    Group(note = "Your chats stay on the computer. This only clears the copies on this phone.") {
+    val linked = app.remote.collectAsStateWithLifecycle().value != null
+    val own = app.here.home.collectAsStateWithLifecycle().value.threads.size
+    if (own > 0) Group(note = "These chats are kept only on this phone, and they are in no backup.") {
+        Line("Delete the chats on this phone", icon = Icons.Bin, value = "$own", color = look.warn, onClick = {
+            app.stage.open { Question(it, "Delete every chat on this phone?", "Archived ones too. " + (if (linked) "Those on your computer stay. " else "") + "This can't be undone.", "Delete all", { app.act { app.here.clear(); app.stage.say("Deleted") } }, warn = true) }
+        })
+    }
+    if (linked) Group(note = "Chats with your computer stay there. This only clears the copies on this phone.") {
         Line("Delete copies on this phone", icon = Icons.Eraser, value = "", onClick = {
             app.stage.open { Question(it, "Delete the copies?", "Chats and pictures you looked at load again the next time.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
         })
     }
-    Words("Everything between this phone and your computer is sealed with a key only the two of them have. Keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
+    Words((if (linked) "Everything between this phone and your computer is sealed with a key only the two of them have. " else "") + "What a model on this phone reads and writes never leaves it. API keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
 }
 
 @Composable
@@ -313,6 +339,7 @@ private fun AboutPage(app: Hub) {
         Line("Built on Unsloth", detail = "The app on your computer began as Unsloth Desktop, by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
     }
     Group(title = "Also in here") {
+        app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = { openLink(context, "https://github.com/ggml-org/llama.cpp") }) }
         Line("Letters", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = {
             app.stage.open { layer ->
                 val words = remember { listOf("geist", "fira_code").joinToString("\n\n\n") { name -> context.assets.open("licences/$name.txt").bufferedReader().use { it.readText().trim() } } }
