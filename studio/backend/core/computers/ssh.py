@@ -37,6 +37,9 @@ _CONNECT_SECONDS = 15
 _LOGIN_SECONDS = 600
 _DOOR_SECONDS = 300
 _ASK_AGAIN = 3
+# After wrong passwords many servers turn an address away for a while, and say nothing about it.
+_TURNED_AWAY_SECONDS = 70
+_KNOCK_AGAIN_SECONDS = 4
 _HOPS = 4
 _NOT_A_COMPUTER = ("github.com", "gitlab.com", "bitbucket.org", "ssh.dev.azure.com", "codeberg.org")
 
@@ -177,6 +180,7 @@ def _client_for(way: "Way", where: str) -> Any:
     class Client(asyncssh.SSHClient):
         shown: Optional[tuple[str, Any]] = None
         knew = False
+        met = False
 
         def __init__(self) -> None:
             self.tries = 0
@@ -217,6 +221,8 @@ def _client_for(way: "Way", where: str) -> Any:
             kept = way.known.passwords.get(where) if self.tries == 1 else None
             if kept is not None:
                 return kept
+            # Asked again, so what is known was wrong. It must not come back after the line was cut.
+            way.known.passwords.pop(where, None)
             said = await way.during({"kind": "password", "where": where, "wrong": self.tries > 1, "key": way.may_keep_key})
             value = (said or {}).get("value")
             if not value:
@@ -337,10 +343,11 @@ class Way:
         name = user or plan.username
         where = f"{name}@{host}"
         keys = await asyncio.to_thread(self._keys, plan)
-        alias = plan.host_key_alias or plan.host
         trusted: dict[str, list[str]] = self.place.setdefault("keys", {})
         client = _client_for(self, where)
-        for _ in range(6):
+        rounds, until = 0, None
+        while rounds < 6:
+            rounds += 1
             client.shown = None
             try:
                 connection = await asyncssh.connect(
@@ -356,7 +363,7 @@ class Way:
                     raise Failed("changed", str(problem)) from None
                 spot, key = client.shown
                 said = await self.ask({
-                    "kind": "host", "where": alias, "fingerprint": key.get_fingerprint(),
+                    "kind": "host", "where": host, "fingerprint": key.get_fingerprint(),
                     "type": key.get_algorithm().removeprefix("ssh-").removeprefix("ecdsa-sha2-"),
                 })
                 if not (said or {}).get("yes"):
@@ -366,16 +373,21 @@ class Way:
                 raise Failed("denied", str(problem)) from None
             except asyncssh.KeyExchangeFailed as problem:
                 raise Failed("changed" if client.knew else "failed", str(problem)) from None
-            except asyncssh.ConnectionLost as problem:
-                if await self._answered_late():
-                    continue
-                raise Failed("cut", str(problem)) from None
-            except asyncssh.Error as problem:
-                raise Failed("failed", str(problem)) from None
             except socket.gaierror:
                 raise Failed("no_such_host") from None
-            except (OSError, asyncio.TimeoutError) as problem:
-                raise Failed("unreachable", str(problem)) from None
+            except (asyncssh.ConnectionLost, OSError, asyncio.TimeoutError) as problem:
+                if await self._answered_late():
+                    continue
+                now = asyncio.get_running_loop().time()
+                until = until or now + _TURNED_AWAY_SECONDS
+                if client.met and now < until:
+                    # It answered a moment ago, so it is there.
+                    rounds -= 1
+                    await asyncio.sleep(_KNOCK_AGAIN_SECONDS)
+                    continue
+                raise Failed("cut" if isinstance(problem, asyncssh.Error) else "unreachable", str(problem)) from None
+            except asyncssh.Error as problem:
+                raise Failed("failed", str(problem)) from None
             else:
                 self.opened.append(connection)
                 return connection
@@ -390,6 +402,7 @@ class Way:
         files = [str(Path(one).expanduser()) for one in files]
 
         def match(host: str, addr: str, port: Optional[int]) -> Any:
+            client.met = True
             lists: list[list] = [[], [], [], [], [], [], []]
             for one in files:
                 if not Path(one).is_file():

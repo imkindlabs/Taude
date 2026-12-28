@@ -98,6 +98,7 @@ class Box:
         self.port = 0
         self._listener = None
         self._lines = []
+        self.turn_away = 0
 
     async def __aenter__(self):
         await self.open()
@@ -113,6 +114,9 @@ class Box:
             def connection_made(self, connection):
                 here.visits += 1
                 here._lines.append(connection)
+                if here.turn_away and here.tried:
+                    here.turn_away -= 1
+                    connection.abort()
 
             def begin_auth(self, _user):
                 return True
@@ -215,9 +219,9 @@ async def _meet(place, computer_id = None, slowly = 0.0, **answers):
         if question is not None:
             asked.append(question)
             answer = answers[question["kind"]]
-            if slowly:
-                await asyncio.sleep(slowly)
-            assert now.answer(question["id"], answer.pop(0) if isinstance(answer, list) else answer)
+            answer = answer.pop(0) if isinstance(answer, list) else answer
+            await asyncio.sleep(answer.get("wait", slowly))
+            assert now.answer(question["id"], answer)
         await asyncio.sleep(0.01)
     return now, asked
 
@@ -422,6 +426,21 @@ def test_an_answer_that_comes_after_the_line_was_cut(server):
             now, asked = await _meet(f"ada@127.0.0.1:{far.port}", slowly = 1.2, host = YES, password = _typed())
             assert (now.state, now.problem) == ("done", None)
             assert [one["kind"] for one in asked] == ["host", "password"], "nothing is asked twice"
+
+    asyncio.run(go())
+
+
+def test_a_server_that_turns_away_after_a_wrong_password(server, monkeypatch):
+    monkeypatch.setattr(ssh, "_KNOCK_AGAIN_SECONDS", 0.05)
+
+    async def go():
+        async with Box(patience = 1.0) as far:
+            far.turn_away = 3
+            now, asked = await _meet(
+                f"ada@127.0.0.1:{far.port}", host = YES, password = [_typed("wrong"), {**_typed(), "wait": 1.6}])
+            assert (now.state, now.problem) == ("done", None)
+            assert far.turn_away == 0
+            assert [one["kind"] for one in asked] == ["host", "password", "password"]
 
     asyncio.run(go())
 
