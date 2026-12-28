@@ -11,12 +11,15 @@ import android.graphics.ImageDecoder
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
+import android.os.Build
 import app.bleep.data.Attached
 import app.bleep.data.Computer
 import app.bleep.data.Draft
 import app.bleep.data.DraftFile
 import app.bleep.data.DraftPicture
 import app.bleep.data.Files
+import app.bleep.data.Found
+import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Model
 import app.bleep.data.Reach
@@ -41,9 +44,13 @@ import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import app.bleep.nav.Place
 import app.bleep.nav.Places
+import app.bleep.phone.Own
+import app.bleep.phone.Phone
 import app.bleep.ui.Aim
 import app.bleep.ui.Reader
 import app.bleep.ui.Stage
+import app.bleep.ui.chatWith
+import app.bleep.ui.modelName
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -66,6 +73,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -123,6 +131,17 @@ class Hub(val app: Application) {
         (all.firstOrNull { it.id == set.source } ?: all.firstOrNull())?.let(::remoteOf)
     }.distinctUntilChanged { a, b -> a === b }.stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** What this phone can do without a computer. */
+    val phone by lazy { Phone(app, files, scope) { inFront.value } }
+
+    /** The chats that live on this phone. */
+    val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, scope)
+
+    /** All chats in one list: those of the computer in use and those of this phone. */
+    val home: StateFlow<Home> = combine(remote.flatMapLatest { it?.home ?: flowOf(Home()) }, here.home) { far, own ->
+        if (own.threads.isEmpty()) far else far.copy(threads = (far.threads + own.threads).sortedByDescending { it.at })
+    }.stateIn(scope, SharingStarted.Eagerly, here.home.value)
+
     private val walked = MutableStateFlow(readPlaces())
     val places = walked.asStateFlow()
 
@@ -173,7 +192,7 @@ class Hub(val app: Application) {
                 .distinctUntilChanged { a, b -> a.first === b.first && a.second == b.second }.collectLatest { (source, _) -> source?.watchHome() }
         }
         scope.launch {
-            remote.flatMapLatest { it?.home ?: flowOf(Home()) }.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
+            home.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }
         scope.launch { combine(walked, inFront) { _, _ -> unread.value.firstOrNull(::reading) }.collect { open -> if (open != null) unread.update { it - open } } }
         scope.launch { unread.drop(1).debounce(400).collect { write("unread", it) } }
@@ -186,9 +205,20 @@ class Hub(val app: Application) {
                 if (reach == Reach.HERE) sending.value.filter { it.waiting }.forEach { launch { deliver(it) } }
             }
         }
+        // This phone is never out of reach.
+        sending.value.filter { it.waiting && Place.isHere(it.thread) }.forEach { out -> scope.launch { deliver(out) } }
+        scope.launch { phone.shelf.arrived.collect(::arrived) }
+        // The phone only takes such a wish while the app is in sight. Asking again would stop what already runs.
+        if (Build.VERSION.SDK_INT >= 34) scope.launch {
+            combine(phone.shelf.fetches, inFront) { fetches, front -> fetches.filter { !it.paused && it.problem == null }.takeIf { front && it.isNotEmpty() } }
+                .distinctUntilChangedBy { some -> some?.any { it.anyNet } }.collect { some -> if (some != null) Loader.ask(app, some.sumOf { it.size }, some.any { it.anyNet }) }
+        }
         // What a closed app left behind.
         scope.launch(Dispatchers.IO) {
-            delay(8_000)
+            delay(2_000)
+            // A download goes on by itself, whatever page is open.
+            phone.shelf.tidy()
+            delay(6_000)
             sweep(files.pictures.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3_600_000 } ?: emptyList())
         }
         val net = app.getSystemService(ConnectivityManager::class.java)
@@ -197,6 +227,11 @@ class Hub(val app: Application) {
                 override fun onAvailable(network: Network) = nudge()
             })
         }
+    }
+
+    private fun arrived(own: Own) {
+        if (!inFront.value) return notes.ready(own)
+        stage.say("${modelName(own.name)} is ready", "Chat") { chatWith(this, own) }
     }
 
     private suspend inline fun <reified T> write(name: String, value: T) = withContext(Dispatchers.IO) { runCatching { files.write(name, value) } }
@@ -243,7 +278,7 @@ class Hub(val app: Application) {
             put("nonce", nonce)
             put("name", phoneName())
             put("model", phoneModel())
-            put("platform", "Android ${android.os.Build.VERSION.RELEASE}")
+            put("platform", "Android ${Build.VERSION.RELEASE}")
         }
         var problem: IOException = NotReached()
         // Without an address from the code there may be several computers; only the right one opens it.
@@ -282,12 +317,30 @@ class Hub(val app: Application) {
         android.provider.Settings.Global.getString(app.contentResolver, android.provider.Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: phoneModel()
 
     private fun phoneModel(): String {
-        val maker = android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
-        val model = android.os.Build.MODEL
+        val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val model = Build.MODEL
         return if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model"
     }
 
-    fun sourceOf(thread: String): Source? = remote.value
+    fun sourceOf(thread: String): Source? = if (Place.isHere(thread)) here else remote.value
+
+    /** Whether the next new chat lives on this phone. It goes where the model is that was picked for it. */
+    fun startsHere(): Boolean = remote.value == null || Here.owns(settings.value.model) && here.models.value.models.any { it.id == settings.value.model }
+
+    /** The model a new chat on this phone gets. What costs money or leaves the phone is never taken by itself. */
+    fun modelHere(): Model? = here.models.value.models.let { all -> all.firstOrNull { it.id == settings.value.model } ?: all.firstOrNull { it.from == null } }
+
+    /** The chats that were put away, on the computer and on this phone. */
+    suspend fun archived(): List<Row> = (far { it.archived() }.orEmpty() + here.archived()).sortedByDescending { it.at }
+
+    /** Everything that says [words]. Out of reach the computer's titles are still known here. */
+    suspend fun find(words: String): List<Found> {
+        val own = here.search(words)
+        val far = far { it.search(words) } ?: remote.value?.home?.value?.threads.orEmpty().filter { words.lowercase() in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
+        return if (own.isEmpty()) far else if (far.isEmpty()) own else (far + own).sortedByDescending { it.at }
+    }
+
+    private suspend fun <T> far(ask: suspend (Remote) -> T): T? = remote.value?.let { try { ask(it) } catch (_: IOException) { null } }
 
     // --- Moving around -------------------------------------------------------------------------------
 
@@ -391,14 +444,21 @@ class Hub(val app: Application) {
         val draft = draft(key)
         val message = freshId()
         val fresh = place.kind != Place.CHAT
-        val thread = if (!fresh) place.id else if (place.private) "${Place.PRIVATE}-${threadIdFor(message)}" else threadIdFor(message)
+        val own = if (fresh) place.tab == Tabs.CHAT && startsHere() else Place.isHere(place.id)
+        val thread = when {
+            !fresh -> place.id
+            own -> Here.idFor(message, place.private)
+            place.private -> "${Place.PRIVATE}-${threadIdFor(message)}"
+            else -> threadIdFor(message)
+        }
         val set = settings.value
+        val model = if (!fresh) picks.value[thread] else if (own) modelHere()?.id else set.model
         val turn = more(
             Turn(
                 messageId = message, runId = freshId(), text = draft.text.trim(), threadId = if (fresh) null else thread,
                 quotes = draft.quotes, wait = true,
                 projectId = if (fresh && place.tab == Tabs.CODE) set.project else null,
-                model = if (fresh) set.model else picks.value[thread], effort = if (fresh) set.effort else null,
+                model = model, effort = if (own) model?.let { set.efforts[it] } else if (fresh) set.effort else null,
                 mode = if (fresh) set.mode else null, search = if (fresh) set.search else null, private = place.private,
                 connectors = if (fresh) set.connectors else null,
             ),
@@ -421,7 +481,7 @@ class Hub(val app: Application) {
     /** Sends what was in an open chat's box, although the box already holds something else. */
     fun sendDraft(thread: String, draft: Draft) {
         val out = Outgoing(
-            onward(Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread])),
+            onward(Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread], private = Place.isPrivate(thread))),
             thread, draft, System.currentTimeMillis(),
         )
         sending.update { it + out }
@@ -522,7 +582,7 @@ class Hub(val app: Application) {
 
     /** Gone from the computer at once, and from this phone, which never wrote it down. */
     fun endPrivate(id: String) {
-        val source = remote.value
+        val source = sourceOf(id)
         draft(id) { Draft() }
         sending.update { all -> all.filter { it.thread != id } }
         if (walked.value.list.all { it.id == id }) walked.value = Places.start(Tabs.CHAT) else forgetPlace(id)
@@ -530,13 +590,15 @@ class Hub(val app: Application) {
     }
 
     fun keepPrivate(id: String) = act {
-        val made = remote.value?.keep(id) ?: return@act
+        val made = sourceOf(id)?.keep(id) ?: return@act
         walked.update { all -> all.copy(list = all.list.map { if (it.id == id) Place(it.tab, Place.CHAT, made.threadId, made.title) else it }) }
         stage.say("Kept. It is in your chats now")
     }
 
     /** The picked model when it can still answer, and the running one when it can't. */
     private fun modelFor(out: Outgoing, source: Source): String? {
+        // On this phone every chat says for itself which model answers it.
+        if (source === here) return out.turn.model
         val own = source.talk(out.thread).value.head?.model?.takeIf(::isConnection)
         val wanted = out.turn.model ?: own
         val running = source.home.value.model ?: source.models.value.now
@@ -577,7 +639,7 @@ class Hub(val app: Application) {
         clear()
         val tab = if (code) Tabs.CODE else Tabs.CHAT
         go(Place(tab))
-        val row = remote.value?.home?.value?.threads?.firstOrNull { it.id == chat }
+        val row = home.value.threads.firstOrNull { it.id == chat }
         go(Place(tab, Place.CHAT, chat, row?.title.orEmpty()))
     }
 
@@ -646,11 +708,11 @@ class Hub(val app: Application) {
 
     /** The app goes out of sight: what is written now survives whatever comes. */
     fun leaving() {
-        val source = remote.value ?: return
-        scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
-        val busy = source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting }
+        val source = remote.value
+        if (source != null) scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
+        val busy = source != null && (source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting })
         val set = settings.value
-        if ((busy && (set.tellAsk || set.tellDone)) || set.stayConnected) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
+        if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
     }
 
     suspend fun clearCopies() = withContext(Dispatchers.IO) {

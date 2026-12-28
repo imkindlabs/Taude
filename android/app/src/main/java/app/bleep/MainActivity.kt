@@ -108,6 +108,12 @@ class MainActivity : FragmentActivity() {
         hub.leaving()
     }
 
+    /** Another app needs the memory. A model takes the largest part of it, and comes back with the next message. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) hub.phone.ease()
+    }
+
     private fun unlock() {
         if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) {
             // Taking the phone's own lock away already asked for its code; now there is none left to ask for.
