@@ -317,13 +317,13 @@ const ShortcutRow = memo(function ShortcutRow({
       <div
         key={def.id}
         data-settings-label={label}
-        className="flex items-center gap-6 py-4"
+        className="flex items-center gap-6 py-2.5"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-ui-14 font-medium text-foreground">
+          <span data-settings-name="" className="text-ui-15 text-foreground">
             {label}
           </span>
-          <span className="text-ui-13 leading-snug text-muted-foreground">
+          <span data-settings-about="" className="text-ui-14 text-muted-foreground">
             {sendShortcut === "mod-enter-multiline"
               ? t("settings.keyboardShortcuts.sendMultilineDescription", {
                   mod: mac ? "⌘⏎" : "Ctrl+Enter",
@@ -512,13 +512,13 @@ const ShortcutRow = memo(function ShortcutRow({
       <div
         key={def.id}
         data-settings-label={label}
-        className="group/row flex items-center gap-6 py-4"
+        className="group/row flex items-center gap-6 py-2.5"
       >
         <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
-          <span className="text-ui-14 font-medium text-foreground">
+          <span data-settings-name="" className="text-ui-15 text-foreground">
             {label}
           </span>
-          <span className="text-ui-13 leading-snug text-muted-foreground">
+          <span data-settings-about="" className="text-ui-14 text-muted-foreground">
             {description}
           </span>
           {note ? (
@@ -670,7 +670,7 @@ export function KeyboardShortcutsTab() {
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1
             data-settings-label={t("settings.keyboardShortcuts.title")}
-            className="text-2xl font-semibold font-heading"
+            className="text-xl font-semibold font-heading"
           >
             {t("settings.keyboardShortcuts.title")}
           </h1>
@@ -695,7 +695,7 @@ export function KeyboardShortcutsTab() {
           <HugeiconsIcon
             icon={Search01Icon}
             strokeWidth={2}
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-2.5 top-1/2 size-icon -translate-y-1/2 text-muted-foreground"
           />
           <Input
             ref={searchRef}
@@ -714,7 +714,7 @@ export function KeyboardShortcutsTab() {
                 : "settings.keyboardShortcuts.searchPlaceholder",
             )}
             className={cn(
-              "h-11 rounded-md bg-muted/50 pl-11 pr-12 text-ui-14",
+              "rounded-md bg-muted/50 pl-9 pr-10",
               byKeystroke && "font-medium tabular-nums",
             )}
             aria-label={t(
@@ -735,7 +735,7 @@ export function KeyboardShortcutsTab() {
                 )}
                 onClick={toggleByKeystroke}
                 className={cn(
-                  "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "absolute right-1 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   byKeystroke && "bg-muted text-foreground",
                 )}
               >
@@ -767,7 +767,7 @@ export function KeyboardShortcutsTab() {
                 aria-pressed={selected}
                 onClick={() => setCategory(id)}
                 className={cn(
-                  "inline-flex h-[calc(34px*var(--ui-space-scale,1))] items-center rounded-md border px-4 text-ui-13p5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "inline-flex h-[calc(28px*var(--ui-space-scale,1))] items-center rounded-md border px-3 text-ui-14 font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   selected
                     ? "border-transparent bg-foreground text-background"
                     : "border-border text-foreground hover:bg-accent",
@@ -792,10 +792,10 @@ export function KeyboardShortcutsTab() {
           data-settings-label={t(group.labelKey)}
           className="flex flex-col"
         >
-          <h2 className="border-b border-border/60 pb-4 text-ui-17 font-medium text-foreground">
+          <h2 className="settings-heading pb-1 text-base font-semibold font-heading">
             {t(group.labelKey)}
           </h2>
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border">
             {defs.map((def) => (
               <ShortcutRow
                 key={def.id}

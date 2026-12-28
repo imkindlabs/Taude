@@ -106,7 +106,7 @@ test("menu surfaces keep whole-pixel padding, margin and width, so the hover pil
     readSrc("components/ui/dropdown-menu.tsx"),
     /w-\[round\(calc\(var\(--radix-dropdown-menu-trigger-width\)_\+_6px\*var\(--ui-space-scale,1\)\),1px\)\]/,
   );
-  assert.match(readSrc("components/app-sidebar.tsx"), /app-user-menu sidebar-menu[^"]*w-\[round\(calc\(16rem\*var\(--ui-space-scale,1\)\),1px\)\]/);
+  assert.match(readSrc("components/app-sidebar.tsx"), /app-user-menu sidebar-menu[^"]*w-\[round\(calc\(var\(--radix-dropdown-menu-trigger-width\)\+36px\*var\(--ui-space-scale,1\)\),1px\)\]/);
 });
 
 test("a surface is snapped once, however often its ref callback runs again", async () => {

@@ -63,8 +63,9 @@ test("a page-coloured pane inside a panel gets the page track back", () => {
   );
   // Later in the file, so it beats the panel rule on a tie.
   assert.ok(HUB_CSS.search(PANE_TRACK) > HUB_CSS.search(PANEL_TRACK));
+  // Settings is one surface, rail and pane alike, so its toggles keep the panel track.
   const settings = readSrc("features/settings/settings-dialog.tsx");
-  assert.match(settings, /<main className="[^"]*\bbg-background\b/);
+  assert.doesNotMatch(settings, /<main className="[^"]*\bbg-/);
 });
 
 test("a raised card inside a page-coloured pane keeps the panel track", () => {

@@ -20,7 +20,10 @@ export function CodeTab(): ReactElement {
   const { separateCopies, setSeparateCopies, rewindFiles, setRewindFiles, archiveAfterPull, setArchiveAfterPull } =
     useChatPreferencesStore();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="settings-page">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-xl font-semibold font-heading">{t("settings.code.title")}</h1>
+      </header>
       <SettingsSection title={t("settings.code.branches")}>
         <BranchPrefix />
         <SettingsRow label={t("settings.code.copies")} description={t("settings.code.copiesDescription")}>

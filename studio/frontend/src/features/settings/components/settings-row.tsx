@@ -55,6 +55,7 @@ export function SettingsRow({
   return (
     <div
       data-settings-label={label}
+      data-settings-row={compact ? undefined : ""}
       className={cn(
         // Controls are fixed-width, so wrap to avoid starving the label.
         "flex flex-wrap justify-end gap-x-6 gap-y-2",
@@ -72,7 +73,7 @@ export function SettingsRow({
           </span>
         ) : null}
         <div className="flex min-w-0 w-full max-w-[calc(32rem*var(--ui-space-scale,1))] flex-col gap-0.5">
-          <span className="text-sm font-medium text-foreground">
+          <span data-settings-name="" className="text-sm font-medium text-foreground">
             {disclosure ? (
               <button
                 type="button"
@@ -130,7 +131,7 @@ export function SettingsRow({
             ) : null}
           </span>
           {description ? (
-            <span className="text-xs text-muted-foreground leading-snug">
+            <span data-settings-about="" className="text-xs text-muted-foreground leading-snug">
               {description}
             </span>
           ) : null}

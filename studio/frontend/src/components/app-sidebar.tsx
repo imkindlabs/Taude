@@ -511,7 +511,7 @@ const SIDEBAR_MENU_PAD_X = 8;
 const SIDEBAR_MENU_PAD_Y = 6;
 const MENU_ROW_MARGIN_PX = 2;
 // account padding combines px-2.5 with its 1px transparent border.
-const ACCOUNT_MENU_PAD_X = 11;
+const ACCOUNT_MENU_PAD_X = 7;
 const SUBMENU_GAP_PX = 6;
 
 // read the browser platform, not the host; macOS uses cmd because ctrl-click opens a context menu.
@@ -7557,33 +7557,35 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <NonModalDropdownMenu
               side="top"
-              align="center"
-              sideOffset={8}
-              className="app-user-menu sidebar-menu menu-soft-surface-up ring-0 w-[round(calc(16rem*var(--ui-space-scale,1)),1px)] rounded-xl border border-[rgb(0_0_0_/_calc(0.05*var(--contrast-edge-gain,1)))] px-2.5 py-2.5 font-heading dark:border-transparent"
+              align="start"
+              // The content reaches 3px past its box on either side (dropdown-menu.tsx).
+              alignOffset={3}
+              sideOffset={6}
+              // As wide as the row below it, the gear included, so it stays inside the sidebar.
+              className="app-user-menu sidebar-menu menu-soft-surface-up ring-0 w-[round(calc(var(--radix-dropdown-menu-trigger-width)+36px*var(--ui-space-scale,1)),1px)] min-w-[calc(220px*var(--ui-space-scale,1))] rounded-[calc(11px*var(--ui-space-scale,1))] border border-[rgb(0_0_0_/_calc(0.08*var(--contrast-edge-gain,1)))] p-1.5 dark:border-[rgb(255_255_255_/_calc(0.09*var(--contrast-edge-gain,1)))]"
               trigger={(triggerRef) => (
                 <SidebarMenuButton
                   ref={triggerRef}
                   size="lg"
                   aria-label={t("shell.accountMenu", { name: displayTitle })}
-                  className="sidebar-nav-btn app-user-trigger !h-[calc(44px*var(--ui-space-scale,1))] -my-[calc(3px*var(--ui-space-scale,1))] gap-[calc(9px*var(--ui-space-scale,1))] pl-2 pr-[calc(45px*var(--ui-space-scale,1))] py-[calc(3px*var(--ui-space-scale,1))] rounded-xl group-data-[collapsible=icon]:!size-[calc(34px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:!rounded-md group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center"
+                  className="sidebar-nav-btn app-user-trigger !h-[calc(34px*var(--ui-space-scale,1))] w-[calc(100%-36px*var(--ui-space-scale,1))] gap-2 px-1.5 py-0 rounded-md group-data-[collapsible=icon]:!size-[calc(34px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:!rounded-md group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center"
                 >
                   <div className="flex shrink-0 items-center">
                     <UserAvatar
                       name={displayTitle}
                       imageUrl={avatarDataUrl}
                       size="sm"
-                      className="!size-[calc(32px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:!rounded-md"
+                      className="!size-[calc(24px*var(--ui-space-scale,1))] text-ui-12 group-data-[collapsible=icon]:!size-[calc(28px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:!rounded-md"
                     />
                   </div>
-                  {/* min-w-0 so long names truncate instead of overflowing;
-                      pr on the button reserves room for the settings cog */}
-                  <div className="flex min-w-0 flex-1 flex-col gap-px leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-heading text-ui-13p5 tracking-[0.025em] dark:tracking-[0.04em] font-semibold text-nav-fg">{displayTitle}</span>
-                    {/* Until a name is set the title is the app's own name, which needs saying once. */}
-                    {displayTitle === "Unsloth" ? null : (
-                      <span className="truncate text-ui-11p5 tracking-nav text-muted-foreground">Unsloth</span>
-                    )}
-                  </div>
+                  <span className="min-w-0 flex-1 truncate text-ui-15 text-nav-fg group-data-[collapsible=icon]:hidden">
+                    {displayTitle}
+                  </span>
+                  <HugeiconsIcon
+                    icon={ChevronDownStandardIcon}
+                    strokeWidth={1.75}
+                    className="!size-[calc(14px*var(--ui-space-scale,1))] shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
+                  />
                 </SidebarMenuButton>
               )}
             >
@@ -7613,7 +7615,7 @@ export function AppSidebar() {
                           closeMobileIfOpen();
                         }}
                       >
-                        <HugeiconsIcon icon={ApiIcon} strokeWidth={1.75} className="size-[calc(18px*var(--ui-space-scale,1))]" />
+                        <HugeiconsIcon icon={ApiIcon} strokeWidth={1.75} className="size-icon" />
                         <span>{t("shell.navigation.api")}</span>
                       </DropdownMenuItem>
                     );
@@ -7665,7 +7667,7 @@ export function AppSidebar() {
                   );
                 })}
               </DropdownMenuGroup>
-              <DropdownMenuSeparator className="mx-1! my-2.5! h-0! border-t border-border/70 bg-transparent! dark:border-[rgb(255_255_255_/_calc(0.15*var(--contrast-edge-gain,1)))]" />
+              <DropdownMenuSeparator className="mx-2! my-1.5! h-0! border-t border-border/70 bg-transparent! dark:border-[rgb(255_255_255_/_calc(0.15*var(--contrast-edge-gain,1)))]" />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={1.75} className="size-icon" />
@@ -7674,7 +7676,7 @@ export function AppSidebar() {
                 <DropdownMenuSubContent
                   {...accountSubmenuOffsets}
                   alignEnd={true}
-                  className="unsloth-plus-menu sidebar-row-menu sidebar-menu w-56"
+                  className="unsloth-plus-menu sidebar-row-menu sidebar-menu w-60 [--text-ui-14:var(--text-ui-15)]"
                 >
                   {/* Pinned here rather than among the shortcuts above, which it can hide. */}
                   <DropdownMenuItem
@@ -7729,17 +7731,17 @@ export function AppSidebar() {
               )}
             </NonModalDropdownMenu>
             {/* settings cog; sibling of the trigger (buttons cannot nest),
-                overlaid on the row's right edge, opens settings directly */}
+                beside it on the row's right edge, opens settings directly */}
             <button
               type="button"
               aria-label={t("shell.navigation.settings")}
               onClick={() => useSettingsDialogStore.getState().openDialog()}
-              className="absolute right-2 top-1/2 flex size-[calc(32px*var(--ui-space-scale,1))] -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
+              className="absolute right-0 top-1/2 flex size-[calc(32px*var(--ui-space-scale,1))] -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
             >
               <HugeiconsIcon
                 icon={Settings01Icon}
                 strokeWidth={1.5}
-                className="!size-[calc(18px*var(--ui-space-scale,1))]"
+                className="!size-[calc(17px*var(--ui-space-scale,1))]"
               />
             </button>
           </SidebarMenuItem>

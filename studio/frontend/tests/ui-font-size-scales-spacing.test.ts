@@ -375,7 +375,7 @@ test("a scaled media rail leaves the preview its minimum", () => {
 test("the settings rail never takes more than half the dialog", () => {
   assert.ok(
     readSrc("features/settings/settings-dialog.tsx").includes(
-      "w-[min(calc(248px*var(--ui-space-scale,1)),50%)] shrink-0",
+      "w-[min(calc(224px*var(--ui-space-scale,1)),50%)] shrink-0",
     ),
   );
 });
@@ -406,6 +406,7 @@ test("settings stacks its rail where the scaled dialog is too narrow for it", ()
   const shell = dialog.match(/max-sm:[^\s"]+/g) ?? [];
   assert.deepEqual(shell.sort(), [
     "max-sm:!max-w-none",
+    "max-sm:border-0",
     "max-sm:h-[calc(100dvh-var(--studio-window-chrome-top,0px))]",
     "max-sm:rounded-none",
     "max-sm:w-dvw",

@@ -3378,11 +3378,67 @@ html[data-chat-font] .aui-root {
 
 	/* Settings only: every option picker (select or picker variant) one size; action menus keep theirs. */
 	[data-settings-dialog] :is([data-slot="select-trigger"], [data-variant="picker"]) {
-		height: calc(1.25rem * var(--ui-font-scale, 1) + 14px * var(--ui-space-scale, 1) + 2px) !important;
-		padding-inline: calc(14px * var(--ui-space-scale, 1)) !important;
-		border-radius: var(--radius-md) !important;
-		font-size: var(--text-sm) !important;
+		height: calc(1.25rem * var(--ui-font-scale, 1) + 10px * var(--ui-space-scale, 1)) !important;
+		padding-inline: calc(11px * var(--ui-space-scale, 1)) !important;
+		border-radius: calc(8px * var(--ui-space-scale, 1)) !important;
+		font-size: var(--text-ui-15) !important;
 		font-weight: 400 !important;
+	}
+
+	/* The settings window reads like a list: one letter size, a line between two rows, controls in the row's middle. */
+	[data-settings-dialog] {
+		--icon-size: calc(1.0625rem * var(--ui-font-scale, 1));
+		--font-heading: var(--font-sans);
+		--text-xs: var(--text-ui-13p5);
+		--text-sm: var(--text-ui-15);
+	}
+	[data-settings-dialog] .settings-page {
+		gap: calc(var(--spacing) * 7);
+	}
+	/* The rail already says where you are, so the page's own title stays quiet. */
+	[data-settings-dialog] .settings-page h1 {
+		font-size: var(--text-ui-18);
+		line-height: calc(1.5rem * var(--ui-font-scale, 1));
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+	[data-settings-dialog] .settings-page > header p {
+		font-size: var(--text-ui-14);
+		line-height: calc(1.25rem * var(--ui-font-scale, 1));
+	}
+	/* Fields and filled buttons keep to one height, a hand's width under the app's own. */
+	[data-settings-main-scroll] [data-slot="button"]:is([data-size="default"], [data-size="sm"]):not([data-variant="picker"], [data-variant="ghost"], [data-variant="link"]) {
+		padding-block: calc(4px * var(--ui-space-scale, 1));
+		border-radius: calc(8px * var(--ui-space-scale, 1));
+	}
+	[data-settings-main-scroll] input[data-slot="input"] {
+		height: calc(1.25rem * var(--ui-font-scale, 1) + 10px * var(--ui-space-scale, 1));
+		border-radius: calc(8px * var(--ui-space-scale, 1));
+	}
+	[data-settings-dialog] .settings-heading {
+		font-size: var(--text-ui-16);
+		line-height: calc(1.375rem * var(--ui-font-scale, 1));
+		color: var(--foreground);
+	}
+	[data-settings-dialog] [data-settings-name] {
+		font-size: var(--text-ui-15);
+		line-height: calc(1.25rem * var(--ui-font-scale, 1));
+		font-weight: 400;
+	}
+	[data-settings-dialog] [data-settings-about] {
+		font-size: var(--text-ui-14);
+		line-height: calc(1.25rem * var(--ui-font-scale, 1));
+	}
+	[data-settings-dialog] [data-settings-row] {
+		align-items: center;
+		min-height: calc(52px * var(--ui-space-scale, 1));
+	}
+	[data-settings-dialog] [data-settings-row] > [data-title-line-control] {
+		align-items: center;
+		padding-top: 0;
+	}
+	[data-settings-dialog] [data-settings-rows] > [data-settings-row]:not(:last-child) {
+		border-bottom: 1px solid var(--border);
 	}
 
 	/* Every dropdown/menu/select/popover: borderless, chatbox shadow in light,
@@ -4707,9 +4763,20 @@ html[data-chat-font] .aui-root {
 			[data-slot="dropdown-menu-item"],
 			[data-slot="dropdown-menu-sub-trigger"]
 		) {
-		@apply text-ui-14;
+		@apply text-ui-15;
 		font-weight: 400;
 		color: inherit;
+		height: calc(28px * var(--ui-space-scale, 1));
+		padding: 0 calc(8px * var(--ui-space-scale, 1)) !important;
+		border-radius: calc(6px * var(--ui-space-scale, 1));
+	}
+	.app-user-menu.sidebar-menu [data-slot="dropdown-menu-shortcut"] {
+		font-size: var(--text-ui-14);
+		letter-spacing: 0;
+	}
+	.app-user-menu.sidebar-menu [data-slot] > svg {
+		width: calc(1.0625rem * var(--ui-font-scale, 1)) !important;
+		height: calc(1.0625rem * var(--ui-font-scale, 1)) !important;
 	}
 
 	/* From the palette so other themes keep their hue. */

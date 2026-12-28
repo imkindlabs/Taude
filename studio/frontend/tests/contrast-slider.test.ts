@@ -532,7 +532,7 @@ test("a pane that repaints itself in dark is not reset to the page there", () =>
   );
   assert.match(
     readSrc("features/settings/settings-dialog.tsx"),
-    /bg-accent[^"]*dark:bg-\[rgb\(255_255_255/,
+    /bg-\[rgb\(0_0_0[^"]*dark:bg-\[rgb\(255_255_255/,
   );
 });
 

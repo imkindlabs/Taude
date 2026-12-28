@@ -6,7 +6,6 @@ import { ChevronLeftStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron
 import { useIsAccountOwner } from "@/features/auth";
 import { resolveSettingsTab, settingsTabVisible } from "./settings-tab-visibility";
 import { Button } from "@/components/ui/button";
-import { DropdownGlowContext } from "@/components/ui/dropdown-glow";
 import {
   Dialog,
   DialogContent,
@@ -859,7 +858,7 @@ export function SettingsDialog() {
         type="button"
         onClick={() => setActiveTab(tab.id)}
         className={cn(
-          "relative flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-md pl-3 pr-2.5 text-ui-14p5 leading-ui-19 tracking-nav font-medium transition-colors",
+          "relative flex h-[calc(32px*var(--ui-space-scale,1))] items-center gap-3 rounded-md px-2.5 text-ui-15 font-normal transition-colors",
           // Otherwise the flex item shrinks to its text when the list scrolls.
           "shrink-0",
           "focus-visible:outline-none",
@@ -944,13 +943,12 @@ export function SettingsDialog() {
             }
           }}
           className={cn(
-            "settings-surface !max-w-[min(1060px,calc(100vw-2rem))] h-[min(820px,calc(100dvh-var(--studio-window-chrome-top,0px)-2rem))] w-[min(1060px,calc(100vw-2rem))] p-0 overflow-hidden",
-            // Soft shadow, no outline ring.
-            "shadow-border rounded-3xl ring-0",
+            "settings-surface !max-w-[min(1040px,calc(100vw-2rem))] h-[min(780px,calc(100dvh-var(--studio-window-chrome-top,0px)-2.5rem))] w-[min(1040px,calc(100vw-2rem))] p-0 overflow-hidden",
+            "shadow-border rounded-2xl border border-border ring-0",
             // Same chrome-subtracted height the shared DialogContent uses at this
             // breakpoint: a plain h-dvh wins tailwind-merge and would hang the surface
             // (and its overflow-hidden bottom edge) below the window. 0px on web.
-            "max-sm:h-[calc(100dvh-var(--studio-window-chrome-top,0px))] max-sm:w-dvw max-sm:!max-w-none max-sm:rounded-none",
+            "max-sm:h-[calc(100dvh-var(--studio-window-chrome-top,0px))] max-sm:w-dvw max-sm:!max-w-none max-sm:rounded-none max-sm:border-0",
             "3xl:w-[min(1220px,calc(100vw-2rem))] 3xl:!max-w-[min(1220px,calc(100vw-2rem))] 3xl:h-[min(960px,calc(100dvh-var(--studio-window-chrome-top,0px)-2rem))]",
           )}
         >
@@ -962,29 +960,31 @@ export function SettingsDialog() {
           </DialogDescription>
           <div
             data-stacked={stacked || undefined}
-            className="group/settings relative flex h-full min-h-0 min-w-0 w-full data-stacked:flex-col"
+            className="group/settings relative flex h-full min-h-0 min-w-0 w-full flex-col"
           >
+            {/* Visual only: the dialog's sr-only DialogTitle already names it. */}
+            <p
+              aria-hidden={true}
+              hidden={!listShown}
+              className="flex h-[calc(46px*var(--ui-space-scale,1))] shrink-0 items-center border-b border-border px-5 text-ui-16 font-semibold text-foreground group-data-stacked/settings:h-[calc(54px*var(--ui-space-scale,1))] group-data-stacked/settings:border-b-0 group-data-stacked/settings:text-xl"
+            >
+              {t("settings.dialog.title")}
+            </p>
+            <div className="flex min-h-0 min-w-0 flex-1 group-data-stacked/settings:flex-col">
             {/* Match the app shell: tabs on the sidebar fill, content on the
                 page fill, so both track the active palette. */}
             <aside
               hidden={!listShown}
               className={cn(
-                "font-heading flex w-[min(calc(248px*var(--ui-space-scale,1)),50%)] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground px-2 py-2 dark:border-r-0 group-data-stacked/settings:min-h-0 group-data-stacked/settings:w-full group-data-stacked/settings:flex-1 group-data-stacked/settings:border-r-0",
+                "flex w-[min(calc(224px*var(--ui-space-scale,1)),50%)] shrink-0 flex-col border-r border-border text-foreground px-2 pt-4 pb-2 group-data-stacked/settings:min-h-0 group-data-stacked/settings:pt-0 group-data-stacked/settings:w-full group-data-stacked/settings:flex-1 group-data-stacked/settings:border-r-0",
                 !stacked && "md:max-lg:w-[min(calc(208px*var(--ui-space-scale,1)),50%)]",
               )}
             >
-              {/* Visual only: the dialog's sr-only DialogTitle already names it. */}
-              <p
-                aria-hidden={true}
-                className="shrink-0 px-3 pt-3 pb-3 text-lg font-semibold text-sidebar-foreground group-data-stacked/settings:pt-2 group-data-stacked/settings:text-xl"
-              >
-                {t("settings.dialog.title")}
-              </p>
               <div className="relative mx-1 mb-3 shrink-0">
                 <HugeiconsIcon
                   icon={Search01Icon}
-                  strokeWidth={2}
-                  className="pointer-events-none absolute top-[calc(50%-0.5px)] left-[calc(13.5px*var(--ui-space-scale,1))] size-4 -translate-y-1/2 text-muted-foreground"
+                  strokeWidth={1.75}
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-icon -translate-y-1/2 text-muted-foreground"
                 />
                 <input
                   value={query}
@@ -1001,14 +1001,14 @@ export function SettingsDialog() {
                   data-type-to-activate="settings-search"
                   placeholder={t("common.search")}
                   aria-label={t("settings.dialog.searchPlaceholder")}
-                  className="h-[calc(36px*var(--ui-space-scale,1))] w-full rounded-md border-0 bg-accent pt-px pr-9 pl-[calc(39.5px*var(--ui-space-scale,1))] text-ui-14p5 text-foreground outline-none transition-colors placeholder:text-muted-foreground dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.14*var(--contrast-wash-gain,1)))]"
+                  className="h-[calc(28px*var(--ui-space-scale,1))] w-full rounded-md border-0 bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] pr-8 pl-[calc(var(--spacing)*5.5+var(--icon-size))] text-ui-15 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] group-data-stacked/settings:h-[calc(40px*var(--ui-space-scale,1))]"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label={t("settings.dialog.closeAriaLabel")}
-                    className="absolute top-1/2 right-[calc(12.5px*var(--ui-space-scale,1))] flex size-4 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 right-2 flex size-4 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
                   >
                     <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
                   </button>
@@ -1031,7 +1031,7 @@ export function SettingsDialog() {
                               ? "true"
                               : undefined
                           }
-                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-2.5 rounded-md pl-3 pr-2.5 text-ui-13p5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-3 rounded-md px-2.5 text-ui-14 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
                         >
                           {tab.iconComponent ? (
                             <tab.iconComponent className="size-icon shrink-0" />
@@ -1055,7 +1055,7 @@ export function SettingsDialog() {
                                 ? "true"
                                 : undefined
                             }
-                            className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center rounded-md pl-10 pr-2.5 text-left text-ui-14 text-sidebar-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                            className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center rounded-md pl-[calc(var(--spacing)*5.5+var(--icon-size))] pr-2.5 text-left text-ui-15 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
                           >
                             <span className="min-w-0 truncate">{entry}</span>
                           </button>
@@ -1081,12 +1081,12 @@ export function SettingsDialog() {
                   return (
                     <div
                       key={group.headingKey ?? `group-${index}`}
-                      className="flex flex-col gap-0.5 [&:not(:first-child)]:mt-4"
+                      className="relative flex flex-col gap-0.5 [&:not(:first-child)]:mt-2.5 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-border [&:not(:first-child)]:pt-2.5"
                     >
                       {headingId && group.headingKey ? (
                         <h3
                           id={headingId}
-                          className="px-3 pb-1 text-ui-12 font-medium text-muted-foreground"
+                          className="sr-only"
                         >
                           {t(group.headingKey)}
                         </h3>
@@ -1109,15 +1109,13 @@ export function SettingsDialog() {
             <button
               type="button"
               onClick={closeDialog}
-              className="absolute top-3 end-3 z-10 flex size-[calc(30px*var(--ui-space-scale,1))] items-center justify-center rounded-md text-[#383835] dark:text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-stacked/settings:top-2 group-data-stacked/settings:size-[calc(40px*var(--ui-space-scale,1))]"
+              className="absolute top-[calc(8px*var(--ui-space-scale,1))] end-3 z-10 flex size-[calc(30px*var(--ui-space-scale,1))] items-center justify-center rounded-md text-[#383835] dark:text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-stacked/settings:top-2 group-data-stacked/settings:size-[calc(40px*var(--ui-space-scale,1))]"
               aria-label={t("settings.dialog.closeAriaLabel")}
             >
               <HugeiconsIcon icon={Cancel01Icon} className="size-4 group-data-stacked/settings:size-4.5" />
             </button>
 
-            <main className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background" hidden={!panelShown}>
-              {/* The pane is the page colour, not the dialog's card, so its dropdowns glow in --background. */}
-              <DropdownGlowContext.Provider value={null}>
+            <main className="relative flex min-h-0 min-w-0 flex-1 flex-col" hidden={!panelShown}>
                 {stacked && (
                   <div className="flex h-[calc(54px*var(--ui-space-scale,1))] shrink-0 items-center px-2">
                     <button
@@ -1135,7 +1133,7 @@ export function SettingsDialog() {
                   ref={mainScrollRef}
                   data-settings-main-scroll=""
                   // Native bar hidden (index.css); the drawn thumb overlays the edge.
-                  className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-12 py-6 group-data-stacked/settings:px-5 group-data-stacked/settings:pt-2"
+                  className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ps-6 pe-8 pt-5 pb-10 group-data-stacked/settings:px-5 group-data-stacked/settings:pt-2"
                 >
                   <SettingsPanelPane
                     activeTab={activeTab}
@@ -1152,8 +1150,8 @@ export function SettingsDialog() {
                   inset={2}
                   thumbClassName="settings-scroll-thumb"
                 />
-              </DropdownGlowContext.Provider>
             </main>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

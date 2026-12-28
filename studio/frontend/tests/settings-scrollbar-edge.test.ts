@@ -8,8 +8,14 @@ import { readSrc } from "./helpers/kit.ts";
 
 const dialog = readSrc("features/settings/settings-dialog.tsx");
 
-test("settings pages pad both sides alike", () => {
-  assert.match(dialog, /overflow-y-auto px-12 py-6/);
+test("a settings page leaves room for the scrollbar on its right", () => {
+  assert.match(dialog, /overflow-y-auto ps-6 pe-8 pt-5 pb-10/);
+});
+
+test("nothing hidden can scroll the settings window's title out of view", () => {
+  // Off-screen names are absolute; without a positioned parent they stretch the window itself.
+  assert.match(dialog, /className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto/);
+  assert.match(dialog, /className="relative flex flex-col gap-0\.5 [^"]*"/);
 });
 
 test("the pane's scrollbar is drawn on the dialog's very edge", () => {

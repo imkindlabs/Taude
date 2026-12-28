@@ -82,13 +82,15 @@ export function SettingsSection({
             <SectionHeading title={title} badge={badge} />
           )}
           {description ? (
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p data-settings-about="" className="text-xs text-muted-foreground leading-relaxed">
               {description}
             </p>
           ) : null}
         </div>
       )}
-      <div className="flex flex-col">{children}</div>
+      <div data-settings-rows="" className="flex flex-col">
+        {children}
+      </div>
     </section>
   );
 }
