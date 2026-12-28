@@ -3633,7 +3633,7 @@ _CONTINUE_AFTER_LENGTH_STATUS = "Continuing after a long thought..."
 _CONTINUE_TRUNCATED_ANSWER_STATUS = "Continuing the answer..."
 _FINAL_ANSWER_TOOL_LIMIT_MESSAGE = (
     "The model asked for another tool after its tools ran out, so it gave no answer. "
-    "Ask again, or raise Max Tool Calls Per Message if it hit that limit."
+    "Ask again, or raise Max Tool Calls if it hit that limit."
 )
 # The route display strip only hides a whole opener literal, so a partial one is held here.
 _FINAL_ANSWER_CALL_OPENERS = (

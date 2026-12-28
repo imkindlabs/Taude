@@ -162,7 +162,6 @@ export function DetailerField({
             />
           </Row>
           <ParamSlider
-            inline={true}
             label="Denoise"
             info="How much each face is redrawn. Lower keeps it closer to the original; FaceDetailer's default is 0.5."
             value={options.denoise}
@@ -172,7 +171,6 @@ export function DetailerField({
             onChange={(v) => set("denoise", v)}
           />
           <ParamSlider
-            inline={true}
             label="Crop factor"
             info="How much of the surroundings each redraw sees, times the face's box. More context blends better; less gives the face more pixels."
             value={options.cropFactor}
@@ -182,7 +180,6 @@ export function DetailerField({
             onChange={(v) => set("cropFactor", v)}
           />
           <ParamSlider
-            inline={true}
             label="Guide size"
             info="The face's shorter side is enlarged to this many pixels before the redraw (never past Max size)."
             value={options.guideSize}
@@ -192,7 +189,6 @@ export function DetailerField({
             onChange={(v) => set("guideSize", v)}
           />
           <ParamSlider
-            inline={true}
             label="Max size"
             info="Caps the enlargement: an enlarged face's crop stays within this many pixels. A crop already larger is redrawn at its own size, never shrunk, as in ComfyUI's FaceDetailer."
             value={options.maxSize}
@@ -202,7 +198,6 @@ export function DetailerField({
             onChange={(v) => set("maxSize", v)}
           />
           <ParamSlider
-            inline={true}
             label="Feather"
             info="Blur, in pixels, where the redraw meets the original."
             value={options.feather}
@@ -212,7 +207,6 @@ export function DetailerField({
             onChange={(v) => set("feather", v)}
           />
           <ParamSlider
-            inline={true}
             label="Mask grow"
             info="Grow each found mask by this many pixels (negative shrinks it)."
             value={options.dilation}
@@ -222,7 +216,6 @@ export function DetailerField({
             onChange={(v) => set("dilation", v)}
           />
           <ParamSlider
-            inline={true}
             label="Drop size"
             info="Faces whose box is this many pixels or fewer on a side are left alone."
             value={options.dropSize}
@@ -232,7 +225,6 @@ export function DetailerField({
             onChange={(v) => set("dropSize", v)}
           />
           <ParamSlider
-            inline={true}
             label="Confidence"
             info="SAM 3 score a face needs to be fixed."
             value={options.confidence}

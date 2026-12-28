@@ -44,7 +44,6 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 const SLIDER_LABEL = "w-[calc(132px*var(--ui-space-scale,1))]";
-const SLIDER_TRACK = "mr-[calc(16px*var(--ui-space-scale,1))]";
 
 /** Read as "Max": the loaded window. */
 const MAX_TOKENS_SLIDER_MAX = 131_072;
@@ -356,9 +355,6 @@ export function ModelGenerationDefaults({
       </div>
 
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.temperature")}
         value={value("temperature")}
         min={0}
@@ -369,9 +365,6 @@ export function ModelGenerationDefaults({
         info={t("runSettings.sampling.temperatureInfo")}
       />
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.topP")}
         value={value("topP")}
         min={0}
@@ -382,9 +375,6 @@ export function ModelGenerationDefaults({
         info={t("runSettings.sampling.topPInfo")}
       />
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.topK")}
         value={value("topK")}
         min={0}
@@ -397,9 +387,6 @@ export function ModelGenerationDefaults({
       />
       <div className="relative">
         <ParamSlider
-          inline={true}
-          labelClassName={SLIDER_LABEL}
-          sliderClassName={SLIDER_TRACK}
           label={t("runSettings.sampling.minP")}
           value={value("minP")}
           min={0}
@@ -429,9 +416,6 @@ export function ModelGenerationDefaults({
         ) : null}
       </div>
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.repetitionPenalty")}
         value={value("repetitionPenalty")}
         min={1}
@@ -443,9 +427,6 @@ export function ModelGenerationDefaults({
         info={t("runSettings.sampling.repetitionPenaltyInfo")}
       />
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.presencePenalty")}
         value={value("presencePenalty")}
         min={0}
@@ -457,9 +438,6 @@ export function ModelGenerationDefaults({
         info={t("runSettings.sampling.presencePenaltyInfo")}
       />
       <ParamSlider
-        inline={true}
-        labelClassName={SLIDER_LABEL}
-        sliderClassName={SLIDER_TRACK}
         label={t("runSettings.sampling.maxTokens")}
         value={shownCap}
         min={MAX_TOKENS_MIN}
@@ -510,7 +488,6 @@ export function ModelGenerationDefaults({
           type="button"
           size="sm"
           variant="dark"
-          className="bg-control-accent text-control-accent-foreground hover:bg-control-accent/85"
           disabled={
             !(loaded && (dirty || editing)) || busy || typedSeed === "invalid"
           }

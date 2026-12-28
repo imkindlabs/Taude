@@ -434,7 +434,8 @@
 	--slider-thumb: #ffffff;
 	--slider-thumb-shadow: inset 0 0 0 1px #dbdbdb, 0 1.5px 2.5px -0.5px rgb(0 0 0 / 0.08);
 	--slider-track-height: calc(0.15625rem * var(--ui-space-scale, 1));
-	--slider-thumb-size: calc(1.125rem * var(--ui-space-scale, 1));
+	--slider-thumb-size: calc(1rem * var(--ui-space-scale, 1));
+	--slider-thumb-width: calc(0.625rem * var(--ui-space-scale, 1));
 	/* Chat-message action icons (assistant action bar, branch picker
 	   chevrons + numbers, message-timing token counter, code-block
 	   copy/download, user action bar, delete button). One token drives
@@ -2843,7 +2844,7 @@ html[data-chat-font] .aui-root {
 	}
 	/* Light matches the settings fields; dark keeps the borderless translucent surface. */
 	.panel-input-group {
-		@apply !h-9 min-h-9 min-w-0 items-stretch gap-0 rounded-md pr-0 transition-colors focus-within:ring-0 focus-within:shadow-none;
+		@apply !h-7.5 min-h-7.5 min-w-0 items-stretch gap-0 rounded-md pr-0 transition-colors focus-within:ring-0 focus-within:shadow-none;
 		border: 1px solid var(--border) !important;
 		background-color: var(--background);
 	}
@@ -2991,6 +2992,58 @@ html[data-chat-font] .aui-root {
 	/* Run settings keep their neutral grey sliders; everywhere else fills with the accent. */
 	[data-tour="chat-settings"] {
 		--slider-fill: var(--panel-slider-fg);
+	}
+
+	.panel-section-line {
+		border-top: 1px solid rgb(0 0 0 / calc(0.1 * var(--contrast-edge-gain, 1)));
+	}
+	.dark .panel-section-line {
+		border-top-color: rgb(255 255 255 / calc(0.07 * var(--contrast-edge-gain, 1)));
+	}
+	/* A name with its control, as tall as a boxed slider and with the name on the same edge. */
+	.panel-row {
+		@apply flex min-h-7.5 items-center justify-between gap-3 px-2.5;
+	}
+
+	/* A setting as one box that fills up (box-slider.tsx). */
+	.box-slider {
+		@apply relative isolate flex h-7.5 min-h-7.5 w-full min-w-0 cursor-ew-resize touch-pan-y select-none items-center gap-2 overflow-hidden rounded-md bg-(--panel-input-surface) ps-2.5 text-ui-13 font-medium text-nav-fg;
+	}
+	.box-slider:hover {
+		background: var(--panel-input-surface-hover);
+	}
+	.box-slider[data-disabled] {
+		cursor: default;
+		opacity: 0.5;
+	}
+	/* What the keyboard and a screen reader hold: the whole box, behind the words. */
+	.box-slider-thumb {
+		@apply absolute inset-0 -z-10 rounded-[inherit] outline-none;
+	}
+	.box-slider-thumb:focus-visible {
+		box-shadow: inset 0 0 0 1px var(--ring-soft);
+	}
+	.box-slider-fill {
+		@apply pointer-events-none absolute inset-y-0 start-0 -z-20;
+		background: color-mix(in oklab, var(--foreground) 12%, transparent);
+	}
+	/* The edge of the fill is the handle. It lights up under the pointer. */
+	.box-slider-fill::after {
+		content: "";
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: 0;
+		width: 2px;
+		background: color-mix(in oklab, var(--foreground) 35%, transparent);
+		opacity: 0;
+		transition: opacity 120ms;
+	}
+	.box-slider:not([data-disabled]):is(:hover, :active) > .box-slider-fill::after,
+	.box-slider-thumb:focus-visible + .box-slider-fill::after {
+		opacity: 1;
+	}
+	.box-slider > .panel-number-input {
+		@apply me-1 h-6 ps-1.5 pe-1.5;
 	}
 
 	/* Inline numeric input — used for slider values and Context Length.
@@ -4411,7 +4464,8 @@ html[data-chat-font] .aui-root {
 		--ui-space-scale: calc(var(--ui-font-scale, 1) / 0.9375);
 		--spacing: calc(0.25rem * var(--ui-space-scale, 1));
 		--slider-track-height: calc(0.15625rem * var(--ui-space-scale, 1));
-		--slider-thumb-size: calc(1.125rem * var(--ui-space-scale, 1));
+		--slider-thumb-size: calc(1rem * var(--ui-space-scale, 1));
+		--slider-thumb-width: calc(0.625rem * var(--ui-space-scale, 1));
 		--ui-icon-size: calc(1rem * var(--ui-font-scale, 1));
 		--icon-size: var(--ui-icon-size);
 		--ui-icon-size-sm: calc(0.875rem * var(--ui-font-scale, 1));
@@ -6299,6 +6353,60 @@ html.force-reduced-motion .sidebar-section-drop-line {
 .composer-run-settings [data-config-eyebrow] {
 	font-size: calc(0.59375rem * var(--ui-font-scale, 1));
 }
+/* The model part of the narrow run settings panel: one line per setting, on the panel's own edges. */
+[data-model-panel] {
+	--model-row-gap: calc(4px * var(--ui-space-scale, 1));
+	--model-row-inset: calc(10px * var(--ui-space-scale, 1));
+}
+[data-model-panel] :is(.config-row, [data-memory-estimate] > button, [data-memory-line]) {
+	min-height: calc(30px * var(--ui-space-scale, 1));
+	padding-inline: var(--model-row-inset);
+}
+[data-model-panel] [data-memory-estimate] {
+	border: 0;
+	padding: 0;
+}
+[data-model-panel] [data-memory-estimate] > div > * {
+	margin-block: 0;
+}
+[data-model-panel] [data-memory-estimate] > div[id]:not([hidden]) {
+	display: grid;
+	gap: calc(6px * var(--ui-space-scale, 1));
+	margin-top: 0;
+	padding: calc(4px * var(--ui-space-scale, 1)) var(--model-row-inset) calc(6px * var(--ui-space-scale, 1));
+}
+[data-model-panel] [data-memory-detail] > :nth-child(2) {
+	padding-right: 0;
+}
+/* The amount is a plain number here, like the other values. */
+[data-model-panel] [data-memory-figure] {
+	height: auto;
+	min-width: 0;
+	padding: 0;
+	background: none;
+}
+[data-model-panel] [data-model-group] {
+	padding-top: calc(10px * var(--ui-space-scale, 1));
+}
+[data-model-panel] [data-model-group] > h3 {
+	margin-bottom: calc(4px * var(--ui-space-scale, 1));
+	padding-inline: var(--model-row-inset);
+}
+[data-model-panel] [data-model-actions] > button {
+	height: calc(30px * var(--ui-space-scale, 1));
+	padding-inline: var(--model-row-inset);
+	border-radius: var(--radius-md);
+	font-size: var(--text-ui-13);
+}
+[data-model-panel] [data-run-settings-picker] {
+	height: calc(30px * var(--ui-space-scale, 1));
+	padding-inline: var(--model-row-inset);
+	border-color: transparent;
+	background: var(--panel-input-surface);
+}
+[data-model-panel] [data-run-settings-picker]:hover {
+	background: var(--panel-input-surface-hover);
+}
 /* Content height, not a flat 32px, so every section starts as close under its divider. */
 .composer-run-settings .config-row,
 .composer-run-settings [data-placement-title] {
@@ -6448,7 +6556,8 @@ html.dark .translate-page .hub-tab-toggle-pill {
 @supports (width: round(1.5px, 1px)) {
 	:root {
 		--slider-track-height: round(calc(0.15625rem * var(--ui-space-scale, 1)), var(--device-px, 1px));
-		--slider-thumb-size: round(calc(1.125rem * var(--ui-space-scale, 1)), 1px);
+		--slider-thumb-size: round(calc(1rem * var(--ui-space-scale, 1)), 1px);
+		--slider-thumb-width: round(calc(0.625rem * var(--ui-space-scale, 1)), 1px);
 	}
 }
 
@@ -6469,7 +6578,7 @@ html.dark .translate-page .hub-tab-toggle-pill {
    half a thumb in from each end. */
 .native-range {
 	--range-fill-end: calc(
-		var(--slider-thumb-size) / 2 + (100% - var(--slider-thumb-size)) * var(--range-ratio, 0)
+		var(--slider-thumb-width) / 2 + (100% - var(--slider-thumb-width)) * var(--range-ratio, 0)
 	);
 	appearance: none;
 	height: var(--slider-thumb-size);
@@ -6507,10 +6616,10 @@ html.dark .translate-page .hub-tab-toggle-pill {
 .native-range::-webkit-slider-thumb {
 	appearance: none;
 	box-sizing: border-box;
-	width: var(--slider-thumb-size);
+	width: var(--slider-thumb-width);
 	height: var(--slider-thumb-size);
 	margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
-	border-radius: 9999px;
+	border-radius: 3px;
 	background: var(--slider-thumb);
 	border: none;
 	box-shadow: var(--slider-thumb-shadow);
@@ -6518,9 +6627,9 @@ html.dark .translate-page .hub-tab-toggle-pill {
 
 .native-range::-moz-range-thumb {
 	box-sizing: border-box;
-	width: var(--slider-thumb-size);
+	width: var(--slider-thumb-width);
 	height: var(--slider-thumb-size);
-	border-radius: 9999px;
+	border-radius: 3px;
 	background: var(--slider-thumb);
 	border: none;
 	box-shadow: var(--slider-thumb-shadow);

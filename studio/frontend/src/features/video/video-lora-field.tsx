@@ -95,7 +95,6 @@ export function VideoLoraField({
               </Button>
             </div>
             <ParamSlider
-              inline={true}
               label="Weight"
               value={sel.weight}
               min={0}

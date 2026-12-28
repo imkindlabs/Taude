@@ -730,7 +730,6 @@ function SliderField({
 }) {
   return (
     <ParamSlider
-      inline={true}
       label={label}
       info={hint}
       value={value}
@@ -5550,48 +5549,50 @@ function VideoGenerator({
             />
           )}
 
-          <SliderField
-            label="Steps"
-            hint="Denoising steps. Distilled models want very few (8); the full base model wants more (40)."
-            value={steps}
-            min={1}
-            max={100}
-            step={1}
-            onChange={setSteps}
-          />
-          {status?.supports_cfg !== false && (
+          <div className="flex flex-col gap-1.5">
             <SliderField
-              label="Guidance"
-              hint="Classifier-free guidance scale. Keep low (1) for the distilled model; the base model uses real guidance (4)."
-              value={guidance}
-              min={0}
-              max={20}
-              step={0.5}
-              onChange={setGuidance}
-            />
-          )}
-          {defaultFlowShift != null && (
-            <SliderField
-              label="Motion shift"
-              hint="Sigma shift of the video schedule. Higher spends more of the schedule at high noise, which reads as more motion and less fine detail. MiniMax-H3 ships 12."
-              value={flowShift ?? defaultFlowShift}
+              label="Steps"
+              hint="Denoising steps. Distilled models want very few (8); the full base model wants more (40)."
+              value={steps}
               min={1}
-              max={30}
-              step={0.5}
-              onChange={setFlowShift}
+              max={100}
+              step={1}
+              onChange={setSteps}
             />
-          )}
-          {canPickAudioFlowShift && defaultAudioFlowShift != null && (
-            <SliderField
-              label="Audio shift"
-              hint="Sigma shift of the audio schedule, which MiniMax-H3 runs alongside the video one. Ships at 3."
-              value={audioFlowShift ?? defaultAudioFlowShift}
-              min={1}
-              max={30}
-              step={0.5}
-              onChange={setAudioFlowShift}
-            />
-          )}
+            {status?.supports_cfg !== false && (
+              <SliderField
+                label="Guidance"
+                hint="Classifier-free guidance scale. Keep low (1) for the distilled model; the base model uses real guidance (4)."
+                value={guidance}
+                min={0}
+                max={20}
+                step={0.5}
+                onChange={setGuidance}
+              />
+            )}
+            {defaultFlowShift != null && (
+              <SliderField
+                label="Motion shift"
+                hint="Sigma shift of the video schedule. Higher spends more of the schedule at high noise, which reads as more motion and less fine detail. MiniMax-H3 ships 12."
+                value={flowShift ?? defaultFlowShift}
+                min={1}
+                max={30}
+                step={0.5}
+                onChange={setFlowShift}
+              />
+            )}
+            {canPickAudioFlowShift && defaultAudioFlowShift != null && (
+              <SliderField
+                label="Audio shift"
+                hint="Sigma shift of the audio schedule, which MiniMax-H3 runs alongside the video one. Ships at 3."
+                value={audioFlowShift ?? defaultAudioFlowShift}
+                min={1}
+                max={30}
+                step={0.5}
+                onChange={setAudioFlowShift}
+              />
+            )}
+          </div>
           <Field
             label="Seed"
             hint="Leave empty for a fresh random seed each run."

@@ -260,7 +260,7 @@ test("what an owner shows beside its slider follows the drag", () => {
   assert.match(music, /tailS=\{action === "extend" \? \(draggedExtendS \?\? draft\.extendS\) : 0\}/, "the extend tail stopped growing while Add seconds was dragged");
   assert.match(
     readSrc("features/chat/chat-settings-sheet.tsx"),
-    /const sliderProps = commitWhileDragging\s*\? \{ value: \[value\], onValueChange: \(\[v\]: number\[\]\) => commit\(v\) \}\s*: draftProps;/,
+    /const sliderProps = commitWhileDragging\s*\? \{ onValueChange: \(\[v\]: number\[\]\) => commit\(v\) \}\s*: draftProps;/,
   );
   assert.match(
     readSrc("features/audio/pages/music-page.tsx"),

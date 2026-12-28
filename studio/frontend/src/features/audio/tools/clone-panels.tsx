@@ -167,7 +167,6 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
               max={1}
               step={0.05}
               disabled={disabled}
-              inline={true}
               onChange={(next) => {
                 const vector = INDEX_TTS2_EMOTIONS.map((_, i) =>
                   i === index ? next : (value.vector[i] ?? 0),

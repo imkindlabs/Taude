@@ -9,7 +9,7 @@ import { enText } from "./helpers/en-text.ts";
 import { readSrc } from "./helpers/kit.ts";
 
 const SHEET = "features/chat/chat-settings-sheet.tsx";
-const INPUT = "features/model-picker/components/numeric-value-input.tsx";
+const INPUT = "lib/snap-to-step.ts";
 
 const SLIDERS = {
   "Top P": "runSettings.sampling.topP",

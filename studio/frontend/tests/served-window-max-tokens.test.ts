@@ -235,7 +235,7 @@ test("a chosen value survives a window that goes unknown and comes back", async 
 });
 
 test("the Max Tokens slider reaches a served window off the 64 grid", () => {
-  const source = readSrc("features/model-picker/components/numeric-value-input.tsx");
+  const source = readSrc("lib/snap-to-step.ts");
   const fn = (name: string) => {
     const start = source.indexOf(`export function ${name}`);
     return stripTypeScriptTypes(source.slice(start, source.indexOf("\n}\n", start) + 3)).replace(

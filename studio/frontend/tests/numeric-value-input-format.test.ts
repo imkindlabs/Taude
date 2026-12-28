@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import * as snapping from "../src/lib/snap-to-step.ts";
 import * as typedNumber from "../src/lib/typed-number.ts";
 import { loadWithStubs, stubJsxRuntime } from "./helpers/module-stubs.ts";
 
@@ -43,6 +44,7 @@ function mount(props: Props) {
   }>(new URL("../src/features/model-picker/components/numeric-value-input.tsx", import.meta.url), {
     react,
     "react/jsx-runtime": stubJsxRuntime(),
+    "@/lib/snap-to-step": snapping,
     "@/lib/typed-number": typedNumber,
     "@/lib/utils": { cn: (...c: unknown[]) => c.filter(Boolean).join(" ") },
   });

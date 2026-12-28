@@ -8432,12 +8432,12 @@ export const en = {
       seedPlaceholder: "Random",
     },
     tools: {
-      maxCalls: "Max Tool Calls Per Message",
+      maxCalls: "Max Tool Calls",
       maxCallsInfo:
         "Cap on tool/function calls the model may invoke within a single response. 0 disables tool use; Max removes the cap. Turning on MCP sets it to Max.",
       maxCallsInCodeInfo:
         "The most tools one message may use in Code. Max sets no limit: a job goes on until it is done. 0 turns tools off. Chat has a limit of its own.",
-      maxDuration: "Max Tool Call Duration",
+      maxDuration: "Max Tool Time",
       maxDurationInfo:
         "Per-call wall-clock limit. Python and Terminal calls still running when it elapses move to the background and keep running, and the model can check on or stop them. Other tools are stopped. Max waits for every call to finish.",
       oneMinute: "1 minute",

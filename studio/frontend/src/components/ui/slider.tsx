@@ -6,7 +6,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const THUMB_SIZE_PX = 20;
+const THUMB_WIDTH_PX = 10;
 
 function getThumbInBoundsOffset(width: number, percent: number) {
   const halfWidth = width / 2;
@@ -54,7 +54,7 @@ function Slider({
     values.length === 1 && orientation === "horizontal";
   // The thumb scales with the UI size, so the fill measures it.
   const thumbRef = React.useRef<HTMLSpanElement | null>(null);
-  const [thumbWidth, setThumbWidth] = React.useState(THUMB_SIZE_PX);
+  const [thumbWidth, setThumbWidth] = React.useState(THUMB_WIDTH_PX);
   React.useLayoutEffect(() => {
     const thumb = thumbRef.current;
     if (!thumb) return;
@@ -132,7 +132,7 @@ function Slider({
           aria-label={props["aria-label"]}
           aria-labelledby={props["aria-labelledby"]}
           aria-valuetext={thumbValueText?.(values[index] ?? min, index)}
-          className="ring-(--slider-fill)/30 relative z-10 size-(--slider-thumb-size) rounded-full bg-(--slider-thumb) shadow-(--slider-thumb-shadow) block shrink-0 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-4 focus-visible:outline-hidden"
+          className="ring-(--slider-fill)/30 relative z-10 h-(--slider-thumb-size) w-(--slider-thumb-width) rounded-[3px] bg-(--slider-thumb) shadow-(--slider-thumb-shadow) block shrink-0 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-4 focus-visible:outline-hidden"
         />
       ))}
     </SliderPrimitive.Root>

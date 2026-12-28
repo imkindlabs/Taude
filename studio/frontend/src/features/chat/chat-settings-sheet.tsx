@@ -11,6 +11,7 @@ import { useIsCharacterChat } from "@/features/characters/chat/use-thread-scene"
 import { consumeCastReveal, useCastReveal } from "@/features/characters/chat/cast-reveal";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BoxSlider } from "@/components/ui/box-slider";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +40,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { usePlatformStore } from "@/config/env";
@@ -47,7 +47,6 @@ import {
   NumericValueInput,
   isServedByLlamaCpp,
   presetLoadSettingNames,
-  snapSliderToStep,
 } from "@/features/model-picker";
 import { RetrievalSettingsSection } from "@/features/rag";
 import { useLlamaUpdateCheck } from "@/hooks/use-llama-update-check";
@@ -62,10 +61,11 @@ import {
 import { useIsCompact } from "@/hooks/use-mobile";
 import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { snapSliderToStep } from "@/lib/snap-to-step";
 import { toast } from "@/lib/toast";
 import { cornerInsets, watchChatSettingsInset } from "@/lib/toast-offset";
 import { cn } from "@/lib/utils";
-import { Edit03Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, Edit03Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
@@ -158,8 +158,8 @@ const SamplingFooter = lazy(() => import("./components/sampling-footer"));
 const CHAT_SETTINGS_TOP =
   "var(--chat-settings-top, var(--studio-custom-titlebar-height, 0px))";
 const CHAT_SETTINGS_DOCKED_WIDTH_VAR = "--studio-chat-settings-docked-width";
-const CHAT_SETTINGS_POPOVER_WIDTH = 420;
-const CHAT_SETTINGS_POPOVER_MIN = 300;
+const CHAT_SETTINGS_POPOVER_WIDTH = 320;
+const CHAT_SETTINGS_POPOVER_MIN = 280;
 const CHAT_SETTINGS_POPOVER_MAX = 640;
 const CHAT_SETTINGS_POPOVER_KEY = "unsloth_run_settings_popover_width";
 
@@ -202,9 +202,6 @@ export function ParamSlider({
   info,
   valueSize,
   disabled,
-  inline,
-  labelClassName,
-  sliderClassName,
   commitWhileDragging = false,
 }: {
   label: string;
@@ -218,9 +215,6 @@ export function ParamSlider({
   info?: ReactNode;
   valueSize?: number;
   disabled?: boolean;
-  inline?: boolean;
-  labelClassName?: string;
-  sliderClassName?: string;
   commitWhileDragging?: boolean;
 }) {
   const commit = (v: number) => onChange(snapSliderToStep(v, step, min, max));
@@ -230,76 +224,35 @@ export function ParamSlider({
     onDraft,
   );
   const sliderProps = commitWhileDragging
-    ? { value: [value], onValueChange: ([v]: number[]) => commit(v) }
+    ? { onValueChange: ([v]: number[]) => commit(v) }
     : draftProps;
   const shown = draft ?? value;
-  if (inline) {
-    return (
-      <div className="flex items-center gap-3">
-        <div
-          className={cn(
-            "flex min-w-[calc(104px*var(--ui-space-scale,1))] shrink-0 items-center gap-1.5",
-            labelClassName,
-          )}
-        >
-          <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-            {label}
-          </span>
-          {info && <InfoHint>{info}</InfoHint>}
-        </div>
-        <Slider
-          min={min}
-          max={max}
-          step={step}
-          {...sliderProps}
-          className={cn("min-w-0 flex-1", sliderClassName)}
-          disabled={disabled}
-        />
-        <NumericValueInput
-          value={shown}
-          min={min}
-          max={max}
-          step={step}
-          onChange={onChange}
-          displayValue={format?.(shown)}
-          ariaLabel={label}
-          size={valueSize ?? 4}
-          className="panel-number-input"
-          disabled={disabled}
-        />
-      </div>
-    );
-  }
+  const text = format?.(shown);
   return (
-    <div className="space-y-2">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-            {label}
-          </span>
-          {info && <InfoHint>{info}</InfoHint>}
-        </div>
-        <NumericValueInput
-          value={shown}
-          min={min}
-          max={max}
-          step={step}
-          onChange={onChange}
-          displayValue={format?.(shown)}
-          ariaLabel={label}
-          size={valueSize ?? 4}
-          className="panel-number-input"
-          disabled={disabled}
-        />
-      </div>
-      <Slider
+    <BoxSlider
+      label={label}
+      info={info}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      valueText={text}
+      {...sliderProps}
+      value={shown}
+    >
+      <NumericValueInput
+        value={shown}
         min={min}
         max={max}
         step={step}
-        {...sliderProps}
+        onChange={onChange}
+        displayValue={text}
+        ariaLabel={label}
+        size={valueSize ?? 4}
+        className="panel-number-input"
         disabled={disabled}
       />
-    </div>
+    </BoxSlider>
   );
 }
 
@@ -386,16 +339,15 @@ function CollapsibleSection({
   };
 
   const headerClasses = cn(
-    "flex w-full items-center justify-between text-ui-12 font-medium normal-case tracking-[0.04em] text-nav-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-0",
-    // pt-2 centers the first label on the sidebar's New chat row.
-    first ? "pt-2 pb-5" : "py-5",
+    "flex w-full items-center justify-between px-2.5 text-ui-12 font-medium normal-case text-nav-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-0",
+    first ? "pt-1 pb-2" : "py-2.5",
   );
 
   return (
     <div
       ref={sectionRef}
       className={cn(
-        !first && "border-t border-[rgb(0_0_0_/_calc(0.13*var(--contrast-edge-gain,1)))] dark:border-[rgb(255_255_255_/_calc(0.09*var(--contrast-edge-gain,1)))]",
+        !first && "panel-section-line",
       )}
     >
       {labelHref ? (
@@ -460,7 +412,7 @@ function CollapsibleSection({
           </span>
         </button>
       )}
-      {open && <div className="pb-5">{children}</div>}
+      {open && <div className="pb-2.5">{children}</div>}
     </div>
   );
 }
@@ -1282,12 +1234,12 @@ export function ChatSettingsPanel({
 
   const settingsContent = (
     <>
-      <div className="hint-on-hover flex h-full min-h-0 flex-col">
+      <div className={cn("hint-on-hover flex min-h-0 flex-col", dockSlot ? "flex-1" : "h-full")}>
       {/* Header outside the scroll area so the scrollbar never shifts the close button. */}
       <div className={cn("flex h-[var(--studio-chat-header-height,48px)] shrink-0 items-start gap-2 pl-[calc(18px*var(--ui-space-scale,1))] pr-[var(--studio-top-bar-end)] pt-[var(--studio-chat-header-padding-top,11px)]", dockSlot
-        ? "bg-transparent !pl-[calc(26px*var(--ui-space-scale,1))] !pr-[calc(26px*var(--ui-space-scale,1))] !pt-[calc(14px*var(--ui-space-scale,1))]"
+        ? "!h-[calc(38px*var(--ui-space-scale,1))] bg-transparent !px-[calc(18px*var(--ui-space-scale,1))] !pt-[calc(6px*var(--ui-space-scale,1))]"
         : "bg-panel-surface")}>
-        <span className="flex h-[calc(30px*var(--ui-space-scale,1))] min-w-0 flex-1 items-center text-ui-16 font-semibold tracking-[0em] dark:tracking-[0.015em] text-nav-fg">
+        <span className="flex h-[calc(30px*var(--ui-space-scale,1))] min-w-0 flex-1 items-center font-heading text-ui-13 font-semibold text-nav-fg">
           <span className="truncate">{t("runSettings.title")}</span>
         </span>
         {isCompact || dockSlot ? null : (
@@ -1328,9 +1280,9 @@ export function ChatSettingsPanel({
       >
       <div
         className={cn(
-          "px-[calc(18px*var(--ui-space-scale,1))] pt-3",
+          "px-[calc(8px*var(--ui-space-scale,1))] pt-1",
                 dockSlot &&
-            "!pl-[calc(26px*var(--ui-space-scale,1))] !pr-[max(0px,calc(26px*var(--ui-space-scale,1)-var(--run-settings-scrollbar,0px)))] pb-4",
+            "!pr-[max(0px,calc(8px*var(--ui-space-scale,1)-var(--run-settings-scrollbar,0px)))] pb-2",
         )}
       >
         {characterChat && activeThreadId ? (
@@ -1386,9 +1338,14 @@ export function ChatSettingsPanel({
           </CollapsibleSection>
         )}
 
-        <CollapsibleSection
-          label={t("runSettings.sections.preset")} stateKey="Preset"
-          headerAction={
+        <div
+          className={cn(
+            "flex items-center gap-1.5 py-2",
+            (hasModelContent || modelConfig || characterChat) && "panel-section-line",
+          )}
+        >
+          <span className="flex shrink-0 items-center gap-1.5 ps-2.5 pe-1 text-ui-12 font-medium text-nav-fg-muted">
+            {t("runSettings.sections.preset")}
             <InfoHint>
               {t("runSettings.preset.hint", { names: loadSettingNames })}
               {currentLoadSummary ? (
@@ -1405,127 +1362,118 @@ export function ChatSettingsPanel({
                 </>
               ) : null}
             </InfoHint>
-          }
-          defaultOpen={true}
-          first={!hasModelContent && !modelConfig}
-        >
-          <div className="flex flex-col gap-2">
-            <DropdownMenu>
-                  <DropdownMenuTrigger asChild={true}>
-                <div
-                  className="w-full min-w-0 cursor-pointer outline-none focus-visible:outline-none"
-                  aria-label={t("runSettings.preset.openList")}
-                >
-                  <InputGroup className="panel-input-group">
-                    <InputGroupInput
-                      id="inference-preset-name"
-                      value={presetNameInput}
-                      onChange={(e) => setPresetNameInput(e.target.value)}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => {
-                        if (
-                          e.key === "Enter" &&
-                          settingsHydrated &&
-                          presetSaveState.canSubmit
-                        ) {
-                          e.preventDefault();
-                          savePresetWithName(presetNameInput);
-                        }
-                        e.stopPropagation();
-                      }}
-                      placeholder={t("runSettings.preset.namePlaceholder")}
-                      maxLength={80}
-                      autoComplete="off"
-                      className={cn(
-                        "!h-9 min-h-0 min-w-0 self-stretch !pl-3.5 !pr-2 py-0 text-ui-13 font-medium leading-9 text-nav-fg md:text-ui-13",
-                        presetSaveState.isSaveReady &&
-                          "placeholder:text-foreground/50",
-                      )}
-                      aria-label={t("runSettings.preset.nameLabel")}
-                    />
-                    <InputGroupAddon
-                      align="inline-end"
-                      className="min-h-0 shrink-0 gap-0 self-stretch border-0 py-0 pl-0 !pr-1 has-[>button]:mr-0 !cursor-pointer"
+          </span>
+          <DropdownMenu>
+                <DropdownMenuTrigger asChild={true}>
+              <div
+                className="min-w-0 flex-1 cursor-pointer outline-none focus-visible:outline-none"
+                aria-label={t("runSettings.preset.openList")}
+              >
+                <InputGroup className="panel-input-group">
+                  <InputGroupInput
+                    id="inference-preset-name"
+                    value={presetNameInput}
+                    onChange={(e) => setPresetNameInput(e.target.value)}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === "Enter" &&
+                        settingsHydrated &&
+                        presetSaveState.canSubmit
+                      ) {
+                        e.preventDefault();
+                        savePresetWithName(presetNameInput);
+                      }
+                      e.stopPropagation();
+                    }}
+                    placeholder={t("runSettings.preset.namePlaceholder")}
+                    maxLength={80}
+                    autoComplete="off"
+                    className={cn(
+                      "!h-7.5 min-h-0 min-w-0 self-stretch !pl-2.5 !pr-1 py-0 text-ui-13 font-medium leading-7.5 text-nav-fg md:text-ui-13",
+                      presetSaveState.isSaveReady &&
+                        "placeholder:text-foreground/50",
+                    )}
+                    aria-label={t("runSettings.preset.nameLabel")}
+                  />
+                  <InputGroupAddon
+                    align="inline-end"
+                    className="min-h-0 shrink-0 gap-0 self-stretch border-0 py-0 pl-0 !pr-1 has-[>button]:mr-0 !cursor-pointer"
+                  >
+                    <span
+                      className="size-6 shrink-0 self-center inline-flex items-center justify-center rounded-md border-0 px-0 text-[#a0a097] dark:text-nav-fg pointer-events-none"
+                      aria-hidden="true"
                     >
-                      <span
-                        className="!h-7 min-h-7 !w-7 min-w-7 shrink-0 self-center inline-flex items-center justify-center rounded-md border-0 px-0 text-[#a0a097] dark:text-nav-fg pointer-events-none"
-                        aria-hidden="true"
-                      >
-                        <HugeiconsIcon
-                          icon={ChevronDownStandardIcon}
-                          className="size-3.5"
-                          strokeWidth={2}
-                        />
-                      </span>
-                    </InputGroupAddon>
-                  </InputGroup>
-                </div>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                sideOffset={0}
-                className="menu-soft-surface ring-0 border-0 rounded-lg p-1"
-              >
-                {presets.map((p, index) => (
-                  <Fragment key={p.name}>
-                    <DropdownMenuItem
-                      disabled={!settingsHydrated}
-                      onSelect={(event) => {
-                        if (!settingsHydrated) {
-                          event.preventDefault();
-                          return;
-                        }
-                        applyPreset(p.name);
-                      }}
-                      className="flex min-h-9 items-center px-3 py-0 text-ui-13 font-medium leading-[1.4] tracking-nav"
-                    >
-                      {p.name}
-                    </DropdownMenuItem>
-                    {index === BUILTIN_PRESETS.length - 1 &&
-                      presets.length > BUILTIN_PRESETS.length && (
-                        <DropdownMenuSeparator className="mx-3 my-1.5 h-px bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]" />
-                      )}
-                  </Fragment>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                onClick={() => savePresetWithName(presetNameInput)}
-                disabled={!(settingsHydrated && presetSaveState.canSubmit)}
-                variant={presetSaveState.isSaveReady ? "default" : "outline"}
-                size="sm"
-                title={t(presetSaveState.titleKey, { name: presetSaveState.titleName ?? "" })}
-                aria-label={t(presetSaveState.titleKey, { name: presetSaveState.titleName ?? "" })}
-              >
-                {presetSaveState.buttonLabel === "Saved" ? t("runSettings.preset.saved") : t("common.save")}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => deletePreset(activePreset)}
-                disabled={!(settingsHydrated && activeCustomPreset)}
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-destructive"
-                title={
-                  activeCustomPreset
-                    ? activeBuiltinPreset
-                      ? t("runSettings.preset.resetBuiltin")
-                      : t("runSettings.preset.deleteSelected")
-                    : t("runSettings.preset.nothingToDelete")
-                }
-              >
-                {t("common.delete")}
-              </Button>
-            </div>
-          </div>
-        </CollapsibleSection>
+                      <HugeiconsIcon
+                        icon={ChevronDownStandardIcon}
+                        className="size-3.5"
+                        strokeWidth={2}
+                      />
+                    </span>
+                  </InputGroupAddon>
+                </InputGroup>
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              sideOffset={0}
+              className="menu-soft-surface ring-0 border-0 rounded-lg p-1"
+            >
+              {presets.map((p, index) => (
+                <Fragment key={p.name}>
+                  <DropdownMenuItem
+                    disabled={!settingsHydrated}
+                    onSelect={(event) => {
+                      if (!settingsHydrated) {
+                        event.preventDefault();
+                        return;
+                      }
+                      applyPreset(p.name);
+                    }}
+                    className="flex min-h-7.5 items-center px-2.5 py-0 text-ui-13 font-medium leading-[1.4] tracking-nav"
+                  >
+                    {p.name}
+                  </DropdownMenuItem>
+                  {index === BUILTIN_PRESETS.length - 1 &&
+                    presets.length > BUILTIN_PRESETS.length && (
+                      <DropdownMenuSeparator className="mx-2.5 my-1 h-px bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] dark:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]" />
+                    )}
+                </Fragment>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {presetSaveState.buttonLabel === "Save" && presetSaveState.canSubmit ? (
+            <Button
+              type="button"
+              onClick={() => savePresetWithName(presetNameInput)}
+              disabled={!settingsHydrated}
+              variant="ghost"
+              size="sm"
+              className="h-7.5 rounded-md bg-[var(--panel-input-surface)] px-2.5 text-ui-13 font-medium hover:bg-[var(--panel-input-surface-hover)]"
+              title={t(presetSaveState.titleKey, { name: presetSaveState.titleName ?? "" })}
+              aria-label={t(presetSaveState.titleKey, { name: presetSaveState.titleName ?? "" })}
+            >
+              {t("common.save")}
+            </Button>
+          ) : null}
+          {activeCustomPreset ? (
+            <button
+              type="button"
+              onClick={() => deletePreset(activePreset)}
+              disabled={!settingsHydrated}
+              className="nav-icon-btn size-7.5 shrink-0 rounded-md text-nav-icon-idle hover:bg-panel-surface-hover hover:text-destructive"
+              title={t(activeBuiltinPreset ? "runSettings.preset.resetBuiltin" : "runSettings.preset.deleteSelected")}
+              aria-label={t(activeBuiltinPreset ? "runSettings.preset.resetBuiltin" : "runSettings.preset.deleteSelected")}
+            >
+              <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.75} className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
 
         {showPromptCachingControl && activeExternalProvider ? (
           <CollapsibleSection label={t("runSettings.sections.provider")} stateKey="Provider" defaultOpen={true}>
-            <div className="flex min-h-8 items-center justify-between gap-3">
+            <div className="panel-row">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
                   {t("runSettings.provider.promptCaching")}
@@ -1547,7 +1495,7 @@ export function ChatSettingsPanel({
               />
             </div>
             {showPromptCacheTtlControl && promptCachingEnabled ? (
-              <div className="flex min-h-8 items-center justify-between gap-3 pt-5">
+              <div className="panel-row pt-5">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
                     {t("runSettings.provider.cacheTtl")}
@@ -1583,7 +1531,7 @@ export function ChatSettingsPanel({
               </div>
             ) : null}
             {showFastModeControl ? (
-              <div className="flex min-h-8 items-center justify-between gap-3 pt-5">
+              <div className="panel-row pt-5">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
                     {t("runSettings.provider.fastMode")}
@@ -1652,7 +1600,7 @@ export function ChatSettingsPanel({
             </p>
           ) : (
           <div
-            className="panel-text-surface w-full overflow-hidden !rounded-lg"
+            className="panel-text-surface w-full overflow-hidden !rounded-md"
           >
             <textarea
               ref={attachPromptBox}
@@ -1661,14 +1609,14 @@ export function ChatSettingsPanel({
               rows={2}
               placeholder={t("runSettings.systemPrompt.placeholder")}
               aria-label={t("runSettings.systemPrompt.label")}
-              className={"system-prompt-box block min-h-[calc(3.25em+1.25rem)] max-h-[calc(9.75em+1.25rem)] w-full resize-none overflow-y-auto bg-transparent px-3.5 py-2.5 text-left text-ui-13 font-medium leading-relaxed text-nav-fg outline-none placeholder:text-muted-foreground"}
+              className={"system-prompt-box block min-h-[calc(3.25em+0.75rem)] max-h-[calc(9.75em+0.75rem)] w-full resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 text-left text-ui-13 font-medium leading-relaxed text-nav-fg outline-none placeholder:text-muted-foreground"}
             />
           </div>
           )}
         </CollapsibleSection>
 
         <CollapsibleSection label={t("runSettings.sections.sampling")} stateKey="Sampling" defaultOpen={true}>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
             {showTemperature ? (
               <ParamSlider
                 label={t("runSettings.sampling.temperature")}
@@ -1705,7 +1653,7 @@ export function ChatSettingsPanel({
               />
             ) : null}
             {showMinP ? (
-              <div className="space-y-5">
+              <div className="space-y-1">
                 {isVllm ? (
                   <div className="space-y-1">
                     <Select
@@ -1794,7 +1742,7 @@ export function ChatSettingsPanel({
               <p className="text-xs text-muted-foreground">{t("runSettings.sampling.copilotLength")}</p>
             )}
             {showSeed ? (
-              <div className="flex min-h-8 items-center justify-between gap-3">
+              <div className="panel-row">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
                     {t("runSettings.sampling.seed")}
@@ -1827,7 +1775,7 @@ export function ChatSettingsPanel({
                   }}
                   placeholder={t("runSettings.sampling.seedPlaceholder")}
                   aria-label={t("runSettings.sampling.seed")}
-                  className="panel-field h-8 w-[calc(84px*var(--ui-space-scale,1))] shrink-0"
+                  className="panel-field h-6.5 w-[calc(76px*var(--ui-space-scale,1))] shrink-0 px-2 text-right"
                 />
               </div>
             ) : null}
@@ -1847,7 +1795,7 @@ export function ChatSettingsPanel({
 
             {showStudioToolLoopControls ? (
           <CollapsibleSection label={t("runSettings.sections.tools")} stateKey="Tools">
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
               {isExternalModel ? null : (
                 <>
                   <AutoHealToolCallsToggle />
@@ -1901,7 +1849,7 @@ export function ChatSettingsPanel({
   if (isCompact) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" data-chat-settings-sheet="" className="w-[min(calc(18rem*var(--ui-space-scale,1)),100vw)] max-sm:data-[side=right]:w-[min(calc(24rem*var(--ui-space-scale,1)),90vw)] p-0 font-heading *:data-[slot=sheet-close]:top-2.5">
+        <SheetContent side="right" data-chat-settings-sheet="" className="w-[min(calc(18rem*var(--ui-space-scale,1)),100vw)] max-sm:data-[side=right]:w-[min(calc(24rem*var(--ui-space-scale,1)),90vw)] p-0 *:data-[slot=sheet-close]:top-2.5">
           <SheetHeader className="sr-only">
             <SheetTitle>{t("runSettings.title")}</SheetTitle>
             <SheetDescription>{t("runSettings.description")}</SheetDescription>
@@ -1922,10 +1870,10 @@ export function ChatSettingsPanel({
       data-slot="chat-settings-panel"
       inert={!open}
       className={cn(
-        "relative z-50 shrink-0 font-heading",
+        "relative z-50 shrink-0",
         open ? "w-(--chat-settings-width)" : "w-0 overflow-hidden",
         dockSlot
-          ? open && "unsloth-plus-menu pointer-events-auto max-w-full bg-popover text-popover-foreground !p-0"
+          ? open && "unsloth-plus-menu pointer-events-auto flex flex-col self-start max-w-full bg-popover text-popover-foreground !p-0"
           : "bg-panel-surface text-panel-surface-fg",
       )}
       style={
@@ -1934,8 +1882,10 @@ export function ChatSettingsPanel({
           ...(dockSlot
             ? { "--chat-settings-width": `${popoverWidth * settingsScale}px` }
             : {}),
-          height: dockSlot ? "100%" : `calc(100% - ${CHAT_SETTINGS_TOP})`,
-          marginTop: dockSlot ? 0 : CHAT_SETTINGS_TOP,
+          // Over the chat it is as tall as what is in it.
+          ...(dockSlot
+            ? { maxHeight: "100%", marginTop: 0 }
+            : { height: `calc(100% - ${CHAT_SETTINGS_TOP})`, marginTop: CHAT_SETTINGS_TOP }),
         } as CSSProperties
       }
     >
@@ -1997,7 +1947,8 @@ export function ChatSettingsPanel({
       <div
         data-chat-settings-content=""
         className={cn(
-          "h-full w-full overflow-hidden",
+          "w-full overflow-hidden",
+          dockSlot ? "flex min-h-0 flex-1 flex-col" : "h-full",
           open && !dockSlot && "border-l border-panel-edge",
           // The aside can't clip, or the resize handle on its edge would be cut off.
           dockSlot && "rounded-[inherit]",
@@ -2070,7 +2021,7 @@ function AutoHealToolCallsToggle() {
   );
 
   return (
-    <div className="flex min-h-8 items-center justify-between gap-3">
+    <div className="panel-row">
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
           {t("runSettings.tools.autoHeal")}
@@ -2094,7 +2045,7 @@ function NudgeToolCallsToggle() {
   const setNudgeToolCalls = useChatRuntimeStore((s) => s.setNudgeToolCalls);
 
   return (
-    <div className="flex min-h-8 items-center justify-between gap-3">
+    <div className="panel-row">
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
           {t("runSettings.tools.nudge")}
@@ -2122,7 +2073,7 @@ function DeduplicateToolCallsToggle() {
   );
 
   return (
-    <div className="flex min-h-8 items-center justify-between gap-3">
+    <div className="panel-row">
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
           {t("runSettings.tools.deduplicate")}
@@ -2149,7 +2100,7 @@ function ConfirmToolCallsToggle() {
   return (
     <div
       className={cn(
-        "flex min-h-8 justify-between gap-3",
+        "flex min-h-7.5 justify-between gap-3 px-2.5",
         permissionMode === "full" ? "items-start" : "items-center",
       )}
     >
@@ -2194,8 +2145,8 @@ function BypassPermissionsToggle() {
   const permissionMode = useChatRuntimeStore((s) => s.permissionMode);
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex min-w-0 items-center gap-1.5">
+    <div className="flex flex-col gap-1 pt-1">
+      <div className="flex min-w-0 items-center gap-1.5 px-2.5">
         <span className="whitespace-nowrap text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
           {t("runSettings.tools.permissions")}
         </span>
@@ -2203,9 +2154,9 @@ function BypassPermissionsToggle() {
           {t("runSettings.tools.permissionsInfo")}
         </InfoHint>
       </div>
-      <PermissionModeDropdown triggerClassName="h-9 w-full justify-between rounded-md border-0 bg-[var(--panel-input-surface)] px-3.5 text-ui-13 font-medium text-nav-fg shadow-none hover:bg-[var(--panel-input-surface)]" />
+      <PermissionModeDropdown triggerClassName="h-7.5 w-full justify-between rounded-md border-0 bg-[var(--panel-input-surface)] px-2.5 text-ui-13 font-medium text-nav-fg shadow-none hover:bg-[var(--panel-input-surface)]" />
       {permissionMode === "full" ? (
-        <span className="text-ui-11 text-muted-foreground">
+        <span className="px-2.5 text-ui-11 text-muted-foreground">
           {t("runSettings.tools.fullAccessNote")}
         </span>
       ) : null}

@@ -980,7 +980,6 @@ function SliderField({
 }) {
   return (
     <ParamSlider
-      inline={true}
       label={label}
       info={hint}
       value={value}
@@ -7910,10 +7909,10 @@ export function ImagesPage({
             {/* A connection edit sends no size. */}
             {!unifiedEditActive && !(external && workflow === "edit") && sizeControls}
 
-            {/* First of the one-line sliders, so it takes a bigger break than the gap gives. */}
-            {!external && (
-              <>
-                <div className="pt-2">
+            {/* One block of settings, with a bigger break before it than the gap gives. */}
+            <div className="flex flex-col gap-1.5 pt-2">
+              {!external && (
+                <>
                   <SliderField
                     label="Steps"
                     hint={
@@ -7927,42 +7926,41 @@ export function ImagesPage({
                     step={1}
                     onChange={setSteps}
                   />
-                </div>
-                <SliderField
-                  label="Guidance"
-                  hint={
-                    guidanceFixed
-                      ? "The loaded model is distilled to run without guidance, so this value has no effect and stays at its default."
-                      : "Controls how strongly the model follows the prompt. Start with the selected model's default; distilled models may require low or zero guidance."
-                  }
-                  value={effectiveGuidance}
-                  min={0}
-                  max={15}
-                  step={0.5}
-                  onChange={setGuidance}
-                  disabled={guidanceFixed}
-                />
-              </>
-            )}
-            <SliderField
-              label="Batch size"
-              hint="How many images to make at once. Faster than running them one by one, but uses more VRAM. They share a seed but each one is different."
-              value={batchSize}
-              min={1}
-              max={32}
-              step={1}
-              onChange={setBatchSize}
-            />
-            <SliderField
-              label="Runs"
-              hint="How many times to repeat the generation, one after another. Each run uses the next seed, so the images differ and can be reproduced."
-              value={count}
-              min={1}
-              max={RUNS_SLIDER_MAX}
-              step={1}
-              onChange={setCount}
-            />
-            {/* A slider row ends flush with its track, so the label below needs room. */}
+                  <SliderField
+                    label="Guidance"
+                    hint={
+                      guidanceFixed
+                        ? "The loaded model is distilled to run without guidance, so this value has no effect and stays at its default."
+                        : "Controls how strongly the model follows the prompt. Start with the selected model's default; distilled models may require low or zero guidance."
+                    }
+                    value={effectiveGuidance}
+                    min={0}
+                    max={15}
+                    step={0.5}
+                    onChange={setGuidance}
+                    disabled={guidanceFixed}
+                  />
+                </>
+              )}
+              <SliderField
+                label="Batch size"
+                hint="How many images to make at once. Faster than running them one by one, but uses more VRAM. They share a seed but each one is different."
+                value={batchSize}
+                min={1}
+                max={32}
+                step={1}
+                onChange={setBatchSize}
+              />
+              <SliderField
+                label="Runs"
+                hint="How many times to repeat the generation, one after another. Each run uses the next seed, so the images differ and can be reproduced."
+                value={count}
+                min={1}
+                max={RUNS_SLIDER_MAX}
+                step={1}
+                onChange={setCount}
+              />
+            </div>
             {samplerOptions.length > 1 && (
               <Field
                 label="Sampler"
