@@ -5,6 +5,7 @@ import "@/i18n/en/surfaces";
 import { ComputerTerminal01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { DisclosureSummary } from "@/components/context-summary";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -258,7 +259,7 @@ function Failure({ session, onAgain }: { session: SshSession; onAgain: () => voi
       </p>
       {text ? (
         <details className="w-full text-muted-foreground text-xs">
-          <summary className="cursor-pointer">{t("computers.ssh.details")}</summary>
+          <DisclosureSummary>{t("computers.ssh.details")}</DisclosureSummary>
           <pre className="mt-2 max-h-40 select-text overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted px-3 py-2 font-mono">
             {text}
           </pre>
