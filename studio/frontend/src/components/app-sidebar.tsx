@@ -62,6 +62,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
 import { timeAgo } from "@/features/chat/lib/time-ago";
+import { NewsCard } from "@/features/news/news-card";
 import { ProgressiveRows } from "@/components/progressive-rows";
 import { SidebarListMenu } from "@/components/sidebar-list-menu";
 import {
@@ -6782,6 +6783,7 @@ export function AppSidebar() {
       >
         <WorkspaceModeSwitch mode={workspaceMode} onChange={switchWorkspace} disabled={chatDisabled} />
       </div>
+      {isOwner && <NewsCard />}
       <SidebarGroup
         className={cn(
           "group-data-[collapsible=icon]:px-0 shrink-0 transition-[padding]",

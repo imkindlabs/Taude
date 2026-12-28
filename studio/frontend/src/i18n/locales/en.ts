@@ -1571,6 +1571,11 @@ export const en = {
       show: "Show",
       newSection: "New section",
     },
+    news: {
+      new: "New",
+      text: "Link your phone by comparing a number",
+      close: "Don't show again",
+    },
     rowStatus: {
       asking: "Waiting for you",
       working: "Working",

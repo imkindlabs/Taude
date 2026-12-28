@@ -4,6 +4,7 @@
 import { getAuthSessionEpoch, hasSettledAuthSession } from "@/features/auth";
 import { useRouterState } from "@tanstack/react-router";
 import { Suspense, lazy, useEffect } from "react";
+import { noteNewsSeen } from "@/features/news/news";
 import { loadOnboarding, saveOnboarding } from "./api";
 import { ONBOARDING_PAGES, decideOnboarding, isAutomated } from "./lib/pages";
 import { useOnboardingStore } from "./store";
@@ -33,6 +34,7 @@ export function OnboardingMount() {
           void saveOnboarding([...ONBOARDING_PAGES], true).catch(() => {});
         } else if (decision.kind === "show") {
           useOnboardingStore.getState().show(decision.pages);
+          if (decision.pages.length === ONBOARDING_PAGES.length) noteNewsSeen();
         }
       })
       .catch(() => {});
