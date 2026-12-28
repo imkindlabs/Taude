@@ -67,6 +67,10 @@ class How(
     val efforts: List<String> = emptyList(),
     /** The longest answer it may give, where one has to be named. */
     val most: Int? = null,
+    /** An older model of Anthropic's: it thinks with a fixed number of tokens instead of a level. */
+    val budget: Boolean = false,
+    /** Whether to think is a field of its own beside the level, as DeepSeek and Z.ai have it. */
+    val switch: Boolean = false,
     /** Fields only this server knows. */
     val extra: JsonObject = JsonObject(emptyMap()),
 )
@@ -119,7 +123,11 @@ class ChatWire(private val net: OkHttpClient, private val base: String, private 
         put("model", how.model)
         put("stream", true)
         if ("stream_options" !in left) putJsonObject("stream_options") { put("include_usage", true) }
-        if (how.effort != null && how.effort in how.efforts && "reasoning_effort" !in left) put("reasoning_effort", if (how.effort == "off") "none" else how.effort)
+        if (how.effort != null && how.effort in how.efforts) {
+            val on = how.effort != "off"
+            if (how.switch && "thinking" !in left) putJsonObject("thinking") { put("type", if (on) "enabled" else "disabled") }
+            if ((on || !how.switch) && "reasoning_effort" !in left) put("reasoning_effort", if (on) how.effort else "none")
+        }
         how.extra.forEach { (name, value) -> put(name, value) }
         putJsonArray("messages") {
             words.forEach { word ->
@@ -159,7 +167,7 @@ class ChatWire(private val net: OkHttpClient, private val base: String, private 
     }
 
     private companion object {
-        val OPTIONAL = listOf("reasoning_effort", "stream_options")
+        val OPTIONAL = listOf("reasoning_effort", "stream_options", "thinking")
     }
 }
 
@@ -240,7 +248,7 @@ class MessagesWire(private val net: OkHttpClient, private val base: String, priv
     private fun JsonObjectBuilder.thinking(how: How) {
         val levels = how.efforts.filter { it != "off" }
         when {
-            BUDGET in how.efforts -> if (how.effort != null && how.effort != "off") putJsonObject("thinking") { put("type", "enabled"); put("budget_tokens", 8_000) }
+            how.budget -> if (how.effort != null && how.effort != "off") putJsonObject("thinking") { put("type", "enabled"); put("budget_tokens", 8_000) }
             levels.isNotEmpty() -> {
                 putJsonObject("thinking") { put("type", "adaptive"); put("display", "summarized") }
                 if (how.effort in levels) putJsonObject("output_config") { put("effort", how.effort) }
@@ -250,8 +258,6 @@ class MessagesWire(private val net: OkHttpClient, private val base: String, priv
 
     companion object {
         const val HOME = "https://api.anthropic.com/v1"
-        /** Stands in the list of levels of a model that only thinks with a fixed number of tokens. */
-        const val BUDGET = "on"
         private const val VERSION = "2026-10-21"
         private const val LONGEST = 64_000
 

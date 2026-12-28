@@ -48,8 +48,12 @@ import org.junit.rules.TemporaryFolder
 /** Keeps things in memory, but through the same words they are written down with. */
 class Memory : Store {
     val all = java.util.concurrent.ConcurrentHashMap<String, String>()
+    val sealed: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     override fun <T> read(name: String, of: KSerializer<T>, secret: Boolean): T? = all[name]?.let { Line.json.decodeFromString(of, it) }
-    override fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean) { all[name] = Line.json.encodeToString(of, value) }
+    override fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean) {
+        all[name] = Line.json.encodeToString(of, value)
+        if (secret) sealed += name
+    }
     override fun delete(name: String) { all.remove(name) }
 }
 

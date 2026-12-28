@@ -78,6 +78,15 @@ class WireTest {
         sent().let { assertFalse("stream_options" in it || "reasoning_effort" in it) }
     }
 
+    @Test fun `companies with a switch of its own for thinking`() = runBlocking {
+        repeat(2) { says("""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}""") }
+        val wire = ChatWire(freshNet(), base, "k", "DeepSeek")
+        wire.ask(hello, How("m", "off", listOf("off", "low", "high"), switch = true)).toList()
+        sent().let { assertEquals("""{"type":"disabled"}""", it["thinking"].toString()); assertNull(it["reasoning_effort"]) }
+        wire.ask(hello, How("m", "low", listOf("off", "low", "high"), switch = true)).toList()
+        sent().let { assertEquals("""{"type":"enabled"}""", it["thinking"].toString()); assertEquals("low", it["reasoning_effort"]!!.jsonPrimitive.content) }
+    }
+
     @Test fun `an answer that breaks off is not taken for a whole one`() {
         says("""{"choices":[{"delta":{"content":"Half"}}]}""", end = "")
         assertThrows(IOException::class.java) { runBlocking { ChatWire(freshNet(), base, null, "Test").ask(hello, How("m")).toList() } }
@@ -143,9 +152,9 @@ class WireTest {
         says(done, end = "")
         says(done, end = "")
         val wire = MessagesWire(freshNet(), base, "k", "Anthropic")
-        wire.ask(hello, How("old", "on", listOf("off", "on"))).toList()
+        wire.ask(hello, How("old", "high", listOf("off", "high"), budget = true)).toList()
         assertEquals("enabled", sent()["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.content)
-        wire.ask(hello, How("old", "off", listOf("off", "on"))).toList()
+        wire.ask(hello, How("old", "off", listOf("off", "high"), budget = true)).toList()
         assertFalse("thinking" in sent())
     }
 
