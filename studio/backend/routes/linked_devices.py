@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, gate, link, machine, overview, pairing, private, queue, rewind, servers, short, turns, view
+from core.linked_devices import access, efforts, gate, images, link, machine, overview, pairing, private, queue, rewind, servers, short, turns, view
 from core.linked_devices.visits import NoSite, visits
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
@@ -593,6 +593,36 @@ async def unload(
     name = _loaded_slot_ident()
     if name:
         await _unload_model_impl(UnloadRequest(model_path = name), current_subject)
+    return _me(device)
+
+
+@device_router.get("/image-models")
+async def image_models(_device: dict = Depends(_this_device)) -> dict:
+    """The downloaded models that make pictures from words."""
+    return {"models": await asyncio.to_thread(images.listed)}
+
+
+@device_router.post("/image-models/{mark}/start", status_code = 202)
+async def start_image_model(
+    mark: str,
+    device: dict = Depends(_this_device),
+    current_subject: str = Depends(get_current_subject),
+) -> dict:
+    """How far it is, the phone reads from the images' own load progress."""
+    pick = await asyncio.to_thread(images.find, mark)
+    if pick is None:
+        raise HTTPException(status_code = 404, detail = "This model is no longer on the computer.")
+    await images.start(pick, current_subject)
+    return _me(device)
+
+
+@device_router.post("/image-models/stop")
+async def stop_image_model(
+    device: dict = Depends(_this_device), current_subject: str = Depends(get_current_subject)
+) -> dict:
+    from routes.inference import unload_diffusion_model
+
+    await unload_diffusion_model(None, current_subject = current_subject, via_api_key = False)
     return _me(device)
 
 
