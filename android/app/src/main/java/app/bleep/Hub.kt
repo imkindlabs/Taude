@@ -41,6 +41,8 @@ import app.bleep.line.DeviceKey
 import app.bleep.line.Line
 import app.bleep.line.LinkCode
 import app.bleep.line.NotLinked
+import app.bleep.line.NearComputer
+import app.bleep.line.Nearby
 import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import app.bleep.nav.Place
@@ -60,6 +62,7 @@ import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -305,25 +308,36 @@ class Hub(val app: Application) {
                 if (problem !is Refused) problem = no
                 continue
             }
-            val told = Line.json.decodeFromString<JsonObject>(answer.text)
-            fun word(name: String) = told[name]?.jsonPrimitive?.contentOrNull.orEmpty()
-            val computer = Computer(
-                word("id"), word("key"), word("computer").ifBlank { code.computer.ifBlank { "Computer" } },
-                (told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: some,
-                word("level"), System.currentTimeMillis(),
-            )
-            // Linked again: the old entry for the same computer would only stand there as a dead twin.
-            val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) }
-            savedComputers.update { all -> all.filter { it.id != computer.id && it !in before } + computer }
-            withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
-            withContext(Dispatchers.Main) { use(computer) }
-            before.forEach { old ->
-                remoteOf(old).forget()
-                synchronized(remotes) { remotes.remove(old.id) }
-            }
-            return@withContext computer
+            return@withContext keep(Line.json.decodeFromString<JsonObject>(answer.text), some, code.computer)
         }
         throw problem
+    }
+
+    val nearby by lazy { Nearby(app) }
+
+    /** Links with a computer nearby. Both screens show [number], and nothing is kept before [same] is said here. */
+    suspend fun link(one: NearComputer, number: (String) -> Unit, allowed: () -> Unit, same: CompletableDeferred<Unit>): Computer =
+        nearby.ask(one, phoneName(), phoneModel(), "Android ${Build.VERSION.RELEASE}", number, allowed, same) { told -> keep(told, listOf(one.address), one.name) }
+
+    /** From now on [told] is one of the linked computers, and the one in use. */
+    private suspend fun keep(told: JsonObject, places: List<String>, name: String): Computer {
+        fun word(name: String) = told[name]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val computer = Computer(
+            word("id"), word("key"), word("computer").ifBlank { name.ifBlank { "Computer" } },
+            // The one that answered comes first: a computer in several networks can't know which of them this phone is in.
+            (places.takeIf { it.size == 1 }.orEmpty() + ((told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: places)).distinct(),
+            word("level"), System.currentTimeMillis(),
+        )
+        // Linked again: the old entry for the same computer would only stand there as a dead twin.
+        val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) }
+        savedComputers.update { all -> all.filter { it.id != computer.id && it !in before } + computer }
+        withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
+        withContext(Dispatchers.Main) { use(computer) }
+        before.forEach { old ->
+            remoteOf(old).forget()
+            synchronized(remotes) { remotes.remove(old.id) }
+        }
+        return computer
     }
 
     private fun phoneName(): String =
