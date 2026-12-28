@@ -17,18 +17,28 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.serializer
 
+/** Where something is kept by its name. The tests keep it in memory. */
+interface Store {
+    fun <T> read(name: String, of: KSerializer<T>, secret: Boolean = false): T?
+    fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean = false)
+    fun delete(name: String)
+}
+
+inline fun <reified T> Store.get(name: String, secret: Boolean = false): T? = read(name, serializer<T>(), secret)
+inline fun <reified T> Store.put(name: String, value: T, secret: Boolean = false) = write(name, serializer<T>(), value, secret)
+
 /** The app's own files. Each is written whole or not at all, and none is copied off the phone by a backup. */
-class Files(context: Context) {
+class Files(context: Context) : Store {
     private val folder = File(context.filesDir, "bleep").apply { mkdirs() }
     val pictures = File(context.filesDir, "drafts").apply { mkdirs() }
 
-    fun <T> read(name: String, of: KSerializer<T>, secret: Boolean = false): T? = runCatching {
+    override fun <T> read(name: String, of: KSerializer<T>, secret: Boolean): T? = runCatching {
         val file = AtomicFile(File(folder, name))
         val raw = synchronized(this) { file.readFully() }
         Line.json.decodeFromString(of, (if (secret) Safe.open(raw) else raw).decodeToString())
     }.getOrNull()
 
-    fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean = false) {
+    override fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean) {
         val raw = Line.json.encodeToString(of, value).toByteArray()
         val bytes = if (secret) Safe.seal(raw) else raw
         synchronized(this) {
@@ -47,7 +57,7 @@ class Files(context: Context) {
     inline fun <reified T> read(name: String, secret: Boolean = false): T? = read(name, serializer<T>(), secret)
     inline fun <reified T> write(name: String, value: T, secret: Boolean = false) = write(name, serializer<T>(), value, secret)
 
-    fun delete(name: String) = synchronized(this) { AtomicFile(File(folder, name)).delete() }
+    override fun delete(name: String) = synchronized(this) { AtomicFile(File(folder, name)).delete() }
     fun deleteAll(prefix: String) = folder.listFiles { file -> file.name.startsWith(prefix) }?.forEach { it.delete() }
 }
 

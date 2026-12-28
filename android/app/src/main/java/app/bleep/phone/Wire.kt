@@ -5,14 +5,13 @@ package app.bleep.phone
 
 import app.bleep.line.Line
 import app.bleep.line.Refused
-import app.bleep.line.await
 import java.io.IOException
 import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
@@ -348,15 +347,14 @@ internal fun Request.Builder.headers(key: String?, more: Map<String, String>): R
 }
 
 /** Reads one stream of events, and says whether it came to its proper end. The connection is cut as soon as nobody listens any more. */
-private suspend fun stream(net: OkHttpClient, request: Request, who: String, each: suspend (JsonObject) -> Unit): Boolean = coroutineScope {
-    val call = net.newCall(request)
-    val guard = launch(Dispatchers.Default) { try { awaitCancellation() } finally { call.cancel() } }
-    var whole = false
+private suspend fun stream(net: OkHttpClient, request: Request, who: String, each: suspend (JsonObject) -> Unit): Boolean {
+    var there = false
     try {
-        val answer = try { call.await() } catch (no: IOException) { throw IOException("$who can't be reached right now.", no) }
-        answer.use {
+        return net.open(request) {
+            there = true
             if (!it.isSuccessful) throw refusal(it.code, runCatching { it.body.string() }.getOrDefault(""), who)
             val from = it.body.source()
+            var whole = false
             while (true) {
                 val line = from.readUtf8Line() ?: break
                 if (!line.startsWith("data:")) continue
@@ -367,10 +365,11 @@ private suspend fun stream(net: OkHttpClient, request: Request, who: String, eac
                 }
                 each(runCatching { Line.json.parseToJsonElement(data) as JsonObject }.getOrNull() ?: continue)
             }
+            whole
         }
-        whole
-    } finally {
-        guard.cancel()
+    } catch (no: IOException) {
+        currentCoroutineContext().ensureActive()
+        throw if (there || no is Refused) no else IOException("$who can't be reached right now.", no)
     }
 }
 

@@ -3,8 +3,15 @@
 
 package app.bleep.phone
 
+import app.bleep.line.await
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
 
 /** For everything the phone fetches itself: models from Hugging Face, answers from a company or its own engine. */
 fun freshNet(): OkHttpClient = OkHttpClient.Builder()
@@ -13,3 +20,14 @@ fun freshNet(): OkHttpClient = OkHttpClient.Builder()
     .readTimeout(0, TimeUnit.SECONDS)
     .followSslRedirects(false)
     .build()
+
+/** Asks, and lets [use] read the answer. A read that waits for the next bytes ends as soon as nobody wants them any more. */
+suspend fun <T> OkHttpClient.open(request: Request, use: suspend (Response) -> T): T = coroutineScope {
+    val call = newCall(request)
+    val guard = launch(Dispatchers.Default) { try { awaitCancellation() } finally { call.cancel() } }
+    try {
+        call.await().use { use(it) }
+    } finally {
+        guard.cancel()
+    }
+}

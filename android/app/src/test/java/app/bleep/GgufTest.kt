@@ -18,34 +18,40 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class GgufTest {
-    private class Head {
-        private val out = ByteArrayOutputStream()
-        private var pairs = 0L
-        private val tensors = ArrayList<Pair<String, List<Long>>>()
+/** Builds the head of a model file. */
+internal class GgufHead {
+    private val out = ByteArrayOutputStream()
+    private var pairs = 0L
+    private val tensors = ArrayList<Pair<String, List<Long>>>()
 
-        fun int(value: Int) = apply { repeat(4) { out.write(value shr 8 * it) } }
-        fun long(value: Long) = apply { repeat(8) { out.write((value shr 8 * it).toInt()) } }
-        fun text(value: String) = value.toByteArray().let { long(it.size.toLong()); out.write(it); this }
-        fun fact(key: String, value: String) = apply { pairs++; text(key); int(8); text(value) }
-        fun fact(key: String, value: Int) = apply { pairs++; text(key); int(4); int(value) }
-        fun fact(key: String, value: Boolean) = apply { pairs++; text(key); int(7); out.write(if (value) 1 else 0) }
-        fun ints(key: String, values: List<Int>) = apply { pairs++; text(key); int(9); int(4); long(values.size.toLong()); values.forEach { int(it) } }
-        fun texts(key: String, values: List<String>) = apply { pairs++; text(key); int(9); int(8); long(values.size.toLong()); values.forEach { text(it) } }
-        fun tensor(name: String, vararg sides: Long) = apply { tensors += name to sides.toList() }
+    fun int(value: Int) = apply { repeat(4) { out.write(value shr 8 * it) } }
+    fun long(value: Long) = apply { repeat(8) { out.write((value shr 8 * it).toInt()) } }
+    fun text(value: String) = value.toByteArray().let { long(it.size.toLong()); out.write(it); this }
+    fun fact(key: String, value: String) = apply { pairs++; text(key); int(8); text(value) }
+    fun fact(key: String, value: Int) = apply { pairs++; text(key); int(4); int(value) }
+    fun fact(key: String, value: Boolean) = apply { pairs++; text(key); int(7); out.write(if (value) 1 else 0) }
+    fun ints(key: String, values: List<Int>) = apply { pairs++; text(key); int(9); int(4); long(values.size.toLong()); values.forEach { int(it) } }
+    fun texts(key: String, values: List<String>) = apply { pairs++; text(key); int(9); int(8); long(values.size.toLong()); values.forEach { text(it) } }
+    fun tensor(name: String, vararg sides: Long) = apply { tensors += name to sides.toList() }
 
-        fun bytes(version: Int = 3): ByteArray {
-            val facts = out.toByteArray()
-            out.reset()
-            out.write("GGUF".toByteArray())
-            int(version).long(tensors.size.toLong()).long(pairs)
-            out.write(facts)
-            tensors.forEach { (name, sides) -> text(name); int(sides.size); sides.forEach { long(it) }; int(12); long(0) }
-            return out.toByteArray()
-        }
+    fun bytes(version: Int = 3): ByteArray {
+        val facts = out.toByteArray()
+        out.reset()
+        out.write("GGUF".toByteArray())
+        int(version).long(tensors.size.toLong()).long(pairs)
+        out.write(facts)
+        tensors.forEach { (name, sides) -> text(name); int(sides.size); sides.forEach { long(it) }; int(12); long(0) }
+        return out.toByteArray()
     }
 
-    private fun llama() = Head().fact("general.architecture", "llama").fact("general.name", "Tiny")
+    companion object {
+        fun model() = GgufHead().fact("general.architecture", "llama").fact("general.name", "Tiny").fact("llama.context_length", 4096).bytes()
+        fun eyes() = GgufHead().fact("general.architecture", "clip").fact("clip.has_vision_encoder", true).bytes()
+    }
+}
+
+class GgufTest {
+    private fun llama() = GgufHead().fact("general.architecture", "llama").fact("general.name", "Tiny")
         .fact("llama.context_length", 131072).fact("llama.block_count", 16).fact("llama.embedding_length", 2048)
         .fact("llama.attention.head_count", 32).fact("llama.attention.head_count_kv", 8)
         .texts("tokenizer.ggml.tokens", List(5000) { "token$it" })
@@ -66,13 +72,13 @@ class GgufTest {
     }
 
     @Test fun `layers that differ are added up`() {
-        val head = Head().fact("general.architecture", "mix").fact("mix.block_count", 3).fact("mix.embedding_length", 64)
+        val head = GgufHead().fact("general.architecture", "mix").fact("mix.block_count", 3).fact("mix.embedding_length", 64)
             .fact("mix.attention.head_count", 4).ints("mix.attention.head_count_kv", listOf(4, 0, 2))
         assertEquals(6L * 32 * 2, Gguf.read(head.bytes().inputStream()).perToken)
     }
 
     @Test fun `the part that looks is not a model`() {
-        val head = Gguf.read(Head().fact("general.architecture", "clip").fact("clip.has_vision_encoder", true).bytes().inputStream())
+        val head = Gguf.read(GgufHead().fact("general.architecture", "clip").fact("clip.has_vision_encoder", true).bytes().inputStream())
         assertEquals("mmproj", head.type)
         assertTrue(head.eyes)
     }
