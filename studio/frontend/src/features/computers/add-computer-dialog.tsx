@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { askNear, linkByAddress, linkComputer, sayNearSame } from "./api";
 import { BOX, GuestAsks, NearNumber, Problem, useNear, useProblem } from "./near-parts";
 import { OverSsh } from "./over-ssh";
-import { refreshComputers, useComputersStore } from "./store";
+import { lookAtComputers, useComputersStore } from "./store";
 
 const LOOK_MS = 1_000;
 
@@ -293,7 +293,7 @@ export function AddComputerDialog() {
   const [added, setAdded] = useState<{ id: string; name: string } | null>(null);
   const onAdded = useCallback((id: string, name: string) => {
     setAdded({ id, name });
-    void refreshComputers().catch(() => undefined);
+    void lookAtComputers();
   }, []);
   const close = () => {
     setAdding(false);
