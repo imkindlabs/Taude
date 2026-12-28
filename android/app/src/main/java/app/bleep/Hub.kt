@@ -54,6 +54,7 @@ import app.bleep.ui.Reader
 import app.bleep.ui.Stage
 import app.bleep.ui.chatWith
 import app.bleep.ui.modelName
+import app.bleep.ui.NEWS
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -127,7 +128,7 @@ class Hub(val app: Application) {
     val files = Files(app)
     val stage = Stage()
 
-    private val savedSettings = MutableStateFlow(files.read<Settings>("settings") ?: Settings())
+    private val savedSettings = MutableStateFlow(files.read<Settings>("settings") ?: Settings(news = NEWS))
     val settings = savedSettings.asStateFlow()
 
     private val savedComputers = MutableStateFlow(files.read<List<Computer>>("computers", secret = true) ?: emptyList())

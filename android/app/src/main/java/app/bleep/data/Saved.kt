@@ -59,6 +59,8 @@ data class Settings(
     val lately: List<String> = emptyList(),
     /** What the models of this phone should know about its owner. The computer has its own words for that. */
     val told: String = "",
+    /** The last news that was closed or followed. */
+    val news: String? = null,
 )
 
 /** What the computer is asked for when something new begins there. */
