@@ -95,6 +95,20 @@ FACTORIES = {
         # Studio's own sandbox cannot become a project folder, so the new worktree is taken back.
         ("POST", "/worktrees", _owner_only({"branch": "matrix"}, own = 400)),
         ("DELETE", "/worktree", _owner_only(own = 409)),
+        ("GET", "/pull-request", _owner_only()),
+        (
+            "POST",
+            "/pull-request",
+            _owner_only(
+                {"title": "matrix", "base": "main", "head": _STALE, "url": "https://example.invalid/r"},
+                own = 409,
+            ),
+        ),
+        (
+            "POST",
+            "/pull-request/merge",
+            _owner_only({"repository": "matrix/matrix", "number": 1, "sha": _STALE}, own = 409),
+        ),
     )
 }
 SKIPPED: dict[str, str] = {}

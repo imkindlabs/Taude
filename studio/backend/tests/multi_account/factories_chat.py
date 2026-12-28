@@ -192,11 +192,54 @@ def seed_background_task(account) -> dict[str, str]:
     return {"task_id": task.uid}
 
 
+@seeder("pinned-answer")
+def seed_pinned_answer(account) -> dict[str, str]:
+    from storage import pinned_answers_db
+    from utils.account_context import run_as
+
+    params = seed_chat_fork_source(account)
+    run_as(account, pinned_answers_db.pin, FORK_THREAD_ID, [FORK_MESSAGE_ID], True)
+    return params
+
+
+_PHONE_ONLY = "only the sealed request of a linked phone gets here: to a login the route does not exist"
+_AT_THE_COMPUTER = "owner-only route: a managed account gets 403 whatever it names"
+
+
+def _phone_routes() -> dict:
+    """Every address of the phone's side that names something, new ones included."""
+    from routes.linked_devices import device_router
+
+    from .inventory import looks_like_object_id
+
+    named = {
+        "item_id": "waiting",
+        "step": "1",
+        "name": "matrix",
+        "port": "5173",
+        "visit_id": "matrix-visit",
+        "task_id": "matrix-task",
+    }
+    return {
+        f"routes.linked_devices:{method}:{route.path}": Factory(
+            "chat-fork-source",
+            right = (404,),
+            self_expected = (404,),
+            reason = _PHONE_ONLY,
+            extra_params = named,
+        )
+        for route in device_router.routes
+        if any(looks_like_object_id(name) for name in route.param_convertors)
+        for method in route.methods
+    }
+
+
 _FORK_COUNT_REASON = (
     "Fork counts aggregate per account: another account counts its own empty database, not alice's."
 )
 
 FACTORIES = {
+    **_phone_routes(),
     "routes.chat_generation_runs:GET:/{run_id}": Factory("chat-generation-run", fragment = RUN_ID),
     "routes.chat_generation_runs:POST:/{run_id}/cancel": Factory(
         "chat-generation-run", fragment = '"status":"cancelled"'
@@ -238,6 +281,44 @@ FACTORIES = {
         owner = (200,),
         wrong = (200,),
         reason = _FORK_COUNT_REASON,
+    ),
+    "routes.chat_history:GET:/threads/{thread_id}/pinned-answers": Factory(
+        "pinned-answer",
+        fragment = FORK_MESSAGE_ID,
+        absent = FORK_MESSAGE_ID,
+        owner = (200,),
+        wrong = (200,),
+        reason = "pins are read from the caller's own database, where another account has none",
+    ),
+    "routes.chat_history:PUT:/threads/{thread_id}/pinned-answers": Factory(
+        "pinned-answer", {"ids": [FORK_MESSAGE_ID], "pinned": True}, fragment = FORK_MESSAGE_ID
+    ),
+    "routes.linked_devices:DELETE:/{device_id}": Factory(
+        "chat-fork-source",
+        # Removing a phone that is not linked is already done.
+        owner = (204,),
+        right = (403,),
+        wrong = (403,),
+        self_expected = (204,),
+        reason = _AT_THE_COMPUTER,
+        extra_params = {"device_id": "0" * 32},
+    ),
+    "routes.linked_devices:PATCH:/{device_id}": Factory(
+        "chat-fork-source",
+        {"name": "matrix"},
+        right = (403,),
+        wrong = (403,),
+        self_expected = (404,),
+        reason = _AT_THE_COMPUTER,
+        extra_params = {"device_id": "0" * 32},
+    ),
+    "routes.github:POST:/code/{flow_id}": Factory(
+        "chat-fork-source",
+        right = (403,),
+        wrong = (403,),
+        self_expected = (404,),
+        reason = _AT_THE_COMPUTER,
+        extra_params = {"flow_id": "matrix"},
     ),
     "routes.tool_tasks:POST:/{task_id}/stop": Factory(
         "background-task", fragment = '"stopped":false', absent = CHAT_SENTINEL

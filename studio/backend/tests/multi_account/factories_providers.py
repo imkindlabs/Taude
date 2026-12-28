@@ -471,7 +471,26 @@ _SPEECH_MODELS_REASON = (
     "shows the caller reached alice's row; every other caller is refused before that"
 )
 
+def _start_file(own: int, body: dict | None = None, **more) -> Factory:
+    """A script that runs on this computer: nobody but its owner reaches it, whoever has the connection."""
+    return Factory(
+        "prov-provider",
+        body,
+        absent = SENTINEL,
+        right = (403,),
+        wrong = (403,),
+        self_expected = (own,),
+        reason = "owner-only route: a managed account gets 403 before the connection is looked up",
+        **more,
+    )
+
+
 FACTORIES = {
+    # The owner's own connection has no start file yet.
+    "routes.start_files:PUT:/{provider_id}": _start_file(404, {}),
+    "routes.start_files:DELETE:/{provider_id}": _start_file(204, owner = (204,)),
+    "routes.start_files:POST:/{provider_id}/start": _start_file(404),
+    "routes.start_files:POST:/{provider_id}/stop": _start_file(404),
     "routes.providers:PUT:/{provider_id}": Factory(
         "prov-provider", {"display_name": EDITED}, fragment = EDITED
     ),
