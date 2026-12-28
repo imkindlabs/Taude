@@ -527,6 +527,8 @@ from routes import (
     models_router,
     providers_router,
     github_router,
+    computers_router,
+    far_router,
     linked_devices_owner_router,
     linked_devices_router,
     start_files_router,
@@ -2491,6 +2493,8 @@ app.include_router(
     linked_devices_owner_router, prefix = "/api/linked-devices", tags = ["linked-devices"]
 )
 app.include_router(linked_devices_router, prefix = "/api/linked", tags = ["linked-devices"])
+app.include_router(computers_router, prefix = "/api/computers", tags = ["computers"])
+app.include_router(far_router, prefix = "/far")
 app.include_router(start_files_router, prefix = "/api/start-files", tags = ["providers"])
 
 app.include_router(openai_codex_auth_router, prefix = "/api/providers", tags = ["providers"])

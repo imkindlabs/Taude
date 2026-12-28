@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import socket
+import sys
 import threading
 from typing import Any, Optional
 
@@ -56,6 +57,10 @@ def _save(**changes: bool) -> dict:
 def computer_name() -> str:
     from core.device_name import device_name
     return device_name() or socket.gethostname() or "Computer"
+
+
+def platform_name() -> str:
+    return {"win32": "windows", "darwin": "mac"}.get(sys.platform, "linux")
 
 
 def _note_linked(device: dict) -> None:

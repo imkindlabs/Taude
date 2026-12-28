@@ -1,0 +1,269 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""Using another computer: linking, the way there, and the window that shows it. Both ends are real and
+talk over this computer's own loopback."""
+
+import asyncio
+import base64
+import json
+import socket
+import threading
+import time
+from types import SimpleNamespace
+
+import httpx
+import pytest
+import uvicorn
+from fastapi import FastAPI
+
+from core.computers import line
+from core.linked_devices import access, gate, link, pairing
+from routes import computers as routes
+from routes import linked_devices as linked_routes
+from storage import computers_db
+from storage import linked_devices_db as devices
+
+
+@pytest.fixture(autouse = True)
+def _fresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    for store in (devices, computers_db):
+        store.reset_for_tests()
+    pairing.end()
+    line._known.clear()
+    monkeypatch.setattr(link, "computer_name", lambda: "Study")
+    yield
+    pairing.end()
+    line._known.clear()
+    for store in (devices, computers_db):
+        store.reset_for_tests()
+
+
+async def _there(scope, receive, send):
+    """Stands in for the other computer's app."""
+    path = scope["path"]
+    if path == "/api/linked/hello":
+        body = json.dumps({"computer": "Study", "addresses": [], "platform": "linux"}).encode()
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.body", "body": body})
+        return
+    if path == "/api/drip":
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
+        for word in (b"one ", b"two ", b"three"):
+            await send({"type": "http.response.body", "body": word, "more_body": True})
+            await asyncio.sleep(0.15)
+        await send({"type": "http.response.body", "body": b""})
+        return
+    if path == "/api/breaks":
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
+        await send({"type": "http.response.body", "body": b"half", "more_body": True})
+        raise RuntimeError("on purpose")
+    body = b""
+    while (message := await receive())["type"] == "http.request":
+        body += message["body"]
+        if not message["more_body"]:
+            break
+    told = {
+        "path": path, "query": scope["query_string"].decode(), "method": scope["method"], "size": len(body),
+        "headers": {k.decode(): v.decode("latin-1") for k, v in scope["headers"]},
+    }
+    headers = [
+        (b"content-type", b"application/json"), (b"x-unsloth-run", b"7"), (b"set-cookie", b"a=b"),
+        (b"access-control-allow-origin", b"*"),
+    ]
+    await send({"type": "http.response.start", "status": 201, "headers": headers})
+    await send({"type": "http.response.body", "body": json.dumps(told).encode()})
+
+
+@pytest.fixture
+def study(monkeypatch):
+    """The other computer, on a free port."""
+    monkeypatch.setattr("auth.authentication.create_access_token", lambda subject, _left: f"for-{subject}")
+    monkeypatch.setattr(link, "told_to_device", lambda: {"computer": "Study", "addresses": []})
+    server = uvicorn.Server(uvicorn.Config(gate.DeviceGate(_there), host = "127.0.0.1", port = 0, log_level = "error", lifespan = "off"))
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    thread = threading.Thread(target = lambda: server.run(sockets = [sock]), daemon = True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.01)
+    yield f"http://127.0.0.1:{sock.getsockname()[1]}"
+    server.should_exit = True
+    thread.join(5)
+
+
+async def _linked(address, level = "all"):
+    code = pairing.begin(level, "bleep").code
+    told = await line.link([address], pairing.shown_code(code).lower(), name = "Desk", platform = "windows")
+    row = routes.keep(told, [address])
+    computer = await line.get(row["id"])
+    assert computer is not None
+    return computer
+
+
+def test_a_computer_is_linked_by_its_code_and_answers(study):
+    async def go():
+        computer = await _linked(study)
+        assert await computer.hello()
+        answer = await computer.call("GET", "/api/chat/threads?limit=2", headers = {"x-unsloth-timezone": "UTC", "authorization": "Bearer mine"})
+        told = await answer.json()
+        assert (answer.status, told["path"], told["query"]) == (201, "/api/chat/threads", "limit=2")
+        # Our own sign-in means nothing over there; the gate signs in as the person who linked us.
+        assert told["headers"]["authorization"] == "Bearer for-bleep"
+        assert told["headers"]["x-unsloth-timezone"] == "UTC"
+        assert answer.headers["x-unsloth-run"] == "7"
+        assert not {"set-cookie", "access-control-allow-origin"} & set(answer.headers)
+        return computer
+
+    computer = asyncio.run(go())
+    [device] = devices.list_all()
+    assert (device["id"], device["name"], device["level"]) == (computer.id, "Desk", "all")
+    assert computers_db.get(computer.id)["name"] == "Study"
+    assert computers_db.key_of(computer.id) == devices.key_of(device["id"])
+
+
+def test_a_code_for_a_phone_is_no_yes_to_everything(study):
+    async def go():
+        with pytest.raises(line.WrongCode):
+            await _linked(study, "full")
+        with pytest.raises(line.NotLinked):
+            await line.link([study], "AAAA AAAA AAAA AAAA", name = "Desk", platform = "mac")
+        with pytest.raises(line.Unreachable):
+            await line.link(["http://127.0.0.1:9"], "AAAA AAAA AAAA AAAA", name = "Desk", platform = "mac")
+
+    asyncio.run(go())
+    assert devices.list_all() == []
+
+
+def test_what_a_linked_computer_may_ask_for():
+    for path in ("/api/chat/threads", "/v1/chat/completions", "/api/hub/models/unsloth%2FQwen", "/api/linked/hello", "/api/linked/me"):
+        assert access.may("all", "POST", path), path
+    for path in (
+        "/api/auth/api-keys", "/api/%61uth/login", "/api/linked-devices/code", "/api/linked/turn", "/api/computers",
+        "/far/0011223344556677/api/chat/threads", "/", "/p/x", "/api/auth",
+    ):
+        assert not access.may("all", "POST", path), path
+    # A phone never gets there by asking for what a computer may.
+    assert not access.may("full", "GET", "/api/linked/hello")
+
+
+def test_words_come_as_they_are_written_and_a_broken_answer_is_noticed(study):
+    async def go():
+        computer = await _linked(study)
+        answer = await computer.call("GET", "/api/drip")
+        began, pieces = time.monotonic(), []
+        async for piece in answer.pieces:
+            pieces.append((time.monotonic() - began, piece))
+        await answer.close()
+        assert b"".join(p for _, p in pieces) == b"one two three"
+        assert pieces[0][0] < 0.1 < pieces[-1][0]
+        broken = await computer.call("GET", "/api/breaks")
+        with pytest.raises(line.CutOff):
+            await broken.read()
+
+    asyncio.run(go())
+
+
+def test_a_computer_that_moved_is_found_and_one_that_left_is_not(study):
+    async def go():
+        computer = await _linked(study)
+        computer.good = "http://127.0.0.1:9"
+        computer.addresses = ["http://127.0.0.1:9", study]
+
+        async def message():
+            yield b"hello"
+
+        # It surely never left, so it goes to the address that works.
+        answer = await computer.call("POST", "/api/say", body = message())
+        assert (await answer.json())["size"] == 5
+        assert computer.good == study
+        computer.clock = 60 * 60 * 1000
+        assert not (computer._told_at == 0)
+        computer._told_at = 0
+        assert await computer.hello() and abs(computer.clock) < 5000
+        devices.remove(computer.id)
+        computer.good = None
+        assert not await computer.hello()
+        assert computer.problem == "not_linked"
+        computer.addresses = ["http://127.0.0.1:9"]
+        assert not await computer.hello()
+        assert computer.problem == "unreachable"
+
+    asyncio.run(go())
+
+
+def _window(monkeypatch, *, owner = True):
+    from auth import authentication
+    from fastapi import HTTPException
+
+    async def subject(_credentials):
+        if not owner:
+            raise HTTPException(status_code = 401, detail = "no")
+        return "bleep"
+
+    async def security(_request):
+        return SimpleNamespace(credentials = "jwt", scheme = "Bearer")
+
+    monkeypatch.setattr(authentication, "get_current_subject", subject)
+    monkeypatch.setattr(authentication, "security", security)
+    monkeypatch.setattr(linked_routes, "is_owner_context", lambda: True)
+    app = FastAPI()
+    app.include_router(routes.far_router, prefix = "/far")
+    return httpx.AsyncClient(transport = httpx.ASGITransport(app = app), base_url = "http://here")
+
+
+def test_the_window_shows_the_other_computer(study, monkeypatch):
+    async def go():
+        computer = await _linked(study)
+        async with _window(monkeypatch) as window:
+            got = await window.get(f"/far/{computer.id}/api/models/unsloth%2FQwen?a=1&b=%20", headers = {"cookie": "c=d"})
+            told = got.json()
+            assert (got.status_code, told["path"], told["query"]) == (201, "/api/models/unsloth/Qwen", "a=1&b=%20")
+            assert "cookie" not in told["headers"] and got.headers["x-unsloth-run"] == "7"
+            sent = await window.post(f"/far/{computer.id}/api/say", content = b"x" * 300_000)
+            assert sent.json()["size"] == 300_000
+            assert (await window.delete(f"/far/{computer.id}/api/auth/api-keys/1")).status_code == 403
+            gone = await window.get("/far/0011223344556677/api/x")
+            assert (gone.status_code, gone.json()["code"], gone.headers["x-bleep-far"]) == (503, "not_linked", "not_linked")
+            computer.good, computer.addresses = None, ["http://127.0.0.1:9"]
+            off = await window.get(f"/far/{computer.id}/api/x")
+            assert (off.status_code, off.json()["code"]) == (503, "unreachable")
+            assert off.json()["detail"].startswith("Study can't be reached")
+
+    asyncio.run(go())
+
+
+def test_only_its_owner_looks_through_the_window(study, monkeypatch):
+    async def go():
+        computer = await _linked(study)
+        async with _window(monkeypatch, owner = False) as window:
+            assert (await window.get(f"/far/{computer.id}/api/chat/threads")).status_code == 401
+            # A picture's address carries its own ticket, which the other computer checks.
+            ticket = f"/far/{computer.id}/api/inference/images/gallery/a.png/file-signed"
+            assert (await window.get(ticket)).status_code == 401
+            assert (await window.get(ticket + "?token=t")).json()["query"] == "token=t"
+
+    asyncio.run(go())
+
+
+def test_links_and_addresses_are_read_as_people_type_them():
+    read = lambda **told: routes._read_link(routes.LinkRequest(**told))
+    text = pairing.link_text("ABCD", ["http://10.0.0.2:8461", "https://x.example"], "My PC")
+    assert read(link = f" {text} ") == (["http://10.0.0.2:8461", "https://x.example"], "ABCD")
+    assert read(address = "10.0.0.2", code = "AB")[0] == [f"http://10.0.0.2:{port}" for port in link.PORTS]
+    assert read(address = "10.0.0.2:99", code = "AB")[0] == ["http://10.0.0.2:99"]
+    assert read(address = "https://x.example/", code = "AB")[0] == ["https://x.example"]
+    from fastapi import HTTPException
+
+    for wrong in ({}, {"link": "https://x.example/?c=1&a=2"}, {"address": "10.0.0.2"}, {"address": "file:///c", "code": "A"}):
+        with pytest.raises(HTTPException):
+            read(**wrong)
+
+
+def test_a_key_with_and_without_padding_is_read():
+    key = bytes(range(32))
+    row = routes.keep({"id": "00" * 8, "key": pairing.b64(key), "computer": "A", "addresses": ["http://a", 3]}, ["http://b"])
+    assert computers_db.key_of(row["id"]) == key
+    assert row["addresses"] == ["http://b", "http://a"]
+    assert base64.urlsafe_b64encode(key).decode().endswith("=")

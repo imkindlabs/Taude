@@ -11,7 +11,7 @@ import asyncio
 import base64
 import json
 import re
-from typing import Annotated, Any, Literal, Optional
+from typing import Annotated, Any, Literal, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
@@ -59,7 +59,8 @@ class SwitchRequest(_Body):
 
 
 class CodeRequest(_Body):
-    level: Level = "chat"
+    # "all" is for another computer, which shows this one's own window.
+    level: Union[Level, Literal["all"]] = "chat"
 
 
 class DeviceChange(_Body):
@@ -190,6 +191,12 @@ def _me(device: dict) -> dict:
 @device_router.get("/me")
 def me(device: dict = Depends(_this_device)) -> dict:
     return _me(device)
+
+
+@device_router.get("/hello")
+def hello(_device: dict = Depends(_this_device)) -> dict:
+    """What a linked computer asks first: is it still you, and where are you today?"""
+    return {**link.told_to_device(), "platform": link.platform_name()}
 
 
 class RenameRequest(_Body):

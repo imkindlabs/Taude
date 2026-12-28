@@ -3,7 +3,7 @@
 
 """What a linked device may ask for. Anything that is not on this list is refused.
 
-Three levels: ``watch`` reads, ``chat`` also writes, stops and answers approvals, ``full`` also changes
+Three levels for phones: ``watch`` reads, ``chat`` also writes, stops and answers approvals, ``full`` also changes
 files' history, models and tasks. No level can turn off the folder lock, choose a working folder, give
 itself or a chat full access, read a key or a password, or link another device: those have no line
 here at all."""
@@ -12,11 +12,18 @@ from __future__ import annotations
 
 import re
 from typing import Optional
+from urllib.parse import unquote
 
 WATCH = "watch"
 CHAT = "chat"
 FULL = "full"
 LEVELS = (WATCH, CHAT, FULL)
+
+# Another computer of the same person. It shows this one's own window, so it may do what that window does,
+# except change who else may come in, or the passwords and keys that guard this computer.
+ALL = "all"
+_NEVER = ("/api/auth", "/api/linked-devices", "/api/linked", "/api/computers")
+_COMPUTER = ("/api/linked/hello", "/api/linked/me")
 
 _ID = r"[A-Za-z0-9_.:~%-]+"
 _CHATS = "/api/chat"
@@ -95,7 +102,18 @@ def needed_level(method: str, path: str) -> Optional[str]:
     return LEVELS[min(needed)] if needed else None
 
 
+def _may_all(path: str) -> bool:
+    plain = unquote(path)
+    if plain in _COMPUTER:
+        return True
+    if any(plain == closed or plain.startswith(closed + "/") for closed in _NEVER):
+        return False
+    return plain.startswith(("/api/", "/v1/"))
+
+
 def may(level: str, method: str, path: str) -> bool:
+    if level == ALL:
+        return _may_all(path)
     needed = needed_level(method, path)
     return (
         needed is not None and level in LEVELS and LEVELS.index(level) >= LEVELS.index(needed)

@@ -19,6 +19,7 @@ from routes.chat_export import router as chat_export_router
 from routes.external_import import router as external_import_router
 from routes.providers import router as providers_router
 from routes.github import router as github_router
+from routes.computers import far_router, router as computers_router
 from routes.linked_devices import (
     device_router as linked_devices_router,
     owner_router as linked_devices_owner_router,
@@ -54,6 +55,8 @@ __all__ = [
     "external_import_router",
     "providers_router",
     "github_router",
+    "computers_router",
+    "far_router",
     "linked_devices_owner_router",
     "linked_devices_router",
     "start_files_router",

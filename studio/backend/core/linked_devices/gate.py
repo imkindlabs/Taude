@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -34,6 +35,7 @@ MAX_BODY_BYTES = 200 * 1024 * 1024
 _SEEN_MAX = 50_000
 _TOKEN_MINUTES = 10
 _WRONG_PAUSE_SECONDS = 0.2
+_HEADER_NAME = re.compile(r"[a-z0-9-]{1,80}")
 _PACKED_TYPES = ("application/json", "text/", "application/x-ndjson")
 
 Receive = Callable[[], Awaitable[dict]]
@@ -251,6 +253,17 @@ _KEPT_HEADERS = (
     "x-unsloth-chat-revision",
 )
 _ASKED_HEADERS = ("content-type", "range", "if-none-match", "x-timezone", "x-timezone-offset")
+# A linked computer shows the whole window, which reads far more of them. These say who asks, or belong
+# to one stretch of the way.
+_NEVER_ASKED = frozenset((
+    "host", "authorization", "cookie", "origin", "referer", "connection", "keep-alive", "te", "trailer", "upgrade",
+    "transfer-encoding", "content-length", "expect", "forwarded", "proxy-authorization", "x-api-key", "x-real-ip",
+    "accept-encoding",
+))
+_NEVER_KEPT = frozenset((
+    "set-cookie", "connection", "keep-alive", "transfer-encoding", "upgrade", "trailer", "server", "date",
+    "www-authenticate", "vary",
+))
 
 
 class DeviceGate:
@@ -356,12 +369,18 @@ class DeviceGate:
             name = str(told.get("name") or "Phone").strip()[:60] or "Phone"
             model = str(told.get("model") or "")[:80]
             platform = str(told.get("platform") or "")[:40]
+            computer = told.get("kind") == "computer"
         except (ValueError, KeyError, TypeError):
             await answer.say(400, {"code": "bad_link"})
             return
         if len(nonce) != 16:
             await answer.say(400, {"code": "bad_link"})
             return
+        if computer and linking.level != access.ALL:
+            # The person over there said how much a phone may do. That is not a yes to everything.
+            await answer.say(409, {"code": "phone_code"})
+            return
+        level = linking.level if computer or linking.level != access.ALL else access.FULL
 
         made: list[dict] = []
 
@@ -369,7 +388,7 @@ class DeviceGate:
             key = box.new_key()
             device = devices.add(
                 subject = linking.subject, name = name, model = model, platform = platform,
-                level = linking.level, key = key,
+                level = level, key = key,
             )
             made.append(device)
             return {"id": device["id"], "key": pairing.b64(key), "level": device["level"]}
@@ -404,6 +423,7 @@ class DeviceGate:
 
 
 async def _run(app: Any, scope: dict, line: Line, asked: _Asked, answer: _Answer) -> None:
+    whole = scope["state"][DEVICE_STATE]["level"] == access.ALL
     started = False
     ended = False
 
@@ -415,7 +435,13 @@ async def _run(app: Any, scope: dict, line: Line, asked: _Asked, answer: _Answer
                 name.decode("latin-1").lower(): value.decode("latin-1")
                 for name, value in message.get("headers", [])
             }
-            kept = {name: sent[name] for name in _KEPT_HEADERS if name in sent}
+            if whole:
+                kept = {
+                    name: value for name, value in sent.items()
+                    if name not in _NEVER_KEPT and not name.startswith("access-control-")
+                }
+            else:
+                kept = {name: sent[name] for name in _KEPT_HEADERS if name in sent}
             await answer.start(message["status"], kept)
         elif message["type"] == "http.response.body":
             await answer.data(message.get("body", b""))
@@ -447,9 +473,16 @@ def _inner_scope(
         (b"host", b"127.0.0.1"),
         (b"authorization", f"Bearer {token}".encode("ascii")),
     ]
-    for name in _ASKED_HEADERS:
+    names = _ASKED_HEADERS
+    if device["level"] == access.ALL:
+        names = tuple(
+            name for name in asked
+            if name == name.lower() and _HEADER_NAME.fullmatch(name)
+            and name not in _NEVER_ASKED and not name.startswith(("x-forwarded-", "cf-", "sec-"))
+        )[:60]
+    for name in names:
         value = asked.get(name)
-        if isinstance(value, str) and len(value) <= 500 and value.isprintable():
+        if isinstance(value, str) and len(value) <= 4000 and value.isprintable():
             headers.append((name.encode("ascii"), value.encode("latin-1", "ignore")))
     from urllib.parse import unquote
 
