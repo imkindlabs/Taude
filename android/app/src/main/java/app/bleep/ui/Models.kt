@@ -3,7 +3,10 @@
 
 package app.bleep.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +35,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -48,6 +52,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -269,7 +274,7 @@ fun ModelsPage(app: Hub) {
         item("keys") {
             Group(Modifier.padding(top = 20.dp), title = "With an API key") {
                 keys.forEach { access ->
-                    Line(access.name, detail = if (access.models.size == 1) modelName(access.models[0].name.ifBlank { access.models[0].id }) else "${access.models.size} models", start = { Logo(connectionMaker(access.kind), access.name, size = 30.dp) }, onClick = { app.stage.open { AccessSheet(app, it, access.id) } })
+                    Line(access.name, detail = if (access.models.size == 1) modelName(access.models[0].name.ifBlank { access.models[0].id }) else "${access.models.size} models", start = { KeyLogo(access) }, onClick = { app.stage.open { AccessSheet(app, it, access.id) } })
                 }
                 Line("Add an API key", icon = Icons.Key, detail = if (keys.isEmpty()) "OpenRouter, Anthropic, OpenAI, Google, a server of your own and others" else null, onClick = { app.stage.open { AddKeySheet(app, it) } }, value = "")
             }
@@ -278,7 +283,8 @@ fun ModelsPage(app: Hub) {
             item("find") {
                 Column(Modifier.padding(top = 24.dp, bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
                     Words("Find models", Modifier.padding(start = 12.dp), Type.section, look.soft)
-                    Field(Finding.words, "Name, maker or a link", Modifier.fillMaxWidth(), icon = Icons.Search, fill = look.card, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
+                    // The keyboard leaves little room, so what is found moves up to be seen.
+                    Field(Finding.words, "Name, maker or a link", Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(2) } }, icon = Icons.Search, fill = look.card, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most used").forEach { (order, name) ->
                             Pick(name, Finding.order == order) { Finding.order = order }
@@ -351,7 +357,8 @@ fun loadingWords(fetch: Fetch, pace: Pace?): String {
         pace?.what == Pace.WIFI -> "Waits for Wi-Fi, ${Shelf.gigabytes(fetch.size - done)} to go"
         pace?.what == Pace.OFFLINE -> "No internet. It goes on by itself"
         pace?.what == Pace.CHECKING -> "Checking the file"
-        pace == null || pace.speed == 0L -> if (done > 0) "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}" else "Waits its turn, ${Shelf.gigabytes(fetch.size)}"
+        pace == null || pace.what == Pace.QUEUED -> if (done > 0) "Waits its turn, ${Shelf.gigabytes(fetch.size - done)} to go" else "Waits its turn, ${Shelf.gigabytes(fetch.size)}"
+        pace.speed == 0L -> if (done > 0) "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}" else "Starting, ${Shelf.gigabytes(fetch.size)}"
         else -> "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)} · ${lasting((fetch.size - done) / pace.speed)}"
     }
 }
@@ -453,9 +460,13 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
+    // Asked for once there is something to tell: that the model is ready. It comes in either way.
+    val tell = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { layer.close() }
+
     fun bring() {
         val chosen = size ?: return
-        layer.close()
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) tell.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else layer.close()
         phone.shelf.get(one, chosen, withEyes)
         if (phone.network.value == Net.COSTLY) app.stage.say("It waits for Wi-Fi", "Use mobile data") { phone.shelf.fetches.value.firstOrNull { it.repo == one.repo && it.label == chosen.label }?.let { phone.shelf.resume(it.id, anyNet = true) } }
         else app.stage.say("${modelName(one.name)} is on its way")
@@ -539,12 +550,12 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
 
 /** The mark of the one that is chosen. */
 @Composable
-private fun Dot(on: Boolean) = Box(Modifier.size(20.dp).boxed(if (on) look.blueFill else look.raised, if (on) look.blueFill else look.line, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)), Alignment.Center) {
+private fun Dot(on: Boolean) = Box(Modifier.size(20.dp).boxed(if (on) look.blueFill else look.raised, if (on) look.blueFill else look.line, RoundedCornerShape(6.dp)), Alignment.Center) {
     if (on) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 14.dp)
 }
 
 @Composable
-private fun Fact(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) = Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(look.card).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Fact(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) = Row(Modifier.clip(RoundedCornerShape(8.dp)).background(look.card).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
     if (icon != null) Sign(icon, Modifier.padding(end = 5.dp), look.soft, 14.dp)
     Words(text, style = Type.note, color = look.soft, lines = 1)
 }
@@ -675,19 +686,36 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
     }
 }
 
+/** The sign of a company, or a computer for a server of one's own. */
+@Composable
+private fun KeyLogo(access: Access) {
+    if (access.house != House.OWN) return Logo(connectionMaker(access.kind), access.name, size = 30.dp)
+    Box(Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
+}
+
+@Composable
+private fun RenameKey(app: Hub, layer: Layer, access: Access) {
+    val name = remember { TextFieldState(access.name) }
+    fun keep() = app.phone.keys.rename(access.id, name.text.toString())
+    Question(layer, "Rename", null, "Keep", { keep() }, enabled = name.text.isNotBlank()) {
+        Field(name, "Name", Modifier.padding(top = 14.dp).fillMaxWidth(), onDone = { if (name.text.isNotBlank()) { layer.close(); keep() } })
+    }
+}
+
 @Composable
 private fun AccessSheet(app: Hub, layer: Layer, id: String) {
     val access: Access = app.phone.keys.all.collectAsStateWithLifecycle().value.firstOrNull { it.id == id } ?: return LaunchedEffect(Unit) { layer.close() }
     var asking by remember { mutableStateOf(false) }
     Sheet(layer, access.name) {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
-            Line("Choose a model", detail = "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
+            Line("Choose a model", detail = if (access.models.size == 1) "There is one" else "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
             Line("Look for new models", detail = if (asking) "Asking ${access.name}" else "Last asked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
                 asking = true
                 app.act { try { app.phone.keys.refresh(id) } finally { asking = false } }
             })
-            Line("Remove this key", icon = Icons.Bin, color = look.warn, onClick = {
-                app.stage.open { Question(it, "Remove the key?", "Chats with its models stay, but can't go on without another model.", "Remove", { app.phone.keys.remove(id) }, warn = true) }
+            Line("Rename", icon = Icons.Pencil, value = "", onClick = { app.stage.open { RenameKey(app, it, access) } })
+            Line(if (access.house == House.OWN) "Remove this server" else "Remove this key", icon = Icons.Bin, color = look.warn, onClick = {
+                app.stage.open { Question(it, if (access.house == House.OWN) "Remove the server?" else "Remove the key?", "Chats with its models stay, but can't go on without another model.", "Remove", { app.phone.keys.remove(id) }, warn = true) }
             })
         }
         SheetEnd()
@@ -709,9 +737,11 @@ fun KeyedSheet(app: Hub, layer: Layer, place: Place, only: String? = null) {
         pickModel(app, place, model)
         if (!app.places.value.now.sameAs(place)) app.go(place)
     }
-    Sheet(layer, "Choose a model", full = true) {
-        Field(words, "Search ${some.size} models", Modifier.fillMaxWidth().padding(horizontal = 16.dp), icon = Icons.Search, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) {
+    // Hundreds need the whole screen and a search, three do not.
+    val many = remember(all, only) { all.count { it.id.startsWith(if (only == null) Here.BEHIND else "${Here.BEHIND}$only::") } } > 8
+    Sheet(layer, "Choose a model", full = many) {
+        if (many) Field(words, "Search ${some.size} models", Modifier.fillMaxWidth().padding(horizontal = 16.dp), icon = Icons.Search, options = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
+        LazyColumn(Modifier.weight(1f, fill = many), contentPadding = PaddingValues(vertical = 8.dp)) {
             some.groupBy { it.from.orEmpty() }.forEach { (from, models) ->
                 if (only == null) item("h-$from") { Heading(from) }
                 items(models, { it.id }, { "model" }) { model ->

@@ -82,8 +82,9 @@ data class Fetch(
 
 /** How far a download is. */
 @Immutable
-data class Pace(val done: Long = 0, val speed: Long = 0, val what: String = LOADING) {
+data class Pace(val done: Long = 0, val speed: Long = 0, val what: String = QUEUED) {
     companion object {
+        const val QUEUED = "queued"
         const val LOADING = "loading"
         const val CHECKING = "checking"
         const val OFFLINE = "offline"
@@ -166,6 +167,7 @@ class Shelf(
 
     fun pause(id: String) {
         change(id) { it.copy(paused = true, problem = null) }
+        note(id) { it.copy(speed = 0, what = Pace.QUEUED) }
         if (working == id) work?.cancel()
         else next()
     }
@@ -231,6 +233,7 @@ class Shelf(
         fun now() = shownFetches.value.firstOrNull { it.id == id } ?: throw CancellationException("dropped")
         val fetch = now()
         File(folder, fetch.into ?: id).mkdirs()
+        note(id) { it.copy(what = Pace.LOADING) }
         val left = fetch.size - here(fetch)
         if (free() < left + SPARE) throw IOException("Not enough space: it needs ${gigabytes(left + SPARE)}, and ${gigabytes(free())} are free.")
         for (piece in fetch.all) {

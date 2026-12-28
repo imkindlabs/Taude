@@ -121,8 +121,9 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
     /** Tries the key by asking for the models, and keeps it when that works. */
     suspend fun add(house: House, key: String, address: String = "", name: String = "", anthropic: Boolean = house.anthropic): Access {
         val base = if (house == House.OWN) place(address) else house.base
-        val title = name.trim().ifEmpty { if (house == House.OWN) base.toHttpUrlOrNull()!!.host else house.title }
         val before = shown.value.firstOrNull { it.base == base }
+        // A new key for the same place does not take away the name somebody gave it.
+        val title = name.trim().ifEmpty { before?.name ?: if (house == House.OWN) base.toHttpUrlOrNull()!!.host else house.title }
         val access = Access(before?.id ?: UUID.randomUUID().toString().take(8), house.kind, title, base, key.trim(), anthropic)
         val asked = access.copy(models = ask(access), asked = System.currentTimeMillis())
         if (asked.models.isEmpty()) throw IOException("$title works, but it offers no model to chat with.")
@@ -136,6 +137,12 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         val access = find(id) ?: return
         val models = ask(access)
         shown.update { all -> all.map { if (it.id == id) it.copy(models = models, asked = System.currentTimeMillis()) else it } }
+        keep()
+    }
+
+    fun rename(id: String, name: String) {
+        if (name.isBlank()) return
+        shown.update { all -> all.map { if (it.id == id) it.copy(name = name.trim()) else it } }
         keep()
     }
 
