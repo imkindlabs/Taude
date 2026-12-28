@@ -1995,7 +1995,9 @@ export function ComposerModelPicker({
   >(() => false);
   const smallScreen = useIsMobile();
   const closeOnPick = useRef(false);
-  closeOnPick.current = smallScreen;
+  // With the effort below the message box nothing is left to set here, so a pick is done, also of the
+  // model already in use.
+  closeOnPick.current = smallScreen || effortElsewhere;
   const source = useMemo(
     () =>
       rawSource

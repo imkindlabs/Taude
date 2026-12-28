@@ -283,6 +283,7 @@ const ITEM_SELECT = "menu.itemSelect";
 const RESULT_ROWS =
   '[role="menuitem"]:not([data-disabled])';
 const COMPOSER_SURFACE_SELECTOR = ".unsloth-composer-surface";
+const PLUS_SELECTOR = ".unsloth-composer-plus";
 
 /** Typing in the composer searches the open panel; a pick takes the query back out. */
 const PASTE_SKILL = /(?:^|\s)(:[a-z]{2})$/;
@@ -419,10 +420,13 @@ export function usePlusMenuSearch(
       event.preventDefault();
       requestAnimationFrame(focusInput);
     },
-    // The panel is not modal, so a click or focus back in the composer must not dismiss it.
-    onInteractOutside: (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest?.(COMPOSER_SURFACE_SELECTOR)) event.preventDefault();
+    // The caret goes back to the composer while the panel is open, so focus there must not dismiss it. A
+    // press does, as anywhere else, except on the + itself: that one closes it on its own.
+    onFocusOutside: (event: Event) => {
+      if ((event.target as HTMLElement | null)?.closest?.(COMPOSER_SURFACE_SELECTOR)) event.preventDefault();
+    },
+    onPointerDownOutside: (event: Event) => {
+      if ((event.target as HTMLElement | null)?.closest?.(PLUS_SELECTOR)) event.preventDefault();
     },
   };
 
