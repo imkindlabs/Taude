@@ -247,9 +247,7 @@ fun BleepScreen(app: Hub) {
     KeepTime()
 
     val linked = remote != null
-    val tabs = remember(settings.tabs, linked) {
-        if (linked) Tabs.usable(settings.tabs) else Tabs.ALONE
-    }
+    val tabs = remember(settings.tabs) { Tabs.usable(settings.tabs) }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         val fall = app.fallen.last ?: return@LaunchedEffect
@@ -417,6 +415,9 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
     val title = rememberSaveable(saver = Title.Saver) { Title() }
     val chosen = transition.targetState == EnterExitState.Visible
     if (chosen) SideEffect { frame.title = title }
+    // With another computer, or none, it is another page: that one begins at its top.
+    var whose by rememberSaveable { mutableStateOf(remote?.id) }
+    if (whose != remote?.id) SideEffect { whose = remote?.id; title.shrunk = 0f }
     var last by remember { mutableStateOf(name) }
     if (name != null) last = name
     val there = animateFloatAsState(if (name != null) 1f else 0f, spring(1f, 600f), label = "large")
@@ -450,7 +451,7 @@ private fun PageBody(app: Hub, place: Place, home: Home) {
         place.tab == Tabs.COMPUTER -> ComputerPage(app)
         place.tab == Tabs.MODELS -> ModelsPage(app)
         place.tab == Tabs.CHAT && nothingYet() -> FirstPage(app)
-        place.tab != Tabs.CHAT && !linked -> LinkPage(app)
+        place.tab != Tabs.CHAT && !linked -> NeedsComputer(app, place.tab)
         place.tab == Tabs.CODE -> CodePage(app, home, place)
         place.tab == Tabs.IMAGES -> ImagesPage(app)
         place.tab == Tabs.FILES -> FilesPage(app)
@@ -495,7 +496,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
 private fun largeName(app: Hub, place: Place, home: Home, linked: Boolean, computer: String): String? = when {
     place.kind == Place.SETTINGS -> settingsTitle(app, place.id) ?: "Settings"
     place.kind == Place.PROJECT -> home.projects.firstOrNull { it.id == place.id }?.name ?: place.title.ifBlank { "Project" }
-    place.kind != Place.START || place.tab == Tabs.CHAT || !linked && place.tab != Tabs.MODELS -> null
+    place.kind != Place.START || place.tab == Tabs.CHAT -> null
     // This page is about one computer, so it bears its name.
     place.tab == Tabs.COMPUTER -> computer.ifBlank { tabName(place.tab) }
     else -> tabName(place.tab)
@@ -730,7 +731,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
         place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(app, place.id))
         place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reachOf(place.id) == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
-        remote == null -> TwoLines(if (place.tab == Tabs.COMPUTER) "Computer" else "", null)
+        remote == null -> TwoLines(if (place.tab == Tabs.CHAT) "" else tabName(place.tab), null)
         // The next chat does not need the computer, so it does not matter how that one is.
         place.tab == Tabs.CHAT && sourceNow(place) === app.here -> {}
         place.tab == Tabs.FILES -> TwoLines("Files", if (reach == Reach.HERE) name else state)
@@ -889,10 +890,13 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     val scope = rememberCoroutineScope()
     val frame = LocalFrame.current
     val slot = constraints.maxWidth.toFloat() / tabs.size
+    // A page that is not in the bar lights nothing up in it.
+    val there = place.tab in tabs
     val chosen = tabs.indexOf(place.tab).coerceAtLeast(0)
     val box = remember { Animatable(chosen.toFloat()) }
     var held by remember { mutableStateOf(false) }
     val lift = animateFloatAsState(if (held) 1f else 0f, spring(0.8f, 600f), label = "lift")
+    val lit = animateFloatAsState(if (there || held) 1f else 0f, tween(140), label = "lit")
     val lifted by remember { derivedStateOf { lift.value > 0.02f } }
     LaunchedEffect(chosen, tabs.size, held) { if (!held) box.animateTo(chosen.toFloat(), spring(0.78f, 420f)) }
     val near by remember(tabs.size) { derivedStateOf { box.value.roundToInt().coerceIn(tabs.indices) } }
@@ -902,7 +906,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     }
     Box(
         Modifier.offset { IntOffset((box.value * slot + (slot - 68.dp.toPx()) / 2).roundToInt(), 0) }
-            .size(68.dp, 46.dp).clip(Box14).background(look.raised),
+            .graphicsLayer { alpha = lit.value }.size(68.dp, 46.dp).clip(Box14).background(look.raised),
     )
     Row(
         Modifier.fillMaxSize().pointerInput(tabs, slot) {
@@ -945,14 +949,14 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
             Box(
                 Modifier.weight(1f).fillMaxHeight().semantics {
                     role = Role.Tab
-                    selected = i == chosen
+                    selected = there && i == chosen
                     contentDescription = name
                     onClick { choose(i); true }
                 },
                 Alignment.Center,
             ) {
                 // The sign fills as the box arrives. While a finger slides along the bar, the name stands above it.
-                TabSign(tab) { (1f - abs(box.value - i)).coerceIn(0f, 1f) }
+                TabSign(tab) { (1f - abs(box.value - i)).coerceIn(0f, 1f) * lit.value }
                 if (i == near && lifted) Words(
                     name, Modifier.graphicsLayer {
                         translationX = (box.value - i) * slot

@@ -615,7 +615,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
                 section(day, list, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             }
             // A page that is not in the bar can still be found.
-            val hidden = if (linked) Tabs.ALL.filter { it !in tabs } else emptyList()
+            val hidden = (if (linked) Tabs.ALL else Tabs.ALONE).filter { it !in tabs }
             if (hidden.isNotEmpty()) {
                 item("s-more", "heading") { Heading("More") }
                 items(hidden, { "t-$it" }, { "tab" }) { tab ->

@@ -170,13 +170,12 @@ private fun LookPage(app: Hub, settings: Settings) {
 
 @Composable
 private fun TabsPage(app: Hub, settings: Settings) {
-    // Without a computer there are only three, and all of them are needed.
     val linked = app.remote.collectAsStateWithLifecycle().value != null
     val chosen = Tabs.usable(settings.tabs)
     val rest = Tabs.ALL.filter { it !in chosen }
     val feel = touch
     fun keep(tabs: List<String>) = app.set { it.copy(tabs = tabs) }
-    if (linked) Group(title = "In the bar", note = "At least two stay. Slide along the bar to go through them.", modifier = Modifier.animateContentSize()) {
+    Group(title = "In the bar", note = "At least two stay. Slide along the bar to go through them.", modifier = Modifier.animateContentSize()) {
         chosen.forEachIndexed { i, tab ->
             Line(tabName(tab), icon = tabIcon(tab), end = {
                 IconButton(Icons.ArrowUp, "Move ${tabName(tab)} forward", { feel.tick(); keep(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0, color = look.soft)
@@ -185,7 +184,7 @@ private fun TabsPage(app: Hub, settings: Settings) {
             })
         }
     }
-    if (linked && rest.isNotEmpty()) Group(title = "Not in the bar") {
+    if (rest.isNotEmpty()) Group(title = "Not in the bar") {
         rest.forEach { tab -> Line(tabName(tab), icon = tabIcon(tab), value = "", onClick = { feel.tick(); keep(chosen + tab) }, end = { Sign(Icons.Plus, color = look.blue) }) }
     }
     Group(title = "When Bleep starts") {

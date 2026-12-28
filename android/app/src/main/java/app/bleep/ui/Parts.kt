@@ -406,7 +406,7 @@ fun StateSquare(color: Color, breathing: Boolean = false, modifier: Modifier = M
 
 /** Turns while something is being worked on, a step at a time like a clock's hand. */
 @Composable
-fun Working(modifier: Modifier = Modifier, size: Dp = 18.dp) {
+fun Working(modifier: Modifier = Modifier, size: Dp = 18.dp, name: String = "Working") {
     val resting = still
     val step by androidx.compose.runtime.produceState(0, resting) {
         while (!resting) {
@@ -414,7 +414,7 @@ fun Working(modifier: Modifier = Modifier, size: Dp = 18.dp) {
             value = (value + 1) % 8
         }
     }
-    Sign(Icons.Loading, modifier.semantics { contentDescription = "Working" }.graphicsLayer { rotationZ = step * 45f }, look.soft, size)
+    Sign(Icons.Loading, modifier.semantics { if (name.isNotEmpty()) contentDescription = name }.graphicsLayer { rotationZ = step * 45f }, look.soft, size)
 }
 
 /** One slow breath shared by everything that breathes, so they breathe together. */

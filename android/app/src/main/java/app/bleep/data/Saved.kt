@@ -74,9 +74,11 @@ object Tabs {
     const val MODELS = "models"
 
     val ALL = listOf(CHAT, CODE, IMAGES, FILES, TASKS, MODELS, COMPUTER)
-    val DEFAULT = listOf(CHAT, CODE, IMAGES, COMPUTER)
 
-    /** What there is without a computer. */
+    /** The same with and without a computer: a tab that needs one says so, instead of coming and going. */
+    val DEFAULT = listOf(CHAT, CODE, IMAGES, MODELS, COMPUTER)
+
+    /** What does something on a phone alone. */
     val ALONE = listOf(CHAT, MODELS, COMPUTER)
     const val FEWEST = 2
 

@@ -16,6 +16,7 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,10 +55,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -70,7 +77,9 @@ import app.bleep.data.Reach
 import app.bleep.data.Remote
 import app.bleep.data.machine
 import app.bleep.line.LinkCode
+import app.bleep.line.NearComputer
 import app.bleep.line.NotLinked
+import app.bleep.line.NotLinkedNear
 import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import com.google.zxing.BarcodeFormat
@@ -82,6 +91,8 @@ import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -184,7 +195,7 @@ fun ComputerPage(app: Hub) {
             }
         }
         val here = models.models.filter { it.from == null }
-        if (here.isNotEmpty()) Group(title = "Models on it", note = if (source.mayAll) null else "This phone may not start models. You can allow it on the computer, under Settings, Phones.") {
+        if (here.isNotEmpty()) Group(title = "Models on it", note = if (source.mayAll) null else "This phone may not start models. You can allow it on the computer, in Settings, Linked devices.") {
             here.forEach { model ->
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
@@ -271,28 +282,51 @@ fun ComputersSheet(app: Hub, layer: Layer) {
 
 // --- The first minute ----------------------------------------------------------------------------------
 
-/** What stands where a computer is needed and none is linked. */
+/** The Computer page while none is linked. */
 @Composable
 fun LinkPage(app: Hub) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = under + 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Mascot("idle", 85.dp, restAfterMs = 20_000)
-        Words("Link your computer", Modifier.padding(top = 28.dp), Type.big, align = TextAlign.Center)
-        Words("Then its models, your projects and its tools are here too. This phone talks to it directly, sealed so that nobody in between can read along.", Modifier.padding(top = 10.dp).widthIn(max = 420.dp), Type.body, look.soft, align = TextAlign.Center)
-        Column(Modifier.padding(top = 28.dp).widthIn(max = 420.dp).fillMaxWidth(), Arrangement.spacedBy(14.dp)) {
-            listOf("Open Bleep on your computer", "Go to Settings, then Phones", "Show the code and scan it").forEachIndexed { i, step ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(look.raised), Alignment.Center) { Words("${i + 1}", style = Type.label) }
-                    Words(step, Modifier.padding(start = 14.dp), Type.row)
-                }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = under + 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Finding(app, Modifier.padding(top = 18.dp)) { way, near -> app.stage.open { LinkSheet(app, it, way, near) } }
+    }
+}
+
+/** How the two come together. */
+enum class LinkWay { NEAR, SCAN, TYPE }
+
+private fun platformName(platform: String) = when (platform) {
+    "windows" -> "Windows"
+    "mac" -> "Mac"
+    "linux" -> "Linux"
+    else -> null
+}
+
+/** Shows what to do on the computer, and the computer itself as soon as that is done. */
+@Composable
+private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, NearComputer?) -> Unit) = Column(modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    val around by remember { app.nearby.watch() }.collectAsStateWithLifecycle(null)
+    val known by app.computers.collectAsStateWithLifecycle()
+    WindowScene()
+    Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
+    Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Words("Connect your computer", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
+        Words("In Bleep on your computer, open Settings, then Linked devices, and let devices connect. It shows up here by itself.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
+        val found = around?.computers.orEmpty()
+        Column(Modifier.padding(top = 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
+            found.forEach { one ->
+                Line(
+                    one.name, detail = if (known.any { it.name == one.name && one.address in it.addresses }) "Linked already" else platformName(one.platform), icon = Icons.Computer,
+                    onClick = { onWay(LinkWay.NEAR, one) }, end = { Words("Connect", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) },
+                )
+            }
+            if (found.isEmpty()) Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (around?.network == false) Sign(Icons.WifiOff, color = look.soft, size = 18.dp) else Working(name = "")
+                Words(if (around?.network == false) "This phone is on no Wi-Fi. It has to be in the same one as your computer." else "Looking on this Wi-Fi", Modifier.padding(start = 14.dp), Type.small, look.soft)
             }
         }
-        Column(Modifier.padding(top = 32.dp).widthIn(max = 420.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            WideButton("Scan the code", { app.stage.open { LinkSheet(app, it) } }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Qr, height = 52.dp)
-            WideButton("Type it instead", { app.stage.open { LinkSheet(app, it, typing = true) } }, Modifier.fillMaxWidth(), icon = Icons.Key, height = 52.dp)
+        Row(Modifier.padding(top = 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            WideButton("Scan a code", { onWay(LinkWay.SCAN, null) }, Modifier.weight(1f), icon = Icons.Qr)
+            WideButton("Type a code", { onWay(LinkWay.TYPE, null) }, Modifier.weight(1f), icon = Icons.Key)
         }
     }
 }
@@ -302,11 +336,19 @@ private sealed interface Linking {
     /** The code came from a link somebody else made: whose computer it is has to be looked at first. */
     data class Sure(val code: LinkCode) : Linking
     data class Going(val words: String) : Linking
+    /** Both screens show [number]. [allowed] is what was said over there, [same] what was said here. */
+    data class Numbers(val name: String, val number: String = "", val allowed: Boolean = false, val same: Boolean = false) : Linking
     data class Failed(val words: String) : Linking
     data class Done(val name: String) : Linking
 }
 
-private fun whyNot(problem: Throwable): String = when (problem) {
+private fun whyNot(problem: Throwable, name: String = ""): String = when (problem) {
+    is NotLinkedNear -> when (problem.why) {
+        "refused" -> "$name said no."
+        "busy" -> "$name is linking with another device right now. Try again in a moment."
+        "wrong" -> "The two didn't agree on a key. Try again."
+        else -> "$name stopped answering. Is Linked devices still open there?"
+    }
     is NotReached -> "Your computer can't be reached. Is this phone on the same Wi-Fi, and is linking switched on there?"
     is NotLinked -> "That is not the code on the screen, or it has run out. Show a new one on your computer."
     is Refused -> problem.message ?: "Your computer turned it down."
@@ -314,36 +356,66 @@ private fun whyNot(problem: Throwable): String = when (problem) {
 }
 
 @Composable
-fun LinkSheet(app: Hub, layer: Layer, typing: Boolean = false, scanned: LinkCode? = null) {
-    var byHand by remember { mutableStateOf(typing) }
+fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearComputer? = null, scanned: LinkCode? = null) {
+    var way by remember { mutableStateOf(start) }
     var state by remember { mutableStateOf<Linking>(if (scanned != null) Linking.Sure(scanned) else Linking.No) }
+    var asking by remember { mutableStateOf<Job?>(null) }
+    var same by remember { mutableStateOf(CompletableDeferred<Unit>()) }
     val feel = touch
-    fun link(code: LinkCode) {
-        if (state is Linking.Going) return
-        state = Linking.Going("Reading the code")
-        app.scope.launch {
+    fun link(name: String, first: Linking, work: suspend () -> String): Job {
+        state = first
+        return app.scope.launch {
             state = try {
-                val computer = app.link(code) { words -> app.scope.launch { if (state is Linking.Going) state = Linking.Going(words) } }
+                val done = work()
                 feel.catch()
-                Linking.Done(computer.name)
+                Linking.Done(done)
             } catch (gone: CancellationException) {
                 throw gone
             } catch (problem: Exception) {
                 feel.no()
-                Linking.Failed(whyNot(problem))
+                Linking.Failed(whyNot(problem, name))
             }
         }
     }
+    fun link(code: LinkCode) {
+        if (state is Linking.Going) return
+        link(code.computer, Linking.Going("Reading the code")) { app.link(code) { words -> app.scope.launch { if (state is Linking.Going) state = Linking.Going(words) } }.name }
+    }
+    fun link(one: NearComputer) {
+        val word = CompletableDeferred<Unit>().also { same = it }
+        fun now(change: (Linking.Numbers) -> Linking.Numbers) = app.scope.launch { (state as? Linking.Numbers)?.let { state = change(it) } }
+        asking = link(one.name, Linking.Numbers(one.name)) {
+            app.link(one, { number -> now { it.copy(number = number) } }, { now { it.copy(allowed = true) } }, word).name
+        }
+    }
+    fun stop() {
+        asking?.cancel()
+        state = Linking.No
+    }
+    LaunchedEffect(Unit) { if (near != null) link(near) }
+    // Whoever walks away has not said yes.
+    DisposableEffect(Unit) { onDispose { if (state is Linking.Numbers) asking?.cancel() } }
     LaunchedEffect(state) {
         if (state is Linking.Done) {
             delay(1400)
             layer.close()
         }
     }
-    Sheet(layer, if (scanned != null) "Link a computer" else if (byHand) "Type the code" else "Scan the code", full = true) {
-        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    val title = when {
+        scanned != null || state !is Linking.No -> "Connect a computer"
+        way == LinkWay.TYPE -> "Type the code"
+        way == LinkWay.SCAN -> "Scan the code"
+        else -> "Connect a computer"
+    }
+    Sheet(layer, title, full = true) {
+        if (state == Linking.No && way == LinkWay.NEAR) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Finding(app) { next, one -> if (one != null) link(one) else way = next }
+            }
+        } else Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             when (val now = state) {
                 is Linking.Going -> Told("load", now.words, "Your computer and this phone agree on a key only they know.")
+                is Linking.Numbers -> Numbers(now, { state = now.copy(same = true); same.complete(Unit) }, ::stop)
                 is Linking.Done -> Told("done", "Linked with ${now.name}", "Your chats are on their way.")
                 is Linking.Failed -> {
                     Told("error", "Not linked", now.words)
@@ -354,12 +426,41 @@ fun LinkSheet(app: Hub, layer: Layer, typing: Boolean = false, scanned: LinkCode
                     WideButton("Link", { link(now.code) }, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN)
                     WideButton("Cancel", { layer.close() }, Modifier.padding(top = 8.dp).fillMaxWidth())
                 }
-                Linking.No -> if (byHand) ByHand { link(it) } else Scanner { link(it) }
+                Linking.No -> if (way == LinkWay.TYPE) ByHand { link(it) } else Scanner { link(it) }
             }
-            if (state == Linking.No) WideButton(if (byHand) "Scan it instead" else "Type it instead", { byHand = !byHand }, Modifier.padding(top = 12.dp).fillMaxWidth(), icon = if (byHand) Icons.Qr else Icons.Key)
+            if (state == Linking.No) Row(Modifier.padding(top = 12.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                WideButton("Look nearby", { way = LinkWay.NEAR }, Modifier.weight(1f), icon = Icons.Wifi)
+                WideButton(if (way == LinkWay.TYPE) "Scan it" else "Type it", { way = if (way == LinkWay.TYPE) LinkWay.SCAN else LinkWay.TYPE }, Modifier.weight(1f), icon = if (way == LinkWay.TYPE) Icons.Qr else Icons.Key)
+            }
         }
         SheetEnd()
     }
+}
+
+/** The number both screens show. Somebody in between could pass on the words, but not make these match. */
+@Composable
+private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit) {
+    Mascot("plug", 85.dp, Modifier.padding(top = 36.dp))
+    if (now.number.isEmpty()) {
+        Words("Asking ${now.name}", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
+    } else {
+        Words(
+            "${now.number.take(3)} ${now.number.drop(3)}",
+            Modifier.padding(top = 26.dp).semantics { contentDescription = now.number.toList().joinToString(" "); liveRegion = LiveRegionMode.Polite },
+            Type.big.copy(fontSize = Type.big.fontSize * 1.6f, lineHeight = Type.big.lineHeight * 1.5f, fontFeatureSettings = "tnum", letterSpacing = 0.06.em), align = TextAlign.Center,
+        )
+        Words("Does ${now.name} show the same number?", Modifier.padding(top = 14.dp), Type.head, align = TextAlign.Center)
+        Words(
+            when {
+                now.same -> "Now press Allow on ${now.name}."
+                now.allowed -> "${now.name} said yes. If the numbers are the same, go on."
+                else -> "If it doesn't, somebody else may be in between. Then press Cancel."
+            },
+            Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center,
+        )
+        WideButton(if (now.same) "Waiting for ${now.name}" else "It's the same", onSame, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN, enabled = !now.same)
+    }
+    WideButton("Cancel", onStop, Modifier.padding(top = 8.dp).fillMaxWidth())
 }
 
 @Composable
@@ -448,7 +549,7 @@ private fun Scanner(onCode: (LinkCode) -> Unit) {
             Words(if (refused) "Bleep may not use the camera. You can type the code instead." else "The camera is only used to read the code.", Modifier.padding(top = 12.dp), Type.small, look.soft, align = TextAlign.Center)
         }
     }
-    Words(if (wrong) "That is a different kind of code. Use the one in Bleep on your computer." else "On your computer: Settings, then Phones, then Show code.", Modifier.padding(vertical = 14.dp), Type.small, if (wrong) look.warn else look.soft, align = TextAlign.Center)
+    Words(if (wrong) "That is a different kind of code. Use the one in Bleep on your computer." else "On your computer: Settings, then Linked devices, then Show a code.", Modifier.padding(vertical = 14.dp), Type.small, if (wrong) look.warn else look.soft, align = TextAlign.Center)
 }
 
 /** Four corners to aim with. */
