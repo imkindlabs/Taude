@@ -267,3 +267,124 @@ def test_a_key_with_and_without_padding_is_read():
     assert computers_db.key_of(row["id"]) == key
     assert row["addresses"] == ["http://b", "http://a"]
     assert base64.urlsafe_b64encode(key).decode().endswith("=")
+
+
+# --- Finding one nearby --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def two(study, monkeypatch):
+    """Ourselves, and the other computer with its window open too."""
+    from core.computers import near as module
+
+    port = int(study.rsplit(":", 1)[1])
+    monkeypatch.setattr(module, "_CALL_SECONDS", 0.2)
+    # Tests that run at the same time must not hear each other.
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as free:
+        free.bind(("", 0))
+        monkeypatch.setattr(module, "CALL_PORT", free.getsockname()[1])
+    there, here = module.near, module.Near()
+    calling = {"addresses": lambda: ["127.0.0.1"]}
+    there.open(name = "Study", platform = "linux", door = lambda: port, **calling)
+    here.open(name = "Desk\n", platform = "windows", door = lambda: 1, **calling)
+    yield here, there
+    here.close()
+    there.close()
+
+
+async def _until(what, seconds = 8.0):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if found := what():
+            return found
+        await asyncio.sleep(0.03)
+    raise AssertionError("it never came")
+
+
+def test_two_windows_find_each_other_and_link_by_the_same_number(two):
+    here, there = two
+
+    async def go():
+        [found] = await _until(lambda: here.state()["found"])
+        assert (found["name"], found["platform"]) == ("Study", "linux")
+        assert [one["name"] for one in await _until(lambda: there.state()["found"])] == ["Desk"]
+        await here.ask(found["id"], routes.keep)
+        guest = await _until(lambda: there.state()["guest"])
+        host = await _until(lambda: here.state()["host"]["number"] and here.state()["host"])
+        assert guest["number"] == host["number"] and len(host["number"]) == 6
+        assert (guest["name"], guest["kind"], guest["state"]) == ("Desk", "computer", "shown")
+        there.allow(guest["session"], "watch", "bleep")
+        await _until(lambda: here.state()["host"]["state"] == "allowed")
+        # Not kept before both people said yes.
+        assert computers_db.list_all() == []
+        here.same(True)
+        done = await _until(lambda: here.state()["host"]["state"] == "done" and here.state()["host"])
+        computer = await line.get(done["computer"])
+        assert computer.name == "Study" and await computer.hello()
+        [device] = devices.list_all()
+        # A computer gets everything or nothing.
+        assert (device["name"], device["level"], device["id"]) == ("Desk", "all", computer.id)
+
+    asyncio.run(go())
+    there.close()
+    assert len(devices.list_all()) == 1
+
+
+def test_a_no_on_either_side_leaves_nothing(two):
+    here, there = two
+
+    async def asked():
+        [found] = await _until(lambda: here.state()["found"])
+        await here.ask(found["id"], routes.keep)
+        return await _until(lambda: there.state()["guest"])
+
+    async def go():
+        guest = await asked()
+        there.allow(guest["session"], None, "bleep")
+        await _until(lambda: here.state()["host"]["state"] == "refused")
+        await _until(lambda: there.state()["guest"] is None)
+        guest = await asked()
+        there.allow(guest["session"], "all", "bleep")
+        assert len(devices.list_all()) == 1
+        here.same(False)
+        await _until(lambda: not devices.list_all())
+
+    asyncio.run(go())
+    assert computers_db.list_all() == []
+
+
+def test_somebody_in_between_cannot_make_the_numbers_match(two):
+    from core.computers.near import NearError, _Secret
+
+    _, there = two
+    mine, other = _Secret(), _Secret()
+    said = there.answer({"do": "ask", "commit": mine.commit.hex(), "name": "X"}, dict)
+    with pytest.raises(NearError, match = "wrong"):
+        there.answer({"do": "show", "session": said["session"], "pub": other.pub.hex(), "nonce": other.nonce.hex()}, dict)
+    assert there.state()["guest"] is None
+    said = there.answer({"do": "ask", "commit": mine.commit.hex(), "name": "X"}, dict)
+    there.answer({"do": "show", "session": said["session"], "pub": mine.pub.hex(), "nonce": mine.nonce.hex()}, dict)
+    with pytest.raises(NearError, match = "busy"):
+        there.answer({"do": "ask", "commit": other.commit.hex()}, dict)
+    with pytest.raises(NearError, match = "wrong"):
+        there.answer({"do": "wait", "session": said["session"], "proof": "00"}, dict)
+    with pytest.raises(NearError, match = "gone"):
+        there.answer({"do": "wait", "session": "00", "proof": "00"}, dict)
+
+
+def test_nobody_answers_while_the_window_is_shut(study):
+    async def go():
+        async with httpx.AsyncClient() as anyone:
+            assert (await anyone.post(study + "/b/near", json = {"do": "ask", "commit": "00" * 32})).status_code == 404
+
+    asyncio.run(go())
+
+
+def test_the_window_that_nobody_looks_at_shuts(two, monkeypatch):
+    from core.computers import near as module
+
+    here, _ = two
+    shut = threading.Event()
+    here._closed = shut.set
+    here._seen_at = time.monotonic() - module._LEFT_SECONDS - 1
+    assert shut.wait(5) and not here.is_open()

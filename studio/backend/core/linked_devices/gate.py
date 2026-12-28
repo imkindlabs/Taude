@@ -285,6 +285,9 @@ class DeviceGate:
                 await receive()
                 await send({"type": "websocket.close", "code": 1000})
             return
+        if scope["method"] == "POST" and scope["path"] == "/b/near" and self.route == "wifi":
+            await _near(receive, send)
+            return
         if scope["method"] != "POST" or scope["path"] != PATH:
             await _nothing(send)
             return
@@ -501,6 +504,40 @@ def _inner_scope(
         "server": ("127.0.0.1", 0),
         "state": {**outer.get("state", {}), DEVICE_STATE: device},
     }
+
+
+async def _near(receive: Receive, send: Send) -> None:
+    """Open words, and only while the person here has the window open that finds others."""
+    from core.computers.near import NearError, near
+    from core.linked_devices import link
+
+    if not near.is_open():
+        await asyncio.sleep(_WRONG_PAUSE_SECONDS)
+        await _nothing(send)
+        return
+    held = bytearray()
+    while True:
+        message = await receive()
+        if message["type"] == "http.disconnect":
+            return
+        held += message.get("body", b"")
+        if len(held) > 4096:
+            await _nothing(send)
+            return
+        if not message.get("more_body"):
+            break
+    try:
+        said = await asyncio.to_thread(near.answer, json.loads(bytes(held)), link.told_to_device)
+    except NearError as problem:
+        said = {"error": str(problem)}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        said = {"error": "bad"}
+    body = json.dumps(said).encode()
+    await send({
+        "type": "http.response.start", "status": 200,
+        "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+    })
+    await send({"type": "http.response.body", "body": body})
 
 
 async def _nothing(send: Send) -> None:

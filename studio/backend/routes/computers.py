@@ -8,15 +8,16 @@ from __future__ import annotations
 
 import asyncio
 import re
-from typing import Annotated, Any, AsyncIterator, Optional
+from typing import Annotated, Any, AsyncIterator, Literal, Optional
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from starlette.requests import ClientDisconnect
 
 from core.computers import line
+from core.computers.near import NearError, near
 from core.linked_devices import link as own
 from loggers import get_logger
 from routes.linked_devices import _owner_at_the_computer
@@ -45,6 +46,102 @@ def _shown(row: dict, state: Optional[str] = None) -> dict:
 async def computers(_owner: str = Depends(_owner_at_the_computer)) -> dict:
     rows = await asyncio.to_thread(computers_db.list_all)
     return {"name": await asyncio.to_thread(own.computer_name), "computers": [_shown(row) for row in rows]}
+
+
+# --- Finding one nearby --------------------------------------------------------------------------
+
+
+def _near_doors(app: Any) -> dict:
+    """Being found needs the door open. It closes again with the window, unless somebody came in."""
+
+    def door() -> Optional[int]:
+        return own.status()["wifi"]["port"]
+
+    def closed() -> None:
+        if not own.saved()["on"]:
+            own.stop()
+
+    def addresses() -> list[str]:
+        from lan_access import detect_lan_addresses
+
+        return detect_lan_addresses()
+
+    return {"door": door, "closed": closed, "addresses": addresses}
+
+
+@router.get("/near")
+async def near_state(request: Request, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    """Asked every second while the window is open. The first time opens it."""
+
+    def look() -> dict:
+        if near.is_open():
+            near.seen()
+        else:
+            own.start(request.app)
+            near.open(name = own.computer_name(), platform = own.platform_name(), **_near_doors(request.app))
+        return {**near.state(), "name": own.computer_name(), "problem": own.status()["wifi"]["error"]}
+
+    return await asyncio.to_thread(look)
+
+
+@router.delete("/near", status_code = 204)
+async def near_close(_owner: str = Depends(_owner_at_the_computer)) -> Response:
+    await asyncio.to_thread(near.close)
+    return Response(status_code = 204)
+
+
+class AskRequest(_Body):
+    id: Id
+
+
+@router.post("/near/ask")
+async def near_ask(body: AskRequest, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    try:
+        await near.ask(body.id, keep)
+    except NearError as problem:
+        raise HTTPException(status_code = 409, detail = str(problem)) from None
+    return near.state()
+
+
+class SameRequest(_Body):
+    same: StrictBool
+
+
+@router.post("/near/same")
+async def near_same(body: SameRequest, _owner: str = Depends(_owner_at_the_computer)) -> dict:
+    try:
+        near.same(body.same)
+    except NearError as problem:
+        raise HTTPException(status_code = 409, detail = str(problem)) from None
+    return near.state()
+
+
+class AllowRequest(_Body):
+    session: Annotated[str, Field(max_length = 64)]
+    allow: StrictBool
+    level: Literal["watch", "chat", "full"] = "chat"
+
+
+@router.post("/near/allow")
+async def near_allow(
+    body: AllowRequest, request: Request, owner: str = Depends(_owner_at_the_computer)
+) -> dict:
+    """Let somebody in who asks. From now on this computer can be reached, also after a restart."""
+
+    def allow() -> dict:
+        near.allow(body.session, body.level if body.allow else None, owner)
+        if body.allow:
+            own.turn(request.app, on = True)
+            logger.info("computers.allowed subject=%s", owner)
+        return near.state()
+
+    try:
+        return await asyncio.to_thread(allow)
+    except NearError as problem:
+        raise HTTPException(status_code = 409, detail = str(problem)) from None
+
+
+# --- One of them ---------------------------------------------------------------------------------
 
 
 async def _state(computer_id: str) -> str:
