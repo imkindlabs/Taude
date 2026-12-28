@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import hashlib
 import json
 import math
@@ -24,6 +25,7 @@ import sqlite3
 import stat
 import threading
 import time
+import unicodedata
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
@@ -3337,8 +3339,16 @@ def decode_sidebar_cursor(cursor: str, sort: str) -> dict:
     return payload
 
 
-def _compare_any_case(a: str, b: str) -> int:
-    first, second = a.casefold(), b.casefold()
+@functools.lru_cache(maxsize = 4096)
+def _name_order(name: str) -> tuple:
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if not unicodedata.combining(c))
+    # Every other part is a number, so the two kinds are never compared with each other.
+    return tuple(int(part) if i % 2 else part for i, part in enumerate(re.split(r"([0-9]{1,15})", plain)))
+
+
+def _compare_names(a: str, b: str) -> int:
+    """As people sort names: big and small letters and accents count the same, 2 stands before 10."""
+    first, second = _name_order(a), _name_order(b)
     return (first > second) - (first < second)
 
 
@@ -3479,8 +3489,8 @@ def list_chat_sidebar_rows(
             "updated-reversed": "updated_at ASC, lead_created_at ASC, lead_rowid DESC",
             "created": "created_at DESC, lead_rowid DESC",
             "created-reversed": "created_at ASC, lead_rowid ASC",
-            "name": "title COLLATE any_case ASC, updated_at DESC, lead_rowid ASC",
-            "name-reversed": "title COLLATE any_case DESC, updated_at DESC, lead_rowid ASC",
+            "name": "title COLLATE names ASC, updated_at DESC, lead_rowid ASC",
+            "name-reversed": "title COLLATE names DESC, updated_at DESC, lead_rowid ASC",
         }[order]
         page_sql = (
             f"{base} SELECT *, COUNT(*) OVER () AS total FROM eligible "
@@ -3491,8 +3501,7 @@ def list_chat_sidebar_rows(
     conn = get_connection()
     try:
         if sort == "name":
-            # SQLite's own NOCASE knows only A to Z.
-            conn.create_collation("any_case", _compare_any_case)
+            conn.create_collation("names", _compare_names)
         conn.execute("BEGIN")
         page = conn.execute(page_sql, page_values).fetchall()
         if page:

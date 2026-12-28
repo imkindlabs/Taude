@@ -357,13 +357,20 @@ def test_every_order_pages_without_a_gap_or_a_double(client):
         ("updated", True): "debca",
         ("created", False): "ebdca",
         ("created", True): "acdbe",
-        # Big and small letters count the same, also beyond A to Z.
-        ("name", False): "baecd",
-        ("name", True): "cdeab",
+        # Big and small letters and accents count the same.
+        ("name", False): "cbdae",
+        ("name", True): "eacbd",
     }
     for (sort, reverse), ids in expected.items():
         for page in (1, 2, 10):
             assert "".join(_all_ids(client, page, sort = sort, reverse = reverse)) == ids, (sort, reverse, page)
+
+
+def test_numbers_in_names_count_as_numbers(client):
+    _insert_threads(
+        [{"id": t, "title": t, "created_at": 1} for t in ("Chat 10", "chat 2", "Chat", "7 days", "b")]
+    )
+    assert _all_ids(client, 2, sort = "name") == ["7 days", "b", "Chat", "chat 2", "Chat 10"]
 
 
 def test_a_cursor_belongs_to_one_direction(client):
