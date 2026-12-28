@@ -375,6 +375,8 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val reach = reachNow()
     if (all.isEmpty()) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
         when {
+            // Why nothing is here comes before what could be here.
+            reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty() -> Box(Modifier.padding(16.dp)) { AwayNote(app) }
             archivedShown -> Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
             home.projects.none { it.code } -> Empty(Icons.FolderOpen, "No project yet", "Open a folder in Bleep on your computer. Then you can start work in it from here.")
             else -> Empty(Icons.Code, "Nothing here yet", "Write below what should be done. The work happens on your computer and goes on when you put the phone away.")
@@ -383,7 +385,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val groups: List<Pair<String, List<Chat>>> = remember(all, settings.group, archivedShown, names) { grouped(all, if (inside && settings.group == "project") "date" else settings.group, names) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
         if (!inside && !archivedShown) item("computer") { ComputerRow(app) }
-        if (reach == Reach.AWAY || reach == Reach.UNLINKED) item("away") { AwayNote(app) }
+        if (reach != Reach.HERE && reach != Reach.LOOKING) item("away") { AwayNote(app) }
         if (archivedShown) item("archived") { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Words("Archived", Modifier.weight(1f), Type.head); Tap("Back to all") { archivedShown = false } } }
         groups.forEach { (name, rows) ->
             item("h-$name", "heading") { Heading(name, Modifier.animateItem()) }
@@ -458,6 +460,15 @@ fun AwayNote(app: Hub) {
         Words("${computer.name} no longer knows this phone", style = Type.label, color = look.warn)
         Words("The link was removed there. What this phone has kept can still be read.", Modifier.padding(top = 4.dp), Type.small)
         WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
+    }
+    if (reach == Reach.REFUSED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(14.dp)) {
+        Words("${computer.name} answers, but doesn't let this phone in", style = Type.label)
+        val said = troubleNow()
+        Words((if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Bleep there often helps. Until then this phone asks again by itself.", Modifier.padding(top = 4.dp), Type.small, look.soft)
+        Row(Modifier.padding(top = 8.dp)) {
+            Tap("Try again") { app.nudge() }
+            remote?.let { source -> Tap("Remove the link") { askUnlink(app, source) } }
+        }
     }
     if (reach != Reach.AWAY) return
     Row(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {

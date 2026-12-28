@@ -307,7 +307,7 @@ private fun SiteHeader(app: Hub, layer: Layer, site: Site, web: WebView, page: L
 
 @Composable
 private fun SiteGone(app: Hub, chat: Place?, page: LocalPage, known: List<Website>?, onAgain: () -> Unit) = Box(Modifier.fillMaxSize(), Alignment.Center) {
-    val away = reachNow() == Reach.AWAY
+    val away = reachNow().let { it == Reach.AWAY || it == Reach.REFUSED }
     val runs = known?.any { it.port == page.port } == true
     Empty(
         Icons.Globe, if (away) "Your computer can't be reached" else if (runs) "It did not answer" else "The website is not running",

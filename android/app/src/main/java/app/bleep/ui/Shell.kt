@@ -93,6 +93,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -110,6 +111,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.bleep.Fallen
 import app.bleep.Hub
 import app.bleep.data.Here
 import app.bleep.data.Home
@@ -163,6 +165,13 @@ fun homeNow(): Home = hub.home.collectAsStateWithLifecycle().value
 fun reachNow(): Reach {
     val remote by hub.remote.collectAsStateWithLifecycle()
     return (remote?.reach ?: AWAY).collectAsStateWithLifecycle().value
+}
+
+/** What the computer in use says when it answers and still does not let this phone in. */
+@Composable
+fun troubleNow(): String {
+    val remote by hub.remote.collectAsStateWithLifecycle()
+    return remote?.trouble?.collectAsStateWithLifecycle()?.value.orEmpty()
 }
 
 /** The same for wherever the chat [thread] lives. */
@@ -219,6 +228,13 @@ fun BleepScreen(app: Hub) {
     val linked = remote != null
     val tabs = remember(settings.tabs, linked) {
         if (linked) Tabs.usable(settings.tabs) else Tabs.ALONE
+    }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        val fall = app.fallen.last ?: return@LaunchedEffect
+        app.stage.say("Bleep closed by itself. Sorry.", "Copy why") { copyText(context, Fallen.report(fall)) }
+        delay(Fallen.SOON_MS)
+        app.fallen.forget()
     }
     val arrivals by app.arrivals.collectAsStateWithLifecycle()
     LaunchedEffect(arrivals) { if (frame.menu.open) frame.menu.set(false) }
@@ -615,6 +631,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
         Reach.LOOKING -> "Connecting"
         Reach.HERE -> model?.name?.let { "${modelName(it)} is running" } ?: model?.id?.let { "${modelName(it)} is running" } ?: "Connected"
         Reach.AWAY -> "Can't be reached"
+        Reach.REFUSED -> "Doesn't let this phone in"
         Reach.UNLINKED -> "No longer linked"
     }
     val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }
@@ -637,7 +654,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
 @Composable
 fun reachColor(reach: Reach) = when (reach) {
     Reach.HERE -> look.green
-    Reach.LOOKING -> look.amber
+    Reach.LOOKING, Reach.REFUSED -> look.amber
     else -> look.faint
 }
 

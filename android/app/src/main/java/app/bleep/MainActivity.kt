@@ -32,6 +32,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.line.LinkCode
 import app.bleep.ui.BleepScreen
+import app.bleep.ui.FallenPage
 import app.bleep.ui.LinkSheet
 import app.bleep.ui.LocalHub
 import app.bleep.ui.Look
@@ -77,7 +78,8 @@ class MainActivity : FragmentActivity() {
                                 WideButton("Unlock", ::unlock)
                             }
                         }
-                    } else Staged(hub.stage) { BleepScreen(hub) }
+                    } else if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub)
+                    else Staged(hub.stage) { BleepScreen(hub) }
                 }
             }
         }

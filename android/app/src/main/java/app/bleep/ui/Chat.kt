@@ -303,6 +303,7 @@ private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boole
                 WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
             }
             loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "Your computer no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
+            loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "Your computer doesn't let this phone in", troubleNow().ifBlank { "Updating Bleep there often helps." }) { WideButton("Try again", { app.nudge() }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
         }
@@ -483,7 +484,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
 @Composable
 fun NowLine(bit: Bit.Now, reach: Reach) {
     when (reach) {
-        Reach.AWAY -> return Waiting()
+        Reach.AWAY, Reach.REFUSED -> return Waiting()
         Reach.UNLINKED -> return
         else -> {}
     }

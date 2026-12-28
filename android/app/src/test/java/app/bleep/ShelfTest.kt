@@ -55,6 +55,7 @@ class Memory : Store {
         if (secret) sealed += name
     }
     override fun delete(name: String) { all.remove(name) }
+    override fun deleteAll(prefix: String) { all.keys.removeIf { it.startsWith(prefix) } }
 }
 
 class ShelfTest {

@@ -144,6 +144,7 @@ fun ComputerPage(app: Hub) {
                             load != null -> "Starting ${modelName(load.name.ifBlank { load.id })}"
                             running?.id != null -> modelName(running.name ?: running.id)
                             reach == Reach.LOOKING -> "Connecting"
+                            reach == Reach.REFUSED -> "Doesn't let this phone in"
                             reach != Reach.HERE -> "Can't be reached"
                             own != null -> (if (own.state == "starting") "Starting " else "") + modelName(own.name)
                             else -> "No model is running"
@@ -218,7 +219,7 @@ private fun ConnectionList(title: String, models: List<Model>) {
     }
 }
 
-private fun askUnlink(app: Hub, source: Remote) = app.stage.open {
+fun askUnlink(app: Hub, source: Remote) = app.stage.open {
     Question(
         it, "Remove the link to ${source.computer.value.name}?", "Your chats stay on the computer. What this phone kept of them is deleted here.", "Remove",
         { app.act { app.forget(source.computer.value, tellIt = true) } }, warn = true,

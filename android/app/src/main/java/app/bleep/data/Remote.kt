@@ -35,8 +35,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** Whether the computer answers. */
-enum class Reach { LOOKING, HERE, AWAY, UNLINKED }
+/** Whether the computer answers. [REFUSED] means that it does, and that the answer is no. */
+enum class Reach { LOOKING, HERE, AWAY, REFUSED, UNLINKED }
 
 /**
  * One linked computer: its chats, live, and everything the phone can ask of it. What was seen last stays
@@ -44,7 +44,7 @@ enum class Reach { LOOKING, HERE, AWAY, UNLINKED }
  */
 class Remote(
     computer: Computer,
-    private val files: Files,
+    private val files: Store,
     /** Counts up when the phone's network changes or the app comes to the front: a good moment to try again. */
     private val nudges: StateFlow<Int>,
     /** Whether somebody is looking: then a lost line is noticed and mended in seconds, and otherwise the phone may sleep. */
@@ -58,11 +58,15 @@ class Remote(
 
     val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses)
 
-    private val shownHome = MutableStateFlow(files.read<Home>("home-$id") ?: Home())
+    private val shownHome = MutableStateFlow(files.get<Home>("home-$id") ?: Home())
     override val home = shownHome.asStateFlow()
 
     private val shownReach = MutableStateFlow(Reach.LOOKING)
     override val reach = shownReach.asStateFlow()
+
+    /** What the computer says when it answers and still does not let this phone in. */
+    private val shownTrouble = MutableStateFlow("")
+    val trouble = shownTrouble.asStateFlow()
 
     /** Counts up each time a lost line works again. */
     private val mended = MutableStateFlow(0)
@@ -70,16 +74,16 @@ class Remote(
     private val shownMe = MutableStateFlow<Me?>(null)
     val me = shownMe.asStateFlow()
 
-    private val shownModels = MutableStateFlow(files.read<Models>("models-$id") ?: Models())
+    private val shownModels = MutableStateFlow(files.get<Models>("models-$id") ?: Models())
     override val models = shownModels.asStateFlow()
 
     /** How the computer did when it was last asked. It keeps the place on the page until new values come. */
-    var lastMachine: Machine? = files.read<Machine>("machine-$id")
+    var lastMachine: Machine? = files.get<Machine>("machine-$id")
         private set
 
     fun keepMachine(now: Machine) {
         lastMachine = now
-        files.write("machine-$id", now)
+        files.put("machine-$id", now)
     }
 
     private val talks = object : LinkedHashMap<String, MutableStateFlow<Talk>>(16, 0.75f, true) {
@@ -124,18 +128,18 @@ class Remote(
         }
     }
 
-    fun keepHome() = files.write("home-$id", shownHome.value)
+    fun keepHome() = files.put("home-$id", shownHome.value)
 
     override fun talk(thread: String): StateFlow<Talk> = talkState(thread).asStateFlow()
 
     private fun talkState(thread: String): MutableStateFlow<Talk> = synchronized(talks) {
-        talks.getOrPut(thread) { MutableStateFlow((if (Place.isPrivate(thread)) null else files.read<SavedTalk>("talk-$id-$thread")?.talk()) ?: Talk()) }
+        talks.getOrPut(thread) { MutableStateFlow((if (Place.isPrivate(thread)) null else files.get<SavedTalk>("talk-$id-$thread")?.talk()) ?: Talk()) }
     }
 
     override suspend fun watchTalk(thread: String) {
         val talk = talkState(thread)
         try {
-            keepAsking("chat", until = { talk.value.deleted }) { heard ->
+            keepAsking("chat", until = { talk.value.deleted }, ends = { it.status == 404 }) { heard ->
                 line.follow("/api/linked/threads/${thread.inPath()}/live", beat()).collect { text ->
                     heard()
                     talk.value = talk.value.take(text)
@@ -146,15 +150,20 @@ class Remote(
         } finally {
             val now = talk.value
             if (now.deleted) files.delete("talk-$id-$thread")
-            else if (now.head != null && !Place.isPrivate(thread)) runCatching { files.write("talk-$id-$thread", SavedTalk(now)) }
+            else if (now.head != null && !Place.isPrivate(thread)) runCatching { files.put("talk-$id-$thread", SavedTalk(now)) }
         }
     }
 
     private fun beat() = if (inFront()) 4 else 15
 
-    private suspend fun keepAsking(what: String, until: () -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit) = withContext(Dispatchers.Default) {
+    /** [ends] says which no is final. After any other the computer is asked again, more and more seldom. */
+    private suspend fun keepAsking(
+        what: String, until: () -> Boolean = { false }, ends: (Refused) -> Boolean = { false }, follow: suspend (heard: () -> Unit) -> Unit,
+    ) = withContext(Dispatchers.Default) {
         var wait = FIRST_WAIT_MS
         var cuts = 0
+        var steps = 0
+        var stepped = 0L
         while (!until()) {
             val nudge = nudges.value
             var open = false
@@ -172,7 +181,19 @@ class Remote(
                 shownReach.value = Reach.UNLINKED
                 return@withContext
             } catch (_: OutOfStep) {
-                continue
+                // Once is nothing. A list that never fits must not be asked for without a pause.
+                val now = System.currentTimeMillis()
+                steps = if (now - stepped > 60_000) 1 else steps + 1
+                stepped = now
+                if (steps < 3) continue
+            } catch (no: Refused) {
+                if (ends(no)) throw no
+                note { "$what: refused, ${no.status} ${no.code}" }
+                refused(no.message)
+            } catch (odd: IllegalArgumentException) {
+                // Something this app cannot read. The next version of either side may.
+                strange("$what is not what was expected", odd)
+                refused(ODD)
             } catch (gone: NotReached) {
                 note { "$what: ${if (open) "cut" else "no way through"}, next try within $wait ms" }
                 // A line that was open a moment ago gets one quiet try before anybody is told.
@@ -187,12 +208,21 @@ class Remote(
     }
 
     private inline fun note(words: () -> String) {
-        if (app.bleep.BuildConfig.DEBUG) android.util.Log.i("bleep", words())
+        if (app.bleep.BuildConfig.DEBUG) runCatching { android.util.Log.i("bleep", words()) }
+    }
+
+    fun strange(words: String, why: Throwable) {
+        if (app.bleep.BuildConfig.DEBUG) runCatching { android.util.Log.w("bleep", words, why) }
     }
 
     private fun lost(why: NotReached) {
         shownReach.value = Reach.AWAY
-        if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "lost", why)
+        strange("lost", why)
+    }
+
+    private fun refused(why: String?) {
+        shownTrouble.value = why.orEmpty()
+        shownReach.value = Reach.REFUSED
     }
 
     private fun here() {
@@ -224,7 +254,7 @@ class Remote(
     override suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").also {
         shownModels.value = it
         shownMe.update { me -> me?.copy(model = it.now) }
-        files.write("models-$id", it)
+        files.put("models-$id", it)
     }
 
     // --- Asking --------------------------------------------------------------------------------------
@@ -338,8 +368,8 @@ class Remote(
             Line.json.decodeFromString<T>(call(method, path, body, again, patience).text)
         } catch (odd: kotlinx.serialization.SerializationException) {
             // Never shown with what was in it: it may be somebody's chat.
-            if (app.bleep.BuildConfig.DEBUG) android.util.Log.w("bleep", "$path is not what was expected", odd)
-            throw Refused(0, "odd", "Your computer answered something this app doesn't know. Is one of the two older?")
+            strange("$path is not what was expected", odd)
+            throw Refused(0, "odd", ODD)
         }
 
     suspend fun call(method: String, path: String, body: String = "", again: Boolean = method == "GET", patience: Int = usual(method)): Answer =
@@ -357,18 +387,19 @@ class Remote(
         shownReach.value = Reach.UNLINKED
         throw gone
     } catch (other: Exception) {
-        if (app.bleep.BuildConfig.DEBUG && other !is CancellationException) android.util.Log.w("bleep", "$method $path", other)
+        if (other !is CancellationException) strange("$method $path", other)
         throw other
     }
 
-    private companion object {
-        const val FIRST_WAIT_MS = 700L
-        const val LONGEST_WAIT_MS = 20_000L
-        const val LONGEST_WAIT_IN_FRONT_MS = 1_500L
-        const val KEEP_EVERY_MS = 30_000L
+    companion object {
+        const val ODD = "It answered something this app doesn't know. Is one of the two older?"
+        private const val FIRST_WAIT_MS = 700L
+        private const val LONGEST_WAIT_MS = 20_000L
+        private const val LONGEST_WAIT_IN_FRONT_MS = 1_500L
+        private const val KEEP_EVERY_MS = 30_000L
         /** Seconds for what the computer answers at once. */
-        const val SOON = 12
-        const val VOICES_MS = 300_000L
+        private const val SOON = 12
+        private const val VOICES_MS = 300_000L
     }
 }
 

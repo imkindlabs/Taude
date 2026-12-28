@@ -59,6 +59,7 @@ import java.security.MessageDigest
 import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,7 +113,14 @@ data class Outgoing(
 /** An answered question stays on screen a moment longer than the computer needs to hear it. */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class Hub(val app: Application) {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /**
+     * A lost line or a refusal is never a reason to close the app, wherever it was forgotten to be caught. Everything
+     * else is a mistake in the app and is not hidden.
+     */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, gone ->
+        if (gone is IOException) { if (BuildConfig.DEBUG) android.util.Log.w("bleep", "nobody caught", gone) }
+        else Thread.currentThread().let { it.uncaughtExceptionHandler?.uncaughtException(it, gone) }
+    })
     val files = Files(app)
     val stage = Stage()
 
@@ -127,9 +135,13 @@ class Hub(val app: Application) {
 
     private val remotes = HashMap<String, Remote>()
 
+    /** The app fell again and again when it was opened: it waits, without a computer, for its owner to say how to go on. */
+    val fallen get() = (app as BleepApp).fallen
+    val careful = MutableStateFlow(fallen.again)
+
     /** The computer in use. */
-    val remote: StateFlow<Remote?> = combine(savedComputers, savedSettings) { all, set ->
-        (all.firstOrNull { it.id == set.source } ?: all.firstOrNull())?.let(::remoteOf)
+    val remote: StateFlow<Remote?> = combine(savedComputers, savedSettings, careful) { all, set, careful ->
+        if (careful) null else (all.firstOrNull { it.id == set.source } ?: all.firstOrNull())?.let(::remoteOf)
     }.distinctUntilChanged { a, b -> a === b }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** What this phone can do without a computer. */
@@ -770,4 +782,16 @@ fun Hub.asks(rows: List<Row>): List<Row> = rows.filter { it.ask != null }.sorted
 
 class BleepApp : Application() {
     val hub by lazy { Hub(this) }
+    lateinit var fallen: Fallen
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        fallen = Fallen(Files(this))
+        val usual = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, gone ->
+            fallen.note(gone, BuildConfig.VERSION_NAME, "Android ${Build.VERSION.RELEASE}, ${Build.MODEL}")
+            usual?.uncaughtException(thread, gone)
+        }
+    }
 }

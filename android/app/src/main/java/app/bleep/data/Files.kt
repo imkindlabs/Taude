@@ -22,6 +22,7 @@ interface Store {
     fun <T> read(name: String, of: KSerializer<T>, secret: Boolean = false): T?
     fun <T> write(name: String, of: KSerializer<T>, value: T, secret: Boolean = false)
     fun delete(name: String)
+    fun deleteAll(prefix: String)
 }
 
 inline fun <reified T> Store.get(name: String, secret: Boolean = false): T? = read(name, serializer<T>(), secret)
@@ -58,7 +59,7 @@ class Files(context: Context) : Store {
     inline fun <reified T> write(name: String, value: T, secret: Boolean = false) = write(name, serializer<T>(), value, secret)
 
     override fun delete(name: String) = synchronized(this) { AtomicFile(File(folder, name)).delete() }
-    fun deleteAll(prefix: String) = folder.listFiles { file -> file.name.startsWith(prefix) }?.forEach { it.delete() }
+    override fun deleteAll(prefix: String) { folder.listFiles { file -> file.name.startsWith(prefix) }?.forEach { it.delete() } }
 }
 
 /** Seals the keys the app keeps with one that stays in the phone's own key store. */
