@@ -20,11 +20,19 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // An old phone of 32 bits still works with a computer or an API key; only the engine is not for it.
+        ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
     }
+
+    // The engine for models on the phone, from android/engine/build.sh. Without it the app builds and works all the
+    // same, and says that this build cannot run models itself.
+    sourceSets["main"].jniLibs.directories += "../engine/libs"
+    sourceSets["main"].assets.directories += "../engine/info"
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            ndk.abiFilters += "x86_64"
         }
         release {
             isMinifyEnabled = true
@@ -43,6 +51,8 @@ android {
         buildConfig = true
     }
 
+    // The engine is a program of its own. Android only lets those run that it unpacked itself.
+    packaging.jniLibs.useLegacyPackaging = true
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*}"
 }
 
