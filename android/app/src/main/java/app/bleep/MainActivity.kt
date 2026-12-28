@@ -3,6 +3,9 @@
 
 package app.bleep
 
+import androidx.compose.runtime.remember
+import app.bleep.ui.LockPage
+import app.bleep.ui.Shut
 import android.os.SystemClock
 import android.app.KeyguardManager
 import android.content.Intent
@@ -14,19 +17,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,11 +31,7 @@ import app.bleep.ui.FallenPage
 import app.bleep.ui.LinkSheet
 import app.bleep.ui.LocalHub
 import app.bleep.ui.Look
-import app.bleep.ui.Mascot
 import app.bleep.ui.Staged
-import app.bleep.ui.Type
-import app.bleep.ui.WideButton
-import app.bleep.ui.Words
 import app.bleep.ui.look
 
 class MainActivity : FragmentActivity() {
@@ -69,17 +60,14 @@ class MainActivity : FragmentActivity() {
                     if (settings.lock && !locked) hub.unlocked = true
                 }
                 CompositionLocalProvider(LocalHub provides hub) {
-                    if (locked) {
-                        LaunchedEffect(Unit) { unlock() }
-                        Box(Modifier.fillMaxSize().background(look.page), Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Mascot("sleep", 85.dp)
-                                Words("Bleep is locked", Modifier.padding(top = 20.dp, bottom = 20.dp), Type.head)
-                                WideButton("Unlock", ::unlock)
-                            }
-                        }
-                    } else if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub)
-                    else Staged(hub.stage) { BleepScreen(hub) }
+                    // Nothing is built before somebody was let in. After that the pages stay as they were left, unseen
+                    // and out of reach, so that unlocking only has to lift the lid.
+                    var entered by remember { mutableStateOf(!locked) }
+                    if (!locked) entered = true
+                    if (entered) Shut(locked) {
+                        if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub) else Staged(hub.stage) { BleepScreen(hub) }
+                    }
+                    LockPage(locked, onUnlock = ::unlock, onBack = { moveTaskToBack(true) })
                 }
             }
         }
