@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,9 +63,13 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
     val colors = look
     val feel = touch
     val calm = still
-    val chosen = levels.indexOf(value).let { if (it < 0) levels.indexOf("medium").coerceAtLeast(levels.size / 2) else it }.coerceIn(levels.indices)
+    // While a finger is on it only this bar changes. The rest of the app hears of it on letting go.
+    var aimed by remember { mutableStateOf<Int?>(null) }
+    val chosen = aimed ?: levels.indexOf(value).let { if (it < 0) levels.indexOf("medium").coerceAtLeast(levels.size / 2) else it }.coerceIn(levels.indices)
     val top = chosen == levels.lastIndex && levels.size > 2
     val pick by rememberUpdatedState(onChange)
+    val was by rememberUpdatedState(chosen)
+    val set by rememberUpdatedState(value)
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Words("Effort", style = Type.label)
@@ -92,6 +95,12 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
             val knobAt = remember { Animatable(chosen / steps.toFloat()) }
             val scope = rememberCoroutineScope()
             var held by remember { mutableStateOf(false) }
+            LaunchedEffect(aimed, held, value) {
+                if (held || aimed == null) return@LaunchedEffect
+                // Until the app has taken it over, the bar shows what was picked.
+                kotlinx.coroutines.delay(300)
+                aimed = null
+            }
             LaunchedEffect(chosen, held, steps) { if (!held) knobAt.animateTo(chosen / steps.toFloat(), spring(0.72f, 520f)) }
 
             // The stream: how hot it is now, and since when it pours.
@@ -120,15 +129,15 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                         val down = awaitFirstDown()
                         down.consume()
                         held = true
-                        var stop = -1
+                        var stop = was
                         fun at(x: Float) {
                             val share = ((x - inset - knob / 2) / span).coerceIn(0f, 1f)
                             scope.launch { knobAt.snapTo(share) }
                             val next = (share * steps).roundToInt()
                             if (next != stop) {
-                                if (stop >= 0 || levels.indexOf(value) != next) feel.tick()
+                                feel.tick()
                                 stop = next
-                                pick(levels[next])
+                                aimed = next
                             }
                         }
                         at(down.position.x)
@@ -137,6 +146,7 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                             it.consume()
                         }
                         held = false
+                        if (levels[stop] != set) pick(levels[stop])
                     }
                 },
             ) {
