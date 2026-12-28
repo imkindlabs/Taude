@@ -21,7 +21,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from core.computers.ssh import Failed, Far
+from core.computers.ssh import UNFINISHED, Failed, Far
 from loggers import get_logger
 
 logger = get_logger(__name__)
@@ -68,19 +68,25 @@ def why_not(far: Far) -> Optional[str]:
     return None
 
 
-def _fetch_uv(far: Far) -> bytes:
+def _fetch_uv(far: Far, tell: Callable[[int], None]) -> bytes:
     import httpx
 
     name, wanted = UV_FILES[(far.system, _machine(far))]
     url = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{name}"
+    data = bytearray()
     try:
-        reply = httpx.get(url, follow_redirects = True, timeout = 120)
-        reply.raise_for_status()
+        with httpx.stream("GET", url, follow_redirects = True, timeout = 60) as reply:
+            reply.raise_for_status()
+            whole = int(reply.headers.get("content-length") or 0)
+            for piece in reply.iter_bytes(65536):
+                data += piece
+                if whole:
+                    tell(min(100, len(data) * 100 // whole))
     except httpx.HTTPError as problem:
         raise Failed("no_internet", str(problem)) from None
-    if hashlib.sha256(reply.content).hexdigest() != wanted:
+    if hashlib.sha256(data).hexdigest() != wanted:
         raise Failed("failed", "The downloaded installer is not the expected one.")
-    return reply.content
+    return bytes(data)
 
 
 def make_wheel(folder: Path) -> Path:
@@ -162,14 +168,28 @@ async def set_up(far: Far, tell: Tell) -> None:
         return lambda row: tell(step, row.strip()[:200])
 
     tell("python", "")
-    packed = await asyncio.to_thread(_fetch_uv, far)
-    await _send(far, packed, f"{home}/bin/uv.tar.gz", lambda part: tell("python", f"{part}%"))
-    await _do(far, f"""
+    # As long as this file is there, whoever looks sees a set-up that broke off, not a Bleep to use.
+    _, had = await far.script(f"""
+mkdir -p {shlex.quote(home)}/bin && : > {shlex.quote(f'{home}/{UNFINISHED}')}
+[ -x {shlex.quote(uv)} ] && {shlex.quote(uv)} --version
+exit 0
+""")
+    if f"uv {UV_VERSION}" not in had:
+        # Fetched here and sent on: that computer may have neither curl nor wget.
+        loop = asyncio.get_running_loop()
+
+        def fetched(part: int) -> None:
+            loop.call_soon_threadsafe(tell, "python", f"{part // 2}%")
+
+        packed = await asyncio.to_thread(_fetch_uv, far, fetched)
+        await _send(far, packed, f"{home}/bin/uv.tar.gz", lambda part: tell("python", f"{50 + part // 2}%"))
+        await _do(far, f"""
 cd {shlex.quote(home)}/bin
 tar -xzf uv.tar.gz --strip-components=1
 rm -f uv.tar.gz uvx uvw
 chmod 755 uv
-""" + env + f"""
+""", heard("python"))
+    await _do(far, env + f"""
 [ -x {shlex.quote(python)} ] || {shlex.quote(uv)} venv --python 3.12 {shlex.quote(home + '/unsloth_studio')}
 """, heard("python"))
 
@@ -200,4 +220,5 @@ UNSLOTH_PROGRESS_PERCENT_STEP=5 {shlex.quote(python)} "$site/install_llama_prebu
     except Failed as problem:
         # Bleep itself offers to fetch it again, and models from other places work without it.
         logger.warning("computers.ssh.engine reason=%s", problem.text[-300:])
+    await _do(far, f"rm -f {shlex.quote(f'{home}/{UNFINISHED}')}", heard("engine"))
     far.python = python

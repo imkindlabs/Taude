@@ -504,6 +504,8 @@ async def _run(
         raise Failed("cut", str(problem)) from None
 
 
+# There while Bleep is being set up on that computer, and left behind when that breaks off.
+UNFINISHED = "setup-unfinished"
 _LOOK = r"""
 say() { printf '%s%s=%s\n' '@bleep-' "$1" "$2"; }
 say system "$(uname -s)"
@@ -516,12 +518,12 @@ home=
 [ -n "$home" ] && [ -d "$home" ] || home="$HOME/.bleep/studio"
 say home "$home"
 python="$home/unsloth_studio/bin/python"
-if [ -x "$python" ] && "$python" -c 'import importlib.util as u, sys; sys.exit(u.find_spec("studio.door") is None)' >/dev/null 2>&1
+if [ ! -e "$home/@UNFINISHED@" ] && [ -x "$python" ] && "$python" -c 'import importlib.util as u, sys; sys.exit(u.find_spec("studio.door") is None)' >/dev/null 2>&1
 then say python "$python"; fi
 say free "$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4}')"
 command -v nvidia-smi >/dev/null 2>&1 && say gpu "$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -n 1)"
 exit 0
-"""
+""".replace("@UNFINISHED@", UNFINISHED)
 _LOOK_WINDOWS = r"""
 function say($n, $v) { Write-Output ('@bleep-' + $n + '=' + $v) }
 say system 'Windows'; say machine $env:PROCESSOR_ARCHITECTURE

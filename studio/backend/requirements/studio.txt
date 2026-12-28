@@ -49,6 +49,8 @@ httpx>=0.27.0
 websockets>=15.0.1
 # Computers over SSH (core/computers/ssh.py). It needs a newer cryptography than Windows on ARM has.
 asyncssh==2.25.0; python_version >= "3.10" and (sys_platform != "win32" or platform_machine != "ARM64")
+# Opens SSH keys that are kept behind a passphrase; asyncssh leaves it out and then cannot read them.
+bcrypt==5.1.0; python_version >= "3.10" and (sys_platform != "win32" or platform_machine != "ARM64")
 # zstd request bodies (TypeSafe SDK clients compress JSON of 1 KB or more); stdlib on 3.14.
 backports.zstd>=1.0.0; python_version >= "3.10" and python_version < "3.14"
 fastmcp>=4.1.5,<5
