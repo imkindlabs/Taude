@@ -693,7 +693,8 @@ test("the sidebar and account menus share one flat surface and type; other menus
       `\\.dark ${tagged} \\{\\n\\s*background-color: color-mix\\(in srgb, var\\(--card\\), white 6\\.5%\\);\\n\\s*color: #fff;`,
     ),
   );
-  assert.match(css, new RegExp(`${tagged} \\{\\n\\s*font-family: ui-sans-serif,`));
+  // The app's own letters everywhere: a menu in the system's font looks like another program's.
+  assert.doesNotMatch(css, new RegExp(`${tagged} \\{\\n\\s*font-family`));
   assert.match(
     css,
     /\.unsloth-plus-menu\.sidebar-row-menu\.sidebar-menu :is\([\s\S]*?\) \{\n\s*@apply py-1 text-ui-14;/,

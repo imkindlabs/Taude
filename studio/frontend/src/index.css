@@ -4764,8 +4764,10 @@ html[data-chat-font] .aui-root {
 	.dark .unsloth-plus-menu.composer-plus-menu .plus-item-kbd {
 		background: rgb(255 255 255 / calc(0.07 * var(--contrast-wash-gain, 1)));
 	}
+	/* The same surface as the + menu it opens from. */
 	.dark .unsloth-plus-menu.sidebar-row-menu.plus-sub[data-slot] {
-		background-color: color-mix(in srgb, var(--card) 95%, white) !important;
+		background-color: color-mix(in srgb, var(--card) 70%, var(--background)) !important;
+		border-color: rgb(255 255 255 / 0.08) !important;
 		box-shadow: 0 0 16px 0 color-mix(in srgb, var(--card) 70%, var(--background)) !important;
 	}
 	.unsloth-plus-menu.composer-plus-menu [data-slot="dropdown-menu-sub-trigger"].text-switched-on > svg:last-child,
@@ -4775,7 +4777,6 @@ html[data-chat-font] .aui-root {
 
 
 	:is(.unsloth-plus-menu, .app-user-menu).sidebar-menu[data-slot] {
-		font-family: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
 		--icon-size: calc(1.125rem * var(--ui-font-scale, 1));
 	}
 
