@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.os.Build
+import app.bleep.data.Album
 import app.bleep.data.Attached
 import app.bleep.data.Computer
 import app.bleep.data.Draft
@@ -152,6 +153,17 @@ class Hub(val app: Application) {
     val phone by lazy { Phone(app, files, scope) { inFront.value } }
 
     /** The chats that live on this phone. */
+    /** The pictures made with a key of this phone's own. */
+    val album by lazy {
+        Album(files, File(app.noBackupFilesDir, "made"), scope, { key, wish ->
+            val access = phone.keys.find(key) ?: throw IOException("The key for this model was removed.")
+            phone.keys.painter(access).paint(wish)
+        }) { raw ->
+            val size = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, size)
+            if (size.outWidth > 0 && size.outHeight > 0) size.outWidth to size.outHeight else null
+        }
+    }
     val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, { settings.value.told }, scope)
 
     /** All chats in one list: those of the computer in use and those of this phone. */
@@ -454,6 +466,15 @@ class Hub(val app: Application) {
         return DraftPicture(id, "$name.${file.extension}", file.path, if (clear) "image/png" else "image/jpeg")
     }
 
+    /** A picture this app has already, to be sent or worked on. */
+    suspend fun takeBytes(raw: ByteArray): DraftPicture = withContext(Dispatchers.IO) {
+        val size = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, size)
+        val fit = generateSequence(1) { it * 2 }.first { maxOf(size.outWidth, size.outHeight) / it <= LONGEST_SIDE }
+        val picture = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = fit })
+        keepPicture(picture ?: throw IOException("This picture can't be read."), "Picture")
+    }
+
     suspend fun takeFile(from: Uri): DraftFile = handed(from, "The file") {
         val name = app.contentResolver.query(from, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
@@ -740,7 +761,7 @@ class Hub(val app: Application) {
         if (source != null) scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
         val busy = source != null && (source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting })
         val set = settings.value
-        if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
+        if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || album.busy || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
     }
 
     suspend fun clearCopies() = withContext(Dispatchers.IO) {

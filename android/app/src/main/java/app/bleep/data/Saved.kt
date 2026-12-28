@@ -59,6 +59,10 @@ data class Settings(
     val lately: List<String> = emptyList(),
     /** What the models of this phone should know about its owner. The computer has its own words for that. */
     val told: String = "",
+    /** Who makes the pictures: null or "computer", or a model behind a key as "key::model". */
+    val painter: String? = null,
+    /** The outline of the next picture, one of [app.bleep.phone.Shape]. */
+    val shape: String = "SQUARE",
     /** The last news that was closed or followed. */
     val news: String? = null,
 )
@@ -81,7 +85,7 @@ object Tabs {
     val DEFAULT = listOf(CHAT, CODE, IMAGES, MODELS, COMPUTER)
 
     /** What does something on a phone alone. */
-    val ALONE = listOf(CHAT, MODELS, COMPUTER)
+    val ALONE = listOf(CHAT, IMAGES, MODELS, COMPUTER)
     const val FEWEST = 2
 
     /** What was saved may name a tab this version does not have, or have too few. */

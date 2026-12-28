@@ -184,6 +184,7 @@ class Notes(private val hub: Hub) {
         if (first == null) {
             // A private chat is in no list, and its line says no more than that.
             if (hub.here.running.value.isNotEmpty()) return builder.setContentTitle("Bleep is writing an answer").setContentIntent(page(null, 1)).setProgress(0, 0, true).build()
+            if (hub.album.busy) return builder.setContentTitle("Bleep has a picture made").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
             if (Build.VERSION.SDK_INT < 34 && hub.phone.loads()) return loading(hub.phone.shelf.fetches.value, hub.phone.shelf.paces.value)
             return builder.setContentTitle(if (hub.remote.value == null) "Bleep is done" else if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(page(null, 1)).build()
         }
@@ -209,7 +210,7 @@ class Notes(private val hub: Hub) {
 
 /**
  * Keeps the phone awake for what goes on while the app is out of sight: answers from the computer, answers a model
- * writes on this very phone or behind a key, and on older phones downloads.
+ * writes on this very phone or behind a key, pictures made with a key, and on older phones downloads.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
 class Watcher : Service() {
@@ -229,7 +230,7 @@ class Watcher : Service() {
         val models = hub.here.running.value.values
         var all = 0
         if (models.any { it.startsWith(Here.PHONE) }) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        if (!spent && models.any { !it.startsWith(Here.PHONE) }) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        if (!spent && (hub.album.busy || models.any { !it.startsWith(Here.PHONE) })) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         if (hub.remote.value != null && (hub.settings.value.stayConnected || home.threads.any { it.run != null && !Place.isHere(it.id) })) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
         return all
     }
@@ -253,14 +254,16 @@ class Watcher : Service() {
         }
         hub.listening.value = true
         work?.cancel()
+        // What is asked for from this phone itself.
+        val mine = hub.here.running.combine(hub.album.making) { runs, pictures -> runs.isNotEmpty() || pictures.any { it.problem == null } }
         work = hub.scope.launch {
             launch {
                 val loads = if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.paces else flowOf(null)
-                combine(hub.home, hub.remote.flatMapLatest { it?.reach ?: flowOf(Reach.HERE) }, hub.here.running, loads) { list, reach, _, _ -> list to reach }.sample(900).collect { (list, reach) -> show(list, reach) }
+                combine(hub.home, hub.remote.flatMapLatest { it?.reach ?: flowOf(Reach.HERE) }, mine, loads) { list, reach, _, _ -> list to reach }.sample(900).collect { (list, reach) -> show(list, reach) }
             }
             launch {
                 // The network brings the phone back by itself, but nobody else keeps it awake while it thinks.
-                hub.here.running.combine(if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.fetches else flowOf(null)) { runs, _ -> runs.isNotEmpty() || Build.VERSION.SDK_INT < 34 && hub.phone.loads() }.distinctUntilChanged().collectLatest { on ->
+                mine.combine(if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.fetches else flowOf(null)) { busy, _ -> busy || Build.VERSION.SDK_INT < 34 && hub.phone.loads() }.distinctUntilChanged().collectLatest { on ->
                     if (!on) return@collectLatest if (awake.isHeld) awake.release() else Unit
                     while (true) {
                         awake.acquire(10 * 60_000L)
@@ -270,8 +273,8 @@ class Watcher : Service() {
             }
             // Lets go a little after the last answer, unless it was asked to stay.
             val loads = if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.fetches else flowOf(emptyList())
-            combine(hub.home, hub.here.running, hub.settings, hub.inFront, loads) { list, runs, set, front, fetches ->
-                front || list.threads.none { it.run != null } && runs.isEmpty() && fetches.none { !it.paused && it.problem == null } && !(set.stayConnected && hub.remote.value != null)
+            combine(hub.home, mine, hub.settings, hub.inFront, loads) { list, busy, set, front, fetches ->
+                front || list.threads.none { it.run != null } && !busy && fetches.none { !it.paused && it.problem == null } && !(set.stayConnected && hub.remote.value != null)
             }.distinctUntilChanged().collectLatest { over ->
                 if (over) {
                     delay(4_000)

@@ -44,20 +44,22 @@ enum class House(
     val levels: List<String> = emptyList(),
     /** Whether to think is a field of its own there. */
     val switch: Boolean = false,
+    /** It makes pictures too, in a way [Painter] knows. */
+    val paints: Boolean = false,
 ) {
-    OPENROUTER("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/settings/keys"),
+    OPENROUTER("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/settings/keys", paints = true),
     ANTHROPIC("anthropic", "Anthropic", MessagesWire.HOME, "https://platform.claude.com/settings/keys", anthropic = true),
-    OPENAI("openai", "OpenAI", "https://api.openai.com/v1", "https://platform.openai.com/api-keys", levels = listOf("low", "medium", "high")),
-    GEMINI("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "https://aistudio.google.com/apikey", levels = listOf("low", "medium", "high")),
+    OPENAI("openai", "OpenAI", "https://api.openai.com/v1", "https://platform.openai.com/api-keys", levels = listOf("low", "medium", "high"), paints = true),
+    GEMINI("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "https://aistudio.google.com/apikey", levels = listOf("low", "medium", "high"), paints = true),
     DEEPSEEK("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "https://platform.deepseek.com/api_keys", levels = listOf("off", "low", "high", "max"), switch = true),
     HUGGINGFACE("huggingface", "Hugging Face", "https://router.huggingface.co/v1", "https://huggingface.co/settings/tokens"),
     MISTRAL("mistral", "Mistral", "https://api.mistral.ai/v1", "https://console.mistral.ai/api-keys"),
-    ZAI("zai", "Z.ai", "https://api.z.ai/api/paas/v4", "https://z.ai/manage-apikey/apikey-list", levels = listOf("off", "high"), switch = true),
+    ZAI("zai", "Z.ai", "https://api.z.ai/api/paas/v4", "https://z.ai/manage-apikey/apikey-list", levels = listOf("off", "high"), switch = true, paints = true),
     KIMI("kimi", "Kimi", "https://api.moonshot.ai/v1", "https://platform.kimi.ai/console/api-keys"),
-    XAI("xai", "xAI", "https://api.x.ai/v1", "https://console.x.ai/team/default/api-keys", levels = listOf("low", "medium", "high")),
+    XAI("xai", "xAI", "https://api.x.ai/v1", "https://console.x.ai/team/default/api-keys", levels = listOf("low", "medium", "high"), paints = true),
     MINIMAX("minimax", "MiniMax", "https://api.minimax.io/v1", "https://platform.minimax.io/user-center/basic-information/interface-key"),
     NVIDIA("nvidia", "NVIDIA", "https://integrate.api.nvidia.com/v1", "https://build.nvidia.com/settings/api-keys"),
-    OWN("custom", "Your own server", ""),
+    OWN("custom", "Your own server", "", paints = true),
     ;
 
     companion object {
@@ -94,6 +96,8 @@ data class Access(
     /** It speaks Anthropic's form instead of OpenAI's. */
     val anthropic: Boolean = false,
     val models: List<Known> = emptyList(),
+    /** Its models that make pictures. */
+    val painters: List<Known> = emptyList(),
     val asked: Long = 0,
 ) {
     val house get() = House.of(kind)
@@ -118,6 +122,8 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         if (access.anthropic) MessagesWire(net, access.base, access.key, access.name)
         else ChatWire(net, access.base, access.key, access.name, if (access.house == House.OPENROUTER) mapOf("X-Title" to "Bleep") else emptyMap())
 
+    fun painter(access: Access) = Painter(net, access)
+
     /** Tries the key by asking for the models, and keeps it when that works. */
     suspend fun add(house: House, key: String, address: String = "", name: String = "", anthropic: Boolean = house.anthropic): Access {
         val base = if (house == House.OWN) place(address) else house.base
@@ -125,8 +131,8 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         // A new key for the same place does not take away the name somebody gave it.
         val title = name.trim().ifEmpty { before?.name ?: if (house == House.OWN) base.toHttpUrlOrNull()!!.host else house.title }
         val access = Access(before?.id ?: UUID.randomUUID().toString().take(8), house.kind, title, base, key.trim(), anthropic)
-        val asked = access.copy(models = ask(access), asked = System.currentTimeMillis())
-        if (asked.models.isEmpty()) throw IOException("$title works, but it offers no model to chat with.")
+        val asked = ask(access)
+        if (asked.models.isEmpty() && asked.painters.isEmpty()) throw IOException("$title works, but it offers no model to chat with.")
         shown.update { all -> if (before == null) all + asked else all.map { if (it.id == asked.id) asked else it } }
         keep()
         return asked
@@ -135,8 +141,8 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
     /** Asks again what there is. New models show up by themselves this way. */
     suspend fun refresh(id: String) {
         val access = find(id) ?: return
-        val models = ask(access)
-        shown.update { all -> all.map { if (it.id == id) it.copy(models = models, asked = System.currentTimeMillis()) else it } }
+        val asked = ask(access)
+        shown.update { all -> all.map { if (it.id == id) it.copy(models = asked.models, painters = asked.painters, asked = asked.asked) else it } }
         keep()
     }
 
@@ -155,7 +161,7 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         scope.launch(Dispatchers.IO) { synchronized(this@Keys) { runCatching { store.put(FILE, shown.value, secret = true) } } }
     }
 
-    private suspend fun ask(access: Access): List<Known> {
+    private suspend fun ask(access: Access): Access {
         // Google's own list says much more than the one in OpenAI's form.
         val gemini = access.house == House.GEMINI
         val base = if (gemini) access.base.removeSuffix("/openai") else access.base
@@ -179,7 +185,24 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         if (access.house == House.OPENROUTER) quick.open(Request.Builder().url("${access.base}/key").headers(access.key, emptyMap()).build()) {
             if (it.code == 401 || it.code == 403) throw refusal(401, "", access.name)
         }
-        return read(text, access.house, access.anthropic) ?: throw IOException("${access.name} answered, but not like a server with models. Is the address right?")
+        val models = read(text, access.house, access.anthropic) ?: throw IOException("${access.name} answered, but not like a server with models. Is the address right?")
+        val painters = painters(access, text)
+        // Where a list only names its models, one that paints does not chat too.
+        val chat = if (access.house == House.OPENROUTER) models else models.filter { one -> painters.none { it.id == one.id } }
+        return access.copy(models = chat, painters = painters, asked = System.currentTimeMillis())
+    }
+
+    private suspend fun painters(access: Access, list: String): List<Known> {
+        if (!access.house.paints || access.anthropic) return emptyList()
+        if (access.house != House.OPENROUTER) return Painter.models(list, access.house)
+        // It keeps a list of its own for them. Without it, chatting works all the same.
+        val own = try {
+            quick.open(Request.Builder().url("${access.base}/images/models").headers(access.key, emptyMap()).build()) { if (it.isSuccessful) it.body.string() else null }
+        } catch (_: IOException) {
+            currentCoroutineContext().ensureActive()
+            null
+        }
+        return own?.let { Painter.models(it, access.house) } ?: access.painters
     }
 
     companion object {
@@ -259,7 +282,7 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         private val CONTEXT = listOf("max_input_tokens", "inputTokenLimit", "context_length", "max_context_length", "context_window", "max_model_len")
         private val MOST = listOf("max_tokens", "outputTokenLimit", "max_completion_tokens", "max_output_tokens")
         private val OTHER = Regex(
-            """(?:^|[-_./])(?:embed\w*|tts|whisper|moderation|image|imagen|veo|sora|dall-e|audio|realtime|transcribe|translate|rerank\w*|guard|safety|reward|ocr|live|aqa|speech|voice|robotics|instruct-0914|davinci-002|babbage-002)(?:$|[-_./:])""",
+            """(?:^|[-_./])(?:embed\w*|tts|whisper|moderation|image|imagen|veo|sora|dall-e|audio|realtime|transcribe|translate|rerank\w*|nano-banana|guard|safety|reward|ocr|live|aqa|speech|voice|robotics|instruct-0914|davinci-002|babbage-002)(?:$|[-_./:])""",
             RegexOption.IGNORE_CASE,
         )
     }
