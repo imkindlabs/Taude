@@ -2,10 +2,11 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TRAINING_ENABLED } from "@/config/features";
-import { Link, createRouter, useRouterState } from "@tanstack/react-router";
+import { Link, createBrowserHistory, createRouter, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MascotImg } from "@/components/mascot-img";
 import { useT } from "@/i18n";
+import { trackPlaces } from "./places";
 import { parseSearch, stringifySearch } from "./router-search";
 import { Route as rootRoute } from "./routes/__root";
 import { Route as apiMonitorRoute } from "./routes/api";
@@ -87,6 +88,7 @@ function DefaultNotFound() {
 
 export const router = createRouter({
   routeTree,
+  history: trackPlaces(() => createBrowserHistory()),
   parseSearch,
   stringifySearch,
   defaultNotFoundComponent: DefaultNotFound,

@@ -295,8 +295,8 @@ test("menu items for web shortcuts follow a mounted handler, and honour claims",
 });
 
 test("Back and Forward follow page history, and zoom steps the interface scale", () => {
-  assert.match(ROOT, /"back": routeShortcutEnabled \? \(\) => window\.history\.back\(\) : null/);
-  assert.match(ROOT, /"forward": routeShortcutEnabled \? \(\) => window\.history\.forward\(\) : null/);
+  assert.match(ROOT, /"back": routeShortcutEnabled && steps\.back \? goBack : null/);
+  assert.match(ROOT, /"forward": routeShortcutEnabled && steps\.forward \? goForward : null/);
   assert.match(ROOT, /"zoom-in": \(\) => zoomInterfaceFromMenu\(1\)/);
   assert.match(ROOT, /"zoom-out": \(\) => zoomInterfaceFromMenu\(-1\)/);
   assert.match(ROOT, /"actual-size": \(\) => zoomInterfaceFromMenu\(0\)/);

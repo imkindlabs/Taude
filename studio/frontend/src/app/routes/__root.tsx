@@ -19,6 +19,7 @@ import { SidebarEdgeTrigger } from "@/components/sidebar-edge-trigger";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { fetchDeviceType, usePlatformStore } from "@/config/env";
 import { routeNeedsHardware, videoNavHint } from "@/config/hardware-verdict";
+import { goBack, goForward, useSteps } from "@/app/places";
 import { ApiMonitorOverlay } from "@/features/api-monitor/api-monitor-overlay";
 import { DownloadApprovalDialog } from "@/features/browser/download-approval";
 import {
@@ -645,6 +646,7 @@ function RootLayout() {
   };
 
   const routeShortcutEnabled = !isAuthFlowRoute && !settingsDialogOpen;
+  const steps = useSteps();
   useShortcut("newChat", () => startNewChat(), {
     enabled: routeShortcutEnabled,
   });
@@ -705,8 +707,8 @@ function RootLayout() {
     "find": viaShortcut("findInPage", findMounted),
     "previous-chat": viaShortcut("previousChat", previousChatMounted),
     "next-chat": viaShortcut("nextChat", nextChatMounted),
-    "back": routeShortcutEnabled ? () => window.history.back() : null,
-    "forward": routeShortcutEnabled ? () => window.history.forward() : null,
+    "back": routeShortcutEnabled && steps.back ? goBack : null,
+    "forward": routeShortcutEnabled && steps.forward ? goForward : null,
     "zoom-in": () => zoomInterfaceFromMenu(1),
     "zoom-out": () => zoomInterfaceFromMenu(-1),
     "actual-size": () => zoomInterfaceFromMenu(0),

@@ -3377,6 +3377,9 @@ export function ChatPage({
     : activeThreadId;
   // ?new=<nonce> lacks a URL thread; wait for ThreadNewChatSwitch to clear stale activeThreadId.
   const newChatBlankedRef = useRef<string | null>(null);
+  // Left for another chat, the address counts as blank only once it is blank again: Back to it while
+  // the other chat is still the active one would show that chat here, and file it under this folder.
+  if (newChatBlankedRef.current !== (search.new ?? null)) newChatBlankedRef.current = null;
   if (
     search.new &&
     (activeThreadId === null || isAssistantLocalThreadId(activeThreadId))
@@ -3389,6 +3392,7 @@ export function ChatPage({
       : null;
   // leaving Chat clears activeThreadId and restores it later, so the shown thread id is latched.
   const newChatIdentityBlankedRef = useRef<string | null>(null);
+  if (newChatIdentityBlankedRef.current !== (search.new ?? null)) newChatIdentityBlankedRef.current = null;
   if (search.new && activeThreadId === null) {
     newChatIdentityBlankedRef.current = search.new;
   }
@@ -4125,6 +4129,9 @@ export function ChatPage({
   const previewChatKey = previewScopeRef.current?.key ?? "implicit:";
   const previewThreadId = previewScopeRef.current?.threadId;
   const projectChatBlankedRef = useRef<{ projectId: string; nonce: string } | null>(null);
+  if (view.mode !== "project" || projectChatBlankedRef.current?.projectId !== view.projectId) {
+    projectChatBlankedRef.current = null;
+  }
   if (view.mode === "project" && activeThreadId === null) {
     projectChatBlankedRef.current = { projectId: view.projectId, nonce: projectNewThreadNonce };
   }

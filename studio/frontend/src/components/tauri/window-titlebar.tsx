@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { goBack, goForward, useSteps } from "@/app/places";
 import { hasAppMenus } from "@/app/use-app-menu-actions";
 import {
   getViewportBackdropOpen,
@@ -214,12 +215,14 @@ export function DesktopTitlebarNavigation({
   showSidebarToggle?: boolean;
 }): ReactElement {
   const t = useT();
+  const steps = useSteps();
   const stopTitlebarDrag = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
   };
   // Fixed size: the titlebar band is a fixed 34px while the slot scales.
   const buttonClass =
     "inline-flex size-[30px] shrink-0 items-center justify-center rounded-[10px] text-nav-icon-idle dark:text-nav-fg-muted transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  const stepless = "cursor-default opacity-35 hover:bg-transparent hover:text-nav-icon-idle dark:hover:text-nav-fg-muted";
   const customTitlebar = shouldUseCustomWindowTitlebar();
   const iconClass = customTitlebar
     ? "size-[18px]"
@@ -267,9 +270,11 @@ export function DesktopTitlebarNavigation({
         onDoubleClick={stopTitlebarDrag}
         onClick={(event) => {
           event.stopPropagation();
-          window.history.back();
+          goBack();
         }}
-        className={buttonClass}
+        // Not `disabled`: a press would fall through to the bar and drag the window.
+        aria-disabled={!steps.back}
+        className={cn(buttonClass, !steps.back && stepless)}
       >
         <ArrowLeft
           aria-hidden="true"
@@ -285,9 +290,10 @@ export function DesktopTitlebarNavigation({
         onDoubleClick={stopTitlebarDrag}
         onClick={(event) => {
           event.stopPropagation();
-          window.history.forward();
+          goForward();
         }}
-        className={buttonClass}
+        aria-disabled={!steps.forward}
+        className={cn(buttonClass, !steps.forward && stepless)}
       >
         <ArrowRight
           aria-hidden="true"
