@@ -13,6 +13,25 @@ import {
 
 export type SidebarOrganizeBy = "project" | "list";
 export type SidebarChatSort = "updated" | "manual";
+/** The main list and the chats in projects know two orders more. */
+export type SidebarListSort = SidebarChatSort | "created" | "name";
+/** How rows are grouped while the sidebar is one list. */
+export type SidebarRowGroup = "none" | "date" | "status";
+export type SidebarGroupBy = "project" | SidebarRowGroup;
+export const SIDEBAR_ACTIVE_DAYS = [1, 3, 7, 30] as const;
+
+/** What the list menu sets, and what "Reset to defaults" brings back. */
+export const SIDEBAR_LIST_DEFAULTS = {
+  organizeBy: "project" as SidebarOrganizeBy,
+  rowGroup: "none" as SidebarRowGroup,
+  chatSort: "updated" as SidebarListSort,
+  sortReversed: false,
+  /** Only chats with something in them from the last so many days; 0 shows all. */
+  activeDays: 0,
+  showDetails: false,
+  hideScheduled: false,
+  hiddenSections: [] as string[],
+};
 export type SidebarProjectSort = "updated" | "name" | "created" | "manual";
 
 // Re-exported from a leaf module because this store is in an import cycle.
@@ -141,7 +160,12 @@ export interface SidebarOrganizationState {
   pendingLayoutEdit?: { id: string; layout: string; orderMoves?: SidebarOrderMove[] };
   orderMoves?: SidebarOrderMove[];
   organizeBy: SidebarOrganizeBy;
-  chatSort: SidebarChatSort;
+  rowGroup: SidebarRowGroup;
+  chatSort: SidebarListSort;
+  sortReversed: boolean;
+  activeDays: number;
+  showDetails: boolean;
+  hideScheduled: boolean;
   pinnedSort: SidebarChatSort;
   projectSort: SidebarProjectSort;
   manualOrder: Record<string, string[]>;
@@ -155,8 +179,12 @@ export interface SidebarOrganizationState {
   sectionOrder: string[];
   /** Not persisted; only applies to the new chat on screen now. */
   pendingNewChatSection: { sectionId: string; nonce: string; compare?: string } | null;
-  setOrganizeBy: (value: SidebarOrganizeBy) => void;
-  setChatSort: (value: SidebarChatSort) => void;
+  setGroupBy: (value: SidebarGroupBy) => void;
+  setChatSort: (value: SidebarListSort) => void;
+  setListView: (
+    value: Partial<Pick<SidebarOrganizationState, "sortReversed" | "activeDays" | "showDetails" | "hideScheduled">>,
+  ) => void;
+  resetListView: () => void;
   setPinnedSort: (value: SidebarChatSort) => void;
   setProjectSort: (value: SidebarProjectSort) => void;
   setManualOrder: (scope: string, ids: string[], placements?: SidebarOrderPlacement[]) => void;
@@ -342,7 +370,14 @@ export function mergePersistedOrganization(
     fallback: SidebarChatSort,
   ): SidebarChatSort =>
     value === "updated" || value === "manual" ? value : fallback;
-  const chatSort = readSort(saved?.chatSort, "updated");
+  const chatSort: SidebarListSort =
+    saved?.chatSort === "created" || saved?.chatSort === "name"
+      ? saved.chatSort
+      : readSort(saved?.chatSort, "updated");
+  const rowGroup: SidebarRowGroup =
+    organizeBy === "list" && (saved?.rowGroup === "date" || saved?.rowGroup === "status")
+      ? saved.rowGroup
+      : "none";
   const pinnedSort = readSort(saved?.pinnedSort, "manual");
   // A saved automatic folder sort is no longer offered, so it falls back to Manual.
   const projectSort: SidebarProjectSort = "manual";
@@ -422,7 +457,12 @@ export function mergePersistedOrganization(
     orderMoves: readOrderMoves(saved?.orderMoves) ?? (keepPending ? current.orderMoves : undefined),
     syncedLayout: nativeBaseline ?? recoveredBaseline,
     organizeBy,
+    rowGroup,
     chatSort,
+    sortReversed: saved?.sortReversed === true,
+    activeDays: SIDEBAR_ACTIVE_DAYS.find((days) => days === saved?.activeDays) ?? 0,
+    showDetails: saved?.showDetails === true,
+    hideScheduled: saved?.hideScheduled === true,
     pinnedSort,
     projectSort,
     manualOrder,
@@ -435,6 +475,19 @@ export function mergePersistedOrganization(
   };
 }
 
+export function sidebarListChanged(state: SidebarOrganizationState): boolean {
+  const usual = SIDEBAR_LIST_DEFAULTS;
+  return (
+    state.organizeBy !== usual.organizeBy ||
+    state.chatSort !== usual.chatSort ||
+    state.sortReversed !== usual.sortReversed ||
+    state.activeDays !== usual.activeDays ||
+    state.showDetails !== usual.showDetails ||
+    state.hideScheduled !== usual.hideScheduled ||
+    state.hiddenSections.length > 0
+  );
+}
+
 const updatedSortChoices = new Map<string, number>();
 
 export function customSectionUpdatedSortChoice(sectionId: string): number {
@@ -444,8 +497,7 @@ export function customSectionUpdatedSortChoice(sectionId: string): number {
 export const useSidebarOrganizationStore = create<SidebarOrganizationState>()(
   persist(
     (set) => ({
-      organizeBy: "project",
-      chatSort: "updated",
+      ...SIDEBAR_LIST_DEFAULTS,
       pinnedSort: "manual",
       projectSort: "manual",
       manualOrder: {},
@@ -453,11 +505,30 @@ export const useSidebarOrganizationStore = create<SidebarOrganizationState>()(
       sectionByChatId: assignmentMap(),
       sectionByProjectId: assignmentMap(),
       sectionByPageId: assignmentMap(),
-      hiddenSections: [],
       sectionOrder: [],
       pendingNewChatSection: null,
-      setOrganizeBy: (value) => set({ organizeBy: value }),
-      setChatSort: (value) => set({ chatSort: value }),
+      setGroupBy: (value) =>
+        set((state) => {
+          if (value === "project") return { organizeBy: "project", rowGroup: "none" };
+          // A group by date over names, or a hand-made order cut into groups, would show neither.
+          const sort = state.chatSort;
+          const clashes = value !== "none" && (sort === "manual" || (value === "date" && sort === "name"));
+          return {
+            organizeBy: "list",
+            rowGroup: value,
+            ...(clashes ? { chatSort: "updated" as const, sortReversed: false } : {}),
+          };
+        }),
+      setChatSort: (value) =>
+        set((state) => ({
+          chatSort: value,
+          ...(value === state.chatSort ? {} : { sortReversed: false }),
+          ...(value === "manual" || (value === "name" && state.rowGroup === "date")
+            ? { rowGroup: "none" as const }
+            : {}),
+        })),
+      setListView: (value) => set(value),
+      resetListView: () => set(SIDEBAR_LIST_DEFAULTS),
       setPinnedSort: (value) => set({ pinnedSort: value }),
       setProjectSort: (value) => set({ projectSort: value }),
       setManualOrder: (scope, ids, placements) =>

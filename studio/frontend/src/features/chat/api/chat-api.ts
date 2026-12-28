@@ -1033,10 +1033,14 @@ export interface SidebarRowsRequest {
   unfiledOnly: boolean;
   includeIds: string[] | null;
   excludeIds: string[];
-  sort: "updated" | "manual";
+  sort: "updated" | "created" | "name" | "manual";
   manualOrder: string[] | null;
   limit: number;
   cursor: string | null;
+  reverse?: boolean;
+  /** Only rows with something in them from the last so many days. */
+  activeDays?: number;
+  hideScheduled?: boolean;
 }
 
 export interface SidebarRowsPage {
@@ -1072,6 +1076,9 @@ export async function fetchSidebarRows(
     manualOrder: request.manualOrder,
     limit: request.limit,
     cursor: request.cursor,
+    ...(request.reverse ? { reverse: true } : {}),
+    ...(request.activeDays ? { activeDays: request.activeDays } : {}),
+    ...(request.hideScheduled ? { hideScheduled: true } : {}),
   };
   // Only when asked for: a server without sleep rejects a field it does not know.
   const sent = request.sleeping ? body : { ...body, sleeping: undefined };

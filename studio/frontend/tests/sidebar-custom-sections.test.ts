@@ -34,6 +34,7 @@ import { applySidebarLayout, sidebarLayout } from "../src/features/chat/sidebar-
 import { readSrcAsync } from "./helpers/kit.ts";
 
 const APP_SIDEBAR = await readSrcAsync("components/app-sidebar.tsx");
+const LIST_MENU = await readSrcAsync("components/sidebar-list-menu.tsx");
 const EN = await readSrcAsync("i18n/locales/en.ts");
 
 function plannedDrop(outcome: SidebarDropOutcome): SidebarDropPlan {
@@ -559,38 +560,31 @@ test("a section's row dragged into Pinned keeps its section for when it is unpin
   assert.deepEqual(intoFolder.effects.fileInSection, { kind: "chat", id: "s1", sectionId: null });
 });
 
-test("each list header's menu carries only what that list is about, as in ChatGPT", () => {
+test("each list header's menu carries only what that list is about", () => {
   const menu = APP_SIDEBAR.slice(
     APP_SIDEBAR.indexOf("function renderSidebarHeaderMenu("),
     APP_SIDEBAR.indexOf("function renderSectionItems("),
   );
   const branch = (from: string, to: string) =>
     menu.slice(menu.indexOf(from), to ? menu.indexOf(to) : undefined);
-  const pinned = branch('if (options.kind === "pinned")', '} else if (options.kind === "projects")');
-  const projects = branch('} else if (options.kind === "projects")', '} else if (options.kind === "recents")');
-  const recents = branch('} else if (options.kind === "recents")', '} else if (options.kind === "section")');
+  const pinned = branch('if (options.kind === "pinned")', '} else if (options.kind === "projects"');
+  // The same chats drawn in folders or as one list: whichever header is there has the whole menu.
+  const list = branch('} else if (options.kind === "projects" || options.kind === "recents")', '} else if (options.kind === "section")');
   const section = branch('} else if (options.kind === "section")', "return (\n      <NonModalDropdownMenu");
   assert.match(pinned, /value=\{pinnedSort\}/);
-  assert.doesNotMatch(pinned, /organizeSubmenu|renderSortSubmenu|setSectionHidden|mode: "create"/);
-  assert.match(projects, /\{organizeSubmenu\}/);
-  assert.match(projects, /shell\.organize\.sortChatsBy/);
-  assert.doesNotMatch(projects, /sortProjectsBy/);
+  assert.doesNotMatch(pinned, /SidebarListMenu|setSectionHidden|mode: "create"/);
+  assert.match(list, /<SidebarListMenu/);
+  assert.match(list, /onNewSection=\{\(\) => setSectionDialog\(\{ mode: "create" \}\)\}/);
+  assert.match(list, /to: "\/library", search: \{ show: "chats", chatView: list \}/);
   assert.match(menu, /className=\{cn\("unsloth-plus-menu sidebar-row-menu sidebar-menu"/);
   assert.match(menu, /<NonModalDropdownMenu\n\s*side="bottom"\n\s*align="start"/);
   assert.doesNotMatch(menu, /className="unsloth-plus-menu w-/);
-  assert.match(menu, /icon=\{PanelLeftIcon\}/);
-  assert.match(APP_SIDEBAR, /value: "project", key: "shell\.organize\.byProject", icon: ProjectIcon/);
-  assert.match(APP_SIDEBAR, /value: "list", key: "shell\.organize\.inOneList", icon: LeftToRightListBulletIcon/);
-  assert.doesNotMatch(projects, /setSectionHidden|mode: "create"/);
-  assert.match(recents, /\{organizeSubmenu\}[\s\S]*shell\.organize\.sortChatsBy/);
-  assert.match(recents, /t\("shell\.organize\.show"\)/);
-  assert.match(recents, /setSectionHidden\(PROJECTS_SECTION_KEY, !on\)/);
-  assert.match(recents, /setSectionHidden\(candidate\.id, !on\)/);
-  assert.match(recents, /setSectionDialog\(\{ mode: "create" \}\)/);
+  assert.match(LIST_MENU, /setSectionHidden\(PROJECTS_SECTION_KEY, !on\)/);
+  assert.match(LIST_MENU, /setSectionHidden\(section\.id, !on\)/);
   assert.doesNotMatch(APP_SIDEBAR, /setSectionHidden\(PINNED_SECTION_KEY/);
   assert.match(section, /mode: "rename", section/);
   assert.match(section, /removeCustomSection\(section\)/);
-  assert.doesNotMatch(section, /organizeSubmenu|setSectionHidden|mode: "create"/);
+  assert.doesNotMatch(section, /SidebarListMenu|setSectionHidden|mode: "create"/);
   for (const kind of ["pinned", "projects", "recents", "section"]) {
     assert.match(APP_SIDEBAR, new RegExp(`renderSidebarHeaderMenu\\(\\{\\n[^}]*kind: "${kind}",`));
   }
@@ -700,7 +694,8 @@ test("the sidebar and account menus share one flat surface and type; other menus
     /\.unsloth-plus-menu\.sidebar-row-menu\.sidebar-menu :is\([\s\S]*?\) \{\n\s*@apply py-1 text-ui-14;/,
   );
   assert.match(css, /\.app-user-menu\.sidebar-menu :is\([\s\S]*?\) \{\n\s*@apply text-ui-15;\n\s*font-weight: 400;/);
-  assert.equal((APP_SIDEBAR.match(/"unsloth-plus-menu sidebar-row-menu sidebar-menu/g) ?? []).length, 14);
+  assert.equal((APP_SIDEBAR.match(/"unsloth-plus-menu sidebar-row-menu sidebar-menu/g) ?? []).length, 12);
+  assert.match(LIST_MENU, /const SUBMENU = "unsloth-plus-menu sidebar-row-menu sidebar-menu w-44"/);
   assert.match(APP_SIDEBAR, /className="app-user-menu sidebar-menu menu-soft-surface-up/);
 });
 
@@ -776,7 +771,8 @@ test("sidebar and account submenus open clear of their menu, first rows level", 
     /sideOffset: Math\.round\(SIDEBAR_MENU_PAD_X \* uiSpaceScale \+ SUBMENU_GAP_PX\),\n\s*alignOffset: -Math\.round\(SIDEBAR_MENU_PAD_Y \* uiSpaceScale \+ MENU_ROW_MARGIN_PX\),/,
   );
   assert.match(APP_SIDEBAR, /sideOffset: ACCOUNT_MENU_PAD_X \+ SUBMENU_GAP_PX,/);
-  assert.equal((APP_SIDEBAR.match(/\{\.\.\.sidebarSubmenuOffsets\}/g) ?? []).length, 9);
+  assert.equal((APP_SIDEBAR.match(/\{\.\.\.sidebarSubmenuOffsets\}/g) ?? []).length, 7);
+  assert.match(APP_SIDEBAR, /<SidebarListMenu\n\s*offsets=\{sidebarSubmenuOffsets\}/);
   assert.equal((APP_SIDEBAR.match(/\{\.\.\.accountSubmenuOffsets\}/g) ?? []).length, 1);
   assert.doesNotMatch(APP_SIDEBAR, /SubContent[^>]*sideOffset=\{[0-9]+\}[^>]*sidebar-menu/);
 });

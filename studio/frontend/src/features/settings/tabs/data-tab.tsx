@@ -40,6 +40,8 @@ import {
   useChatSidebarItems,
 } from "@/features/chat";
 import { ARCHIVE_UNUSED_DAYS, type ArchiveUnusedDays } from "@/features/chat/stores/chat-preferences-store";
+import { applyTemporaryChatDefault } from "@/features/chat/utils/temporary-chat-default";
+import { createNavigationNonce } from "@/lib/navigation-nonce";
 import {
   LibraryStorageBar,
   STORAGE_LABELS,
@@ -320,6 +322,12 @@ export function DataTab({ searchEntry }: { searchEntry?: string }) {
 
   const handleClear = async () => {
     setClearing(true);
+    // Left before the clear can yield, or the open chat would be saved anew under its old id.
+    if (openChatId ?? storeThreadId) {
+      useChatRuntimeStore.getState().setActiveThreadId(null);
+      applyTemporaryChatDefault();
+      if (openChatId) navigate({ to: "/chat", search: { new: createNavigationNonce() } });
+    }
     try {
       const { result, remaining } = await clearAllChatsWithToast(
         { deleteFiles: deleteFilesOnClear },

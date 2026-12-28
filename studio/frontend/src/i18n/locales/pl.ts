@@ -1640,11 +1640,6 @@ export const pl = {
         "Własny folder piaskownicy tego czatu zostanie usunięty z dysku. Pliki zapisane przez czat wewnątrz projektu pozostaną w obszarze roboczym tego projektu.",
     },
     organize: {
-      sidebarHeading: "Uporządkuj pasek boczny",
-      byProject: "Według projektu",
-      inOneList: "Na jednej liście",
-      sortChatsBy: "Sortuj czaty według",
-      projectsHome: "Strona projektów",
       lastUpdated: "Ostatnia aktualizacja",
       manualOrder: "Kolejność ręczna",
       switchedToManual:

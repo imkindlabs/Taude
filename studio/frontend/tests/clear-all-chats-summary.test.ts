@@ -48,19 +48,16 @@ test("named failures report cleared and remaining counts", () => {
   );
 });
 
-test("the Recents menu and Settings share one clear-and-report path", () => {
-  const sidebar = readSrc("components/app-sidebar.tsx");
-  assert.match(sidebar, /onSelect=\{\(\) => openDeleteDialog\(\{ kind: "clearAll" \}\)\}/);
-  const branch = sidebar.slice(sidebar.indexOf('if (target.kind === "clearAll")'));
-  // The open chat (or Compare pair id) is left before the clear can yield.
-  assert.ok(branch.indexOf("navigate(") < branch.indexOf("await clearAllChatsWithToast({ deleteFiles: shouldDeleteChatFiles })"));
-  assert.ok(branch.indexOf("navigate(") > 0);
-  // The dialog stays open and busy until the clear settles, so nothing can be sent into it.
-  assert.ok(branch.indexOf("setClearingAll(true)") < branch.indexOf("await clearAllChatsWithToast"));
-  assert.match(branch, /finally \{\s*setClearingAll\(false\);\s*setConfirmingDelete\(null\);/);
-  assert.match(sidebar, /if \(!open && !clearingAll\)/);
+test("clearing all chats lives in Settings and leaves the open chat first", () => {
+  assert.doesNotMatch(readSrc("components/app-sidebar.tsx"), /clearAllChats/);
   const dataTab = readSrc("features/settings/tabs/data-tab.tsx");
-  assert.match(dataTab, /clearAllChatsWithToast\(/);
+  const clear = dataTab.slice(dataTab.indexOf("const handleClear"));
+  // The open chat (or Compare pair id) is left before the clear can yield.
+  assert.ok(clear.indexOf("navigate(") > 0);
+  assert.ok(clear.indexOf("navigate(") < clear.indexOf("await clearAllChatsWithToast("));
+  // The dialog stays open and busy until the clear settles, so nothing can be sent into the chat.
+  assert.ok(clear.indexOf("setClearing(true)") < clear.indexOf("navigate("));
+  assert.match(dataTab, /if \(!clearing\) setConfirmOpen\(open\)/);
   const wrapper = readSrc("features/chat/utils/clear-all-chats-toast.ts");
   assert.match(wrapper, /offerToDeleteKeptSandboxes\(result\.sandboxesKept\)/);
 });

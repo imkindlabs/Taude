@@ -1632,11 +1632,6 @@ export const id = {
         "Folder sandbox milik chat ini akan dihapus dari disk. File yang ditulisnya di dalam proyek tetap berada di ruang kerja proyek tersebut.",
     },
     organize: {
-      sidebarHeading: "Atur bilah sisi",
-      byProject: "Per proyek",
-      inOneList: "Dalam satu daftar",
-      sortChatsBy: "Urutkan chat menurut",
-      projectsHome: "Beranda proyek",
       lastUpdated: "Terakhir diperbarui",
       manualOrder: "Urutan manual",
       switchedToManual: "Diurutkan manual: seret baris untuk mengubah urutan",

@@ -61,7 +61,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
+import { timeAgo } from "@/features/chat/lib/time-ago";
 import { ProgressiveRows } from "@/components/progressive-rows";
+import { SidebarListMenu } from "@/components/sidebar-list-menu";
 import {
   watchApprovalWaiting,
 } from "@/features/chat/utils/approval-waiting";
@@ -69,6 +71,7 @@ import { keepOpenedChats, touchOpenedChat } from "@/features/chat/utils/opened-c
 import { liveThreadBranch } from "@/features/chat/utils/live-thread-head";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
 import { forkHeads, inFamilies, shownRows } from "@/features/chat/lib/fork-families";
+import { daysText, groupRows, type RowHeading, type RowStatus, sortRows } from "@/features/chat/lib/sidebar-list";
 import { useFoldedForks } from "@/features/chat/stores/folded-forks-store";
 import { useArchiveMerged } from "@/features/chat/hooks/use-archive-merged";
 import { useArchivedItem } from "@/features/chat/hooks/use-archived-item";
@@ -165,7 +168,7 @@ import {
   ViewOffSlashIcon,
   ZapIcon,
   PanelLeftIcon,
-  LeftToRightListBulletIcon,
+  ListViewIcon,
   LayerIcon,
   ActivityIcon,
   ApiIcon,
@@ -190,7 +193,6 @@ import {
 } from "@/features/holiday";
 import { ProjectIcon } from "@/lib/project-icon";
 import { ArrowRightIcon } from "lucide-react";
-import { SortIcon } from "@/lib/sort-icon";
 import { ForkIcon } from "@/lib/fork-icon";
 import {
   Link,
@@ -297,6 +299,7 @@ import {
   PINNED_SECTION_KEY,
   resolveSectionOrder,
   type SidebarChatSort,
+  type SidebarListSort,
   type SidebarCustomSection,
   type SidebarOrganizeBy,
   type SidebarProjectSort,
@@ -320,7 +323,6 @@ import {
   useSectionDrag,
 } from "@/features/chat/hooks/use-section-drag";
 import { prefetchChatPage } from "@/features/chat/load-chat-page";
-import { clearAllChatsWithToast } from "@/features/chat/utils/clear-all-chats-toast";
 import {
   imeOwnsInputKeydown,
   inputImeHandlers,
@@ -588,7 +590,7 @@ const DROP_INTO_HEADER_CUE =
 
 // A reorder switches a sorted list to Manual, or the sort would undo the drop.
 type RowSort = {
-  value: SidebarChatSort | SidebarProjectSort;
+  value: SidebarListSort | SidebarProjectSort;
   set: (next: "manual") => void;
 };
 type ChatListContext = {
@@ -684,19 +686,11 @@ const CHAT_SORT_OPTIONS: Array<{
   { value: "updated", key: "shell.organize.lastUpdated" },
   { value: "manual", key: "shell.organize.manualOrder" },
 ];
-const ORGANIZE_OPTIONS: Array<{
-  value: SidebarOrganizeBy;
-  key: TranslationKey;
-  icon: typeof ZapIcon;
-}> = [
-  { value: "project", key: "shell.organize.byProject", icon: ProjectIcon },
-  { value: "list", key: "shell.organize.inOneList", icon: LeftToRightListBulletIcon },
-];
 
 function switchedListSort(
   state: ReturnType<typeof useSidebarOrganizationStore.getState>,
   list: NonNullable<SidebarDropEffects["switchSort"]>,
-): SidebarChatSort | SidebarProjectSort | undefined {
+): SidebarListSort | SidebarProjectSort | undefined {
   if (list === "pinned") return state.pinnedSort;
   if (list === "projects") return state.projectSort;
   const sectionId = customSectionIdOf(list);
@@ -1821,6 +1815,8 @@ export function AppSidebar() {
     (s) => s.setPendingNewChatSection,
   );
   const projectsSectionHidden = hiddenSectionSet.has(PROJECTS_SECTION_KEY);
+  // Code by project has no list besides its folders.
+  const onlyFolders = workspaceMode === "code" && organizeBy === "project";
   const projectsSectionConfigured =
     organizeBy === "project" &&
     !projectsSectionHidden &&
@@ -1843,7 +1839,12 @@ export function AppSidebar() {
         : manualOrder,
     [manualOrder, pendingManualOrder],
   );
-  const setOrganizeBy = useSidebarOrganizationStore((s) => s.setOrganizeBy);
+  const rowGroup = useSidebarOrganizationStore((s) => s.rowGroup);
+  const sortReversed = useSidebarOrganizationStore((s) => s.sortReversed);
+  const activeDays = useSidebarOrganizationStore((s) => s.activeDays);
+  const hideScheduled = useSidebarOrganizationStore((s) => s.hideScheduled);
+  const showDetails = useSidebarOrganizationStore((s) => s.showDetails);
+  const setListView = useSidebarOrganizationStore((s) => s.setListView);
   const setChatSort = useSidebarOrganizationStore((s) => s.setChatSort);
   const setPinnedSort = useSidebarOrganizationStore((s) => s.setPinnedSort);
   const projectSort = useSidebarOrganizationStore((s) => s.projectSort);
@@ -1897,6 +1898,9 @@ export function AppSidebar() {
           unfiledOnly: !showsInRecents("project", organizeBy),
           excludeIds,
           sort: chatSort,
+          reverse: sortReversed,
+          activeDays,
+          hideScheduled,
           manualOrder: manualOrder[RECENTS_ORDER_SCOPE],
         }),
       },
@@ -1960,6 +1964,9 @@ export function AppSidebar() {
           projectId,
           excludeIds,
           sort: chatSort,
+          reverse: sortReversed,
+          activeDays,
+          hideScheduled,
           manualOrder: manualOrder[projectOrderScope(projectId)],
         }),
       };
@@ -1972,6 +1979,9 @@ export function AppSidebar() {
     sectionByChatId,
     organizeBy,
     chatSort,
+    sortReversed,
+    activeDays,
+    hideScheduled,
     pinnedSort,
     manualOrder,
     customSections,
@@ -2055,17 +2065,19 @@ export function AppSidebar() {
   }, [allChatItems]);
   // Project chats are left out here when the Projects section is on, since they live in their
   // folder; with it off, Recents takes them. Pinned chats are held back either way.
-  const recentChatItems = useMemo(
-    () =>
-      listedChatItems.filter(
-        (item) =>
-          onThisSide(item.projectId) &&
-          !pinnedIdSet.has(item.id) &&
-          !sectionByChatId[item.id] &&
-          showsInRecents(item.projectId, organizeBy),
-      ),
-    [listedChatItems, pinnedIdSet, sectionByChatId, organizeBy, onThisSide],
-  );
+  // By status, a chat at work stands on top even while its page of the list is not loaded.
+  const recentChatItems = useMemo(() => {
+    const working = new Set(rowGroup === "status" ? runningRowKey.split("\n") : []);
+    const listed = new Set(listedChatItems.map((item) => item.id));
+    return allChatItems.filter(
+      (item) =>
+        (listed.has(item.id) || (working.has(item.id) && !(hideScheduled && item.isScheduled))) &&
+        onThisSide(item.projectId) &&
+        !pinnedIdSet.has(item.id) &&
+        !sectionByChatId[item.id] &&
+        showsInRecents(item.projectId, organizeBy),
+    );
+  }, [allChatItems, listedChatItems, runningRowKey, rowGroup, hideScheduled, pinnedIdSet, sectionByChatId, organizeBy, onThisSide]);
   const pinnedOpen = !collapsedKeys.includes("pinned");
   const setPinnedOpen = (open: boolean) => setSidebarOpen("pinned", open);
   const pinnedPages = usePinnedPages();
@@ -2321,23 +2333,43 @@ export function AppSidebar() {
     },
     [runningByThreadId, queueByThreadId, unreadThreadIds],
   );
+  // Asked, not guessed from the marks: a stopped queue is no work, an open question is no rest.
+  const rowStatusOf = useCallback(
+    (item: SidebarItem): RowStatus => {
+      const ids = getSidebarItemThreadIds(item);
+      const running = ids.some((id) => runningByThreadId[id]);
+      if (running && ids.some((id) => approvalWaitingElsewhere.has(id))) return "asking";
+      if (running || ids.some((id) => queueByThreadId[id] && !queueByThreadId[id].paused && !queueByThreadId[id].editing)) {
+        return "working";
+      }
+      return ids.some((id) => unreadThreadIds.has(id)) ? "news" : "idle";
+    },
+    [runningByThreadId, queueByThreadId, unreadThreadIds, approvalWaitingElsewhere],
+  );
   const sortChatItems = useCallback(
     (
       items: SidebarItem[],
       scope: string,
-      mode: SidebarChatSort,
+      mode: SidebarListSort,
+      reverse = false,
     ): SidebarItem[] => {
       if (mode === "manual") {
         // Undragged rows keep the list's order: newest first in Recents, pin order in Pinned.
         return applyManualOrder(items, displayManualOrder[scope], (item) => item.id);
       }
-      return [...items].sort((a, b) => b.updatedAt - a.updatedAt);
+      return sortRows(items, mode, reverse);
     },
     [displayManualOrder],
   );
-  const sortedRecentChatItems = useMemo(
-    () => inFamilies(sortChatItems(recentChatItems, RECENTS_ORDER_SCOPE, chatSort)),
-    [recentChatItems, sortChatItems, chatSort],
+  const { rows: sortedRecentChatItems, headings: recentHeadings } = useMemo(
+    () =>
+      groupRows(inFamilies(sortChatItems(recentChatItems, RECENTS_ORDER_SCOPE, chatSort, sortReversed)), {
+        group: rowGroup,
+        sort: chatSort,
+        reverse: sortReversed,
+        statusOf: rowStatusOf,
+      }),
+    [recentChatItems, sortChatItems, chatSort, sortReversed, rowGroup, rowStatusOf],
   );
   const sortedPinnedChatItems = useMemo(
     () => sortChatItems(pinnedChatItems, PINNED_ORDER_SCOPE, pinnedSort),
@@ -2377,12 +2409,13 @@ export function AppSidebar() {
             ),
             projectOrderScope(projectId),
             chatSort,
+            sortReversed,
           ),
         ),
       );
     }
     return map;
-  }, [listedChatsByProjectId, sortChatItems, chatSort, pinnedIdSet, sectionByChatId]);
+  }, [listedChatsByProjectId, sortChatItems, chatSort, sortReversed, pinnedIdSet, sectionByChatId]);
   const foldedForkList = useFoldedForks((state) => state.folded);
   const toggleForks = useFoldedForks((state) => state.toggle);
   const foldedForks = useMemo(() => new Set(foldedForkList), [foldedForkList]);
@@ -4410,20 +4443,15 @@ export function AppSidebar() {
     | { kind: "chats"; items: SidebarItem[] }
     | { kind: "project"; project: ProjectRecord }
     | { kind: "projects"; projects: ProjectRecord[] }
-    | { kind: "run"; run: TrainingRunSummary }
-    | { kind: "clearAll" };
+    | { kind: "run"; run: TrainingRunSummary };
   const [confirmingDelete, setConfirmingDelete] =
     useState<DeleteTarget | null>(null);
   const [deleteFilesOnDelete, setDeleteFilesOnDelete] = useState(false);
-  const [clearingAll, setClearingAll] = useState(false);
 
   /** Always through here: a stale switch would delete an unrelated sandbox. */
   function openDeleteDialog(target: DeleteTarget) {
     // Project workspaces always ask from scratch; chats follow the preference.
-    const chats =
-      target.kind === "chat" ||
-      target.kind === "chats" ||
-      target.kind === "clearAll";
+    const chats = target.kind === "chat" || target.kind === "chats";
     setDeleteFilesOnDelete(chats && alwaysDeleteChatFiles);
     setConfirmingDelete(target);
   }
@@ -4441,28 +4469,7 @@ export function AppSidebar() {
       (target.kind === "project" || target.kind === "projects") &&
       deleteFilesOnDelete;
     const shouldDeleteChatFiles =
-      (target.kind === "chat" ||
-        target.kind === "chats" ||
-        target.kind === "clearAll") &&
-      deleteFilesOnDelete;
-    if (target.kind === "clearAll") {
-      // Stay modal until done: the backend clear is unfiltered, so a chat sent meanwhile would go too.
-      setClearingAll(true);
-      clearSelection();
-      if (activeThreadId !== undefined) {
-        useChatRuntimeStore.getState().setActiveThreadId(null);
-        applyTemporaryChatDefault();
-        navigate({ to: "/chat", search: { new: createNavigationNonce() } });
-      }
-      try {
-        await clearAllChatsWithToast({ deleteFiles: shouldDeleteChatFiles });
-      } finally {
-        setClearingAll(false);
-        setConfirmingDelete(null);
-        setDeleteFilesOnDelete(false);
-      }
-      return;
-    }
+      (target.kind === "chat" || target.kind === "chats") && deleteFilesOnDelete;
     setConfirmingDelete(null);
     setDeleteFilesOnDelete(false);
     if (target.kind === "chat") {
@@ -5091,66 +5098,14 @@ export function AppSidebar() {
     });
   }
 
-  function renderSortSubmenu<T extends string>(config: {
-    label: string;
-    value: T;
-    onChange: (next: T) => void;
-    options: Array<{ value: T; key: TranslationKey }>;
-  }) {
-    return (
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <HugeiconsIcon icon={SortIcon} strokeWidth={1.75} className="size-icon" />
-          <span className="min-w-0 flex-1 truncate">{config.label}</span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent {...sidebarSubmenuOffsets} className="unsloth-plus-menu sidebar-row-menu sidebar-menu w-44">
-          <DropdownMenuRadioGroup
-            value={config.value}
-            onValueChange={(value) => config.onChange(value as T)}
-          >
-            {config.options.map((option) => (
-              <DropdownMenuRadioItem key={option.value} value={option.value}>
-                {t(option.key)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-    );
-  }
-
-  // The "..." menu on each list header carries only what that list is about, as ChatGPT does:
-  // Pinned sorts pins, Projects groups the sidebar, Recents adds which sections show.
+  // The menu on each list header carries only what that list is about: Pinned sorts pins, a section is
+  // edited, and Projects and Recents, which are one list drawn two ways, share theirs.
   function renderSidebarHeaderMenu(
     options: { ariaLabel: string } & (
       | { kind: "pinned" | "projects" | "recents" }
       | { kind: "section"; section: SidebarCustomSection }
     ),
   ) {
-    const stayOpen = (event: Event) => event.preventDefault();
-    const organizeSubmenu = (
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <HugeiconsIcon icon={PanelLeftIcon} strokeWidth={1.75} className="size-icon" />
-          <span className="min-w-0 flex-1 truncate">
-            {t("shell.organize.sidebarHeading")}
-          </span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent {...sidebarSubmenuOffsets} className="unsloth-plus-menu sidebar-row-menu sidebar-menu w-44">
-          <DropdownMenuRadioGroup
-            value={organizeBy}
-            onValueChange={(value) => setOrganizeBy(value as SidebarOrganizeBy)}
-          >
-            {ORGANIZE_OPTIONS.map((option) => (
-              <DropdownMenuRadioItem key={option.value} value={option.value}>
-                <HugeiconsIcon icon={option.icon} strokeWidth={1.75} className="size-icon" />
-                <span className="min-w-0 flex-1 truncate">{t(option.key)}</span>
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-    );
     let body: ReactNode = null;
     if (options.kind === "pinned") {
       body = (
@@ -5165,80 +5120,20 @@ export function AppSidebar() {
           ))}
         </DropdownMenuRadioGroup>
       );
-    } else if (options.kind === "projects") {
+    } else if (options.kind === "projects" || options.kind === "recents") {
       body = (
-        <>
-          {organizeSubmenu}
-          {renderSortSubmenu({
-            label: t("shell.organize.sortChatsBy"),
-            value: chatSort,
-            onChange: setChatSort,
-            options: CHAT_SORT_OPTIONS,
-          })}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => {
-              navigateFromRow({ to: "/projects" });
-              closeMobileIfOpen();
-            }}
-          >
-            <HugeiconsIcon icon={ProjectIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("shell.organize.projectsHome")}</span>
-          </DropdownMenuItem>
-        </>
-      );
-    } else if (options.kind === "recents") {
-      body = (
-        <>
-          {organizeSubmenu}
-          {renderSortSubmenu({
-            label: t("shell.organize.sortChatsBy"),
-            value: chatSort,
-            onChange: setChatSort,
-            options: CHAT_SORT_OPTIONS,
-          })}
-          {/* Pinned always shows, as it does in ChatGPT; Recents never hides, since this menu
-              lives on its header. That leaves Projects and the user's own sections. */}
-          {(projectsLoaded || customSections.length > 0) && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>{t("shell.organize.show")}</DropdownMenuLabel>
-              {projectsLoaded && (
-                <DropdownMenuCheckboxItem
-                  disabled={organizeBy !== "project"}
-                  checked={organizeBy === "project" && !projectsSectionHidden}
-                  onCheckedChange={(on) => setSectionHidden(PROJECTS_SECTION_KEY, !on)}
-                  onSelect={stayOpen}
-                >
-                  {t("shell.navigation.projects")}
-                </DropdownMenuCheckboxItem>
-              )}
-              {customSections.map((candidate) => (
-                <DropdownMenuCheckboxItem
-                  key={candidate.id}
-                  checked={!hiddenSectionSet.has(candidate.id)}
-                  onCheckedChange={(on) => setSectionHidden(candidate.id, !on)}
-                  onSelect={stayOpen}
-                >
-                  <span className="min-w-0 truncate">{candidate.name}</span>
-                </DropdownMenuCheckboxItem>
-              ))}
-            </>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setSectionDialog({ mode: "create" })}>
-            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("shell.organize.newSection")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            onSelect={() => openDeleteDialog({ kind: "clearAll" })}
-          >
-            <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("settings.chat.clearAllChats")}</span>
-          </DropdownMenuItem>
-        </>
+        <SidebarListMenu
+          offsets={sidebarSubmenuOffsets}
+          onNewSection={() => setSectionDialog({ mode: "create" })}
+          onOpen={(list) => {
+            navigateFromRow(
+              list === "projects"
+                ? { to: "/projects" }
+                : { to: "/library", search: { show: "chats", chatView: list } },
+            );
+            closeMobileIfOpen();
+          }}
+        />
       );
     } else if (options.kind === "section") {
       const { section } = options;
@@ -5288,6 +5183,9 @@ export function AppSidebar() {
         </>
       );
     }
+    const list = options.kind === "projects" || options.kind === "recents";
+    // Blue while something is left out, so that nobody looks for a chat that is only hidden.
+    const leavesOut = list && (activeDays > 0 || hideScheduled);
     return (
       // Opens out to the right from the "...", over the chat, as ChatGPT's does, rather than
       // squeezed back inside the sidebar.
@@ -5296,21 +5194,54 @@ export function AppSidebar() {
         align="start"
         alignOffset={-6}
         sideOffset={4}
-        className={cn("unsloth-plus-menu sidebar-row-menu sidebar-menu", options.kind === "pinned" ? "w-40" : "w-48")}
+        className={cn("unsloth-plus-menu sidebar-row-menu sidebar-menu", options.kind === "pinned" ? "w-40" : list ? "w-60" : "w-48")}
         trigger={(triggerRef) => (
           <button
             ref={triggerRef}
             type="button"
             aria-label={options.ariaLabel}
-            className="sidebar-header-action"
+            data-leaves-out={leavesOut || undefined}
+            className={cn("sidebar-header-action", list && "is-list-action")}
           >
             {/* Share the circle's viewport; the expanded viewBox preserves the original icon size. */}
-            <HugeiconsIcon icon={MoreHorizontalCenteredIcon} strokeWidth={1.75} viewBox="-4 -4 32 32" className="size-full" />
+            <HugeiconsIcon icon={list ? ListViewIcon : MoreHorizontalCenteredIcon} strokeWidth={1.75} viewBox="-4 -4 32 32" className="size-full" />
           </button>
         )}
       >
         {body}
       </NonModalDropdownMenu>
+    );
+  }
+
+  /** At the end of a list that leaves out older chats, so that nobody takes them for lost. */
+  function renderDaysNote(): ReactNode {
+    if (!activeDays) return null;
+    return (
+      <p data-days-note="" className="px-3 pt-2 pb-1 text-ui-12 leading-ui-16 text-nav-fg-muted">
+        {t("shell.organize.onlyLately", { days: daysText(locale, activeDays) })}{" "}
+        <button
+          type="button"
+          className="cursor-pointer text-switched-on hover:underline"
+          onClick={() => setListView({ activeDays: 0 })}
+        >
+          {t("shell.organize.showAll")}
+        </button>
+      </p>
+    );
+  }
+
+  function renderRowHeading(heading: RowHeading | undefined, first: boolean): ReactNode {
+    if (!heading) return null;
+    const { bucket, status } = heading;
+    const name = status
+      ? t(`shell.rowStatus.${status}`)
+      : bucket?.kind === "older"
+        ? new Date(bucket.year, bucket.month, 1).toLocaleDateString(locale, { month: "long", year: "numeric" })
+        : t(`library.chats.groups.${bucket?.kind ?? "today"}`);
+    return (
+      <li data-row-heading={heading.key} className={cn("sidebar-row-heading", first && "is-first")}>
+        {name}
+      </li>
     );
   }
 
@@ -5729,6 +5660,7 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 )}
               </SidebarMenu>
+              {onlyFolders && renderDaysNote()}
             </SidebarGroupContent>
           </CollapsibleContent>
         </SidebarGroup>
@@ -6113,6 +6045,14 @@ export function AppSidebar() {
     );
   }
 
+  /** The second line of a chat: what it is doing or when it last did something, and its project. */
+  function rowDetails(item: SidebarItem, inFolder: boolean): string {
+    const status = rowStatusOf(item);
+    const when = timeAgo(locale, item.updatedAt) || t("shell.rowStatus.justNow");
+    const project = item.projectId && !inFolder ? projects.find(({ id }) => id === item.projectId)?.name : undefined;
+    return [status === "idle" ? when : t(`shell.rowStatus.${status}`), project].filter(Boolean).join(" · ");
+  }
+
   function renderChatSidebarItem(
     item: SidebarItem,
     variant: "project" | "recent",
@@ -6191,7 +6131,8 @@ export function AppSidebar() {
         ? "sidebar-row-action sidebar-touch-reveal group-hover/project-chat-item:opacity-100 group-hover/project-chat-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"
         : "sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto";
     const buttonClass = cn(
-      "sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] cursor-pointer rounded-md py-0 pr-4 text-ui-14p5 leading-ui-19 tracking-nav font-medium",
+      "sidebar-nav-btn cursor-pointer rounded-md py-0 pr-4 text-ui-14p5 leading-ui-19 tracking-nav font-medium",
+      showDetails ? "h-[calc(44px*var(--ui-space-scale,1))]" : "h-[calc(30px*var(--ui-space-scale,1))]",
       nested ? "pl-[calc(28px*var(--ui-space-scale,1))]" : "pl-3",
       // News: the title stands out as well, not only the sign at the end of the row.
       hasUnreadActivity && "font-semibold",
@@ -6284,8 +6225,15 @@ export function AppSidebar() {
                   <CharacterChatMark threadId={item.id} />
                 </Suspense>
               ) : null}
-              <span className="truncate">
-                {pendingRename?.id === item.id ? pendingRename.title : item.title}
+              <span className="min-w-0">
+                <span className="block truncate">
+                  {pendingRename?.id === item.id ? pendingRename.title : item.title}
+                </span>
+                {showDetails ? (
+                  <span data-row-details="" className="block truncate text-ui-12 leading-ui-16 font-normal text-nav-fg-muted">
+                    {rowDetails(item, variant === "project")}
+                  </span>
+                ) : null}
               </span>
               {isHead ? (
                 <span
@@ -7165,7 +7113,7 @@ export function AppSidebar() {
           <Fragment key={key}>{renderOrderedSection(key)}</Fragment>
         ))}
 
-        {!isStudioRoute && !showTrainingRecents && !(workspaceMode === "code" && organizeBy === "project") && (
+        {!isStudioRoute && !showTrainingRecents && !onlyFolders && (
           <Collapsible open={chatOpen} onOpenChange={setChatOpen} asChild>
             <SidebarGroup className="group/sb-section group-data-[collapsible=icon]:hidden px-0 py-0">
               <SidebarGroupLabel
@@ -7226,15 +7174,18 @@ export function AppSidebar() {
                       pageSize={RECENTS_PAGE_SIZE}
                       hasMore={recentsPages?.hasMore}
                       onReachEnd={recentsPages?.loadMore}
-                      renderItem={(item) =>
-                        renderChatSidebarItem(item, "recent", {
-                          scope: RECENTS_ORDER_SCOPE,
-                          ids: shownRecentIds,
-                          orderIds: recentRowIds,
-                          section: "recents",
-                          sort: { value: chatSort, set: setChatSort },
-                        })
-                      }
+                      renderItem={(item) => (
+                        <>
+                          {renderRowHeading(recentHeadings.get(item.id), item.id === shownRecentIds[0])}
+                          {renderChatSidebarItem(item, "recent", {
+                            scope: RECENTS_ORDER_SCOPE,
+                            ids: shownRecentIds,
+                            orderIds: recentRowIds,
+                            section: "recents",
+                            sort: { value: chatSort, set: setChatSort },
+                          })}
+                        </>
+                      )}
                       end={
                         sortedRecentChatItems.length > 0 && (
                           // the end drop matches Pinned and receives empty-sidebar drops.
@@ -7258,6 +7209,7 @@ export function AppSidebar() {
                       {renderChatListStatus(recentsPages)}
                     </p>
                   )}
+                  {chatItemsLoaded && !recentsPages?.hasMore && renderDaysNote()}
                   {sidebarLooksEmpty &&
                     hasUnlistedChats === false && (
                       <p className="px-3 py-2 text-xs text-muted-foreground">
@@ -7767,7 +7719,7 @@ export function AppSidebar() {
     <Dialog
       open={confirmingDelete !== null}
       onOpenChange={(open) => {
-        if (!open && !clearingAll) {
+        if (!open) {
           setConfirmingDelete(null);
           setDeleteFilesOnDelete(false);
         }
@@ -7784,9 +7736,7 @@ export function AppSidebar() {
                   ? t("shell.selection.deleteTitle")
                   : confirmingDelete?.kind === "projects"
                     ? t("shell.selection.deleteProjectsTitle")
-                    : confirmingDelete?.kind === "clearAll"
-                      ? t("settings.chat.clearAllChats")
-                      : t("shell.dialog.deleteChat.title")}
+                    : t("shell.dialog.deleteChat.title")}
           </DialogTitle>
           <DialogDescription>
             {confirmingDelete?.kind === "run" ? (
@@ -7805,8 +7755,6 @@ export function AppSidebar() {
               t("shell.selection.deleteProjectsDescription", {
                 count: confirmingDelete.projects.length,
               })
-            ) : confirmingDelete?.kind === "clearAll" ? (
-              t("settings.chat.clearChatsConfirmDescription")
             ) : confirmingDelete?.kind === "project" ? (
               t("projectsPage.deleteProjectDescription", {
                 name: confirmingDelete.project.name,
@@ -7826,8 +7774,7 @@ export function AppSidebar() {
                     "The project workspace folder will be removed from disk.")
                   : confirmingDelete?.kind === "projects"
                     ? t("shell.selection.deleteProjectsFilesDescription")
-                    : confirmingDelete?.kind === "chats" ||
-                        confirmingDelete?.kind === "clearAll"
+                    : confirmingDelete?.kind === "chats"
                       ? t("shell.selection.deleteFilesDescription")
                     : t("shell.selection.deleteChatFilesDescription")}
               </span>
@@ -7837,7 +7784,6 @@ export function AppSidebar() {
               id="delete-files-on-delete"
               checked={deleteFilesOnDelete}
               onCheckedChange={setDeleteFilesOnDelete}
-              disabled={clearingAll}
               aria-label={t("shell.selection.deleteFilesLabel")}
             />
           </div>
@@ -7846,7 +7792,6 @@ export function AppSidebar() {
           <Button
             type="button"
             variant="ghost"
-            disabled={clearingAll}
             onClick={() => setConfirmingDelete(null)}
           >
             {t("common.cancel")}
@@ -7854,14 +7799,9 @@ export function AppSidebar() {
           <Button
             type="button"
             variant="destructive"
-            disabled={clearingAll}
             onClick={() => void commitDelete()}
           >
-            {clearingAll
-              ? t("settings.chat.clearingAction")
-              : deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete
-                ? "Delete all"
-                : t("common.delete")}
+            {deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete ? "Delete all" : t("common.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

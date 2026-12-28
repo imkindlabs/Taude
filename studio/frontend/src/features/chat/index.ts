@@ -313,6 +313,7 @@ export {
 export type {
   SidebarCustomSection,
   SidebarChatSort,
+  SidebarListSort,
   SidebarProjectSort,
   SidebarOrganizeBy,
 } from "./stores/sidebar-organization-store";

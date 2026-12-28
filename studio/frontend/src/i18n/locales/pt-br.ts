@@ -1534,11 +1534,6 @@ export const ptBR = {
         "A pasta de sandbox deste chat é removida do disco. Os arquivos que ele gravou dentro de um projeto permanecem no espaço de trabalho do projeto.",
     },
     organize: {
-      sidebarHeading: "Organizar a barra lateral",
-      byProject: "Por projeto",
-      inOneList: "Em uma lista",
-      sortChatsBy: "Ordenar conversas por",
-      projectsHome: "Início dos projetos",
       lastUpdated: "Última atualização",
       manualOrder: "Ordem manual",
       switchedToManual: "Ordem manual: arraste as linhas para reordenar",

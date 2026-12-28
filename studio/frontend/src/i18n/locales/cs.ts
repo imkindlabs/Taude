@@ -1634,11 +1634,6 @@ export const cs = {
         "Vlastní složka sandboxu tohoto chatu bude odstraněna z disku. Soubory, které chat zapsal do projektu, zůstanou v pracovním prostoru daného projektu.",
     },
     organize: {
-      sidebarHeading: "Uspořádat postranní panel",
-      byProject: "Podle projektu",
-      inOneList: "V jednom seznamu",
-      sortChatsBy: "Seřadit chaty podle",
-      projectsHome: "Přehled projektů",
       lastUpdated: "Poslední aktualizace",
       manualOrder: "Ruční pořadí",
       switchedToManual: "Řazeno ručně: pořadí změníte přetažením řádků",

@@ -1575,11 +1575,6 @@ export const zhTW = {
         "此聊天專屬的沙箱資料夾會從磁碟中移除。它在專案中寫入的檔案會保留在該專案的工作區。",
     },
     organize: {
-      sidebarHeading: "整理側邊欄",
-      byProject: "依專案",
-      inOneList: "單一清單",
-      sortChatsBy: "聊天排序方式",
-      projectsHome: "專案首頁",
       lastUpdated: "最後更新時間",
       manualOrder: "手動排序",
       switchedToManual: "已改為手動排序：拖曳列即可重新排列",

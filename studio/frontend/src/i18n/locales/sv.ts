@@ -1585,11 +1585,6 @@ export const sv = {
         "Denna chatts egen sandlådemapp tas bort från disken. Filer som den skrivit i ett projekt blir kvar i projektets arbetsyta.",
     },
     organize: {
-      sidebarHeading: "Ordna sidofältet",
-      byProject: "Efter projekt",
-      inOneList: "I en lista",
-      sortChatsBy: "Sortera chattar efter",
-      projectsHome: "Projektöversikt",
       lastUpdated: "Senast uppdaterad",
       manualOrder: "Manuell ordning",
       switchedToManual: "Manuell sortering: dra rader för att ändra ordning",

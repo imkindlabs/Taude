@@ -1536,11 +1536,6 @@ export const de = {
         "Der eigene Sandbox-Ordner dieses Chats wird von der Festplatte entfernt. Dateien, die er in einem Projekt geschrieben hat, bleiben im Arbeitsbereich des Projekts.",
     },
     organize: {
-      sidebarHeading: "Seitenleiste organisieren",
-      byProject: "Nach Projekt",
-      inOneList: "In einer Liste",
-      sortChatsBy: "Chats sortieren nach",
-      projectsHome: "Projektübersicht",
       lastUpdated: "Zuletzt aktualisiert",
       manualOrder: "Manuelle Reihenfolge",
       switchedToManual: "Manuell sortiert: Zeilen zum Umordnen ziehen",

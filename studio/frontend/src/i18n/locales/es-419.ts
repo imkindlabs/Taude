@@ -1639,11 +1639,6 @@ export const es419 = {
         "Se elimina del disco la carpeta de sandbox propia de este chat. Los archivos que escribió dentro de un proyecto permanecen en el espacio de trabajo de ese proyecto.",
     },
     organize: {
-      sidebarHeading: "Organizar la barra lateral",
-      byProject: "Por proyecto",
-      inOneList: "En una sola lista",
-      sortChatsBy: "Ordenar chats por",
-      projectsHome: "Inicio de proyectos",
       lastUpdated: "Última actualización",
       manualOrder: "Orden manual",
       switchedToManual: "Orden manual: arrastra las filas para reordenarlas",

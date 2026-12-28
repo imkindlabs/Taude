@@ -1626,11 +1626,6 @@ export const tr = {
         "Bu sohbetin kendi korumalı alan klasörü diskten kaldırılır. Sohbetin bir proje içinde yazdığı dosyalar o projenin çalışma alanında kalır.",
     },
     organize: {
-      sidebarHeading: "Kenar çubuğunu düzenle",
-      byProject: "Projeye göre",
-      inOneList: "Tek listede",
-      sortChatsBy: "Sohbetleri sırala",
-      projectsHome: "Projeler ana sayfası",
       lastUpdated: "Son güncelleme",
       manualOrder: "Elle sıralama",
       switchedToManual:

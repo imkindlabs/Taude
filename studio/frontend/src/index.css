@@ -2765,6 +2765,22 @@ html[data-chat-font] .aui-root {
 	.sidebar-header-action:hover {
 		background-color: var(--nav-surface-hover);
 	}
+	/* The list's own menu is the one way to its order and to hidden chats: it never waits for a hover. */
+	.sidebar-header-action.is-list-action {
+		@apply opacity-100 pointer-events-auto;
+	}
+	.sidebar-header-action[data-leaves-out] {
+		color: var(--switched-on);
+	}
+	.sidebar-row-heading {
+		@apply truncate px-3 text-ui-12 leading-ui-16 font-medium select-none;
+		padding-top: calc(12px * var(--ui-space-scale, 1));
+		padding-bottom: calc(4px * var(--ui-space-scale, 1));
+		color: var(--nav-fg-muted);
+	}
+	.sidebar-row-heading.is-first {
+		padding-top: 0;
+	}
 	@media (pointer: coarse) {
 		.sidebar-header-action {
 			@apply opacity-100 pointer-events-auto;

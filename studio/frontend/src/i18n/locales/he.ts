@@ -1565,11 +1565,6 @@ export const he = {
         "תיקיית ארגז החול של צ'אט זה תוסר מהדיסק. קבצים שנכתבו בתוך פרויקט יישארו בסביבת העבודה שלו.",
     },
     organize: {
-      sidebarHeading: "ארגון סרגל הצד",
-      byProject: "לפי פרויקט",
-      inOneList: "ברשימה אחת",
-      sortChatsBy: "מיין צ'אטים לפי",
-      projectsHome: "דף הפרויקטים",
       lastUpdated: "עודכן לאחרונה",
       manualOrder: "סדר ידני",
       switchedToManual: "מיון ידני: גרור שורות כדי לשנות סדר",

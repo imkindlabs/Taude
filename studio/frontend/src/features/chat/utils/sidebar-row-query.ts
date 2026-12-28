@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { SidebarRowsRequest } from "../api/chat-api";
+import { sortRows } from "../lib/sidebar-list.ts";
 import { isAsleep } from "./chat-sleep.ts";
 
 export const SIDEBAR_PAGE_SIZE = 20;
@@ -20,6 +21,9 @@ export function sidebarRowQuery(
     excludeIds: [...new Set(query.excludeIds ?? [])].sort(),
     sort: query.sort ?? "updated",
     manualOrder: query.sort === "manual" ? (query.manualOrder ?? []) : null,
+    ...(query.reverse && query.sort !== "manual" ? { reverse: true } : {}),
+    ...(query.activeDays ? { activeDays: query.activeDays } : {}),
+    ...(query.hideScheduled ? { hideScheduled: true } : {}),
   };
 }
 
@@ -27,8 +31,14 @@ export function sidebarRowQueryKey(query: SidebarRowQuery): string {
   return JSON.stringify(query);
 }
 
+const DAY_MS = 86_400_000;
+
 interface QueryRow {
   id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  isScheduled?: boolean;
   projectId?: string | null;
   threadIds?: string[];
   sleepUntil?: number | null;
@@ -56,8 +66,13 @@ export function applySidebarRowQuery<T extends QueryRow>(
       return false;
     }
     if (query.unfiledOnly && row.projectId) return false;
+    if (query.activeDays && row.updatedAt < now - query.activeDays * DAY_MS) return false;
+    if (query.hideScheduled && row.isScheduled) return false;
     return true;
   });
+  if (query.sort === "created" || query.sort === "name" || query.reverse) {
+    return sortRows(out, query.sort, Boolean(query.reverse));
+  }
   if (query.sort !== "manual" || !query.manualOrder?.length) return out;
   const rank = new Map(query.manualOrder.map((id, index) => [id, index]));
   return out.sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));

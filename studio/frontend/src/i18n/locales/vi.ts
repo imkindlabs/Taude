@@ -1631,11 +1631,6 @@ export const vi = {
         "Thư mục sandbox riêng của cuộc trò chuyện này sẽ bị xóa khỏi ổ đĩa. Các tệp nó đã ghi bên trong một dự án vẫn nằm trong không gian làm việc của dự án đó.",
     },
     organize: {
-      sidebarHeading: "Sắp xếp thanh bên",
-      byProject: "Theo dự án",
-      inOneList: "Trong một danh sách",
-      sortChatsBy: "Sắp xếp cuộc trò chuyện theo",
-      projectsHome: "Trang chủ dự án",
       lastUpdated: "Cập nhật gần nhất",
       manualOrder: "Thứ tự thủ công",
       switchedToManual: "Sắp xếp thủ công: kéo các hàng để đổi thứ tự",

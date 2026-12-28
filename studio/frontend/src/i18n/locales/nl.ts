@@ -1644,11 +1644,6 @@ export const nl = {
         "De eigen sandboxmap van deze chat wordt van de schijf verwijderd. Bestanden die de chat in een project heeft geschreven, blijven in de werkruimte van dat project.",
     },
     organize: {
-      sidebarHeading: "Zijbalk ordenen",
-      byProject: "Per project",
-      inOneList: "In één lijst",
-      sortChatsBy: "Chats sorteren op",
-      projectsHome: "Projectoverzicht",
       lastUpdated: "Laatst bijgewerkt",
       manualOrder: "Handmatige volgorde",
       switchedToManual:

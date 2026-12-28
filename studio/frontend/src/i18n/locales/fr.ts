@@ -1536,11 +1536,6 @@ export const fr = {
         "Le dossier bac à sable propre à cette discussion est retiré du disque. Les fichiers écrits dans un projet restent dans l'espace de travail du projet.",
     },
     organize: {
-      sidebarHeading: "Organiser la barre latérale",
-      byProject: "Par projet",
-      inOneList: "Dans une seule liste",
-      sortChatsBy: "Trier les discussions par",
-      projectsHome: "Accueil des projets",
       lastUpdated: "Dernière mise à jour",
       manualOrder: "Ordre manuel",
       switchedToManual: "Tri manuel : faites glisser les lignes pour les réorganiser",

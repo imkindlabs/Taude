@@ -1529,11 +1529,6 @@ export const ko = {
         "이 채팅 전용 샌드박스 폴더가 디스크에서 제거됩니다. 프로젝트 안에 기록한 파일은 해당 프로젝트 작업 공간에 남습니다.",
     },
     organize: {
-      sidebarHeading: "사이드바 정리",
-      byProject: "프로젝트별",
-      inOneList: "하나의 목록으로",
-      sortChatsBy: "채팅 정렬 기준",
-      projectsHome: "프로젝트 홈",
       lastUpdated: "최근 업데이트",
       manualOrder: "수동 정렬",
       switchedToManual: "수동 정렬로 전환됨: 행을 끌어 순서를 바꾸세요",

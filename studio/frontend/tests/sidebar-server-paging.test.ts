@@ -749,11 +749,15 @@ test("the last 20 opened chats and every running one load their rows, so row loo
   // looked up, never drawn: an opened chat past a list's loaded pages stays out of that list
   assert.match(src, /includeIds: lookupIds \}\),\n\s*initialLimit: Number\.MAX_SAFE_INTEGER,\n\s*lookupOnly: true,/);
   assert.match(src, /Boolean\(id\) && id !== unsavedActiveId/);
-  for (const list of ["recentChatItems", "pinnedChatItems"]) {
-    const body = src.slice(src.indexOf(`const ${list} = useMemo(`), src.indexOf(`const ${list} = useMemo(`) + 400);
-    assert.match(body, /listedChatItems/, list);
-    assert.doesNotMatch(body, /allChatItems/, list);
-  }
+  const body = (list: string) => {
+    const from = src.indexOf(`const ${list} = useMemo(`);
+    return src.slice(from, from + 700);
+  };
+  assert.match(body("pinnedChatItems").slice(0, 400), /listedChatItems/);
+  assert.doesNotMatch(body("pinnedChatItems").slice(0, 400), /allChatItems/);
+  // only a list grouped by status draws more than its pages: the chats at work, which stand on top there
+  assert.match(body("recentChatItems"), /new Set\(rowGroup === "status" \? runningRowKey\.split\("\\n"\) : \[\]\)/);
+  assert.match(body("recentChatItems"), /\(listed\.has\(item\.id\) \|\| \(working\.has\(item\.id\) &&/);
   assert.match(src, /for \(const \[projectId, items\] of listedChatsByProjectId\)/);
   assert.match(src, /for \(const item of listedChatItems\) \{\n\s*const sectionId = sectionByChatId\[item\.id\];/);
 });

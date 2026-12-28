@@ -1527,11 +1527,6 @@ export const zhCN = {
         "此对话自己的沙盒文件夹将从磁盘中移除。它在项目中写入的文件仍保留在该项目的工作区内。",
     },
     organize: {
-      sidebarHeading: "整理侧边栏",
-      byProject: "按项目",
-      inOneList: "合并为一个列表",
-      sortChatsBy: "对话排序方式",
-      projectsHome: "项目主页",
       lastUpdated: "最近更新",
       manualOrder: "手动排序",
       switchedToManual: "已改为手动排序，拖动行即可重新排序",

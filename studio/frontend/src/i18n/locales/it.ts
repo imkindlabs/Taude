@@ -1254,11 +1254,6 @@ export const it = {
         "La cartella sandbox di questa chat viene rimossa dal disco. I file scritti all'interno di un progetto restano nello spazio di lavoro del progetto.",
     },
     organize: {
-      sidebarHeading: "Organizza la barra laterale",
-      byProject: "Per progetto",
-      inOneList: "In un solo elenco",
-      sortChatsBy: "Ordina le chat per",
-      projectsHome: "Home dei progetti",
       lastUpdated: "Ultimo aggiornamento",
       manualOrder: "Ordine manuale",
       switchedToManual: "Ordinamento manuale: trascina le righe per riordinarle",

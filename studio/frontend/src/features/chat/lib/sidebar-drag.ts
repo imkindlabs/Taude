@@ -14,6 +14,7 @@ import {
   projectOrderScope,
   RECENTS_ORDER_SCOPE,
   type SidebarChatSort,
+  type SidebarListSort,
   type SidebarProjectSort,
   type SidebarOrganizeBy,
   type SidebarOrderPlacement,
@@ -50,7 +51,7 @@ export interface SidebarDropZone {
 
 export interface SidebarDropContext {
   organizeBy: SidebarOrganizeBy;
-  chatSort: SidebarChatSort;
+  chatSort: SidebarListSort;
   pinnedSort: SidebarChatSort;
   projectSort: SidebarProjectSort;
   pinnedChatIds: ReadonlySet<string>;
@@ -570,7 +571,7 @@ function landingIn(
   chatId: string,
   zone: SidebarDropZone,
   edge: DropEdge,
-  sort: SidebarChatSort,
+  sort: SidebarListSort,
 ): Landing | null {
   if (zone.row?.kind !== "chat" || zone.row.scope !== scope) return null;
   return slotAt(scope, ids, chatId, zone.row.id, edge, sort);
@@ -588,7 +589,7 @@ function slotAt(
   chatId: string,
   targetId: string,
   edge: DropEdge,
-  sort: SidebarChatSort,
+  sort: SidebarListSort,
 ): Landing | null {
   if (targetId === chatId) return null;
   return {
@@ -606,7 +607,7 @@ function lastIn(
   scope: string,
   ids: string[],
   chatId: string,
-  sort: SidebarChatSort,
+  sort: SidebarListSort,
 ): Landing | null {
   const last = ids[ids.length - 1];
   return last === undefined ? null : slotAt(scope, ids, chatId, last, "bottom", sort);
