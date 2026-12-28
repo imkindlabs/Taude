@@ -93,6 +93,8 @@ def _token_from_cli() -> str:
                 [gh, "auth", "token", "--hostname", HOST],
                 capture_output = True,
                 text = True,
+                encoding = "utf-8",
+                errors = "replace",
                 timeout = 20,
                 stdin = subprocess.DEVNULL,
                 creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
