@@ -13,7 +13,8 @@ import sys
 import threading
 from typing import Any, Optional
 
-from core.linked_devices.gate import DeviceGate, cut
+from core.linked_devices.gate import PATH, DeviceGate, cut
+from core.linked_devices.tunnel import Keeper, NoTunnel
 from loggers import get_logger
 
 logger = get_logger(__name__)
@@ -22,7 +23,6 @@ SETTING = "linked_devices"
 PORTS = (8461, 18461, 28461)
 KEEP_IDLE_SECONDS = 75
 _START_SECONDS = 10.0
-_TUNNEL_SECONDS = 60.0
 _MOVED_SECONDS = 20.0
 
 _lock = threading.RLock()
@@ -31,9 +31,7 @@ _port: Optional[int] = None
 _addresses: list[str] = []
 _wanted: list[str] = []
 _error: Optional[str] = None
-_tunnel: Any = None
-_tunnel_error: Optional[str] = None
-_tunnel_starting = False
+_tunnel: Optional[Keeper] = None
 _linked: list[dict] = []
 _watching: Optional[threading.Event] = None
 
@@ -203,70 +201,49 @@ def stop() -> None:
 
 
 def start_tunnel(app: Any) -> None:
-    """Runs on its own thread: the first time it fetches the tunnel program."""
-    global _tunnel_starting, _tunnel_error
+    """Asking twice is fine. It opens on its own thread, and the first time it fetches the tunnel program."""
+    global _tunnel
 
     with _lock:
-        if _tunnel is not None or _tunnel_starting:
-            return
-        _tunnel_starting, _tunnel_error = True, None
-    threading.Thread(
-        target = _open_tunnel, args = (app,), name = "linked-devices-tunnel", daemon = True
-    ).start()
+        if _tunnel is None:
+            _tunnel = Keeper(lambda: _tunnel_port(app), PATH, _moved)
+            _tunnel.start()
 
 
-def _open_tunnel(app: Any) -> None:
-    global _tunnel, _tunnel_starting, _tunnel_error
-
-    from cloudflare_tunnel import CloudflareTunnel, ensure_cloudflared
+def _tunnel_port(app: Any) -> int:
+    """The gate on this computer's loopback that the tunnel leads to."""
     from lan_access import _bind_listener
 
-    tunnel = None
-    try:
-        binary = ensure_cloudflared()
-        if not binary:
-            raise RuntimeError("no_tunnel_program")
-        loop = getattr(app.state, "lan_access_loop", None)
-        if loop is None:
-            raise RuntimeError("server_starting")
-        with _lock:
-            if "tunnel" not in _servers:
-                sock = _bind_listener("127.0.0.1", 0)
-                _serve(app, loop, "tunnel", DeviceGate(app, _note_linked).via("away"), [sock])
-            port = _servers["tunnel"][2][0].getsockname()[1]
-        # Only sealed requests get past the gate, so this one does not pause tools as a public
-        # address of the whole server does.
-        tunnel = CloudflareTunnel(port, binary, origin_host = "127.0.0.1", opens_server = False)
-        tunnel.start()
-        if not tunnel.wait_for_ready(_TUNNEL_SECONDS):
-            raise RuntimeError("tunnel_failed")
-        with _lock:
-            if not _tunnel_starting:
-                raise RuntimeError("stopped")
-            _tunnel = tunnel
-            tunnel = None
-    except Exception as exc:  # noqa: BLE001 - shown in Settings
-        code = str(exc) if isinstance(exc, RuntimeError) else "tunnel_failed"
-        logger.warning("Linked devices: no tunnel (%s)", exc)
-        with _lock:
-            _tunnel_error = None if code == "stopped" else code
-            _stop_server("tunnel")
-    finally:
-        with _lock:
-            _tunnel_starting = False
-        if tunnel is not None:
-            tunnel.stop()
+    with _lock:
+        if _tunnel is None:
+            raise NoTunnel("stopped")
+        if "tunnel" not in _servers:
+            loop = getattr(app.state, "lan_access_loop", None)
+            if loop is None or loop.is_closed() or not loop.is_running():
+                raise NoTunnel("server_starting")
+            sock = _bind_listener("127.0.0.1", 0)
+            _serve(app, loop, "tunnel", DeviceGate(app, _note_linked).via("away"), [sock])
+        return _servers["tunnel"][2][0].getsockname()[1]
+
+
+def _moved(url: Optional[str]) -> None:
+    """A device asks where this computer is whenever it opens its live line, so a new address reaches the
+    ones that are here at once. The tunnel's address is another one each time."""
+    if url:
+        cut(listening = True)
 
 
 def stop_tunnel() -> None:
-    global _tunnel, _tunnel_error, _tunnel_starting
+    global _tunnel
 
     with _lock:
         tunnel, _tunnel = _tunnel, None
-        _tunnel_error, _tunnel_starting = None, False
-        _stop_server("tunnel")
+    # Not under the lock: its thread may be waiting for that to open the gate.
     if tunnel is not None:
         tunnel.stop()
+    with _lock:
+        if _tunnel is None:
+            _stop_server("tunnel")
 
 
 # --- Both ----------------------------------------------------------------------------------------
@@ -316,13 +293,15 @@ def refresh_addresses(app: Any) -> None:
         if now and set(now) != set(_wanted):
             _stop_server("wifi")
             start(app)
+            if _tunnel is not None:
+                _tunnel.look()
 
 
 def addresses() -> list[str]:
     """Where to reach the gate, the nearest first."""
     with _lock:
         near = [f"http://{address}:{_port}" for address in _addresses] if _port else []
-        far = [_tunnel.url] if _tunnel is not None and _tunnel.url else []
+        far = [url] if _tunnel is not None and (url := _tunnel.url) else []
     return near + far
 
 
@@ -335,12 +314,15 @@ def status() -> dict:
     want = saved()
     with _lock:
         wifi = "wifi" in _servers
-        away = "on" if _tunnel is not None else "starting" if _tunnel_starting else "off"
+        far = _tunnel
         return {
             "on": want["on"],
             "away": want["away"],
             "wifi": {"state": "on" if wifi else "off", "error": _error, "port": _port,
                      "addresses": list(_addresses)},
-            "tunnel": {"state": away, "error": _tunnel_error},
+            "tunnel": {
+                "state": far.state if far else "off", "error": far.error if far else None,
+                "fetching": bool(far and far.fetching),
+            },
             "computer": computer_name(),
         }

@@ -44,6 +44,12 @@ import { LEVELS, seenText, timeLeft } from "./words";
 const POLL_MS = 5_000;
 const CODE_POLL_MS = 1_200;
 
+function tunnelText(tunnel: LineStatus["tunnel"]): string {
+  if (tunnel.fetching) return "Downloading the tunnel program (about 55 MB, only once)…";
+  if (tunnel.state === "on") return "Open";
+  return tunnel.state === "starting" ? "Opening… This can take a minute." : "Closed";
+}
+
 function State({ on, waiting, text }: { on: boolean; waiting?: boolean; text: string }) {
   return (
     <output className="flex items-center gap-1.5 text-muted-foreground text-xs" aria-live="polite">
@@ -371,13 +377,19 @@ export function LinkedDevicesTab(): ReactElement {
                 awayProblem ? (
                   <span className="text-destructive">{awayProblem}</span>
                 ) : (
-                  <State
-                    on={line.tunnel.state === "on"}
-                    waiting={line.tunnel.state === "starting"}
-                    text={
-                      line.tunnel.state === "on" ? "Open" : line.tunnel.state === "starting" ? "Opening…" : "Closed"
-                    }
-                  />
+                  <>
+                    <State
+                      on={line.tunnel.state === "on"}
+                      waiting={line.tunnel.state === "starting"}
+                      text={tunnelText(line.tunnel)}
+                    />
+                    {line.tunnel.state === "on" ? (
+                      <span>
+                        It gets a new address each time Bleep starts. A device learns it when it connects on this
+                        Wi-Fi, so leave Bleep open while you are out.
+                      </span>
+                    ) : null}
+                  </>
                 )
               ) : null}
             </span>

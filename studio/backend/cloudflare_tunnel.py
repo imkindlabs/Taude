@@ -218,6 +218,7 @@ def _download(
                     transfer_exc = exc
                     raise
                 with response:
+                    promised = response.headers.get("Content-Length") if hasattr(response, "headers") else None
                     while True:
                         try:
                             chunk = response.read(_COPY_CHUNK)
@@ -227,8 +228,13 @@ def _download(
                         if not chunk:
                             break
                         handle.write(chunk)
-            if tmp_path.stat().st_size == 0:
+            size = tmp_path.stat().st_size
+            if size == 0:
                 transfer_exc = RuntimeError("empty download")
+                raise transfer_exc
+            # read(n) says nothing about a line that was cut: half a program would be kept for good.
+            if isinstance(promised, str) and promised.isdigit() and int(promised) != size:
+                transfer_exc = RuntimeError(f"cut off after {size} of {promised} bytes")
                 raise transfer_exc
             os.replace(tmp_path, dest)
             return True

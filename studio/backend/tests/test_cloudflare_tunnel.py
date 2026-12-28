@@ -1711,6 +1711,33 @@ def test_download_retries_a_transient_failure(monkeypatch, tmp_path):
     assert dest.read_bytes() == b"payload"
 
 
+def test_a_download_that_is_cut_off_is_not_kept(monkeypatch, tmp_path):
+    """read(n) ends quietly when the line drops: half a program would stand there for good."""
+    import urllib.request
+
+    class _Resp:
+        def __init__(self, body):
+            self._left = [body, b""]
+            self.headers = {"Content-Length": "7"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self, _n = -1):
+            return self._left.pop(0)
+
+    bodies = [b"pay", b"payload"]
+    monkeypatch.setattr(urllib.request, "urlopen", lambda _req, timeout = None: _Resp(bodies.pop(0)))
+    monkeypatch.setattr(ct.time, "sleep", lambda _s: None)
+    dest = tmp_path / "cloudflared"
+    assert ct._download("https://github.com/cloudflare/cloudflared/x", dest) is True
+    assert dest.read_bytes() == b"payload" and not bodies
+    assert not list(tmp_path.glob("cloudflared.tmp-*"))
+
+
 def test_download_gives_up_and_says_so(monkeypatch, tmp_path, caplog):
     import logging
     import urllib.error
