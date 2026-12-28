@@ -180,6 +180,16 @@ function warnMissingEnglishMessage(key: string): void {
   }
 }
 
+const RIGHT_TO_LEFT: ReadonlySet<string> = new Set(["ar", "fa", "he"]);
+const LETTER_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+/** A text's first letter decides its direction. A sentence that begins with a name such as Wi-Fi gets a mark in front. */
+function marked(template: string, text: string, locale: Locale): string {
+  if (!RIGHT_TO_LEFT.has(locale) || !LETTER_TO_LEFT.test(template)) return text;
+  const first = text.match(/\p{L}/u)?.[0];
+  return first && !LETTER_TO_LEFT.test(first) ? `\u200F${text}` : text;
+}
+
 /** The text at a key that may not exist, in the given language or else English. */
 export function findMessage(key: string, locale: Locale = getLocale()): string | undefined {
   return readMessage(messages[locale], key) ?? readMessage(messages.en, key);
@@ -198,7 +208,7 @@ export function translate(
     return key;
   }
 
-  return interpolate(fallback, values);
+  return marked(fallback, interpolate(fallback, values), locale);
 }
 
 export function isSupportedLocale(value: unknown): value is Locale {

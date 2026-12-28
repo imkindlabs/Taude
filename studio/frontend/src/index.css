@@ -2481,6 +2481,22 @@ html[data-chat-font] .aui-root {
 	outline-color: color-mix(in srgb, var(--foreground) min(100%, calc(--value(integer) * 1% * var(--contrast-edge-gain, 1))), transparent);
 }
 
+/* The window is laid out left to right in every language. Where the words run right to left, each text still
+   finds its own direction, or they would stand in the wrong order around a name such as Wi-Fi. */
+@layer base {
+	html:is(:lang(ar), :lang(fa), :lang(he)) {
+		text-align: left;
+
+		:where(:not(pre, pre *, code, code *, kbd, [dir], [dir] *, svg, svg *)) {
+			unicode-bidi: plaintext;
+		}
+
+		[dir] {
+			text-align: start;
+		}
+	}
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
