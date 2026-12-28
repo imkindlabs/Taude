@@ -248,6 +248,7 @@ export function RemoteAccessSection({
   const pollSuppressed = useRef(false);
   const selfStopDisconnectExpected = useRef(false);
   const [restartedUrl, setRestartedUrl] = useState<string | null>(null);
+  const [askingPassword, setAskingPassword] = useState(false);
 
   const applyStatus = useCallback((next: RemoteAccessStatus) => {
     setStatus(next);
@@ -371,6 +372,9 @@ export function RemoteAccessSection({
   const setAllow = (allow: { tools?: boolean; mcp?: boolean }) =>
     perform("allow", () => updateRemoteAccessAllow(allow));
 
+  // The desktop owner may never have needed a password. Start asks for it instead of standing there grey.
+  const needsPassword =
+    isTauri && status?.blockReason === "admin_password_change_required";
   const blockMessage = remoteAccessBlockMessage(
     status?.blockReason ?? null,
     isTauri,
@@ -378,7 +382,8 @@ export function RemoteAccessSection({
   const primaryAction = remoteAccessAction(status);
   const stopAction = primaryAction === "stop";
   const actionDisabled =
-    busy !== null || (stopAction ? !status?.canStop : !status?.canStart);
+    busy !== null ||
+    (stopAction ? !status?.canStop : !(status?.canStart || needsPassword));
   const actionLabel =
     busy === "start"
       ? "Starting…"
@@ -392,7 +397,13 @@ export function RemoteAccessSection({
       size="sm"
       variant={stopAction ? "outline" : "dark"}
       className="gap-1.5"
-      onClick={stopAction ? stop : start}
+      onClick={
+        stopAction
+          ? stop
+          : needsPassword
+            ? () => setAskingPassword(true)
+            : start
+      }
       disabled={actionDisabled}
     >
       {stopAction ? (
@@ -425,6 +436,12 @@ export function RemoteAccessSection({
         </Button>
       ) : null}
       {action}
+      <ChangePasswordDialog
+        initial={true}
+        open={askingPassword}
+        onOpenChange={setAskingPassword}
+        onDone={start}
+      />
     </div>
   );
   const messages = (
