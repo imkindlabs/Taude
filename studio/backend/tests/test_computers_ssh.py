@@ -18,16 +18,16 @@ import time
 import zipfile
 from importlib import metadata
 from pathlib import Path
-from types import SimpleNamespace
 
 import httpx
 import pytest
 import uvicorn
+from fastapi import FastAPI, Request
 
 asyncssh = pytest.importorskip("asyncssh")
 
 from core.computers import door, line, ssh, ssh_session, ssh_setup
-from core.linked_devices import access, box, link, loopback, pairing
+from core.linked_devices import access, box, gate, link, loopback, pairing
 from routes import computers as routes
 from storage import computers_db
 from storage import linked_devices_db as devices
@@ -503,6 +503,34 @@ def test_the_door_on_the_loopback_is_for_computers_only(server):
     # What a proxy passed on was not signed in to here.
     passed = httpx.post(f"http://127.0.0.1:{server}/b/1", content = b"x", headers = {"x-forwarded-for": "203.0.113.9"})
     assert passed.json()["path"] == "/b/1"
+
+
+def test_what_comes_through_that_door_knows_its_app(monkeypatch):
+    monkeypatch.setattr("auth.authentication.create_access_token", lambda subject, _left, **_how: f"for-{subject}")
+    app = FastAPI()
+    app.state.answer = 42
+    app.add_middleware(loopback.LoopbackDoor)
+
+    @app.get("/api/health")
+    async def health(request: Request):
+        return {"answer": request.app.state.answer, "from": request.scope["state"][gate.DEVICE_STATE]["name"]}
+
+    made = uvicorn.Server(uvicorn.Config(app, host = "127.0.0.1", port = 0, log_level = "error"))
+    key = box.new_key()
+    device = devices.add(subject = "unsloth", name = "Desk", model = "", platform = "windows", level = access.ALL, key = key)
+
+    async def go():
+        serving = asyncio.ensure_future(made.serve())
+        while not made.started:
+            await asyncio.sleep(0.01)
+        port = made.servers[0].sockets[0].getsockname()[1]
+        answer = await line.ask(f"http://127.0.0.1:{port}", bytes.fromhex(device["id"]), key, "GET", "/api/health")
+        told = (answer.status, await answer.json())
+        made.should_exit = True
+        await serving
+        return told
+
+    assert asyncio.run(go()) == (200, {"answer": 42, "from": "Desk"})
 
 
 # --- Setting Bleep up there ----------------------------------------------------------------------

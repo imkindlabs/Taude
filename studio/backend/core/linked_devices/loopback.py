@@ -15,6 +15,12 @@ class LoopbackDoor:
     def __init__(self, app: Any) -> None:
         self.app = app
         self._door: Optional[Any] = None
+        self._whole: Any = None
+
+    async def _inside(self, scope: dict, receive: Any, send: Any) -> None:
+        # This sits below the point where the app writes itself into a request, so it is done here.
+        scope["app"] = self._whole
+        await self.app(scope, receive, send)
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
         if scope["type"] != "http" or scope["path"] != PATH or scope["method"] != "POST":
@@ -30,5 +36,6 @@ class LoopbackDoor:
         if self._door is None:
             from core.linked_devices.gate import SSH, DeviceGate
 
-            self._door = DeviceGate(self.app).via(SSH)
+            self._door = DeviceGate(self._inside).via(SSH)
+            self._whole = scope.get("app")
         await self._door(scope, receive, send)
