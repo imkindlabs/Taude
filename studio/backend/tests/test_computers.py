@@ -372,6 +372,49 @@ def test_somebody_in_between_cannot_make_the_numbers_match(two):
         there.answer({"do": "wait", "session": "00", "proof": "00"}, dict)
 
 
+def test_a_phone_hears_who_is_there_and_gets_what_the_person_chose(two, study):
+    """Every word a phone says, in the order `line/Nearby.kt` says them."""
+    from core.computers import near as module
+
+    here, there = two
+
+    async def go():
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as phone:
+            phone.bind(("127.0.0.1", 0))
+            phone.settimeout(5)
+            phone.sendto(b'{"bleep": 1, "kind": "phone"}', ("127.0.0.1", module.CALL_PORT))
+            told = json.loads(await asyncio.to_thread(phone.recv, 4096))
+        assert (told["bleep"], told["name"], told["platform"]) == (1, "Study", "linux")
+        await asyncio.sleep(0.3)
+        assert [one["name"] for one in there.state()["found"]] == ["Desk"]
+
+        secret = module._Secret()
+        async with httpx.AsyncClient() as line_:
+            async def say(**words):
+                return (await line_.post(study + module.PATH, json = words)).json()
+
+            said = await say(do = "ask", kind = "phone", name = "Pip", model = "Pixel 9", platform = "Android 16", commit = secret.commit.hex())
+            number, key = secret.agree(bytes.fromhex(said["pub"]), bytes.fromhex(said["nonce"]), asked = False)
+            await say(do = "show", session = said["session"], pub = secret.pub.hex(), nonce = secret.nonce.hex())
+            guest = there.state()["guest"]
+            assert (guest["kind"], guest["number"], guest["state"]) == ("phone", number, "shown")
+            wait = {"do": "wait", "session": said["session"], "proof": module._proof(key, "wait")}
+            assert (await say(**wait))["state"] == "shown"
+            with pytest.raises(module.NearError, match = "bad"):
+                there.allow(said["session"], "all", "bleep")
+            there.allow(said["session"], "full", "bleep")
+            kept = module._open(key, (await say(**wait))["sealed"])
+            await say(do = "done", session = said["session"], proof = module._proof(key, "done"))
+        [device] = devices.list_all()
+        assert (device["name"], device["model"], device["level"], device["id"]) == ("Pip", "Pixel 9", "full", kept["id"])
+        assert kept["computer"] and "addresses" in kept
+        assert len(base64.urlsafe_b64decode(kept["key"] + "==")) == 32
+
+    asyncio.run(go())
+    there.close()
+    assert len(devices.list_all()) == 1
+
+
 def test_nobody_answers_while_the_window_is_shut(study):
     async def go():
         async with httpx.AsyncClient() as anyone:

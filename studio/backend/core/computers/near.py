@@ -12,6 +12,8 @@ key, then hears the other's key, and only then shows its own.
     show   pub A, nonce A                            ->  ok
     wait                                             ->  waiting | refused | allowed, and the sealed key
 
+A phone does the asking only. It calls, hears who is there, and is never listed itself.
+
 Outside of that window nothing here listens, calls or answers."""
 
 from __future__ import annotations
@@ -99,6 +101,7 @@ class _Guest:
     session: str
     name: str
     platform: str
+    model: str
     kind: str
     commit: bytes
     secret: _Secret
@@ -286,13 +289,18 @@ class Near:
         try:
             raw, source = one.recvfrom(_MAX_BYTES)
             told = json.loads(raw)
+            if told["bleep"] == 1 and told.get("kind") == "phone":
+                # The network's own way back: whichever of our addresses reaches that phone is the one it learns.
+                if answer:
+                    one.sendto(self._words(), source)
+                return
             port = told["port"]
             if told["bleep"] != 1 or told["id"] == self.id or not isinstance(port, int) or not 0 < port < 65536:
                 return
             who = str(told["id"])
             if len(who) != 16 or int(who, 16) < 0:
                 return
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return
         with self._lock:
             if who not in self._heard and len(self._heard) >= _MAX_HEARD:
@@ -349,7 +357,8 @@ class Near:
                     raise NearError("bad")
                 guest = self._guest = _Guest(
                     session = secrets.token_hex(16), name = _clean(told.get("name"), 60) or "Computer",
-                    platform = _clean(told.get("platform"), 20), kind = "phone" if told.get("kind") == "phone" else "computer",
+                    platform = _clean(told.get("platform"), 20), model = _clean(told.get("model"), 60),
+                    kind = "phone" if told.get("kind") == "phone" else "computer",
                     commit = commit, secret = _Secret(), at = now,
                 )
                 return {"session": guest.session, "pub": guest.secret.pub.hex(), "nonce": guest.secret.nonce.hex()}
@@ -396,7 +405,7 @@ class Near:
                 raise NearError("bad")
             key = box.new_key()
             made = devices.add(
-                subject = subject, name = guest.name, model = "", platform = guest.platform, level = level, key = key,
+                subject = subject, name = guest.name, model = guest.model, platform = guest.platform, level = level, key = key,
             )
             guest.device = {**made, "told": {"id": made["id"], "key": pairing.b64(key), "level": level}}
             guest.state = "allowed"
