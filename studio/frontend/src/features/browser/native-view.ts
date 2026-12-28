@@ -11,6 +11,7 @@ import type { InterpolationValues } from "@/i18n";
 import { openExternalLink } from "@/lib/open-link";
 import { getAppliedInterfaceZoom, subscribeAppliedInterfaceZoom } from "@/features/settings/lib/interface-scale-runtime";
 import { toast } from "@/lib/toast";
+import { PANEL_DRAG_SELECTOR, panelDragInProgress } from "@/components/ui/panel-drag-overlay";
 import { BROWSER_PAGE_INSET_VAR, CHAT_SETTINGS_INSET_VAR, cornerInsets } from "@/lib/toast-offset";
 import { hostOf } from "./address";
 import { agentDownloadRule } from "./agent/agent-store";
@@ -546,8 +547,11 @@ function behindBackdrop(rect: DOMRect): boolean {
 }
 
 function covering(rect: DOMRect): "none" | "tooltip" | "other" {
-  if (overlays(OVERLAY_SELECTOR, rect).length > 0) return "other";
-  return overlays(OVERLAY_SELECTOR, rect, null).length > 0 ? "tooltip" : "none";
+  // The clear sheet of a panel drag shows nothing, so the live page stays and follows the edge. The
+  // app keeps the pointer it pressed, also over the page.
+  const selector = panelDragInProgress() ? `:is(${OVERLAY_SELECTOR}):not(${PANEL_DRAG_SELECTOR})` : OVERLAY_SELECTOR;
+  if (overlays(selector, rect).length > 0) return "other";
+  return overlays(selector, rect, null).length > 0 ? "tooltip" : "none";
 }
 
 // A page covered only by a tooltip stays parked this long after it closes (or until the pointer
@@ -643,9 +647,8 @@ let masked: HTMLElement[] = [];
 let holeSignature = "";
 let holeTab: string | null = null;
 let holeBounds: Bounds | null = null;
-// A split drag pins the page at its old width, so as the panel shrinks the view overflows the
-// handle; resizing it every frame would relayout the page, so on a layered page the app draws over
-// it, cutting the hole no wider than the panel.
+// The page view follows a dragged panel a moment late, so as the panel shrinks the view overflows the
+// handle: on a layered page the app draws over it, cutting the hole no wider than the panel.
 let holeClip: DOMRect | null = null;
 
 function paints(computed: CSSStyleDeclaration): boolean {
@@ -841,7 +844,7 @@ function clipHole(element: HTMLElement | null): void {
 
 function visibleRect(element: HTMLElement): DOMRect | null {
   let rect = element.getBoundingClientRect();
-  // A native view isn't clipped by the DOM: trim it to the page area (overflowed while pinned).
+  // A native view isn't clipped by the DOM: trim it to the page area.
   const area = element.closest("[data-browser-page]")?.parentElement?.getBoundingClientRect();
   if (area) {
     const left = Math.max(rect.left, area.left);
@@ -1482,9 +1485,14 @@ export function startNativeViews(): () => void {
   let sent = "";
   let resized: HTMLElement | null = null;
   let resizedArea: HTMLElement | null = null;
-  // The panel resizing (a split drag) only re-cuts the hole: no full sync, no call to the view.
+  // The panel resizing re-cuts the hole at once, before the page's own box is measured.
   const areaObserver = new ResizeObserver(() => clipHole(resized));
-  const resizeObserver = new ResizeObserver(() => schedule());
+  // In a drag the page moves in the panel's own frame: a frame later its edge visibly trails.
+  const resizeObserver = new ResizeObserver(() => {
+    if (!panelDragInProgress()) return schedule();
+    cancelAnimationFrame(frame);
+    sync();
+  });
 
   const sync = () => {
     frame = 0;

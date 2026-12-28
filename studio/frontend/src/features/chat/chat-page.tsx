@@ -139,7 +139,6 @@ import {
   closeOrFloatBrowser,
   floatSurface,
   openUrlInBrowser,
-  pinBrowserPage,
   setBrowserPanelAvailable,
   setPanelViewsAvailable,
   useBrowserPrefsStore,
@@ -1129,13 +1128,11 @@ const SingleContent = memo(function SingleContent({
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             const drag = armPanelDrag(event.clientX);
-            const unpin = pinBrowserPage(event.currentTarget);
             const release = () => {
               window.removeEventListener("pointerup", release);
               window.removeEventListener("pointercancel", release);
               window.removeEventListener("pointermove", moved);
               drag.release();
-              unpin();
               rememberArtifactPanelWidth();
             };
             const moved = (move: PointerEvent) => {

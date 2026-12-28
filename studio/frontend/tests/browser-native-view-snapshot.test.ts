@@ -47,6 +47,9 @@ placeholder.style.removeProperty = (name) => {
   ];
 };
 const noop = () => undefined;
+const resizes: (() => void)[] = [];
+// The clear sheet a panel drag lays over the window.
+let dragSheet: ((typeof overlays)[number] & { setAttribute: () => void; style: object }) | null = null;
 Object.assign(globalThis, {
   window: Object.assign(globalThis, {
     innerWidth: 1000,
@@ -55,8 +58,9 @@ Object.assign(globalThis, {
     removeEventListener: noop,
   }),
   document: {
-    documentElement: { style: rootStyle },
-    body: {},
+    documentElement: { style: rootStyle, setAttribute: noop, removeAttribute: noop },
+    body: { appendChild: noop },
+    createElement: () => dragSheet,
     addEventListener: (type: string, listener: (event: { target: unknown }) => void) =>
       documentListeners.set(type, listener),
     removeEventListener: (type: string) => documentListeners.delete(type),
@@ -66,7 +70,8 @@ Object.assign(globalThis, {
       if (selector === '[data-slot="sidebar-resize-handle"]') {
         return sidebarHandle ? [{ getBoundingClientRect: () => sidebarHandle }] : [];
       }
-      return selector.startsWith(".chat-full-view-dock") ? [] : overlays;
+      if (selector.startsWith(".chat-full-view-dock")) return [];
+      return dragSheet && !selector.includes(":not(") ? [...overlays, dragSheet] : overlays;
     },
   },
   CSS: { escape: (value: string) => value },
@@ -86,6 +91,9 @@ Object.assign(globalThis, {
   requestAnimationFrame: (callback: () => void) => frames.push(callback),
   cancelAnimationFrame: noop,
   ResizeObserver: class {
+    constructor(callback: () => void) {
+      resizes.push(callback);
+    }
     observe() {}
     unobserve() {}
     disconnect() {}
@@ -128,6 +136,11 @@ cornerInsetScope({
     removeProperty: (name: string) => insetVars.delete(name),
   },
 } as unknown as HTMLElement);
+
+const { acquireDragOverlay, releaseDragOverlay } = await import(
+  "../src/components/ui/panel-drag-overlay.ts"
+);
+const resized = () => resizes.at(-1)?.();
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 // apply overlay mutations before their scheduled frame
@@ -402,7 +415,7 @@ test("a modal dialog over the page parks it at once and captures it there, not a
   }
 });
 
-test("a clear overlay (a panel drag, chat search) waits for the snapshot, not parking the page blank", async () => {
+test("a clear overlay (chat search) waits for the snapshot, not parking the page blank", async () => {
   const stop = startNativeViews();
   try {
     useBrowserStore.getState().openUrl("https://example.info/drag", { newTab: true });
@@ -420,6 +433,33 @@ test("a clear overlay (a panel drag, chat search) waits for the snapshot, not pa
   } finally {
     stop();
     overlays.length = 0;
+    await frame();
+  }
+});
+
+test("a page beside a dragged panel stays live and follows its edge in the same frame", async () => {
+  const stop = startNativeViews();
+  try {
+    useBrowserStore.getState().openUrl("https://example.info/split", { newTab: true });
+    await frame();
+    await frame();
+    dragSheet = { ...viewportOverlay("rgba(0, 0, 0, 0)"), setAttribute: noop, style: {} };
+    const since = calls.length;
+    acquireDragOverlay();
+    await frame();
+    for (const left of [480, 460, 440]) {
+      pageBox = rect(left, 100, 1000 - left, 600);
+      resized();
+      await settle();
+      const shown = calls.filter(({ command }) => command === "browser_view_show").at(-1)?.args;
+      assert.deepEqual(shown?.bounds, { x: left, y: 100, width: 1000 - left, height: 600, viewportWidth: 1000 });
+    }
+    assert.equal(calls.slice(since).some(({ command, args }) => command === "browser_capture" || args?.parked), false);
+    releaseDragOverlay();
+  } finally {
+    stop();
+    dragSheet = null;
+    pageBox = rect(500, 100, 500, 600);
     await frame();
   }
 });

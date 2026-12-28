@@ -6,6 +6,7 @@ import { Z_LAYER } from "@/lib/z-layers"
 // One fixed overlay owns the drag cursor and hit testing. Not `html[data-panel-resizing] *` or
 // inherited cursor / user-select / pointer-events on <body> or the inset: those restyle the whole DOM.
 const DRAG_OVERLAY_SLOT = "panel-resize-drag-overlay"
+export const PANEL_DRAG_SELECTOR = `[data-slot="${DRAG_OVERLAY_SLOT}"]`
 const PANEL_RESIZING_ATTRIBUTE = "data-panel-resizing"
 let dragOverlayOwners = 0
 let resizingHolders = 0
@@ -49,7 +50,7 @@ export function releaseDragOverlay(): void {
   dragOverlayOwners -= 1
   if (dragOverlayOwners > 0) return
   document
-    .querySelector(`[data-slot="${DRAG_OVERLAY_SLOT}"]`)
+    .querySelector(PANEL_DRAG_SELECTOR)
     ?.remove()
   releaseResizing()
 }
