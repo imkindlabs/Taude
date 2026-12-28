@@ -34,6 +34,7 @@ export type {
 } from "./locale-store";
 export {
   LOCALES,
+  findMessage,
   isSupportedLocale,
   messages,
   translate,

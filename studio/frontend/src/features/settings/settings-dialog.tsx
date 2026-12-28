@@ -12,7 +12,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { type TranslationKey, useT } from "@/i18n";
+import { findMessage, type TranslationKey, useT } from "@/i18n";
 import { useHubSource } from "@/lib/hf-endpoint";
 import { MicIcon } from "@/lib/mic-icon";
 import { cn } from "@/lib/utils";
@@ -76,11 +76,15 @@ import {
 import { DIALOG_SETTINGS_SEARCH_INDEX as SETTINGS_SEARCH_INDEX } from "./dialog-search-index";
 import { foldSearchText, searchTerms } from "@/lib/search-match";
 import {
+  aboutSnippet,
   renderedSearchEntries,
+  searchAboutMatches,
   searchRowMatches,
   searchTabMatches,
   settingsSearchRows,
 } from "./settings-search";
+import { markSettingsHit } from "./settings-hit";
+import { MatchedText } from "./components/matched-text";
 import {
   type SettingsTab,
   useSettingsDialogStore,
@@ -484,7 +488,13 @@ function useStackedLayout(): boolean {
 interface PendingScroll {
   tab: SettingsTab;
   entry: string;
+  near?: string;
 }
+
+type SearchResult = { tab: SettingsTab; entry?: string; near?: string };
+
+/** Under this many rows found by name, their descriptions are searched too. */
+const FEW_RESULTS = 6;
 
 interface SettingsPanelPaneProps {
   activeTab: SettingsTab;
@@ -544,17 +554,14 @@ const SettingsPanelPane = memo(function SettingsPanelPane({
     if (!root) {
       return;
     }
+    const labelled = (label: string) =>
+      [...root.querySelectorAll<HTMLElement>("[data-settings-label]")].find(
+        (el) => el.dataset.settingsLabel === label,
+      );
     const attempt = (): boolean => {
-      const target = [
-        ...root.querySelectorAll<HTMLElement>("[data-settings-label]"),
-      ].find((el) => el.dataset.settingsLabel === pendingScroll.entry);
+      const target = labelled(pendingScroll.entry);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        target.classList.add("settings-search-hit");
-        window.setTimeout(
-          () => target.classList.remove("settings-search-hit"),
-          1600,
-        );
+        markSettingsHit(target);
         onPendingScrollDone();
         return true;
       }
@@ -571,7 +578,18 @@ const SettingsPanelPane = memo(function SettingsPanelPane({
         observer.disconnect();
       }
     });
+    // A row its page leaves out right now: go to the switch that brings it out instead.
+    const near = window.setTimeout(() => {
+      const target = pendingScroll.near ? labelled(pendingScroll.near) : undefined;
+      if (!target) return;
+      markSettingsHit(target);
+      onPendingScrollDone();
+    }, 900);
+    // And stop looking, or it would jump there much later.
+    const giveUp = window.setTimeout(onPendingScrollDone, 4000);
     return () => {
+      window.clearTimeout(near);
+      window.clearTimeout(giveUp);
       observer.disconnect();
       window.cancelAnimationFrame(frame);
     };
@@ -723,6 +741,7 @@ export function SettingsDialog() {
                 ),
                 tab.id,
                 t,
+                findMessage,
               ),
             };
           })
@@ -735,23 +754,60 @@ export function SettingsDialog() {
     if (!searchTabs || tokens.length === 0) {
       return null;
     }
-    return searchTabs
-      .map(({ tab, tabLabel, tabHaystack, rows }) => {
-        const entries = new Set<string>();
-        for (const row of rows) {
-          if (searchRowMatches(row, tabHaystack, tokens)) {
-            entries.add(row.label);
+    const collect = (matches: typeof searchRowMatches, withAbout: boolean) =>
+      searchTabs
+        .map(({ tab, tabLabel, tabHaystack, rows }) => {
+          const entries = new Map<string, { about?: string; near?: string }>();
+          for (const row of rows) {
+            if (!entries.has(row.label) && matches(row, tabHaystack, tokens)) {
+              entries.set(row.label, {
+                near: row.near,
+                about:
+                  withAbout && row.about && !searchRowMatches(row, tabHaystack, tokens)
+                    ? aboutSnippet(row.about, tokens)
+                    : undefined,
+              });
+            }
           }
-        }
-        return {
-          tab,
-          tabLabel,
-          entries: [...entries],
-          tabMatches: searchTabMatches(tabHaystack, tokens),
-        };
-      })
-      .filter((r) => r.tabMatches || r.entries.length > 0);
+          return {
+            tab,
+            tabLabel,
+            entries: [...entries].map(([label, more]) => ({ label, ...more })),
+            named: [...entries.keys()].some((label) =>
+              tokens.every((token) => foldSearchText(label).includes(token)),
+            ),
+            tabMatches: searchTabMatches(tabHaystack, tokens),
+          };
+        })
+        .filter((r) => r.tabMatches || r.entries.length > 0)
+        // Pages with the word in a name come before pages that only know it as a synonym.
+        .sort((a, b) => Number(b.named) - Number(a.named));
+    const byName = collect(searchRowMatches, false);
+    if (byName.reduce((n, r) => n + r.entries.length, 0) >= FEW_RESULTS) {
+      return byName;
+    }
+    return collect(
+      (row, tab, words) => searchRowMatches(row, tab, words) || searchAboutMatches(row, tab, words),
+      true,
+    );
   }, [query, searchTabs]);
+  // The results as one list, for the arrow keys. The first row leads, not the page above it.
+  const flatResults = useMemo(
+    () =>
+      (results ?? []).flatMap(({ tab, entries }) => [
+        { tab: tab.id } as SearchResult,
+        ...entries.map(({ label, near }): SearchResult => ({ tab: tab.id, entry: label, near })),
+      ]),
+    [results],
+  );
+  const [picked, setPicked] = useState<number | null>(null);
+  const firstRow = flatResults.findIndex((r) => r.entry !== undefined);
+  const pickedIndex = Math.min(picked ?? Math.max(0, firstRow), flatResults.length - 1);
+  const pickedResult = flatResults[pickedIndex];
+  const pickedRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (picked !== null) pickedRef.current?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
 
   const [pendingScroll, setPendingScroll] = useState<PendingScroll | null>(null);
   const clearPendingScroll = useCallback(() => setPendingScroll(null), []);
@@ -762,16 +818,33 @@ export function SettingsDialog() {
   } | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
-  const openResult = (tab: SettingsTab, entry?: string) => {
+  const openResult = ({ tab, entry, near }: SearchResult) => {
     setActiveTab(tab);
     setOpenedResult({ tab, entry });
-    setPendingScroll(entry ? { tab, entry } : null);
+    setPendingScroll(entry ? { tab, entry, near } : null);
+  };
+  const pickProps = (tab: SettingsTab, entry?: string) => {
+    const here = pickedResult?.tab === tab && pickedResult.entry === entry;
+    return { ref: here ? pickedRef : undefined, "data-picked": here || undefined };
   };
   // A panel link can switch tabs, so mark the opened row only while its tab is shown.
   const currentResult = openedResult?.tab === activeTab ? openedResult : null;
-  const clearSearch = () => {
-    setQuery("");
+  const search = (words: string) => {
+    setQuery(words);
+    setPicked(null);
     setOpenedResult(null);
+  };
+  const clearSearch = () => search("");
+  const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || !flatResults.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setPicked((pickedIndex + step + flatResults.length) % flatResults.length);
+    } else if (event.key === "Enter" && pickedResult) {
+      event.preventDefault();
+      openResult(pickedResult);
+    }
   };
 
   useEffect(() => {
@@ -914,7 +987,13 @@ export function SettingsDialog() {
           data-settings-dialog
           onEscapeKeyDown={(event) => {
             const input = event.target;
-            if (input instanceof HTMLInputElement && input.hasAttribute("data-connector-search") && input.value) {
+            // Escape empties a search first; the next one closes the dialog.
+            if (
+              input instanceof HTMLInputElement &&
+              input.value &&
+              (input.hasAttribute("data-connector-search") ||
+                input.dataset.typeToActivate === "settings-search")
+            ) {
               event.preventDefault();
             }
             // Escape closes the suggestion popup, not the dialog.
@@ -988,15 +1067,14 @@ export function SettingsDialog() {
                 />
                 <input
                   value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setOpenedResult(null);
-                  }}
+                  onChange={(e) => search(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Escape" && query) {
                       e.stopPropagation();
                       clearSearch();
+                      return;
                     }
+                    onSearchKeyDown(e);
                   }}
                   data-type-to-activate="settings-search"
                   placeholder={t("common.search")}
@@ -1025,13 +1103,14 @@ export function SettingsDialog() {
                       <div key={tab.id} className="flex flex-col">
                         <button
                           type="button"
-                          onClick={() => openResult(tab.id)}
+                          {...pickProps(tab.id)}
+                          onClick={() => openResult({ tab: tab.id })}
                           aria-current={
                             currentResult?.tab === tab.id && !currentResult.entry
                               ? "true"
                               : undefined
                           }
-                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-3 rounded-md px-2.5 text-ui-14 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                          className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center gap-3 rounded-md px-2.5 text-ui-14 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground data-picked:ring-1 data-picked:ring-ring data-picked:ring-inset aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
                         >
                           {tab.iconComponent ? (
                             <tab.iconComponent className="size-icon shrink-0" />
@@ -1042,22 +1121,32 @@ export function SettingsDialog() {
                               className="size-icon shrink-0"
                             />
                           ) : null}
-                          <span className="min-w-0 truncate">{tabLabel}</span>
+                          <span className="min-w-0 truncate">
+                            <MatchedText text={tabLabel} query={query} />
+                          </span>
                         </button>
-                        {entries.map((entry) => (
+                        {entries.map(({ label: entry, about, near }) => (
                           <button
                             key={entry}
                             type="button"
-                            onClick={() => openResult(tab.id, entry)}
+                            {...pickProps(tab.id, entry)}
+                            onClick={() => openResult({ tab: tab.id, entry, near })}
                             aria-current={
                               currentResult?.tab === tab.id &&
                               currentResult.entry === entry
                                 ? "true"
                                 : undefined
                             }
-                            className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center rounded-md pl-[calc(var(--spacing)*5.5+var(--icon-size))] pr-2.5 text-left text-ui-15 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                            className="flex flex-col items-start justify-center rounded-md pl-[calc(var(--spacing)*5.5+var(--icon-size))] pr-2.5 text-left text-ui-15 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground data-picked:ring-1 data-picked:ring-ring data-picked:ring-inset aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground h-auto! min-h-[calc(30px*var(--ui-space-scale,1))] py-1 leading-ui-19 group-data-stacked/settings:min-h-[calc(40px*var(--ui-space-scale,1))]"
                           >
-                            <span className="min-w-0 truncate">{entry}</span>
+                            <span className="line-clamp-2 w-full">
+                              <MatchedText text={entry} query={query} />
+                            </span>
+                            {about ? (
+                              <span className="w-full truncate text-ui-13p5 text-muted-foreground">
+                                <MatchedText text={about} query={query} />
+                              </span>
+                            ) : null}
                           </button>
                         ))}
                       </div>

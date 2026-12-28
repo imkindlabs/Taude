@@ -166,7 +166,6 @@ test("a failed install-wide write is reported, not just logged", () => {
 
 test("the transport row is reachable from Settings search", () => {
   for (const key of [
-    "settings.general.downloads.sectionTitle",
     "settings.general.downloads.transport",
     "settings.general.downloads.https",
     "settings.general.downloads.xet",

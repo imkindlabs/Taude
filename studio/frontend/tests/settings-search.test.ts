@@ -4,11 +4,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { readFileSync, readdirSync } from "node:fs";
+
 import {
   SETTINGS_SEARCH_INDEX,
   SETTINGS_SEARCH_KEYWORDS,
+  UNTRANSLATED_ROWS,
+  aboutSnippet,
   createSettingsSearchIndex,
   renderedSearchEntries,
+  searchAboutMatches,
   searchRowMatches,
   searchTabMatches,
   settingsSearchRows,
@@ -112,7 +117,6 @@ test("model memory rows are reachable by the terms the feature is about", () => 
 });
 
 const DESKTOP_STARTUP_ENTRIES = [
-  "settings.general.startup.sectionTitle",
   "settings.general.startup.launchAtLogin",
   "settings.general.desktopApp.serverPort",
 ] as const;
@@ -388,4 +392,105 @@ test("MCP and provider searches lead to the Connectors header", () => {
   for (const term of ["mcp", "oauth", "github", "gmail", "google workspace", "notion"]) {
     assert.ok(row.haystack.includes(term), term);
   }
+});
+
+const english = (key: string): string | undefined => {
+  let node: unknown = en;
+  for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
+  return typeof node === "string" ? node : undefined;
+};
+
+/** Rows that only show a state of the row above them, or lie on a page behind another row. */
+const NOT_SEARCHED = new Set([
+  "settings.appearance.gpuRendering.sectionTitle",
+  "settings.appearance.gpuRendering.releaseMemory",
+  "settings.assistants.none",
+  "browser.pages.bookmarks",
+  "settings.characters.librarySection",
+  "settings.characters.chatSection",
+  "settings.characters.repliesSection",
+  "settings.characters.voiceSection",
+  "settings.characters.loreSection",
+  "settings.characters.groupSection",
+  "computerUse.settings.stopped",
+  "shell.navigation.library",
+  "settings.voice.readAloud.naturalDownloading",
+  "settings.voice.readAloud.naturalHere",
+  "settings.voice.readAloud.customModelLabel",
+  "settings.voice.readAloud.ttsLabel",
+  "settings.voice.dictation.customModelLabel",
+  "settings.voice.recents.manageLabel",
+  "settings.sandbox.fileSizeLabel",
+  "settings.sandbox.setupLabel",
+  "settings.sandbox.runtimeLabel",
+  "settings.sandbox.grantsLabel",
+  "settings.sandbox.hostPrepLabel",
+  "settings.sandbox.trustedFoldersLabel",
+  "settings.apiKeys.decisionApi.backend",
+  "settings.apiKeys.decisionApi.device",
+  "settings.apiKeys.decisionApi.connectionImages",
+  "settings.resources.gpu.carveoutTip",
+  "settings.resources.monitorRefresh",
+  "settings.mcp.tools.title",
+  "settings.apiKeys.mcp.agent",
+  "settings.general.modelAutoSwitch.apiOnly",
+  "settings.general.rag.reembed.label",
+  "settings.remoteLan.allowToolCalls",
+  "settings.about.backendVersion",
+  "Access & monitoring",
+  "Allow MCP",
+  "Connection",
+  "Keyless API status",
+  "Memory in this chat",
+  "Role-play",
+  "Unsloth",
+]);
+
+test("a setting added to a page is added to the search as well", () => {
+  const root = new URL("../src/features/", import.meta.url);
+  const keys = new Set<string>([
+    ...Object.values(
+      createSettingsSearchIndex({ desktop: true, closeToTray: true, menuBarIcon: true, windows: true }),
+    ).flat(),
+    ...SETTINGS_SEARCH_INDEX.about,
+  ]);
+  const words = new Set(Object.values(UNTRANSLATED_ROWS).flatMap((rows) => rows.map((row) => row.label)));
+  const missing: string[] = [];
+  for (const dir of ["settings/tabs/", "settings/components/", "linked-devices/"]) {
+    for (const file of readdirSync(new URL(dir, root)).filter((name) => name.endsWith(".tsx"))) {
+      const source = readFileSync(new URL(dir + file, root), "utf8");
+      for (const [, body] of source.matchAll(/<(?:SettingsRow|SettingsSection)\b([\s\S]*?)>/g)) {
+        const [, key, text] = body!.match(/(?:label|title)=(?:\{t\("([^"]+)"\)\}|"([^"]+)")/) ?? [];
+        const name = key ?? text;
+        if (!name || NOT_SEARCHED.has(name) || (key ? keys.has(key) : words.has(name))) continue;
+        missing.push(`${file}: ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("a word that only stands in the description finds its row, and shows where", () => {
+  const rows = settingsSearchRows(SETTINGS_SEARCH_INDEX.code, "code", (key) => english(key) ?? key, english);
+  const copies = rows.find((row) => row.label === english("settings.code.copies"));
+  const tokens = searchTokens("second folder");
+  assert.ok(copies?.about);
+  assert.equal(searchRowMatches(copies, "code", tokens), false);
+  assert.equal(searchAboutMatches(copies, "code", tokens), true);
+  assert.equal(aboutSnippet("Where the second folder goes", tokens), "Where the second folder goes");
+  assert.equal(
+    aboutSnippet("Put in front of the branches a model makes, as in one second", searchTokens("second")),
+    "…as in one second",
+  );
+});
+
+test("a row that is not shown now leads to the switch that shows it", () => {
+  const t = (key: string) => english(key) ?? key;
+  const of = (tab: "voice" | "characters" | "appearance") =>
+    settingsSearchRows(SETTINGS_SEARCH_INDEX[tab], tab, t, english);
+  const near = (tab: Parameters<typeof of>[0], key: string) => of(tab).find((row) => row.label === t(key))?.near;
+  assert.equal(near("voice", "settings.voice.readAloud.pitchLabel"), t("settings.voice.readAloud.engineLabel"));
+  assert.equal(near("appearance", "chatBackground.lens"), t("chatBackground.glassTheme"));
+  assert.equal(near("characters", "settings.characters.avatars"), "Show role-play characters");
+  assert.equal(near("voice", "settings.voice.readAloud.engineLabel"), undefined);
 });

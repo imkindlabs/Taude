@@ -180,6 +180,11 @@ function warnMissingEnglishMessage(key: string): void {
   }
 }
 
+/** The text at a key that may not exist, in the given language or else English. */
+export function findMessage(key: string, locale: Locale = getLocale()): string | undefined {
+  return readMessage(messages[locale], key) ?? readMessage(messages.en, key);
+}
+
 export function translate(
   key: TranslationKey,
   values?: InterpolationValues,
