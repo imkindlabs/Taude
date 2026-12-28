@@ -3314,6 +3314,10 @@ def encode_sidebar_cursor(payload: dict) -> str:
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
+def _sidebar_order(sort: str, reverse: bool) -> str:
+    return f"{sort}-reversed" if reverse else sort
+
+
 def decode_sidebar_cursor(cursor: str, sort: str) -> dict:
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
@@ -3324,13 +3328,18 @@ def decode_sidebar_cursor(cursor: str, sort: str) -> dict:
         raise SidebarCursorError("Unsupported cursor version")
     if payload.get("s") != sort:
         raise SidebarCursorError("Cursor was issued for another sort")
-    keys = ("o",) if sort == "manual" else ("u", "c", "r")
+    keys = ("u", "c", "r") if sort == "updated" else ("o",)
     # SQLite binds 64-bit integers only; the exclusive lower bound keeps `-r` in range too
     if not all(type(v) is int and -(2**63) < v < 2**63 for v in map(payload.get, keys)):
         raise SidebarCursorError("Malformed cursor")
-    if sort == "manual" and payload["o"] < 0:
+    if sort != "updated" and payload["o"] < 0:
         raise SidebarCursorError("Malformed cursor")
     return payload
+
+
+def _compare_any_case(a: str, b: str) -> int:
+    first, second = a.casefold(), b.casefold()
+    return (first > second) - (first < second)
 
 
 def list_chat_sidebar_rows(
@@ -3346,10 +3355,16 @@ def list_chat_sidebar_rows(
     cursor: str | None = None,
     sleeping: bool = False,
     now_ms: int | None = None,
+    reverse: bool = False,
+    active_days: int | None = None,
+    hide_scheduled: bool = False,
 ) -> dict:
     """One page of sidebar rows, grouped (before the limit) and ordered as the frontend's groupThreads
-    does. `updated` pages by keyset; `manual` follows applyManualOrder and pages by offset."""
-    position = decode_sidebar_cursor(cursor, sort) if cursor else None
+    does. `updated` pages by keyset; `manual` follows applyManualOrder and pages by offset, as do the
+    other orders: `created` and `updated` start with the newest and `name` with A, unless *reverse*."""
+    reverse = reverse and sort != "manual"
+    order = _sidebar_order(sort, reverse)
+    position = decode_sidebar_cursor(cursor, order) if cursor else None
 
     filters: list[str] = []
     filter_values: list[object] = []
@@ -3377,6 +3392,11 @@ def list_chat_sidebar_rows(
         filter_values.append(1 if sleeping else 0)
     if now_ms is None:
         now_ms = int(time.time() * 1000)
+    if active_days is not None:
+        filters.append("rows.updated_at >= ?")
+        filter_values.append(now_ms - active_days * 86_400_000)
+    if hide_scheduled:
+        filters.append("rows.is_scheduled = 0")
 
     # Last occurrence wins, as `new Map(order.map((id, i) => [id, i]))` does.
     ranks_json = json.dumps(manual_order or []) if sort == "manual" else "[]"
@@ -3441,7 +3461,7 @@ def list_chat_sidebar_rows(
     base_values: list[object] = [now_ms, 1 if archived else 0, ranks_json, *filter_values]
 
     page_values = list(base_values)
-    if sort == "updated":
+    if order == "updated":
         where = ""
         if position is not None:
             where = "WHERE (updated_at, lead_created_at, -lead_rowid) < (?, ?, ?)"
@@ -3453,15 +3473,26 @@ def list_chat_sidebar_rows(
         page_values.append(limit + 1)
     else:
         offset = position["o"] if position is not None else 0
+        ordering = {
+            "manual": "manual_rank IS NOT NULL, manual_rank ASC, "
+            "updated_at DESC, lead_created_at DESC, lead_rowid ASC",
+            "updated-reversed": "updated_at ASC, lead_created_at ASC, lead_rowid DESC",
+            "created": "created_at DESC, lead_rowid DESC",
+            "created-reversed": "created_at ASC, lead_rowid ASC",
+            "name": "title COLLATE any_case ASC, updated_at DESC, lead_rowid ASC",
+            "name-reversed": "title COLLATE any_case DESC, updated_at DESC, lead_rowid ASC",
+        }[order]
         page_sql = (
             f"{base} SELECT *, COUNT(*) OVER () AS total FROM eligible "
-            "ORDER BY manual_rank IS NOT NULL, manual_rank ASC, updated_at DESC, lead_created_at DESC, lead_rowid ASC "
-            "LIMIT ? OFFSET ?"
+            f"ORDER BY {ordering} LIMIT ? OFFSET ?"
         )
         page_values += [limit + 1, offset]
 
     conn = get_connection()
     try:
+        if sort == "name":
+            # SQLite's own NOCASE knows only A to Z.
+            conn.create_collation("any_case", _compare_any_case)
         conn.execute("BEGIN")
         page = conn.execute(page_sql, page_values).fetchall()
         if page:
@@ -3530,7 +3561,7 @@ def list_chat_sidebar_rows(
 
     next_cursor = None
     if has_more and page:
-        if sort == "updated":
+        if order == "updated":
             last = page[-1]
             next_cursor = encode_sidebar_cursor(
                 {
@@ -3542,7 +3573,7 @@ def list_chat_sidebar_rows(
             )
         else:
             offset = (position["o"] if position is not None else 0) + len(page)
-            next_cursor = encode_sidebar_cursor({"s": "manual", "o": offset})
+            next_cursor = encode_sidebar_cursor({"s": order, "o": offset})
     return {"rows": rows, "nextCursor": next_cursor, "hasMore": has_more, "total": total}
 
 

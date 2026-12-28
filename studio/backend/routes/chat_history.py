@@ -551,7 +551,10 @@ class ChatSidebarRowsRequest(BaseModel):
     unfiledOnly: bool = False
     includeIds: Optional[list[str]] = None
     excludeIds: list[str] = Field(default_factory = list)
-    sort: Literal["updated", "manual"] = "updated"
+    sort: Literal["updated", "created", "name", "manual"] = "updated"
+    reverse: bool = False
+    activeDays: Optional[int] = Field(default = None, ge = 1, le = 3650)
+    hideScheduled: bool = False
     manualOrder: Optional[list[str]] = None
     limit: int = Field(default = 20, ge = 1, le = SIDEBAR_ROWS_MAX_LIMIT)
     cursor: Optional[str] = Field(default = None, max_length = 4096)
@@ -1017,6 +1020,9 @@ def list_sidebar_rows(
             limit = payload.limit,
             cursor = payload.cursor,
             sleeping = payload.sleeping,
+            reverse = payload.reverse,
+            active_days = payload.activeDays,
+            hide_scheduled = payload.hideScheduled,
         )
     except SidebarCursorError as exc:
         raise HTTPException(status_code = 400, detail = str(exc)) from exc

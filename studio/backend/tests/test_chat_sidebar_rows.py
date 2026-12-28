@@ -6,6 +6,7 @@
 import inspect
 import os
 import sys
+import time
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -327,6 +328,72 @@ def test_manual_sort_matches_apply_manual_order(client):
     assert rows == expected
     assert [row["id"] for row in rows[-4:]] == ["t0040", "t0010", "t0002", "t0033"]
     assert _page_all(client, {"sort": "manual"}) == _group_threads(listed)
+
+
+def _all_ids(client, page: int, **query) -> list[str]:
+    ids: list[str] = []
+    cursor = None
+    for _ in range(100):
+        body = client.post("/api/chat/sidebar/rows", json = {"limit": page, "cursor": cursor, **query}).json()
+        ids += [row["id"] for row in body["rows"]]
+        cursor = body["nextCursor"]
+        if not body["hasMore"]:
+            return ids
+    raise AssertionError("the list never ends")
+
+
+def test_every_order_pages_without_a_gap_or_a_double(client):
+    _insert_threads(
+        [
+            {"id": "a", "title": "banana", "created_at": 10, "updated_at": 900},
+            {"id": "b", "title": "Apfel", "created_at": 30, "updated_at": 700},
+            {"id": "c", "title": "Äpfel", "created_at": 20, "updated_at": 800},
+            {"id": "d", "title": "äpfel", "created_at": 20, "updated_at": 600},
+            {"id": "e", "title": "Cherry", "created_at": 40, "updated_at": 600},
+        ]
+    )
+    expected = {
+        ("updated", False): "acbed",
+        ("updated", True): "debca",
+        ("created", False): "ebdca",
+        ("created", True): "acdbe",
+        # Big and small letters count the same, also beyond A to Z.
+        ("name", False): "baecd",
+        ("name", True): "cdeab",
+    }
+    for (sort, reverse), ids in expected.items():
+        for page in (1, 2, 10):
+            assert "".join(_all_ids(client, page, sort = sort, reverse = reverse)) == ids, (sort, reverse, page)
+
+
+def test_a_cursor_belongs_to_one_direction(client):
+    _insert_threads(_singles(3))
+    page = client.post("/api/chat/sidebar/rows", json = {"limit": 1, "sort": "created"}).json()
+    again = {"limit": 1, "sort": "created", "reverse": True, "cursor": page["nextCursor"]}
+    assert client.post("/api/chat/sidebar/rows", json = again).status_code == 400
+
+
+def test_only_what_was_active_lately_and_no_scheduled_chats(client):
+    day = 86_400_000
+    now = int(time.time() * 1000)
+    _insert_threads(
+        [
+            {"id": "today", "created_at": now - 90 * day, "updated_at": now - 1_000},
+            {"id": "week", "created_at": now - 90 * day, "updated_at": now - 5 * day},
+            {"id": "old", "created_at": now - 90 * day, "updated_at": now - 40 * day},
+            {"id": "task", "created_at": now, "updated_at": now},
+        ]
+    )
+    conn = studio_db.get_connection()
+    try:
+        conn.execute("UPDATE chat_threads SET scheduled_task_id = 'morning' WHERE id = 'task'")
+        conn.commit()
+    finally:
+        conn.close()
+    assert _all_ids(client, 10) == ["task", "today", "week", "old"]
+    assert _all_ids(client, 10, activeDays = 1) == ["task", "today"]
+    assert _all_ids(client, 10, activeDays = 7, hideScheduled = True) == ["today", "week"]
+    assert client.post("/api/chat/sidebar/rows", json = {"activeDays": 0}).status_code == 422
 
 
 @pytest.mark.parametrize(
