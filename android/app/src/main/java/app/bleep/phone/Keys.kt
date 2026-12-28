@@ -98,6 +98,9 @@ data class Access(
 ) {
     val house get() = House.of(kind)
 
+    /** A program of one's own in the same house: what is written there stays there. */
+    val near get() = house == House.OWN && Keys.home(base.toHttpUrlOrNull()?.host.orEmpty())
+
     // A key must not end up in a log because somebody wrote the whole thing there.
     override fun toString() = "Access($name)"
 }
@@ -175,6 +178,9 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
     companion object {
         private const val FILE = "keys"
 
+        /** Whether an address leads to a machine in the same house, or over a private network such as Tailscale. */
+        fun home(host: String) = host == "localhost" || '.' !in host || host.endsWith(".local") || host.matches(Regex("""(10|127|192\.168|172\.(1[6-9]|2\d|3[01])|169\.254|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\..*"""))
+
         /** An address as somebody types it, made into one that works. */
         fun place(typed: String): String {
             var text = typed.trim().trimEnd('/').removeSuffix("/chat/completions").removeSuffix("/messages").removeSuffix("/models")
@@ -182,8 +188,7 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
             if ("://" !in text) {
                 val host = text.substringBefore('/').substringBefore(':')
                 // Servers at home have no certificate.
-                val home = host == "localhost" || '.' !in host || host.endsWith(".local") || host.matches(Regex("""(10|127|192\.168|172\.(1[6-9]|2\d|3[01])|169\.254|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\..*"""))
-                text = (if (home) "http://" else "https://") + text
+                text = (if (home(host)) "http://" else "https://") + text
             }
             val url = text.toHttpUrlOrNull() ?: throw IOException("This address is not complete.")
             return if (url.encodedPath == "/") text.trimEnd('/') + "/v1" else text

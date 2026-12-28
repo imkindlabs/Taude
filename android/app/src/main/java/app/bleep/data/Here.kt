@@ -72,7 +72,7 @@ interface Minds {
 class Here(
     private val store: Store,
     private val pictures: File,
-    private val minds: Minds,
+    private val minds: () -> Minds,
     private val scope: CoroutineScope,
     private val one: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
     private val clock: () -> Long = System::currentTimeMillis,
@@ -80,7 +80,7 @@ class Here(
     override val key = KEY
     override val mayWrite = true
     override val mayAll = true
-    override val models get() = minds.models
+    override val models get() = minds().models
     override val reach = MutableStateFlow(Reach.HERE).asStateFlow()
 
     private val saved = store.get<Shelved>(INDEX) ?: Shelved()
@@ -145,12 +145,14 @@ class Here(
     }
 
     override suspend fun refreshModels(): Models {
-        minds.refresh()
-        return minds.models.value
+        minds().refresh()
+        return models.value
     }
 
-    /** Whether an answer is being written here right now. */
-    val busy get() = shownHome.value.threads.any { it.run != null }
+    private val shownRunning = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    /** The answers being written here right now, private ones too, and the model that writes each. */
+    val running = shownRunning.asStateFlow()
 
     // --- Talking -------------------------------------------------------------------------------------
 
@@ -215,6 +217,7 @@ class Here(
         chat.talk.update { it.copy(messages = it.messages + answer, run = run) }
         keep(chat)
         row(chat) { it.copy(at = answer.at, state = Row.WORK, run = run, stopped = false) }
+        shownRunning.update { it + (run to chat.talk.value.head?.model.orEmpty()) }
         chat.job = scope.launch(one) {
             val writer = Writer(chat, answer)
             var problem: String? = null
@@ -229,7 +232,10 @@ class Here(
                 problem = "Something in Bleep went wrong while the answer came in."
                 if (app.bleep.BuildConfig.DEBUG) no.printStackTrace()
             }
-            withContext(NonCancellable) { over(chat, writer, incomplete, problem) }
+            withContext(NonCancellable) {
+                over(chat, writer, incomplete, problem)
+                shownRunning.update { it - run }
+            }
         }
     }
 
@@ -315,7 +321,7 @@ class Here(
 
         suspend fun write(spoken: Boolean): String? {
             val head = chat.talk.value.head!!
-            val mind = minds.find(head.model) ?: throw IOException(if (head.model.isEmpty()) "Choose a model first." else "This model is no longer on this phone. Choose another one.")
+            val mind = minds().find(head.model) ?: throw IOException(if (head.model.isEmpty()) "Choose a model first." else "This model is no longer on this phone. Choose another one.")
             name = mind.name
             val effort = standsAt(head.effort, mind.efforts, mind.usual)
             var tight = 1.0
@@ -617,6 +623,10 @@ class Here(
         private const val KEEP_MS = 2_500L
         private const val PRIVATE_MS = 30 * 60_000L
 
+        /** Whether [src] is a picture out of a chat on this phone. */
+        fun has(src: String) = src.startsWith(PICTURE) || src.startsWith("data:image/")
+
+        /** Whether a model is one of this phone's own. */
         fun owns(model: String?) = model != null && (model.startsWith(PHONE) || model.startsWith(BEHIND))
 
         fun idFor(message: String, private: Boolean) = (if (private) "${Place.PRIVATE}-" else "") + MARK + Hub.threadIdFor(message)

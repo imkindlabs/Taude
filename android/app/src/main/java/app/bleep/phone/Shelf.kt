@@ -21,8 +21,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -115,6 +117,11 @@ class Shelf(
 
     private val shownPaces = MutableStateFlow<Map<String, Pace>>(emptyMap())
     val paces = shownPaces.asStateFlow()
+
+    private val arriving = MutableSharedFlow<Own>(extraBufferCapacity = 8)
+
+    /** Each model once, at the moment its download is done. */
+    val arrived = arriving.asSharedFlow()
 
     /** The one that comes in now. The others wait for it, as two at once are no faster. */
     private var work: Job? = null
@@ -330,12 +337,12 @@ class Shelf(
             val head = Gguf.read(first)
             refuse(head)
             val eyes = fetch.eyes
-            place(
-                Own(
-                    fetch.id, fetch.name, fetch.label, "${fetch.id}/${first.name}", fetch.pieces.sumOf { it.size }, head, fetch.repo,
-                    eyes?.let { "${fetch.id}/${plain(it.path)}" }, eyes?.size ?: 0, at = System.currentTimeMillis(),
-                ),
+            val own = Own(
+                fetch.id, fetch.name, fetch.label, "${fetch.id}/${first.name}", fetch.pieces.sumOf { it.size }, head, fetch.repo,
+                eyes?.let { "${fetch.id}/${plain(it.path)}" }, eyes?.size ?: 0, at = System.currentTimeMillis(),
             )
+            place(own)
+            arriving.tryEmit(own)
         }
         shownFetches.update { all -> all.filter { it.id != fetch.id } }
         keepFetches()

@@ -49,8 +49,12 @@ data class Settings(
     val project: String? = null,
     /** How the list of sessions is grouped: date, status, project or none. */
     val group: String = "date",
-    /** The computer in use, or [Direct.KEY] for chats on this phone. */
+    /** The computer in use. */
     val source: String? = null,
+    /** How hard each model of this phone's own thinks, once somebody chose that. */
+    val efforts: Map<String, String> = emptyMap(),
+    /** The models behind a key that were used last, newest first. A company can have hundreds. */
+    val lately: List<String> = emptyList(),
 )
 
 object Tabs {
@@ -60,9 +64,13 @@ object Tabs {
     const val FILES = "files"
     const val COMPUTER = "computer"
     const val TASKS = "tasks"
+    const val MODELS = "models"
 
-    val ALL = listOf(CHAT, CODE, IMAGES, FILES, TASKS, COMPUTER)
+    val ALL = listOf(CHAT, CODE, IMAGES, FILES, TASKS, MODELS, COMPUTER)
     val DEFAULT = listOf(CHAT, CODE, IMAGES, COMPUTER)
+
+    /** What there is without a computer. */
+    val ALONE = listOf(CHAT, MODELS, COMPUTER)
     const val FEWEST = 2
 
     /** What was saved may name a tab this version does not have, or have too few. */

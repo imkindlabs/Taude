@@ -69,7 +69,7 @@ class HereTest {
     }
 
     private val minds = Fake()
-    private fun here() = Here(store, File(place.root, "pictures"), minds, scope)
+    private fun here() = Here(store, File(place.root, "pictures"), { minds }, scope)
     private var count = 0
     private fun turn(text: String, thread: String? = null, wait: Boolean = true) = Turn("m${++count}", "r$count", text, thread, model = "phone::a".takeIf { thread == null }, wait = wait)
     private fun <T> soon(work: suspend () -> T): T = runBlocking { withTimeout(10_000) { work() } }

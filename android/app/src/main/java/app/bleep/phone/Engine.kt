@@ -77,14 +77,18 @@ class Engine(
     /** One chat at a time: two would halve the speed and need twice the memory. */
     private val turn = Mutex()
 
+    /** It answers somebody right now. */
+    val busy get() = turn.isLocked
+
     private class Running(val load: Load, val process: Process, val base: String, val key: String, val log: Tail)
 
     @Volatile private var running: Running? = null
     private var rest: Job? = null
 
-    /** Runs [work] with the model ready to answer. Waits while another chat is being answered. */
-    suspend fun <T> use(load: Load, work: suspend (Wire) -> T): T = turn.withLock {
+    /** Runs [work] with the model ready to answer. Waits while another chat is being answered; [mine] is told when that is over. */
+    suspend fun <T> use(load: Load, mine: suspend () -> Unit = {}, work: suspend (Wire) -> T): T = turn.withLock {
         rest?.cancel()
+        mine()
         try {
             val engine = ready(load)
             try {
