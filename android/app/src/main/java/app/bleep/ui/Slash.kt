@@ -75,10 +75,13 @@ fun <T> List<T>.askedFor(word: String, name: (T) -> String): List<T> =
 fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String?): List<Command> {
     val context = LocalContext.current
     val remote by app.remote.collectAsStateWithLifecycle()
+    val source = sourceNow(place)
+    // A model on this phone or behind a key only talks: it has no tools, no files and no skills.
+    val tools = source !== app.here
     val settings by app.settings.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
     val head = talk.head
-    val may = remote?.mayWrite == true
+    val may = source?.mayWrite == true
     val planning = (if (open) head?.mode else settings.mode) == "plan"
     val searching = if (open) head?.search == true else settings.search
     val full = fullnessOf(app, place, talk)
@@ -93,7 +96,7 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
         if (open && run != null && may) has("stop", "Stop the answer") { app.act { app.sourceOf(place.id)?.stop(place.id, run) } }
         if (open) has("new", if (place.tab == Tabs.CODE) "Start a new session" else "Start a new chat") { app.go(Place(place.tab)) }
         has("model", "Choose the model and how hard it thinks") { app.stage.open { ModelWindow(app, it, box, place) } }
-        if (may) {
+        if (may && tools) {
             has("plan", if (planning) "Plan is on. Go back to working" else "Only look around and make a plan") {
                 change("mode", if (planning) "auto" else "plan")
                 app.stage.say(if (planning) "It works again" else "It only plans now")
@@ -118,14 +121,14 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
                 }
                 has("tasks", "See what runs in the background") { app.stage.open { BehindSheet(app, it, place.id) } }
             }
-            if (full != null) has("context", "See how full this chat is") { app.stage.open { ContextSheet(it, full.first, full.second, talk.messages.size) } }
+            if (full != null) has("context", "See how full this chat is") { app.stage.open { ContextSheet(it, full.first, full.second, !tools) } }
             if (!place.private) {
                 val title = head?.title ?: place.title
                 if (may && head != null) has("rename", "Give it another name") { app.stage.open { RenameChat(app, it, place.id, title) } }
                 if (talk.messages.isNotEmpty()) has("share", "Hand it on as text") { shareText(context, asText(title, talk.messages)) }
             }
         }
-        if (may) has("skills", "See all skills") {
+        if (may && tools) has("skills", "See all skills") {
             app.stage.open { SkillsSheet(app, it, project) { name -> app.draft(app.draftKey(place)) { draft -> draft.copy(text = withSkill(draft.text, name)) } } }
         }
     }

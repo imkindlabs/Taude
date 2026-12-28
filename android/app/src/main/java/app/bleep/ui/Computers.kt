@@ -97,7 +97,7 @@ fun levelWords(level: String) = when (level) {
 @Composable
 fun ComputerPage(app: Hub) {
     val remote by app.remote.collectAsStateWithLifecycle()
-    val source = remote ?: return FirstPage(app)
+    val source = remote ?: return LinkPage(app)
     val computer by source.computer.collectAsStateWithLifecycle()
     val models by source.models.collectAsStateWithLifecycle()
     val me by source.me.collectAsStateWithLifecycle()
@@ -270,9 +270,9 @@ fun ComputersSheet(app: Hub, layer: Layer) {
 
 // --- The first minute ----------------------------------------------------------------------------------
 
-/** What someone sees before anything is linked. */
+/** What stands where a computer is needed and none is linked. */
 @Composable
-fun FirstPage(app: Hub) {
+fun LinkPage(app: Hub) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = under + 16.dp),
@@ -280,7 +280,7 @@ fun FirstPage(app: Hub) {
     ) {
         Mascot("idle", 85.dp, restAfterMs = 20_000)
         Words("Link your computer", Modifier.padding(top = 28.dp), Type.big, align = TextAlign.Center)
-        Words("Bleep runs models on your own computer. This phone talks to it directly, sealed so that nobody in between can read along.", Modifier.padding(top = 10.dp).widthIn(max = 420.dp), Type.body, look.soft, align = TextAlign.Center)
+        Words("Then its models, your projects and its tools are here too. This phone talks to it directly, sealed so that nobody in between can read along.", Modifier.padding(top = 10.dp).widthIn(max = 420.dp), Type.body, look.soft, align = TextAlign.Center)
         Column(Modifier.padding(top = 28.dp).widthIn(max = 420.dp).fillMaxWidth(), Arrangement.spacedBy(14.dp)) {
             listOf("Open Bleep on your computer", "Go to Settings, then Phones", "Show the code and scan it").forEachIndexed { i, step ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

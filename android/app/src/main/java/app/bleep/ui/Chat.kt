@@ -131,10 +131,10 @@ private fun LazyListState.toEnd(): Float? {
 @Composable
 fun ChatPage(app: Hub, place: Place) {
     val thread = place.id
-    val remote by app.remote.collectAsStateWithLifecycle()
+    val source = sourceNow(thread)
     val outgoing by app.outgoing.collectAsStateWithLifecycle()
     val mine = outgoing.filter { it.thread == thread }
-    val talk = talkOf(remote, thread)
+    val talk = talkOf(app, thread)
     val frame = LocalFrame.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -143,9 +143,8 @@ fun ChatPage(app: Hub, place: Place) {
     // The computer makes a new chat with its first message, so there is nothing to follow before that.
     val made = mine.none { it.turn.threadId == null && !it.sent }
     val life = LocalLifecycleOwner.current
-    LaunchedEffect(remote, thread, made) {
-        val source = remote ?: return@LaunchedEffect
-        if (made) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { source.watchTalk(thread) } }
+    LaunchedEffect(source, thread, made) {
+        if (made && source != null) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { source.watchTalk(thread) } }
     }
     LaunchedEffect(talk.head?.title) { talk.head?.title?.let { if (it.isNotBlank()) app.rename(thread, it) } }
 
@@ -175,7 +174,7 @@ fun ChatPage(app: Hub, place: Place) {
                     val rows = bits.orEmpty()
                     val found = at.rowIn(rows)
                     if (found >= 0) return@withTimeoutOrNull rows[found].key to found
-                    if (latest.first.more) runCatching { remote?.older(thread) }
+                    if (latest.first.more) runCatching { source?.older(thread) }
                     delay(100)
                 }
                 @Suppress("UNREACHABLE_CODE") null
@@ -248,7 +247,7 @@ fun ChatPage(app: Hub, place: Place) {
     val under = with(density) { frame.covered.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
         val widest = minOf(maxWidth, 720.dp)
-        if (shown != null && shown.isEmpty() && back == null) ChatEmpty(app, talk.deleted, talk.head == null && mine.isEmpty())
+        if (shown != null && shown.isEmpty() && back == null) ChatEmpty(app, thread, talk.deleted, talk.head == null && mine.isEmpty())
         // Not both: an empty list on top would hide the words from a screen reader.
         else LazyColumn(
             Modifier.widthIn(max = 720.dp).fillMaxSize().blackedOutAtTheEnd().nestedScroll(touchy).dim(placed, 0f),
@@ -260,7 +259,7 @@ fun ChatPage(app: Hub, place: Place) {
                     // Reaching the top is asking for more.
                     snapshotFlow { list.firstVisibleItemIndex == 0 && placed && !follow }.first { it }
                     loading = true
-                    runCatching { remote?.older(thread) }
+                    runCatching { source?.older(thread) }
                     loading = false
                 }
                 Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading what was before" else "There is more before this", style = Type.note, color = look.soft) }
@@ -295,11 +294,11 @@ fun ChatPage(app: Hub, place: Place) {
 }
 
 @Composable
-private fun ChatEmpty(app: Hub, deleted: Boolean, loading: Boolean) {
-    val reach = reachNow()
+private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boolean) {
+    val reach = reachOf(thread)
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
-            deleted -> Empty(Icons.Bin, "This chat is gone", "It was deleted on your computer or on another device.") {
+            deleted -> Empty(Icons.Bin, "This chat is gone", if (Place.isHere(thread)) "It was deleted." else "It was deleted on your computer or on another device.") {
                 val tab = app.places.value.now.tab
                 WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
             }
@@ -328,7 +327,8 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     is Bit.Made -> MadeCard(app, place, bit)
     is Bit.Choice -> ChoiceCard(app, place, bit)
     is Bit.Plan -> PlanCard(bit.items)
-    is Bit.Now -> NowLine(bit)
+    is Bit.Now -> NowLine(bit, reachOf(place.id))
+    is Bit.Edge -> EdgeLine()
     is Bit.End -> EndLine(app, place, bit, mode, bit.question in pins)
     is Bit.Wrong -> WrongCard(app, place, bit)
     is Bit.Open -> OpenLine(app, place, bit)
@@ -377,7 +377,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
     val message = bit.message
     val pictures = message.parts.filter { it.t == Part.IMAGE }.map { Picture(it.src, it.title) }
     val files = message.parts.filter { it.t == Part.FILE }
-    val remote by app.remote.collectAsStateWithLifecycle()
+    val may = sourceNow(place)?.mayWrite == true
     Bubble(app, message.text, quotesOf(message), wide, {
         if (pictures.isNotEmpty()) PictureRow(app, pictures, end = true)
         files.forEach { FileChip(it) }
@@ -386,7 +386,6 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
         // It was said in a call and not written.
         if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Spoken" }, look.faint, 17.dp)
         When(message.at, Modifier.padding(end = 2.dp))
-        val may = remote?.mayWrite == true
         // The last drawn sign ends where the bubble does, not its larger touch area.
         Row(Modifier.offset(x = 8.dp)) {
             if (place.tab == Tabs.CODE) {
@@ -428,7 +427,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
                 Tap("Take back") { app.takeBack(out.turn.messageId) }
             }
             // A private chat has nowhere on the computer to wait, so it waits here.
-            Place.isPrivate(out.thread) && talkOf(app.remote.collectAsStateWithLifecycle().value, out.thread).run != null -> Words("Goes when the answer is done", style = Type.note, color = look.soft)
+            Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Goes when the answer is done", style = Type.note, color = look.soft)
             else -> Words("Sending", style = Type.note, color = look.soft)
         }
     }
@@ -450,7 +449,7 @@ private fun When(at: Long, modifier: Modifier = Modifier) {
 }
 
 private fun fork(app: Hub, place: Place, message: String) = app.act {
-    val made = app.remote.value?.fork(place.id, message) ?: return@act
+    val made = app.sourceOf(place.id)?.fork(place.id, message) ?: return@act
     app.go(Place(place.tab, Place.CHAT, made.threadId, made.title))
 }
 
@@ -465,7 +464,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
     Sheet(layer, "Change and send again") {
         Field(text, "Your message", Modifier.weight(1f, fill = false).focusRequester(focus).fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
         val along = bit.message.quotes.isNotEmpty() || bit.message.parts.any { it.t == Part.IMAGE || it.t == Part.FILE }
-        Words((if (along) "What was attached to it goes along. " else "") + "The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
+        Words((if (along) "What was attached to it goes along. " else "") + if (Place.isHere(place.id)) "The chat goes on from here, without what came after it." else "The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
         WideButton("Send", {
             layer.close()
             app.halfChanged -= id
@@ -482,8 +481,8 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
 
 /** What happens now: the mascot, words, and how long it has been going. The only thing that moves. */
 @Composable
-fun NowLine(bit: Bit.Now) {
-    when (reachNow()) {
+fun NowLine(bit: Bit.Now, reach: Reach) {
+    when (reach) {
         Reach.AWAY -> return Waiting()
         Reach.UNLINKED -> return
         else -> {}
@@ -511,6 +510,8 @@ fun NowLine(bit: Bit.Now) {
         bit.writing -> "Writing"
         doing?.what == "sum" -> "Summing up older messages"
         doing?.what == "read" -> "Reading the chat"
+        doing?.what == "start" -> "Starting the model"
+        doing?.what == "turn" -> "Waiting for the answer in another chat"
         bit.message.parts.isEmpty() -> "Getting ready"
         else -> "Going on"
     }
@@ -530,8 +531,7 @@ fun NowLine(bit: Bit.Now) {
 private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned: Boolean) {
     val context = LocalContext.current
     val message = bit.message
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val may = remote?.mayWrite == true
+    val may = sourceNow(place)?.mayWrite == true
     Column(Modifier.fillMaxWidth()) {
         if (bit.sources.isNotEmpty()) Row(Modifier.padding(vertical = 4.dp)) {
             Chip(Icons.Globe, if (bit.sources.size == 1) "1 source" else "${bit.sources.size} sources", { app.stage.open { SourcesSheet(it, bit.sources) } })
@@ -555,7 +555,7 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
                 Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
                 if (may && place.tab == Tabs.CODE) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
                 if (may && bit.question != null && !place.private) {
-                    Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin this answer" else "Pin this answer", if (pinned) look.blue else look.soft) { app.act { app.remote.value?.pin(place.id, bit.question, !pinned) } }
+                    Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin this answer" else "Pin this answer", if (pinned) look.blue else look.soft) { app.act { app.sourceOf(place.id)?.pin(place.id, bit.question, !pinned) } }
                 }
                 val speaking = Speaker.now == message.id
                 Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.said) }
@@ -588,6 +588,14 @@ fun again(app: Hub, place: Place, question: String) = app.act {
 /** Sends [words] without touching what stands in the box. */
 fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(words))
 
+/** From here on the model still sees the chat; everything above is only for reading. */
+@Composable
+private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Box(Modifier.weight(1f).height(1.dp).background(look.line))
+    Words("The model no longer sees what is above", style = Type.note, color = look.soft)
+    Box(Modifier.weight(1f).height(1.dp).background(look.line))
+}
+
 /** While the computer can't be reached nobody here knows how far it is. It goes on without the phone. */
 @Composable
 private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -598,14 +606,14 @@ private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn
 /** Comes a moment late: between a message and its answer the chat looks like this too. */
 @Composable
 private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val reach = reachNow()
+    val source = sourceNow(place)
+    val reach = reachOf(place.id)
     var late by remember { mutableStateOf(false) }
     // Right after a lost line comes back, the chat may still be a moment behind.
     LaunchedEffect(reach) { late = false; delay(1_500); late = true }
     if (reach == Reach.UNLINKED) return
     if (reach != Reach.HERE) return Waiting()
-    AnimatedVisibility(late && remote?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
+    AnimatedVisibility(late && source?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             Words("Not answered yet", Modifier.weight(1f, fill = false), Type.small, look.soft)
             Tap("Answer now") { again(app, place, bit.question) }
@@ -615,13 +623,13 @@ private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
 
 @Composable
 private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {
-    val remote by app.remote.collectAsStateWithLifecycle()
+    val may = sourceNow(place)?.mayWrite == true
     Row(verticalAlignment = Alignment.CenterVertically) {
         Sign(Icons.Alert, color = look.warn, size = 18.dp)
         Words("This answer failed", Modifier.padding(start = 10.dp), Type.label, look.warn)
     }
     Words(bit.text, Modifier.padding(top = 6.dp), Type.small, lines = 8)
-    if (bit.question != null && remote?.mayWrite == true) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
+    if (bit.question != null && may) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
         // What it already wrote or did stays in the chat, so it can pick up from there.
         if (bit.last && bit.message.parts.any { it.t == Part.TEXT && it.x.isNotBlank() || it.t == Part.TOOL }) WideButton("Go on", { say(app, place, "Go on where you stopped.") }, kind = Look3.MAIN, height = 44.dp)
         WideButton("Try again", { again(app, place, bit.question) }, height = 44.dp)
@@ -684,8 +692,8 @@ private fun PlanCard(items: List<Todo>) {
 @Composable
 private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
     val context = LocalContext.current
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val talk = talkOf(remote, place.id)
+    val may = sourceNow(place)?.mayWrite == true
+    val talk = talkOf(app, place.id)
     val message = talk.messages.firstOrNull { it.id == id } ?: return
     var selecting by remember { mutableStateOf(false) }
     layer.onBack = { if (selecting) { selecting = false; true } else false }
@@ -698,17 +706,17 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
         )
         Row(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Copy", { copyText(context, chosen); layer.close(); app.stage.say("Copied") }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
-            WideButton("Ask about it", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && remote?.mayWrite == true)
+            WideButton("Ask about it", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && may)
         }
         SheetEnd()
     } else Sheet(layer, if (message.mine) "Your message" else "This answer") {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             Line("Copy", icon = Icons.Copy, onClick = { copyText(context, message.text); layer.close(); app.stage.say("Copied") }, value = "")
             Line("Choose words", icon = Icons.Select, onClick = { selecting = true })
-            if (remote?.mayWrite == true) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
+            if (may) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
             Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.said) }, value = "")
-            if (remote?.mayWrite == true && !place.private) Line("New chat from here", icon = Icons.Fork, value = "", onClick = { layer.close(); fork(app, place, message.id) })
+            if (may && !place.private) Line("New chat from here", icon = Icons.Fork, value = "", onClick = { layer.close(); fork(app, place, message.id) })
         }
         SheetEnd()
     }
@@ -728,8 +736,7 @@ private fun shortened(text: String, most: Int): String =
 /** The answers somebody pinned in this chat. A tap goes to it. */
 @Composable
 fun PinsSheet(app: Hub, layer: Layer, place: Place) {
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val talk = talkOf(remote, place.id)
+    val talk = talkOf(app, place.id)
     val pins = talk.head?.pins.orEmpty()
     LaunchedEffect(pins.isEmpty()) { if (pins.isEmpty()) layer.close() }
     Sheet(layer, "Pinned answers") {
@@ -742,7 +749,7 @@ fun PinsSheet(app: Hub, layer: Layer, place: Place) {
                 Line(
                     asked?.text?.trim()?.ifEmpty { null } ?: "Further back in this chat", Modifier.animateItem(), detail = said, icon = Icons.Pinned, value = "",
                     onClick = { layer.close(); app.aim.value = Aim(place.id, id, emptyList()) },
-                    end = { IconButton(Icons.Unpin, "Unpin", { app.act { remote?.pin(place.id, id, false) } }, color = look.soft) },
+                    end = { IconButton(Icons.Unpin, "Unpin", { app.act { app.sourceOf(place.id)?.pin(place.id, id, false) } }, color = look.soft) },
                 )
             }
         }
@@ -769,8 +776,7 @@ private fun SourcesSheet(layer: Layer, sources: List<Part>) {
 fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
     val at = rememberAnchor()
     if (place.private) return TwoLines("Private chat", trouble ?: "Not kept anywhere", onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val head = talkOf(remote, place.id).head
+    val head = talkOf(app, place.id).head
     val row = rowOf(home, place.id)
     val title = head?.title ?: row?.title ?: place.title
     val project = head?.project ?: home.projects.firstOrNull { it.id == row?.project }?.let { ThreadProject(it.id, it.name, it.code, it.branch) }
@@ -785,15 +791,14 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
         IconButton(Icons.More, "More", { app.stage.open { ChatMenu(app, it, place, at) } }, Modifier.anchor(at), fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
         return IconButton(Icons.Cross, "End the private chat", { endAsking(app, place.id) }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
     }
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val talk = talkOf(remote, place.id)
+    val talk = talkOf(app, place.id)
     val full = fullnessOf(app, place, talk)
     if (full != null) {
         val (used, size) = full
         val share = (used / size.toFloat()).coerceIn(0f, 1f)
         val color = if (share >= 0.9f) look.warn else look.blueFill
         val rest = look.pressed
-        Box(Modifier.size(KEY).clip(joined(first = false, last = false)).background(look.knob).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, talk.messages.size) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
+        Box(Modifier.size(KEY).clip(joined(first = false, last = false)).background(look.knob).clickable(role = Role.Button) { app.stage.open { ContextSheet(it, used, size, Place.isHere(place.id)) } }.semantics { contentDescription = "Context ${(share * 100).toInt()} percent full" }, Alignment.Center) {
             Canvas(Modifier.size(30.dp)) {
                 val wide = Stroke(3.dp.toPx(), cap = StrokeCap.Butt)
                 val inset = 1.5.dp.toPx()
@@ -810,29 +815,29 @@ fun ChatActions(app: Hub, place: Place, home: Home) {
 /** How many tokens the chat takes, and how many the model holds. Null when either is unknown. */
 @Composable
 fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
-    val remote by app.remote.collectAsStateWithLifecycle()
+    val source = sourceNow(place)
     val choice = choiceFor(app, place, talk)
     val used = talk.messages.lastOrNull { it.info?.used != null }?.info?.used ?: return null
-    val models = remote?.models?.collectAsStateWithLifecycle()?.value
+    val models = source?.models?.collectAsStateWithLifecycle()?.value
     val size = models?.models?.firstOrNull { it.id == choice.id }?.context ?: models?.now?.context ?: return null
     return if (size > 0) used to size else null
 }
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing of it is left, here or on your computer. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
+    Question(layer, "End this private chat?", "Nothing of it is left${if (Place.isHere(id)) "" else ", here or on your computer"}. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
 @Composable
-fun ContextSheet(layer: Layer, used: Long, size: Long, messages: Int) = Sheet(layer, "Context") {
+fun ContextSheet(layer: Layer, used: Long, size: Long, here: Boolean) = Sheet(layer, "Context") {
     Column(Modifier.padding(horizontal = 20.dp)) {
         Row(Modifier.padding(bottom = 10.dp)) {
             Words("${thousands(used)} of ${thousands(size)}", Modifier.weight(1f), Type.head)
             Words("${used * 100 / size} %", style = Type.head, color = look.soft)
         }
         Meter(used / size.toFloat(), color = if (used * 10 >= size * 9) look.warn else look.blueFill)
-        Words("This is how much of the chat the model holds at once, counted in tokens, which are pieces of words. When it gets full, Bleep shortens the oldest part by itself and the chat goes on.", Modifier.padding(top = 14.dp), Type.small, look.soft)
+        Words("This is how much of the chat the model holds at once, counted in tokens, which are pieces of words. " + if (here) "When it gets full, the model no longer sees the oldest messages, and the chat goes on. You can still read them." else "When it gets full, Bleep shortens the oldest part by itself and the chat goes on.", Modifier.padding(top = 14.dp), Type.small, look.soft)
     }
     SheetEnd()
 }

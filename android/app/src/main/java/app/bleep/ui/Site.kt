@@ -268,7 +268,7 @@ private fun SitePage(app: Hub, layer: Layer, remote: Remote, chat: Place?, first
             val far by animateFloatAsState(site.loading, tween(200), label = "loading")
             if (site.loading in 0.01f..0.99f) Box(Modifier.fillMaxWidth(far).height(2.dp).background(look.blueFill))
         }
-        if (chat != null) SiteBox(app, remote, chat, site, web, ::again)
+        if (chat != null) SiteBox(app, chat, site, web, ::again)
         else Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)))
     }
 }
@@ -325,14 +325,14 @@ private fun SiteGone(app: Hub, chat: Place?, page: LocalPage, known: List<Websit
 
 /** Says what should change, with the chat's own questions and progress over it. */
 @Composable
-private fun SiteBox(app: Hub, remote: Remote, chat: Place, site: Site, web: WebView, onAgain: () -> Unit) {
+private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: () -> Unit) {
     val feel = touch
     val context = LocalContext.current
     val key = "${chat.id}:site"
     val drafts by app.drafts.collectAsStateWithLifecycle()
     val draft = drafts[key] ?: Draft()
     val words = rememberTextFieldState()
-    val talk = talkOf(remote, chat.id)
+    val talk = talkOf(app, chat.id)
     val ask = talk.asking()
     val run = talk.run
     var ran by remember { mutableStateOf(run) }
@@ -370,7 +370,7 @@ private fun SiteBox(app: Hub, remote: Remote, chat: Place, site: Site, web: WebV
         val answer = talk.messages.lastOrNull()?.takeIf { !it.mine }
         val told = answer?.parts?.lastOrNull { it.t == Part.TEXT }?.x
         val now = if (run != null && ask == null) answer?.let { message -> Bit.Now(message, message.parts.lastOrNull()?.takeIf { it.state == "running" }, message.text.isNotBlank() && message.parts.lastOrNull()?.t == Part.TEXT) } else null
-        if (now != null) NowLine(now)
+        if (now != null) NowLine(now, reachNow())
         else if (answered && !told.isNullOrBlank()) Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(SmallBox).background(look.card).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Words(told.trim().replace(Regex("[*_`#]"), ""), Modifier.weight(1f).padding(vertical = 10.dp), Type.small, look.soft, lines = 3)
             IconButton(Icons.Cross, "Put away", { answered = false }, color = look.soft, iconSize = 17.dp)
@@ -395,7 +395,7 @@ private fun SiteBox(app: Hub, remote: Remote, chat: Place, site: Site, web: WebV
             Field(words, "What should change?", Modifier.weight(1f), Type.body, single = false, maxLines = 4, fill = Color.Transparent)
             val ready = words.text.isNotBlank() || draft.pictures.isNotEmpty()
             if (run != null && !ready) Box(
-                Modifier.size(40.dp).clip(SmallBox).background(look.raised).clickable(role = Role.Button) { feel.catch(); app.act { remote.stop(chat.id, run) } }.semantics { contentDescription = "Stop" }, Alignment.Center,
+                Modifier.size(40.dp).clip(SmallBox).background(look.raised).clickable(role = Role.Button) { feel.catch(); app.act { app.sourceOf(chat.id)?.stop(chat.id, run) } }.semantics { contentDescription = "Stop" }, Alignment.Center,
             ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(look.ink)) }
             else IconButton(Icons.ArrowUp, "Send", { send() }, color = if (ready) Color.White else look.faint, fill = if (ready) look.send else look.raised, enabled = ready, iconSize = 22.dp)
         }

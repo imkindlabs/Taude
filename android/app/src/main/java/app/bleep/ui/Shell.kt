@@ -111,9 +111,11 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
+import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Reach
 import app.bleep.data.Row as Chat
+import app.bleep.data.Source
 import app.bleep.data.Tabs
 import app.bleep.nav.Place
 import app.bleep.nav.Places
@@ -150,19 +152,56 @@ class Frame {
 
 val LocalFrame = staticCompositionLocalOf { Frame() }
 
-private val NO_HOME = MutableStateFlow(Home())
 private val AWAY = MutableStateFlow(Reach.AWAY)
 
+/** Every chat there is, on the computer in use and on this phone. */
 @Composable
-fun homeNow(): Home {
-    val remote by hub.remote.collectAsStateWithLifecycle()
-    return (remote?.home ?: NO_HOME).collectAsStateWithLifecycle().value
-}
+fun homeNow(): Home = hub.home.collectAsStateWithLifecycle().value
 
+/** How the computer in use can be reached. */
 @Composable
 fun reachNow(): Reach {
     val remote by hub.remote.collectAsStateWithLifecycle()
     return (remote?.reach ?: AWAY).collectAsStateWithLifecycle().value
+}
+
+/** The same for wherever the chat [thread] lives. */
+@Composable
+fun reachOf(thread: String): Reach = if (Place.isHere(thread)) Reach.HERE else reachNow()
+
+/** Where the chat [thread] lives. */
+@Composable
+fun sourceNow(thread: String): Source? {
+    val remote by hub.remote.collectAsStateWithLifecycle()
+    return if (Place.isHere(thread)) hub.here else remote
+}
+
+/** Where the chat at this place lives, or where one begun there would. */
+@Composable
+fun sourceNow(place: Place): Source? {
+    val app = hub
+    if (place.kind == Place.CHAT) return sourceNow(place.id)
+    val remote by app.remote.collectAsStateWithLifecycle()
+    return if (place.kind == Place.START && place.tab == Tabs.CHAT && startsHereNow()) app.here else remote
+}
+
+/** Whether the next new chat lives on this phone. */
+@Composable
+private fun startsHereNow(): Boolean {
+    val app = hub
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val settings by app.settings.collectAsStateWithLifecycle()
+    if (remote != null && !Here.owns(settings.model)) return false
+    val models by app.here.models.collectAsStateWithLifecycle()
+    return remember(remote, settings.model, models) { app.startsHere() }
+}
+
+/** Nothing can answer yet: no computer is linked, and there is neither a model on this phone nor a key. */
+@Composable
+private fun nothingYet(): Boolean {
+    val app = hub
+    val remote by app.remote.collectAsStateWithLifecycle()
+    return remote == null && app.here.models.collectAsStateWithLifecycle().value.models.isEmpty()
 }
 
 @Composable
@@ -179,7 +218,7 @@ fun BleepScreen(app: Hub) {
 
     val linked = remote != null
     val tabs = remember(settings.tabs, linked) {
-        if (linked) Tabs.usable(settings.tabs) else listOf(Tabs.CHAT, Tabs.COMPUTER)
+        if (linked) Tabs.usable(settings.tabs) else Tabs.ALONE
     }
     val arrivals by app.arrivals.collectAsStateWithLifecycle()
     LaunchedEffect(arrivals) { if (frame.menu.open) frame.menu.set(false) }
@@ -339,7 +378,9 @@ private fun PageBody(app: Hub, place: Place, home: Home) {
         place.kind == Place.SETTINGS -> SettingsPage(app, place.id)
         place.kind == Place.CHAT -> ChatPage(app, place)
         place.tab == Tabs.COMPUTER -> ComputerPage(app)
-        !linked -> FirstPage(app)
+        place.tab == Tabs.MODELS -> ModelsPage(app)
+        place.tab == Tabs.CHAT && nothingYet() -> FirstPage(app)
+        place.tab != Tabs.CHAT && !linked -> LinkPage(app)
         place.tab == Tabs.CODE -> CodePage(app, home, place)
         place.tab == Tabs.IMAGES -> ImagesPage(app)
         place.tab == Tabs.FILES -> FilesPage(app)
@@ -363,8 +404,8 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
 @Composable
 private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val choice = choiceFor(app, place, talkOf(remote, place.id))
+    val linked = app.remote.collectAsStateWithLifecycle().value != null
+    val choice = choiceFor(app, place, talkOf(app, place.id))
     val room = maxHeight - under
     Column(
         Modifier.fillMaxWidth().height(room.coerceAtLeast(0.dp)).verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 20.dp),
@@ -372,7 +413,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
     ) {
         if (room > 300.dp) Mascot("hush", 85.dp, Modifier.padding(bottom = 22.dp), restAfterMs = 20_000, after = "hushed")
         Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("Nothing of it is written down, on this phone or on your computer. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("Nothing of it is written down${if (linked) ", on this phone or on your computer" else ""}. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.
         if (choice.away) Words("${choice.name} runs on a company's computers. They still get what you write.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
     }
@@ -384,7 +425,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
 private fun largeName(place: Place, home: Home, linked: Boolean, computer: String): String? = when {
     place.kind == Place.SETTINGS -> settingsTitle(place.id) ?: "Settings"
     place.kind == Place.PROJECT -> home.projects.firstOrNull { it.id == place.id }?.name ?: place.title.ifBlank { "Project" }
-    place.kind != Place.START || place.tab == Tabs.CHAT || !linked -> null
+    place.kind != Place.START || place.tab == Tabs.CHAT || !linked && place.tab != Tabs.MODELS -> null
     // This page is about one computer, so it bears its name.
     place.tab == Tabs.COMPUTER -> computer.ifBlank { tabName(place.tab) }
     else -> tabName(place.tab)
@@ -545,6 +586,7 @@ fun tabName(tab: String) = when (tab) {
     Tabs.FILES -> "Files"
     Tabs.TASKS -> "Scheduled"
     Tabs.COMPUTER -> "Computer"
+    Tabs.MODELS -> "Models"
     else -> "Chat"
 }
 
@@ -554,6 +596,7 @@ fun tabIcon(tab: String): ImageVector = when (tab) {
     Tabs.FILES -> Icons.Files
     Tabs.TASKS -> Icons.Clock
     Tabs.COMPUTER -> Icons.Computer
+    Tabs.MODELS -> Icons.Box
     else -> Icons.Chat
 }
 
@@ -577,12 +620,14 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
     val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }
     when {
         // How the computer stands is only worth a word when something is not right.
-        large != null && reach != Reach.HERE && remote != null && place.kind != Place.SETTINGS -> TwoLines(name, state, reach, open)
+        large != null && reach != Reach.HERE && remote != null && place.kind != Place.SETTINGS && place.tab != Tabs.MODELS -> TwoLines(name, state, reach, open)
         large != null -> Box(Modifier.graphicsLayer { alpha = ((frame.shrunk - 0.5f) * 2f).coerceIn(0f, 1f) }) { TwoLines(large, null) }
         place.kind == Place.SETTINGS -> TwoLines("Settings", settingsTitle(place.id))
-        place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reach == Reach.HERE) null else state)
+        place.kind == Place.CHAT -> ChatTitle(app, place, home, if (reachOf(place.id) == Reach.HERE) null else state)
         place.kind == Place.PROJECT -> TwoLines(place.title.ifBlank { "Project" }, home.projects.firstOrNull { it.id == place.id }?.branch ?: name)
         remote == null -> TwoLines(if (place.tab == Tabs.COMPUTER) "Computer" else "", null)
+        // The next chat does not need the computer, so it does not matter how that one is.
+        place.tab == Tabs.CHAT && sourceNow(place) === app.here -> {}
         place.tab == Tabs.FILES -> TwoLines("Files", if (reach == Reach.HERE) name else state)
         place.tab == Tabs.CHAT -> if (reach != Reach.HERE) TwoLines(name, state, reach)
         else -> TwoLines(if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) name else tabName(place.tab), state, if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) reach else null, open)
@@ -615,7 +660,9 @@ private fun HeaderActions(app: Hub, place: Place, home: Home) {
     val linked = app.remote.collectAsStateWithLifecycle().value != null
     when {
         place.kind == Place.CHAT -> ChatActions(app, place, home)
-        !linked || place.kind == Place.SETTINGS -> {}
+        place.kind == Place.SETTINGS -> {}
+        place.tab == Tabs.MODELS -> ModelsActions(app)
+        if (place.tab == Tabs.CHAT) nothingYet() else !linked -> {}
         place.tab == Tabs.CODE -> CodeActions(app)
         place.tab == Tabs.CHAT -> {
             IconButton(Icons.Search, "Search", { openSearch(app) }, fill = look.knob, shape = joined(first = false, last = false), size = KEY, iconSize = 22.dp)
@@ -664,22 +711,22 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     ) {
         Spacer(Modifier.height(24.dp))
         val chats = place.kind == Place.CHAT || (place.kind == Place.START && (place.tab == Tabs.CHAT || place.tab == Tabs.CODE)) || place.kind == Place.PROJECT
-        val images = place.kind == Place.START && place.tab == Tabs.IMAGES
+        val images = linked && place.kind == Place.START && place.tab == Tabs.IMAGES
+        val box = if (place.kind == Place.START && place.tab == Tabs.CHAT) chats && !nothingYet() else chats && sourceNow(place) != null
         if (flat) {
             // Held sideways there is width to spare and no height: the tabs stand beside the box.
             Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), Arrangement.Center, Alignment.Bottom) {
                 val room = 68.dp * tabs.size
                 if (bar > 0f) TabBar(app, tabs, place, Modifier.padding(bottom = 5.dp).width(room * bar).graphicsLayer { alpha = bar })
-                if (linked && (chats || images)) Column(Modifier.padding(start = 12.dp * bar).weight(1f, fill = false).widthIn(max = 720.dp)) {
+                if (box || images) Column(Modifier.padding(start = 12.dp * bar).weight(1f, fill = false).widthIn(max = 720.dp)) {
                     NeedsYou(app, place, home)
-                    if (chats) ChatBox(app, place, home) else ImageBox(app)
+                    if (box) ChatBox(app, place, home) else ImageBox(app)
                 }
             }
         } else Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 12.dp)) {
             NeedsYou(app, place, home)
             when {
-                !linked -> {}
-                chats -> ChatBox(app, place, home)
+                box -> ChatBox(app, place, home)
                 images -> ImageBox(app)
             }
         }
@@ -817,6 +864,7 @@ private fun TabSign(tab: String, chosen: Float) = Box(Modifier.size(24.dp)) {
             Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
             Tabs.TASKS -> Icons.ClockOn to Icons.ClockCut
             Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
+            Tabs.MODELS -> Icons.BoxOn to Icons.BoxCut
             else -> Icons.ChatOn to Icons.ChatCut
         }
         Box(Modifier.graphicsLayer { alpha = chosen }) {

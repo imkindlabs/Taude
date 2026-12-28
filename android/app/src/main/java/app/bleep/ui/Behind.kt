@@ -66,7 +66,7 @@ private fun nameOf(task: Behind, talk: Talk): String = talk.messages.asReversed(
 @Composable
 fun BehindSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Background tasks") {
     val remote by app.remote.collectAsStateWithLifecycle()
-    val talk = talkOf(remote, thread)
+    val talk = talkOf(app, thread)
     val (all, problem) = behindOf(app, thread)
     when {
         all == null -> if (problem != null) Empty(Icons.Alert, "Not loaded", problem, Modifier.padding(vertical = 40.dp))

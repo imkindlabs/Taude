@@ -265,7 +265,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
         if (phase == Phase.LISTEN || muted) return mute(!muted)
         mouth.stop()
         val thread = place.id
-        app.remote.value?.talk(thread)?.value?.run?.let { run -> app.act { app.sourceOf(thread)?.stop(thread, run) } }
+        app.sourceOf(thread)?.talk(thread)?.value?.run?.let { run -> app.act { app.sourceOf(thread)?.stop(thread, run) } }
         step?.cancel()
     }
 

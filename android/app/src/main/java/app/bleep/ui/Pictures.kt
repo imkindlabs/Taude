@@ -74,9 +74,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
 import app.bleep.data.DraftPicture
+import app.bleep.data.Here
 import app.bleep.data.Part
 import app.bleep.data.Picture
-import app.bleep.data.Remote
 import app.bleep.nav.Place
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -94,9 +94,9 @@ object Seen {
 
     fun ready(key: String): ImageBitmap? = near[key]
 
-    suspend fun picture(app: Hub, remote: Remote, src: String, longest: Int): ImageBitmap = withContext(Dispatchers.IO) {
+    suspend fun picture(app: Hub, src: String, longest: Int): ImageBitmap = withContext(Dispatchers.IO) {
         near["$src@$longest"]?.let { return@withContext it }
-        val raw = bytes(app, remote, src)
+        val raw = bytes(app, src)
         val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(raw, 0, raw.size, size)
         val fit = generateSequence(1) { it * 2 }.first { maxOf(size.outWidth, size.outHeight) / it <= longest * 1.5f }
@@ -106,13 +106,18 @@ object Seen {
         made
     }
 
-    suspend fun bytes(app: Hub, remote: Remote, src: String): ByteArray = withContext(Dispatchers.IO) {
+    /** Whether [src] is a picture of this app's own, on the computer or on this phone, and not one from the web. */
+    fun knows(src: String) = src.startsWith("/api/") || Here.has(src)
+
+    suspend fun bytes(app: Hub, src: String): ByteArray = withContext(Dispatchers.IO) {
+        if (Here.has(src)) return@withContext app.here.picture(src)
+        val remote = app.remote.value ?: throw java.io.IOException("This picture is on your computer.")
         val name = MessageDigest.getInstance("SHA-256").digest("${remote.id}$src".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
         // Of a private chat nothing is kept, not even for a moment.
-        if ("/threads/${Place.PRIVATE}-" in src) return@withContext remote.bytes(src).body
+        if ("/threads/${Place.PRIVATE}-" in src) return@withContext remote.picture(src)
         val file = File(File(app.app.cacheDir, "seen").apply { mkdirs() }, name)
         if (file.exists()) return@withContext file.readBytes().also { file.setLastModified(System.currentTimeMillis()) }
-        remote.bytes(src).body.also { raw ->
+        remote.picture(src).also { raw ->
             file.writeBytes(raw)
             trim(file.parentFile!!)
         }
@@ -131,9 +136,9 @@ fun RemotePicture(app: Hub, src: String, title: String, modifier: Modifier = Mod
     var failed by remember(src) { mutableStateOf(false) }
     var tries by remember { mutableStateOf(0) }
     val picture by produceState(Seen.ready("$src@$longest"), src, remote, tries) {
-        if (value != null || !src.startsWith("/api/")) { failed = value == null; return@produceState }
+        if (value != null || !Seen.knows(src)) { failed = value == null; return@produceState }
         failed = false
-        value = try { remote?.let { Seen.picture(app, it, src, longest) } } catch (gone: CancellationException) { throw gone } catch (_: Exception) { null }
+        value = try { Seen.picture(app, src, longest) } catch (gone: CancellationException) { throw gone } catch (_: Exception) { null }
         failed = value == null
     }
     val made = picture
@@ -147,12 +152,11 @@ fun RemotePicture(app: Hub, src: String, title: String, modifier: Modifier = Mod
 @Composable
 fun PictureSheet(app: Hub, layer: Layer, pictures: List<Picture>, first: Int) {
     val context = LocalContext.current
-    val remote by app.remote.collectAsStateWithLifecycle()
     val pages = rememberPagerState(first) { pictures.size }
     val now = pictures[pages.currentPage.coerceIn(pictures.indices)]
     Sheet(layer, now.title.ifBlank { if (pictures.size > 1) "${pages.currentPage + 1} of ${pictures.size}" else "Picture" }, full = true, actions = {
-        IconButton(Icons.Download, "Save to this phone", { app.act { remote?.let { savePicture(context, Seen.bytes(app, it, now.src), now.title) }; app.stage.say("Saved to your photos") } })
-        IconButton(Icons.Share, "Share", { app.act { remote?.let { sharePicture(context, Seen.bytes(app, it, now.src)) } } })
+        IconButton(Icons.Download, "Save to this phone", { app.act { savePicture(context, Seen.bytes(app, now.src), now.title); app.stage.say("Saved to your photos") } })
+        IconButton(Icons.Share, "Share", { app.act { sharePicture(context, Seen.bytes(app, now.src)) } })
     }) {
         HorizontalPager(pages, Modifier.weight(1f).fillMaxWidth()) { i -> Zoomed { RemotePicture(app, pictures[i].src, pictures[i].title, Modifier.fillMaxSize(), longest = 2400) } }
         SheetEnd()

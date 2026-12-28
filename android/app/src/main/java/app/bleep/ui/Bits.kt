@@ -27,6 +27,8 @@ sealed interface Bit {
     data class Made(override val key: String, val message: String, val part: Part) : Bit
     data class Choice(override val key: String, val question: String, val options: List<String>, val answer: String?) : Bit
     data class Plan(override val key: String, val items: List<Todo>) : Bit
+    /** The model's memory was full: it only sees what comes after this. */
+    data class Edge(val message: String) : Bit { override val key get() = "edge-$message" }
     data class Now(val message: Message, val step: Part?, val writing: Boolean) : Bit { override val key get() = "now-${message.id}" }
     data class End(val message: Message, val question: String?, val last: Boolean, val sources: List<Part>) : Bit { override val key get() = "end-${message.id}" }
     /** The chat ends with a question nobody answered: branched there, or cut off before the first word. */
@@ -65,6 +67,7 @@ class Bits {
         var question: String? = null
         val lastPlan = talk.messages.lastOrNull { m -> m.parts.any { it.name == "update_todos" } }?.id
         talk.messages.forEachIndexed { i, message ->
+            if (i > 0 && message.id == talk.edge) out += Bit.Edge(message.id)
             if (message.mine) {
                 out += Bit.Mine(message, before)
                 question = message.id

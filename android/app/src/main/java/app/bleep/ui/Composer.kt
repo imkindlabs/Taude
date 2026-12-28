@@ -109,12 +109,12 @@ import app.bleep.data.Ask
 import app.bleep.data.Connectors
 import app.bleep.data.Draft
 import app.bleep.data.DraftPicture
+import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Model
 import app.bleep.data.Part
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
-import app.bleep.data.Remote
 import app.bleep.data.Tabs
 import app.bleep.data.Talk
 import app.bleep.data.ThreadHead
@@ -126,6 +126,7 @@ import app.bleep.data.settle
 import app.bleep.data.standsAt
 import app.bleep.data.stopped
 import app.bleep.nav.Place
+import app.bleep.phone.Shelf
 import app.bleep.text.Markdown
 import java.io.File
 import kotlin.math.roundToInt
@@ -143,9 +144,10 @@ import kotlinx.serialization.json.put
 private val NO_TALK = MutableStateFlow(Talk())
 
 @Composable
-fun talkOf(remote: Remote?, thread: String): Talk {
-    val flow = remember(remote, thread) { if (remote == null || thread.isEmpty()) NO_TALK else remote.talk(thread) }
-    val back by hub.rewound.collectAsStateWithLifecycle()
+fun talkOf(app: Hub, thread: String): Talk {
+    val source = sourceNow(thread)
+    val flow = remember(source, thread) { if (source == null || thread.isEmpty()) NO_TALK else source.talk(thread) }
+    val back by app.rewound.collectAsStateWithLifecycle()
     val talk = flow.collectAsStateWithLifecycle().value
     val rewound = back[thread] ?: return talk
     return remember(talk, rewound) { talk.upTo(rewound) }
@@ -162,21 +164,21 @@ fun Talk.asking(): Ask? {
 /** Everything over the bar in a chat or a new one: the question, what waits, and the box to write in. */
 @Composable
 fun ChatBox(app: Hub, place: Place, home: Home) {
-    val remote by app.remote.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
-    val talk = talkOf(remote, if (open) place.id else "")
+    val source = sourceNow(place)
+    val talk = talkOf(app, if (open) place.id else "")
     val ask = talk.asking()
     val waiting = talk.queue
     // Nothing can be said in a chat that is gone.
     if (talk.deleted) {
         if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words(if (place.private) "This private chat is over." else "This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            Words(if (place.private) "This private chat is over." else if (source === app.here) "This chat was deleted." else "This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton(if (place.tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(place.tab)) }, height = 40.dp)
         }
         return
     }
     // Nor can anything be asked, answered or stopped without a link. The list of sessions says so at its top.
-    if (reachNow() == Reach.UNLINKED) {
+    if (source !== app.here && reachNow() == Reach.UNLINKED) {
         if (place.tab == Tabs.CHAT || open || place.kind == Place.PROJECT) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Words("This phone is no longer linked, so you can only read.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, height = 40.dp)
@@ -294,6 +296,7 @@ class Choice(val id: String?, val name: String, val levels: List<String>, val ef
 
 @Composable
 fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
+    if (sourceNow(place) === app.here) return choiceHere(app, place, talk)
     val head = talk.head
     val remote by app.remote.collectAsStateWithLifecycle()
     val settings by app.settings.collectAsStateWithLifecycle()
@@ -319,6 +322,22 @@ fun choiceFor(app: Hub, place: Place, talk: Talk): Choice {
     }
 }
 
+/** The same for a chat on this phone: its model is on the phone too, or behind one of the phone's own keys. */
+@Composable
+private fun choiceHere(app: Hub, place: Place, talk: Talk): Choice {
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val picks by app.picks.collectAsStateWithLifecycle()
+    val models = app.here.models.collectAsStateWithLifecycle().value.models
+    val open = place.kind == Place.CHAT
+    val own = talk.head?.model ?: if (open) rowOf(homeNow(), place.id)?.model else null
+    val picked = picks[place.id]?.takeIf { open }
+    val wanted = if (open) picked ?: own else remember(models, settings.model) { app.modelHere()?.id }
+    val model = models.firstOrNull { it.id == wanted }
+        ?: return Choice(null, if (open && own == null) "" else "Choose a model", emptyList(), null, sees = true, connection = false)
+    val effort = if (open && (picked == null || picked == own)) talk.head?.effort else settings.efforts[model.id]
+    return Choice(model.id, modelName(model.name), model.efforts, standsAt(effort, model.efforts, model.usual), model.sees, false, away = model.from != null && !model.near)
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
@@ -328,6 +347,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val frame = LocalFrame.current
     val density = LocalDensity.current
     val remote by app.remote.collectAsStateWithLifecycle()
+    val source = sourceNow(place)
     val settings by app.settings.collectAsStateWithLifecycle()
     val key = app.draftKey(place)
     val drafts by app.drafts.collectAsStateWithLifecycle()
@@ -345,7 +365,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val working = open && (run != null || outgoing.any { it.thread == place.id && it.problem == null && !it.waiting })
     val choice = choiceFor(app, place, talk)
     val starting by app.starting.collectAsStateWithLifecycle()
-    val mayWrite = remote?.mayWrite != false
+    val mayWrite = source?.mayWrite != false
     val ears = rememberEars(app)
     // One line until something is written, then the words get a line of their own.
     val next = remember(talk.messages.lastOrNull(), settings.suggest) { if (settings.suggest) nextFor(talk.messages) else null }
@@ -380,9 +400,9 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     fun send(other: Boolean = false) {
         if (app.draft(key).empty) return
         commands.calledBy(text.text)?.let { return run(it) }
-        val reach = remote?.reach?.value
+        val reach = source?.reach?.value
         // Nothing can answer: say so here, before the message leaves the box. Out of reach nobody knows; then it waits to be sent.
-        if (choice.id == null && reach == Reach.HERE && !working && remote?.models?.value?.models?.isNotEmpty() == true) {
+        if (choice.id == null && reach == Reach.HERE && !working && (source === app.here || source?.models?.value?.models?.isNotEmpty() == true)) {
             val stopped = choice.stopped
             when {
                 starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
@@ -666,6 +686,8 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
 
 @Composable
 private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: String, head: ThreadHead?) {
+    // The rest needs tools, and those run on a computer.
+    val tools = sourceNow(place) !== app.here
     val context = LocalContext.current
     val settings by app.settings.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
@@ -676,7 +698,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     val remote by app.remote.collectAsStateWithLifecycle()
     val frame = LocalFrame.current
     val project = if (open) head?.project?.id else settings.project.takeIf { place.tab == Tabs.CODE }
-    val apps by produceState<Connectors?>(null, remote, project) { value = runCatching { remote?.connectors(project) }.getOrNull() }
+    val apps by produceState<Connectors?>(null, remote, project) { value = if (tools) runCatching { remote?.connectors(project) }.getOrNull() else null }
     // What was tapped shows at once; the chat's own word on it follows.
     var tapped by remember { mutableStateOf<List<String>?>(null) }
     val used = (tapped ?: (if (open) head?.connectors else settings.connectors) ?: apps?.usual.orEmpty()).filter { id -> apps?.connectors.orEmpty().any { it.id == id && it.on } }
@@ -732,6 +754,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             }, Icons.Camera)
             WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
             WindowRow("Files", { files.launch(arrayOf("*/*")) }, Icons.Files)
+            if (!tools) return@Window
             WindowLine()
             WindowRow("Connectors", { page = PlusPage.APPS }, Icons.Plug, end = {
                 if (used.isNotEmpty()) Words("${used.size} on", style = Type.small, color = look.soft)
@@ -770,40 +793,77 @@ val MODES = listOf(
 fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
     val remote by app.remote.collectAsStateWithLifecycle()
     val open = place.kind == Place.CHAT
-    val choice = choiceFor(app, place, talkOf(remote, if (open) place.id else ""))
-    val models = remote?.models?.collectAsStateWithLifecycle()?.value?.models ?: emptyList()
-    var starting by remember { mutableStateOf<Model?>(null) }
-    LaunchedEffect(remote) { runCatching { remote?.refreshModels() } }
+    val source = sourceNow(place)
+    // An open chat stays where it is, so it has only the models from there. A new one can go anywhere.
+    val far = remote.takeIf { source !== app.here || !open }
+    val phone = source === app.here || place.tab == Tabs.CHAT && !open
+    val choice = choiceFor(app, place, talkOf(app, if (open) place.id else ""))
+    val models = far?.models?.collectAsStateWithLifecycle()?.value?.models ?: emptyList()
+    val own = if (phone) app.here.models.collectAsStateWithLifecycle().value.models else emptyList()
+    LaunchedEffect(far) { runCatching { far?.refreshModels() } }
+    LaunchedEffect(phone) { if (phone) app.here.refreshModels() }
     fun pick(model: Model) {
-        if (open) app.picks.value += place.id to model.id else app.set { it.copy(model = model.id) }
+        pickModel(app, place, model)
         // It stays open only when there is an effort to choose too.
         if (model.efforts.size < 2) layer.close()
     }
+    @Composable
+    fun Keyed(model: Model) = WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) })
     Window(layer, box.bounds, with(LocalDensity.current) { minOf(box.bounds.width.toDp(), 360.dp) }, "Model and effort") {
         val here = models.filter { it.from == null || it.near }.sortedByDescending { it.loaded }
-        val far = models.filter { it.from != null && !it.near }
-        Column(Modifier.heightIn(max = 268.dp).verticalScroll(rememberScrollState())) {
+        val connected = models.filter { it.from != null && !it.near }
+        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
             // A connection can lead to a program of one's own, here or on another machine in the house.
-            if (here.isNotEmpty()) WindowTitle(if (here.any { it.near }) "Your own" else "On your computer")
+            if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Your own" else "On your computer")
             here.forEach { model ->
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
                     if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
                 }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
-            if (far.isNotEmpty()) WindowTitle("With an API key")
-            far.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = model.from, chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }
-            if (models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
+            if (connected.isNotEmpty()) WindowTitle(if (phone) "With a key on your computer" else "With an API key")
+            connected.forEach { model -> Keyed(model) }
+            if (far != null && !phone && models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
+            if (phone) {
+                val (keyed, mine) = own.partition { it.from != null }
+                WindowTitle("On this phone")
+                mine.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = ownDetail(app, model), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }
+                WindowRow(if (mine.isEmpty()) "Get a model" else "Get another", { layer.close(); app.go(Place(Tabs.MODELS)) }, Icons.Download, if (mine.isEmpty()) "It then works without internet" else null)
+                if (keyed.isNotEmpty()) {
+                    WindowTitle(if (connected.isNotEmpty()) "With a key on this phone" else "With an API key")
+                    val settings by app.settings.collectAsStateWithLifecycle()
+                    // A company can have hundreds: in sight are the ones in use, and the rest is one tap away.
+                    val near = if (keyed.size <= 6) keyed else (listOfNotNull(choice.id) + settings.lately).distinct().mapNotNull { id -> keyed.firstOrNull { it.id == id } }.take(5)
+                    near.forEach { model -> Keyed(model) }
+                    if (near.size < keyed.size) WindowRow("All ${keyed.size} models", { layer.close(); app.stage.open { KeyedSheet(app, it, place) } }, Icons.Search)
+                }
+            }
         }
         if (choice.levels.size > 1) {
             WindowLine()
             EffortBar(choice.levels, choice.effort, { level ->
-                app.set { it.copy(effort = level) }
+                val id = choice.id
+                if (source === app.here && id != null) app.set { it.copy(efforts = it.efforts + (id to level)) } else app.set { it.copy(effort = level) }
                 if (open) app.act { app.sourceOf(place.id)?.change(place.id, buildJsonObject { put("effort", level) }) }
             }, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp))
         }
     }
 }
+
+/** Takes [model] for the next message of the open chat, or for new ones. */
+fun pickModel(app: Hub, place: Place, model: Model) {
+    if (place.kind == Place.CHAT) app.picks.value += place.id to model.id else app.set { it.copy(model = model.id) }
+    if (model.id.startsWith(Here.BEHIND)) app.set { it.copy(lately = (listOf(model.id) + it.lately).distinct().take(12)) }
+}
+
+/** The size of a model on this phone, and how fast it was here. */
+@Composable
+private fun ownDetail(app: Hub, model: Model): String {
+    val own = app.phone.shelf.own.collectAsStateWithLifecycle().value.firstOrNull { Here.PHONE + it.id == model.id }
+    return listOfNotNull(model.quant, own?.let { Shelf.gigabytes(it.size) }, own?.tps?.let { "${pace(it)} tok/s" }).joinToString(" · ")
+}
+
+fun pace(tps: Double) = if (tps >= 100) "${tps.toInt()}" else "%.1f".format(java.util.Locale.US, tps)
 
 @Composable
 fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, then: () -> Unit = {}) {

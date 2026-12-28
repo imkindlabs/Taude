@@ -101,14 +101,14 @@ fun archive(app: Hub, chats: List<Chat>) {
 /** A chat that works goes on working when it is out of sight, so that is asked first. */
 fun archiveAsking(app: Hub, chat: Chat) {
     if (chat.run == null) archive(app, listOf(chat)) else app.stage.open {
-        Question(it, "Archive while it works?", "The work goes on, on your computer. You find the chat again under archived.", "Archive", { archive(app, listOf(chat)) })
+        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer goes on" else "The work goes on, on your computer"}. You find the chat again under archived.", "Archive", { archive(app, listOf(chat)) })
     }
 }
 
 fun askDelete(app: Hub, chats: List<Pair<String, String>>, then: () -> Unit = {}) = app.stage.open {
     Question(
         it, if (chats.size == 1) "Delete this chat?" else "Delete ${chats.size} chats?",
-        if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted on your computer too. This can't be undone." else "They are deleted on your computer too. This can't be undone.",
+        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "They are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on your computer too") + ". This can't be undone.",
         "Delete", {
             then()
             app.act { chats.forEach { (id, _) -> app.sourceOf(id)?.delete(id); app.forgetPlace(id) } }
@@ -133,15 +133,15 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     val home = homeNow()
     val context = LocalContext.current
     val remote by app.remote.collectAsStateWithLifecycle()
-    val talk = talkOf(remote, place.id)
+    val talk = talkOf(app, place.id)
     val row = rowOf(home, place.id)
     val title = talk.head?.title ?: row?.title ?: place.title
-    val may = remote?.mayWrite == true
+    val may = sourceNow(place)?.mayWrite == true
     val model = talk.head?.model
     fun then(open: (Layer) -> @Composable () -> Unit) { layer.close(); app.stage.open { open(it)() } }
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
-            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, "It moves to your chats, on your computer", enabled = talk.run == null && talk.messages.isNotEmpty())
+            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "It moves to your chats" else "It moves to your chats, on your computer", enabled = talk.run == null && talk.messages.isNotEmpty())
             WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing of it is left", warn = true)
         } else {
             talk.head?.project?.let { project ->
@@ -366,7 +366,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val inside = place.kind == Place.PROJECT
     val names = remember(home.projects) { home.projects.associate { it.id to it.name } }
     val put by produceState<List<Chat>>(emptyList(), archivedShown, remote, home.threads.size) {
-        value = if (archivedShown) runCatching { remote?.ask<Home>("GET", "/api/linked/home?archived=true")?.threads }.getOrNull() ?: emptyList() else emptyList()
+        value = if (archivedShown) app.archived() else emptyList()
     }
     val all = (if (archivedShown) put else home.threads).filter { if (inside) it.project == place.id else it.code }
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
@@ -503,7 +503,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
     val filterAt = rememberAnchor()
     val source by app.remote.collectAsStateWithLifecycle()
     val put by produceState<List<Chat>>(emptyList(), only, source) {
-        if (only == "archived") value = runCatching { source?.ask<Home>("GET", "/api/linked/home?archived=true")?.threads }.getOrNull() ?: emptyList()
+        if (only == "archived") value = app.archived()
     }
     val home = homeNow()
     val words = remember { TextFieldState() }
@@ -518,9 +518,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
                 return@collect
             }
             looking = true
-            // Without the computer the titles on this phone are still there.
-            found = runCatching { app.remote.value?.search(text) }.getOrNull()
-                ?: home.threads.filter { text.lowercase() in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
+            found = app.find(text)
             looking = false
         }
     }
@@ -598,13 +596,13 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
         val rows = home.threads.filter { it.code == code }
         val pinned = rows.filter { it.pinned }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 12.dp)) {
-            if (rows.isEmpty()) item { Words(if (!linked) "Your chats show up here once a computer is linked." else if (code) "No code work yet." else "No chats yet.", Modifier.padding(16.dp, 20.dp), Type.small, look.soft) }
+            if (rows.isEmpty()) item { Words(if (code) "No code work yet." else "No chats yet.", Modifier.padding(16.dp, 20.dp), Type.small, look.soft) }
             section("Pinned", pinned, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             rows.filter { !it.pinned }.groupBy { dayName(it.at) }.forEach { (day, list) ->
                 section(day, list, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             }
             // A page that is not in the bar can still be found.
-            val hidden = if (linked) Tabs.ALL.filter { it !in tabs } else emptyList()
+            val hidden = Tabs.ALL.filter { it !in if (linked) tabs else Tabs.ALL - Tabs.MODELS }
             if (hidden.isNotEmpty()) {
                 item("s-more", "heading") { Heading("More") }
                 items(hidden, { "t-$it" }, { "tab" }) { tab ->
@@ -619,7 +617,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
             IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = look.knob, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
             Row(
                 Modifier.weight(1f).heightIn(min = KEY).clip(joined(first = true, last = true)).background(look.knob)
-                    .clickable(enabled = linked, role = Role.Button) { onClose(); openSearch(app) }.padding(horizontal = 14.dp),
+                    .clickable(role = Role.Button) { onClose(); openSearch(app) }.padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { Words("Search", style = Type.row, color = look.soft, lines = 1) }
             IconButton(Icons.NewChat, if (code) "New session" else "New chat", { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }, color = look.inkOnInk, fill = look.ink, size = KEY, iconSize = 23.dp, shape = joined(first = true, last = true))
@@ -641,6 +639,8 @@ private fun LazyListScope.section(name: String, rows: List<Chat>, now: Place, on
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
+            // With a computer linked, a chat that lives on the phone says so.
+            if (Place.isHere(chat.id) && app.remote.collectAsStateWithLifecycle().value != null) Sign(Icons.Phone, Modifier.padding(start = 10.dp).semantics { contentDescription = "On this phone" }, look.faint, 16.dp)
             ChatSign(chat, chat.id in app.unread.collectAsStateWithLifecycle().value, Modifier.padding(start = 12.dp))
         }
     }

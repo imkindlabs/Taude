@@ -26,7 +26,7 @@ import app.bleep.data.Draft
 import app.bleep.data.LookedBack
 import app.bleep.data.Message
 import app.bleep.data.Part
-import app.bleep.data.Remote
+import app.bleep.data.Source
 import app.bleep.data.Rewound
 import app.bleep.nav.Place
 import java.io.IOException
@@ -37,30 +37,30 @@ import kotlinx.coroutines.withContext
 
 /** Takes the chat back to before [message]. Asks about the files changed since, unless there is nothing to choose. */
 fun rewind(app: Hub, place: Place, message: Message, parent: String) {
-    val remote = app.remote.value ?: return
-    if (remote.talk(place.id).value.run != null) return app.stage.say("Wait for the answer first, or stop it.")
+    val source = app.sourceOf(place.id) ?: return
+    if (source.talk(place.id).value.run != null) return app.stage.say("Wait for the answer first, or stop it.")
     app.act {
-        val since = remote.lookBack(place.id, message.id)
+        val since = source.lookBack(place.id, message.id)
         val usual = app.settings.value.rewindFiles
         when {
-            since.files.isEmpty() || usual == "keep" -> goBack(app, remote, place, message, parent, since, kept = true)
+            since.files.isEmpty() || usual == "keep" -> goBack(app, source, place, message, parent, since, kept = true)
             !since.mayUndo -> {
-                goBack(app, remote, place, message, parent, since, kept = true)
+                goBack(app, source, place, message, parent, since, kept = true)
                 app.stage.say("The files stay as they are. This phone may not change them.")
             }
-            usual == "undo" -> goBack(app, remote, place, message, parent, since, kept = false)
-            else -> app.stage.open { RewindSheet(it, since) { kept -> app.act { goBack(app, remote, place, message, parent, since, kept) } } }
+            usual == "undo" -> goBack(app, source, place, message, parent, since, kept = false)
+            else -> app.stage.open { RewindSheet(it, since) { kept -> app.act { goBack(app, source, place, message, parent, since, kept) } } }
         }
     }
 }
 
-private suspend fun goBack(app: Hub, remote: Remote, place: Place, message: Message, parent: String, since: LookedBack, kept: Boolean) {
-    val done = if (kept) since else remote.rewindFiles(place.id, message = message.id)
+private suspend fun goBack(app: Hub, source: Source, place: Place, message: Message, parent: String, since: LookedBack, kept: Boolean) {
+    val done = if (kept) since else source.rewindFiles(place.id, message = message.id)
     if (!kept && done.files.isEmpty()) throw IOException("The files could not be put back, so nothing was changed.")
     val pictures = message.parts.filter { it.t == Part.IMAGE }.mapNotNull { part ->
         try {
             withContext(Dispatchers.IO) {
-                val raw = Seen.bytes(app, remote, part.src)
+                val raw = Seen.bytes(app, part.src)
                 BitmapFactory.decodeByteArray(raw, 0, raw.size)?.let { app.keepPicture(it, "Picture") }
             }
         } catch (gone: CancellationException) {
@@ -81,7 +81,7 @@ private suspend fun goBack(app: Hub, remote: Remote, place: Place, message: Mess
 fun undoRewind(app: Hub, thread: String) = app.act {
     val was = app.rewound.value[thread] ?: return@act
     val turn = was.undoTurn
-    if (turn != null && app.remote.value?.rewindFiles(thread, undoTurn = turn)?.files.isNullOrEmpty()) {
+    if (turn != null && app.sourceOf(thread)?.rewindFiles(thread, undoTurn = turn)?.files.isNullOrEmpty()) {
         throw IOException("The files were changed again since then, so they stay as they are now.")
     }
     app.rewound.update { it - thread }

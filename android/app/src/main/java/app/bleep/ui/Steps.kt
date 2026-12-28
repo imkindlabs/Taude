@@ -104,7 +104,7 @@ private fun stateWords(part: Part) = when (part.state) {
 private fun StepsSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Steps) {
     val remote by app.remote.collectAsStateWithLifecycle()
     // The chat may go on while this is open.
-    val message = talkOf(remote, place.id).messages.firstOrNull { it.id == bit.message.id } ?: bit.message
+    val message = talkOf(app, place.id).messages.firstOrNull { it.id == bit.message.id } ?: bit.message
     val ids = remember(bit) { bit.parts.map { it.id } }
     val parts = bit.parts.mapIndexed { i, part -> if (part.t == Part.TOOL) message.parts.firstOrNull { it.t == Part.TOOL && it.id == ids[i] } ?: part else part }
     var at by remember { mutableStateOf(if (parts.size == 1) 0 else -1) }
