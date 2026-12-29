@@ -228,7 +228,8 @@ def _give_key(told: dict) -> None:
 
 
 def give(told: dict) -> dict:
-    """What the person hands over from the phone: keys for models and the sign-in for GitHub. ``drop`` takes keys back."""
+    """What the person hands over from the phone: keys for models and the sign-in for GitHub. ``drop`` takes keys back,
+    and an empty sign-in signs out."""
     from core import github_account
     from storage import credential_secrets, providers_db
 
@@ -239,6 +240,8 @@ def give(told: dict) -> dict:
         _give_key(one)
     if told.get("github"):
         github_account.connect_token(str(told["github"]))
+    elif "github" in told:
+        github_account.disconnect()
     return had()
 
 

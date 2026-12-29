@@ -604,6 +604,12 @@ def test_keys_are_handed_over_and_never_told_back(monkeypatch):
     gone = kept["openrouter"]["id"]
     assert [one["name"] for one in door.give({"drop": [gone]})["keys"]] == ["Shed"]
     assert credential_secrets.get_provider_api_key(gone) is None
+    # GitHub is signed out only when that is said, not by leaving it out.
+    monkeypatch.setattr(github_account, "disconnect", lambda: asked.append(None))
+    door.give({})
+    assert len(asked) == 1
+    door.give({"github": ""})
+    assert asked[1:] == [None]
 
 
 def test_what_comes_through_that_door_knows_its_app(monkeypatch):

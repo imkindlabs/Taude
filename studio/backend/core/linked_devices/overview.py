@@ -294,6 +294,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
                 "code": p["id"] in code,
                 "folder": p.get("workingFolderDisplay") or p.get("workingFolder"),
                 "branch": branch_of(p.get("workingFolder")),
+                "sends": bool(p.get("sendsWork")),
                 "at": int(p.get("lastActivityAt") or p.get("updatedAt") or 0),
             }
             for p in projects

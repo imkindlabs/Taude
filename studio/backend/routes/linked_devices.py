@@ -326,6 +326,82 @@ def new_project(body: NewProject, _device: dict = Depends(_this_device)) -> dict
     return {"id": made["id"], "name": made["name"], "folder": made.get("workingFolder")}
 
 
+class CopiedProject(_Body):
+    repository: Annotated[str, Field(min_length = 3, max_length = 200)]
+    sendsWork: bool = False
+
+
+@device_router.post("/projects/copy", status_code = 201)
+def copy_project(body: CopiedProject, _device: dict = Depends(_this_device)) -> dict:
+    """The same with a copy of a repository in it. This goes on here when the device stops waiting for it."""
+    from core import new_project as making
+
+    try:
+        made = making.copy(body.repository, body.sendsWork)
+    except making.NotMade as no:
+        raise HTTPException(status_code = 409, detail = {"code": "not_made", "message": str(no)}) from no
+    return {"id": made["id"], "name": made["name"], "folder": made.get("workingFolder")}
+
+
+class ProjectHabits(_Body):
+    sendsWork: bool
+
+
+@device_router.patch("/projects/{project_id}")
+def change_project(project_id: str, body: ProjectHabits, _device: dict = Depends(_this_device)) -> dict:
+    from storage import studio_db
+
+    changed = studio_db.update_chat_project(project_id, {"sendsWork": body.sendsWork})
+    if changed is None:
+        raise HTTPException(status_code = 404, detail = {"code": "gone", "message": "This project is gone."})
+    return {"id": changed["id"], "sendsWork": changed["sendsWork"]}
+
+
+def _with_github(work, *asked):
+    from core.github_account import GitHubError
+
+    try:
+        return work(*asked)
+    except GitHubError as no:
+        raise HTTPException(status_code = 409, detail = {"code": "github", "message": str(no)}) from no
+
+
+@device_router.get("/github")
+def github(_device: dict = Depends(_this_device)) -> dict:
+    """Whether this computer is signed in to GitHub, and which ways in it has."""
+    from core import github_account
+
+    now = github_account.status()
+    return {"login": now["login"], "code": now["code"], "tokenUrl": now["tokenUrl"]}
+
+
+@device_router.post("/github/code")
+def github_code(_device: dict = Depends(_this_device)) -> dict:
+    from core import github_account
+
+    # A device may bring the first account, never put another one in its place.
+    if github_account.connected():
+        raise HTTPException(status_code = 409, detail = {"code": "github", "message": "GitHub is connected already."})
+    return _with_github(github_account.start_code)
+
+
+@device_router.post("/github/code/{flow_id}")
+def github_code_state(flow_id: str, _device: dict = Depends(_this_device)) -> dict:
+    from core import github_account
+
+    now = _with_github(github_account.poll_code, flow_id)
+    return {"pending": now["pending"], "wait": now.get("wait"), "login": now.get("login")}
+
+
+@device_router.get("/github/repositories")
+def github_repositories(
+    q: Annotated[str, Query(max_length = 200)] = "", _device: dict = Depends(_this_device)
+) -> dict:
+    from core import github_account
+
+    return {"repositories": _with_github(github_account.repositories, q, 60)}
+
+
 @device_router.get("/connectors")
 def connectors(
     projectId: Annotated[Optional[str], Query(max_length = 256)] = None,

@@ -63,6 +63,12 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (FULL, "PUT", r"/api/linked/instructions"),
     # A new, empty folder where this computer wants it. Which of its folders a project works in is never the phone's choice.
     (FULL, "POST", r"/api/linked/projects"),
+    # The same with a copy of one of the person's repositories in it, and whether its work goes back there by itself.
+    (FULL, "POST", r"/api/linked/projects/copy"),
+    (FULL, "PATCH", rf"/api/linked/projects/{_ID}"),
+    # Signing in happens at GitHub, with a code. What comes of it stays here.
+    (FULL, "GET", r"/api/linked/github(/repositories)?"),
+    (FULL, "POST", rf"/api/linked/github/code(/{_ID})?"),
     # Reading what Chat already serves.
     (WATCH, "GET", rf"{_CHATS}/projects(/{_ID}(/(files(/(search|content))?|changes(/diff)?))?)?"),
     (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|pull-request|commits/{_ID}(/diff)?))?"),

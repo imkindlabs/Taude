@@ -581,6 +581,8 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE chat_projects ADD COLUMN memory_mode TEXT NOT NULL DEFAULT 'default'"
         )
+    if "sends_work" not in chat_project_cols:
+        conn.execute("ALTER TABLE chat_projects ADD COLUMN sends_work INTEGER NOT NULL DEFAULT 0")
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_chat_projects_archived_updated_at ON chat_projects(archived, updated_at)"
     )
@@ -2671,6 +2673,7 @@ def _chat_project_from_row(row: sqlite3.Row) -> dict:
         "workingFolderStableIdentity": stable_identity if anchor == identity else None,
         "sandboxWorkingFolder": bool(data.get("sandbox_working_folder")),
         "memoryMode": data.get("memory_mode") or "default",
+        "sendsWork": bool(data.get("sends_work")),
         "archived": bool(data["archived"]),
         "createdAt": data["created_at"],
         "updatedAt": data["updated_at"],
@@ -4135,6 +4138,7 @@ def update_chat_project(id: str, patch: dict) -> Optional[dict]:
             1 if patch.get("sandboxWorkingFolder") else 0,
         ),
         "memoryMode": ("memory_mode", patch.get("memoryMode")),
+        "sendsWork": ("sends_work", 1 if patch.get("sendsWork") else 0),
         "createdAt": ("created_at", patch.get("createdAt")),
         "updatedAt": ("updated_at", patch.get("updatedAt")),
     }

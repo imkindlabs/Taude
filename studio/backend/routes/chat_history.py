@@ -417,6 +417,8 @@ class ChatProject(BaseModel):
     sandboxWorkingFolder: bool = False
     # Default: personal and project facts; project_only: this project's facts only; off: none.
     memoryMode: ProjectMemoryMode = "default"
+    # After every turn its work is saved and sent to GitHub, on a branch of its own.
+    sendsWork: bool = False
     archived: bool = False
     createdAt: SqliteInt
     updatedAt: SqliteInt
@@ -522,6 +524,7 @@ class ChatProjectPatch(BaseModel):
     folderSkillsFor: Optional[str] = None
     sandboxWorkingFolder: Optional[bool] = None
     memoryMode: Optional[ProjectMemoryMode] = None
+    sendsWork: Optional[bool] = None
     archived: Optional[bool] = None
     createdAt: Optional[SqliteInt] = None
     updatedAt: Optional[SqliteInt] = None
@@ -1810,6 +1813,7 @@ def patch_project(
         "skillChoices",
         "folderSkills",
         "memoryMode",
+        "sendsWork",
         "createdAt",
         "updatedAt",
     ):
@@ -1820,6 +1824,9 @@ def patch_project(
         raise HTTPException(
             status_code = 403, detail = "The folder sandbox can only be changed from the Unsloth UI."
         )
+    # Nor may it have the folder sent out.
+    if patch.get("sendsWork") and via_api_key_context():
+        raise HTTPException(status_code = 403, detail = "Sending work to GitHub can only be turned on in the Unsloth UI.")
     if {"skillChoices", "folderSkills"} & patch.keys():
         _require_ui_for_project_skills()
     try:
