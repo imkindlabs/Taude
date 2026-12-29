@@ -404,6 +404,20 @@ def test_the_launch_is_released_when_required_refuses(monkeypatch):
     assert "install it" in out
 
 
+def test_the_folder_lock_names_what_sets_the_sandbox_up(monkeypatch):
+    from core.inference import sandbox_setup_plan
+
+    command = "sudo apt-get install -y bubblewrap"
+    plan = sandbox_setup_plan.SetupPlan(platform = "linux", manual_command = command)
+    monkeypatch.setattr(sandbox_setup_plan, "detect", lambda: plan)
+    monkeypatch.setattr(tools, "folder_lock_on", lambda: True)
+    refusal = SandboxUnavailableError("OS_ISOLATION_UNAVAILABLE: nope")
+    monkeypatch.setattr(tools.sys, "platform", "linux")
+    assert f"`{command}`" in tools._sandbox_refusal(refusal)
+    monkeypatch.setattr(tools.sys, "platform", "win32")
+    assert "open Settings > Security and set it up." in tools._sandbox_refusal(refusal)
+
+
 @pytest.mark.skipif(
     sys.platform == "win32", reason = "pre-exec and pass_fds are POSIX; Windows keeps today's path"
 )

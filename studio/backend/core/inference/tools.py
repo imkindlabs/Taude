@@ -11545,6 +11545,17 @@ def _forget_sandbox_capability_if_the_backend_failed(prepared, output: str) -> N
         logger.debug("could not reset the sandbox probe cache", exc_info = True)
 
 
+def _sandbox_cure() -> str:
+    """What sets the sandbox up here. A rented machine has no window to open the settings in."""
+    if sys.platform == "linux":
+        from .sandbox_setup_plan import detect
+
+        command = detect().manual_command
+        if command:
+            return f"to set it up in Settings > Security, or to have an administrator run `{command}` there."
+    return "to open Settings > Security and set it up."
+
+
 def _sandbox_refusal(exc) -> str:
     """The remediation is part of the answer: the reader can fix the host."""
     remediation = getattr(exc, "remediation", "") or ""
@@ -11552,8 +11563,8 @@ def _sandbox_refusal(exc) -> str:
         logger.info("Refused a command under the folder lock: %s", exc)
         return (
             "Not run: commands only run inside the sandbox that keeps them in this folder, and that "
-            "sandbox is not working on this computer yet. Tell the user to open Settings > Security "
-            "and set it up. edit_file still works inside the folder. Do not try other ways to run commands."
+            f"sandbox is not working on this computer yet. Tell the user {_sandbox_cure()}"
+            " edit_file still works inside the folder. Do not try other ways to run commands."
         )
     return _truncate(f"Execution error: {exc}{(' ' + remediation) if remediation else ''}")
 
