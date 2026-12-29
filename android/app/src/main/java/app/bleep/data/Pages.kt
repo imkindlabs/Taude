@@ -139,7 +139,13 @@ data class LibraryItem(
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
     val archived: Boolean = false,
-)
+    /** Only what stood in it was kept, and not the file. */
+    val textOnly: Boolean = false,
+    val model: kotlinx.serialization.json.JsonObject? = null,
+) {
+    /** A small picture of it, with its age in the address so that an old one is never shown. */
+    val small get() = "/api/library/items/thumbnail?id=${id.inQuery()}&v=$updatedAt"
+}
 
 @Serializable
 data class Library(val items: List<LibraryItem> = emptyList())
@@ -172,7 +178,10 @@ private fun project(id: String) = "/api/chat/projects/${id.inPath()}"
 suspend fun Remote.machine(): Machine = ask("GET", "/api/linked/machine")
 suspend fun Remote.files(project: String, path: String): FileList = ask("GET", "${project(project)}/files?path=${path.inQuery()}")
 suspend fun Remote.findFiles(project: String, words: String): FileHits = ask("GET", "${project(project)}/files/search?q=${words.inQuery()}")
-suspend fun Remote.fileText(project: String, path: String) = call("GET", "${project(project)}/files/content?path=${path.inQuery()}")
+suspend fun Remote.fileText(project: String, path: String) = call("GET", contentOf(project, path))
+
+/** Where the computer hands out a file of a project. */
+fun contentOf(project: String, path: String) = "${project(project)}/files/content?path=${path.inQuery()}"
 suspend fun Remote.changes(project: String, branch: Boolean = false): Changes = ask("GET", "${project(project)}/changes?counts=true&scope=${if (branch) "branch" else "uncommitted"}")
 suspend fun Remote.diff(project: String, path: String, branch: Boolean = false): Diff = ask("GET", "${project(project)}/changes/diff?path=${path.inQuery()}&scope=${if (branch) "branch" else "uncommitted"}")
 suspend fun Remote.git(project: String): GitState = ask("GET", "${project(project)}/git")

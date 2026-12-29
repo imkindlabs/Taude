@@ -98,6 +98,7 @@ import app.bleep.data.Part
 import app.bleep.data.Picture
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
+import app.bleep.data.Remote
 import app.bleep.data.Tabs
 import app.bleep.data.Talk
 import app.bleep.data.ThreadProject
@@ -147,6 +148,8 @@ fun ChatPage(app: Hub, place: Place) {
         if (made && source != null) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { source.watchTalk(thread) } }
     }
     LaunchedEffect(talk.head?.title) { talk.head?.title?.let { if (it.isNotBlank()) app.rename(thread, it) } }
+    // What it was given and has made is known before its menu opens or a file in it is tapped.
+    if (source is Remote && !place.private) LaunchedEffect(source, thread, talk.run == null) { delay(900); if (source.reach.value == Reach.HERE) Filed.look(source) }
 
     val maker = remember(thread) { Bits() }
     val latest by rememberUpdatedState(talk to mine)
@@ -381,7 +384,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
     val may = sourceNow(place)?.mayWrite == true
     Bubble(app, message.text, quotesOf(message), wide, {
         if (pictures.isNotEmpty()) PictureRow(app, pictures, end = true)
-        files.forEach { FileChip(it) }
+        files.forEach { FileChip(app, place.id, it) }
     }) { app.stage.open { MessageSheet(app, it, place, message.id) } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         // It was said in a call and not written.
@@ -399,9 +402,16 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
 }
 
 @Composable
-private fun FileChip(part: Part) = Row(Modifier.boxed(look.card, look.line, SmallBox).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-    Sign(Icons.File, color = look.soft, size = 18.dp)
-    Words(part.name.ifBlank { part.title.ifBlank { "File" } }, Modifier.padding(start = 9.dp), Type.small, lines = 1)
+private fun FileChip(app: Hub, thread: String, part: Part) {
+    val name = part.name.ifBlank { part.title.ifBlank { "File" } }
+    val file = Filed.of(thread).firstOrNull { it.fileName == name || it.name == name }
+    Row(
+        Modifier.boxed(look.card, look.line, SmallBox).clickable(file != null, "Open", Role.Button) { app.stage.open { FileView(app, it, remember { wanted(file!!) }) } }.padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Sign(Icons.File, color = look.soft, size = 18.dp)
+        Words(name, Modifier.padding(start = 9.dp), Type.small, lines = 1)
+    }
 }
 
 @Composable

@@ -795,7 +795,8 @@ class Hub(val app: Application) {
 
     companion object {
         private const val LONGEST_SIDE = 2048
-        private const val FILE_BYTES = 1024 * 1024
+        /** The longest text that goes along with a message. */
+        const val FILE_BYTES = 1024 * 1024
 
         fun freshId(): String = UUID.randomUUID().toString()
 

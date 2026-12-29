@@ -152,6 +152,8 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
                 WindowRow("Background tasks", { then { { BehindSheet(app, it, place.id) } } }, Icons.Terminal, end = { if (behind > 0) Words("$behind", style = Type.small, color = look.blue) })
                 WindowLine()
             }
+            val files = Filed.of(place.id).size
+            if (files > 0) WindowRow("Files", { then { { ChatFilesSheet(app, it, place.id) } } }, Icons.Files, end = { Words("$files", style = Type.small, color = look.blue) })
             val pins = talk.head?.pins.orEmpty()
             if (pins.isNotEmpty()) {
                 WindowRow("Pinned answers", { then { { PinsSheet(app, it, place) } } }, Icons.Pinned, end = { Words("${pins.size}", style = Type.small, color = look.blue) })

@@ -537,15 +537,6 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
 
 private fun nearest(ratio: Float) = Shape.entries.minBy { abs(it.wide.toFloat() / it.tall - ratio) }
 
-@Composable
-private fun Act(icon: ImageVector, name: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) = Column(
-    modifier.clip(SmallBox).background(look.raised).clickable(enabled = enabled, role = Role.Button, onClick = onClick).dim(enabled, 0.4f).padding(vertical = 10.dp),
-    Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
-) {
-    Sign(icon, size = 19.dp)
-    Words(name, style = Type.tiny, lines = 1)
-}
-
 // --- The box -------------------------------------------------------------------------------------------------
 
 @Composable

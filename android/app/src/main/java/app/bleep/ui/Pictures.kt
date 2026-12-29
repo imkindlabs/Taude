@@ -75,6 +75,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
 import app.bleep.data.Album
 import app.bleep.data.DraftPicture
+import app.bleep.data.FileKind
 import app.bleep.data.Here
 import app.bleep.data.Part
 import app.bleep.data.Picture
@@ -222,18 +223,20 @@ fun MadeCard(app: Hub, place: Place, bit: Bit.Made) {
     val part = bit.part
     val page = part.name == "render_html"
     val title = (if (page) part.arg("title") else part.name).orEmpty().ifBlank { if (page) "A page" else part.title.ifBlank { "File" } }
+    val file = if (page) null else Filed.of(place.id).firstOrNull { it.fileName == part.name || it.name == part.name }
     Row(
-        Modifier.padding(vertical = 8.dp).fillMaxWidth().boxed(look.card, look.line).clickable(role = Role.Button) {
+        Modifier.padding(vertical = 8.dp).fillMaxWidth().boxed(look.card, look.line).clickable(page || file != null, role = Role.Button) {
             if (page) app.stage.open { WebSheet(app, it, place, bit.message, part, title) }
+            else if (file != null) app.stage.open { FileView(app, it, remember { wanted(file) }) }
         }.padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised), Alignment.Center) { Sign(if (page) Icons.Globe else Icons.File, color = look.soft) }
+        if (page) Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
         androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Words(title, style = Type.label, lines = 1)
             Words(if (page) "Page · tap to open" else listOfNotNull(part.kind.ifBlank { null }, part.size?.let(::bytes)).joinToString(" · "), style = Type.note, color = look.soft, lines = 1)
         }
-        if (page) Sign(Icons.ChevronRight, color = look.faint, size = 18.dp)
+        if (page || file != null) Sign(Icons.ChevronRight, color = look.faint, size = 18.dp)
     }
 }
 
