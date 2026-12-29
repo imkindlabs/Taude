@@ -163,3 +163,30 @@ def test_malformed_error_frame_still_reaches_the_client(monkeypatch, error):
     assert "[DONE]" not in payloads
     combined = "".join(p["choices"][0]["delta"].get("content", "") for p in payloads[:-1])
     assert combined == "The three causes are"
+
+
+def test_an_answer_outside_its_schema_is_an_error_and_its_tools_are_not_run(monkeypatch):
+    call = [
+        {
+            "type": "content_block_start",
+            "index": 1,
+            "content_block": {"type": "tool_use", "id": "toolu_1", "name": "pay", "input": {}},
+        },
+        {
+            "type": "content_block_delta",
+            "index": 1,
+            "delta": {"type": "input_json_delta", "partial_json": '{"amount": "lots"}'},
+        },
+        {"type": "content_block_stop", "index": 1},
+    ]
+    end = [
+        {"type": "message_delta", "delta": {"stop_reason": "schema_enforcement_failed"}, "usage": {"output_tokens": 9}},
+        {"type": "message_stop"},
+    ]
+    payloads = _payloads_from_lines(_stream_lines(monkeypatch, [*_TEXT, *call, *end]))
+
+    assert payloads[-1]["error"]["code"] == "502"
+    assert "didn't fit the form" in payloads[-1]["error"]["message"]
+    assert "[DONE]" not in payloads
+    assert not any(p["choices"][0].get("finish_reason") for p in payloads[:-1])
+    assert not any(p["choices"][0]["delta"].get("tool_calls") for p in payloads[:-1])

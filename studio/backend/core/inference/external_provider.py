@@ -4701,6 +4701,19 @@ class ExternalProviderClient:
                                 if thinking_open:
                                     yield _content_chunk("</think>")
                                     thinking_open = False
+                                if stop_reason == "schema_enforcement_failed":
+                                    # What came does not fit the schema it was held to: neither the answer nor its tool calls may be used.
+                                    failed = {
+                                        "type": "error",
+                                        "error": {
+                                            "type": stop_reason,
+                                            "message": "The answer didn't fit the form that was asked for. Try again.",
+                                        },
+                                    }
+                                    yield _error_sse_line(
+                                        502, _json.dumps(failed), self.provider_type
+                                    )
+                                    break
                                 # pause_turn is not terminal: no stop chunk. Unmapped stop_reason is warned, not defaulted to stop.
                                 if stop_reason not in _finish_reason_map:
                                     logger.warning(
