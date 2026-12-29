@@ -640,7 +640,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
 
 // --- API keys ------------------------------------------------------------------------------------------
 
-/** First whose key it is, then the key itself. */
+/** First whose key it is, then the key itself. [then] hands it on to a cloud machine. */
 @Composable
 fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean = false, then: ((Access) -> Unit)? = null) {
     var house by remember { mutableStateOf(first) }
@@ -703,14 +703,16 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
     Sheet(layer, house.title, onBack = onBack) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
-            if (mine) Field(address, "Address, such as 192.168.1.20:8080", Modifier.fillMaxWidth(), options = plain, onDone = { connect() })
+            if (mine) Field(address, if (then == null) "Address, such as 192.168.1.20:8080" else "Address, such as https://models.example.com", Modifier.fillMaxWidth(), options = plain, onDone = { connect() })
             Field(key, if (mine) "Key, if it wants one" else "Paste your key", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, onDone = { connect() })
             if (mine && !pictures) Column(Modifier.clip(Box14)) { SwitchLine("It speaks Anthropic's form", anthropic, { anthropic = it }, "Most servers speak OpenAI's") }
             problem?.let { Words(it, style = Type.small, color = look.warn) }
-            Words(
-                if (mine) "Your phone talks to it directly. The key is kept in this phone's own safe." else "The key is kept in this phone's own safe. What you write goes straight from here to ${house.title}, which may charge you for it.",
-                style = Type.note, color = look.soft,
-            )
+            Words(when {
+                then != null && mine -> "The machine has to reach it too, so an address at home does not work. The key is kept in this phone's own safe and on the machine."
+                then != null -> "The key is kept in this phone's own safe and on the machine. What you write goes from there to ${house.title}, which may charge you for it."
+                mine -> "Your phone talks to it directly. The key is kept in this phone's own safe."
+                else -> "The key is kept in this phone's own safe. What you write goes straight from here to ${house.title}, which may charge you for it."
+            }, style = Type.note, color = look.soft)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (house.keys.isNotEmpty()) WideButton("Get a key", { openLink(context, house.keys) }, Modifier.weight(1f), icon = Icons.Globe)
                 WideButton(if (busy) "Trying it" else "Connect", { connect() }, Modifier.weight(1f), Look3.MAIN, ready)
