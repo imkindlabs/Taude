@@ -112,7 +112,10 @@ fun Explained(title: String, note: String, scene: @Composable () -> Unit, foot: 
 fun NeedsComputer(app: Hub, tab: String) {
     val connect: () -> Unit = { app.stage.open { LinkSheet(app, it) } }
     when (tab) {
-        Tabs.CODE -> Explained("Code from anywhere", "Your computer does the work in your own projects. From here you say what to do, watch it happen and answer its questions.", "Connect a computer", connect) { CodeScene() }
+        Tabs.CODE -> Explained(
+            "Code from anywhere", "Your computer does the work in your own projects, or a rented one does. From here you say what to do, watch it happen and answer its questions.",
+            "Connect a computer", connect, "Use a cloud machine" to { app.stage.open { CloudSheet(app, it) } },
+        ) { CodeScene() }
         Tabs.IMAGES -> Explained(
             "Say what you want to see", "Your computer paints it with a model of your own, so nobody else sees what you asked for. A company does it with an API key.",
             "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },

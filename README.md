@@ -196,7 +196,7 @@ python server/pack.py
 ## Roadmap
 
 1. **Now:** chat, code, folder lock, web search and the phone app on Windows and Android
-2. **More GitHub:** watch the checks, fix failing ones, and GitHub Actions
+2. **More GitHub:** start GitHub Actions and read their logs from the app
 3. **Stronger coding tools**, then many sessions at once
 4. **Mac and Linux**
 

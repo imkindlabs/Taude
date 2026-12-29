@@ -323,7 +323,12 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
     val able = models.models.isNotEmpty()
     if (!able) Group(Modifier.padding(top = 24.dp), title = "It still needs a model") { KeyLines(app, source) }
     if (at.notes.none { it == "no_git" }) Group(Modifier.padding(top = 20.dp), title = "Your repositories") { GitHubLine(app, source, enabled = true) }
-    WideButton(if (able) "Start coding" else "Later", { layer.close(); app.go(Place(Tabs.CODE)) }, Modifier.padding(top = 24.dp).fillMaxWidth(), if (able) Look3.MAIN else Look3.PLAIN)
+    val frame = LocalFrame.current
+    WideButton(if (able) "Start coding" else "Later", {
+        layer.close()
+        app.go(Place(Tabs.CODE))
+        if (able) app.scope.launch { app.stage.clear(); frame.write() }
+    }, Modifier.padding(top = 24.dp).fillMaxWidth(), if (able) Look3.MAIN else Look3.PLAIN)
 }
 
 // --- Its models ----------------------------------------------------------------------------------------
