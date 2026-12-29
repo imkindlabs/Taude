@@ -9755,6 +9755,7 @@ export const ja = {
         open: "{subject} を開けませんでした",
         search: "{subject} を検索できませんでした",
         edit: "{subject} を編集できませんでした",
+        start: "{subject} を実行できませんでした",
         run: "{subject} がエラーで停止しました",
         make: "{subject} を作成できませんでした",
         research: "{subject} のリサーチが停止しました",

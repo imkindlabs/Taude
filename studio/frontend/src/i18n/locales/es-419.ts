@@ -10351,6 +10351,7 @@ export const es419 = {
         open: "No se pudo abrir {subject}",
         search: "No se pudo buscar {subject}",
         edit: "No se pudo editar {subject}",
+        start: "No se pudo ejecutar {subject}",
         run: "{subject} terminó con un error",
         make: "No se pudo crear {subject}",
         research: "La investigación sobre {subject} se detuvo",

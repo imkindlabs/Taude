@@ -9863,6 +9863,7 @@ export const zhTW = {
         open: "無法開啟 {subject}",
         search: "無法搜尋 {subject}",
         edit: "無法編輯 {subject}",
+        start: "無法執行 {subject}",
         run: "{subject} 發生錯誤並已停止",
         make: "無法產生 {subject}",
         research: "關於 {subject} 的研究已停止",

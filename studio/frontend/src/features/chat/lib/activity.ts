@@ -82,8 +82,9 @@ const ERROR_PREFIXES = [
 ];
 
 // A run that worked returns what it printed, "Error: 0.02" included, so only the app's own wordings count.
-const RUN_FAILED =
-  /^(?:Exit code -?\d+:|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))|(?:^|\n)Execution timed out after \d+ seconds\.\s*$/;
+const RUN_FAILED = /^Exit code -?\d+:|(?:^|\n)Execution timed out after \d+ seconds\.\s*$/;
+const NEVER_RAN =
+  /^(?:Not run: commands only|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))/;
 const RUN_TOOLS = new Set(["python", "code_execution", "terminal"]);
 
 function resultText(result: unknown): string {
@@ -98,9 +99,12 @@ function resultText(result: unknown): string {
 function failed(part: PartLike): boolean {
   if (part.isError === true) return true;
   const text = resultText(part.result).trimStart();
-  if (RUN_TOOLS.has(part.toolName as string)) return RUN_FAILED.test(text);
+  if (RUN_TOOLS.has(part.toolName as string)) return RUN_FAILED.test(text) || NEVER_RAN.test(text);
   return ERROR_PREFIXES.some((prefix) => text.startsWith(prefix));
 }
+
+const neverRan = (result: unknown): "refused" | undefined =>
+  NEVER_RAN.test(resultText(result).trimStart()) ? "refused" : undefined;
 
 function str(args: Args, key: string): string {
   const value = args[key];
@@ -219,13 +223,14 @@ export function describeCall(
       return {
         kind: "python",
         subject: "",
-        action: CHART_CODE.test(str(args, "code")) ? "chart" : undefined,
+        action: neverRan(result) ?? (CHART_CODE.test(str(args, "code")) ? "chart" : undefined),
         files: madeFiles(result),
       };
     case "terminal":
       return {
         kind: "terminal",
         subject: clip(str(args, "command"), 60),
+        action: neverRan(result),
         files: madeFiles(result),
       };
     case "generate_image":
@@ -400,6 +405,7 @@ const NEEDS_SUBJECT: ReadonlySet<ActivityKind> = new Set([
 
 function failure(item: Line, tr: ActivityTranslate): string {
   const subject = item.subject;
+  const ran = item.action === "refused" ? "start" : "run";
   switch (item.kind) {
     case "read":
     case "browse":
@@ -412,9 +418,9 @@ function failure(item: Line, tr: ActivityTranslate): string {
     case "create":
       return tr("failed.edit", { subject });
     case "python":
-      return tr("failed.run", { subject: "Python" });
+      return tr(`failed.${ran}`, { subject: "Python" });
     case "terminal":
-      return tr("failed.run", { subject: subject || tr("aCommand") });
+      return tr(`failed.${ran}`, { subject: subject || tr("aCommand") });
     case "image":
       return tr("failed.make", { subject: tr("anImage") });
     case "video":

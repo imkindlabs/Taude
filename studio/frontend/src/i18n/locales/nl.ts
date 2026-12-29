@@ -10324,6 +10324,7 @@ export const nl = {
         open: "Kon {subject} niet openen",
         search: "Kon niet zoeken naar {subject}",
         edit: "Kon {subject} niet bewerken",
+        start: "Kon {subject} niet uitvoeren",
         run: "{subject} is gestopt met een fout",
         make: "Kon {subject} niet maken",
         research: "Onderzoek naar {subject} is gestopt",

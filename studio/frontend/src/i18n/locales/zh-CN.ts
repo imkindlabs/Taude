@@ -9692,6 +9692,7 @@ export const zhCN = {
         open: "无法打开 {subject}",
         search: "无法搜索 {subject}",
         edit: "无法编辑 {subject}",
+        start: "无法运行 {subject}",
         run: "{subject} 出错并已停止",
         make: "无法生成 {subject}",
         research: "关于 {subject} 的研究已停止",

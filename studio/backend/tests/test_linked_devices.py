@@ -1295,6 +1295,7 @@ def test_only_a_person_denies_a_step(outcome, state):
     ("tool", "result", "state"),
     [
         ("terminal", "Exit code 1:\nnothing to commit", "failed"),
+        ("terminal", "Not run: commands only run inside the sandbox that keeps them in this folder.", "failed"),
         ("terminal", "Execution error: the session workdir contains a file hard-linked from outside it", "failed"),
         ("python", "half\nExecution timed out after 300 seconds.", "failed"),
         # What a program that worked printed says nothing about how it went.

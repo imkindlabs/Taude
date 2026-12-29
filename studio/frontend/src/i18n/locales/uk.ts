@@ -10297,6 +10297,7 @@ export const uk = {
         open: "Не вдалося відкрити {subject}",
         search: "Не вдалося виконати пошук: {subject}",
         edit: "Не вдалося відредагувати {subject}",
+        start: "Не вдалося запустити {subject}",
         run: "{subject}: завершено з помилкою",
         make: "Не вдалося створити {subject}",
         research: "Дослідження «{subject}» зупинено",

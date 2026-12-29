@@ -9842,6 +9842,7 @@ export const ar = {
         open: "تعذّر فتح {subject}",
         search: "تعذّر البحث عن {subject}",
         edit: "تعذّر تعديل {subject}",
+        start: "تعذّر تشغيل {subject}",
         run: "توقف {subject} بسبب خطأ",
         make: "تعذّر إنشاء {subject}",
         research: "توقف البحث المعمّق عن {subject}",

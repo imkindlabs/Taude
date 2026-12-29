@@ -10269,6 +10269,7 @@ export const cs = {
         open: "Nelze otevřít {subject}",
         search: "Nelze vyhledat {subject}",
         edit: "Nelze upravit {subject}",
+        start: "Nelze spustit {subject}",
         run: "{subject} skončil chybou",
         make: "Nelze vytvořit {subject}",
         research: "Průzkum tématu {subject} se zastavil",

@@ -9957,6 +9957,7 @@ export const th = {
         open: "ไม่สามารถเปิด {subject}",
         search: "ไม่สามารถค้นหา {subject}",
         edit: "ไม่สามารถแก้ไข {subject}",
+        start: "ไม่สามารถเรียกใช้ {subject}",
         run: "{subject} หยุดทำงานเนื่องจากข้อผิดพลาด",
         make: "ไม่สามารถสร้าง {subject}",
         research: "การค้นคว้าเรื่อง {subject} หยุดลงแล้ว",

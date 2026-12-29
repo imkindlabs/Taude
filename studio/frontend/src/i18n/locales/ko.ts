@@ -9794,6 +9794,7 @@ export const ko = {
         open: "{subject}을(를) 열 수 없음",
         search: "{subject}을(를) 검색할 수 없음",
         edit: "{subject}을(를) 편집할 수 없음",
+        start: "{subject}을(를) 실행할 수 없음",
         run: "{subject}이(가) 오류로 중단됨",
         make: "{subject}을(를) 만들 수 없음",
         research: "{subject} 조사가 중단됨",

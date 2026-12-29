@@ -10246,6 +10246,7 @@ export const tr = {
         open: "Açılamadı: {subject}",
         search: "Aranamadı: {subject}",
         edit: "Düzenlenemedi: {subject}",
+        start: "Çalıştırılamadı: {subject}",
         run: "{subject} bir hatayla durdu",
         make: "Oluşturulamadı: {subject}",
         research: "Araştırma durdu: {subject}",

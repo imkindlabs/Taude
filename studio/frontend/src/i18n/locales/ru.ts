@@ -9888,6 +9888,7 @@ export const ru = {
         open: "Не удалось открыть {subject}",
         search: "Не удалось найти {subject}",
         edit: "Не удалось изменить {subject}",
+        start: "Не удалось запустить {subject}",
         run: "{subject} завершилось с ошибкой",
         make: "Не удалось создать {subject}",
         research: "Исследование {subject} остановлено",

@@ -176,7 +176,7 @@ def _tool(part: dict, running: bool, thread_id: str) -> dict:
 _RUN_TOOLS = {"python", "code_execution", "terminal"}
 # What a program printed may say "Error: 0.02" and mean no harm: for these only the app's own wordings count.
 _RUN_FAILED = re.compile(
-    r"\A(?:Exit code -?\d+:|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))"
+    r"\A(?:Exit code -?\d+:|Not run: commands only|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))"
     r"|(?:\A|\n)Execution timed out after \d+ seconds\.\s*\Z"
 )
 _FAILED = ("Error:", "Search failed", "Execution error:", "Blocked:", "Failed to fetch", "Failed to resolve", "No query provided")

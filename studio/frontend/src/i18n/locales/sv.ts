@@ -10098,6 +10098,7 @@ export const sv = {
         open: "Kunde inte öppna {subject}",
         search: "Kunde inte söka efter {subject}",
         edit: "Kunde inte redigera {subject}",
+        start: "Kunde inte köra {subject}",
         run: "{subject} stoppades med ett fel",
         make: "Kunde inte skapa {subject}",
         research: "Undersökningen av {subject} stoppades",

@@ -10218,6 +10218,7 @@ export const fa = {
         open: "باز کردن {subject} ممکن نشد",
         search: "جستجوی {subject} ممکن نشد",
         edit: "ویرایش {subject} ممکن نشد",
+        start: "اجرای {subject} ممکن نشد",
         run: "{subject} با خطا متوقف شد",
         make: "ساخت {subject} ممکن نشد",
         research: "تحقیق درباره {subject} متوقف شد",

@@ -10255,6 +10255,7 @@ export const id = {
         open: "Tidak dapat membuka {subject}",
         search: "Tidak dapat mencari {subject}",
         edit: "Tidak dapat mengedit {subject}",
+        start: "Tidak dapat menjalankan {subject}",
         run: "{subject} berhenti dengan galat",
         make: "Tidak dapat membuat {subject}",
         research: "Riset tentang {subject} berhenti",

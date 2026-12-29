@@ -9923,6 +9923,7 @@ export const he = {
         open: "לא ניתן לפתוח את {subject}",
         search: "לא ניתן לחפש את {subject}",
         edit: "לא ניתן לערוך את {subject}",
+        start: "לא ניתן להריץ את {subject}",
         run: "{subject} נעצר עם שגיאה",
         make: "לא ניתן ליצור {subject}",
         research: "המחקר על {subject} נעצר",

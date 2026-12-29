@@ -21,7 +21,7 @@ export function SandboxNeededNotice(): ReactElement | null {
     <div
       role="status"
       data-sandbox-needed=""
-      className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-wash-5 px-3.5 py-2 text-ui-13"
+      className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-card px-3.5 py-2 text-ui-13"
     >
       <span className="min-w-0 text-pretty text-muted-foreground">
         {t("chatComposer.sandboxNeeded.text")}

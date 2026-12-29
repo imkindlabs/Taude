@@ -9963,6 +9963,7 @@ export const fr = {
         open: "Impossible d'ouvrir {subject}",
         search: "Impossible de rechercher {subject}",
         edit: "Impossible de modifier {subject}",
+        start: "Impossible d'exécuter {subject}",
         run: "{subject} s'est arrêté avec une erreur",
         make: "Impossible de créer {subject}",
         research: "La recherche sur {subject} s'est arrêtée",

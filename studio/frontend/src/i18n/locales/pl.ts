@@ -10309,6 +10309,7 @@ export const pl = {
         open: "Nie udało się otworzyć {subject}",
         search: "Nie udało się wyszukać {subject}",
         edit: "Nie udało się edytować {subject}",
+        start: "Nie udało się uruchomić {subject}",
         run: "{subject} zakończyło się błędem",
         make: "Nie udało się utworzyć: {subject}",
         research: "Badanie {subject} zostało przerwane",

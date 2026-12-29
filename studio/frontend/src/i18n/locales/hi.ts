@@ -9863,6 +9863,7 @@ export const hi = {
         open: "{subject} नहीं खुल सका",
         search: "{subject} नहीं खोजा जा सका",
         edit: "{subject} संपादित नहीं हो सका",
+        start: "{subject} नहीं चलाया जा सका",
         run: "{subject} एक त्रुटि के साथ रुक गया",
         make: "{subject} नहीं बनाया जा सका",
         research: "{subject} पर रिसर्च रुक गई",

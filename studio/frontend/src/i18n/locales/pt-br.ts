@@ -9893,6 +9893,7 @@ export const ptBR = {
         open: "Não foi possível abrir {subject}",
         search: "Não foi possível pesquisar {subject}",
         edit: "Não foi possível editar {subject}",
+        start: "Não foi possível executar {subject}",
         run: "{subject} parou com um erro",
         make: "Não foi possível criar {subject}",
         research: "A pesquisa sobre {subject} parou",

@@ -9954,6 +9954,7 @@ export const de = {
         open: "{subject} konnte nicht geöffnet werden",
         search: "Suche nach {subject} fehlgeschlagen",
         edit: "{subject} konnte nicht bearbeitet werden",
+        start: "{subject} konnte nicht ausgeführt werden",
         run: "{subject} wurde mit einem Fehler beendet",
         make: "{subject} konnte nicht erstellt werden",
         research: "Recherche zu {subject} abgebrochen",

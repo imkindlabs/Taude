@@ -10251,6 +10251,7 @@ export const vi = {
         open: "Không thể mở {subject}",
         search: "Không thể tìm kiếm {subject}",
         edit: "Không thể chỉnh sửa {subject}",
+        start: "Không thể chạy {subject}",
         run: "{subject} đã dừng do lỗi",
         make: "Không thể tạo {subject}",
         research: "Nghiên cứu về {subject} đã dừng",

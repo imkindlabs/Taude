@@ -9939,6 +9939,7 @@ export const it = {
         open: "Impossibile aprire {subject}",
         search: "Impossibile cercare {subject}",
         edit: "Impossibile modificare {subject}",
+        start: "Impossibile eseguire {subject}",
         run: "{subject} si è interrotto con un errore",
         make: "Impossibile creare {subject}",
         research: "La ricerca su {subject} si è interrotta",

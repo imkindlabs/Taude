@@ -9719,6 +9719,7 @@ export const en = {
         open: "Couldn't open {subject}",
         search: "Couldn't search for {subject}",
         edit: "Couldn't edit {subject}",
+        start: "Couldn't run {subject}",
         run: "{subject} stopped with an error",
         make: "Couldn't make {subject}",
         research: "Research on {subject} stopped",
