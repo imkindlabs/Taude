@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { type CSSProperties, type FC, useState } from "react";
 import { MediaViewer } from "@/components/media-viewer";
 import type { QueuedPicture } from "@/features/chat/utils/queued-pictures";
+import { useT } from "@/i18n";
 
 const SHOWN = 4;
 
 /** A waiting message's pictures as a small hand of cards. Click one to look at it. */
 export const QueuedPictures: FC<{ pictures: readonly QueuedPicture[] }> = ({ pictures }) => {
+  const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   if (pictures.length === 0) return null;
   const cards = pictures.slice(0, SHOWN);
@@ -25,7 +28,7 @@ export const QueuedPictures: FC<{ pictures: readonly QueuedPicture[] }> = ({ pic
             type="button"
             className="queued-picture"
             style={{ "--card": index } as CSSProperties}
-            aria-label={`Look at ${picture.name}`}
+            aria-label={t("chatComposer.lookAtPicture", { name: picture.name })}
             title={picture.name}
             onClick={() => setOpen(index)}
           >

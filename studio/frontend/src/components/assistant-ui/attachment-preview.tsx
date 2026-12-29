@@ -4,6 +4,7 @@
 "use client";
 
 
+import "@/i18n/en/surfaces";
 import {
   AttachmentBrowserOpenProvider,
   AttachmentFileContextMenu,
@@ -196,7 +197,7 @@ const ImageGalleryDialog: FC<
         onDraw && current.file && !failed ? (
           <Button type="button" variant="outline" className="h-10 rounded-md px-4" onClick={() => onDraw(current)}>
             <HugeiconsIcon icon={PencilIcon} strokeWidth={1.75} className="size-4" />
-            Draw or redact
+            {t("chatExtras.drawOrRedact")}
           </Button>
         ) : undefined
       }

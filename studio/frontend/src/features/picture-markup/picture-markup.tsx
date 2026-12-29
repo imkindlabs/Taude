@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import {
   ArrowTurnBackwardIcon,
   ArrowTurnForwardIcon,
@@ -29,6 +30,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { type TranslationKey, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
   type CoverStyle,
@@ -48,35 +50,38 @@ import {
   textSize,
   THICKNESS,
   tonesOf,
+  TOO_LARGE,
   undo,
 } from "./marks";
 
-const TOOLS: { tool: MarkTool; label: string; key: string; icon: typeof PencilIcon }[] = [
-  { tool: "redact", label: "Redact: hide for good", key: "X", icon: ViewOffSlashIcon },
-  { tool: "pen", label: "Pen", key: "P", icon: PencilIcon },
-  { tool: "arrow", label: "Arrow", key: "A", icon: ArrowUpRight01Icon },
-  { tool: "line", label: "Line", key: "L", icon: SlashIcon },
-  { tool: "rectangle", label: "Rectangle", key: "R", icon: SquareIcon },
-  { tool: "ellipse", label: "Ellipse", key: "O", icon: CircleIcon },
-  { tool: "number", label: "Numbered step", key: "N", icon: OneCircleIcon },
-  { tool: "text", label: "Text", key: "T", icon: TextFontIcon },
+const TOOLS: { tool: MarkTool; label: TranslationKey; key: string; icon: typeof PencilIcon }[] = [
+  { tool: "redact", label: "pictureMarkup.redact", key: "X", icon: ViewOffSlashIcon },
+  { tool: "pen", label: "pictureMarkup.pen", key: "P", icon: PencilIcon },
+  { tool: "arrow", label: "pictureMarkup.arrow", key: "A", icon: ArrowUpRight01Icon },
+  { tool: "line", label: "pictureMarkup.line", key: "L", icon: SlashIcon },
+  { tool: "rectangle", label: "pictureMarkup.rectangle", key: "R", icon: SquareIcon },
+  { tool: "ellipse", label: "pictureMarkup.ellipse", key: "O", icon: CircleIcon },
+  { tool: "number", label: "pictureMarkup.number", key: "N", icon: OneCircleIcon },
+  { tool: "text", label: "pictureMarkup.text", key: "T", icon: TextFontIcon },
 ];
 
-const COLORS = [
-  { value: "#ff453a", label: "Red" },
-  { value: "#ffd60a", label: "Yellow" },
-  { value: "#32d74b", label: "Green" },
-  { value: "#3b8cff", label: "Blue" },
-  { value: "#ffffff", label: "White" },
-  { value: "#000000", label: "Black" },
+const COLORS: { value: string; label: TranslationKey }[] = [
+  { value: "#ff453a", label: "pictureMarkup.red" },
+  { value: "#ffd60a", label: "pictureMarkup.yellow" },
+  { value: "#32d74b", label: "pictureMarkup.green" },
+  { value: "#3b8cff", label: "pictureMarkup.blue" },
+  { value: "#ffffff", label: "pictureMarkup.white" },
+  { value: "#000000", label: "pictureMarkup.black" },
 ];
 
-const COVERS: { cover: CoverStyle; label: string }[] = [
-  { cover: "solid", label: "Solid" },
-  { cover: "pixels", label: "Pixels" },
-  { cover: "blur", label: "Blur" },
-  { cover: "brush", label: "Brush" },
+const COVERS: { cover: CoverStyle; label: TranslationKey }[] = [
+  { cover: "solid", label: "pictureMarkup.solid" },
+  { cover: "pixels", label: "pictureMarkup.pixels" },
+  { cover: "blur", label: "pictureMarkup.blur" },
+  { cover: "brush", label: "pictureMarkup.brush" },
 ];
+
+const WIDTHS = ["pictureMarkup.thin", "pictureMarkup.medium", "pictureMarkup.thick"] as const;
 
 /** A small copy to read colours from while a cover is dragged. */
 const SAMPLE = 300;
@@ -128,6 +133,7 @@ export function PictureMarkup({
   onSave: (marked: File) => Promise<void>;
   onClose: () => void;
 }): ReactElement {
+  const t = useT();
   // State, not a ref: the dialog puts its content on the page after this component has drawn once.
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -241,7 +247,8 @@ export function PictureMarkup({
       await onSave(await flatten(file, name, history.marks));
       onClose();
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : String(problem));
+      const why = problem instanceof Error ? problem.message : String(problem);
+      setError(why === TOO_LARGE ? t("pictureMarkup.tooLarge") : why);
       setSaving(false);
     }
   };
@@ -281,9 +288,9 @@ export function PictureMarkup({
         onPointerDownOutside={(event) => event.preventDefault()}
         className="top-[var(--studio-window-chrome-top,0px)] right-0 bottom-0 left-0 flex h-auto max-h-none w-auto max-w-none translate-none flex-col gap-0 overflow-hidden rounded-none bg-background/95 p-0 ring-0 sm:max-w-none"
       >
-        <DialogTitle className="sr-only">Draw on {name}</DialogTitle>
+        <DialogTitle className="sr-only">{t("pictureMarkup.drawOn", { name })}</DialogTitle>
         <DialogDescription className="sr-only">
-          Cover private parts, point at things or write on the picture before you send it.
+          {t("pictureMarkup.about")}
         </DialogDescription>
         <div ref={setStage} className="relative m-4 mb-0 flex min-h-0 flex-1 items-center justify-center">
           <div className="relative" style={shown ?? undefined}>
@@ -317,7 +324,7 @@ export function PictureMarkup({
                 // biome-ignore lint/a11y/noAutofocus: it opens where the person just clicked to write
                 autoFocus
                 rows={1}
-                aria-label="Text on the picture"
+                aria-label={t("pictureMarkup.textOnPicture")}
                 onBlur={(event) => {
                   add({ tool: "text", color, width, points: [typing], text: event.target.value });
                   setTyping(null);
@@ -342,29 +349,29 @@ export function PictureMarkup({
           ) : null}
           {leaving ? (
             <div role="alert" className="flex items-center gap-2 rounded-xl border bg-card p-2 ps-4 text-sm">
-              Leave without your drawing?
+              {t("pictureMarkup.leaveAsk")}
               <Button type="button" size="sm" variant="outline" onClick={() => setLeaving(false)}>
-                Keep drawing
+                {t("pictureMarkup.keep")}
               </Button>
               <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={onClose}>
-                Leave
+                {t("pictureMarkup.leave")}
               </Button>
             </div>
           ) : (
             <div
               role="toolbar"
-              aria-label="Drawing tools"
+              aria-label={t("pictureMarkup.tools")}
               className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-xl border bg-card p-1.5"
             >
               {TOOLS.map(({ tool: each, label, key, icon }) => (
-                <BarButton key={each} label={label} hint={key} active={tool === each} onClick={() => setTool(each)}>
+                <BarButton key={each} label={t(label)} hint={key} active={tool === each} onClick={() => setTool(each)}>
                   <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-5" />
                 </BarButton>
               ))}
               <Separator />
               {tool === "redact" ? (
                 <>
-                  <div role="group" aria-label="How to hide it" className="flex items-center gap-0.5">
+                  <div role="group" aria-label={t("pictureMarkup.howToHide")} className="flex items-center gap-0.5">
                     {COVERS.map(({ cover: each, label }) => (
                       <button
                         key={each}
@@ -376,7 +383,7 @@ export function PictureMarkup({
                           cover === each && "font-medium text-switched-on",
                         )}
                       >
-                        {label}
+                        {t(label)}
                       </button>
                     ))}
                   </div>
@@ -387,9 +394,9 @@ export function PictureMarkup({
                 <button
                   key={value}
                   type="button"
-                  aria-label={label}
+                  aria-label={t(label)}
                   aria-pressed={color === value}
-                  title={label}
+                  title={t(label)}
                   disabled={plain}
                   onClick={() => setColors((current) => ({ ...current, [kind]: value }))}
                   className={cn(
@@ -403,7 +410,7 @@ export function PictureMarkup({
               {THICKNESS.map((each, index) => (
                 <BarButton
                   key={each}
-                  label={["Thin", "Medium", "Thick"][index]}
+                  label={t(WIDTHS[index])}
                   active={level === each && (tool !== "redact" || cover === "brush")}
                   disabled={tool === "redact" && cover !== "brush"}
                   onClick={() => setLevel(each)}
@@ -412,11 +419,11 @@ export function PictureMarkup({
                 </BarButton>
               ))}
               <Separator />
-              <BarButton label="Undo" hint="Ctrl+Z" disabled={!history.past.length} onClick={() => setHistory(undo)}>
+              <BarButton label={t("browser.annotate.undo")} hint="Ctrl+Z" disabled={!history.past.length} onClick={() => setHistory(undo)}>
                 <HugeiconsIcon icon={ArrowTurnBackwardIcon} strokeWidth={1.75} className="size-5" />
               </BarButton>
               <BarButton
-                label="Redo"
+                label={t("pictureMarkup.redo")}
                 hint="Ctrl+Shift+Z"
                 disabled={!history.future.length}
                 onClick={() => setHistory(redo)}
@@ -424,7 +431,7 @@ export function PictureMarkup({
                 <HugeiconsIcon icon={ArrowTurnForwardIcon} strokeWidth={1.75} className="size-5" />
               </BarButton>
               <BarButton
-                label="Clear everything"
+                label={t("pictureMarkup.clear")}
                 disabled={!history.marks.length}
                 onClick={() => setHistory((current) => change(current, []))}
               >
@@ -439,9 +446,9 @@ export function PictureMarkup({
                 onClick={() => void save()}
               >
                 {saving ? <Spinner className="size-4" /> : null}
-                Save
+                {t("common.save")}
               </Button>
-              <BarButton label="Close" hint="Esc" onClick={leave}>
+              <BarButton label={t("common.close")} hint="Esc" onClick={leave}>
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} className="size-5" />
               </BarButton>
             </div>

@@ -25,6 +25,9 @@ export interface Mark {
 
 export type Tone = [number, number, number];
 
+/** Why flattening gave up, put into the language shown by the window. */
+export const TOO_LARGE = "This picture is too large to draw on.";
+
 /** Every step can be undone, clearing included. */
 export interface History {
   past: Mark[][];
@@ -304,12 +307,12 @@ export async function flatten(file: Blob, name: string, marks: readonly Mark[]):
     canvas.width = picture.width;
     canvas.height = picture.height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This picture is too large to draw on.");
+    if (!ctx) throw new Error(TOO_LARGE);
     ctx.drawImage(picture, 0, 0);
     for (const mark of marks) drawMark(ctx, mark);
     const type = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.92));
-    if (!blob) throw new Error("This picture is too large to draw on.");
+    if (!blob) throw new Error(TOO_LARGE);
     return new File([blob], markedName(name, type), { type });
   } finally {
     picture.close();
