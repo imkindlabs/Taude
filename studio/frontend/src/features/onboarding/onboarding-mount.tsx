@@ -5,6 +5,7 @@ import { getAuthSessionEpoch, hasSettledAuthSession } from "@/features/auth";
 import { useRouterState } from "@tanstack/react-router";
 import { Suspense, lazy, useEffect } from "react";
 import { noteNewsSeen } from "@/features/news/news";
+import { farComputer } from "@/lib/far-computer";
 import { loadOnboarding, saveOnboarding } from "./api";
 import { ONBOARDING_PAGES, decideOnboarding, isAutomated } from "./lib/pages";
 import { useOnboardingStore } from "./store";
@@ -23,7 +24,8 @@ export function OnboardingMount() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: epoch is the trigger, so a switched account decides afresh.
   useEffect(() => {
-    if (!settled || isAutomated(globalThis.navigator)) return;
+    // Another computer's welcome is for whoever sits there.
+    if (!settled || farComputer || isAutomated(globalThis.navigator)) return;
     let cancelled = false;
     useOnboardingStore.getState().close();
     loadOnboarding()
