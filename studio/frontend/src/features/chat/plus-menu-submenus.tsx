@@ -6,6 +6,7 @@ import { PLUS_ITEM_DESCRIPTIONS, PlusItemText, PlusSubContent } from "@/componen
 import { DropdownMenuSub, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
 import { McpServerIcon, Scroll01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 
 import { refreshSkillsCatalog } from "./api/skills-api";
 import type { useMcpMenu } from "./mcp-composer-button";
@@ -14,12 +15,13 @@ import { SkillsMenuBody, useSkillsSwitch } from "./skills-composer-button";
 const SUB_WIDTH = "w-[calc(232px*var(--ui-space-scale,1))]";
 
 export function PlusSkillsSubmenu({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const [skillsOn] = useSkillsSwitch();
   return (
     <DropdownMenuSub onOpenChange={(open) => open && refreshSkillsCatalog()}>
       <DropdownMenuSubTrigger className={skillsOn ? "text-switched-on font-medium" : undefined}>
         <HugeiconsIcon icon={Scroll01Icon} strokeWidth={2} />
-        <PlusItemText label="Skills" description={PLUS_ITEM_DESCRIPTIONS.skills} />
+        <PlusItemText label={t("settings.chat.menu.skills")} description={PLUS_ITEM_DESCRIPTIONS.skills} />
       </DropdownMenuSubTrigger>
       <PlusSubContent collisionPadding={16} className={SUB_WIDTH}>
         <SkillsMenuBody onClose={onClose} />

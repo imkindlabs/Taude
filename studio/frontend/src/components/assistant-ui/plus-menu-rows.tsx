@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type CSSProperties, Fragment, type ReactElement, type ReactNode } from "react";
@@ -17,6 +18,7 @@ import {
   plusRowSegments,
 } from "@/features/chat/stores/plus-menu-prefs-store";
 import { useSettingsDialogStore } from "@/features/settings";
+import { useT } from "@/i18n";
 import { FilterHorizontalCircleIcon } from "@/lib/hugeicons-derived";
 import {
   PlusItemText,
@@ -52,6 +54,7 @@ export function PlusMenuRows({
   row: (key: string) => ReactNode;
   section: (key: string) => ReactNode;
 }): ReactElement {
+  const t = useT();
   const rows = (keys: readonly string[]) => keys.map((key) => <Fragment key={key}>{row(key)}</Fragment>);
   if (query) {
     return (
@@ -82,7 +85,7 @@ export function PlusMenuRows({
           {index > 0 ? <DropdownMenuSeparator className="plus-menu-line" /> : null}
           <PlusMenuGroup>
             {group.heading && headings[group.heading] ? (
-              <PlusMenuSection>{plusHeadingLabel(group.heading, headings)}</PlusMenuSection>
+              <PlusMenuSection>{plusHeadingLabel(group.heading, headings, t)}</PlusMenuSection>
             ) : null}
             {rows(group.rows)}
           </PlusMenuGroup>
@@ -93,7 +96,7 @@ export function PlusMenuRows({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
-            <PlusItemText label={plusHeadingLabel(PLUS_MENU_MORE, headings)} />
+            <PlusItemText label={plusHeadingLabel(PLUS_MENU_MORE, headings, t)} />
           </DropdownMenuSubTrigger>
           <PlusSubContent likeMenu={true} className="w-[calc(248px*var(--ui-space-scale,1))]">
             {more ? (
@@ -110,7 +113,7 @@ export function PlusMenuRows({
               }
             >
               <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
-              <PlusItemText label="Customize this menu" />
+              <PlusItemText label={t("chatComposer.customizeMenu")} />
             </DropdownMenuItem>
           </PlusSubContent>
         </DropdownMenuSub>

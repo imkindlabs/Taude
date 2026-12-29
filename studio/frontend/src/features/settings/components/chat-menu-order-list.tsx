@@ -167,9 +167,7 @@ function HeadingRow({
 }) {
   const t = useT();
   const controls = useDragControls();
-  const label = usePlusMenuPrefsStore((s) =>
-    plusHeadingLabel(id, s.headingLabels),
-  );
+  const label = plusHeadingLabel(id, usePlusMenuPrefsStore((s) => s.headingLabels), t);
   const renameHeading = usePlusMenuPrefsStore((s) => s.renameHeading);
   const removeHeading = usePlusMenuPrefsStore((s) => s.removeHeading);
   // Typed text stays local until the field is left, so a cleared field can be retyped.
@@ -199,7 +197,8 @@ function HeadingRow({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {
           if (draft !== null) {
-            renameHeading(id, draft);
+            // Typing the name it had anyway keeps it following the language.
+            renameHeading(id, draft.trim() === plusHeadingLabel(id, {}, t) ? "" : draft);
           }
           setDraft(null);
         }}

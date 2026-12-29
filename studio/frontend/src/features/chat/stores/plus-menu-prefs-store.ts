@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import type { TranslationKey } from "@/i18n";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { syncAcrossWindows } from "../../../lib/sync-across-windows.ts";
@@ -32,10 +33,10 @@ export type PlusMenuItemId =
 export type PlusMenuHeadingId = `heading:${string}`;
 export type PlusMenuEntry = PlusMenuItemId | PlusMenuHeadingId;
 
-export const PLUS_MENU_HEADINGS: Record<string, string> = {
-  "heading:add": "Add",
-  "heading:tools": "Tools",
-  "heading:chat": "More",
+const HEADING_NAMES: Record<string, TranslationKey> = {
+  "heading:add": "settings.chat.menu.groupAdd",
+  "heading:tools": "settings.chat.menu.groupTools",
+  "heading:chat": "settings.chat.menu.more",
 };
 
 /** This section waits behind a "More" row, which keeps the menu small. */
@@ -47,8 +48,13 @@ export function isPlusMenuHeading(entry: unknown): entry is PlusMenuHeadingId {
 
 export const PLUS_MENU_HEADING_MAX = 40;
 
-export function plusHeadingLabel(id: PlusMenuHeadingId, labels: Record<string, string>): string {
-  return labels[id] || PLUS_MENU_HEADINGS[id] || "Section";
+export function plusHeadingLabel(
+  id: PlusMenuHeadingId,
+  labels: Record<string, string>,
+  t: (key: TranslationKey) => string,
+): string {
+  const own = HEADING_NAMES[id];
+  return labels[id] || (own ? t(own) : "Section");
 }
 
 const LEGACY_ORDER: PlusMenuItemId[] = [
@@ -357,7 +363,7 @@ export const usePlusMenuPrefsStore = create<PlusMenuPrefsState>()(
         set((state) => {
           const next = { ...state.headingLabels };
           const name = label.trim().slice(0, PLUS_MENU_HEADING_MAX);
-          if (!name || name === PLUS_MENU_HEADINGS[id]) delete next[id];
+          if (!name) delete next[id];
           else next[id] = name;
           return { headingLabels: next };
         }),

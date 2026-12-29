@@ -79,7 +79,7 @@ test("any row moves into any section, and a heading can be renamed, removed or a
   state.setOrder(order);
   assert.equal(section(usePlusMenuPrefsStore.getState().order, "heading:chat")[0], "addFiles");
   state.renameHeading("heading:tools", "  Agents  ");
-  assert.equal(plusHeadingLabel("heading:tools", usePlusMenuPrefsStore.getState().headingLabels), "Agents");
+  assert.equal(plusHeadingLabel("heading:tools", usePlusMenuPrefsStore.getState().headingLabels, String), "Agents");
   state.renameHeading("heading:tools", "");
   assert.deepEqual(usePlusMenuPrefsStore.getState().headingLabels, {});
   state.removeHeading("heading:add");
@@ -91,7 +91,7 @@ test("any row moves into any section, and a heading can be renamed, removed or a
   state.addHeading();
   const added = usePlusMenuPrefsStore.getState();
   const id = added.order[0] as `heading:${string}`;
-  assert.equal(plusHeadingLabel(id, added.headingLabels), "New section");
+  assert.equal(plusHeadingLabel(id, added.headingLabels, String), "New section");
   assert.equal(plusMenuAtDefaults(added.pins, added.order, added), false);
   added.resetMenu();
   const reset = usePlusMenuPrefsStore.getState();
@@ -147,7 +147,7 @@ test("Settings lists every row and heading in one draggable list; every item kee
   const row = src.slice(src.indexOf("function ItemRow"), src.indexOf("function HeadingRow"));
   assert.match(row, /<Switch[^>]*checked=\{shown\}[^>]*onCheckedChange=\{\(\) => togglePin\(id\)\}/);
   const heading = src.slice(src.indexOf("function HeadingRow"), src.indexOf("export function ChatMenuOrderList"));
-  assert.match(heading, /renameHeading\(id, draft\)/);
+  assert.match(heading, /renameHeading\(id, draft\.trim\(\) ===/);
   assert.match(heading, /onClick=\{\(\) => removeHeading\(id\)\}/);
   assert.match(src, /onClick=\{addHeading\}/);
 });
@@ -168,7 +168,7 @@ test("both menus draw their rows with one component: lines between groups, the l
   assert.match(rows, /group\.heading === PLUS_MENU_MORE/);
   // A section the user named keeps its name; the built-in ones need none in so small a menu.
   assert.match(rows, /group\.heading && headings\[group\.heading\] \? \(\s*<PlusMenuSection>/);
-  assert.equal(plusHeadingLabel("heading:chat", {}), "More");
+  assert.equal(plusHeadingLabel("heading:chat", {}, String), "settings.chat.menu.more");
 });
 
 test("moving a row within its section leaves every other item where it was", () => {
