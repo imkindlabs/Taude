@@ -9,6 +9,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -63,7 +65,15 @@ class Line(
     addresses: List<String>,
     private val http: OkHttpClient = client,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val noteServers: List<String> = Note.SERVERS,
 ) {
+    /** Where the computer leaves notes for this phone while it can be reached from anywhere, see [Note]. */
+    @Volatile
+    var note = ""
+
+    @Volatile
+    private var notedAt = 0L
+
     @Volatile
     var addresses: List<String> = addresses
         set(value) {
@@ -236,10 +246,37 @@ class Line(
         return json.encodeToString(AskHead(clock() + skew, method, path, all)).toByteArray()
     }
 
-    /** The first address that opens a connection, near ones first. Nothing is asked of it yet. */
-    private suspend fun find(): String? = coroutineScope {
+    private suspend fun find(): String? {
+        first(addresses)?.let { return it }
+        // Nobody there. It may have restarted, and then only its last note knows where it is.
+        val moved = noted().filter { it !in addresses }
+        val place = first(moved) ?: return null
+        addresses = moved + addresses
+        best = place
+        return place
+    }
+
+    private suspend fun noted(): List<String> = coroutineScope {
+        val now = System.nanoTime() / 1_000_000
+        if (note.isEmpty() || notedAt != 0L && now - notedAt < NOTE_AGAIN_MS) return@coroutineScope emptyList()
+        notedAt = now
+        val patient = http.newBuilder().callTimeout(10, TimeUnit.SECONDS).build()
+        noteServers.map { server ->
+            async(Dispatchers.IO) {
+                try {
+                    patient.newCall(Request.Builder().url("$server/$note").build()).await().use {
+                        if (it.code == 200) Note.read(who.key, it.peekBody(4096).bytes()) else null
+                    }
+                } catch (_: IOException) {
+                    null
+                }
+            }
+        }.awaitAll().filterNotNull().maxByOrNull { it.first }?.second.orEmpty()
+    }
+
+    /** The first of [places] that opens a connection, near ones first. Nothing is asked of it yet. */
+    private suspend fun first(places: List<String>): String? = coroutineScope {
         val found = Channel<String?>(Channel.UNLIMITED)
-        val places = addresses
         val looks = places.mapIndexed { i, place ->
             launch(Dispatchers.IO) {
                 // The tunnel gets a late start, so at home the home address wins.
@@ -314,6 +351,7 @@ class Line(
 
     companion object {
         const val PATH = "/b/1"
+        private const val NOTE_AGAIN_MS = 45_000L
         val PORTS = intArrayOf(8461, 18461, 28461)
         val json = Json {
             ignoreUnknownKeys = true

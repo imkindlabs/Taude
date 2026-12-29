@@ -105,6 +105,8 @@ data class Computer(
     val addresses: List<String>,
     val level: String = "chat",
     val seenAt: Long = 0,
+    /** Where it leaves notes for this phone, see [app.bleep.line.Note]. Empty while it can't be reached from anywhere. */
+    val note: String = "",
 )
 
 @Immutable

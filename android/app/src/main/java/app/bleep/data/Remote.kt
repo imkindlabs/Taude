@@ -57,7 +57,7 @@ class Remote(
     private val saved = MutableStateFlow(computer)
     val computer = saved.asStateFlow()
 
-    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses)
+    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses).also { it.note = computer.note }
 
     private val shownHome = MutableStateFlow(files.get<Home>("home-$id") ?: Home())
     override val home = shownHome.asStateFlow()
@@ -235,6 +235,7 @@ class Remote(
     private fun change(to: (Computer) -> Computer) {
         val next = saved.updateAndGetChanged(to) ?: return
         line.addresses = next.addresses
+        line.note = next.note
         onChanged(next)
     }
 
@@ -246,6 +247,7 @@ class Remote(
                 name = me.computer.ifBlank { it.name },
                 addresses = me.addresses.ifEmpty { it.addresses },
                 level = me.device.level,
+                note = me.note,
                 seenAt = System.currentTimeMillis(),
             )
         }

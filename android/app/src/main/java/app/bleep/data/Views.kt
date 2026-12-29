@@ -304,6 +304,7 @@ data class Me(
     val device: DeviceSelf = DeviceSelf(),
     val computer: String = "",
     val addresses: List<String> = emptyList(),
+    val note: String = "",
     /** Of the Bleep there. One from before it was told says nothing. */
     val version: String = "",
     val model: Running? = null,
