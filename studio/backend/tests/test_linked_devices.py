@@ -498,7 +498,7 @@ def test_a_run_folds_into_steps_and_grows_by_small_changes():
                arguments = {"command": "npm test"}, approval_id = "ap1", awaiting_confirmation = True),
         _chunk(5, type = "tool_approved", tool_call_id = "c0", approval_id = "ap1"),
         _chunk(6, type = "tool_output", tool_call_id = "c0", text = "ok 1\n"),
-        _chunk(7, type = "tool_end", tool_call_id = "c0", result = "ok 1\nExit code: 1"),
+        _chunk(7, type = "tool_end", tool_call_id = "c0", result = "Exit code 1:\nok 1\n"),
         _delta(8, content = "One "),
         _delta(9, content = "failed."),
     ]
@@ -1288,6 +1288,25 @@ def test_only_a_person_denies_a_step(outcome, state):
         "type": "tool-call", "toolCallId": "c0", "toolName": "terminal", "args": {"command": "dir"},
         "result": "Not run.", "provenance": {"approval_outcome": outcome},
     }
+    assert view._tool(part, False, "t1")["state"] == state
+
+
+@pytest.mark.parametrize(
+    ("tool", "result", "state"),
+    [
+        ("terminal", "Exit code 1:\nnothing to commit", "failed"),
+        ("terminal", "Execution error: the session workdir contains a file hard-linked from outside it", "failed"),
+        ("python", "half\nExecution timed out after 300 seconds.", "failed"),
+        # What a program that worked printed says nothing about how it went.
+        ("python", "Error: 0.02 after 10 rounds, exit code 3 seen twice", "done"),
+        ("web_search", "Search failed: no connection", "failed"),
+        ("web_search", "How to read exit code 1 in bash", "done"),
+    ],
+)
+def test_a_failed_step_is_the_same_one_as_on_the_desktop(tool, result, state):
+    from core.linked_devices import view
+
+    part = {"type": "tool-call", "toolCallId": "c0", "toolName": tool, "args": {}, "result": result}
     assert view._tool(part, False, "t1")["state"] == state
 
 

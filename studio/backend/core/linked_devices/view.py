@@ -168,19 +168,23 @@ def _tool(part: dict, running: bool, thread_id: str) -> dict:
     elif part.get("result") is None:
         view["state"] = "run" if running else "stopped"
     else:
-        view["state"] = "failed" if _failed(text or "") else "done"
+        view["state"] = "failed" if part.get("isError") is True or _failed(view["name"], text or "") else "done"
     return view
 
 
-_EXIT = re.compile(r"(?:exit code|exited with(?: code)?|return ?code)[:\s]+(-?\d+)", re.IGNORECASE)
+# The same as in the desktop app's activity.ts, so both tell of the same steps that they failed.
+_RUN_TOOLS = {"python", "code_execution", "terminal"}
+# What a program printed may say "Error: 0.02" and mean no harm: for these only the app's own wordings count.
+_RUN_FAILED = re.compile(
+    r"\A(?:Exit code -?\d+:|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))"
+    r"|(?:\A|\n)Execution timed out after \d+ seconds\.\s*\Z"
+)
+_FAILED = ("Error:", "Search failed", "Execution error:", "Blocked:", "Failed to fetch", "Failed to resolve", "No query provided")
 
 
-def _failed(text: str) -> bool:
-    start = text.lstrip()[:200]
-    if start.startswith(("Error:", "Error ", "Traceback (most recent")):
-        return True
-    codes = _EXIT.findall(text[:300] + text[-300:])
-    return bool(codes) and codes[-1] != "0"
+def _failed(tool: str, text: str) -> bool:
+    text = text.lstrip()
+    return bool(_RUN_FAILED.search(text)) if tool in _RUN_TOOLS else text.startswith(_FAILED)
 
 
 def picture_name(data: str) -> str:
