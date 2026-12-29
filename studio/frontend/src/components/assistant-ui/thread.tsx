@@ -337,7 +337,7 @@ import {
   providerModelSupportsStudioTools,
   remoteToolsRefusalConnection,
 } from "@/features/chat/external-providers";
-import { toolStatusKind, toolStatusLabel } from "@/features/chat/utils/tool-status";
+import { toolStatusInWords, toolStatusKind } from "@/features/chat/utils/tool-status";
 import {
   formatPrefillDetails,
   formatPrefillTimeLeft,
@@ -7302,7 +7302,7 @@ const ToolStatusDisplay: FC = () => {
   const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
   const kind = toolStatusKind(toolStatus);
   // What it is about stands with its buttons in the chat.
-  const label = kind === "approval" ? t("shell.navigation.chatAwaitingApproval") : toolStatusLabel(toolStatus);
+  const label = kind === "approval" ? t("shell.navigation.chatAwaitingApproval") : toolStatusInWords(toolStatus, (key, values) => t(`chatExtras.activity.${key}` as TranslationKey, values));
   return (
     <div
       data-slot="composer-tool-status"

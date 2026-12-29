@@ -6,6 +6,7 @@ import test from "node:test";
 
 import {
   NUDGE_TOOL_CALLS_STATUS,
+  toolStatusInWords,
   toolStatusKind,
   toolStatusLabel,
 } from "../src/features/chat/utils/tool-status.ts";
@@ -125,6 +126,24 @@ test("media generation and browser typing labels omit argument previews", () => 
     "Generating video",
   );
   assert.equal(toolStatusLabel("Typing: Text being entered on the page"), "Typing");
+});
+
+test("what runs is said with the app's own words", () => {
+  const said = (status: string) => toolStatusInWords(status, (key, values) => [key, values?.subject].filter(Boolean).join(" "));
+  assert.equal(said("Running: git status"), "starting.terminal");
+  assert.equal(said("Running command..."), "starting.terminal");
+  assert.equal(said("Running Python: print(1)"), "python.running");
+  assert.equal(said("Editing: chart.py"), "edit.running chart.py");
+  assert.equal(said("Editing file..."), "starting.edit");
+  assert.equal(said("Searching: red square"), "search.running red square");
+  assert.equal(said("Searching: "), "starting.search");
+  assert.equal(said("Reading: example.org"), "read.running example.org");
+  assert.equal(said("Viewing image: out\\shots/page.png"), "look.running page.png");
+  assert.equal(said("Calling: Media · generate_image"), "starting.image");
+  // Nothing of its own: as the server says it.
+  assert.equal(said("Calling: Weather · get_forecast"), "Get forecast");
+  assert.equal(said("Scrolling down"), "Scrolling down");
+  assert.equal(said("Running another tool"), "Running another tool");
 });
 
 test("other status descriptions keep their details", () => {
