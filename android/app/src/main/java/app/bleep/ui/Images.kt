@@ -472,7 +472,7 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
                 WideButton("Use an API key", { app.stage.open { AddKeySheet(app, it, pictures = true) } }, Modifier.padding(top = 8.dp))
             }
             else Column(Modifier.padding(top = 22.dp).widthIn(max = 420.dp).fillMaxWidth().clip(Box14), Arrangement.spacedBy(2.dp)) {
-                IDEAS.forEach { idea -> Line(idea, value = "", onClick = { app.draft(Tabs.IMAGES) { it.copy(text = idea) }; frame.write++ }) }
+                IDEAS.forEach { idea -> Line(idea, value = "", onClick = { app.draft(Tabs.IMAGES) { it.copy(text = idea) }; frame.write() }) }
             }
         }
     }
@@ -565,7 +565,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                     app.set { it.copy(shape = nearest(one.ratio).name) }
                     app.draft(Tabs.IMAGES) { Draft(text = one.words) }
                     app.stage.closeAll()
-                    frame.write++
+                    frame.write()
                 }
                 Act(Icons.Images, "Edit picture", true, Modifier.weight(1f)) {
                     app.act {
@@ -573,7 +573,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                         app.draft(Tabs.IMAGES) { Draft(text = "", pictures = listOf(start)) }
                         layer.close()
                         app.stage.clear()
-                        frame.write++
+                        frame.write()
                     }
                 }
                 Act(Icons.Bin, "Delete", !one.far || remote?.mayAll == true, Modifier.weight(1f)) {
@@ -610,8 +610,7 @@ fun ImageBox(app: Hub) {
     LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { now -> app.draft(key, typed = true) { if (it.text == now) it else it.copy(text = now) } } }
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    val seen = remember { frame.write }
-    LaunchedEffect(frame.write) { if (frame.write > seen) runCatching { focus.requestFocus() } }
+    LaunchedEffect(frame.wishes) { if (frame.mayWrite()) runCatching { focus.requestFocus() } }
     val by = painterNow(app)
     val shape = Shape.of(settings.shape)
     val from = draft.pictures.lastOrNull()

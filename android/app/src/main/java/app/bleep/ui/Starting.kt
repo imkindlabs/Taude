@@ -76,7 +76,7 @@ fun CodeStart(app: Hub, place: Place, project: Project) {
             (if (empty == true) EMPTY else FULL).forEach { one ->
                 Line(one.says, icon = one.icon, enabled = empty != null, onClick = {
                     app.draft(app.draftKey(place)) { it.copy(text = one.text) }
-                    frame.write++
+                    frame.write()
                 }, end = {})
             }
         }
@@ -123,7 +123,7 @@ fun NewProjectSheet(app: Hub, layer: Layer) {
             app.set { it.copy(project = made.id) }
             app.stage.say("It is in ${made.folder}")
             layer.close()
-            if (app.places.value.now == Place(Tabs.CODE)) frame.write++
+            if (app.places.value.now == Place(Tabs.CODE)) frame.write()
         }, { problem = it }) { busy = false }
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

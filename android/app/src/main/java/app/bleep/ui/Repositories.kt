@@ -323,7 +323,7 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
                 app.go(Place(Tabs.CODE))
                 app.stage.say("${made.name.ifBlank { short }} is on $name")
                 // What it should work on there comes next.
-                frame.write++
+                frame.write()
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {

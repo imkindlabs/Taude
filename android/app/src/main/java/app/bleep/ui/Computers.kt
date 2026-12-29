@@ -205,8 +205,10 @@ fun ComputerPage(app: Hub) {
                 now.disk?.let { Gauge("Disk", it.total - it.free, it.total, "%.0f GB free".format(it.free)) }
             }
         }
+        // What ran there when it was last seen says nothing about now.
+        val known = Modifier.dim(reach == Reach.HERE, 0.5f)
         val here = models.models.filter { it.from == null }
-        if (here.isNotEmpty()) Group(title = "Models on it", note = if (source.mayAll) null else "This phone may not start models. You can allow it on the computer, in Settings, Linked devices.") {
+        if (here.isNotEmpty()) Group(known, title = "Models on it", note = if (source.mayAll) null else "This phone may not start models. You can allow it on the computer, in Settings, Linked devices.") {
             here.forEach { model ->
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
@@ -215,8 +217,8 @@ fun ComputerPage(app: Hub) {
             }
         }
         val (near, far) = models.models.filter { it.from != null }.partition { it.near }
-        ConnectionList("Your own servers", near)
-        if (source.way == null) ConnectionList("Connected with an API key", far) else {
+        ConnectionList("Your own servers", near, known)
+        if (source.way == null) ConnectionList("Connected with an API key", far, known) else {
             CloudKeys(app, source, far, enabled = reach == Reach.HERE)
             Group(title = "Your repositories") { GitHubLine(app, source, enabled = reach == Reach.HERE) }
         }
@@ -243,9 +245,9 @@ private fun AgeNote(computer: String, age: Age, update: (() -> Unit)?) {
 }
 
 @Composable
-private fun ConnectionList(title: String, models: List<Model>) {
+private fun ConnectionList(title: String, models: List<Model>, modifier: Modifier) {
     if (models.isEmpty()) return
-    Group(title = title) {
+    Group(modifier, title = title) {
         models.groupBy { it.from.orEmpty() }.forEach { (name, all) ->
             Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }, end = {
                 when (all.first().state) {

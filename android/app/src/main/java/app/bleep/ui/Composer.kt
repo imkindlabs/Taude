@@ -359,7 +359,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { now -> app.draft(key, typed = true) { if (it.text == now) it else it.copy(text = now) } } }
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    LaunchedEffect(frame.write) { if (frame.write > 0) runCatching { focus.requestFocus() } }
+    LaunchedEffect(frame.wishes) { if (frame.mayWrite()) runCatching { focus.requestFocus() } }
 
     val open = place.kind == Place.CHAT
     val outgoing by app.outgoing.collectAsStateWithLifecycle()
@@ -792,7 +792,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                 layer.close()
                 app.stage.open { SkillsSheet(app, it, project) { name ->
                     app.draft(key) { draft -> draft.copy(text = withSkill(draft.text, name)) }
-                    app.scope.launch { app.stage.clear(); frame.write++ }
+                    app.scope.launch { app.stage.clear(); frame.write() }
                 } }
             }, Icons.Book)
             WindowRow("Search the web", {

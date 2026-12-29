@@ -243,7 +243,7 @@ fun FileFoot(app: Hub, layer: Layer, one: Wanted, text: String? = null, fetch: s
                     app.stage.closeAll()
                     if (to != now) app.go(to)
                     app.stage.clear()
-                    frame.write++
+                    frame.write()
                 }
             }
             // Not where one already is.

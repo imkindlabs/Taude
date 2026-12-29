@@ -170,7 +170,6 @@ class Hub(val app: Application) {
     /** What this phone can do without a computer. */
     val phone by lazy { Phone(app, files, scope) { inFront.value } }
 
-    /** The chats that live on this phone. */
     /** The pictures made with a key of this phone's own. */
     val album by lazy {
         Album(files, File(app.noBackupFilesDir, "made"), scope, { key, wish ->
@@ -182,6 +181,7 @@ class Hub(val app: Application) {
             if (size.outWidth > 0 && size.outHeight > 0) size.outWidth to size.outHeight else null
         }
     }
+    /** The chats that live on this phone. */
     val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, { settings.value.told }, { phone.web }, scope)
 
     /** All chats in one list: those of the computer in use and those of this phone. */
@@ -322,7 +322,13 @@ class Hub(val app: Application) {
         withContext(Dispatchers.Main) {
             forgetSites()
             aside.remove(computer.id)
-            if (inUse) walked.update { it.leave() }
+            if (inUse) {
+                // On with the one that was there last, not with one that may be gone for months.
+                val next = savedComputers.value.filter { it.id != computer.id }.maxByOrNull { it.seenAt }
+                val left = walked.value.leave()
+                walked.value = next?.let { aside.remove(it.id) }?.go(left.now) ?: left
+                if (next != null) set { it.copy(source = next.id) }
+            }
         }
         synchronized(remotes) { remotes.remove(computer.id) }
         savedComputers.update { all -> all.filter { it.id != computer.id } }

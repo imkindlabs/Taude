@@ -3,6 +3,7 @@
 
 package app.bleep.ui
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
@@ -166,8 +167,19 @@ class Frame {
     /** How much of a page's end lies under the box and the bar. */
     var covered by mutableIntStateOf(0)
 
-    /** Asks the message box for the keyboard. */
-    var write by mutableIntStateOf(0)
+    /** Goes up with every wish to write. */
+    var wishes by mutableIntStateOf(0)
+        private set
+    private var wishedAt = 0L
+
+    /** Asks the message box for the keyboard. Its page may still be on the way there. */
+    fun write() {
+        wishedAt = SystemClock.uptimeMillis()
+        wishes++
+    }
+
+    /** Whether the box that asks this is meant. A page opened later is not, and only one box takes it. */
+    fun mayWrite(): Boolean = (SystemClock.uptimeMillis() - wishedAt < 1_500).also { wishedAt = 0 }
 }
 
 /** The large name over a page. [shrunk] is 0 in full, and 1 when it went into the header because the page was moved up. */
@@ -964,7 +976,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     val near by remember(tabs.size) { derivedStateOf { box.value.roundToInt().coerceIn(tabs.indices) } }
     val choose by rememberUpdatedState { i: Int ->
         val tab = tabs[i]
-        if (tab == place.tab && place.kind == Place.START) frame.write++ else app.openTab(tab)
+        if (tab == place.tab && place.kind == Place.START) frame.write() else app.openTab(tab)
     }
     Box(
         Modifier.offset { IntOffset((box.value * slot + (slot - 68.dp.toPx()) / 2).roundToInt(), 0) }
