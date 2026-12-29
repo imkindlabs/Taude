@@ -646,7 +646,7 @@ class _AnthropicThinkingSpec(NamedTuple):
     prefixes: tuple[str, ...]
     kind: Literal["adaptive", "manual"]
     efforts: tuple[str, ...]
-    # off must be explicit; Fable/Mythos 5 and Opus 5.5 reject it; Sonnet 5.5 uses `between_tools`.
+    # off must be explicit; Fable/Mythos 5, Opus from 5.5 and Sonnet from 5.6 reject it; Sonnet 5.5 uses `between_tools`.
     thinking_default_on: bool = False
     can_disable: bool = True
     disable_type: str = "disabled"
@@ -666,6 +666,12 @@ _ANTHROPIC_THINKING_SPECS = (
         efforts = ("none", "low", "medium", "high", "xhigh", "max"),
         thinking_default_on = True,
         disable_type = "between_tools",
+    ),
+    _AnthropicThinkingSpec(
+        prefixes = ("claude-haiku-5-5",),
+        kind = "adaptive",
+        efforts = ("none", "low", "medium", "high", "xhigh", "max"),
+        thinking_default_on = True,
     ),
     _AnthropicThinkingSpec(
         prefixes = ("claude-opus-5", "claude-sonnet-5"),
@@ -702,6 +708,16 @@ _ANTHROPIC_THINKING_SPECS = (
         efforts = ("none", "low", "medium", "high"),
     ),
 )
+# Newer than this table: leaving thinking alone is always accepted, turning it off mostly is not.
+_ANTHROPIC_THINKING_NEWER = _ANTHROPIC_THINKING_SPECS[0]
+
+
+def _anthropic_version(model: str) -> Optional[tuple[str, int, int]]:
+    """family, major and minor number of a Claude id: ("opus", 5, 6)."""
+    match = _ANTHROPIC_MODEL_VERSION.match(model.strip().lower())
+    if match is None:
+        return None
+    return match.group("family"), int(match.group("major")), int(match.group("minor") or 0)
 
 
 def _anthropic_spec_prefix_matches(model_lc: str, prefix: str) -> bool:
@@ -722,6 +738,9 @@ def _anthropic_spec_prefix_matches(model_lc: str, prefix: str) -> bool:
 def _anthropic_thinking_spec(model: str) -> Optional[_AnthropicThinkingSpec]:
     # Normalized like version helpers, else capitalized ids fall through to no thinking field.
     model_lc = model.strip().lower()
+    version = _anthropic_version(model_lc)
+    if version and version[1:] > (5, 5):
+        return _ANTHROPIC_THINKING_NEWER
     for spec in _ANTHROPIC_THINKING_SPECS:
         if any(_anthropic_spec_prefix_matches(model_lc, p) for p in spec.prefixes):
             return spec
@@ -730,17 +749,21 @@ def _anthropic_thinking_spec(model: str) -> Optional[_AnthropicThinkingSpec]:
 
 # A Claude id the spec table does not list yet takes adaptive thinking only when it is numbered after 4.6.
 def _anthropic_model_newer_than_specs(model: str) -> bool:
-    match = _ANTHROPIC_MODEL_VERSION.match(model.strip().lower())
-    if match is None:
-        return False
-    major, minor = int(match.group("major")), int(match.group("minor") or 0)
-    return major >= 5 or (major == 4 and minor >= 6)
+    version = _anthropic_version(model)
+    return version is not None and version[1:] >= (4, 6)
+
+
+def _anthropic_binds_thinking(model: str) -> bool:
+    """Whether the model refuses its own signed thinking once anything sent before it has changed."""
+    version = _anthropic_version(model)
+    return version is not None and version[1:] >= (5, 1)
 
 
 # Tool versions are date-pinned per model family; pick the newest the model accepts.
 _ANTHROPIC_5_PREFIXES = (
     "claude-opus-5",
     "claude-sonnet-5",
+    "claude-haiku-5",
     "claude-fable-5",
     "claude-mythos-5",
     "claude-opus-4-8",
@@ -794,12 +817,13 @@ _ANTHROPIC_COMPACTION_PREFIXES = _ANTHROPIC_5_PREFIXES + (
 _ANTHROPIC_COMPACTION_BETA = "compact-2026-01-12"
 
 
-# Anthropic fast mode is limited to Opus 5/4.8; Opus 4.7 rejects speed, 4.6 reports standard, and Priority conflicts.
+# The Claude models with a fast mode; every other one refuses `speed`. Only Opus 5 still wants the beta flag.
 _ANTHROPIC_FAST_MODE_BETA = "fast-mode-2026-02-01"
-_ANTHROPIC_FAST_MODE_PREFIXES = (
-    "claude-opus-5",
-    "claude-opus-4-8",
-)
+_ANTHROPIC_FAST_MODE_VERSIONS = (("opus", 5, 0), ("opus", 5, 5), ("fable", 5, 2), ("mythos", 5, 2))
+
+# Lets a request say that thinking whose conversation has changed is to be left out instead of refused.
+_ANTHROPIC_THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
+_ANTHROPIC_THOUGHTS = ("thinking", "redacted_thinking")
 
 
 def _anthropic_supports_compaction(model: str) -> bool:
@@ -807,8 +831,7 @@ def _anthropic_supports_compaction(model: str) -> bool:
 
 
 def _anthropic_supports_fast_mode(model: str) -> bool:
-    # require a family boundary so IDs such as claude-opus-4-70 do not match.
-    return any(model == p or model.startswith(f"{p}-") for p in _ANTHROPIC_FAST_MODE_PREFIXES)
+    return _anthropic_version(model) in _ANTHROPIC_FAST_MODE_VERSIONS
 
 
 # cap cited_text to bound SSE size; the frontend trims it to 240 characters.
@@ -3755,9 +3778,12 @@ class ExternalProviderClient:
             effort == "none"
             and thinking_spec
             and thinking_spec.thinking_default_on
-            and thinking_spec.can_disable
         ):
-            body["thinking"] = {"type": thinking_spec.disable_type}
+            if thinking_spec.can_disable:
+                body["thinking"] = {"type": thinking_spec.disable_type}
+            else:
+                # The nearest to off that such a model has.
+                body["output_config"] = {"effort": "low"}
         if other_model:
             if top_p is not None:
                 body["top_p"] = top_p
@@ -3796,6 +3822,32 @@ class ExternalProviderClient:
                 # Manual thinking needs max_tokens > thinking.budget_tokens; Anthropic rejects otherwise.
                 if body.get("max_tokens", 0) <= budget_tokens:
                     body["max_tokens"] = budget_tokens + 1024
+
+        # A shortened tool result or another set of tools is enough for Claude to refuse its own earlier thinking.
+        thinking_may_drop = False
+        thought = [
+            message
+            for message in filtered
+            if message["role"] == "assistant"
+            and isinstance(message["content"], list)
+            and any(block.get("type") in _ANTHROPIC_THOUGHTS for block in message["content"])
+        ]
+        if thought and not self._own_messages_server and _anthropic_binds_thinking(model):
+            thinking = body.get("thinking") or {"type": "adaptive"}
+            if thinking["type"] == "adaptive":
+                thinking_may_drop = True
+                body["thinking"] = {
+                    **thinking,
+                    "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+                }
+            else:
+                # Switched off, the request has no such say, and earlier thinking is of no use to it.
+                for message in thought:
+                    message["content"] = [
+                        block
+                        for block in message["content"]
+                        if block.get("type") not in _ANTHROPIC_THOUGHTS
+                    ] or message["content"]
 
         # Structured output lives beside effort under output_config (GA, no beta header):
         # platform.claude.com/docs/en/build-with-claude/structured-outputs.
@@ -3933,7 +3985,7 @@ class ExternalProviderClient:
             if anthropic_code_exec_container_id:
                 body["container"] = anthropic_code_exec_container_id
 
-        # fast mode is limited to Opus 5/4.8 and conflicts with the Priority service tier.
+        # fast mode conflicts with the Priority service tier.
         fast_mode_active = bool(fast_mode) and _anthropic_supports_fast_mode(model)
         if fast_mode_active:
             body["speed"] = "fast"
@@ -3979,8 +4031,14 @@ class ExternalProviderClient:
             beta_parts.append(_ANTHROPIC_CODE_EXECUTION_BETA)
         if compaction_replayed and _ANTHROPIC_COMPACTION_BETA not in beta_parts:
             beta_parts.append(_ANTHROPIC_COMPACTION_BETA)
-        if fast_mode_active and _ANTHROPIC_FAST_MODE_BETA not in beta_parts:
+        if (
+            fast_mode_active
+            and _anthropic_version(model) == ("opus", 5, 0)
+            and _ANTHROPIC_FAST_MODE_BETA not in beta_parts
+        ):
             beta_parts.append(_ANTHROPIC_FAST_MODE_BETA)
+        if thinking_may_drop and _ANTHROPIC_THINKING_BINDING_BETA not in beta_parts:
+            beta_parts.append(_ANTHROPIC_THINKING_BINDING_BETA)
         if beta_parts:
             request_headers["anthropic-beta"] = ",".join(beta_parts)
 

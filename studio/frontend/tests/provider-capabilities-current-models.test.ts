@@ -160,6 +160,18 @@ test("Opus 5.5 cannot turn thinking off, Sonnet 5.5 can", () => {
   assert.equal(sonnet.supportsReasoningOff, true);
 });
 
+test("From 5.6 on only a small Claude can stop thinking", () => {
+  for (const model of ["claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", "claude-opus-6"]) {
+    const caps = getExternalReasoningCapabilities("anthropic", model);
+    assert.equal(caps.supportsReasoning, true, model);
+    assert.equal(caps.supportsReasoningOff, false, model);
+    assert.deepEqual([...caps.reasoningEffortLevels], ["low", "medium", "high", "xhigh", "max"], model);
+  }
+  const haiku = getExternalReasoningCapabilities("anthropic", "claude-haiku-5-5");
+  assert.equal(haiku.supportsReasoningOff, true);
+  assert.ok([...haiku.reasoningEffortLevels].includes("max"));
+});
+
 test("Codex fast mode applies to subscription models only", () => {
   assert.equal(providerSupportsFastMode("openai_codex", "gpt-6-astra"), true);
   assert.equal(providerSupportsFastMode("openai_codex", "gpt-5.4-mini"), false);
@@ -182,12 +194,19 @@ test("Codex fast mode follows the plan catalog when it says", async () => {
   }
 });
 
-test("Anthropic fast mode is offered on Opus 5 / 4.8 only", () => {
-  for (const model of ["claude-opus-5", "claude-opus-4-8-2026-02-01"]) {
+test("Anthropic fast mode is offered only where Claude has one", () => {
+  for (const model of ["claude-opus-5", "claude-opus-5-20260724", "claude-opus-5-5", "claude-fable-5-2"]) {
     assert.equal(providerSupportsFastMode("anthropic", model), true, model);
   }
-  // 4.7 rejects `speed`; 4.6 accepts it without changing response speed
-  for (const model of ["claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-5"]) {
+  // 4.6 accepts `speed` without changing response speed; the others reject it.
+  for (const model of [
+    "claude-opus-5-6",
+    "claude-opus-4-8",
+    "claude-opus-4-7",
+    "claude-opus-4-6",
+    "claude-sonnet-5",
+    "claude-fable-5-1",
+  ]) {
     assert.equal(providerSupportsFastMode("anthropic", model), false, model);
   }
 });

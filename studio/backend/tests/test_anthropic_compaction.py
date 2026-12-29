@@ -658,6 +658,7 @@ def _native_replay(
     monkeypatch,
     model: str,
     native = None,
+    **options,
 ) -> dict:
     captured: dict = {}
 
@@ -696,6 +697,7 @@ def _native_replay(
             temperature = 0.7,
             top_p = 0.95,
             max_tokens = 32,
+            **options,
         ):
             pass
 
@@ -720,6 +722,37 @@ def test_a_replayed_compaction_block_and_its_signed_thinking_stay_byte_exact(mon
     ]
     captured = _native_replay(monkeypatch, "claude-opus-5-5", native = native)
     assert captured["body"]["messages"][1]["content"] == native
+
+
+def test_earlier_thinking_may_be_left_out_once_the_chat_before_it_has_changed(monkeypatch):
+    # Without this say, a shortened tool result or a new set of tools ends in "Invalid signature in thinking block".
+    native = [
+        {"type": "thinking", "thinking": "", "signature": "SIG"},
+        {"type": "text", "text": "answer"},
+    ]
+    captured = _native_replay(monkeypatch, "claude-opus-5-6", native = native)
+    assert captured["body"]["thinking"] == {
+        "type": "adaptive",
+        "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+    }
+    assert "thinking-binding-controls-2026-08-01" in captured["headers"]["anthropic-beta"]
+
+    # An older model checks nothing, and a chat without such blocks has nothing to leave out.
+    older = _native_replay(monkeypatch, "claude-opus-4-8", native = native)
+    assert "thinking" not in older["body"]
+    plain = _native_replay(monkeypatch, "claude-opus-5-6")
+    assert "thinking" not in plain["body"]
+    assert "thinking-binding" not in plain["headers"].get("anthropic-beta", "")
+
+
+def test_with_thinking_off_earlier_thinking_stays_behind(monkeypatch):
+    native = [
+        {"type": "thinking", "thinking": "", "signature": "SIG"},
+        {"type": "text", "text": "answer"},
+    ]
+    captured = _native_replay(monkeypatch, "claude-haiku-5-5", native = native, enable_thinking = False)
+    assert captured["body"]["thinking"] == {"type": "disabled"}
+    assert captured["body"]["messages"][1]["content"] == [native[1]]
 
 
 def test_a_model_without_compaction_is_never_sent_a_native_compaction_block(monkeypatch):

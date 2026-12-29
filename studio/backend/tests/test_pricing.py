@@ -582,33 +582,43 @@ def test_openai_gpt56_family_uses_verified_prices():
         assert _isclose(long["output_usd"], 1000 / 1_000_000.0 * long_out), model
 
 
-def test_sonnet_5_bills_the_launch_rate_until_the_cutover():
-    """Sonnet 5 ships at $2/$10 through 2026-08-31 and $3/$15 from 2026-09-01.
-    Ref: https://platform.claude.com/docs/en/about-claude/pricing"""
-    import datetime
+def test_the_newest_claude_models_are_billed_by_their_own_rates():
+    """Ref: https://platform.claude.com/docs/en/about-claude/pricing"""
+    million = 1_000_000
+    for model, reads, write, read in (
+        ("claude-fable-5-2", 8.0, 40.0, 0.20),
+        ("claude-fable-5-1", 10.0, 50.0, 0.25),
+        ("claude-fable-5", 10.0, 50.0, 1.0),
+        ("claude-opus-5-6", 4.0, 20.0, 0.20),
+        ("claude-opus-5-5", 4.0, 20.0, 0.20),
+        ("claude-opus-5", 5.0, 25.0, 0.50),
+        ("claude-sonnet-5-6", 2.0, 10.0, 0.10),
+        ("claude-sonnet-5-5-20261001", 2.0, 10.0, 0.10),
+        ("claude-sonnet-5", 2.0, 10.0, 0.20),
+    ):
+        usage = {"input_tokens": million, "output_tokens": million, "cache_read_input_tokens": million}
+        out = calculate_cost("anthropic", model, usage)
+        assert _isclose(out["input_usd"], reads), model
+        assert _isclose(out["output_usd"], write), model
+        assert _isclose(out["cache_read_usd"], read), model
 
-    from core.inference.pricing import _launch_prices
 
-    table = ANTHROPIC_PRICING["claude-sonnet-5"]
-    assert table["input_per_mtok"] == 3.0 and table["output_per_mtok"] == 15.0
-
-    launch = _launch_prices("anthropic", "claude-sonnet-5", table, today = datetime.date(2026, 8, 31))
-    assert launch["input_per_mtok"] == 2.0 and launch["output_per_mtok"] == 10.0
-    dated = _launch_prices(
-        "anthropic", "claude-sonnet-5-20260629", table, today = datetime.date(2026, 8, 31)
+def test_haiku_5_5_costs_more_once_a_prompt_is_long():
+    """The whole request moves up above 100K tokens, and what the cache holds counts too."""
+    short = calculate_cost("anthropic", "claude-haiku-5-5", {"input_tokens": 100_000})
+    assert _isclose(short["input_usd"], 0.01)
+    long = calculate_cost(
+        "anthropic",
+        "claude-haiku-5-5",
+        {"input_tokens": 100_000, "output_tokens": 1_000, "cache_read_input_tokens": 100_000},
     )
-    assert dated["input_per_mtok"] == 2.0
-
-    after = _launch_prices("anthropic", "claude-sonnet-5", table, today = datetime.date(2026, 9, 1))
-    assert after == table
-    opus = ANTHROPIC_PRICING["claude-opus-5"]
-    assert (
-        _launch_prices("anthropic", "claude-opus-5", opus, today = datetime.date(2026, 8, 31)) == opus
-    )
+    assert _isclose(long["input_usd"], 0.05)
+    assert _isclose(long["output_usd"], 0.0025)
+    assert _isclose(long["cache_read_usd"], 0.005)
 
 
 def test_fast_mode_multiplier_is_2x_for_the_supported_opus_models():
-    """Fast mode is Opus 5 and Opus 4.8 only, at $10/$50 against the $5/$25 base."""
+    """Twice the base rate: $10/$50 against $5/$25."""
     assert ANTHROPIC_FAST_MODE_MULT == 2.0
     for model in ("claude-opus-5", "claude-opus-4-8"):
         usage = {"input_tokens": 1_000_000, "output_tokens": 1_000_000, "speed": "fast"}

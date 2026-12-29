@@ -1,20 +1,37 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-"""Per-MTok prices; calculate_cost maps usage to USD, cache writes 1.25x (5m) or 2x (1h), reads 0.1x."""
+"""Per-MTok prices; calculate_cost maps usage to USD, cache writes 1.25x (5m) or 2x (1h), reads 0.1x or less."""
 
 from __future__ import annotations
 
-import datetime as _dt
 from typing import Any, Optional
 
 # Per-MTok base USD. Cache multipliers apply to `input_per_mtok` (not absolute prices), per Anthropic docs.
 ANTHROPIC_PRICING: dict[str, dict[str, float]] = {
+    "claude-fable-5-2": {"input_per_mtok": 8.0, "output_per_mtok": 40.0, "cache_read_mult": 0.025},
+    "claude-mythos-5-2": {"input_per_mtok": 8.0, "output_per_mtok": 40.0, "cache_read_mult": 0.025},
+    "claude-fable-5-1": {"input_per_mtok": 10.0, "output_per_mtok": 50.0, "cache_read_mult": 0.025},
+    "claude-mythos-5-1": {
+        "input_per_mtok": 10.0,
+        "output_per_mtok": 50.0,
+        "cache_read_mult": 0.025,
+    },
     "claude-fable-5": {"input_per_mtok": 10.0, "output_per_mtok": 50.0},
     "claude-mythos-5": {"input_per_mtok": 10.0, "output_per_mtok": 50.0},
+    "claude-opus-5-6": {"input_per_mtok": 4.0, "output_per_mtok": 20.0, "cache_read_mult": 0.05},
+    "claude-opus-5-5": {"input_per_mtok": 4.0, "output_per_mtok": 20.0, "cache_read_mult": 0.05},
     "claude-opus-5": {"input_per_mtok": 5.0, "output_per_mtok": 25.0},
-    # Standard rate; the launch rate below applies until 2026-09-01.
-    "claude-sonnet-5": {"input_per_mtok": 3.0, "output_per_mtok": 15.0},
+    "claude-sonnet-5-6": {"input_per_mtok": 2.0, "output_per_mtok": 10.0, "cache_read_mult": 0.05},
+    "claude-sonnet-5-5": {"input_per_mtok": 2.0, "output_per_mtok": 10.0, "cache_read_mult": 0.05},
+    "claude-sonnet-5": {"input_per_mtok": 2.0, "output_per_mtok": 10.0},
+    "claude-haiku-5-5": {
+        "input_per_mtok": 0.10,
+        "output_per_mtok": 0.50,
+        "long_context_threshold": 100_000,
+        "long_context_input_per_mtok": 0.50,
+        "long_context_output_per_mtok": 2.50,
+    },
     "claude-opus-4-8": {"input_per_mtok": 5.0, "output_per_mtok": 25.0},
     "claude-opus-4-7": {"input_per_mtok": 5.0, "output_per_mtok": 25.0},
     "claude-opus-4-6": {"input_per_mtok": 5.0, "output_per_mtok": 25.0},
@@ -83,7 +100,7 @@ OPENAI_PRICING: dict[str, dict[str, float]] = {
 ANTHROPIC_CACHE_5M_WRITE_MULT = 1.25
 ANTHROPIC_CACHE_1H_WRITE_MULT = 2.0
 ANTHROPIC_CACHE_READ_MULT = 0.1
-# Fast mode: Opus 5 / 4.8 only, 2x input + output. Opus 4.6 bills standard.
+# Fast mode: 2x input + output on every model that has it. Opus 4.6 bills standard.
 ANTHROPIC_FAST_MODE_MULT = 2.0
 ANTHROPIC_FAST_MODE_MULT_BY_MODEL = {
     "claude-opus-5": 2.0,
@@ -100,31 +117,6 @@ ANTHROPIC_CODE_EXEC_USD_PER_HOUR = 0.05
 # OpenAI container bills per memory tier; report the 1g default ($0.09/hr) since the tier isn't surfaced to the ledger.
 OPENAI_WEB_SEARCH_USD_PER_1K = 10.0
 OPENAI_CONTAINER_USD_PER_HOUR = 0.09  # 1g default tier
-
-
-# Sonnet 5 launch rate $2/$10 through 2026-08-31; standard $3/$15 would bill 50 percent high early. Delete the entry after the cutover.
-_LAUNCH_PRICING: dict[str, tuple[_dt.date, dict[str, float]]] = {
-    "claude-sonnet-5": (
-        _dt.date(2026, 9, 1),
-        {"input_per_mtok": 2.0, "output_per_mtok": 10.0},
-    ),
-}
-
-
-def _launch_prices(
-    provider: str,
-    model: str,
-    prices: dict[str, float],
-    today: Optional[_dt.date] = None,
-) -> dict[str, float]:
-    if provider != "anthropic":
-        return prices
-    for key, (ends, launch) in _LAUNCH_PRICING.items():
-        if model != key and not model.startswith(f"{key}-"):
-            continue
-        if (today or _dt.date.today()) < ends:
-            return {**prices, **launch}
-    return prices
 
 
 def _lookup(provider: str, model: str) -> Optional[dict[str, float]]:
@@ -149,8 +141,6 @@ def _lookup(provider: str, model: str) -> Optional[dict[str, float]]:
 def calculate_cost(provider: str, model: str, usage: dict[str, Any]) -> dict[str, float]:
     """Unknown model gives ``priced`` False and zero USD, while token counts are still reported."""
     prices = _lookup(provider, model)
-    if prices:
-        prices = _launch_prices(provider, model, prices)
     out: dict[str, float] = {
         "input_usd": 0.0,
         "output_usd": 0.0,
@@ -248,7 +238,8 @@ def calculate_cost(provider: str, model: str, usage: dict[str, Any]) -> dict[str
         out["cache_write_usd"] = (cc_5m / 1_000_000.0) * base * ANTHROPIC_CACHE_5M_WRITE_MULT + (
             cc_1h / 1_000_000.0
         ) * base * ANTHROPIC_CACHE_1H_WRITE_MULT
-        out["cache_read_usd"] = (cache_read / 1_000_000.0) * base * ANTHROPIC_CACHE_READ_MULT
+        read_mult = prices.get("cache_read_mult", ANTHROPIC_CACHE_READ_MULT)
+        out["cache_read_usd"] = (cache_read / 1_000_000.0) * base * read_mult
         srv = usage.get("server_tool_use") or {}
         if isinstance(srv, dict):
             web_searches = int(srv.get("web_search_requests") or 0)
@@ -288,11 +279,7 @@ def pricing_snapshot() -> dict[str, Any]:
     """Whole pricing table for the /api/providers/pricing endpoint."""
     return {
         "anthropic": {
-            # Same launch-rate overlay calculate_cost bills on, so the /api/providers/pricing table matches the ledger.
-            "models": {
-                model: _launch_prices("anthropic", model, prices)
-                for model, prices in ANTHROPIC_PRICING.items()
-            },
+            "models": dict(ANTHROPIC_PRICING),
             "cache_5m_write_mult": ANTHROPIC_CACHE_5M_WRITE_MULT,
             "cache_1h_write_mult": ANTHROPIC_CACHE_1H_WRITE_MULT,
             "cache_read_mult": ANTHROPIC_CACHE_READ_MULT,

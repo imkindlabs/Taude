@@ -199,6 +199,7 @@ const EXTERNAL_MAX_OUTPUT_TOKENS_BY_MODEL: Array<{
     prefixes: [
       "claude-opus-5",
       "claude-sonnet-5",
+      "claude-haiku-5",
       "claude-fable-5",
       "claude-mythos-5",
       "claude-opus-4-8",
@@ -503,11 +504,24 @@ export function providerSupportsBuiltinWebFetch(
   return providerType === "anthropic";
 }
 
-/** Opus 5 / 4.8 only: 4.7 errors on `speed`, 4.6 accepts it but runs at standard speed. */
-const ANTHROPIC_FAST_MODE_MODEL_PREFIXES = [
-  "claude-opus-5",
-  "claude-opus-4-8",
-] as const;
+/** The Claude models with a fast mode; every other one refuses `speed`.
+ *  Mirrors `_ANTHROPIC_FAST_MODE_VERSIONS` in external_provider.py. */
+const ANTHROPIC_FAST_MODE_MODELS = ["opus-5.0", "opus-5.5", "fable-5.2", "mythos-5.2"];
+
+/** Family and number of a Claude id: "claude-opus-5-6" is opus 5.6. A date is not a number. */
+function anthropicVersion(
+  modelId: string,
+): { family: string; major: number; minor: number } | null {
+  const match = /^claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:[-.]|$)/.exec(
+    modelId.trim().toLowerCase(),
+  );
+  if (!match) return null;
+  return {
+    family: match[1]!,
+    major: Number(match[2]),
+    minor: Number(match[3] ?? 0),
+  };
+}
 
 export function providerSupportsFastMode(
   providerType: string | null | undefined,
@@ -520,15 +534,19 @@ export function providerSupportsFastMode(
     return /^gpt-\d/.test(modelId) && !/-(mini|nano|spark)(-|$)/.test(modelId);
   }
   if (providerType !== "anthropic") return false;
-  // Family boundary required so ids like "claude-opus-4-70" do not match.
-  return ANTHROPIC_FAST_MODE_MODEL_PREFIXES.some(
-    (prefix) => modelId === prefix || modelId.startsWith(`${prefix}-`),
+  const version = anthropicVersion(modelId);
+  return (
+    version !== null &&
+    ANTHROPIC_FAST_MODE_MODELS.includes(
+      `${version.family}-${version.major}.${version.minor}`,
+    )
   );
 }
 
 const ANTHROPIC_CODE_EXECUTION_MODEL_PREFIXES = [
   "claude-opus-5",
   "claude-sonnet-5",
+  "claude-haiku-5",
   "claude-fable-5",
   "claude-mythos-5",
   "claude-opus-4-8",
@@ -964,17 +982,22 @@ const NO_REASONING_CAPS: ReasoningCaps = {
   reasoningEffortLevels: DEFAULT_EFFORT_LEVELS,
 };
 
+// Fable, Mythos 5, Opus from 5.5 and Sonnet from 5.6 return 400 for disabled thinking; no off switch.
+const ANTHROPIC_ALWAYS_THINKS = {
+  supportsOff: false,
+  levels: ["low", "medium", "high", "xhigh", "max"],
+} as const;
+
 const ANTHROPIC_REASONING_MODELS = [
   {
-    // Fable, Mythos 5, and Opus 5.5 return 400 for disabled thinking; no off switch.
     prefixes: ["claude-fable-5", "claude-mythos-5", "claude-opus-5-5"],
-    supportsOff: false,
-    levels: ["low", "medium", "high", "xhigh", "max"],
+    ...ANTHROPIC_ALWAYS_THINKS,
   },
   {
     prefixes: [
       "claude-opus-5",
       "claude-sonnet-5",
+      "claude-haiku-5-5",
       "claude-opus-4-8",
       "claude-opus-4-7",
     ],
@@ -1023,9 +1046,16 @@ function matchesModelPrefix(
 
 function resolveAnthropicReasoningEffortCapabilities(modelId: string): ReasoningCaps {
   const normalized = modelId.trim().toLowerCase();
-  const matched = ANTHROPIC_REASONING_MODELS.find((entry) =>
-    matchesModelPrefix(normalized, entry.prefixes),
-  );
+  const version = anthropicVersion(normalized);
+  // Newer than the list above counts as always thinking, the same as on the server.
+  const newer =
+    version !== null &&
+    (version.major > 5 || (version.major === 5 && version.minor > 5));
+  const matched = newer
+    ? ANTHROPIC_ALWAYS_THINKS
+    : ANTHROPIC_REASONING_MODELS.find((entry) =>
+        matchesModelPrefix(normalized, entry.prefixes),
+      );
   if (matched) {
     return {
       supportsReasoning: true,

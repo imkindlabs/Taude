@@ -495,9 +495,29 @@ def test_thinking_off_on_sonnet_5_5_sends_between_tools(monkeypatch, off):
 
 
 @pytest.mark.parametrize("off", ({"enable_thinking": False}, {"reasoning_effort": "none"}))
-def test_thinking_off_omits_disable_on_opus_5_5(monkeypatch, off):
-    body = _capture_body(monkeypatch, model = "claude-opus-5-5", **off)
+@pytest.mark.parametrize(
+    "model",
+    ("claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", "claude-opus-6"),
+)
+def test_a_model_that_always_thinks_is_asked_to_think_little(monkeypatch, model, off):
+    """They refuse any request to stop thinking, and so may one that is not out yet."""
+    body = _capture_body(monkeypatch, model = model, **off)
     assert "thinking" not in body
+    assert body["output_config"] == {"effort": "low"}
+
+
+@pytest.mark.parametrize("off", ({"enable_thinking": False}, {"reasoning_effort": "none"}))
+def test_haiku_5_5_can_still_stop_thinking(monkeypatch, off):
+    body = _capture_body(monkeypatch, model = "claude-haiku-5-5", **off)
+    assert body["thinking"] == {"type": "disabled"}
+    assert "output_config" not in body
+
+
+@pytest.mark.parametrize("model", ("claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"))
+def test_the_newest_models_get_adaptive_thinking_and_effort(monkeypatch, model):
+    body = _capture_body(monkeypatch, model = model, enable_thinking = True, reasoning_effort = "max")
+    assert body["thinking"] == {"type": "adaptive", "display": "summarized"}
+    assert body["output_config"] == {"effort": "max"}
 
 
 @pytest.mark.parametrize(
@@ -505,7 +525,9 @@ def test_thinking_off_omits_disable_on_opus_5_5(monkeypatch, off):
     (
         ("claude-opus-5", "web_search_20260209", "code_execution_20260120", True, True),
         ("claude-sonnet-5", "web_search_20260209", "code_execution_20260120", True, False),
-        ("claude-opus-4-8", "web_search_20260209", "code_execution_20260120", True, True),
+        ("claude-opus-5-6", "web_search_20260209", "code_execution_20260120", True, False),
+        ("claude-haiku-5-5", "web_search_20260209", "code_execution_20260120", True, False),
+        ("claude-opus-4-8", "web_search_20260209", "code_execution_20260120", True, False),
         ("claude-opus-4-7", "web_search_20260209", "code_execution_20260120", True, False),
         ("claude-opus-4-5", "web_search_20250305", "code_execution_20260120", False, False),
     ),

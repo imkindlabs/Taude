@@ -8,6 +8,7 @@ import json
 import re
 
 import httpx
+import pytest
 
 from core.inference import external_provider as ep_mod
 from core.inference.external_provider import ExternalProviderClient
@@ -105,9 +106,8 @@ def _capture(
     return captured, out_lines
 
 
-def test_fast_mode_attaches_on_dated_opus_4_8_snapshot(monkeypatch):
-    """Dated snapshot ``claude-opus-4-8-2026-02-01`` must match the prefix."""
-    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-4-8-2026-02-01")
+def test_fast_mode_attaches_on_a_dated_snapshot(monkeypatch):
+    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-5-20260724")
     assert cap["body"].get("speed") == "fast", cap["body"]
     assert "fast-mode-2026-02-01" in cap["headers"].get("anthropic-beta", "")
 
@@ -119,10 +119,18 @@ def test_fast_mode_dropped_on_dated_opus_4_6_snapshot(monkeypatch):
     assert "fast-mode-2026-02-01" not in cap["headers"].get("anthropic-beta", "")
 
 
-def test_fast_mode_attaches_on_opus_4_8(monkeypatch):
-    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-4-8")
+@pytest.mark.parametrize("model", ("claude-opus-5-5", "claude-fable-5-2"))
+def test_fast_mode_of_the_newer_models_needs_no_beta_flag(monkeypatch, model):
+    cap, _ = _capture(monkeypatch, fast_mode = True, model = model)
     assert cap["body"].get("speed") == "fast", cap["body"]
-    assert "fast-mode-2026-02-01" in cap["headers"].get("anthropic-beta", "")
+    assert "fast-mode" not in cap["headers"].get("anthropic-beta", "")
+
+
+@pytest.mark.parametrize("model", ("claude-opus-5-6", "claude-opus-4-8", "claude-fable-5-1"))
+def test_fast_mode_is_dropped_where_claude_has_none(monkeypatch, model):
+    """These refuse a request that carries `speed`."""
+    cap, _ = _capture(monkeypatch, fast_mode = True, model = model)
+    assert "speed" not in cap["body"], cap["body"]
 
 
 def test_fast_mode_attaches_on_opus_5(monkeypatch):
@@ -160,7 +168,7 @@ def test_fast_mode_merges_with_code_execution_beta(monkeypatch):
     cap, _ = _capture(
         monkeypatch,
         fast_mode = True,
-        model = "claude-opus-4-8",
+        model = "claude-opus-5",
         enabled_tools = ["code_execution"],
     )
     parts = _beta_parts(cap["headers"])
@@ -171,7 +179,7 @@ def test_fast_mode_merges_with_code_execution_beta(monkeypatch):
 
 def test_fast_mode_beta_value_is_pinned(monkeypatch):
     """Pin the exact beta tag ``fast-mode-2026-02-01`` from the docs."""
-    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-4-8")
+    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-5")
     parts = _beta_parts(cap["headers"])
     assert "fast-mode-2026-02-01" in parts, parts
     assert not any(p.startswith("fastmode-") for p in parts), parts
@@ -309,18 +317,9 @@ def test_refusal_tool_event_chunk_shape(monkeypatch):
     assert choice["finish_reason"] is None, refusal_chunk
 
 
-def test_fast_mode_prefix_tuple_matches_capability_doc(monkeypatch):
-    """Prefix tuple must match the two families in the upstream fast-mode docs."""
-    from core.inference.external_provider import _ANTHROPIC_FAST_MODE_PREFIXES
-    assert set(_ANTHROPIC_FAST_MODE_PREFIXES) == {
-        "claude-opus-5",
-        "claude-opus-4-8",
-    }, _ANTHROPIC_FAST_MODE_PREFIXES
-
-
 def test_fast_mode_speed_field_value_is_literal_fast(monkeypatch):
     """Pin the wire value to the literal string ``"fast"``."""
-    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-4-8")
+    cap, _ = _capture(monkeypatch, fast_mode = True, model = "claude-opus-5")
     assert cap["body"]["speed"] == "fast", cap["body"]
 
 
