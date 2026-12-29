@@ -164,7 +164,9 @@ POST /v1/sandbox/{session_id}/reveal|POST /v1/sandbox/{session_id}/upload|GET /v
 POST /v1/external/openai/containers/create|POST /v1/external/openai/containers/delete|POST /v1/external/openai/containers/list
 GET /p|GET /p/_assets/{asset_path:path}|GET /p/{run}|GET /p/{run}/{checkpoint}|GET /p/{run}/v1/models
 GET /p/{run}/{checkpoint}/v1/models|POST /p/{run}/v1/chat/completions|POST /p/{run}/{checkpoint}/v1/chat/completions
-GET /openapi.json|GET /docs|GET /docs/oauth2-redirect|GET /redoc|GET /recipes|GET /recipes/{rest:path}""".replace("\n", "|").split("|") if entry}
+GET /openapi.json|GET /docs|GET /docs/oauth2-redirect|GET /redoc|GET /recipes|GET /recipes/{rest:path}
+DELETE /far/{computer_id}/{path:path}|GET /far/{computer_id}/{path:path}|PATCH /far/{computer_id}/{path:path}
+POST /far/{computer_id}/{path:path}|PUT /far/{computer_id}/{path:path}""".replace("\n", "|").split("|") if entry}
 
 
 def _app_routes(router, prefix = ""):
