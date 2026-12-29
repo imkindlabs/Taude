@@ -7672,7 +7672,7 @@ export const ja = {
     checking: "確認しています...",
     installPrompt: "Unsloth をインストールするには、「はじめる」をクリックしてください。",
     getStarted: "はじめる",
-    withMedia: "画像・動画・音声を作るためのツールもインストールする（さらに数 GB）",
+    withMedia: "画像・動画・音声ツールもインストールする（数 GB）",
     installLocation: "インストール先:",
     changeLocation: "変更",
     useDefaultLocation: "デフォルトを使用",

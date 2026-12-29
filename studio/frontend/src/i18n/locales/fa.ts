@@ -8104,7 +8104,7 @@ export const fa = {
     checking: "در حال بررسی...",
     installPrompt: "برای نصب Unsloth، روی «شروع کنید» کلیک کنید.",
     getStarted: "شروع کنید",
-    withMedia: "نصب ابزارهای ساخت تصویر، ویدیو و صدا هم (چند گیگابایت بیشتر)",
+    withMedia: "نصب ابزارهای تصویر، ویدیو و صدا هم (چند گیگابایت)",
     installLocation: "محل نصب:",
     changeLocation: "تغییر",
     useDefaultLocation: "استفاده از پیش‌فرض",

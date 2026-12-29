@@ -7857,7 +7857,7 @@ export const th = {
     checking: "กำลังตรวจสอบ...",
     installPrompt: "หากต้องการติดตั้ง Unsloth ให้คลิก “เริ่มต้นใช้งาน”",
     getStarted: "เริ่มต้นใช้งาน",
-    withMedia: "ติดตั้งเครื่องมือสร้างภาพ วิดีโอ และเสียงด้วย (เพิ่มอีกหลาย GB)",
+    withMedia: "ติดตั้งเครื่องมือภาพ วิดีโอ และเสียงด้วย (หลาย GB)",
     installLocation: "ตำแหน่งที่ติดตั้ง:",
     changeLocation: "เปลี่ยน",
     useDefaultLocation: "ใช้ค่าเริ่มต้น",

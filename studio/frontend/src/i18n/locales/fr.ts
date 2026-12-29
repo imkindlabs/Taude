@@ -7833,7 +7833,7 @@ export const fr = {
     checking: "Vérification...",
     installPrompt: "Pour installer Unsloth, cliquez sur Commencer.",
     getStarted: "Commencer",
-    withMedia: "Installer aussi les outils pour créer des images, des vidéos et de l’audio (plusieurs Go de plus)",
+    withMedia: "Installer aussi les outils image, vidéo et audio (plusieurs Go)",
     installLocation: "Emplacement d'installation :",
     changeLocation: "Modifier",
     useDefaultLocation: "Par défaut",

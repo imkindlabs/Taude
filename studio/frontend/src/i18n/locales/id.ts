@@ -8133,7 +8133,7 @@ export const id = {
     checking: "Memeriksa...",
     installPrompt: "Untuk menginstal Unsloth, klik Mulai.",
     getStarted: "Mulai",
-    withMedia: "Instal juga alat untuk membuat gambar, video, dan audio (tambah beberapa GB)",
+    withMedia: "Instal juga alat gambar, video, dan audio (beberapa GB)",
     installLocation: "Lokasi instalasi:",
     changeLocation: "Ubah",
     useDefaultLocation: "Gunakan default",

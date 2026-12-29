@@ -197,7 +197,15 @@ pub struct StudioInstallLocation {
     pub can_change: bool,
 }
 
-fn location_for_home(home: &Path) -> StudioInstallLocation {
+fn location_for_home(home: &Path, asked: Option<PathBuf>) -> StudioInstallLocation {
+    if let Some(root) = asked {
+        return StudioInstallLocation {
+            path: root.to_string_lossy().into_owned(),
+            is_default: false,
+            // A choice made here would not count: the one named for this start goes first.
+            can_change: false,
+        };
+    }
     let chosen = picked_root_for_home(home);
     StudioInstallLocation {
         is_default: chosen.is_none(),
@@ -242,7 +250,10 @@ fn commit_choice(
 
 #[tauri::command]
 pub fn studio_install_location() -> Result<StudioInstallLocation, String> {
-    Ok(location_for_home(&home_dir()?))
+    Ok(location_for_home(
+        &home_dir()?,
+        asked_root(std::env::var_os(ASKED_HOME_ENV)),
+    ))
 }
 
 /// The webview never names a path: the folder comes from the system dialog.
@@ -274,7 +285,7 @@ pub async fn choose_studio_install_location(
     validate_root(&root)?;
     let home = home_dir()?;
     commit_choice(install.inner(), &home, &root)?;
-    Ok(Some(location_for_home(&home)))
+    Ok(Some(location_for_home(&home, None)))
 }
 
 #[tauri::command]
@@ -286,7 +297,7 @@ pub fn reset_studio_install_location(
     ensure_changeable(install.inner())?;
     let home = home_dir()?;
     commit_choice(install.inner(), &home, &default_root_for_home(&home))?;
-    Ok(location_for_home(&home))
+    Ok(location_for_home(&home, None))
 }
 
 #[cfg(test)]
@@ -334,8 +345,12 @@ mod tests {
         );
         assert_eq!(picked_root_for_home(&home), None);
         assert_eq!(chosen_root_for_home(&home), Some(default_root_for_home(&home)));
-        let location = location_for_home(&home);
+        let location = location_for_home(&home, None);
         assert!(location.is_default);
+        // Named for this start: shown as it is, with nothing to change.
+        let asked = location_for_home(&home, Some(home.join("stick")));
+        assert_eq!(asked.path, home.join("stick").to_string_lossy());
+        assert!(!asked.is_default && !asked.can_change);
         fs::remove_dir_all(&home).unwrap();
     }
 

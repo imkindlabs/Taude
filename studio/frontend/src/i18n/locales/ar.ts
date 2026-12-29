@@ -7739,7 +7739,7 @@ export const ar = {
     checking: "جارٍ التحقق...",
     installPrompt: "لتثبيت Unsloth، انقر على ابدأ.",
     getStarted: "ابدأ",
-    withMedia: "تثبيت أدوات إنشاء الصور والفيديو والصوت أيضًا (عدة غيغابايت إضافية)",
+    withMedia: "تثبيت أدوات الصور والفيديو والصوت أيضًا (عدة غيغابايت)",
     installLocation: "موقع التثبيت:",
     changeLocation: "تغيير",
     useDefaultLocation: "استخدام الافتراضي",

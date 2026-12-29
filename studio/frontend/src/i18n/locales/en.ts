@@ -7872,7 +7872,7 @@ export const en = {
     checking: "Checking...",
     installPrompt: "To install Unsloth, click Get Started.",
     getStarted: "Get Started",
-    withMedia: "Also install the tools for making images, video and audio (several GB more)",
+    withMedia: "Also install the image, video and audio tools (several GB)",
     installLocation: "Install location:",
     changeLocation: "Change",
     useDefaultLocation: "Use default",

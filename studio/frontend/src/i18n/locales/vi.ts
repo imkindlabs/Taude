@@ -8132,7 +8132,7 @@ export const vi = {
     checking: "Đang kiểm tra...",
     installPrompt: "Để cài đặt Unsloth, hãy nhấp vào Bắt đầu.",
     getStarted: "Bắt đầu",
-    withMedia: "Cài đặt thêm công cụ tạo hình ảnh, video và âm thanh (thêm vài GB)",
+    withMedia: "Cài đặt thêm công cụ hình ảnh, video và âm thanh (vài GB)",
     installLocation: "Vị trí cài đặt:",
     changeLocation: "Thay đổi",
     useDefaultLocation: "Dùng mặc định",

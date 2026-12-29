@@ -8129,7 +8129,7 @@ export const tr = {
     checking: "Denetleniyor...",
     installPrompt: "Unsloth'u kurmak için Başlayın'a tıklayın.",
     getStarted: "Başlayın",
-    withMedia: "Görsel, video ve ses oluşturma araçlarını da kur (birkaç GB daha)",
+    withMedia: "Görsel, video ve ses araçlarını da kur (birkaç GB)",
     installLocation: "Kurulum konumu:",
     changeLocation: "Değiştir",
     useDefaultLocation: "Varsayılanı kullan",

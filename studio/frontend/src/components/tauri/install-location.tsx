@@ -36,7 +36,7 @@ export default function InstallLocation({ disabled }: { disabled: boolean }) {
     };
   }, []);
 
-  if (!location?.can_change) return null;
+  if (!location) return null;
 
   async function run(command: string) {
     setBusy(true);
@@ -58,26 +58,28 @@ export default function InstallLocation({ disabled }: { disabled: boolean }) {
         {t("desktopStartup.installLocation")}{" "}
         <span className="text-foreground">{location.path}</span>
       </p>
-      <div className="flex items-center gap-3">
-        <Button
-          variant="link"
-          size="xs"
-          disabled={disabled || busy}
-          onClick={() => void run("choose_studio_install_location")}
-        >
-          {t("desktopStartup.changeLocation")}
-        </Button>
-        {!location.is_default && (
+      {location.can_change && (
+        <div className="flex items-center gap-3">
           <Button
             variant="link"
             size="xs"
             disabled={disabled || busy}
-            onClick={() => void run("reset_studio_install_location")}
+            onClick={() => void run("choose_studio_install_location")}
           >
-            {t("desktopStartup.useDefaultLocation")}
+            {t("desktopStartup.changeLocation")}
           </Button>
-        )}
-      </div>
+          {!location.is_default && (
+            <Button
+              variant="link"
+              size="xs"
+              disabled={disabled || busy}
+              onClick={() => void run("reset_studio_install_location")}
+            >
+              {t("desktopStartup.useDefaultLocation")}
+            </Button>
+          )}
+        </div>
+      )}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );

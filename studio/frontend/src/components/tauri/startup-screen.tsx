@@ -176,7 +176,7 @@ function NotInstalledContent({
           />
           <Label
             htmlFor="install-with-media"
-            className="text-ui-12 font-normal text-muted-foreground"
+            className="text-start text-ui-12 font-normal text-muted-foreground"
           >
             {t("desktopStartup.withMedia")}
           </Label>
