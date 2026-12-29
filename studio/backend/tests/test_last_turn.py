@@ -114,6 +114,13 @@ def test_the_user_s_own_words_are_not_offered_again(server, wrote):
     assert last_turn.ask("next", "t1", "They pass.") is None and handler.bodies
 
 
+@pytest.mark.parametrize("reply, offered", [("Run the tests. Then commit.", False), ("Next: fix it or run the tests?", True)])
+def test_the_answer_itself_is_not_offered_as_the_next_message(server, reply, offered):
+    backend, handler = server
+    last_turn.note(backend, "t1", sent())
+    assert bool(last_turn.ask("next", "t1", reply)) is offered and handler.bodies
+
+
 def test_a_model_that_was_put_away_is_not_asked(server):
     backend, handler = server
     last_turn.note(backend, "t1", sent())

@@ -244,7 +244,10 @@ def ask(kind: str, thread_id: str, reply: str, thought: str = "") -> Optional[st
     if kind == "recap":
         return tidy_recap(said)
     guess = tidy(said)
-    return None if guess and _plain(guess) in _asked_before(turn) else guess
+    if not guess or _plain(guess) in _asked_before(turn):
+        return None
+    # A small model may start its own answer over instead of writing for the user.
+    return None if _plain(reply).startswith(_plain(guess)) else guess
 
 
 def _plain(text: str) -> str:
