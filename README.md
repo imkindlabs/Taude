@@ -177,7 +177,7 @@ To build it you need a [JDK 17](https://adoptium.net/temurin/releases/?version=1
 
 The app is `android/app/build/outputs/apk/debug/app-debug.apk`. It needs Android 9 or newer.
 
-That app does everything except run models on the phone itself. For those it needs [llama.cpp](https://github.com/ggml-org/llama.cpp)'s
+That app does everything except run models on the phone itself and set up a cloud machine. For the models it needs [llama.cpp](https://github.com/ggml-org/llama.cpp)'s
 server, which a script downloads and builds. Install the two tools it uses, then run it in Git Bash and build the app again:
 
 ```powershell
@@ -186,6 +186,12 @@ bash engine/build.sh arm64-v8a
 ```
 
 New kinds of models often need a newer llama.cpp. The top of [build.sh](android/engine/build.sh) says how to move on.
+
+For cloud machines the app carries Bleep's own server along. Pack it, in the same folder, and build the app again:
+
+```powershell
+python server/pack.py
+```
 
 ## Roadmap
 
