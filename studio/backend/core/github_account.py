@@ -22,7 +22,7 @@ from typing import Any, Optional
 
 import httpx
 
-from storage import credential_secrets
+from storage import credential_secrets, studio_db
 from utils.account_context import is_owner_context
 
 HOST = "github.com"
@@ -30,6 +30,7 @@ WEB = f"https://{HOST}"
 API = "https://api.github.com"
 SECRET_KIND = "github_account"
 SECRET_SCOPE = "owner"
+MODELS_MAY_SETTING = "github_models_may"
 # An OAuth app's client id is public. Without one, signing in with a code is not offered.
 CLIENT_ID = ""
 CLIENT_ID_ENV = "BLEEP_GITHUB_CLIENT_ID"
@@ -135,7 +136,18 @@ def status() -> dict:
         "cli": cli_path() is not None,
         "code": bool(_client_id()),
         "tokenUrl": NEW_TOKEN_URL,
+        "modelsMay": models_may(),
     }
+
+
+def models_may() -> bool:
+    """The owner's switch for every chat on this computer, whichever window or phone the message came from."""
+    return studio_db.get_app_setting(MODELS_MAY_SETTING, True) is not False
+
+
+def let_models(may: bool) -> dict:
+    studio_db.upsert_app_settings({MODELS_MAY_SETTING: may}, read_back = False)
+    return status()
 
 
 def _message(response: httpx.Response) -> str:

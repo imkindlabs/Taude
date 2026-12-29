@@ -206,11 +206,27 @@ def loaded(monkeypatch, *levels):
     monkeypatch.setattr("core.scheduled_tasks.scheduler._model_is_loaded", lambda _model: True)
 
 
-def asked(one):
+def asked(one, level = "full"):
     thread, message = turns.save_user_message(one)
     return thread, turns.build_payload(
-        one, thread, studio_db.list_chat_messages(thread["id"]), message["id"], timezone = "UTC", level = "full"
+        one, thread, studio_db.list_chat_messages(thread["id"]), message["id"], timezone = "UTC", level = level
     )
+
+
+def test_github_is_for_code_projects_on_a_trusted_phone(monkeypatch, tmp_path):
+    loaded(monkeypatch)
+    about = tmp_path.stat()
+    for id, folder in (("code-1", (str(tmp_path), (about.st_dev, about.st_ino))), ("plain-1", None)):
+        studio_db.upsert_chat_project({"id": id, "name": id, "createdAt": 1, "updatedAt": 1}, working_folder = folder)
+
+    def offered(number, project = "code-1", level = "full"):
+        return "github" in asked(turn(number, projectId = project, search = True), level)[1]["enabled_tools"]
+
+    assert not offered(1)
+    monkeypatch.setattr(turns.github_account, "connected", lambda: True)
+    assert offered(2)
+    assert not offered(3, level = "chat")
+    assert not offered(4, project = "plain-1")
 
 
 def test_what_is_said_on_a_call_gets_a_short_answer_at_once(monkeypatch):

@@ -156,6 +156,7 @@ def usable(session_id: Optional[str]) -> bool:
     return (
         is_owner_context()
         and not via_api_key_context()
+        and github_account.models_may()
         and session_runs_in_user_folder(session_id)
     )
 

@@ -17,9 +17,9 @@ import {
   connectWithCli,
   connectWithToken,
   disconnectGitHub,
+  letModels,
   pollCode,
   refreshGitHub,
-  setModelsMayUse,
   startCode,
   useGitHub,
 } from "./github-store";
@@ -103,7 +103,6 @@ export function GitHubDialog(): ReactElement {
   const t = useT();
   const open = useGitHub((state) => state.dialogOpen);
   const status = useGitHub((state) => state.status);
-  const modelsMayUse = useGitHub((state) => state.modelsMayUse);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -159,7 +158,7 @@ export function GitHubDialog(): ReactElement {
                   {t("github.dialog.modelsMayHint", { access: t("settings.general.permissions.names.full") })}
                 </p>
               </div>
-              <Switch checked={modelsMayUse} onCheckedChange={setModelsMayUse} aria-label={t("github.modelsMay")} />
+              <Switch checked={status.modelsMay} onCheckedChange={letModels} aria-label={t("github.modelsMay")} />
             </div>
             <Button
               type="button"

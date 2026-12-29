@@ -39,6 +39,10 @@ class TokenRequest(_Body):
     token: Annotated[str, Field(min_length = 1, max_length = 500, repr = False)]
 
 
+class ModelsRequest(_Body):
+    modelsMay: bool
+
+
 class CloneRequest(_Body):
     repository: Annotated[str, Field(min_length = 3, max_length = 200)]
 
@@ -57,6 +61,11 @@ def _answer(work, *args):
 @router.get("")
 def get_status():
     return github_account.status()
+
+
+@router.patch("")
+def let_models(body: ModelsRequest):
+    return github_account.let_models(body.modelsMay)
 
 
 @router.post("/cli")

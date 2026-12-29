@@ -16997,7 +16997,7 @@ def execute_tool(
     if name == "github":
         from core.inference import github_tool
         if not github_tool.usable(session_id):
-            return "Error: GitHub works in a code chat with a folder open."
+            return "Error: GitHub works in a code chat with a folder open, unless the user has switched it off for models."
 
         def _in_use(folder: str) -> bool:
             with _calls_lock:

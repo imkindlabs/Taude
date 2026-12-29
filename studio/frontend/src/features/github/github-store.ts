@@ -2,9 +2,9 @@
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { authFetch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { toast } from "@/lib/toast";
 import { GITHUB_TOOL_NAME } from "./tool-call";
 
 export interface GitHubStatus {
@@ -17,6 +17,8 @@ export interface GitHubStatus {
   /** This build can sign in with a code. */
   code: boolean;
   tokenUrl: string;
+  /** Whether models may use the account, in every chat of this computer. */
+  modelsMay: boolean;
 }
 
 export interface GitHubRepository {
@@ -41,20 +43,11 @@ async function call<T>(path: string, method = "GET", body?: object): Promise<T> 
 interface GitHubState {
   status: GitHubStatus | null;
   dialogOpen: boolean;
-  /** Whether models may use the connected account. Kept on this device. */
-  modelsMayUse: boolean;
 }
 
-export const useGitHub = create<GitHubState>()(
-  persist((): GitHubState => ({ status: null, dialogOpen: false, modelsMayUse: true }), {
-    name: "bleep_github",
-    version: 1,
-    partialize: ({ modelsMayUse }) => ({ modelsMayUse }) as GitHubState,
-  }),
-);
+export const useGitHub = create<GitHubState>()(() => ({ status: null, dialogOpen: false }));
 
 export const openGitHubDialog = () => useGitHub.setState({ dialogOpen: true });
-export const setModelsMayUse = (modelsMayUse: boolean) => useGitHub.setState({ modelsMayUse });
 
 async function keep(work: Promise<GitHubStatus>): Promise<GitHubStatus> {
   const status = await work;
@@ -65,6 +58,17 @@ async function keep(work: Promise<GitHubStatus>): Promise<GitHubStatus> {
 export const refreshGitHub = () => keep(call<GitHubStatus>("")).catch(() => null);
 export const connectWithCli = () => keep(call<GitHubStatus>("/cli", "POST"));
 export const connectWithToken = (token: string) => keep(call<GitHubStatus>("/token", "POST", { token }));
+/** Turns at once, and back if the computer did not take it. */
+export async function letModels(modelsMay: boolean): Promise<void> {
+  const before = useGitHub.getState().status;
+  if (before) useGitHub.setState({ status: { ...before, modelsMay } });
+  try {
+    await keep(call<GitHubStatus>("", "PATCH", { modelsMay }));
+  } catch (error) {
+    useGitHub.setState({ status: before });
+    toast.error(error instanceof Error ? error.message : String(error));
+  }
+}
 export const disconnectGitHub = () => keep(call<GitHubStatus>("", "DELETE"));
 export const startCode = () => call<{ id: string; code: string; url: string; wait: number }>("/code", "POST");
 export async function pollCode(id: string): Promise<CodePoll> {
@@ -79,7 +83,6 @@ export const listRepositories = (query: string) =>
 export const cloneRepository = (repository: string) =>
   call<{ path: string; projectId: string }>("/clone", "POST", { repository });
 
-/** The tool to ask for with this message. The server decides: it needs an open folder, and before an account is
- *  connected the model only gets a way to show the Connect button. */
-export const githubTool = (codeToolsOn: boolean): string[] =>
-  codeToolsOn && useGitHub.getState().modelsMayUse ? [GITHUB_TOOL_NAME] : [];
+/** The tool to ask for with this message. The server decides: it needs an open folder and the owner's switch, and
+ *  before an account is connected the model only gets a way to show the Connect button. */
+export const githubTool = (codeToolsOn: boolean): string[] => (codeToolsOn ? [GITHUB_TOOL_NAME] : []);

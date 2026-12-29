@@ -246,6 +246,20 @@ def test_the_sign_in_is_the_owners_and_stays_here(github, monkeypatch):
     assert github_account.disconnect()["connected"] is False and github_account.git_env() == {}
 
 
+def test_the_owner_can_keep_models_out(github, monkeypatch):
+    monkeypatch.setattr(tools, "session_runs_in_user_folder", lambda session: True)
+    assert github_account.connect_token(TOKEN)["modelsMay"] is True
+    assert github_account.let_models(False)["modelsMay"] is False
+    assert github_tool.schema("s") is None
+    # Also for a model that calls it without having been offered it.
+    assert tools.execute_tool("github", {"action": "status"}, session_id = "s").startswith("Error")
+    # A new sign-in doesn't undo the choice.
+    github_account.disconnect()
+    assert github_account.connect_token(TOKEN)["modelsMay"] is False
+    github_account.let_models(True)
+    assert github_tool.schema("s") is github_tool.SCHEMA
+
+
 def test_an_ended_sign_in_says_so(github, folder):
     github_account.connect_token(TOKEN)
     github.open = False

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useT } from "@/i18n";
 import { MenuTickIcon } from "@/lib/tick-icon";
-import { openGitHubDialog, refreshGitHub, setModelsMayUse, useGitHub } from "./github-store";
+import { letModels, openGitHubDialog, refreshGitHub, useGitHub } from "./github-store";
 
 // Put in the message box for the user to read, change and send.
 const ASKS = [
@@ -28,7 +28,7 @@ const ASKS = [
 export function GitHubMenuItem({ ask }: { ask: (text: string) => void }): ReactElement {
   const t = useT();
   const status = useGitHub((state) => state.status);
-  const on = useGitHub((state) => state.modelsMayUse);
+  const on = status?.modelsMay ?? true;
   useEffect(() => {
     void refreshGitHub();
   }, []);
@@ -53,7 +53,7 @@ export function GitHubMenuItem({ ask }: { ask: (text: string) => void }): ReactE
           className={on ? "relative text-switched-on font-medium" : "relative"}
           onSelect={(event) => {
             event.preventDefault();
-            setModelsMayUse(!on);
+            void letModels(!on);
           }}
         >
           {t("github.modelsMay")}

@@ -17,6 +17,7 @@ from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core import github_account
 from core.inference.tool_budget import DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE, UNLIMITED_TOOL_CALLS
 from core.linked_devices import efforts
 from core.linked_devices.folding import with_folded
@@ -456,7 +457,7 @@ def _call_limit(settings: dict, project: Optional[dict]) -> int:
 
 def tool_fields(
     turn: Turn, thread: dict, project: Optional[dict], settings: dict, *, supports_tools: bool,
-    full_access: bool, words: Iterable[str] = (),
+    full_access: bool, words: Iterable[str] = (), github: bool = False,
 ) -> dict:
     from core.inference.tools import project_session_id
 
@@ -484,6 +485,7 @@ def tool_fields(
         *skills,
         *(_CODE_TOOLS if code else ()),
         *(["update_todos"] if code else []),
+        *(["github"] if code and github else []),
         "ask_user",
     ]
     if enabled == ["ask_user"] and not apps:
@@ -653,12 +655,15 @@ def build_payload(
     # Only a chat the owner gave full access to on the computer, and only from a device trusted
     # with everything; any other device's turn in that chat goes back to asking.
     full_access = settings.get("fullAccess") is True and level == "full" and turn.mode is None
+    # The tool reads private repositories without asking, so it is not for a guest's phone. Unconnected it would
+    # only show a button, and that is in the window.
+    github = level == "full" and github_account.connected()
     return {
         "messages": messages,
         **fields,
         **tool_fields(
             turn, thread, project, settings, supports_tools = tools, full_access = full_access,
-            words = [_text_of(m["content"]) for m in messages if m["role"] == "user"],
+            words = [_text_of(m["content"]) for m in messages if m["role"] == "user"], github = github,
         ),
         "user_message_id": head_id,
     }
