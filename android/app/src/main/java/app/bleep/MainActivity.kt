@@ -139,6 +139,7 @@ class MainActivity : FragmentActivity() {
             }
             intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE -> shared(intent)
             intent.hasExtra(OPEN) -> hub.openFrom(intent.getStringExtra(OPEN).orEmpty(), intent.getBooleanExtra(CODE, false))
+            intent.hasExtra(CLOUD) -> hub.toCloud()
             intent.hasExtra(TAB) -> hub.newOn(intent.getStringExtra(TAB).orEmpty())
         }
     }
@@ -155,6 +156,7 @@ class MainActivity : FragmentActivity() {
         const val OPEN = "app.bleep.OPEN"
         const val CODE = "app.bleep.CODE"
         const val TAB = "app.bleep.TAB"
+        const val CLOUD = "app.bleep.CLOUD"
         private const val LOCK_AFTER_MS = 60_000L
     }
 }

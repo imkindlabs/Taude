@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import app.bleep.cloud.Berth
 import app.bleep.cloud.Cloud
+import app.bleep.cloud.Join
 import app.bleep.cloud.Joining
 import app.bleep.cloud.PhoneKey
 import app.bleep.cloud.Signer
@@ -44,6 +45,7 @@ import app.bleep.data.onComputer
 import app.bleep.data.settle
 import app.bleep.data.workerOf
 import app.bleep.line.Box
+import app.bleep.ui.CloudSheet
 import app.bleep.ui.forgetSites
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
@@ -817,6 +819,13 @@ class Hub(val app: Application) {
         arrivals.update { it + 1 }
     }
 
+    /** From the note about a cloud machine to the page that says the rest. Whoever left it open finds it as it was. */
+    fun toCloud() {
+        if (joining.watched) return
+        clear()
+        stage.open { CloudSheet(this, it, asItIs = true) }
+    }
+
     fun newOn(tab: String) {
         clear()
         if (tab in Tabs.ALL) go(Place(tab))
@@ -875,7 +884,7 @@ class Hub(val app: Application) {
         if (source != null) scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
         val busy = source != null && (source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting })
         val set = settings.value
-        if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || album.busy || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
+        if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || album.busy || joining.now.value is Join.Working || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
     }
 
     suspend fun clearCopies() = withContext(Dispatchers.IO) {

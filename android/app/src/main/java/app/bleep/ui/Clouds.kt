@@ -3,6 +3,9 @@
 
 package app.bleep.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -71,11 +74,17 @@ import kotlinx.coroutines.withContext
 private val PLAIN = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go)
 
 @Composable
-fun CloudSheet(app: Hub, layer: Layer, /** One that has Bleep already, and should get a newer one. */ renew: Spot? = null) {
+fun CloudSheet(app: Hub, layer: Layer, /** One that has Bleep already, and should get a newer one. */ renew: Spot? = null, /** Shows how the last one went. */ asItIs: Boolean = false) {
     val joining = app.joining
     val now by joining.now.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (renew != null) joining.renew(renew) else joining.begin() }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { joining.close() } }
+    LaunchedEffect(Unit) { if (renew != null) joining.renew(renew) else if (!asItIs || now !is Join.Done) joining.begin() }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        joining.watched = true
+        onDispose {
+            joining.watched = false
+            joining.close()
+        }
+    }
     val feel = touch
     LaunchedEffect(now::class) {
         if (now is Join.Done) {
@@ -140,7 +149,7 @@ private fun WherePage(app: Hub, at: Join.Where) {
     )
     WideButton("Next", { go() }, Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, place.text.isNotBlank())
     Group(Modifier.padding(top = 26.dp), title = "When you order one") {
-        Fact(Icons.Box, "Ubuntu or Debian", "With 2 GB of memory or more, and 4 GB free")
+        Fact(Icons.Box, "Ubuntu or Debian", "2 GB of memory is good, 1 GB is enough. 4 GB of free disk")
         KeyLine(app, "Give the company this phone's key", "Then there is no password to type. Tap to copy it.")
     }
 }
@@ -224,35 +233,41 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
     Top(if (older) "Bleep there is older" else "${at.spot.host} is ready for Bleep", if (older) (if (there.phones) "Chats and projects stay. What it is working on right now stops." else "It has to be updated once before this phone can use it. Chats and projects stay.") else "It takes a few minutes. You can close this or put the phone away meanwhile, it goes on by itself.")
     Group(title = "The machine") {
         Fact(Icons.Server, there.label.ifBlank { "Linux" }, listOfNotNull(
-            there.memoryKb.takeIf { it > 0 }?.let { "%.0f GB memory".format(Math.ceil(gigabytes(it))) }, there.freeKb.takeIf { it > 0 }?.let { "%.0f GB free".format(gigabytes(it)) }, there.gpu.ifBlank { null },
+            there.memoryKb.takeIf { it > 0 }?.let { "${sold(gigabytes(it))} GB memory" }, there.freeKb.takeIf { it > 0 }?.let { "%.0f GB free".format(gigabytes(it)) }, there.gpu.ifBlank { null },
         ).joinToString(" · "))
         if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "That is little memory", "Bleep may be slow or stop there. 2 GB are better.", look.warn)
     }
     Group(Modifier.padding(top = 20.dp), title = "What is put there", note = "Everything of Bleep goes into one folder of ${at.spot.user}. Deleting that folder removes it.") {
-        Fact(Icons.Download, if (older) "Bleep ${BuildConfig.VERSION_NAME}, over the old one" else "Bleep and its own Python", if (older) "Only what is new is fetched" else "About 1.5 GB")
+        Fact(Icons.Download, if (older) "Bleep ${BuildConfig.VERSION_NAME}, over the old one" else "Bleep and its own Python", if (older) "Only what is new is fetched" else "About 1 GB of its disk")
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
             if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For changes and GitHub" else "It keeps the model inside your project's folder")
-            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} may not install them. Bleep works, but ${if (!there.git) "without a history of changes" else "the folder lock is weaker"} until somebody does.", look.warn)
+            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} may not install them. Bleep works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until somebody does.", look.warn)
         }
     }
     WideButton(if (older) "Update it" else "Set it up", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
 }
 
-private val STEP_NAMES = listOf(
+val STEP_NAMES = listOf(
     "send" to "Sending Bleep from this phone", "tools" to "Git and the folder lock", "python" to "Python", "bleep" to "Bleep", "parts" to "The parts it is made of",
     "engine" to "The engine for models", "start" to "Starting",
 )
 
 @Composable
 private fun WorkingPage(at: Join.Working) {
+    // It takes minutes, and nobody wants to look at it all the time.
+    val context = LocalContext.current
+    val tell = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) tell.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     val now = STEP_NAMES.indexOfFirst { it.first == at.now.step }
     val away = now > 0
     // Not the pose that counts to a hundred: real numbers stand below.
     Mascot(if (at.waiting) "sleep" else "work", 85.dp, Modifier.padding(top = 26.dp))
     Words(if (at.waiting) "Waiting for the connection" else (if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host, Modifier.padding(top = 20.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
     Words(
-        if (!away) "Keep this open for a moment. When it is over there, the machine goes on by itself." else "The machine goes on by itself. You can close this or put the phone away, and come back later.",
+        if (!away) "Keep this open for a moment. When it is over there, the machine goes on by itself." else "The machine goes on by itself. You can close this or put the phone away. Bleep tells you when it is ready.",
         Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center,
     )
     Column(Modifier.padding(top = 22.dp).fillMaxWidth().clip(Box14).background(look.card).padding(vertical = 8.dp)) {
@@ -272,7 +287,7 @@ private fun WorkingPage(at: Join.Working) {
     Words(at.now.detail.ifEmpty { " " }, Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp).fillMaxWidth(), Type.tiny.copy(fontFamily = Mono), look.faint, 1)
 }
 
-private fun because(why: String, there: Found?): Pair<String, String> = when (why) {
+fun because(why: String, there: Found?): Pair<String, String> = when (why) {
     "no_shell" -> "It doesn't take commands" to "The sign-in worked, but the machine didn't answer as a Linux machine does. Some want a new password first: sign in once with another app."
     "other_system" -> "That is not a machine for Bleep" to "It has ${there?.label?.ifBlank { null } ?: "another system"}. Bleep needs Linux with glibc on x86 or ARM, such as Ubuntu or Debian."
     "old_system" -> "Its system is too old" to "${there?.label?.ifBlank { null } ?: "It"} is older than Bleep's parts. Take a newer one, such as Ubuntu 22.04 or later."
@@ -311,7 +326,7 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
     val notes = at.notes.mapNotNull {
         when (it) {
             "no_git" -> "Git is missing there" to "Without it there is no history of changes, and no GitHub."
-            "no_lock" -> "The folder lock is weaker there" to "It needs bubblewrap, which could not be installed or doesn't work on this machine."
+            "no_lock" -> "Commands don't run there yet" to "They only run behind the folder lock, which needs bubblewrap. Models can still edit files. Ask one to run something, and it tells you what has to be installed."
             "no_engine" -> "The engine for models is missing" to "Models with an API key work. Bleep offers to fetch it again."
             else -> null
         }

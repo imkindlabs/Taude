@@ -18,6 +18,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import app.bleep.cloud.Join
 import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Reach
@@ -27,7 +28,9 @@ import app.bleep.nav.Place
 import app.bleep.phone.Fetch
 import app.bleep.phone.Own
 import app.bleep.phone.Pace
+import app.bleep.ui.STEP_NAMES
 import app.bleep.ui.askTitle
+import app.bleep.ui.because
 import app.bleep.ui.doing
 import app.bleep.ui.loadingWords
 import app.bleep.ui.modelName
@@ -176,6 +179,23 @@ class Notes(private val hub: Hub) {
         runCatching { manager.notify(own.id, DONE_ID, note.build()) }
     }
 
+    private fun toCloud() = PendingIntent.getActivity(
+        app, 9, Intent(app, MainActivity::class.java).setAction("cloud").putExtra(MainActivity.CLOUD, true),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** How setting up a cloud machine ended, while the app was out of sight. */
+    fun joined(at: Join) {
+        val (title, text) = when (at) {
+            is Join.Done -> "${at.computer.name} is ready" to if (at.renewed) "It is up to date and goes on where it was" else "You can start coding on it"
+            is Join.Broken -> because(at.why, at.there).first to "Tap to see what ${at.spot.host} said"
+            else -> return
+        }
+        val note = NotificationCompat.Builder(app, DONE).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo)).setAutoCancel(true)
+            .setContentTitle(title).setContentText(text).setContentIntent(toCloud())
+        runCatching { manager.notify("cloud", DONE_ID, note.build()) }
+    }
+
     /** The one line that stays while something runs. It is updated and never makes a sound again. */
     fun working(home: Home, reach: Reach): Notification {
         val rows = home.threads.filter { it.run != null }
@@ -185,6 +205,11 @@ class Notes(private val hub: Hub) {
             // A private chat is in no list, and its line says no more than that.
             if (hub.here.running.value.isNotEmpty()) return builder.setContentTitle("Bleep is writing an answer").setContentIntent(page(null, 1)).setProgress(0, 0, true).build()
             if (hub.album.busy) return builder.setContentTitle("Bleep has a picture made").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
+            (hub.joining.now.value as? Join.Working)?.let { at ->
+                val step = STEP_NAMES.firstOrNull { it.first == at.now.step }?.second
+                return builder.setContentTitle((if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host).setContentText(if (at.waiting) "Waiting for the connection" else step)
+                    .setContentIntent(toCloud()).setProgress(0, 0, !at.waiting).build()
+            }
             if (Build.VERSION.SDK_INT < 34 && hub.phone.loads()) return loading(hub.phone.shelf.fetches.value, hub.phone.shelf.paces.value)
             return builder.setContentTitle(if (hub.remote.value == null) "Bleep is done" else if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(page(null, 1)).build()
         }
@@ -210,7 +235,7 @@ class Notes(private val hub: Hub) {
 
 /**
  * Keeps the phone awake for what goes on while the app is out of sight: answers from the computer, answers a model
- * writes on this very phone or behind a key, pictures made with a key, and on older phones downloads.
+ * writes on this very phone or behind a key, pictures made with a key, a cloud machine being set up, and on older phones downloads.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
 class Watcher : Service() {
@@ -230,7 +255,7 @@ class Watcher : Service() {
         val models = hub.here.running.value.values
         var all = 0
         if (models.any { it.startsWith(Here.PHONE) }) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        if (!spent && (hub.album.busy || models.any { !it.startsWith(Here.PHONE) })) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        if (!spent && (hub.album.busy || hub.joining.now.value is Join.Working || models.any { !it.startsWith(Here.PHONE) })) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         if (hub.remote.value != null && (hub.settings.value.stayConnected || home.threads.any { it.run != null && !Place.isHere(it.id) })) all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
         return all
     }
@@ -255,11 +280,11 @@ class Watcher : Service() {
         hub.listening.value = true
         work?.cancel()
         // What is asked for from this phone itself.
-        val mine = hub.here.running.combine(hub.album.making) { runs, pictures -> runs.isNotEmpty() || pictures.any { it.problem == null } }
+        val mine = combine(hub.here.running, hub.album.making, hub.joining.now) { runs, pictures, join -> runs.isNotEmpty() || pictures.any { it.problem == null } || join is Join.Working }
         work = hub.scope.launch {
             launch {
                 val loads = if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.paces else flowOf(null)
-                combine(hub.home, hub.remote.flatMapLatest { it?.reach ?: flowOf(Reach.HERE) }, mine, loads) { list, reach, _, _ -> list to reach }.sample(900).collect { (list, reach) -> show(list, reach) }
+                combine(hub.home, hub.remote.flatMapLatest { it?.reach ?: flowOf(Reach.HERE) }, combine(mine, hub.joining.now) { _, join -> join }, loads) { list, reach, _, _ -> list to reach }.sample(900).collect { (list, reach) -> show(list, reach) }
             }
             launch {
                 // The network brings the phone back by itself, but nobody else keeps it awake while it thinks.
@@ -269,6 +294,13 @@ class Watcher : Service() {
                         awake.acquire(10 * 60_000L)
                         delay(9 * 60_000L)
                     }
+                }
+            }
+            launch {
+                var before: Join? = null
+                hub.joining.now.collect { at ->
+                    if (before is Join.Working && at !is Join.Working && !hub.inFront.value && hub.settings.value.tellDone) hub.notes.joined(at)
+                    before = at
                 }
             }
             // Lets go a little after the last answer, unless it was asked to stay.

@@ -66,6 +66,10 @@ class Joining(
 ) {
     private val shown = MutableStateFlow<Join>(Join.Where())
     val now = shown.asStateFlow()
+
+    /** Whether the page that shows all this is open. */
+    @Volatile
+    var watched = false
     private var shell: Shell? = null
     private var work: Job? = null
 
@@ -169,7 +173,8 @@ class Joining(
 
     private suspend fun link(spot: Spot, there: Found, notes: List<String>, made: Boolean, had: Boolean = false) {
         if (!there.ready) throw Snag("failed", "Bleep is not there.")
-        shown.value = Join.Working(spot, there, Stage("start"))
+        // What it has by now is no sign of an update.
+        shown.value = Join.Working(spot, if (had) there else there.copy(python = ""), Stage("start"))
         // One that knows this phone goes on with the same link. It may have been removed there.
         val before = known(spot)
         val again = before?.let { persist(spot, there) { shell -> cloud.door(shell, there.home, there.python, "open", "--id", it.id) } }?.takeIf { "id" in it }
