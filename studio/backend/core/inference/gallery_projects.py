@@ -155,7 +155,14 @@ def _copy_by_path(source: Union[Path, BinaryIO], sandbox: str, folder: str, name
         # Without dir_fd the folder can be swapped after the check; check again before the rename.
         if os.path.realpath(tmp.parent) != real:
             raise PermissionError(f"{target} moved outside the project sandbox")
-        os.replace(tmp, dest)
+        try:
+            os.replace(tmp, dest)
+        except PermissionError:
+            # Windows refuses it while a second add of the same item puts its copy there. That copy is this item too.
+            if dest.is_symlink() or not dest.is_file():
+                raise
+            tmp.unlink(missing_ok = True)
+            return True
     except BaseException:
         with contextlib.suppress(OSError):
             tmp.unlink(missing_ok = True)
