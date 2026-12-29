@@ -187,6 +187,7 @@ const KIND_ICONS: Partial<Record<ActivityKind, IconSvgElement>> = {
   create: FILE_ICONS.document,
   python: CodeIcon,
   terminal: ComputerTerminal01Icon,
+  console: ComputerTerminal01Icon,
   image: FILE_ICONS.image,
   video: FILE_ICONS.video,
   canvas: FILE_ICONS.web,

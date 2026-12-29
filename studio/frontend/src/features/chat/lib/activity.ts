@@ -4,6 +4,7 @@
 import { formatMcpToolName } from "../utils/mcp-tool-name.ts";
 import { lineCounts } from "./chat-edits.ts";
 import { TASK_LIST_TOOL } from "./task-list.ts";
+import { READ_TERMINAL_TOOL } from "./terminal-tool.ts";
 
 export type ActivityState = "running" | "done" | "failed" | "stopped";
 
@@ -27,6 +28,7 @@ export type ActivityKind =
   | "ask"
   | "browser"
   | "background"
+  | "console"
   | "tool";
 
 export type ToolActivity = {
@@ -250,6 +252,8 @@ export function describeCall(
       return { kind: "tool", subject: "GitHub", github: args };
     case "ask_user":
       return { kind: "ask", subject: clip(str(args, "question")) };
+    case READ_TERMINAL_TOOL:
+      return { kind: "console", subject: "" };
     case "background_task":
       return {
         kind: "background",
@@ -282,7 +286,7 @@ export function callInWords(
         : failed({ toolName: tool, result })
           ? "failed"
           : "done";
-  return { subject: said.subject, line: describeActivity({ ...said, tool, state }, tr) };
+  return { subject: said.kind === "console" ? tr("console.ask") : said.subject, line: describeActivity({ ...said, tool, state }, tr) };
 }
 
 const settled = new WeakMap<object, ToolActivity[]>();
@@ -418,6 +422,8 @@ function failure(item: Line, tr: ActivityTranslate): string {
       return tr("failed.memory");
     case "background":
       return tr("failed.background");
+    case "console":
+      return tr("failed.console");
     default:
       return tr("failed.generic", { subject: subject || item.kind });
   }

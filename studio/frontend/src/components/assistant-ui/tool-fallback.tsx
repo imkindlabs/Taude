@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 // eslint-disable-next-line no-restricted-imports -- the feature barrel imports this component
 import { type ActivityTranslate, callInWords } from "@/features/chat/lib/activity";
+import { READ_TERMINAL_TOOL, linesAsked } from "@/features/chat/lib/terminal-tool";
 import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
 import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-aware-autoscroll";
 import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
@@ -63,7 +64,7 @@ import {
   describeComputerCall,
   plainComputerResult,
 } from "@/features/computer-use/summary";
-import { Edit03Icon, Alert02Icon, CancelCircleIcon, Cursor02Icon } from "@hugeicons/core-free-icons";
+import { Edit03Icon, Alert02Icon, CancelCircleIcon, ComputerTerminal01Icon, Cursor02Icon } from "@hugeicons/core-free-icons";
 import { LoaderIcon } from "lucide-react";
 import { InternetGlyph } from "@/lib/internet-icon";
 import { WrenchIcon } from "@/lib/wrench-icon";
@@ -193,11 +194,16 @@ function EditGlyph(props: { className?: string }) {
 function completeToolIcon(name: string): ElementType {
   if (name === COMPUTER_USE_TOOL) return ComputerGlyph;
   if (name === "edit_file") return EditGlyph;
+  if (name === READ_TERMINAL_TOOL) return TerminalGlyph;
   return name.startsWith("browser_") ? InternetGlyph : WrenchGlyph;
 }
 
 function ComputerGlyph(props: { className?: string }) {
   return <HugeiconsIcon icon={Cursor02Icon} strokeWidth={2} {...props} />;
+}
+
+function TerminalGlyph(props: { className?: string }) {
+  return <HugeiconsIcon icon={ComputerTerminal01Icon} strokeWidth={2} {...props} />;
 }
 
 // Stroke 2 like InternetGlyph beside it.
@@ -649,11 +655,13 @@ function ToolFallbackError({
 const ToolFallbackImpl: ToolCallMessagePartComponent = ({
   toolCallId,
   toolName,
+  args,
   argsText,
   result,
   status,
   ...rest
 }) => {
+  const t = useT();
   // Confirmation controls come from thread.tsx's `withToolConfirmation`; this stays presentational.
   const provenance = (rest as { provenance?: unknown }).provenance;
   const isCancelled = isToolCallCancelled(status);
@@ -732,7 +740,9 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
             computerSteps.length > 0
               ? // With the call as sent beneath them when the steps do not say all of it.
                 computerSteps.join("\n") + (computerCallFullySaid(argsText) ? "" : `\n\n${argsText}`)
-              : argsText
+              : toolName === READ_TERMINAL_TOOL
+                ? t("chatExtras.activity.console.lines", { count: linesAsked(args) })
+                : argsText
           }
           className={cn(isCancelled && "opacity-60")}
         />

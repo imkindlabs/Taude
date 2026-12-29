@@ -26,6 +26,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   the built-in hub, or use an API key from OpenAI, Google, Mistral, DeepSeek, OpenRouter and others.
 - **A chat in its own window.** Put two chats side by side, or keep one beside your editor. A chat window has just the
   chat, and opens and closes on its own.
+- **"What went wrong in my terminal?"** In Code a terminal opens beside the chat. When you ask about it, the model can read
+  its last lines, once you allow it.
 - **Easy on memory.** The window and its server used 527 to 585 MB together in our tests. A
   [RAM test](scripts/ram_test.py) fails when they pass 1 GB. The model's own memory comes on top.
 - **Folder lock.** On by default. Commands run inside a sandbox that keeps them in the open folder, or they don't run at

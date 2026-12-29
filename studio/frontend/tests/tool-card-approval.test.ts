@@ -9,6 +9,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 
 import * as toolText from "../src/components/assistant-ui/tool-arg-text.ts";
 import * as activity from "../src/features/chat/lib/activity.ts";
+import * as terminalTool from "../src/features/chat/lib/terminal-tool.ts";
 import * as mcpNames from "../src/features/chat/utils/mcp-tool-name.ts";
 import * as htmlFences from "../src/features/chat/artifacts/html-fences.ts";
 import { en } from "../src/i18n/locales/en.ts";
@@ -49,6 +50,7 @@ const { ToolFallbackTrigger } = loadWithStubs<
   "@/features/settings": {},
   "@/i18n": { useT: () => t },
   "@/features/chat/lib/activity": activity,
+  "@/features/chat/lib/terminal-tool": terminalTool,
   "@/i18n/en/surfaces": {},
   "@/components/assistant-ui/sandbox-files": {},
   "@/components/assistant-ui/sandbox-files-view": {},

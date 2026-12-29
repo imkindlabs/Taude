@@ -211,6 +211,7 @@ fun stepTitle(part: Part): String {
         "read_skill" -> say("Opening a skill", "Opened a skill", "Open a skill")
         "render_html" -> say("Making a page", "Made a page", "Make a page")
         "update_todos" -> say("Planning", "Planned", "Plan")
+        "read_terminal" -> say("Reading the terminal", "Read the terminal", "Read the terminal")
         "generate_image" -> say("Making a picture", "Made a picture", "Make a picture")
         "github" -> say("Using GitHub", "Used GitHub", "Use GitHub")
         else -> if (part.name.startsWith("mcp__")) appName(part.name).let { say("Using $it", "Used $it", "Use $it") } else part.name.replace('_', ' ').replaceFirstChar { it.uppercase() }

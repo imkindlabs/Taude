@@ -116,6 +116,7 @@ import { computerUseAsk } from "@/features/computer-use/summary";
 import { sandboxPathsFrom } from "../utils/sandbox-paths";
 import { computerUseToolsForTurn } from "@/features/computer-use/tools";
 import { shownBrowserChat } from "@/features/browser/panel-availability";
+import { answerTerminalRead, terminalTool } from "@/features/terminal/read";
 import { projectHasSources } from "@/features/rag/api/rag-api";
 import {
   IMAGE_SENTINEL_TOOLS,
@@ -7682,6 +7683,7 @@ export function createOpenAIStreamAdapter(
                       ...computerTools,
                       ...localMediaTools,
                       ...taskListTools(studioLocalCodeTools.length > 0 || browserTools.length > 0),
+                      ...(options.pairId ? [] : terminalTool(studioLocalCodeTools.length > 0)),
                       // Hosted tools with no local stand-in; their pills stay lit regardless, so listing only local
                       // names dropped Images/Fetch whenever another tool selected this branch. Search is excluded
                       // (Unsloth runs it above); Code rides along only when it resolved to the provider's sandbox.
@@ -7934,6 +7936,7 @@ export function createOpenAIStreamAdapter(
                     ...computerTools,
                     ...localMediaTools,
                     ...taskListTools(codeToolsEnabled || browserTools.length > 0),
+                    ...(options.pairId ? [] : terminalTool(codeToolsEnabled)),
                     ...askUserTool(messages, !options.pairId && !queuedRunSettings),
                     ...(options.pairId ? [] : githubTool(codeToolsEnabled)),
                     ...(options.pairId ? [] : connectAppTool(codeToolsEnabled || toolsEnabled || mcpEnabledForChat, mcpEnabledForChat, userTexts(outboundMessages))),
@@ -8614,6 +8617,10 @@ export function createOpenAIStreamAdapter(
                       }).catch(() => undefined);
                     },
                   );
+                  continue;
+                }
+                if (toolEvent.type === "tool_output" && toolEvent.terminal_read) {
+                  void answerTerminalRead(toolEvent.terminal_read, browserChat ?? liveThreadKey(serverCancel), ragProjectId);
                   continue;
                 }
                 if (toolEvent.type === "tool_model_note") {

@@ -25,6 +25,7 @@ const TERMINAL_STATUS_PREFIXES = [
   ...COMMAND_STATUS_PREFIXES,
   "Editing:",
   "Editing file...",
+  "Reading your terminal",
 ];
 
 const WEB_STATUS_PREFIXES = [

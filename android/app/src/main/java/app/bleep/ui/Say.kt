@@ -136,6 +136,7 @@ fun askTitle(tool: String): String = when {
     tool == "edit_file" -> "Wants to change a file"
     tool == "web_search" -> "Wants to search the web"
     tool == "github" -> "Wants to use GitHub"
+    tool == "read_terminal" -> "Wants to read the computer's terminal"
     tool.startsWith("mcp__") -> "Wants to use ${appName(tool)}"
     tool.isEmpty() -> "Needs your answer"
     else -> "Wants to use ${tool.replace('_', ' ')}"
@@ -156,6 +157,7 @@ fun stepDoing(tool: String): String = when (tool) {
     "read_skill" -> "Opening the skill"
     "render_html" -> "Making a page"
     "update_todos" -> "Planning"
+    "read_terminal" -> "Reading the terminal"
     "generate_image" -> "Making a picture"
     else -> if (tool.startsWith("mcp__")) "Using ${appName(tool)}" else tool.replace('_', ' ').replaceFirstChar { it.uppercase() }
 }

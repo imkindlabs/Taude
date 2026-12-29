@@ -13,6 +13,7 @@ import { onChatAdopted } from "@/features/browser/store";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { openLink } from "@/lib/open-link";
 import { keyIsTheShells } from "./keys";
+import { shells } from "./open-shells";
 
 export type Words = { ended: string; failed: string };
 
@@ -30,7 +31,6 @@ export type Shell = {
 };
 
 const LET_GO_AFTER_MS = 2000;
-const shells = new Map<string, Shell>();
 const SCROLLBACK = 5000;
 /** As code blocks have it. */
 const CODE_FONT = '"Fira Code", ui-monospace, monospace';
