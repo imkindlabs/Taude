@@ -5,11 +5,12 @@ import { CodeIcon, Message01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement } from "react";
 import type { WorkspaceMode } from "@/features/chat/stores/workspace-mode-store";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 const SIDES = [
-  { mode: "chat", label: "Chat", icon: Message01Icon, title: "Talk, search the web and read files" },
-  { mode: "code", label: "Code", icon: CodeIcon, title: "Work on code inside one folder" },
+  { mode: "chat", label: "shell.commandPalette.chat", icon: Message01Icon, title: "shell.workspaceSwitch.chatHint" },
+  { mode: "code", label: "settings.code.title", icon: CodeIcon, title: "shell.workspaceSwitch.codeHint" },
 ] as const;
 
 /** The wide switch at the top of the sidebar. */
@@ -24,10 +25,11 @@ export function WorkspaceModeSwitch({
   disabled?: boolean;
   className?: string;
 }): ReactElement {
+  const t = useT();
   return (
     <div
       role="tablist"
-      aria-label="Chat or Code"
+      aria-label={t("shell.workspaceSwitch.label")}
       data-workspace-switch={mode}
       className={cn(
         "relative grid grid-cols-2 rounded-[10px] bg-wash-6 p-0.5 group-data-[collapsible=icon]:grid-cols-1",
@@ -49,7 +51,7 @@ export function WorkspaceModeSwitch({
             type="button"
             role="tab"
             aria-selected={active}
-            title={side.title}
+            title={t(side.title)}
             disabled={disabled}
             onClick={() => {
               if (!active) onChange(side.mode);
@@ -62,7 +64,7 @@ export function WorkspaceModeSwitch({
             )}
           >
             <HugeiconsIcon icon={side.icon} strokeWidth={1.9} className="size-[calc(15px*var(--ui-space-scale,1))] shrink-0" />
-            <span className="truncate group-data-[collapsible=icon]:sr-only">{side.label}</span>
+            <span className="truncate group-data-[collapsible=icon]:sr-only">{t(side.label)}</span>
           </button>
         );
       })}

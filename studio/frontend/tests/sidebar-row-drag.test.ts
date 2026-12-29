@@ -689,7 +689,7 @@ test("an empty Projects section still shows where a folder would land", () => {
   // Ring is painted on the body; a zero-height box is skipped by elementsFromPoint.
   assert.match(
     APP_SIDEBAR,
-    /: visibleProjectRecords\.length === 0 && \(\n\s*<SidebarMenuItem>\n\s*<p className="[^"]*text-nav-fg-muted">\n\s*\{workspaceMode === "code" && codeProjectIds\.size === 0\n\s*\? "No folders yet"\n\s*: t\([\s\S]{0,260}"shell\.navigation\.allProjectsPinned"/,
+    /: visibleProjectRecords\.length === 0 && \(\n\s*<SidebarMenuItem>\n\s*<p className="[^"]*text-nav-fg-muted">\n\s*\{workspaceMode === "code" && codeProjectIds\.size === 0\n\s*\? t\("shell\.codeFolders\.none"\)\n\s*: t\([\s\S]{0,260}"shell\.navigation\.allProjectsPinned"/,
   );
   // With no project at all there is nothing to drag, so the Chat side drops the heading.
   assert.match(

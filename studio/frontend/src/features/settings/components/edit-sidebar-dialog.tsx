@@ -56,6 +56,7 @@ function Row({
 
 /** Which pages stand in the sidebar and in what order. The rest wait behind "More". */
 export function EditSidebarDialog(): ReactElement {
+  const t = useT();
   const open = useEditSidebarDialog((state) => state.open);
   const setOpen = useEditSidebarDialog((state) => state.setOpen);
   const { items, isShown, setShown, reorder } = useSidebarNavChoices();
@@ -63,7 +64,7 @@ export function EditSidebarDialog(): ReactElement {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="gap-4 sm:max-w-[min(26rem,calc(100vw-2rem))]" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>Edit sidebar</DialogTitle>
+          <DialogTitle>{t("shell.editSidebar")}</DialogTitle>
         </DialogHeader>
         <Reorder.Group
           axis="y"
@@ -77,7 +78,7 @@ export function EditSidebarDialog(): ReactElement {
         </Reorder.Group>
         <DialogFooter>
           <Button type="button" onClick={() => setOpen(false)} className="bg-foreground text-background hover:bg-foreground hover:opacity-90">
-            Done
+            {t("common.done")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -5572,7 +5572,7 @@ export function AppSidebar() {
             )}
           >
             <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">
-              {workspaceMode === "code" ? "Folders" : t("shell.navigation.projects")}
+              {t(workspaceMode === "code" ? "shell.codeFolders.title" : "shell.navigation.projects")}
               <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
             <button
@@ -5632,7 +5632,7 @@ export function AppSidebar() {
                   <SidebarMenuItem>
                     <p className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center pl-3 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
                       {workspaceMode === "code" && codeProjectIds.size === 0
-                        ? "No folders yet"
+                        ? t("shell.codeFolders.none")
                         : t(
                             projects.some((project) => onThisSide(project.id) && sectionByProjectId[project.id])
                               ? "shell.navigation.allProjectsFiled"
@@ -7100,7 +7100,7 @@ export function AppSidebar() {
                         onSelect={() => useEditSidebarDialog.getState().setOpen(true)}
                       >
                         <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
-                        <span className="min-w-0 flex-1 truncate">Edit sidebar…</span>
+                        <span className="min-w-0 flex-1 truncate">{t("shell.editSidebar")}…</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -7803,7 +7803,7 @@ export function AppSidebar() {
             variant="destructive"
             onClick={() => void commitDelete()}
           >
-            {deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete ? "Delete all" : t("common.delete")}
+            {deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete ? t("shell.codeFolders.deleteAll") : t("common.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>
