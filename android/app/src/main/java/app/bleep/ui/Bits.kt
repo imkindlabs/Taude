@@ -26,7 +26,8 @@ sealed interface Bit {
     data class Pictures(override val key: String, val parts: List<app.bleep.data.Picture>) : Bit
     data class Files(override val key: String, val files: List<app.bleep.data.Left>) : Bit
     data class Made(override val key: String, val message: String, val part: Part) : Bit
-    data class Choice(override val key: String, val question: String, val options: List<String>, val answer: String?) : Bit
+    /** Questions asked together are one card with one answer. */
+    data class Choice(override val key: String, val questions: List<Asked>, val answer: String?) : Bit
     data class Plan(override val key: String, val items: List<Todo>) : Bit
     /** The model's memory was full: it only sees what comes after this. */
     data class Edge(val message: String) : Bit { override val key get() = "edge-$message" }
@@ -113,10 +114,10 @@ class Bits {
                 part.t == Part.IMAGE -> { close(); out += Bit.Pictures("${message.id}-$i", listOf(app.bleep.data.Picture(part.src, part.title))) }
                 part.t == Part.FILE -> { close(); out += Bit.Made("${message.id}-$i", message.id, part) }
                 part.t == Part.SOURCE -> sources += part
-                part.name == "ask_user" -> {
+                part.name == "ask_user" -> if (!message.running && part === message.parts.first { it.name == "ask_user" }) {
                     close()
-                    val options = (part.args["options"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList()
-                    if (options.size > 1 && part.state == "done") out += Bit.Choice("${message.id}-$i", part.arg("question").orEmpty(), options, next?.takeIf { it.mine }?.text)
+                    val questions = message.parts.mapNotNull { if (it.name == "ask_user") Asked.of(it) else null }
+                    if (questions.isNotEmpty()) out += Bit.Choice("${message.id}-$i", questions, next?.takeIf { it.mine }?.text)
                 }
                 part.name == "update_todos" -> if (plan && part.id == message.parts.last { it.name == "update_todos" }.id) {
                     close()

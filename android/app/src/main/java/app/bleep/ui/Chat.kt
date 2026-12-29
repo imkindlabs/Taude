@@ -379,7 +379,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     is Bit.Pictures -> PictureRow(app, bit.parts)
     is Bit.Files -> FilesMade(app, place, bit)
     is Bit.Made -> MadeCard(app, place, bit)
-    is Bit.Choice -> ChoiceCard(app, place, bit)
+    is Bit.Choice -> ChoiceView(app, place, bit)
     is Bit.Plan -> PlanCard(bit.items)
     is Bit.Now -> NowLine(bit, reachOf(place.id))
     is Bit.Edge -> EdgeLine()
@@ -410,7 +410,9 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
                     }
                 }
             }
-            if (text.isNotBlank()) BasicText(
+            val answers = remember(text) { Answers.read(text) }
+            if (answers != null) AnswerRows(answers)
+            else if (text.isNotBlank()) BasicText(
                 text, style = Type.body.copy(color = look.ink), maxLines = if (all) Int.MAX_VALUE else 9,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow) long = true },
             )
@@ -728,30 +730,6 @@ private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.
         if (bit.last && bit.message.parts.any { it.t == Part.TEXT && it.x.isNotBlank() || it.t == Part.TOOL }) WideButton("Go on", { say(app, place, "Go on where you stopped.") }, kind = Look3.MAIN, height = 44.dp)
         WideButton("Try again", { again(app, place, bit.question) }, height = 44.dp)
     }
-}
-
-@Composable
-private fun ChoiceCard(app: Hub, place: Place, bit: Bit.Choice) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.card, look.line).padding(12.dp), Arrangement.spacedBy(6.dp)) {
-    val feel = touch
-    var picked by remember { mutableStateOf<String?>(null) }
-    val answer = bit.answer ?: picked
-    Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Mascot("approve", 28.dp, moving = false)
-        Words(bit.question, Modifier.padding(start = 10.dp).weight(1f), Type.label)
-    }
-    bit.options.forEach { option ->
-        val on = answer?.trim() == option
-        Row(
-            Modifier.fillMaxWidth().clip(SmallBox).background(if (on) look.blueWash else look.raised)
-                .clickable(enabled = answer == null, role = Role.Button) { feel.tick(); picked = option; say(app, place, option) }
-                .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp).dim(answer == null || on, 0.5f),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Words(option, Modifier.weight(1f), Type.label, if (on) look.blue else look.ink)
-            if (on) Sign(Icons.Tick, color = look.blue, size = 18.dp)
-        }
-    }
-    if (answer == null) Words("Or write something else below.", Modifier.padding(top = 2.dp), Type.note, look.soft)
 }
 
 @Composable
