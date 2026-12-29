@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useId, useState } from "react";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { useT } from "@/i18n";
+import { type TranslationKey, translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
   type WebSearchServiceId,
@@ -27,43 +28,43 @@ import { SettingsSection } from "../components/settings-section";
 const SERVICES: {
   id: WebSearchServiceId;
   name: string;
-  about: string;
+  about: TranslationKey;
   /** Where its key comes from, or how to set it up. */
-  link?: { text: string; url: string };
+  link?: { text: TranslationKey; url: string };
 }[] = [
   {
     id: "free",
-    name: "Free search",
-    about: "DuckDuckGo, Mojeek, Startpage and others. Needs no key, but can be slow or busy.",
+    name: "",
+    about: "webSearch.freeAbout",
   },
   {
     id: "tavily",
     name: "Tavily",
-    about: "Made for AI apps. Returns longer pieces of each page.",
-    link: { text: "Get a key", url: "https://app.tavily.com" },
+    about: "webSearch.tavilyAbout",
+    link: { text: "webSearch.getKey", url: "https://app.tavily.com" },
   },
   {
     id: "exa",
     name: "Exa",
-    about: "Finds pages by meaning, not only by matching words.",
-    link: { text: "Get a key", url: "https://dashboard.exa.ai/api-keys" },
+    about: "webSearch.exaAbout",
+    link: { text: "webSearch.getKey", url: "https://dashboard.exa.ai/api-keys" },
   },
   {
     id: "brave",
     name: "Brave Search",
-    about: "Brave's own index of the web.",
-    link: { text: "Get a key", url: "https://api-dashboard.search.brave.com/app/keys" },
+    about: "webSearch.braveAbout",
+    link: { text: "webSearch.getKey", url: "https://api-dashboard.search.brave.com/app/keys" },
   },
   {
     id: "searxng",
     name: "SearXNG",
-    about: "A search server you run yourself.",
-    link: { text: "How to set it up", url: "https://docs.searxng.org/admin/installation.html" },
+    about: "webSearch.searxngAbout",
+    link: { text: "webSearch.howSetUp", url: "https://docs.searxng.org/admin/installation.html" },
   },
 ];
 
 const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : "That could not be saved.";
+  error instanceof Error ? error.message : translate("webSearch.cantSave");
 
 function ServiceSetup({
   service,
@@ -74,6 +75,7 @@ function ServiceSetup({
   saved: WebSearchSettings;
   onSaved: (next: WebSearchSettings) => void;
 }) {
+  const t = useT();
   const own = service.id === "searxng";
   const free = service.id === "free";
   const keySaved = saved.keySaved[service.id] === true;
@@ -124,7 +126,7 @@ function ServiceSetup({
       {free ? null : (
         <div className="flex items-center justify-between gap-3">
           <label htmlFor={inputId} className="text-xs text-muted-foreground">
-            {own ? "Address" : "Key"}
+            {t(own ? "webSearch.address" : "webSearch.key")}
           </label>
           {service.link ? (
             <a
@@ -133,7 +135,7 @@ function ServiceSetup({
               rel="noreferrer"
               className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
-              {service.link.text}
+              {t(service.link.text)}
               <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3" />
             </a>
           ) : null}
@@ -147,7 +149,7 @@ function ServiceSetup({
             autoComplete="off"
             spellCheck={false}
             value={typed}
-            placeholder={own ? "http://localhost:8080" : keySaved ? "Saved. Type a new one to replace it" : ""}
+            placeholder={own ? "http://localhost:8080" : keySaved ? t("webSearch.replaceKey") : ""}
             onChange={(event) => {
               setTyped(event.target.value);
               setResult(null);
@@ -157,12 +159,12 @@ function ServiceSetup({
         )}
         <Button type="button" variant="outline" size="sm" disabled={!ready || busy !== null} onClick={() => void test()}>
           {busy === "test" ? <Spinner /> : null}
-          Test
+          {t("webSearch.test")}
         </Button>
         {inUse && !changed ? null : (
           <Button type="submit" size="sm" disabled={!ready || busy !== null}>
             {busy === "save" ? <Spinner /> : null}
-            {inUse ? "Save" : changed ? "Save and use" : "Use this"}
+            {t(inUse ? "common.save" : changed ? "webSearch.saveAndUse" : "webSearch.useThis")}
           </Button>
         )}
         {!own && keySaved ? (
@@ -173,12 +175,12 @@ function ServiceSetup({
             disabled={busy !== null}
             onClick={() => void run("save", async () => onSaved(await removeWebSearchKey(service.id)))}
           >
-            Remove key
+            {t("webSearch.removeKey")}
           </Button>
         ) : null}
       </div>
       <p role="status" className={cn("min-h-4 text-xs", result?.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}>
-        {result ? `${result.message}${result.ok ? ` Answered in ${(result.milliseconds / 1000).toFixed(1)} s.` : ""}` : null}
+        {result ? `${result.message}${result.ok ? ` ${t("webSearch.answeredIn", { seconds: (result.milliseconds / 1000).toFixed(1) })}` : ""}` : null}
       </p>
     </form>
   );
@@ -212,12 +214,12 @@ export function WebSearchTab() {
         <h1 data-settings-label={t("settings.tabs.webSearch")} className="text-xl font-semibold font-heading">
           {t("settings.tabs.webSearch")}
         </h1>
-        <p className="text-xs text-muted-foreground">Where searches go when a chat looks something up.</p>
+        <p className="text-xs text-muted-foreground">{t("webSearch.where")}</p>
       </header>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       {saved ? (
         <>
-          <SettingsSection title="Search with">
+          <SettingsSection title={t("webSearch.searchWith")}>
             {SERVICES.map((service) => (
               <div key={service.id} className="border-b border-border/50 last:border-0">
                 <button
@@ -236,13 +238,15 @@ export function WebSearchTab() {
                     {saved.service === service.id ? <span className="size-2 rounded-full bg-switched-on-fill" /> : null}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm font-medium">{service.name}</span>
-                    <span className="text-xs text-muted-foreground">{service.about}</span>
+                    <span data-settings-label={service.name || undefined} className="text-sm font-medium">
+                      {service.name || t("webSearch.free")}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{t(service.about)}</span>
                   </span>
                   {saved.service === service.id ? (
-                    <span className="shrink-0 text-xs text-muted-foreground">In use</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{t("webSearch.inUse")}</span>
                   ) : saved.keySaved[service.id] ? (
-                    <span className="shrink-0 text-xs text-muted-foreground">Key saved</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{t("webSearch.keySaved")}</span>
                   ) : null}
                 </button>
                 {open === service.id ? <ServiceSetup service={service} saved={saved} onSaved={setSaved} /> : null}
@@ -250,17 +254,13 @@ export function WebSearchTab() {
             ))}
           </SettingsSection>
           {current && current.id !== "free" ? (
-            <SettingsSection title="If it fails">
+            <SettingsSection title={t("webSearch.ifFails")}>
               <SettingsRow
-                label="Use the free search instead"
-                description={
-                  saved.fallback
-                    ? `When ${current.name} doesn't answer or its limit is reached. Pictures also come from the free search.`
-                    : `Off. Searches only go to ${current.name}, and answers come without pictures.`
-                }
+                label={t("webSearch.useFree")}
+                description={t(saved.fallback ? "webSearch.fallbackOn" : "webSearch.fallbackOff", { name: current.name })}
               >
                 <Switch
-                  aria-label="Use the free search instead"
+                  aria-label={t("webSearch.useFree")}
                   checked={saved.fallback}
                   onCheckedChange={(fallback) =>
                     void saveWebSearch({ fallback }).then(setSaved, (reason) => toast.error(errorText(reason)))

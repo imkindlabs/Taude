@@ -217,7 +217,7 @@ export function AboutTab() {
         </SettingsRow>
         <SettingsRow
           label={t("settings.about.documentation")}
-          description={`Written for ${UPSTREAM_NAME}, so some names and pages differ.`}
+          description={t("settings.aboutApp.docsNote", { name: UPSTREAM_NAME })}
         >
           <AboutLink href="https://unsloth.ai/docs" icon={Book03Icon}>
             unsloth.ai/docs
@@ -241,22 +241,22 @@ export function AboutTab() {
 
       <SettingsSection title={t("settings.about.license.sectionTitle")}>
         <SettingsRow
-          label="Source code"
-          description="Free to use, change and share under AGPL-3.0. Changed versions must share their source too."
+          label={t("settings.aboutApp.source")}
+          description={t("settings.aboutApp.sourceAbout")}
         >
           {BRAND_SOURCE_URL ? (
             <AboutLink href={BRAND_SOURCE_URL}>{BRAND_SOURCE_URL.replace(/^https:\/\//, "")}</AboutLink>
           ) : (
-            <span className="text-xs text-muted-foreground">Linked here once published</span>
+            <span className="text-xs text-muted-foreground">{t("settings.aboutApp.sourceLater")}</span>
           )}
         </SettingsRow>
         <SettingsRow
-          label={`Built on ${UPSTREAM_NAME}`}
-          description={`A changed version of ${UPSTREAM_NAME} Desktop. Not made or endorsed by the ${UPSTREAM_NAME} team.`}
+          label={t("settings.aboutApp.builtOn", { name: UPSTREAM_NAME })}
+          description={t("settings.aboutApp.builtOnAbout", { name: UPSTREAM_NAME })}
         >
           <AboutLink href={UPSTREAM_SOURCE_URL}>{UPSTREAM_SOURCE_URL.replace("https://", "")}</AboutLink>
         </SettingsRow>
-        <SettingsRow label="License">
+        <SettingsRow label={t("settings.aboutApp.license")}>
           <AboutLink href="https://www.gnu.org/licenses/agpl-3.0.html">
             {t("settings.about.license.studioLicense")}
           </AboutLink>

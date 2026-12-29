@@ -759,9 +759,8 @@ export const SETTINGS_SEARCH_KEYWORDS: Partial<
   "settings.agents.agent": "settings.agents.agentKeywords",
 };
 
-type UntranslatedRow = {
-  /** Must equal the rendered label: it is the row's scroll target. */
-  label: string;
+/** Its name must equal the rendered label: it is the row's scroll target. */
+type ExtraRow = ({ label: string } | { key: TranslationKey }) & {
   keywords?: string;
   before?: TranslationKey;
   /** The label to go to while the row itself is not shown. */
@@ -773,9 +772,9 @@ const LEARNED_MEMORY_KEYWORDS =
 const NETWORK_KEYWORDS = "network wifi wi-fi lan phone remote share address port url";
 const KEYLESS_KEYWORDS = "api key token password no key authentication openai anthropic";
 
-/** Rows whose labels are written in their page, not in the catalogs. */
+/** Rows with search words of their own, and rows whose labels are written in their page. */
 export const UNTRANSLATED_ROWS: Partial<
-  Record<SettingsTab, readonly UntranslatedRow[]>
+  Record<SettingsTab, readonly ExtraRow[]>
 > = {
   personalization: [
     {
@@ -795,13 +794,17 @@ export const UNTRANSLATED_ROWS: Partial<
     },
   ],
   "web-search": [
-    { label: "If it fails", keywords: "fallback free search error limit" },
-    { label: "Use the free search instead", keywords: "fallback error limit" },
-    { label: "Search with", keywords: "engine provider duckduckgo google bing brave searxng tavily" },
+    { key: "webSearch.searchWith", keywords: "engine provider duckduckgo google bing brave searxng tavily" },
+    { key: "webSearch.ifFails", keywords: "fallback free search error limit" },
+    { key: "webSearch.useFree", keywords: "fallback error limit" },
+    { label: "Tavily", keywords: "search engine key" },
+    { label: "Exa", keywords: "search engine key" },
+    { label: "Brave Search", keywords: "search engine key" },
+    { label: "SearXNG", keywords: "search engine server" },
   ],
   characters: [
     {
-      label: "Show role-play characters",
+      key: "settings.rolePlay.label",
       keywords: "roleplay rp persona companion",
       before: "settings.characters.cardShape",
     },
@@ -832,19 +835,19 @@ export const UNTRANSLATED_ROWS: Partial<
   ],
   sandbox: [
     {
-      label: "Folder lock",
+      key: "settings.folderLock.title",
       keywords: "sandbox restrict access project files outside",
       before: "settings.general.permissions.sectionTitle",
     },
     {
-      label: "Lock the model in the open folder",
+      key: "settings.folderLock.label",
       keywords: "sandbox restrict access project files outside",
       before: "settings.general.permissions.sectionTitle",
     },
   ],
   about: [
-    { label: "Source code", keywords: "github repository open source" },
-    { label: "License", keywords: "agpl open source legal" },
+    { key: "settings.aboutApp.source", keywords: "github repository open source" },
+    { key: "settings.aboutApp.license", keywords: "agpl open source legal" },
   ],
 };
 
@@ -876,8 +879,8 @@ const SHOWN_BY: Partial<Record<TranslationKey, TranslationKey>> = {
   "settings.sandbox.levelLabel": "settings.sandbox.toolsSection",
   "settings.sandbox.trustedFoldersTitle": "settings.sandbox.toolsSection",
 };
-/** Written in its page, so not a key: the switch that brings out everything about role-play. */
-const ROLE_PLAY_SWITCH = "Show role-play characters";
+/** The switch that brings out everything about role-play. */
+const ROLE_PLAY_SWITCH: TranslationKey = "settings.rolePlay.label";
 
 export type SettingsSearchRow = {
   label: string;
@@ -912,6 +915,7 @@ export function settingsSearchRows(
   find?: (key: string) => string | undefined,
 ): SettingsSearchRow[] {
   const untranslated = UNTRANSLATED_ROWS[tab] ?? [];
+  const nameOf = (row: ExtraRow) => ("key" in row ? t(row.key) : row.label);
   const toRow = (label: string, keywords = "", about?: string, near?: string): SettingsSearchRow => ({
     label,
     haystack: foldSearchText(`${label} ${keywords}`),
@@ -921,7 +925,7 @@ export function settingsSearchRows(
   const nearOf = (key: TranslationKey): string | undefined => {
     const shownBy = SHOWN_BY[key];
     if (shownBy) return t(shownBy);
-    return tab === "characters" ? ROLE_PLAY_SWITCH : undefined;
+    return tab === "characters" ? t(ROLE_PLAY_SWITCH) : undefined;
   };
   const aboutOf = (key: string): string | undefined => {
     if (!find) return undefined;
@@ -936,7 +940,7 @@ export function settingsSearchRows(
   for (const key of keys) {
     for (const row of untranslated) {
       if (row.before === key) {
-        rows.push(toRow(row.label, row.keywords, undefined, row.near));
+        rows.push(toRow(nameOf(row), row.keywords, undefined, row.near));
       }
     }
     if (key === "settings.tabs.connectors") {
@@ -952,7 +956,7 @@ export function settingsSearchRows(
   }
   for (const row of untranslated) {
     if (!(row.before && keys.includes(row.before))) {
-      rows.push(toRow(row.label, row.keywords, undefined, row.near));
+      rows.push(toRow(nameOf(row), row.keywords, undefined, row.near));
     }
   }
   return rows;

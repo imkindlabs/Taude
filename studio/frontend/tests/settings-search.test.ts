@@ -442,7 +442,7 @@ const NOT_SEARCHED = new Set([
   "computers.devices.connection",
   "Keyless API status",
   "Memory in this chat",
-  "Role-play",
+  "settings.rolePlay.title",
   "Unsloth",
 ]);
 
@@ -454,7 +454,7 @@ test("a setting added to a page is added to the search as well", () => {
     ).flat(),
     ...SETTINGS_SEARCH_INDEX.about,
   ]);
-  const words = new Set(Object.values(UNTRANSLATED_ROWS).flatMap((rows) => rows.map((row) => row.label)));
+  const words = new Set(Object.values(UNTRANSLATED_ROWS).flatMap((rows) => rows.map((row) => ("key" in row ? row.key : row.label))));
   const missing: string[] = [];
   for (const dir of ["settings/tabs/", "settings/components/", "linked-devices/"]) {
     for (const file of readdirSync(new URL(dir, root)).filter((name) => name.endsWith(".tsx"))) {
@@ -462,7 +462,7 @@ test("a setting added to a page is added to the search as well", () => {
       for (const [, body] of source.matchAll(/<(?:SettingsRow|SettingsSection)\b([\s\S]*?)>/g)) {
         const [, key, text] = body!.match(/(?:label|title)=(?:\{t\("([^"]+)"\)\}|"([^"]+)")/) ?? [];
         const name = key ?? text;
-        if (!name || NOT_SEARCHED.has(name) || (key ? keys.has(key) : words.has(name))) continue;
+        if (!name || NOT_SEARCHED.has(name) || words.has(name) || (key && keys.has(key))) continue;
         missing.push(`${file}: ${name}`);
       }
     }
@@ -491,6 +491,6 @@ test("a row that is not shown now leads to the switch that shows it", () => {
   const near = (tab: Parameters<typeof of>[0], key: string) => of(tab).find((row) => row.label === t(key))?.near;
   assert.equal(near("voice", "settings.voice.readAloud.pitchLabel"), t("settings.voice.readAloud.engineLabel"));
   assert.equal(near("appearance", "chatBackground.lens"), t("chatBackground.glassTheme"));
-  assert.equal(near("characters", "settings.characters.avatars"), "Show role-play characters");
+  assert.equal(near("characters", "settings.characters.avatars"), t("settings.rolePlay.label"));
   assert.equal(near("voice", "settings.voice.readAloud.engineLabel"), undefined);
 });

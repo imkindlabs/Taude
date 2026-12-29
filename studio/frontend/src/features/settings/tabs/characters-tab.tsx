@@ -126,15 +126,15 @@ export function CharactersTab() {
         />
       </header>
 
-      <SettingsSection title="Role-play">
+      <SettingsSection title={t("settings.rolePlay.title")}>
         <SettingsRow
-          label="Show role-play characters"
-          description="Adds the Characters page to the sidebar's More menu, where you can chat in character. Assistants work either way."
+          label={t("settings.rolePlay.label")}
+          description={t("settings.rolePlay.about")}
         >
           <Switch
             checked={rolePlay}
             onCheckedChange={setRolePlay}
-            aria-label="Show role-play characters"
+            aria-label={t("settings.rolePlay.label")}
           />
         </SettingsRow>
       </SettingsSection>

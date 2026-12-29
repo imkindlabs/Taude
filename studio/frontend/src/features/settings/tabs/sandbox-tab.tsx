@@ -129,7 +129,7 @@ function ToolRow({
         {view.isolated
           ? t("settings.sandbox.osIsolation", { backend: view.backendLabel })
           : locked
-            ? "Off until the sandbox is set up"
+            ? t("settings.folderLock.waiting")
             : t("settings.sandbox.softwareSafeguards")}
       </SandboxStatus>
     </SettingsRow>
@@ -490,6 +490,7 @@ function SandboxLevelSection() {
 }
 
 function FolderLockSection() {
+  const t = useT();
   const on = useFolderLock();
   const fixed = useFolderLockStore((state) => state.fixed);
   const [saving, setSaving] = useState(false);
@@ -498,22 +499,18 @@ function FolderLockSection() {
     setSaving(true);
     setFolderLock(next)
       .catch((error) =>
-        toast.error(error instanceof Error ? error.message : "The folder lock could not be changed."),
+        toast.error(error instanceof Error ? error.message : t("settings.folderLock.failed")),
       )
       .finally(() => setSaving(false));
   };
   return (
-    <SettingsSection title="Folder lock">
+    <SettingsSection title={t("settings.folderLock.title")}>
       <SettingsRow
-        label="Lock the model in the open folder"
-        description={
-          on
-            ? "Commands run inside a sandbox that can only reach that folder. If the sandbox isn't working, they don't run at all."
-            : "Off. Commands can reach anything your account can reach."
-        }
+        label={t("settings.folderLock.label")}
+        description={t(on ? "settings.folderLock.on" : "settings.folderLock.off")}
       >
         <Switch
-          aria-label="Lock the model in the open folder"
+          aria-label={t("settings.folderLock.label")}
           data-testid="folder-lock"
           checked={on}
           disabled={saving || fixed}
@@ -523,15 +520,13 @@ function FolderLockSection() {
       <AlertDialog open={confirmOff} onOpenChange={setConfirmOff}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Turn off the folder lock?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A command the model gets wrong could then read, change or delete files anywhere on this computer.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("settings.folderLock.confirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("settings.folderLock.confirmAbout")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel variant="muted">Keep it on</AlertDialogCancel>
+            <AlertDialogCancel variant="muted">{t("settings.folderLock.keep")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => save(false)}>
-              Turn off
+              {t("settings.folderLock.turnOff")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
