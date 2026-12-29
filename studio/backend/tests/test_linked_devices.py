@@ -371,6 +371,11 @@ def test_a_wrong_clock_is_told_the_time(linked):
         ("chat", "POST", "/api/linked/words", False),
         ("full", "POST", "/api/linked/words", True),
         ("full", "POST", "/api/chat/projects/p1/git/worktrees", False),
+        ("watch", "GET", "/api/inference/sandbox/t1", True),
+        ("watch", "GET", "/api/inference/sandbox/t1/out/sales%20report.xlsx", True),
+        ("full", "POST", "/api/inference/sandbox/t1/open", False),
+        ("full", "GET", "/api/inference/sandbox/t1/out/.env", False),
+        ("full", "GET", "/api/inference/sandbox/t1/%2Eenv", False),
     ],
 )
 def test_levels(linked, level, method, path, allowed):
@@ -402,6 +407,7 @@ def test_levels(linked, level, method, path, allowed):
         ("GET", "/api/chat/export"),
         ("GET", "/api/linked/threads/%2e%2e%2f%2e%2e%2fauth"),
         ("GET", "/api/linked/threads/../../auth/api-keys"),
+        ("GET", "/api/inference/sandbox/t1/../../auth/api-keys"),
         ("GET", "//api/linked/me"),
         ("GET", "/api/linked/me/"),
         ("get", "/api/linked/me"),

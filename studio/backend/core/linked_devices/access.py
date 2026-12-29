@@ -69,7 +69,8 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (WATCH, "GET", rf"{_STUDIO}/(images|video|audio)/gallery(/{_ID}/(file|frame))?"),
     (WATCH, "GET", rf"{_STUDIO}/(images|video)/(status|queue|generate-progress|load-progress)"),
     (WATCH, "GET", rf"{_STUDIO}/search-images/{_ID}"),
-    (WATCH, "GET", rf"{_STUDIO}/sandbox/{_ID}"),
+    # What a model made in a chat, but none of the hidden files that may lie beside it.
+    (WATCH, "GET", rf"{_STUDIO}/sandbox/{_ID}(/(?!\.|%2[eE]){_ID})*"),
     (WATCH, "GET", rf"/api/library(/uploads/{_ID}/file|/items/thumbnail)?"),
     (WATCH, "GET", rf"/api/scheduled-tasks(/runs|/{_ID})?"),
     (WATCH, "GET", r"/api/skills"),
