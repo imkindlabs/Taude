@@ -591,6 +591,13 @@ def _status(repo: Repo) -> _Status:
     return found
 
 
+def differing(root: str) -> tuple[list[str], set[str]]:
+    """The files that are not as the last commit has them, and those git doesn't know at all."""
+    files = _status(open_repo(root)).files
+    unknown = {path for path, kind in files.items() if kind == "untracked"}
+    return [path for path in files if path not in unknown], unknown
+
+
 def _hidden(path: str) -> bool:
     return any(_hidden_name(part) for part in path.split("/"))
 

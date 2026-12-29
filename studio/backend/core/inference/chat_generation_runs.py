@@ -18,6 +18,7 @@ from typing import Any, AsyncIterator, Iterator
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 
+from core import project_pull_auto
 from core.inference import reply_fill
 from core.inference.llama_keepwarm import InferenceActivityReservation
 from core.inference.sse import SSEDecoder
@@ -905,6 +906,7 @@ class ChatGenerationSupervisor:
                 quote_cut = quote_cut,
             )
             pending = []
+            project_pull_auto.turn_ended(current, status)
         except asyncio.CancelledError:
             await settle_write()
             if worker_token is not None:

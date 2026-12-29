@@ -205,8 +205,9 @@ def _document(name: str, kind: str, text: str) -> dict:
     }
 
 
-def save_user_message(turn: Turn) -> tuple[dict, dict]:
-    """The chat (made when this is its first message) and the saved message."""
+def save_user_message(turn: Turn, marks: Optional[dict] = None) -> tuple[dict, dict]:
+    """The chat (made when this is its first message) and the saved message. ``marks`` says where one came from
+    that no device sent."""
     from core.scheduled_tasks.scheduler import _shown_branch
     from storage import studio_db
 
@@ -264,7 +265,7 @@ def save_user_message(turn: Turn) -> tuple[dict, dict]:
             "content": [{"type": "text", "text": text}] if text else [],
             "attachments": attachments,
             "metadata": {
-                "device": True,
+                **(marks or {"device": True}),
                 **({"spoken": True} if turn.spoken else {}),
                 **({"quote": {"messageId": REWIND, "text": turn.note}} if turn.note else {}),
             },
@@ -669,7 +670,9 @@ def _text_of(content: Any) -> str:
     return "\n".join(p.get("text") or "" for p in content if isinstance(p, dict) and p.get("type") == "text")
 
 
-async def start_turn(turn: Turn, request: Any, subject: str, *, level: str, timezone: str) -> dict:
+async def start_turn(
+    turn: Turn, request: Any, subject: str, *, level: str, timezone: str, marks: Optional[dict] = None
+) -> dict:
     import asyncio
 
     from storage import chat_generation_runs_db as runs
@@ -682,7 +685,7 @@ async def start_turn(turn: Turn, request: Any, subject: str, *, level: str, time
     await asyncio.to_thread(check_model, turn)
     if turn.connectors:
         await asyncio.to_thread(lambda: check_connectors(turn.connectors, _settings({}, None), level))
-    thread, message = await asyncio.to_thread(save_user_message, turn)
+    thread, message = await asyncio.to_thread(save_user_message, turn, marks)
     return await answer(
         turn, thread, message["id"], request, subject, level = level, timezone = timezone
     )

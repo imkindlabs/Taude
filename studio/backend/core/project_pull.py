@@ -64,6 +64,17 @@ def _connect() -> sqlite3.Connection:
                 ) WITHOUT ROWID
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS pull_request_tries (
+                    repository TEXT NOT NULL,
+                    number INTEGER NOT NULL,
+                    tries INTEGER NOT NULL,
+                    sha TEXT,
+                    PRIMARY KEY (repository, number)
+                ) WITHOUT ROWID
+                """
+            )
             there = {row["name"] for row in conn.execute("PRAGMA table_info(chat_pull_requests)")}
             for name, kind in (("conflicts", "INTEGER"), ("checks", "TEXT")):
                 if name not in there:
@@ -156,6 +167,29 @@ def kept(thread_ids: Optional[Iterable[str]] = None) -> dict[str, dict]:
         conn.close()
     wanted = None if thread_ids is None else set(thread_ids)
     return {row["thread_id"]: dict(row) for row in rows if wanted is None or row["thread_id"] in wanted}
+
+
+def tries() -> dict[tuple[str, int], tuple[int, Optional[str]]]:
+    """How often a chat was sent to the failed checks of a pull request since they last passed, and the commit
+    it was sent for."""
+    conn = _connect()
+    try:
+        rows = conn.execute("SELECT * FROM pull_request_tries").fetchall()
+    finally:
+        conn.close()
+    return {(row["repository"], row["number"]): (row["tries"], row["sha"]) for row in rows}
+
+
+def keep_tries(pull: dict, count: int, sha: Optional[str]) -> None:
+    where = (pull["repository"], pull["number"])
+    conn = _connect()
+    try:
+        with conn:
+            conn.execute("DELETE FROM pull_request_tries WHERE repository = ? AND number = ?", where)
+            if count:
+                conn.execute("INSERT INTO pull_request_tries VALUES (?, ?, ?, ?)", (*where, count, sha))
+    finally:
+        conn.close()
 
 
 def _asked(repository: str, number: int) -> dict:

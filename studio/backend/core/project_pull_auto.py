@@ -1,0 +1,331 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+
+"""Pull requests that look after themselves, once Settings > Code says so: a turn's new commits get one, and a chat
+is sent to the failed checks of its own.
+
+Nobody watches such a turn, so it never has full access, and whatever is risky waits for an answer as always. What it
+changed is committed and sent from here: to the branch of that pull request, and nowhere else."""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+import uuid
+from dataclasses import dataclass
+from typing import Any, Optional
+
+from core import code_choices, project_git, project_pull
+from core.github_account import GitHubError
+from core.project_files import ProjectPathError
+from core.project_git import GitRefused
+from loggers import get_logger
+from utils.account_context import OWNER, arun_as, is_owner_context, via_api_key_context
+
+logger = get_logger(__name__)
+
+# Settings names the number: FIX_TRIES in chat-preferences-store.ts.
+TRIES = 3
+_ROUND_SECONDS = 240.0
+_REFUSED = (GitRefused, GitHubError, ProjectPathError, KeyError, OSError, TypeError, ValueError)
+
+ASK = (
+    "The checks of pull request #{number} in {repository} failed. The attached file says which, and why. Find the "
+    "cause, fix it in this folder and run the same checks here. Don't commit or push: what you change is committed "
+    "and sent to the pull request when you are done. If the cause is not in this code, change nothing and say so. "
+    "Answer in the language of this chat."
+)
+
+
+@dataclass
+class _Fix:
+    """A turn that is out to repair a pull request."""
+
+    thread_id: str
+    pull: dict
+    root: str
+    # Files git did not know before: whatever becomes of them, they are the person's.
+    strangers: frozenset[str]
+    # How often it was tried before, and for which commit.
+    tried: tuple[int, Optional[str]] = (0, None)
+
+
+_app: Any = None
+_fixing: dict[str, _Fix] = {}
+_jobs: set[asyncio.Task] = set()
+_opening = threading.Lock()
+
+
+def turn_ended(run: dict, status: str) -> None:
+    """Called for every turn that is over. What follows from it goes on beside everything else."""
+    if _app is None or not is_owner_context() or via_api_key_context():
+        return
+    fix = _fixing.pop(run["id"], None)
+    if status != "completed":
+        return
+    job = asyncio.create_task(_send(fix, run) if fix else _open_for(run))
+    _jobs.add(job)
+    job.add_done_callback(_jobs.discard)
+
+
+async def keep(app: Any) -> None:
+    """With the app: looks at the open ones every few minutes, while somebody wants them fixed."""
+    global _app
+    _app = app
+    try:
+        while True:
+            await asyncio.sleep(_ROUND_SECONDS)
+            try:
+                await arun_as(OWNER, _round())
+            except Exception:  # noqa: BLE001 - the next round may go well
+                logger.exception("pull_requests.round_failed")
+    finally:
+        _app = None
+
+
+def _folder(thread_id: str) -> Optional[tuple[dict, str]]:
+    """The chat and the folder of the person's it works in."""
+    from fastapi import HTTPException
+
+    from routes.chat_history import _project_files_root
+    from storage import studio_db
+
+    thread = studio_db.get_chat_thread(thread_id)
+    if not thread or thread.get("archived") or not thread.get("projectId"):
+        return None
+    try:
+        root, chosen = _project_files_root(thread["projectId"])
+    except HTTPException:
+        return None
+    return (thread, root) if chosen else None
+
+
+def _writing(root: str):
+    from routes.project_git import _tool_running
+
+    return project_git.writing(root, busy = _tool_running)
+
+
+# --- Opening ------------------------------------------------------------------------------------
+
+
+async def _open_for(run: dict) -> None:
+    try:
+        await asyncio.to_thread(_open, run["threadId"], run["createdAt"])
+    except _REFUSED as error:
+        # The button in the chat is still there, and tells the person what is in the way.
+        logger.info("pull_requests.not_opened", error = type(error).__name__, code = getattr(error, "code", None))
+
+
+def _open(thread_id: str, since: int) -> Optional[dict]:
+    how = code_choices.opens_pulls()
+    found = _folder(thread_id) if how else None
+    if found is None:
+        return None
+    thread, root = found
+    with _opening:
+        # Older commits are not this turn's work, and nobody was thinking of them now.
+        newest = project_git._read(root, "log", "-1", "--format=%ct", "HEAD", "--")
+        if int(newest) * 1000 + 999 < since:
+            return None
+        work = project_pull.look(root, thread_id, thread.get("title") or "")
+        ready = work.get("ready")
+        if not ready:
+            return None
+        with _writing(root) as repo:
+            return project_pull.open_one(
+                repo,
+                thread_id,
+                head = work["head"],
+                url = ready["url"],
+                title = ready["title"],
+                text = ready["text"],
+                base = work["base"],
+                draft = how == "draft",
+            )
+
+
+# --- Fixing -------------------------------------------------------------------------------------
+
+
+async def _round() -> None:
+    if not await asyncio.to_thread(code_choices.fixes_pulls):
+        return
+    # One in a round: they share the model.
+    found = await asyncio.to_thread(_next_fix)
+    if found is not None:
+        await _start(*found)
+
+
+def _next_fix() -> Optional[tuple[_Fix, str]]:
+    from core.inference.github_tool import failed_checks
+
+    project_pull.refresh_live()
+    tries = project_pull.tries()
+    for thread_id, pull in project_pull.kept().items():
+        count, sha = tries.get((pull["repository"], pull["number"]), (0, None))
+        if count and (pull["state"] not in project_pull.LIVE or pull["checks"] == "passed"):
+            project_pull.keep_tries(pull, 0, None)
+        # The same commit fails the same way: only what a fix changed is worth another look.
+        if pull["state"] not in project_pull.LIVE or pull["checks"] != "failed" or sha == pull["sha"] or count >= TRIES:
+            continue
+        try:
+            fix = _ready(thread_id, pull)
+            if fix is not None:
+                fix.tried = count, sha
+                return fix, failed_checks(pull["repository"], pull["sha"])
+        except _REFUSED:
+            continue
+    return None
+
+
+def _ready(thread_id: str, pull: dict) -> Optional[_Fix]:
+    """A fix can begin: the folder is exactly what was checked, and a model is there that can work in it."""
+    from core.linked_devices import turns
+    from routes.inference import _connection_model_ref
+    from routes.project_git import _replying
+
+    found = _folder(thread_id)
+    if found is None:
+        return None
+    thread, root = found
+    if _replying(thread["projectId"]) or turns._settings(thread, None).get("permissionMode") == "plan":
+        return None
+    if not _connection_model_ref(thread.get("modelId") or ""):
+        loaded = turns.loaded_model()
+        if loaded is None or not loaded["tools"]:
+            return None
+    if not _is_checked_out(project_git.state(root), pull, pull["sha"]):
+        return None
+    changed, unknown = project_git.differing(root)
+    return None if changed else _Fix(thread_id, pull, root, frozenset(unknown))
+
+
+def _is_checked_out(state: dict, pull: dict, head: str) -> bool:
+    address = project_pull._ADDRESS.fullmatch(state["remoteUrl"] or "")
+    return (
+        address is not None
+        and address[1].lower() == pull["repository"].lower()
+        and (state["branch"], state["head"]) == (pull["head"], head)
+        and not state["operation"]
+        and not state["incoming"]
+    )
+
+
+async def _start(fix: _Fix, why: str) -> None:
+    from fastapi import HTTPException
+
+    from core.linked_devices import access, turns
+    from storage import studio_db
+
+    run_id, message_id = uuid.uuid4().hex, uuid.uuid4().hex
+    turn = turns.Turn(
+        text = ASK.format(**fix.pull),
+        threadId = fix.thread_id,
+        messageId = message_id,
+        runId = run_id,
+        attachments = [turns.Attached(name = "failed-checks.txt", type = "text/plain", text = why)],
+    )
+    subject, zone = await asyncio.to_thread(_whose, fix.thread_id)
+    await asyncio.to_thread(project_pull.keep_tries, fix.pull, fix.tried[0] + 1, fix.pull["sha"])
+    _fixing[run_id] = fix
+    try:
+        await turns.start_turn(
+            turn, _request(run_id, zone), subject, level = access.CHAT, timezone = zone, marks = {"auto": "checks"}
+        )
+    except (turns.TurnRefused, HTTPException) as refused:
+        _fixing.pop(run_id, None)
+        logger.info("pull_requests.not_fixed", error = type(refused).__name__)
+        # Nothing was said in the chat, so it can be asked again when a model is there.
+        if await asyncio.to_thread(studio_db.get_chat_message, fix.thread_id, message_id) is None:
+            await asyncio.to_thread(project_pull.keep_tries, fix.pull, *fix.tried)
+
+
+def _whose(thread_id: str) -> tuple[str, str]:
+    """Who last asked something in this chat, and in which time zone."""
+    from storage import chat_generation_runs_db as runs
+    from utils.current_date_prompt_settings import CURRENT_DATE_TIMEZONE_HEADER
+
+    conn = runs._connect()
+    try:
+        row = conn.execute(
+            "SELECT id, owner_subject FROM chat_generation_runs WHERE thread_id = ? ORDER BY created_at DESC LIMIT 1",
+            (thread_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        return OWNER.username, "UTC"
+    asked = (runs.get_window_run(row["id"]) or {}).get("requestPayload") or {}
+    return row["owner_subject"], (asked.get(runs.TIMEZONE_HEADERS_FIELD) or {}).get(CURRENT_DATE_TIMEZONE_HEADER) or "UTC"
+
+
+def _request(run_id: str, zone: str) -> Any:
+    from core.scheduled_tasks.scheduler import _producer_request
+
+    return _producer_request(_app, run_id, threading.Event(), zone)
+
+
+async def _send(fix: _Fix, run: dict) -> None:
+    try:
+        paths = await asyncio.to_thread(_its_files, fix, run)
+        words = await _words(fix, paths) if paths else ""
+        await asyncio.to_thread(_commit_and_push, fix, paths, words)
+    except _REFUSED as error:
+        # Its changes stay in the folder, where the chat shows them.
+        logger.info("pull_requests.fix_not_sent", error = type(error).__name__, code = getattr(error, "code", None))
+
+
+def _its_files(fix: _Fix, run: dict) -> list[str]:
+    """What the turn changed. Of the files that are new, only those it wrote itself: running the checks may leave
+    others behind that belong in no commit."""
+    from storage import studio_db
+
+    changed, unknown = project_git.differing(fix.root)
+    message = studio_db.get_chat_message(fix.thread_id, run["assistantMessageId"]) or {}
+    written = {
+        str((part.get("args") or {}).get("path") or "").replace("\\", "/").removeprefix("./")
+        for part in message.get("content") or []
+        if isinstance(part, dict) and part.get("toolName") == "edit_file"
+    }
+    base = fix.root.replace("\\", "/").rstrip("/") + "/"
+    written = {path[len(base) :] if path.lower().startswith(base.lower()) else path for path in written}
+    return [path for path in (*changed, *sorted(unknown & written)) if path not in fix.strangers]
+
+
+async def _words(fix: _Fix, paths: list[str]) -> str:
+    from core.linked_devices import short, turns
+    from routes.inference import _connection_model_ref
+    from storage import studio_db
+
+    thread = await asyncio.to_thread(studio_db.get_chat_thread, fix.thread_id) or {}
+    model = thread.get("modelId") if _connection_model_ref(thread.get("modelId") or "") else None
+    diff = await asyncio.to_thread(project_git.draft, fix.root, paths)
+    subject, zone = await asyncio.to_thread(_whose, fix.thread_id)
+    asked = f"<diff>\n{diff}\n</diff>\n\n{short.COMMIT_ASK}"
+    try:
+        reply = await short.ask(model, short.COMMIT, asked, 400, _request(uuid.uuid4().hex, zone), subject)
+    except turns.TurnRefused:
+        reply = ""
+    return short.commit_words(reply) or "Fix the failing checks"
+
+
+def _commit_and_push(fix: _Fix, paths: list[str], words: str) -> None:
+    # Merged or closed in the meantime: then nobody is waiting for it.
+    from core.inference.github_tool import name_author
+
+    pull = project_pull.refresh(fix.thread_id, fix.pull, 0)
+    if pull["state"] not in project_pull.LIVE:
+        return
+    with _writing(fix.root) as repo:
+        state = project_git.state(fix.root)
+        if not _is_checked_out(state, pull, state["head"]):
+            raise GitRefused("changed")
+        if paths:
+            name_author(repo)
+            project_git.commit(repo, words, paths, state["head"])
+            state = project_git.state(fix.root)
+        if not state["ahead"]:
+            return
+        project_git.push(repo, state["branch"], state["head"], state["remoteUrl"])
+    project_pull.refresh(fix.thread_id, fix.pull, 0)

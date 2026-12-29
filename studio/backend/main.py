@@ -1207,6 +1207,10 @@ async def lifespan(app: FastAPI):
 
     app.state.start_file_task = asyncio.create_task(start_on_open())
 
+    from core.project_pull_auto import keep as keep_pull_requests
+
+    app.state.pull_requests_task = asyncio.create_task(keep_pull_requests(app))
+
     # Initialize RSA key pair for API key encryption (external providers).
     _install_key_pair()
 
@@ -1323,7 +1327,7 @@ async def lifespan(app: FastAPI):
 
     from core.inference.start_file import stop_all as _stop_start_files
 
-    for _task_name in ("idle_unload_task", "external_import_sync_task", "start_file_task"):
+    for _task_name in ("idle_unload_task", "external_import_sync_task", "start_file_task", "pull_requests_task"):
         _idle_task = getattr(app.state, _task_name, None)
         if _idle_task is not None:
             _idle_task.cancel()

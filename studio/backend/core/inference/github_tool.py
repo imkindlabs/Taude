@@ -316,6 +316,18 @@ def _checks(call: _Call, name: str, sha: str) -> str:
     return "\n".join(["Checks:", *lines, *(_why_failed(name, run) for run in failed[:LOGS_READ])])
 
 
+def failed_checks(name: str, sha: str) -> str:
+    """What GitHub says about a commit whose checks failed, for a turn that is to fix them."""
+    told = _checks(_Call({}, "", None), name, sha)
+    others = github_account.request("GET", f"/repos/{name}/commits/{sha}/status")["statuses"]
+    lines = [
+        f"  {one.get('context') or 'check'}: {one['state']}. {_clip(one.get('description'), 300)}".rstrip(". ")
+        for one in others
+        if one["state"] in ("failure", "error")
+    ]
+    return OTHERS_WROTE + "\n".join([told, *(["", "From other services:", *lines] if lines else [])])
+
+
 _STAMP = re.compile(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ", re.MULTILINE)
 _COLOURS = re.compile(r"\x1b\[[\d;]*m")
 
@@ -355,14 +367,19 @@ def _view_pull_request(call: _Call) -> str:
     )
 
 
+def name_author(repo: Any) -> None:
+    """Commits need a name. Where git has none, it is the one GitHub knows."""
+    from core import project_git
+    who = None if project_git._has_identity(repo) else github_account.identity()
+    if who:
+        project_git.set_identity(repo, *who)
+
+
 def _commit(call: _Call) -> str:
     from core import project_git
     paths = [path.replace("\\", "/") for path in call.args.get("paths") or [] if isinstance(path, str) and path]
     with call.writing() as repo:
-        if not project_git._has_identity(repo):
-            who = github_account.identity()
-            if who:
-                project_git.set_identity(repo, *who)
+        name_author(repo)
         head = project_git._status(repo).head
         made = project_git.commit(repo, call.needed("text", "What does this commit do?"), paths or None, head)
         left = project_git.state(call.root)

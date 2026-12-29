@@ -5862,6 +5862,8 @@ class ChatPrefsPayload(BaseModel):
     separateCopies: Optional[Literal["beside", "inside"]] = None
     rewindFiles: Optional[Literal["ask", "undo", "keep"]] = None
     archiveAfterPull: Optional[bool] = None
+    openPulls: Optional[Literal["off", "draft", "ready"]] = None
+    fixPulls: Optional[bool] = None
     showResponseModel: Optional[bool] = None
     showLinkPreviews: Optional[bool] = None
     # Before the time stood beside every reply; kept so an older window can still save it.
