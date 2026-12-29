@@ -15,7 +15,7 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
 
 > [!NOTE]
 > Bleep is an early version, built and tested on **Windows**. Chat and Code both work. Code needs a one-time sandbox setup
-> that Bleep does for you. The [phone app](#the-phone-app) is for Android and has only run on a virtual phone so far. There
+> that Bleep does for you. The [phone app](#the-phone-app) is for Android and has hardly been tried on real phones yet. There
 > are no ready-made installers yet, so for now you [build it yourself](#build-it).
 
 ## What it does
@@ -32,8 +32,11 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   access, once you turn the folder lock off.
 - **See what you are building.** When a model starts a website, it opens in a browser next to the chat. The folder lock
   stays on.
-- **Your phone, linked.** Follow a task, approve a command, look through the changes, or try out the website from the
-  sofa. [More below](#the-phone-app).
+- **Your phone, linked or on its own.** Follow a task, approve a command, look through the changes, or try out the website
+  from the sofa. Without a computer, the phone runs small models itself. [More below](#the-phone-app).
+- **Your other computers.** Bleep finds one on the same network by itself, and you compare a number on both screens. For a
+  Linux server, sign in over SSH and Bleep sets itself up there. Under the message box you pick which computer a chat runs
+  on. SSH has been tried with one Debian machine so far.
 - **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
   opens and stops it when it closes. [How](#connect-a-model).
 - **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
@@ -43,6 +46,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **See what's going on.** Tokens per second on every answer, a small circle that shows how full the context is, and a
   Faster to Smarter slider for models that can think longer.
+- **In 25 languages.** The parts Bleep added are translated, but nobody who speaks them has checked that yet, and some pages
+  are still English only. Corrections are welcome.
 - **Extras when you want them.** Assistants, a prompt and file library, and role-play characters behind a switch in
   Settings.
 
@@ -132,19 +137,23 @@ commands yet. Commands can still use the internet, so the lock protects your oth
 <img src="docs/images/phone.webp" width="860" alt="The phone app: a command waiting for a yes, the website it started, and the computer it runs on">
 </div>
 
-The phone app works with the models, chats and folders on your computer. Your computer does the work, so the phone stays
-cool, and what you start on one goes on on the other.
+Linked, the phone app works with the models, chats and folders on your computer. Your computer does the work, so the phone
+stays cool, and what you start on one goes on on the other. It also works without a computer.
 
-- **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. Scan
-  the code with the phone.
+- **Models on the phone.** Search Hugging Face from the app, download a model that fits, and chat without internet. The app
+  marks which sizes suit the phone's memory. Or add an API key or the address of your own server.
+- **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. On the
+  same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
 - **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys
   or link another device. You can unlink one at any time.
 - **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
   server. What is sent is encrypted with a key that only the two of them have.
 - **Let it read to you.** Answers and voice calls use a natural voice made on your computer, also with the screen off.
   When the computer can't be reached, the phone's own voice goes on.
+- **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
+  the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
 - **Away from home** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
-  read them. We haven't tested this part yet.
+  read them. The tunnel gets a new address each time it starts. We haven't tested this part with a real tunnel yet.
 
 To build it you need a [JDK 17](https://adoptium.net/temurin/releases/?version=17) and the
 [Android SDK](https://developer.android.com/studio), with `JAVA_HOME` and `ANDROID_HOME` pointing to them. Then, in the
@@ -155,6 +164,16 @@ To build it you need a [JDK 17](https://adoptium.net/temurin/releases/?version=1
 ```
 
 The app is `android/app/build/outputs/apk/debug/app-debug.apk`. It needs Android 9 or newer.
+
+That app does everything except run models on the phone itself. For those it needs [llama.cpp](https://github.com/ggml-org/llama.cpp)'s
+server, which a script downloads and builds. Install the two tools it uses, then run it in Git Bash and build the app again:
+
+```powershell
+sdkmanager "ndk;29.0.14206865" "cmake;3.31.5"
+bash engine/build.sh arm64-v8a
+```
+
+New kinds of models often need a newer llama.cpp. The top of [build.sh](android/engine/build.sh) says how to move on.
 
 ## Roadmap
 
