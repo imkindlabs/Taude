@@ -4,7 +4,7 @@
 """Which Bleep this is. The one number for all its parts: the phone app is built with it as well
 (``android/app/build.gradle.kts`` reads this file), so two ends of a link can tell who is behind.
 
-Raise it with every release."""
+Raise it with every release, and with it the one in ``studio/src-tauri/Cargo.toml``."""
 
 from __future__ import annotations
 

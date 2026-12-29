@@ -321,7 +321,7 @@ dependencies = [
 
 [[package]]
 name = "bleep"
-version = "2026.4.8"
+version = "0.1.0"
 dependencies = [
  "arboard",
  "auto-launch",
