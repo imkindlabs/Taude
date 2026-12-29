@@ -164,7 +164,7 @@ class Hub(val app: Application) {
             if (size.outWidth > 0 && size.outHeight > 0) size.outWidth to size.outHeight else null
         }
     }
-    val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, { settings.value.told }, scope)
+    val here = Here(files, File(app.noBackupFilesDir, "pictures"), { phone }, { settings.value.told }, { phone.web }, scope)
 
     /** All chats in one list: those of the computer in use and those of this phone. */
     val home: StateFlow<Home> = combine(remote.flatMapLatest { it?.home ?: flowOf(Home()) }, here.home) { far, own ->

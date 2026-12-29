@@ -147,6 +147,8 @@ stays cool, and what you start on one goes on on the other. It also works withou
 
 - **Models on the phone.** Search Hugging Face from the app, download a model that fits, and chat without internet. The app
   marks which sizes suit the phone's memory. Or add an API key or the address of your own server.
+- **They search the web too.** Turn on *Search the web* behind the plus. Bleep searches before the model answers and hands it
+  what the pages say, so this works with every model, however small. Free, or with your own key for Tavily, Exa or Brave.
 - **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. On the
   same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
 - **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys

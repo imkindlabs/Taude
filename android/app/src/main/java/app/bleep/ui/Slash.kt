@@ -101,10 +101,10 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
                 change("mode", if (planning) "auto" else "plan")
                 app.stage.say(if (planning) "It works again" else "It only plans now")
             }
-            has("search", if (searching) "Stop searching the web" else "Search the web") {
-                change("search", !searching)
-                app.stage.say(if (searching) "Web search is off" else "Web search is on")
-            }
+        }
+        if (may) has("search", if (searching) "Stop searching the web" else "Search the web") {
+            change("search", !searching)
+            app.stage.say(if (searching) "Web search is off" else "Web search is on")
         }
         if (open) {
             talk.messages.lastOrNull { !it.mine && it.text.isNotBlank() && !it.running }?.let { last ->

@@ -15,6 +15,9 @@ import app.bleep.data.Talk
 import app.bleep.data.Turn
 import app.bleep.line.Refused
 import app.bleep.nav.Place
+import app.bleep.phone.Hit
+import app.bleep.phone.Looked
+import app.bleep.phone.Looking
 import app.bleep.phone.Said
 import app.bleep.phone.Word
 import java.io.File
@@ -70,7 +73,8 @@ class HereTest {
 
     private val minds = Fake()
     private var told = ""
-    private fun here() = Here(store, File(place.root, "pictures"), { minds }, { told }, scope)
+    private var looks: (suspend (String, Int) -> Looked)? = null
+    private fun here() = Here(store, File(place.root, "pictures"), { minds }, { told }, { looks?.let { Looking(it) } }, scope)
     private var count = 0
     private fun turn(text: String, thread: String? = null, wait: Boolean = true) = Turn("m${++count}", "r$count", text, thread, model = "phone::a".takeIf { thread == null }, wait = wait)
     private fun <T> soon(work: suspend () -> T): T = runBlocking { withTimeout(10_000) { work() } }
@@ -122,6 +126,83 @@ class HereTest {
         soon { here.clear() }
         assertTrue(here.home.value.threads.isEmpty() && soon { here.archived() }.isEmpty())
         assertTrue(soon { here().archived() }.isEmpty() && here().home.value.threads.isEmpty())
+    }
+
+    @Test fun `it looks on the web before it answers, when it may`() {
+        val rooms = ArrayList<Int>()
+        looks = { words, room -> rooms += room; Looked(listOf(Hit("Bridges", "https://example.org/b", "…")), "[1] Bridges\nopened in 1932", "DuckDuckGo: $words") }
+        minds.levels = listOf("off", "high")
+        val efforts = ArrayList<String?>()
+        minds.say = { words -> efforts += minds.effort; flow { if (words.last().text.endsWith("would not help.]")) emit(Said.Words("Search: \"bridge opening year\"\nmore")) else emit(Said.Words("In 1932.")); emit(Said.End("stop")) } }
+        val here = here()
+        // A model behind a key finds the words itself, from the first question on.
+        val id = soon { here.send(turn("When did it open?").copy(search = true, effort = "high", model = "key::a")) }.threadId
+        val answer = here.done(id).messages.last()
+        assertEquals("In 1932.", answer.text)
+        val step = answer.parts.first()
+        assertEquals("web_search", step.name)
+        assertEquals("bridge opening year", step.arg("query"))
+        assertEquals("done", step.state)
+        assertTrue("https://example.org/b" in step.out!!)
+        assertEquals("https://example.org/b", answer.parts.last().let { assertEquals(Part.SOURCE, it.t); it.url })
+        // Finding the words needs no long thinking, the answer gets what was asked for.
+        assertEquals(listOf("off", "high"), efforts)
+        assertTrue(rooms.single() in 900..4_600)
+        val told = minds.told.last().last().text
+        assertTrue(told.startsWith("When did it open?\n\n[Bleep searched the web for \"bridge opening year\"") && "opened in 1932" in told)
+        // What was found then is not told again, and neither is what Bleep asked.
+        soon { here.change(id, buildJsonObject { put("search", false) }) }
+        soon { here.send(turn("Thanks", id)) }
+        here.done(id)
+        assertEquals(1, rooms.size)
+        assertEquals(listOf("When did it open?", "In 1932.", "Thanks"), minds.told.last().drop(1).map { it.text })
+    }
+
+    @Test fun `a phone searches for the first question as it stands`() {
+        val asked = ArrayList<String>()
+        looks = { words, room -> asked += words; assertEquals(4_000, room); Looked(emptyList(), "", "DuckDuckGo") }
+        minds.say = { told -> flow { emit(Said.Words(if (told.last().text.endsWith("would not help.]")) "bridge architect" else "Nobody knows.")); emit(Said.End("stop")) } }
+        val here = here()
+        val id = soon { here.send(turn("When did the bridge open?").copy(search = true)) }.threadId
+        here.done(id)
+        assertEquals(1, minds.told.size)
+        assertTrue("found nothing" in minds.told.last().last().text)
+        soon { here.send(turn("And who drew it?", id)) }
+        here.done(id)
+        assertEquals(listOf("When did the bridge open?", "bridge architect"), asked)
+        assertFalse(Here.clear("Hi there") || Here.clear("Read this:\nlong text of mine") || Here.clear("word ".repeat(60)))
+        assertTrue(Here.clear("橋はいつ開通しましたか"))
+    }
+
+    @Test fun `no search when none would help, and an answer all the same when it fails`() {
+        var tries = 0
+        looks = { _, _ -> tries++; throw IOException("DuckDuckGo can't be reached right now.") }
+        var words = "NO."
+        minds.say = { told -> flow { emit(Said.Words(if (told.last().text.endsWith("would not help.]")) words else "Hello")); emit(Said.End("stop")) } }
+        val here = here()
+        val id = soon { here.send(turn("Hi").copy(search = true)) }.threadId
+        assertEquals(listOf(Part.TEXT), here.done(id).messages.last().parts.map { it.t })
+        assertEquals(0, tries)
+        words = "weather today"
+        soon { here.send(turn("And the weather?", id)) }
+        val answer = here.done(id).messages.last()
+        assertEquals("Hello", answer.text)
+        assertEquals("failed", answer.parts.first().state)
+        assertFalse(answer.failed)
+        assertTrue("could not" in minds.told.last().last().text)
+    }
+
+    @Test fun `the words to search for`() {
+        assertEquals("rust 2.0 release date", Here.queryOf("\n  Search query: \"rust 2.0 release date\"\nBecause…", "x"))
+        assertNull(Here.queryOf("NO", "Hello there"))
+        assertEquals("Who won it?", Here.queryOf("", " Who won\n it? "))
+        assertEquals("No Time to Die cast", Here.queryOf("No Time to Die cast", "x"))
+        assertNull(Here.queryOf("", ""))
+        // What a small model answers instead is not searched for.
+        assertEquals("Who won it?", Here.queryOf("The winner of the 2026 FIFA World Cup is South Korea. The score was 0-0", "Who won it?"))
+        assertEquals("Who won it?", Here.queryOf("The winner of the cup is South Korea.", "Who won it?"))
+        assertEquals("St. Louis weather", Here.queryOf("St. Louis weather", "x"))
+        assertEquals("what year did the bridge open?", Here.queryOf("what year did the bridge open?", "x"))
     }
 
     @Test fun `thoughts are kept apart and not told again`() {

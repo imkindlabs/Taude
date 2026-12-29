@@ -522,7 +522,7 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         step?.t == Part.THINK -> "Thinking"
         bit.writing -> "Writing"
         doing?.what == "sum" -> "Summing up older messages"
-        doing?.what == "read" -> "Reading the chat"
+        doing?.what == "read" -> if (bit.message.parts.lastOrNull()?.name == "web_search") "Reading what it found" else "Reading the chat"
         doing?.what == "start" -> "Starting the model"
         doing?.what == "turn" -> "Waiting for the answer in another chat"
         bit.message.parts.isEmpty() -> "Getting ready"

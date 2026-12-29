@@ -719,7 +719,7 @@ fun rememberCamera(app: Hub, layer: Layer, take: (DraftPicture) -> Unit): () -> 
 
 @Composable
 private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: String, head: ThreadHead?) {
-    // The rest needs tools, and those run on a computer.
+    // Most of the rest needs tools, and those run on a computer.
     val tools = sourceNow(place) !== app.here
     val context = LocalContext.current
     val settings by app.settings.collectAsStateWithLifecycle()
@@ -776,8 +776,13 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowRow("Camera", camera, Icons.Camera)
             WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
             WindowRow("Files", { files.launch(arrayOf("*/*")) }, Icons.Files)
-            if (!tools) return@Window
             WindowLine()
+            if (!tools) {
+                WindowRow("Search the web", {
+                    if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
+                }, Icons.Globe, end = { Switch(search) })
+                return@Window
+            }
             WindowRow("Connectors", { page = PlusPage.APPS }, Icons.Plug, end = {
                 if (used.isNotEmpty()) Words("${used.size} on", style = Type.small, color = look.soft)
                 Sign(Icons.ChevronRight, Modifier.padding(start = 4.dp), look.faint, 16.dp)

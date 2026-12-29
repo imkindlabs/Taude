@@ -63,7 +63,7 @@ import app.bleep.data.Tabs
 import app.bleep.nav.Place
 import java.io.IOException
 
-private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "safe" to "Privacy", "about" to "About Bleep")
+private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "about" to "About Bleep")
 
 /** What a page is called. The memory is the computer's, so without one there are only instructions. */
 fun settingsTitle(app: Hub, page: String): String? = if (page == "you" && app.remote.value?.computer?.value?.level != "full") "Instructions" else PAGES[page]
@@ -82,6 +82,7 @@ fun SettingsPage(app: Hub, page: String) {
                 "tell" -> TellPage(app, settings)
                 "safe" -> SafePage(app, settings)
                 "you" -> YouPage(app)
+                "web" -> SearchingPage(app, settings)
                 "about" -> AboutPage(app)
                 else -> {
                     val computer = remote?.computer?.collectAsStateWithLifecycle()?.value
@@ -95,6 +96,7 @@ fun SettingsPage(app: Hub, page: String) {
                         Line(PAGES.getValue("look"), detail = "Light or dark, vibration, letters in code", icon = Icons.Palette, onClick = { open("look") })
                         Line(PAGES.getValue("tabs"), detail = if (computer != null) "Which ones, and in what order" else "Which one opens first", icon = Icons.Tabs, onClick = { open("tabs") })
                         Line(settingsTitle(app, "you").orEmpty(), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
+                        Line(PAGES.getValue("web"), detail = "Who searches, and in which chats", icon = Icons.Globe, onClick = { open("web") })
                         Line(PAGES.getValue("chats"), detail = "Sending while the model works, speaking", icon = Icons.Text, onClick = { open("chats") })
                     }
                     Group {
@@ -322,7 +324,7 @@ private fun SafePage(app: Hub, settings: Settings) {
             app.stage.open { Question(it, "Delete the copies?", "Chats and pictures you looked at load again the next time.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
         })
     }
-    Words((if (linked) "Everything between this phone and your computer is sealed with a key only the two of them have. " else "") + "What a model on this phone reads and writes never leaves it. API keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
+    Words((if (linked) "Everything between this phone and your computer is sealed with a key only the two of them have. " else "") + "What a model on this phone reads and writes never leaves it, except for what it searches the web for when you let it. API keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
 }
 
 @Composable
