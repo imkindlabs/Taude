@@ -46,25 +46,6 @@ export function EditsBridge() {
   return null;
 }
 
-export function Counts({
-  added,
-  removed,
-  className,
-}: { added: number; removed: number; className?: string }) {
-  if (!added && !removed) return null;
-  return (
-    <span className={cn("shrink-0 text-xs tabular-nums", className)}>
-      {added ? (
-        <span className="text-emerald-700 dark:text-emerald-400">+{added}</span>
-      ) : null}
-      {added && removed ? " " : null}
-      {removed ? (
-        <span className="text-red-700 dark:text-red-400">−{removed}</span>
-      ) : null}
-    </span>
-  );
-}
-
 export function RowAction({
   icon,
   label,

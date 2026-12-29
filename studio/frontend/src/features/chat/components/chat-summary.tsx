@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
+import { LineCounts } from "@/components/line-counts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,7 +50,6 @@ import { useResearchRunStore } from "../stores/research-run-store";
 import { useFinishedSteps, useRunningActivityLine } from "./activity";
 import { useFilesProjectId, useFilesProjectTurns } from "./chat-files-menu";
 import { openChanges, useGitState } from "./git-common";
-import { Counts } from "./edits";
 import { ProjectSection } from "./project-rows";
 import { useTaskList } from "./task-list";
 import { openAppsPage } from "@/features/connectors";
@@ -442,7 +442,7 @@ function ActivitySection({ onClose }: { onClose: () => void }) {
           icon={summaryGlyph(PlusMinusSquare01Icon)}
           label={t("browser.file.changes")}
           meta={
-            <Counts
+            <LineCounts
               added={edits.reduce((sum, file) => sum + file.added, 0)}
               removed={edits.reduce((sum, file) => sum + file.removed, 0)}
             />

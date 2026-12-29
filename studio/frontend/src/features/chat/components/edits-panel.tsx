@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
+import { LineCounts } from "@/components/line-counts";
 import { findChatOutputTarget } from "@/components/assistant-ui/chat-output-target";
 import { requestJumpToMessage } from "@/components/assistant-ui/message-jump";
 import { DiffView } from "@/components/diff-view";
@@ -77,7 +78,7 @@ import {
   useFilesProjectId,
   useFilesProjectTurns,
 } from "./chat-files-menu";
-import { Counts, MenuIcon, MoreMenu, RowAction } from "./edits";
+import { MenuIcon, MoreMenu, RowAction } from "./edits";
 import {
   GitConfirm,
   type GitQuestion,
@@ -396,7 +397,7 @@ function FileLabel({ file }: { file: ChangedFile }) {
             {letter}
           </span>
         ) : null}
-        <Counts added={file.added} removed={file.removed} />
+        <LineCounts added={file.added} removed={file.removed} />
       </span>
     </>
   );
@@ -876,7 +877,7 @@ export function EditsPanel() {
             onScope={setPicked}
           />
         )}
-        <Counts added={added} removed={removed} className="ps-1 pb-0.5" />
+        <LineCounts added={added} removed={removed} className="ps-1 pb-0.5" />
         <span className="min-w-0 flex-1" />
         {files.length > 1 ? (
           <RowAction
