@@ -7,6 +7,7 @@ import {
   searchHaystack,
   searchTerms,
 } from "./search-match.ts";
+import { meansOneOf } from "./typos.ts";
 
 const FUZZY_KEYWORD_LIMIT = 8;
 
@@ -37,9 +38,6 @@ export function paletteFilter(
     return defaultFilter(value, search, keywords) || 0.001;
   }
   // Typos of a short alias list still match; a settings tab's long keyword list would match nearly anything.
-  return defaultFilter(
-    value,
-    search,
-    keywords && keywords.length <= FUZZY_KEYWORD_LIMIT ? keywords : undefined,
-  );
+  const short = keywords && keywords.length <= FUZZY_KEYWORD_LIMIT ? keywords : [];
+  return meansOneOf(search, [value, ...short]) ? 0.0005 : 0;
 }
