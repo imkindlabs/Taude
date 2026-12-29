@@ -454,6 +454,21 @@ def test_bundled_avatar_subpath_allowed():
     assert p.profile.avatarDataUrl == "/studio/bleep/dance.webp"
 
 
+@pytest.mark.parametrize("face", ["/faces/fox.svg", "/studio/faces/fox.svg", "faces/owl.svg"])
+def test_a_pixel_face_is_a_bundled_avatar(face):
+    p = PersonalizationPayload.model_validate({"profile": {"avatarDataUrl": face}})
+    assert p.profile.avatarDataUrl == face
+
+
+@pytest.mark.parametrize(
+    "other",
+    ["/faces/fox.webp", "/bleep/fox.svg", "/surfaces/fox.svg", "/faces/../x.svg", "//a.example/faces/fox.svg"],
+)
+def test_only_the_bundled_folders_count(other):
+    with pytest.raises(ValidationError):
+        PersonalizationPayload.model_validate({"profile": {"avatarDataUrl": other}})
+
+
 def test_get_read_errors_propagate(monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("read failed")

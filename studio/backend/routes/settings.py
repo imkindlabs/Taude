@@ -5407,10 +5407,12 @@ def _is_bundled_avatar_url(value: str) -> bool:
     path = unquote(parsed.path).lstrip("/")
     if ".." in path.split("/"):
         return False
-    marker = "bleep/"
-    if marker not in path:
-        return False
-    return path[path.index(marker) :].lower().endswith(".webp")
+    # The mascot's poses and the pixel faces: an app under a sub-path has them there too.
+    folder, _, name = path.rpartition("/")
+    return any(
+        (folder == home or folder.endswith("/" + home)) and name.lower().endswith(ending)
+        for home, ending in (("bleep", ".webp"), ("faces", ".svg"))
+    )
 
 
 _GREETING_DATA_URL_PATTERN = r"^data:image/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$"

@@ -3347,6 +3347,19 @@ export const ja = {
       uploadPhoto: "写真をアップロード",
       removePhoto: "削除",
       pictureOptions: "プロフィール写真のオプション",
+      faces: {
+        cat: "ネコ",
+        fox: "キツネ",
+        dog: "イヌ",
+        panda: "パンダ",
+        frog: "カエル",
+        rabbit: "ウサギ",
+        owl: "フクロウ",
+        ghost: "おばけ",
+        robot: "ロボット",
+        astronaut: "宇宙飛行士",
+      },
+      mascotPicture: "マスコット {number}",
       stats: {
         title: "あなたの統計",
         subtitle:

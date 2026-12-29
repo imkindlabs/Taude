@@ -27,6 +27,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState } from "react";
+import { FACES, facePath } from "../faces";
 import { SLOTH_AVATARS } from "../sloth-avatars";
 import { loginDisplayName } from "../hooks/use-effective-profile";
 import { decodeJwtSubject } from "../utils/jwt-subject";
@@ -39,8 +40,6 @@ import { AvatarShapeToggle } from "./avatar-shape-toggle";
 import { UserAvatar } from "./user-avatar";
 
 const PROFILE_STORAGE_KEY = "unsloth_user_profile";
-const SLOTH_NAME = /^large\s+/i;
-const PNG_SUFFIX = /\.png$/i;
 const TILE =
   "relative flex aspect-square items-center justify-center overflow-hidden rounded-[22%] bg-muted transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const SELECTED = "ring-2 ring-ring-strong ring-inset";
@@ -205,8 +204,15 @@ export function ProfilePersonalizationPanel() {
     }
   }, [avatarDataUrl, pendingAvatar]);
 
-  const slothUrls = SLOTH_AVATARS.map((path) => publicAssetUrl(path));
-  const uploaded = shownAvatar !== null && !slothUrls.includes(shownAvatar) ? shownAvatar : null;
+  const readyMade = [
+    ...FACES.map((face) => ({ url: publicAssetUrl(facePath(face)), name: t(`settings.profile.faces.${face}`), framed: true })),
+    ...SLOTH_AVATARS.map((path, index) => ({
+      url: publicAssetUrl(path),
+      name: t("settings.profile.mascotPicture", { number: index + 1 }),
+      framed: false,
+    })),
+  ];
+  const uploaded = shownAvatar !== null && !readyMade.some(({ url }) => url === shownAvatar) ? shownAvatar : null;
 
   const pickAvatarValue = (value: string | null) => {
     setImageError(null);
@@ -379,30 +385,24 @@ export function ProfilePersonalizationPanel() {
                     <img src={uploaded} alt="" className="size-[78%] rounded-[18%] object-cover" />
                   </button>
                 ) : null}
-                {SLOTH_AVATARS.map((path) => {
-                  const url = publicAssetUrl(path);
-                  const selected = shownAvatar === url;
-                  const label =
-                    path
-                      .split("/")
-                      .pop()
-                      ?.replace(PNG_SUFFIX, "")
-                      .replace(SLOTH_NAME, "")
-                      .trim() ?? "sloth";
-                  return (
-                    <button
-                      key={path}
-                      type="button"
-                      onClick={() => pickAvatarValue(url)}
-                      aria-pressed={selected}
-                      aria-label={label}
-                      title={label}
-                      className={cn(TILE, selected && SELECTED)}
-                    >
-                      <img src={url} alt="" loading="lazy" className="size-[82%] object-contain" />
-                    </button>
-                  );
-                })}
+                {readyMade.map(({ url, name, framed }) => (
+                  <button
+                    key={url}
+                    type="button"
+                    onClick={() => pickAvatarValue(url)}
+                    aria-pressed={shownAvatar === url}
+                    aria-label={name}
+                    title={name}
+                    className={cn(TILE, shownAvatar === url && SELECTED)}
+                  >
+                    <img
+                      src={url}
+                      alt=""
+                      loading="lazy"
+                      className={framed ? "size-[78%] rounded-[18%]" : "size-[82%] object-contain"}
+                    />
+                  </button>
+                ))}
               </div>
             </DialogContent>
           </Dialog>

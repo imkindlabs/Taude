@@ -3342,6 +3342,19 @@ export const zhCN = {
       uploadPhoto: "上传照片",
       removePhoto: "移除",
       pictureOptions: "头像选项",
+      faces: {
+        cat: "猫",
+        fox: "狐狸",
+        dog: "狗",
+        panda: "熊猫",
+        frog: "青蛙",
+        rabbit: "兔子",
+        owl: "猫头鹰",
+        ghost: "幽灵",
+        robot: "机器人",
+        astronaut: "宇航员",
+      },
+      mascotPicture: "吉祥物 {number}",
       stats: {
         title: "你的统计",
         subtitle:

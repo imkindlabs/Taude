@@ -3399,6 +3399,19 @@ export const ptBR = {
       uploadPhoto: "Enviar foto",
       removePhoto: "Remover",
       pictureOptions: "Opções da foto de perfil",
+      faces: {
+        cat: "Gato",
+        fox: "Raposa",
+        dog: "Cachorro",
+        panda: "Panda",
+        frog: "Sapo",
+        rabbit: "Coelho",
+        owl: "Coruja",
+        ghost: "Fantasma",
+        robot: "Robô",
+        astronaut: "Astronauta",
+      },
+      mascotPicture: "Mascote {number}",
       stats: {
         title: "Suas estatísticas",
         subtitle:
