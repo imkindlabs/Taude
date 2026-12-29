@@ -27,6 +27,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -47,6 +48,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +81,7 @@ import app.bleep.data.FileKind
 import app.bleep.data.Here
 import app.bleep.data.Part
 import app.bleep.data.Picture
+import app.bleep.data.Tabs
 import app.bleep.nav.Place
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -224,19 +227,45 @@ fun MadeCard(app: Hub, place: Place, bit: Bit.Made) {
     val page = part.name == "render_html"
     val title = (if (page) part.arg("title") else part.name).orEmpty().ifBlank { if (page) "A page" else part.title.ifBlank { "File" } }
     val file = if (page) null else Filed.of(place.id).firstOrNull { it.fileName == part.name || it.name == part.name }
-    Row(
-        Modifier.padding(vertical = 8.dp).fillMaxWidth().boxed(look.card, look.line).clickable(page || file != null, role = Role.Button) {
-            if (page) app.stage.open { WebSheet(app, it, place, bit.message, part, title) }
-            else if (file != null) app.stage.open { FileView(app, it, remember { wanted(file) }) }
-        }.padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val note = if (page) "Page · tap to open" else listOfNotNull(part.kind.ifBlank { null }, part.size?.let(::bytes)).joinToString(" · ")
+    Card(title, note, Modifier.padding(vertical = 8.dp), {
         if (page) Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
-        androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Words(title, style = Type.label, lines = 1)
-            Words(if (page) "Page · tap to open" else listOfNotNull(part.kind.ifBlank { null }, part.size?.let(::bytes)).joinToString(" · "), style = Type.note, color = look.soft, lines = 1)
+    }, when {
+        page -> { { app.stage.open { WebSheet(app, it, place, bit.message, part, title) } } }
+        file != null -> { { app.stage.open { FileView(app, it, remember { wanted(file) }) } } }
+        else -> null
+    })
+}
+
+@Composable
+private fun Card(title: String, note: String, modifier: Modifier, mark: @Composable () -> Unit, onClick: (() -> Unit)?) = Row(
+    modifier.fillMaxWidth().boxed(look.card, look.line).clickable(onClick != null, role = Role.Button) { onClick?.invoke() }.padding(14.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    mark()
+    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Words(title, style = Type.label, lines = 1)
+        if (note.isNotEmpty()) Words(note, style = Type.note, color = look.soft, lines = 1)
+    }
+    if (onClick != null) Sign(Icons.ChevronRight, color = look.faint, size = 18.dp)
+}
+
+private const val FEW = 3
+private val IN_CHANGES = setOf(FileKind.CODE, FileKind.WEB, FileKind.WRITING, FileKind.OTHER)
+
+/** What a step wrote, each to be opened. In Code the changes show the code already, so only the rest is here. */
+@Composable
+fun FilesMade(app: Hub, place: Place, bit: Bit.Files) {
+    val files = remember(bit, place.tab) { if (place.tab == Tabs.CODE) bit.files.filter { FileKind.of(it.title) !in IN_CHANGES } else bit.files }
+    var all by rememberSaveable(bit.key) { mutableStateOf(false) }
+    if (files.isNotEmpty()) Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) {
+        files.take(if (all || files.size == FEW + 1) files.size else FEW).forEach { file ->
+            val size = file.size?.let(::bytes).orEmpty()
+            Card(file.title, size, Modifier, { Stamp(file.title, FileKind.of(file.title)) }) {
+                app.stage.open { FileView(app, it, remember { Wanted(file.title, file.src, size = file.size, note = size) }) }
+            }
         }
-        if (page || file != null) Sign(Icons.ChevronRight, color = look.faint, size = 18.dp)
+        if (!all && files.size > FEW + 1) Tap("Show all ${files.size} files") { all = true }
     }
 }
 

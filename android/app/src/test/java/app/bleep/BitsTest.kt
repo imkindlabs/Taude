@@ -4,8 +4,10 @@
 package app.bleep
 
 import app.bleep.data.Info
+import app.bleep.data.Left
 import app.bleep.data.Message
 import app.bleep.data.Part
+import app.bleep.data.Picture
 import app.bleep.data.Talk
 import app.bleep.text.Block
 import app.bleep.ui.Aim
@@ -53,5 +55,15 @@ class BitsTest {
         assertEquals("a-0-0", rows[Aim("t", "a", listOf("elsewhere")).rowIn(rows)].key)
         assertEquals("u", rows[Aim("t", "u", listOf("hi")).rowIn(rows)].key)
         assertEquals(-1, Aim("t", "gone", listOf("hi")).rowIn(rows))
+    }
+
+    @Test
+    fun `what the steps made comes after them, and a file written twice is there once`() {
+        fun step(vararg files: Left, pictures: List<Picture> = emptyList()) = Part(t = Part.TOOL, name = "python", state = "done", files = files.toList(), pictures = pictures)
+        val parts = listOf(step(Left("/s/a.csv", "a.csv", 10)), step(Left("/s/a.csv", "a.csv", 25), Left("/s/b.pdf", "b.pdf"), pictures = listOf(Picture("/s/c.png"))), Part(t = Part.TEXT, x = "Done."), step(Left("/s/late.txt")))
+        val rows = Bits().of(Talk(null, listOf(Message("a", "assistant", parts = parts))), emptyList())
+        assertEquals(listOf("Steps", "Pictures", "Files", "Prose", "Steps", "Files", "End"), rows.map { it::class.simpleName })
+        assertEquals(listOf<Long?>(25, null), rows.filterIsInstance<Bit.Files>().first().files.map { it.size })
+        assertEquals(rows.size, rows.map { it.key }.toSet().size)
     }
 }

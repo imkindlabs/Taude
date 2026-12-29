@@ -24,6 +24,7 @@ sealed interface Bit {
     data class Prose(override val key: String, val message: String, val block: Block, val growing: Boolean) : Bit
     data class Steps(override val key: String, val message: Message, val parts: List<Part>, val words: StepWords) : Bit
     data class Pictures(override val key: String, val parts: List<app.bleep.data.Picture>) : Bit
+    data class Files(override val key: String, val files: List<app.bleep.data.Left>) : Bit
     data class Made(override val key: String, val message: String, val part: Part) : Bit
     data class Choice(override val key: String, val question: String, val options: List<String>, val answer: String?) : Bit
     data class Plan(override val key: String, val items: List<Todo>) : Bit
@@ -94,6 +95,9 @@ class Bits {
             }
             val pictures = steps.flatMap { it.pictures }
             if (pictures.isNotEmpty()) out += Bit.Pictures("${message.id}-p$group", pictures)
+            // A file that was written twice is there once, as it was left.
+            val files = steps.flatMap { it.files }.associateBy { it.src }.values.toList()
+            if (files.isNotEmpty()) out += Bit.Files("${message.id}-f$group", files)
             steps.clear()
             group++
         }

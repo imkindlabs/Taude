@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 from typing import Any, Optional
+from urllib.parse import quote
 
 from core.inference.model_ids import display_model_name
 from core.linked_devices.folding import RunFold, split_thinking
@@ -66,9 +67,75 @@ def _result(result: Any) -> tuple[Optional[str], list[dict]]:
     return json.dumps(result, ensure_ascii = False, default = str), []
 
 
-def _tool(part: dict, running: bool) -> dict:
+# The tools that write files. Their result names them, in a list of its own or on the last lines of its text.
+_MAKERS = ("python", "terminal", "edit_file", "generate_image", "generate_video")
+_LISTS = (("files", "__FILES__:"), ("images", "__IMAGES__:"))
+_PLAIN_SESSION = re.compile(r"[A-Za-z0-9_-]{1,64}")
+_MOST_FILES = 24
+
+
+def _with_lists(tool: str, result: Any) -> Any:
+    """The result as the window keeps it, also when no window was there to take the lists out of its text."""
+    if tool not in _MAKERS or not isinstance(result, str):
+        return result
+    from core.inference.tools import _split_ui_envelope
+
+    text, rest = _split_ui_envelope(result)
+    lists = {}
+    for line in rest.splitlines():
+        for key, mark in _LISTS:
+            if line.startswith(mark):
+                try:
+                    lists[key] = json.loads(line[len(mark) :])
+                except ValueError:
+                    return result
+    return {"text": text, **lists} if lists else result
+
+
+def _session_of(thread_id: str) -> str:
+    """Whose folder the tools of a chat write to: the project's, or the chat's own."""
+    from core.inference.tools import project_session_id
+    from storage import studio_db
+
+    project = (studio_db.get_chat_thread(thread_id) or {}).get("projectId")
+    return project_session_id(project) if project else thread_id
+
+
+def _made(part: dict, result: Any, thread_id: str) -> tuple[list[dict], list[dict]]:
+    """The pictures and the other files a step left behind, each with the address it can be had from."""
+    if part.get("toolName") not in _MAKERS or not isinstance(result, dict):
+        return [], []
+    images = [name for name in result.get("images") or [] if isinstance(name, str)]
+    files = [f for f in result.get("files") or [] if isinstance(f, dict) and isinstance(f.get("name"), str)]
+    if not images and not files:
+        return [], []
+    session = result.get("sessionId") or _session_of(thread_id)
+    if not isinstance(session, str) or not _PLAIN_SESSION.fullmatch(session):
+        return [], []
+
+    def shown(name: str) -> dict:
+        return {"src": f"/api/inference/sandbox/{session}/{quote(name)}", "title": name.rpartition("/")[2]}
+
+    def open_to_phones(name: str) -> bool:
+        return not any(step.startswith(".") for step in name.split("/")) and ".." not in name
+
+    # A later step may write the same picture anew, and the phone keeps what it fetched.
+    version = hashlib.sha256(f"{part.get('toolCallId')}{images}{files}".encode()).hexdigest()[:8]
+    pictures = [{**one, "src": f"{one['src']}?v={version}"} for one in map(shown, filter(open_to_phones, images))]
+    others = [
+        {**shown(f["name"]), **({"size": f["size"]} if isinstance(f.get("size"), int) else {})}
+        for f in files
+        if f["name"] not in images and open_to_phones(f["name"])
+    ]
+    return pictures[:_MOST_FILES], others[:_MOST_FILES]
+
+
+def _tool(part: dict, running: bool, thread_id: str) -> dict:
     args, cut_args = _args(part)
-    text, pictures = _result(part.get("result"))
+    result = _with_lists(str(part.get("toolName")), part.get("result"))
+    text, pictures = _result(result)
+    drawn, files = _made(part, result, thread_id)
+    pictures += drawn
     provenance = part.get("provenance") if isinstance(part.get("provenance"), dict) else {}
     outcome = provenance.get("approval_outcome")
     view: dict = {
@@ -85,7 +152,9 @@ def _tool(part: dict, running: bool) -> dict:
         if cut or cut_args:
             view["cut"] = True
     if pictures:
-        view["pictures"] = pictures[:12]
+        view["pictures"] = pictures[:_MOST_FILES if drawn else 12]
+    if files:
+        view["files"] = files
     if outcome:
         # Stopped, too late or nobody there: the step did not run, but no person said no to it.
         view["state"] = "denied" if outcome == "denied" else "skipped"
@@ -210,7 +279,7 @@ def _parts(message: dict, running: bool) -> list[dict]:
         elif kind == "reasoning" and str(part.get("text") or "").strip():
             out.append({"t": "think", "x": str(part["text"])[:TEXT_CHARS]})
         elif kind == "tool-call":
-            out.append(_tool(part, running))
+            out.append(_tool(part, running, message["threadId"]))
         elif kind == "image":
             view = _picture(part.get("image"), message["threadId"], message["id"])
             if view:

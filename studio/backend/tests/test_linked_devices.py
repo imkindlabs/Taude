@@ -1288,7 +1288,7 @@ def test_only_a_person_denies_a_step(outcome, state):
         "type": "tool-call", "toolCallId": "c0", "toolName": "terminal", "args": {"command": "dir"},
         "result": "Not run.", "provenance": {"approval_outcome": outcome},
     }
-    assert view._tool(part, running = False)["state"] == state
+    assert view._tool(part, False, "t1")["state"] == state
 
 
 def test_the_window_hears_which_chats_work_and_which_ask():

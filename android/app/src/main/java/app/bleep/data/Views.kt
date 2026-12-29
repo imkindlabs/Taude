@@ -130,6 +130,11 @@ data class ThreadHead(
 @Serializable
 data class Picture(val src: String, val title: String = "")
 
+/** A file a step left on the computer. [src] is where it can be had from. */
+@Immutable
+@Serializable
+data class Left(val src: String, val title: String = "", val size: Long? = null)
+
 /** One piece of a message. [t] says which: text, think, tool, image, file or source. */
 @Immutable
 @Serializable
@@ -147,6 +152,7 @@ data class Part(
     val ask: String? = null,
     val paths: JsonObject? = null,
     val pictures: List<Picture> = emptyList(),
+    val files: List<Left> = emptyList(),
     val src: String = "",
     val kind: String = "",
     val size: Long? = null,

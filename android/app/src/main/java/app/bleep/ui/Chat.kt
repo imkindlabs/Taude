@@ -328,6 +328,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     }
     is Bit.Steps -> StepsLine(app, place, bit)
     is Bit.Pictures -> PictureRow(app, bit.parts)
+    is Bit.Files -> FilesMade(app, place, bit)
     is Bit.Made -> MadeCard(app, place, bit)
     is Bit.Choice -> ChoiceCard(app, place, bit)
     is Bit.Plan -> PlanCard(bit.items)
