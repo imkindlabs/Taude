@@ -136,10 +136,12 @@ def relay_body(payload: Any, model: str) -> dict[str, Any]:
         body.pop("confirm_tool_calls", None)
     enabled = body.get("enabled_tools")
     if isinstance(enabled, list):
-        # Browser and computer use drive this machine's screen.
+        # Browser and computer use drive this machine's screen, and the terminal is this window's.
         from core.inference.browser_agent import BROWSER_TOOL_NAMES
         body["enabled_tools"] = [
-            name for name in enabled if name != "computer" and name not in BROWSER_TOOL_NAMES
+            name
+            for name in enabled
+            if name not in ("computer", "read_terminal") and name not in BROWSER_TOOL_NAMES
         ]
     return body
 
@@ -182,6 +184,8 @@ def relay_sse_line(
     changed = False
     for event in events:
         if event.pop("browser_action", None) is not None:
+            changed = True
+        if event.pop("terminal_read", None) is not None:
             changed = True
         if event.pop("google_approval", None) is not None:
             changed = True

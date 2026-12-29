@@ -7305,6 +7305,10 @@ async def _select_request_tools(
         from core.inference.task_list import TOOL as TASK_LIST_TOOL, TOOL_NAME as TASK_LIST_NAME
         if TASK_LIST_NAME in payload.enabled_tools:
             tools.append(TASK_LIST_TOOL)
+        # By name as well: only the desktop app has a terminal beside the chat.
+        from core.inference import terminal_view
+        if terminal_view.TOOL_NAME in payload.enabled_tools:
+            tools.append(terminal_view.TOOL)
     tools = [
         tool
         for tool in tools

@@ -947,6 +947,8 @@ def status_for_tool(tool_name: str, arguments: Mapping[str, Any]) -> str:
     if tool_name == COMPUTER_TOOL_NAME:
         from core.inference.computer_use import status_text
         return status_text(arguments)
+    if tool_name == "read_terminal":
+        return "Reading your terminal"
     mcp = mcp_display_parts(tool_name)
     if mcp:
         return f"Calling: {mcp[0]} · {mcp[1]}"
@@ -1028,6 +1030,8 @@ def awaiting_approval_status(tool_name: str) -> str:
         return "Waiting for approval: computer use"
     if tool_name == "github":
         return "Waiting for approval: GitHub"
+    if tool_name == "read_terminal":
+        return "Waiting for approval: read your terminal"
     mcp = mcp_display_parts(tool_name)
     if mcp:
         return f"Waiting for approval: {mcp[0]} · {mcp[1]}"

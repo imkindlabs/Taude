@@ -16658,6 +16658,16 @@ def execute_tool(
     if name == "update_todos":
         from .task_list import execute as update_todos
         return update_todos(arguments)
+    if name == "read_terminal":
+        from .terminal_view import execute as read_terminal
+
+        result = read_terminal(
+            arguments,
+            cancel_event = cancel_event,
+            output_callback = output_callback,
+            session_id = session_id,
+        )
+        return _fit_result_to_room(result, name)
 
     if is_computer_tool(name):
         return execute_computer_tool(
