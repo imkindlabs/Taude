@@ -39,6 +39,9 @@ class Phone(private val app: Application, store: Store, private val scope: Corou
     val hugging by lazy { Hugging(net) { keys.all.value.firstOrNull { it.house == House.HUGGINGFACE }?.key } }
     val shelf by lazy { Shelf(File(app.noBackupFilesDir, "models"), store, hugging, net, scope, network) }
 
+    /** Looks on the web for the chats here. */
+    val web by lazy { Web(store, net) }
+
     val memory: Long by lazy { ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem }
     val fits by lazy { Fits(memory) }
 
