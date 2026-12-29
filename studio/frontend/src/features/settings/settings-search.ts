@@ -545,6 +545,8 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "rewind.title",
     "settings.code.rewind",
     "settings.code.pulls",
+    "settings.code.openPulls",
+    "settings.code.fixPulls",
     "settings.code.archiveDone",
   ],
   "computer-use": [

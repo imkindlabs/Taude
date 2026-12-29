@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import {
   cleanBranchPrefix,
+  FIX_TRIES,
+  type OpenPulls,
   type RewindFiles,
   type SeparateCopies,
   useChatPreferencesStore,
@@ -19,6 +21,7 @@ export function CodeTab(): ReactElement {
   const t = useT();
   const { separateCopies, setSeparateCopies, rewindFiles, setRewindFiles, archiveAfterPull, setArchiveAfterPull } =
     useChatPreferencesStore();
+  const { openPulls, setOpenPulls, fixPulls, setFixPulls } = useChatPreferencesStore();
   return (
     <div className="settings-page">
       <header className="flex flex-col gap-1">
@@ -53,6 +56,24 @@ export function CodeTab(): ReactElement {
         </SettingsRow>
       </SettingsSection>
       <SettingsSection title={t("settings.code.pulls")}>
+        <SettingsRow label={t("settings.code.openPulls")} description={t("settings.code.openPullsDescription")}>
+          <Select value={openPulls} onValueChange={(value) => setOpenPulls(value as OpenPulls)}>
+            <SelectTrigger size="sm" aria-label={t("settings.code.openPulls")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="off">{t("settings.code.openPullsOff")}</SelectItem>
+              <SelectItem value="draft">{t("settings.code.openPullsDraft")}</SelectItem>
+              <SelectItem value="ready">{t("settings.code.openPullsReady")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+        <SettingsRow
+          label={t("settings.code.fixPulls")}
+          description={t("settings.code.fixPullsDescription", { count: FIX_TRIES })}
+        >
+          <Switch checked={fixPulls} onCheckedChange={setFixPulls} aria-label={t("settings.code.fixPulls")} />
+        </SettingsRow>
         <SettingsRow label={t("settings.code.archiveDone")} description={t("settings.code.archiveDoneDescription")}>
           <Switch
             checked={archiveAfterPull}

@@ -29,6 +29,10 @@ import {
 
 export const REWIND_FILES = ["ask", "undo", "keep"] as const;
 export type RewindFiles = (typeof REWIND_FILES)[number];
+export const OPEN_PULLS = ["off", "draft", "ready"] as const;
+export type OpenPulls = (typeof OPEN_PULLS)[number];
+/** As TRIES in the server's project_pull_auto.py. */
+export const FIX_TRIES = 3;
 
 export const ARCHIVE_UNUSED_DAYS = [0, 7, 14, 30, 90] as const;
 export type ArchiveUnusedDays = (typeof ARCHIVE_UNUSED_DAYS)[number];
@@ -83,6 +87,12 @@ export interface ChatPreferencesState {
   /** Archive a chat once its pull request is merged or closed. */
   archiveAfterPull: boolean;
   setArchiveAfterPull: (value: boolean) => void;
+  /** Open one when a turn leaves new commits on a branch of its own. The server does it, for a phone's turns too. */
+  openPulls: OpenPulls;
+  setOpenPulls: (value: OpenPulls) => void;
+  /** Send the chat to its failed checks, and what it changes to the pull request. */
+  fixPulls: boolean;
+  setFixPulls: (value: boolean) => void;
   showResponseModel: boolean;
   setShowResponseModel: (value: boolean) => void;
   showLinkPreviews: boolean;
@@ -177,6 +187,10 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       setRewindFiles: (rewindFiles) => set({ rewindFiles }),
       archiveAfterPull: false,
       setArchiveAfterPull: (archiveAfterPull) => set({ archiveAfterPull }),
+      openPulls: "off",
+      setOpenPulls: (openPulls) => set({ openPulls }),
+      fixPulls: false,
+      setFixPulls: (fixPulls) => set({ fixPulls }),
       showResponseModel: false,
       setShowResponseModel: (showResponseModel) => set({ showResponseModel }),
       showLinkPreviews: true,
@@ -251,6 +265,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           separateCopies: saved?.separateCopies === "inside" ? "inside" : "beside",
           rewindFiles: REWIND_FILES.find((choice) => choice === saved?.rewindFiles) ?? "ask",
           archiveAfterPull: saved?.archiveAfterPull === true,
+          openPulls: OPEN_PULLS.find((choice) => choice === saved?.openPulls) ?? "off",
+          fixPulls: saved?.fixPulls === true,
           showResponseModel: saved?.showResponseModel ?? false,
           showLinkPreviews: saved?.showLinkPreviews !== false,
           replyTimes: saved?.replyTimes !== false,
