@@ -245,7 +245,8 @@ def test_anthropic_models_outside_the_spec_take_the_adaptive_shape():
         top_p = 0.95,
         max_tokens = 4096,
     )
-    assert "output_config" not in body and "thinking" not in body
+    # A model newer than the table mostly refuses to have its thinking turned off, so it gets the lowest effort.
+    assert body["output_config"] == {"effort": "low"} and "thinking" not in body
 
 
 def test_gemma_on_gemini_toggles_with_thinking_level_not_budget():

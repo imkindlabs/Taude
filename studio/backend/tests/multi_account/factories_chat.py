@@ -219,6 +219,8 @@ def _phone_routes() -> dict:
         "port": "5173",
         "visit_id": "matrix-visit",
         "task_id": "matrix-task",
+        "project_id": "matrix-project",
+        "flow_id": "matrix-flow",
     }
     return {
         f"routes.linked_devices:{method}:{route.path}": Factory(
