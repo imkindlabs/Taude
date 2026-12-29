@@ -241,6 +241,7 @@ import { RewoundLine } from "@/components/assistant-ui/rewound-line";
 import { PreviousMessage } from "@/components/assistant-ui/previous-message";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { WorkingWords } from "@/components/assistant-ui/working-line";
+import { AnswerFiles } from "@/features/chat/components/answer-files";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
   PinAnswerButton,
@@ -9360,6 +9361,7 @@ const AssistantMessage: FC = () => {
                 </PartsWithRoundTail>
                 <SourcesGroup />
                 <MessageHtmlArtifacts />
+                <AnswerFiles />
                 <ContinueMessageBar />
               </>
             )}

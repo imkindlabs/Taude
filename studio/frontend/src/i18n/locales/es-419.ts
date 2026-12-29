@@ -10106,6 +10106,9 @@ export const es419 = {
       stop: "Detener",
     },
     edits: {
+      showMore: "Mostrar {count} más",
+      redo: "Rehacer",
+      undoHint: "Deja los archivos como estaban antes de esta respuesta",
       note: "De las llamadas de edición del chat, no leído del disco",
       filesOne: "1 archivo",
       files: "{count} archivos",

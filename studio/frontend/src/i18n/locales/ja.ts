@@ -9510,6 +9510,9 @@ export const ja = {
       stop: "停止",
     },
     edits: {
+      showMore: "さらに {count} 件表示",
+      redo: "やり直す",
+      undoHint: "ファイルをこの回答の前の状態に戻します",
       note: "ディスクから読み込んだものではなく、チャットの編集呼び出しに基づきます",
       filesOne: "1 個のファイル",
       files: "{count} 個のファイル",

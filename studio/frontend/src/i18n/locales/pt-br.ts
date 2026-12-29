@@ -9648,6 +9648,9 @@ export const ptBR = {
       stop: "Parar",
     },
     edits: {
+      showMore: "Mostrar mais {count}",
+      redo: "Refazer",
+      undoHint: "Deixa os arquivos como estavam antes desta resposta",
       note: "Das chamadas de edição do chat, não lido do disco",
       filesOne: "1 arquivo",
       files: "{count} arquivos",

@@ -186,6 +186,7 @@ import { usePromptQueueUI } from "./stores/prompt-queue-ui-store";
 import { useGlobalSystemPromptStore } from "./stores/global-system-prompt-store";
 import { SIDE_CHAT_TOOL_SCOPE, ToolPaneScopeContext, toolPaneScope } from "./tool-output-scope";
 import { ChatProjectScopeContext } from "./chat-project-scope";
+import { OwnFolderProvider } from "./own-folder";
 import { temporaryCharacterChatRecord } from "@/features/characters/chat-runtime";
 import { useCharactersStore } from "@/features/characters/store";
 import { takeTemporaryCharacterChat } from "@/features/characters/temporary-chat";
@@ -4953,7 +4954,7 @@ export function ChatRuntimeProvider({
         {/* The view stays mounted (only CSS-hidden) while off-route so the run stays attached and the
             stream alive; unmounting aborts generation. */}
         <NewChatNonceContext.Provider value={initialThreadId ? null : newThreadNonce ?? null}>
-          {children}
+          <OwnFolderProvider projectId={projectId}>{children}</OwnFolderProvider>
         </NewChatNonceContext.Provider>
         </DetachedChatContext.Provider>
         </ComparePaneContext.Provider>

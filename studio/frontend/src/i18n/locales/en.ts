@@ -9471,6 +9471,9 @@ export const en = {
       stop: "Stop",
     },
     edits: {
+      showMore: "Show {count} more",
+      redo: "Redo",
+      undoHint: "Puts the files back as they were before this answer",
       note: "From the chat's edit calls, not read from disk",
       filesOne: "1 file",
       files: "{count} files",

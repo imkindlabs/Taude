@@ -9,3 +9,10 @@ export const ChatProjectScopeContext = createContext<string | null>(null);
 export function useChatProjectScope(): string | null {
   return useContext(ChatProjectScopeContext);
 }
+
+/** Whether the chat works in a folder of the user's own (Code). What it makes lies there already, so nothing offers it for download. */
+export const OwnFolderContext = createContext(false);
+
+export function useOwnFolder(): boolean {
+  return useContext(OwnFolderContext);
+}

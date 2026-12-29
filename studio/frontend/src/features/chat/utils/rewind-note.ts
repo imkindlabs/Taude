@@ -26,6 +26,17 @@ export function rewindNote(result: RewindResult | null, kept: boolean): string |
   );
 }
 
+/** What the model has to know when its file changes were undone while the chat stayed, or null. */
+export function undoneNote(result: RewindResult): string | null {
+  const changed = [...result.restored, ...result.deleted, ...result.recreated];
+  if (changed.length === 0) return null;
+  const stuck = [...result.conflicts, ...result.untracked];
+  return (
+    "[Note from the app, not from the user] The user undid your file changes. These files are as they were before: " +
+    `${list(changed)}. ${stuck.length > 0 ? `These could not be undone: ${list(stuck)}. ` : ""}Read a file again before you change it.`
+  );
+}
+
 /** The note a sent message carries, as the model reads it. */
 export function carriedNote(message: { metadata?: unknown }): string | null {
   const custom = (message.metadata as { custom?: Record<string, unknown> } | undefined)?.custom;

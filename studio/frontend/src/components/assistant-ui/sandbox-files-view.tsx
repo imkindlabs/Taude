@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 import { filesOpenInBrowser, openFileInBrowser, openHtmlInBrowser } from "@/features/browser";
 import { SandboxHtmlPreviews } from "@/features/chat";
+import { useOwnFolder } from "@/features/chat/chat-project-scope";
 import { formatBytes } from "@/features/hub";
 import { isTauriHere } from "@/lib/api-base";
 import { isDownloadCancelled } from "@/lib/native-files";
@@ -159,7 +160,8 @@ export function SandboxFiles({
   files: SandboxFile[];
   className?: string;
 }) {
-  if (!sessionId || files.length === 0) return null;
+  const ownFolder = useOwnFolder();
+  if (ownFolder || !sessionId || files.length === 0) return null;
   return (
     // No divider: the row is outside the collapsible, so collapsed cards keep no stray rule.
     <div className={cn("mt-2", className)}>

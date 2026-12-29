@@ -10006,6 +10006,9 @@ export const vi = {
       stop: "Dừng",
     },
     edits: {
+      showMore: "Xem thêm {count}",
+      redo: "Làm lại",
+      undoHint: "Đưa các tệp về như trước câu trả lời này",
       note: "Từ các lệnh gọi chỉnh sửa của cuộc trò chuyện, không đọc từ ổ đĩa",
       filesOne: "1 tệp",
       files: "{count} tệp",

@@ -9712,6 +9712,9 @@ export const th = {
       stop: "หยุด",
     },
     edits: {
+      showMore: "แสดงอีก {count}",
+      redo: "ทำซ้ำ",
+      undoHint: "คืนไฟล์ให้เป็นเหมือนก่อนคำตอบนี้",
       note: "จากการเรียกแก้ไขของแชต ไม่ได้อ่านจากดิสก์",
       filesOne: "1 ไฟล์",
       files: "{count} ไฟล์",

@@ -966,7 +966,7 @@ test("a call that created files keeps its group from collapsing", async () => {
   );
   assert.match(
     initializerOf(group, "containsUngroupedTool").getText(),
-    /\.some\(holdsOwnOutput\)/,
+    /\.some\(\(part\) => holdsOwnOutput\(part, ownFolder\)\)/,
   );
   const source = await sourceOf(
     "../src/components/assistant-ui/tool-fold-exemptions.ts",

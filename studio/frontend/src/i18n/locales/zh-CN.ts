@@ -9447,6 +9447,9 @@ export const zhCN = {
       stop: "停止",
     },
     edits: {
+      showMore: "再显示 {count} 个",
+      redo: "重做",
+      undoHint: "将文件恢复到这次回答之前的样子",
       note: "来自对话的编辑调用，而非从磁盘读取",
       filesOne: "1 个文件",
       files: "{count} 个文件",

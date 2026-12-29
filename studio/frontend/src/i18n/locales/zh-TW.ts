@@ -9618,6 +9618,9 @@ export const zhTW = {
       stop: "停止",
     },
     edits: {
+      showMore: "再顯示 {count} 個",
+      redo: "重做",
+      undoHint: "將檔案恢復到這次回答之前的樣子",
       note: "來自對話的編輯呼叫，而非從磁碟讀取",
       filesOne: "1 個檔案",
       files: "{count} 個檔案",

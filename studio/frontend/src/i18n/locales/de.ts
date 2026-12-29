@@ -9709,6 +9709,9 @@ export const de = {
       stop: "Stoppen",
     },
     edits: {
+      showMore: "{count} weitere anzeigen",
+      redo: "Wiederholen",
+      undoHint: "Setzt die Dateien auf den Stand vor dieser Antwort zurück",
       note: "Aus den Bearbeitungsaufrufen des Chats, nicht von der Festplatte gelesen",
       filesOne: "1 Datei",
       files: "{count} Dateien",

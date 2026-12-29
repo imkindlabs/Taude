@@ -10024,6 +10024,9 @@ export const cs = {
       stop: "Zastavit",
     },
     edits: {
+      showMore: "Zobrazit další ({count})",
+      redo: "Znovu",
+      undoHint: "Vrátí soubory do stavu před touto odpovědí",
       note: "Z úprav provedených v chatu, ne načteno z disku",
       filesOne: "1 soubor",
       files: "Souborů: {count}",

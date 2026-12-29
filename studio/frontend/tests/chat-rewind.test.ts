@@ -14,7 +14,7 @@ import {
   userMessageIdRequestField,
   userPromptPreview,
 } from "../src/features/chat/utils/rewind.ts";
-import { carriedNote, REWIND_NOTE, rewindNote } from "../src/features/chat/utils/rewind-note.ts";
+import { carriedNote, REWIND_NOTE, rewindNote, undoneNote } from "../src/features/chat/utils/rewind-note.ts";
 
 test("only the bare /rewind command matches", () => {
   for (const text of ["/rewind", "  /rewind\n", "/REWIND", "/Rewind "]) {
@@ -158,6 +158,14 @@ test("the model hears of files that are not as its chat left them, and of nothin
   assert.equal(rewindNote({ ...FILES, conflicts: [] }, false), null);
   const many = rewindNote({ ...FILES, restored: Array.from({ length: 20 }, (_, i) => `f${i}`), conflicts: [] }, true) ?? "";
   assert.match(many, /f11 and 8 more/);
+});
+
+test("when only the files of an answer are undone, the model hears which and what stayed", () => {
+  const note = undoneNote(FILES) ?? "";
+  assert.match(note, /as they were before: cart\.py\./);
+  assert.match(note, /could not be undone: notes\.md\./);
+  assert.ok(!(undoneNote({ ...FILES, conflicts: [] }) ?? "").includes("could not"));
+  assert.equal(undoneNote({ ...FILES, restored: [] }), null);
 });
 
 test("only a rewind's note is read from a message, not a quotation", () => {

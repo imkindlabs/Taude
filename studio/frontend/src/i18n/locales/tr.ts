@@ -10001,6 +10001,9 @@ export const tr = {
       stop: "Durdur",
     },
     edits: {
+      showMore: "{count} tane daha göster",
+      redo: "Yinele",
+      undoHint: "Dosyaları bu yanıttan önceki hâline döndürür",
       note: "Sohbetin düzenleme çağrılarından, diskten okunmadı",
       filesOne: "1 dosya",
       files: "{count} dosya",

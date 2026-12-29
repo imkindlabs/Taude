@@ -9853,6 +9853,9 @@ export const sv = {
       stop: "Stoppa",
     },
     edits: {
+      showMore: "Visa {count} till",
+      redo: "Gör om",
+      undoHint: "Återställer filerna till hur de var före det här svaret",
       note: "Från chattens redigeringsanrop, inte läst från disk",
       filesOne: "1 fil",
       files: "{count} filer",

@@ -9549,6 +9549,9 @@ export const ko = {
       stop: "중지",
     },
     edits: {
+      showMore: "{count}개 더 보기",
+      redo: "다시 실행",
+      undoHint: "파일을 이 답변 이전 상태로 되돌립니다",
       note: "디스크에서 읽은 것이 아니라 채팅의 편집 호출 기준",
       filesOne: "파일 1개",
       files: "파일 {count}개",

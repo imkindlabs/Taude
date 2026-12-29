@@ -9678,6 +9678,9 @@ export const he = {
       stop: "עצירה",
     },
     edits: {
+      showMore: "הצג עוד {count}",
+      redo: "ביצוע חוזר",
+      undoHint: "מחזיר את הקבצים למצב שלפני התשובה הזו",
       note: "מקריאות העריכה של הצ'אט, לא נקרא מהדיסק",
       filesOne: "קובץ אחד",
       files: "{count} קבצים",

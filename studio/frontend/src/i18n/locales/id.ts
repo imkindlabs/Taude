@@ -10010,6 +10010,9 @@ export const id = {
       stop: "Hentikan",
     },
     edits: {
+      showMore: "Tampilkan {count} lagi",
+      redo: "Ulangi",
+      undoHint: "Mengembalikan file seperti sebelum jawaban ini",
       note: "Dari panggilan edit chat, bukan dibaca dari disk",
       filesOne: "1 file",
       files: "{count} file",

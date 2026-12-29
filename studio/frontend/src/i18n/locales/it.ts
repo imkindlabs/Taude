@@ -9694,6 +9694,9 @@ export const it = {
       stop: "Ferma",
     },
     edits: {
+      showMore: "Mostra altri {count}",
+      redo: "Ripeti",
+      undoHint: "Riporta i file a com'erano prima di questa risposta",
       note: "Dalle chiamate di modifica della chat, non letto dal disco",
       filesOne: "1 file",
       files: "{count} file",

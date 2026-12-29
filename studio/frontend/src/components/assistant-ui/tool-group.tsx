@@ -38,6 +38,7 @@ import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-
 import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { useOwnFolder } from "@/features/chat/chat-project-scope";
 import { awaitsConfirmation, carriesImages, holdsOwnOutput, onlyPictures } from "./tool-fold-exemptions";
 import { type ToolPicture, ToolPictures } from "./tool-pictures";
 import { LineCounts } from "@/components/line-counts";
@@ -299,16 +300,17 @@ const ToolGroupImpl: FC<
   PropsWithChildren<{ startIndex: number; endIndex: number }>
 > = ({ children, startIndex, endIndex }) => {
   const toolCount = endIndex - startIndex + 1;
+  const ownFolder = useOwnFolder();
   const containsUngroupedTool = useMessageMemo(
     (message) =>
-      message.parts.slice(startIndex, endIndex + 1).some(holdsOwnOutput),
-    [startIndex, endIndex],
+      message.parts.slice(startIndex, endIndex + 1).some((part) => holdsOwnOutput(part, ownFolder)),
+    [startIndex, endIndex, ownFolder],
   );
   // Pictures alone can stand under the folded line; everything else that lives in its card can't.
   const cannotFold = useMessageMemo(
     (message) =>
-      message.parts.slice(startIndex, endIndex + 1).some((part) => holdsOwnOutput(part) && !onlyPictures(part)),
-    [startIndex, endIndex],
+      message.parts.slice(startIndex, endIndex + 1).some((part) => holdsOwnOutput(part, ownFolder) && !onlyPictures(part)),
+    [startIndex, endIndex, ownFolder],
   );
   const pictures = useMessageMemo(
     (message) => {

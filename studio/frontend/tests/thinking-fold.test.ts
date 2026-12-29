@@ -172,18 +172,14 @@ test("calls whose output lives only in their card stay visible", () => {
   });
   assert.equal(holdsOwnOutput(call("image_generation")), true);
   assert.equal(holdsOwnOutput(call("render_html")), true);
-  assert.equal(holdsOwnOutput(call("python")), true);
-  assert.equal(
-    holdsOwnOutput(
-      call("terminal", {
-        text: "",
-        images: [],
-        sessionId: "s",
-        files: [{ name: "a.txt", size: 3 }],
-      }),
-    ),
-    true,
-  );
+  const ran = (images: string[], files: object[] = []) => ({ text: "", images, sessionId: "s", files });
+  assert.equal(holdsOwnOutput(call("python", ran(["chart.png"]))), true);
+  assert.equal(holdsOwnOutput(call("python", "42")), false);
+  const wrote = call("terminal", ran([], [{ name: "a.txt", size: 3 }]));
+  assert.equal(holdsOwnOutput(wrote), true);
+  // In a folder of the user's own the file is where it belongs, and the card says nothing of it.
+  assert.equal(holdsOwnOutput(wrote, true), false);
+  assert.equal(holdsOwnOutput(call("python", ran(["chart.png"])), true), true);
   const mcpImages = {
     text: "two charts",
     images: [{ data: "iVBORw0KGgo=", mimeType: "image/png" }],
@@ -221,12 +217,12 @@ test("the tool group and the header share one exemption rule", () => {
   assert.match(rules, /export function awaitsConfirmation/);
   assert.match(rules, /export function toolRunIsExempt/);
   const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
-  assert.match(toolGroup, /\.some\(holdsOwnOutput\)/);
+  assert.match(toolGroup, /\.some\(\(part\) => holdsOwnOutput\(part, ownFolder\)\)/);
   assert.match(toolGroup, /awaitsConfirmation\(part, toolConfirmations\)/);
   const reasoning = readSrc("components/assistant-ui/reasoning.tsx");
   assert.match(
     reasoning,
-    /countFoldedToolParts\(message\.parts, endIndex, \(start, end\) =>\n\s*toolRunIsExempt\(message\.parts, start, end, toolConfirmations\),/,
+    /countFoldedToolParts\(message\.parts, endIndex, \(start, end\) =>\n\s*toolRunIsExempt\(message\.parts, start, end, toolConfirmations, ownFolder\),/,
   );
 });
 
@@ -382,7 +378,7 @@ test("pictures alone leave a run foldable, and stand under its line", () => {
   const call = (toolName: string, result?: unknown) => ({ type: "tool-call", toolName, result });
   assert.equal(onlyPictures(call("view_image", seen)), true);
   assert.equal(onlyPictures(call("browser_screenshot", seen)), true);
-  assert.equal(onlyPictures(call("python", seen)), false);
+  assert.equal(onlyPictures(call("python", { text: "", images: ["chart.png"], sessionId: "s" })), false);
   assert.equal(onlyPictures(call("view_image", "not found")), false);
   const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
   assert.match(toolGroup, /toolCount <= 1 \|\| cannotFold \?/);

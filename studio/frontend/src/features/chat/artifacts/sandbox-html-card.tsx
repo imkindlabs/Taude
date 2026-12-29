@@ -92,6 +92,57 @@ function failureMessage(reason: Failure, name: string, panelAvailable: boolean):
   return `Couldn't open ${name}.`;
 }
 
+const quietly = () => {};
+
+function useOpensByItself({
+  sessionId,
+  file,
+  autoOpen,
+  autoOpenClaim,
+  settle = quietly,
+}: {
+  sessionId: string;
+  file: string;
+  autoOpen: SandboxHtmlAutoOpen;
+  autoOpenClaim: string;
+  settle?: (reason: Failure | null, quiet: boolean) => void;
+}): void {
+  // Once per page: the registry outlives this mount.
+  const autoOpenAttemptedRef = useRef(false);
+  useEffect(() => {
+    if (autoOpen === "never" || autoOpen === "wait" || autoOpenAttemptedRef.current) return;
+    autoOpenAttemptedRef.current = true;
+    // A declined page takes its claim too, so turning the preference on later opens nothing old.
+    if (!sandboxHtmlAutoOpens.claim(autoOpenClaim) || autoOpen === "declined") return;
+    void opener
+      .open({
+        sessionId,
+        file,
+        view: "preview",
+        stillWanted: whileThisChatShows(),
+        maxBytes: AUTO_OPEN_MAX_BYTES,
+      })
+      .then((result) => settle(result.ok ? null : result.reason, true));
+  }, [autoOpen, autoOpenClaim, file, sessionId, settle]);
+}
+
+/** A page that opens as it is written, where no card stands for it. `made`: the call that wrote it. */
+export function SandboxHtmlOpens({ sessionId, file, made }: { sessionId: string; file: string; made: string }) {
+  const messageCreatedAtMs = useAuiState(({ message }) =>
+    message.createdAt instanceof Date ? message.createdAt.getTime() : null,
+  );
+  const autoOpen = sandboxHtmlAutoOpen({
+    messageCreatedAtMs,
+    appSessionStartedAtMs: appSessionStartedAt(),
+    htmlFileCount: 1,
+    fileSizeBytes: null,
+    panelAvailable: useBrowserPanelAvailable(),
+    openFilesInBrowser: useBrowserPrefsStore((state) => state.openFilesInBrowser),
+  });
+  useOpensByItself({ sessionId, file, autoOpen, autoOpenClaim: autoOpenClaimKey(made, null, sessionId, file) });
+  return null;
+}
+
 function SandboxHtmlCard({
   sessionId,
   file,
@@ -183,23 +234,7 @@ function SandboxHtmlCard({
       },
     );
 
-  // Once per page: the registry outlives this mount.
-  const autoOpenAttemptedRef = useRef(false);
-  useEffect(() => {
-    if (autoOpen === "never" || autoOpen === "wait" || autoOpenAttemptedRef.current) return;
-    autoOpenAttemptedRef.current = true;
-    // A declined page takes its claim too, so turning the preference on later opens nothing old.
-    if (!sandboxHtmlAutoOpens.claim(autoOpenClaim) || autoOpen === "declined") return;
-    void opener
-      .open({
-        sessionId,
-        file,
-        view: "preview",
-        stillWanted: whileThisChatShows(),
-        maxBytes: AUTO_OPEN_MAX_BYTES,
-      })
-      .then((result) => settle(result.ok ? null : result.reason, true));
-  }, [autoOpen, autoOpenClaim, file, sessionId, settle]);
+  useOpensByItself({ sessionId, file, autoOpen, autoOpenClaim, settle });
 
   return (
     <div className="w-full max-w-xl" aria-busy={busy}>

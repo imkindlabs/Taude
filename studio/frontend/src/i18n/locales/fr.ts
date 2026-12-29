@@ -9718,6 +9718,9 @@ export const fr = {
       stop: "Arrêter",
     },
     edits: {
+      showMore: "Afficher {count} de plus",
+      redo: "Rétablir",
+      undoHint: "Remet les fichiers dans l'état où ils étaient avant cette réponse",
       note: "D'après les appels de modification de la discussion, pas lu depuis le disque",
       filesOne: "1 fichier",
       files: "{count} fichiers",

@@ -10064,6 +10064,9 @@ export const pl = {
       stop: "Zatrzymaj",
     },
     edits: {
+      showMore: "Pokaż jeszcze {count}",
+      redo: "Ponów",
+      undoHint: "Przywraca pliki do stanu sprzed tej odpowiedzi",
       note: "Na podstawie wywołań edycji w czacie, nie odczytane z dysku",
       filesOne: "1 plik",
       files: "Pliki: {count}",

@@ -10079,6 +10079,9 @@ export const nl = {
       stop: "Stoppen",
     },
     edits: {
+      showMore: "Nog {count} weergeven",
+      redo: "Opnieuw",
+      undoHint: "Zet de bestanden terug zoals ze voor dit antwoord waren",
       note: "Uit de bewerkingsaanroepen van de chat, niet van schijf gelezen",
       filesOne: "1 bestand",
       files: "{count} bestanden",
