@@ -3,6 +3,7 @@
 
 package app.bleep
 
+import app.bleep.line.Box
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
 import app.bleep.line.NotLinked
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,8 +50,58 @@ class LineTest {
         }
     }
 
+    /** Hands out [pieces] as one sealed answer and hangs up before its end when it is [cut]. */
+    private fun hands(pieces: List<ByteArray>, cut: Boolean): Line {
+        val who = DeviceKey(ByteArray(16), ByteArray(32) { 7 })
+        thread(isDaemon = true) {
+            while (!door.isClosed) runCatching { door.accept() }.getOrNull()?.let { socket -> thread(isDaemon = true) { runCatching { socket.use {
+                val from = it.getInputStream().buffered()
+                val head = StringBuilder()
+                while (!head.endsWith("\r\n\r\n")) from.read().let { byte -> if (byte < 0) return@use else head.append(byte.toChar()) }
+                val out = it.getOutputStream()
+                if (head.contains("content-length: 0", ignoreCase = true)) return@use out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                sealed.incrementAndGet()
+                // The question comes in chunks of its own size; the salt stands in the first of them.
+                while (from.read() != '\n'.code) Unit
+                val asked = from.readNBytes(64)
+                val start = Box.askHeader(who.id, ByteArray(0)).size
+                val salt = Box.randomBytes(Box.SALT_BYTES)
+                val seal = Box.Sealer(Box.answerKey(who.key, asked.copyOfRange(start, start + Box.SALT_BYTES), salt))
+                out.write("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n".toByteArray())
+                out.write(salt)
+                out.write(seal.frame(Box.HEAD, """{"s":200,"h":{}}""".toByteArray()))
+                pieces.forEach { piece -> seal.data(piece) { frame -> out.write(frame) } }
+                if (!cut) out.write(seal.frame(Box.END))
+                out.flush()
+            } } } }
+        }
+        return Line(who, listOf("http://127.0.0.1:${door.localPort}"))
+    }
+
     @After
     fun shut() = door.close()
+
+    @Test
+    fun `a file comes in pieces and in order`() = runBlocking {
+        val whole = ByteArray(700_000) { (it * 31 % 251).toByte() }
+        val got = java.io.ByteArrayOutputStream()
+        var most = 0
+        hands(listOf(whole.copyOf(300_000), whole.copyOfRange(300_000, whole.size)), cut = false).fetch("/file") { got.write(it); most = maxOf(most, it.size) }
+        assertArrayEquals(whole, got.toByteArray())
+        assertTrue("never whole in memory", most <= 64 * 1024)
+    }
+
+    @Test
+    fun `a file that is cut off is not taken for whole, nor begun twice`() = runBlocking {
+        val got = java.io.ByteArrayOutputStream()
+        try {
+            hands(listOf(ByteArray(5_000) { 1 }), cut = true).fetch("/file") { got.write(it) }
+            fail("its end never came")
+        } catch (_: NotReached) {
+        }
+        assertEquals(5_000, got.size())
+        assertEquals(1, sealed.get())
+    }
 
     @Test
     fun `a message with its own id is sent again by itself`() = runBlocking {

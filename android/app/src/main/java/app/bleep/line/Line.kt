@@ -96,6 +96,14 @@ class Line(
         answer
     }
 
+    /** What the computer hands out, piece by piece to [onData] and never whole in memory. A file may take as long as it needs, but not stand still. */
+    suspend fun fetch(path: String, onData: suspend (ByteArray) -> Unit) = withContext(Dispatchers.IO) {
+        var status = 0
+        val wrong = java.io.ByteArrayOutputStream()
+        exchange("GET", path, NOTHING, emptyMap(), silence = 30, mayRepeat = true, { s, _ -> status = s }) { data -> if (status in 200..299) onData(data) else wrong.write(data) }
+        if (status !in 200..299) throw refusal(status, wrong.toString("UTF-8"))
+    }
+
     /**
      * The lines of a live answer as they arrive. It ends with an exception when the line is cut. The computer
      * speaks at least every [beat] seconds, so a longer silence means that it is gone.

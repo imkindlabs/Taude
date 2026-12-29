@@ -10,6 +10,7 @@ import app.bleep.line.NotLinked
 import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import app.bleep.nav.Place
+import java.io.IOException
 import java.net.URLEncoder
 import java.util.Base64
 import kotlin.math.min
@@ -377,8 +378,30 @@ class Remote(
 
     fun usual(method: String) = if (method == "GET") 20 else 0
 
-    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>, again: Boolean = method == "GET", patience: Int = usual(method)): Answer = try {
-        line.ask(method, path, body, headers, again, patience).also { if (shownReach.value != Reach.HERE) here() }
+    private suspend fun call(method: String, path: String, body: ByteArray, headers: Map<String, String>, again: Boolean = method == "GET", patience: Int = usual(method)): Answer =
+        watched("$method $path") { line.ask(method, path, body, headers, again, patience) }
+
+    /** A file as it comes, straight to the disk: a long video never fits into memory. */
+    suspend fun fetch(path: String, to: java.io.File, onSize: (Long) -> Unit = {}) = watched("GET $path") {
+        java.io.FileOutputStream(to).use { out ->
+            var size = 0L
+            // The line takes every trouble for its own. A full phone is not a computer that is gone.
+            var full: IOException? = null
+            try {
+                line.fetch(path) { data ->
+                    try { out.write(data) } catch (no: IOException) { full = no; throw no }
+                    size += data.size
+                    onSize(size)
+                }
+            } catch (gone: NotReached) {
+                throw full?.let { IOException("This phone could not store the file. It may be full.", it) } ?: gone
+            }
+        }
+    }
+
+    /** What became of a question also tells whether the computer is there. */
+    private suspend fun <T> watched(what: String, ask: suspend () -> T): T = try {
+        ask().also { if (shownReach.value != Reach.HERE) here() }
     } catch (gone: NotReached) {
         // One question that was cut off does not mean the computer is gone.
         if (!gone.there) lost(gone)
@@ -387,7 +410,7 @@ class Remote(
         shownReach.value = Reach.UNLINKED
         throw gone
     } catch (other: Exception) {
-        if (other !is CancellationException) strange("$method $path", other)
+        if (other !is CancellationException) strange(what, other)
         throw other
     }
 
