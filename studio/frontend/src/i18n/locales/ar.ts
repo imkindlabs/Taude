@@ -9749,6 +9749,7 @@ export const ar = {
     },
     activity: {
       starting: {
+        ask: "جارٍ كتابة سؤال…",
         search: "جارٍ البحث في الويب…",
         read: "جارٍ قراءة صفحة…",
         browse: "جارٍ فتح صفحة…",

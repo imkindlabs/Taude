@@ -9626,6 +9626,7 @@ export const en = {
     activity: {
       // While the model is still writing what the step is about.
       starting: {
+        ask: "Writing a question…",
         search: "Searching the web…",
         read: "Reading a page…",
         browse: "Opening a page…",

@@ -10258,6 +10258,7 @@ export const es419 = {
     },
     activity: {
       starting: {
+        ask: "Escribiendo una pregunta…",
         search: "Buscando en la web…",
         read: "Leyendo una página…",
         browse: "Abriendo una página…",

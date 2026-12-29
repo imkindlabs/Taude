@@ -9846,6 +9846,7 @@ export const it = {
     },
     activity: {
       starting: {
+        ask: "Scrittura di una domanda…",
         search: "Ricerca sul web…",
         read: "Lettura di una pagina…",
         browse: "Apertura di una pagina…",

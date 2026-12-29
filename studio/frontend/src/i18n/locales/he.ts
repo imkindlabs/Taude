@@ -9830,6 +9830,7 @@ export const he = {
     },
     activity: {
       starting: {
+        ask: "כותב שאלה…",
         search: "מחפש באינטרנט…",
         read: "קורא דף…",
         browse: "פותח דף…",

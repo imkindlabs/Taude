@@ -9795,6 +9795,7 @@ export const ru = {
     },
     activity: {
       starting: {
+        ask: "Пишу вопрос…",
         search: "Ищу в интернете…",
         read: "Читаю страницу…",
         browse: "Открываю страницу…",

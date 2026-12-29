@@ -9800,6 +9800,7 @@ export const ptBR = {
     },
     activity: {
       starting: {
+        ask: "Escrevendo uma pergunta…",
         search: "Pesquisando na web…",
         read: "Lendo uma página…",
         browse: "Abrindo uma página…",

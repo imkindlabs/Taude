@@ -9864,6 +9864,7 @@ export const th = {
     },
     activity: {
       starting: {
+        ask: "กำลังเขียนคำถาม…",
         search: "กำลังค้นหาเว็บ…",
         read: "กำลังอ่านหน้าเว็บ…",
         browse: "กำลังเปิดหน้าเว็บ…",

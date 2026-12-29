@@ -9861,6 +9861,7 @@ export const de = {
     },
     activity: {
       starting: {
+        ask: "Schreibe eine Frage…",
         search: "Suche im Web…",
         read: "Lese eine Seite…",
         browse: "Öffne eine Seite…",

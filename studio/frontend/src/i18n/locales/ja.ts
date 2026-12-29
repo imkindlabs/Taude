@@ -9662,6 +9662,7 @@ export const ja = {
     },
     activity: {
       starting: {
+        ask: "質問を書いています…",
         search: "ウェブで検索中…",
         read: "ページを読んでいます…",
         browse: "ページを開いています…",

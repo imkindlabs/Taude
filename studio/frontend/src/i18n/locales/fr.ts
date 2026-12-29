@@ -9870,6 +9870,7 @@ export const fr = {
     },
     activity: {
       starting: {
+        ask: "Rédaction d'une question…",
         search: "Recherche sur le web…",
         read: "Lecture d'une page…",
         browse: "Ouverture d'une page…",

@@ -382,6 +382,7 @@ type Line = Pick<
 > & { tool?: string };
 
 const NEEDS_SUBJECT: ReadonlySet<ActivityKind> = new Set([
+  "ask",
   "search",
   "read",
   "browse",

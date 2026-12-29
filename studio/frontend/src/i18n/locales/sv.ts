@@ -10005,6 +10005,7 @@ export const sv = {
     },
     activity: {
       starting: {
+        ask: "Skriver en fråga…",
         search: "Söker på webben…",
         read: "Läser en sida…",
         browse: "Öppnar en sida…",

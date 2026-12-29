@@ -10176,6 +10176,7 @@ export const cs = {
     },
     activity: {
       starting: {
+        ask: "Píšu otázku…",
         search: "Hledám na webu…",
         read: "Čtu stránku…",
         browse: "Otevírám stránku…",

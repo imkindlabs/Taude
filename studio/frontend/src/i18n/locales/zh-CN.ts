@@ -9599,6 +9599,7 @@ export const zhCN = {
     },
     activity: {
       starting: {
+        ask: "正在写问题…",
         search: "正在网上搜索…",
         read: "正在阅读网页…",
         browse: "正在打开网页…",

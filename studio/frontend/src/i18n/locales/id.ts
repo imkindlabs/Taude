@@ -10162,6 +10162,7 @@ export const id = {
     },
     activity: {
       starting: {
+        ask: "Sedang menulis pertanyaan…",
         search: "Mencari di web…",
         read: "Sedang membaca halaman…",
         browse: "Sedang membuka halaman…",

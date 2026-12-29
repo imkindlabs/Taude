@@ -9770,6 +9770,7 @@ export const hi = {
     },
     activity: {
       starting: {
+        ask: "सवाल लिखा जा रहा है…",
         search: "वेब पर खोजा जा रहा है…",
         read: "पेज पढ़ा जा रहा है…",
         browse: "पेज खोला जा रहा है…",

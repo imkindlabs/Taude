@@ -10216,6 +10216,7 @@ export const pl = {
     },
     activity: {
       starting: {
+        ask: "Pisanie pytania…",
         search: "Wyszukiwanie w sieci…",
         read: "Czytanie strony…",
         browse: "Otwieranie strony…",

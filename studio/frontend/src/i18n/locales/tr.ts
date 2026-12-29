@@ -10153,6 +10153,7 @@ export const tr = {
     },
     activity: {
       starting: {
+        ask: "Soru yazılıyor…",
         search: "Web'de aranıyor…",
         read: "Bir sayfa okunuyor…",
         browse: "Bir sayfa açılıyor…",

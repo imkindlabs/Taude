@@ -149,7 +149,10 @@ const AskUserToolUIImpl: ToolCallMessagePartComponent = (props) => {
   if (status?.type !== "running" && result != null && !askUserShown(result)) {
     return <ToolFallback {...props} />;
   }
-  return parts[0]?.toolCallId === toolCallId ? <Questions parts={parts} /> : null;
+  if (parts[0]?.toolCallId !== toolCallId) return null;
+  // Nothing to read yet: a line like any other step that is still being written.
+  if (parts[0].result === undefined && !asked(parts[0]).question) return <ToolFallback {...props} />;
+  return <Questions parts={parts} />;
 };
 
 function Questions({ parts }: { parts: readonly AskPart[] }) {

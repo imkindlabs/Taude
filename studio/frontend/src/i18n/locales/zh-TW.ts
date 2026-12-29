@@ -9770,6 +9770,7 @@ export const zhTW = {
     },
     activity: {
       starting: {
+        ask: "正在寫問題…",
         search: "正在網路上搜尋…",
         read: "正在閱讀網頁…",
         browse: "正在開啟網頁…",

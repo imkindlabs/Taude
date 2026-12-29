@@ -10158,6 +10158,7 @@ export const vi = {
     },
     activity: {
       starting: {
+        ask: "Đang viết câu hỏi…",
         search: "Đang tìm kiếm trên web…",
         read: "Đang đọc một trang…",
         browse: "Đang mở một trang…",

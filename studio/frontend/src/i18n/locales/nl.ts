@@ -10231,6 +10231,7 @@ export const nl = {
     },
     activity: {
       starting: {
+        ask: "Een vraag schrijven…",
         search: "Op het web zoeken…",
         read: "Een pagina lezen…",
         browse: "Een pagina openen…",

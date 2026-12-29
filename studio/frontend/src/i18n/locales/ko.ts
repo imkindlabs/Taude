@@ -9701,6 +9701,7 @@ export const ko = {
     },
     activity: {
       starting: {
+        ask: "질문 작성 중…",
         search: "웹 검색 중…",
         read: "페이지 읽는 중…",
         browse: "페이지 여는 중…",
