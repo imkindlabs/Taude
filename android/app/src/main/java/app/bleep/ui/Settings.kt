@@ -219,7 +219,7 @@ private fun ChatsPage(app: Hub, settings: Settings) {
         SwitchLine("Offer what to say next", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "When it ends with an offer, one tap says yes", Icons.Spark)
     }
     if (linked) Group(title = "Reading aloud") {
-        Several("Who reads", listOf("computer" to "Your computer", "phone" to "This phone"), settings.mouth, "Your computer's voice sounds natural. The phone reads whenever that one can't.") { value -> app.set { it.copy(mouth = value) } }
+        Several("Who reads", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s voice sounds natural. The phone reads whenever that one can't.") { value -> app.set { it.copy(mouth = value) } }
         if (settings.mouth == "computer") Line("Voice", detail = "Pick one, or listen to them first", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
@@ -227,9 +227,9 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     if (!linked) Group(title = "Speaking") {
         Line(if (phoneCan) "This phone listens" else "This phone can't write down speech", detail = if (phoneCan) "By itself. What you say is sent to nobody." else "It could only send it to a company. A linked computer can listen instead.", icon = if (phoneCan) Icons.Mic else Icons.MicOff)
     } else if (phoneCan) Group(title = "Speaking") {
-        Several("Who listens", listOf("computer" to "Your computer", "phone" to "This phone"), settings.ears, "Either way nothing leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
+        Several("Who listens", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.ears, "Either way nothing leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
     } else Group(title = "Speaking") {
-        Line("Your computer listens", detail = "What you say goes there, sealed, and nowhere else.", icon = Icons.Mic)
+        Line("${app.worker(true)} listens", detail = "What you say goes there, sealed, and nowhere else.", icon = Icons.Mic)
     }
 }
 
@@ -253,7 +253,7 @@ private fun VoicesSheet(app: Hub, layer: Layer) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(20.dp)) {
             when {
                 wrong != null -> Words(wrong.orEmpty(), Modifier.padding(8.dp), Type.small, look.soft)
-                there == null -> Words("Asking your computer", Modifier.padding(8.dp), Type.small, look.soft)
+                there == null -> Words("Asking ${app.worker()}", Modifier.padding(8.dp), Type.small, look.soft)
                 there.isEmpty() -> Words("Your computer has no natural voice yet. Download one there: Settings, then Voice. Until then this phone reads with its own.", Modifier.padding(8.dp), Type.small, look.soft)
                 else -> {
                     val now = there.firstOrNull { it.id == settings.voice } ?: there.first()
@@ -316,15 +316,15 @@ private fun SafePage(app: Hub, settings: Settings) {
     val own = app.here.home.collectAsStateWithLifecycle().value.threads.size
     if (own > 0) Group(note = "These chats are kept only on this phone, and they are in no backup.") {
         Line("Delete the chats on this phone", icon = Icons.Bin, value = "$own", color = look.warn, onClick = {
-            app.stage.open { Question(it, "Delete every chat on this phone?", "Archived ones too. " + (if (linked) "Those on your computer stay. " else "") + "This can't be undone.", "Delete all", { app.act { app.here.clear(); app.stage.say("Deleted") } }, warn = true) }
+            app.stage.open { Question(it, "Delete every chat on this phone?", "Archived ones too. " + (if (linked) "Those on ${app.worker()} stay. " else "") + "This can't be undone.", "Delete all", { app.act { app.here.clear(); app.stage.say("Deleted") } }, warn = true) }
         })
     }
-    if (linked) Group(note = "Chats with your computer stay there. This only clears the copies on this phone.") {
+    if (linked) Group(note = "Chats with ${app.worker()} stay there. This only clears the copies on this phone.") {
         Line("Delete copies on this phone", icon = Icons.Eraser, value = "", onClick = {
             app.stage.open { Question(it, "Delete the copies?", "Chats and pictures you looked at load again the next time.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
         })
     }
-    Words((if (linked) "Everything between this phone and your computer is sealed with a key only the two of them have. " else "") + "What a model on this phone reads and writes never leaves it, except for what it searches the web for when you let it. API keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
+    Words((if (linked) "Everything between this phone and ${app.worker()} is sealed with a key only the two of them have. " else "") + "What a model on this phone reads and writes never leaves it, except for what it searches the web for when you let it. API keys and unsent messages are kept in this phone's own safe and never go into a backup.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)
 }
 
 @Composable

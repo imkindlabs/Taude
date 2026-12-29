@@ -128,7 +128,7 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
             } catch (_: java.io.IOException) {
                 // Not sent is not allowed: it stays a question until the computer heard the answer.
                 sent = null
-                problem = "Your computer didn't get the answer. Try again."
+                problem = "${app.worker(true)} didn't get the answer. Try again."
             }
         }
     }

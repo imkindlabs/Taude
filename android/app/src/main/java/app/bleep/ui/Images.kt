@@ -351,7 +351,7 @@ fun ImagesPage(app: Hub) {
             item("bad-${job.id}", span = StaggeredGridItemSpan.FullLine) {
                 // The words are kept there, and a picture it began with is not.
                 val again: (() -> Unit)? = if (by?.far == true && job.workflow == null) ({ Painting.gone += job.id; paint(app, by, job.prompt, job.width, job.height, Shape.SQUARE, null) }) else null
-                WentWrong(job.prompt, job.error ?: "Your computer could not make it.", Modifier.animateItem(), again) { Painting.gone += job.id }
+                WentWrong(job.prompt, job.error ?: "${app.worker(true)} could not make it.", Modifier.animateItem(), again) { Painting.gone += job.id }
             }
         }
         val paints = making.any { it.problem == null } || going.isNotEmpty()
@@ -417,8 +417,8 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
             Words("Say what you want to see", Modifier.padding(top = 26.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
             Words(
                 when {
-                    by == null -> if (Painting.models?.isEmpty() == true) "Your computer has no image model yet. Download one in Bleep there, or use an API key." else "Choose who paints it: a model on your computer, or a company with an API key."
-                    by.far -> "Your computer paints it, and nobody else sees it."
+                    by == null -> if (Painting.models?.isEmpty() == true) (if (app.remote.value?.way != null) "A company paints it, with your API key. The pictures are kept on this phone." else "Your computer has no image model yet. Download one in Bleep there, or use an API key.") else "Choose who paints it: a model on ${app.worker()}, or a company with an API key."
+                    by.far -> "${app.worker(true)} paints it, and nobody else sees it."
                     else -> "${by.access?.name} paints it. The pictures are kept on this phone."
                 },
                 Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center,
@@ -526,7 +526,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                 Act(Icons.Copy, "Copy words", true, Modifier.weight(1f)) { copyText(context, one.words); app.stage.say("Copied") }
                 Act(Icons.Bin, "Delete", !one.far || remote?.mayAll == true, Modifier.weight(1f)) {
                     app.stage.open { ask ->
-                        Question(ask, "Delete this picture?", if (one.far) "It is deleted on your computer too." else "This phone is the only place that has it.", "Delete", {
+                        Question(ask, "Delete this picture?", if (one.far) "It is deleted on ${app.worker()} too." else "This phone is the only place that has it.", "Delete", {
                             layer.close()
                             if (!one.far) app.album.delete(one.id)
                             else app.act { remote?.deleteImage(one.id); Painting.pictures = Painting.pictures.filter { it.id != one.id } }
@@ -697,7 +697,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
     Window(layer, box.bounds, with(LocalDensity.current) { minOf(box.bounds.width.toDp().coerceAtLeast(300.dp), 360.dp) }, "Image model") {
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
             if (remote != null) {
-                WindowTitle("On your computer")
+                WindowTitle("On ${app.worker()}")
                 val models = Painting.models
                 when {
                     models == null -> Words("Looking", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
@@ -763,9 +763,9 @@ private fun StartPainter(app: Hub, layer: Layer, model: ImageModel) {
     Question(
         layer, "Start $name?",
         when {
-            chat != null -> "Your computer needs the room for it, so $stops stops first, also for chats there."
+            chat != null -> "${app.worker(true)} needs the room for it, so $stops stops first, also for chats there."
             stops != null -> "$stops stops first."
-            else -> "It loads on your computer. That can take a minute."
+            else -> "It loads on ${app.worker()}. That can take a minute."
         },
         "Start", {
             Painting.starting = model

@@ -42,6 +42,7 @@ import app.bleep.data.body
 import app.bleep.data.isConnection
 import app.bleep.data.onComputer
 import app.bleep.data.settle
+import app.bleep.data.workerOf
 import app.bleep.line.Box
 import app.bleep.ui.forgetSites
 import app.bleep.line.DeviceKey
@@ -102,6 +103,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -296,15 +298,31 @@ class Hub(val app: Application) {
         scope.launch(Dispatchers.IO) { runCatching { files.write("computers", savedComputers.value, secret = true) } }
     }
 
-    fun use(computer: Computer) = set { it.copy(source = computer.id) }
+    /** What was open of each computer that is not in use, until somebody comes back to it. */
+    private val aside = mutableMapOf<String, Places>()
+
+    fun use(computer: Computer) {
+        val last = remote.value?.id
+        if (last != computer.id) {
+            if (last != null) aside[last] = walked.value
+            val left = walked.value.leave()
+            walked.value = aside.remove(computer.id)?.go(left.now) ?: left
+        }
+        set { it.copy(source = computer.id) }
+    }
 
     suspend fun forget(computer: Computer, tellIt: Boolean) {
         val remote = remoteOf(computer)
+        val inUse = this.remote.value === remote
         if (remote.way != null) {
             leaveCloud(remote)
             remote.forget()
         } else if (tellIt) remote.unlink() else remote.forget()
-        withContext(Dispatchers.Main) { forgetSites() }
+        withContext(Dispatchers.Main) {
+            forgetSites()
+            aside.remove(computer.id)
+            if (inUse) walked.update { it.leave() }
+        }
         synchronized(remotes) { remotes.remove(computer.id) }
         savedComputers.update { all -> all.filter { it.id != computer.id } }
         withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
@@ -379,6 +397,10 @@ class Hub(val app: Application) {
         give(remote, buildJsonObject { putJsonArray("drop") { add(connection) } })
         remote.refreshModels()
     }
+
+    /** Signs a cloud machine in to GitHub with a token, or out with an empty one. Says who it is there now. */
+    suspend fun handGitHub(remote: Remote, token: String): String? =
+        (give(remote, buildJsonObject { put("github", token) })["github"] as? JsonPrimitive)?.contentOrNull
 
     private suspend fun give(remote: Remote, what: JsonObject): JsonObject {
         val way = remote.way ?: throw IOException("This works only with a cloud machine.")
@@ -458,6 +480,9 @@ class Hub(val app: Application) {
     }
 
     private suspend fun <T> far(ask: suspend (Remote) -> T): T? = remote.value?.let { try { ask(it) } catch (_: IOException) { null } }
+
+    /** What the machine that does the work is called in a sentence. */
+    fun worker(first: Boolean = false) = workerOf(remote.value, first)
 
     // --- Moving around -------------------------------------------------------------------------------
 

@@ -212,7 +212,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
         try {
             live.finish(sound.toByteArray())
         } catch (no: IOException) {
-            app.stage.say(no.message ?: "Your computer can't be reached.")
+            app.stage.say(no.message ?: "${app.worker(true)} can't be reached.")
             muted = true
             live.words
         }

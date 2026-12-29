@@ -64,6 +64,7 @@ import app.bleep.data.Changes
 import app.bleep.data.Commit
 import app.bleep.data.GitState
 import app.bleep.data.Log
+import app.bleep.data.YOURS
 import app.bleep.data.body
 import app.bleep.data.branches
 import app.bleep.data.changes
@@ -77,6 +78,7 @@ import app.bleep.data.gitDo
 import app.bleep.data.gitName
 import app.bleep.data.log
 import app.bleep.line.Line
+import app.bleep.data.sendsWork
 import app.bleep.line.Refused
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -92,16 +94,16 @@ fun openChanges(app: Hub, place: app.bleep.nav.Place) {
     if (project.code) app.stage.open { ChangesSheet(app, it, project.id, project.name) }
 }
 
-fun refusal(no: Refused): String = when (no.code) {
+fun refusal(no: Refused, at: String = YOURS): String = when (no.code) {
     "replying" -> "Wait until the model is done in this project."
     "busy" -> "Something else is using this folder. Try again in a moment."
     "changed" -> "The files changed meanwhile. Look at them again first."
     "github" -> no.message ?: "GitHub said no."
     "identity" -> "Git needs a name and a real e-mail address."
-    "auth" -> "GitHub didn't accept the sign-in on your computer."
+    "auth" -> "GitHub didn't accept the sign-in on $at."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
-    "conflicts" -> "Both sides changed the same lines. Solve that on your computer."
-    "no_model", "not_loaded" -> "No model is running on your computer."
+    "conflicts" -> "Both sides changed the same lines. Ask for it in a chat of this project, or solve it on $at."
+    "no_model", "not_loaded" -> "No model is running on $at."
     else -> no.message ?: "That didn't work."
 }
 
@@ -124,7 +126,9 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
     var past by remember { mutableStateOf(false) }
     val trail = remember { mutableListOf<Look2>() }
     var at by remember { mutableStateOf<Look2>(Look2.All) }
-    val left = remember { mutableStateSetOf<String>() }
+    // The files whose tick somebody changed. Until then a secret stays here and the rest is saved.
+    val turned = remember { mutableStateSetOf<String>() }
+    fun taken(change: Change) = (state?.aside(change.path) == null) != (change.path in turned)
     fun open(next: Look2) { trail += at; at = next }
     fun back(): Boolean { at = trail.removeLastOrNull() ?: return false; return true }
     layer.onBack = { back() }
@@ -138,7 +142,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
         } catch (gone: CancellationException) {
             throw gone
         } catch (no: java.io.IOException) {
-            problem = if (no is Refused) refusal(no) else "Your computer can't be reached."
+            problem = if (no is Refused) refusal(no, app.worker()) else "${app.worker(true)} can't be reached."
         }
     }
     val goBack: (() -> Unit)? = if (at == Look2.All) null else ({ back() })
@@ -170,11 +174,11 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
                     }
                     changes.changes.isEmpty() -> item { Empty(Icons.Tick, "Everything is saved", "New changes show up here as soon as files change.", Modifier.padding(top = 60.dp)) }
                     else -> items(changes.changes, { it.path }) { change ->
-                        ChangeRow(change, if (state?.writable == true && remote?.mayAll == true) change.path !in left else null, { if (change.path in left) left -= change.path else left += change.path }) { open(Look2.File(change, null)) }
+                        ChangeRow(change, if (state?.writable == true && remote?.mayAll == true) taken(change) else null, state?.aside(change.path), { if (change.path in turned) turned -= change.path else turned += change.path }) { open(Look2.File(change, null)) }
                     }
                 }
             }
-            if (!past && state?.writable == true && remote?.mayAll == true && changes != null) SaveBox(app, project, state!!, changes.changes.filter { it.path !in left }) { left.clear(); tries++; lookAtWorkAgain() }
+            if (!past && state?.writable == true && remote?.mayAll == true && changes != null) SaveBox(app, project, state!!, changes.changes.filter(::taken)) { turned.clear(); tries++; lookAtWorkAgain() }
             SheetEnd()
         }
     }
@@ -189,7 +193,7 @@ fun signOf(change: Change): Pair<String, (Colors) -> Color> = when (change.statu
 }
 
 @Composable
-private fun ChangeRow(change: Change, taken: Boolean?, onTake: () -> Unit, onClick: () -> Unit) = Row(
+private fun ChangeRow(change: Change, taken: Boolean?, aside: String?, onTake: () -> Unit, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth().clip(SmallBox).clickable(onClick = onClick).heightIn(min = 52.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     if (taken != null) Box(Modifier.size(44.dp).clickable(role = Role.Checkbox, onClick = onTake).semantics { contentDescription = "Save ${change.path} too"; toggleableState = androidx.compose.ui.state.ToggleableState(taken) }, Alignment.Center) {
@@ -199,6 +203,7 @@ private fun ChangeRow(change: Change, taken: Boolean?, onTake: () -> Unit, onCli
         Words(change.path.substringAfterLast('/'), style = Type.label, lines = 1)
         val folder = change.path.substringBeforeLast('/', "")
         if (folder.isNotEmpty()) Words(folder, style = Type.tiny, color = look.soft, lines = 1)
+        if (aside != null) Words(aside, style = Type.tiny, color = look.amber, lines = 1)
     }
     val (word, color) = signOf(change)
     if (word.isNotEmpty()) Words(word, Modifier.padding(start = 8.dp), Type.note, color(look))
@@ -229,7 +234,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
     var busy by remember { mutableStateOf(false) }
     fun run(work: suspend () -> Unit) {
         busy = true
-        app.scope.launchSafely({ work(); onDone() }, { app.stage.say(it) }) { busy = false }
+        app.launchSafely({ work(); onDone() }, { app.stage.say(it) }) { busy = false }
     }
     val paths = JsonArray(chosen.map { JsonPrimitive(it.path) })
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).boxed(look.card, look.line).padding(10.dp), Arrangement.spacedBy(8.dp)) {
@@ -240,7 +245,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
                 var thinking by remember { mutableStateOf(false) }
                 IconButton(Icons.Spark, if (thinking) "The model is thinking of words" else "Suggest words", {
                     thinking = true
-                    app.scope.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
+                    app.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
                 }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
             }
         }
@@ -259,6 +264,15 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
             }, Modifier.weight(1f), enabled = !busy, icon = Icons.ArrowUp, height = 44.dp)
         }
         if (chosen.isEmpty() && (state.remote == null || state.ahead == 0 && state.incoming == 0)) Words(if (state.remote == null) "Nothing to save. This project has no GitHub address." else "Nothing to save or send.", Modifier.padding(4.dp), Type.note, look.soft)
+        remote?.takeIf { state.remoteUrl.orEmpty().contains("github.com") }?.let { source ->
+            val home by source.home.collectAsStateWithLifecycle()
+            val sends = home.projects.firstOrNull { it.id == project }?.sends == true
+            var turned by remember(sends) { mutableStateOf(sends) }
+            SwitchLine("Send after every answer", turned, { on ->
+                turned = on
+                app.launchSafely({ source.sendsWork(project, on) }, { app.stage.say(it); turned = sends }) {}
+            }, if (turned) "Saved and sent by itself, never to the main branch" else null)
+        }
     }
 }
 
@@ -275,7 +289,7 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
         if (!ready() || busy) return
         busy = true
         problem = null
-        app.scope.launchSafely({
+        app.launchSafely({
             remote?.gitName(project, name.text.toString().trim(), mail.text.toString().trim())
             layer.close()
             then()
@@ -283,7 +297,7 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
     }
     Sheet(layer, "Your name on this work") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
-            Words("Every saved step says who made it. Your computer's git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
+            Words("Every saved step says who made it. ${app.worker(true)}'s git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             Field(name, "Name", Modifier.fillMaxWidth(), options = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next), fill = look.card)
             Field(mail, "E-mail", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), onDone = { keep() }, fill = look.card)
             Words("Both can be seen by everyone who can see the project on GitHub. This is only for this project.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
@@ -296,17 +310,17 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
 
 private val MAIL = Regex("""[^\s@<>]+@[^\s@<>]+""")
 
-private fun run2(app: Hub, work: suspend () -> Unit) = app.scope.launchSafely(work, { app.stage.say(it) }) {}
+private fun run2(app: Hub, work: suspend () -> Unit) = app.launchSafely(work, { app.stage.say(it) }) {}
 
-fun CoroutineScope.launchSafely(work: suspend () -> Unit, told: (String) -> Unit, end: () -> Unit) = launch {
+fun Hub.launchSafely(work: suspend () -> Unit, told: (String) -> Unit, end: () -> Unit) = scope.launch {
     try {
         work()
     } catch (gone: CancellationException) {
         throw gone
     } catch (no: Refused) {
-        told(refusal(no))
+        told(refusal(no, worker()))
     } catch (_: java.io.IOException) {
-        told("Your computer can't be reached.")
+        told("${worker(true)} can't be reached.")
     } finally {
         end()
     }
@@ -318,7 +332,7 @@ private fun ColumnScope.CommitView(app: Hub, project: String, commit: Commit, on
     val found by produceState<Changes?>(null, commit.sha) { value = runCatching { remote?.commitFiles(project, commit.sha) }.getOrNull() }
     Words("${commit.author} · ${ago(commit.date * 1000)} · ${commit.sha.take(7)}", Modifier.padding(start = 20.dp, bottom = 8.dp), Type.note, look.soft)
     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-        items(found?.changes ?: emptyList()) { ChangeRow(it, null, {}) { onFile(it) } }
+        items(found?.changes ?: emptyList()) { ChangeRow(it, null, null, {}) { onFile(it) } }
     }
     SheetEnd()
 }

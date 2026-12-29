@@ -57,7 +57,9 @@ fun workOf(app: Hub, thread: String, project: ThreadProject?, working: Boolean):
     val remote by app.remote.collectAsStateWithLifecycle()
     var work by remember(thread, project?.id) { mutableStateOf<Work?>(null) }
     val reach = reachNow()
-    LaunchedEffect(remote, thread, project?.id, working, workLooks, reach) {
+    // Its work may be saved and sent after the answer, by the computer itself.
+    val tip = homeNow().projects.firstOrNull { it.id == project?.id }?.tip
+    LaunchedEffect(remote, thread, project?.id, working, workLooks, reach, tip) {
         val source = remote ?: return@LaunchedEffect
         if (project?.code != true || working || reach != Reach.HERE) return@LaunchedEffect
         try {
@@ -166,14 +168,14 @@ private fun NewPullSheet(app: Hub, layer: Layer, thread: String, project: Thread
                 Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
             }
             if (work.changed > 0) Row(verticalAlignment = Alignment.CenterVertically) {
-                Words(if (work.changed == 1) "1 file is not saved yet and stays on your computer." else "${work.changed} files are not saved yet and stay on your computer.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
+                Words(if (work.changed == 1) "1 file is not saved yet and stays on ${app.worker()}." else "${work.changed} files are not saved yet and stay on ${app.worker()}.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
                 Tap("Save") { layer.close(); app.stage.open { ChangesSheet(app, it, project.id, project.name) } }
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
             WideButton(if (busy) "Creating" else if (ready.sends) "Send and create" else "Create", {
                 busy = true
                 problem = null
-                app.scope.launchSafely({
+                app.launchSafely({
                     val made = remote?.openPull(project.id, thread, work, title.text.toString().trim(), text.text.toString().trim(), draft)
                     lookAtWorkAgain()
                     layer.close()
@@ -255,7 +257,7 @@ private fun MergeQuestion(app: Hub, layer: Layer, project: ThreadProject, pull: 
     var how by remember { mutableStateOf("merge") }
     Question(
         layer, "Merge #${pull.number} into ${pull.base}?", "It goes into ${pull.repository} on GitHub, for everyone who uses it.", "Merge", {
-            app.scope.launchSafely({
+            app.launchSafely({
                 remote?.mergePull(project.id, pull, how)?.let(onDone)
                 lookAtWorkAgain()
                 app.stage.say("Merged")

@@ -42,6 +42,11 @@ import kotlinx.serialization.json.put
 /** Whether the computer answers. [REFUSED] means that it does, and that the answer is no. */
 enum class Reach { LOOKING, HERE, AWAY, REFUSED, UNLINKED }
 
+const val YOURS = "your computer"
+
+/** What the machine that does the work is called in a sentence. One far away has nothing to do with "your computer". */
+fun workerOf(source: Remote?, first: Boolean = false) = source?.takeIf { it.way != null }?.computer?.value?.name ?: if (first) "Your computer" else YOURS
+
 /**
  * One linked computer: its chats, live, and everything the phone can ask of it. What was seen last stays
  * readable when the computer is off.
@@ -262,7 +267,7 @@ class Remote(
         return me
     }
 
-    override suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").also {
+    override suspend fun refreshModels(): Models = ask<Models>("GET", "/api/linked/models").copy(known = true).also {
         shownModels.value = it
         shownMe.update { me -> me?.copy(model = it.now) }
         files.put("models-$id", it)

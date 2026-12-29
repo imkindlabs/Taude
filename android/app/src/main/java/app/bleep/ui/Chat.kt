@@ -301,13 +301,13 @@ private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boole
     val reach = reachOf(thread)
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
-            deleted -> Empty(Icons.Bin, "This chat is gone", if (Place.isHere(thread)) "It was deleted." else "It was deleted on your computer or on another device.") {
+            deleted -> Empty(Icons.Bin, "This chat is gone", if (Place.isHere(thread)) "It was deleted." else "It was deleted on ${app.worker()} or on another device.") {
                 val tab = app.places.value.now.tab
                 WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
             }
-            loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "Your computer no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
-            loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "Your computer doesn't let this phone in", troubleNow().ifBlank { "Updating Bleep there often helps." }) { WideButton("Try again", { app.nudge() }) }
-            loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as your computer can be reached.") { WideButton("Try again", { app.nudge() }) }
+            loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "${app.worker(true)} no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
+            loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "${app.worker(true)} doesn't let this phone in", troubleNow().ifBlank { "Updating Bleep there often helps." }) { WideButton("Try again", { app.nudge() }) }
+            loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Bleep shows it as soon as ${app.worker()} can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
         }
     }
@@ -436,7 +436,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
                 Tap("Try again") { app.sendAgain(out.turn.messageId) }
             }
             out.waiting -> {
-                Words("Goes when your computer is back", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
+                Words("Goes when ${app.worker()} is back", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
                 Tap("Take back") { app.takeBack(out.turn.messageId) }
             }
             // A private chat has nowhere on the computer to wait, so it waits here.
@@ -792,7 +792,8 @@ fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
     val head = talkOf(app, place.id).head
     val row = rowOf(home, place.id)
     val title = head?.title ?: row?.title ?: place.title
-    val project = head?.project ?: home.projects.firstOrNull { it.id == row?.project }?.let { ThreadProject(it.id, it.name, it.code, it.branch) }
+    // The list hears of a new branch also between two answers.
+    val project = home.projects.firstOrNull { it.id == (head?.project?.id ?: row?.project) }?.let { ThreadProject(it.id, it.name, it.code, it.branch) } ?: head?.project
     val detail = trouble ?: project?.let { listOfNotNull(it.name, it.branch?.takeIf(String::isNotBlank)).joinToString(" · ") }
     TwoLines(title.ifBlank { "New chat" }, detail, onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
 }
@@ -838,7 +839,7 @@ fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing of it is left${if (Place.isHere(id)) "" else ", here or on your computer"}. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
+    Question(layer, "End this private chat?", "Nothing of it is left${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 

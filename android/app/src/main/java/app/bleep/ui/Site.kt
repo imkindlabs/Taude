@@ -168,7 +168,7 @@ fun SitesSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Websites"
     val all = sitesNow(app, everyMs = 3_000)
     when {
         all == null -> Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) { Mascot("load", 40.dp) }
-        all.isEmpty() -> Empty(Icons.Globe, "No website is running", "When a chat starts one on your computer, or you do in a project's folder, you can open it here and try it out.", Modifier.padding(vertical = 40.dp))
+        all.isEmpty() -> Empty(Icons.Globe, "No website is running", "When a chat starts one on ${app.worker()}, or you do in a project's folder, you can open it here and try it out.", Modifier.padding(vertical = 40.dp))
         else -> LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Those of this chat first.
             val sorted = all.sortedBy { it.thread != thread }
@@ -310,7 +310,7 @@ private fun SiteGone(app: Hub, chat: Place?, page: LocalPage, known: List<Websit
     val away = reachNow().let { it == Reach.AWAY || it == Reach.REFUSED }
     val runs = known?.any { it.port == page.port } == true
     Empty(
-        Icons.Globe, if (away) "Your computer can't be reached" else if (runs) "It did not answer" else "The website is not running",
+        Icons.Globe, if (away) "${app.worker(true)} can't be reached" else if (runs) "It did not answer" else "The website is not running",
         if (away) "The website is on it. It comes back when the computer does." else if (runs) "The website is there, but this page did not come through."
         else "Nothing Bleep knows of is on localhost:${page.port}. A chat can start it, or you can, in the project's folder.",
     ) {

@@ -72,11 +72,11 @@ private fun ToComputer(app: Hub, source: Remote) {
                     kept = text.trim()
                     problem = null
                 } catch (no: IOException) {
-                    problem = no.message ?: "Your computer can't be reached."
+                    problem = no.message ?: "${app.worker(true)} can't be reached."
                 }
             }
         } catch (no: IOException) {
-            problem = no.message ?: "Your computer can't be reached."
+            problem = no.message ?: "${app.worker(true)} can't be reached."
         }
     }
     // Leaving right after the last letter must not lose it.
@@ -92,7 +92,7 @@ private fun ToComputer(app: Hub, source: Remote) {
         return
     }
     val changed = words.text.toString().trim() != kept
-    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Every chat on your computer and your phones begins with this.") {
+    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Every chat on ${app.worker()} and your phones begins with this.") {
         Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
     Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "Nothing yet. It notes things as you talk, and you can take each one away here." else null) {

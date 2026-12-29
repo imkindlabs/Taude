@@ -504,7 +504,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
     ) {
         if (room > 300.dp) Mascot("hush", 85.dp, Modifier.padding(bottom = 22.dp), restAfterMs = 20_000, after = "hushed")
         Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("Nothing of it is written down${if (linked) ", on this phone or on your computer" else ""}. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("Nothing of it is written down${if (linked) ", on this phone or on ${app.worker()}" else ""}. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.
         if (choice.away) Words("${choice.name} runs on a company's computers. They still get what you write.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
     }

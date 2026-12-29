@@ -320,6 +320,7 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
     LaunchedEffect(source) { runCatching { source.refreshModels() } }
     val able = models.models.isNotEmpty()
     if (!able) Group(Modifier.padding(top = 24.dp), title = "It still needs a model") { KeyLines(app, source) }
+    if (at.notes.none { it == "no_git" }) Group(Modifier.padding(top = 20.dp), title = "Your repositories") { GitHubLine(app, source, enabled = true) }
     WideButton(if (able) "Start coding" else "Later", { layer.close(); app.go(Place(Tabs.CODE)) }, Modifier.padding(top = 24.dp).fillMaxWidth(), if (able) Look3.MAIN else Look3.PLAIN)
 }
 
@@ -327,11 +328,24 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
 
 /** The keys of this phone that a machine far away could use. One for a server at home would lead nowhere from there. */
 @Composable
+private fun usable(app: Hub) = app.phone.keys.all.collectAsStateWithLifecycle().value.filter { !it.near && it.models.isNotEmpty() }
+
+@Composable
 private fun KeyLines(app: Hub, source: Remote, enabled: Boolean = true) {
-    val keys = app.phone.keys.all.collectAsStateWithLifecycle().value.filter { !it.near && it.models.isNotEmpty() }
+    val keys = usable(app)
     fun give(access: Access) = app.stage.open { GiveSheet(app, it, source, access) }
     keys.forEach { access -> Line(access.name, detail = "Use this phone's key there", start = { KeyLogo(access) }, enabled = enabled, onClick = { give(access) }) }
     Line("Add an API key", detail = if (keys.isEmpty()) "Of OpenRouter, Anthropic, OpenAI, Google and others" else null, icon = Icons.Plus, value = "", enabled = enabled, onClick = { app.stage.open { AddKeySheet(app, it, then = ::give) } })
+}
+
+/** The same where a model is picked and there is none yet. */
+@Composable
+fun KeyRows(app: Hub, layer: Layer, source: Remote) {
+    val keys = usable(app)
+    fun give(access: Access) = app.stage.open { GiveSheet(app, it, source, access) }
+    WindowTitle("${source.computer.collectAsStateWithLifecycle().value.name} has no model yet")
+    keys.forEach { access -> WindowRow(access.name, { layer.close(); give(access) }, detail = "Use this phone's key there", start = { KeyLogo(access) }) }
+    WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it, then = ::give) } }, Icons.Plus, if (keys.isEmpty()) "Of OpenRouter, Anthropic, OpenAI, Google and others" else null)
 }
 
 /** What a cloud machine's models come from, on its page. */

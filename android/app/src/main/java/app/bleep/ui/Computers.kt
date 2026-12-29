@@ -210,7 +210,10 @@ fun ComputerPage(app: Hub) {
         }
         val (near, far) = models.models.filter { it.from != null }.partition { it.near }
         ConnectionList("Your own servers", near)
-        if (source.way == null) ConnectionList("Connected with an API key", far) else CloudKeys(app, source, far, enabled = reach == Reach.HERE)
+        if (source.way == null) ConnectionList("Connected with an API key", far) else {
+            CloudKeys(app, source, far, enabled = reach == Reach.HERE)
+            Group(title = "Your repositories") { GitHubLine(app, source, enabled = reach == Reach.HERE) }
+        }
         Group(title = "Link") {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })

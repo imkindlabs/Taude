@@ -34,7 +34,7 @@ class TasksTest {
         assertEquals("Tomorrow at 09:00", said(When("once", at = "2026-12-31T09:00")))
         assertEquals("Today at 23:00", said(When("once", at = "2026-12-30T23:00")))
         assertEquals("Fri 1 Jan 2027 at 00:00", said(When("once", at = "2027-01-01T00:00")))
-        assertEquals("Set on your computer", said(When("yearly")))
+        assertEquals("Set on the computer", said(When("yearly")))
     }
 
     @Test

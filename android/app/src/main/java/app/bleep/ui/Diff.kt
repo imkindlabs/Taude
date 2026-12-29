@@ -321,7 +321,7 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
         }
         Spacer(Modifier.height(6.dp))
         when {
-            problem -> Empty(Icons.Alert, "Not loaded", "Your computer can't be reached.", Modifier.weight(1f)) { WideButton("Try again", { tries++ }) }
+            problem -> Empty(Icons.Alert, "Not loaded", "${app.worker(true)} can't be reached.", Modifier.weight(1f)) { WideButton("Try again", { tries++ }) }
             changes == null -> Box(Modifier.weight(1f).padding(20.dp)) { Words("Looking", style = Type.small, color = look.soft) }
             files.isEmpty() -> Empty(Icons.Tick, "Nothing changed", if (all) "This branch is the same as ${changes.base}." else "Everything is saved.", Modifier.weight(1f))
             else -> DiffList(app, files, list, { path -> remote?.diff(project, path, branch = all) }, { path -> remote?.fileText(project, path)?.text.orEmpty() }, state)

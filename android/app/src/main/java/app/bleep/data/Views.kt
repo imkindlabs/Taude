@@ -92,6 +92,10 @@ data class Project(
     val code: Boolean = false,
     val folder: String? = null,
     val branch: String? = null,
+    /** The last commit there. */
+    val tip: String? = null,
+    /** Its work goes to GitHub after every answer. */
+    val sends: Boolean = false,
     val at: Long = 0,
 )
 
@@ -264,7 +268,12 @@ fun standsAt(chosen: String?, levels: List<String>, usual: String?): String? = w
 }
 
 @Serializable
-data class Models(val models: List<Model> = emptyList(), val now: Running? = null)
+data class Models(
+    val models: List<Model> = emptyList(),
+    val now: Running? = null,
+    /** The computer was asked, so an empty list means it has none. */
+    val known: Boolean = false,
+)
 
 fun isConnection(model: String) = model.startsWith("external::")
 
@@ -280,7 +289,7 @@ fun Models.settle(wanted: String?, running: Running?, fresh: Boolean): Model? {
     return when {
         own != null && (own.loaded || own.from != null) -> own
         // The list is not here yet: believe what was picked.
-        models.isEmpty() && wanted != null && isConnection(wanted) -> Model(wanted, wanted.substringAfterLast("::"), loaded = true, from = "")
+        !known && models.isEmpty() && wanted != null && isConnection(wanted) -> Model(wanted, wanted.substringAfterLast("::"), loaded = true, from = "")
         running?.id != null -> null
         // With only one to choose from there is nothing to ask.
         fresh && (wanted == null || isConnection(wanted)) -> models.singleOrNull { it.loaded }

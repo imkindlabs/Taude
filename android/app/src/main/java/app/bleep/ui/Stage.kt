@@ -250,6 +250,7 @@ fun WindowRow(
     onClick: () -> Unit,
     icon: ImageVector? = null,
     detail: String? = null,
+    detailLines: Int = Int.MAX_VALUE,
     chosen: Boolean = false,
     warn: Boolean = false,
     enabled: Boolean = true,
@@ -276,7 +277,7 @@ fun WindowRow(
         }
         Column(Modifier.weight(1f)) {
             Words(text, style = Type.row, color = color)
-            if (detail != null) Words(detail, style = Type.note, color = look.soft)
+            if (detail != null) Words(detail, style = Type.note, color = look.soft, lines = detailLines)
         }
         if (end != null) end() else if (chosen) Sign(Icons.Tick, Modifier.padding(start = 10.dp), look.blue, 18.dp)
     }
@@ -319,7 +320,8 @@ fun Sheet(
         val shown = remember { Animatable(0f) }
         // The keyboard comes on top of that, or it would lie over the buttons at the end.
         val keyboard = WindowInsets.imeAnimationTarget.getBottom(density)
-        val rest = if (full) whole else minOf(tall, screen * 0.58f + keyboard, whole)
+        // One that is only a little taller opens all the way: its last button would lie on the edge of the screen.
+        val rest = if (full) whole else minOf(tall, screen * (if (tall - keyboard > screen * 0.68f) 0.58f else 0.68f) + keyboard, whole)
         LaunchedEffect(layer.open, rest, whole, tall) {
             if (!layer.open) {
                 shown.animateTo(0f, spring(1f, 900f))

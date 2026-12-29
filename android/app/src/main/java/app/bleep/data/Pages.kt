@@ -29,6 +29,26 @@ data class FileEntry(val name: String, val kind: String = "file", val size: Long
 @Serializable
 data class MadeProject(val id: String, val name: String = "", val folder: String = "")
 
+/** Whether a computer is signed in to GitHub, and whether it can ask for that with a code. */
+@Serializable
+data class GitHubNow(val login: String? = null, val code: Boolean = false, val tokenUrl: String = "")
+
+@Serializable
+data class CodeAsked(val id: String, val code: String, val url: String, val wait: Int = 5)
+
+@Serializable
+data class CodeNow(val pending: Boolean = true, val wait: Int? = null, val login: String? = null)
+
+/** One repository of the person, named as "owner/name". */
+@Immutable
+@Serializable
+data class Repository(val name: String, val description: String = "", val private: Boolean = false, val branch: String = "main", val pushed: String? = null) {
+    val at: Long? get() = pushed?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+}
+
+@Serializable
+private data class Repositories(val repositories: List<Repository> = emptyList())
+
 @Serializable
 data class FileList(val path: String = "", val entries: List<FileEntry> = emptyList(), val truncated: Boolean = false)
 
@@ -63,7 +83,19 @@ data class GitState(
     val changed: Int = 0,
     val identity: Boolean = false,
     val message: String? = null,
-)
+    /** New files that are only saved when somebody says so. */
+    val secret: List<String> = emptyList(),
+    val large: List<String> = emptyList(),
+    val made: List<String> = emptyList(),
+) {
+    /** Why a file is not saved with the others, or null for one that is. */
+    fun aside(path: String): String? = when (path) {
+        in secret -> "May hold a password or a key"
+        in large -> "Very large"
+        in made -> "Made by a tool"
+        else -> null
+    }
+}
 
 @Serializable
 data class Commit(val sha: String, val author: String = "", val date: Long = 0, val subject: String = "", val local: Boolean = false)
@@ -196,6 +228,12 @@ suspend fun Remote.gitDo(project: String, what: String, body: String = "{}") = c
 suspend fun Remote.gitName(project: String, name: String, mail: String) = call("PUT", "${project(project)}/git/identity", body { put("name", name); put("email", mail) })
 /** Where the folder goes is the computer's choice. */
 suspend fun Remote.newProject(name: String): MadeProject = ask("POST", "/api/linked/projects", body { put("name", name) })
+suspend fun Remote.copyProject(repository: String, sends: Boolean): MadeProject = ask("POST", "/api/linked/projects/copy", body { put("repository", repository); put("sendsWork", sends) })
+suspend fun Remote.sendsWork(project: String, on: Boolean) = call("PATCH", "/api/linked/projects/${project.inPath()}", body { put("sendsWork", on) })
+suspend fun Remote.github(): GitHubNow = ask("GET", "/api/linked/github")
+suspend fun Remote.githubCode(): CodeAsked = ask("POST", "/api/linked/github/code", patience = 40)
+suspend fun Remote.githubCode(id: String): CodeNow = ask("POST", "/api/linked/github/code/${id.inPath()}", patience = 40)
+suspend fun Remote.repositories(words: String): List<Repository> = Line.json.decodeFromString<Repositories>(call("GET", "/api/linked/github/repositories?q=${words.inQuery()}", patience = 40).text).repositories
 suspend fun Remote.work(project: String, thread: String): Work = ask("GET", "${project(project)}/git/pull-request?thread_id=${thread.inQuery()}")
 
 /** A name for the changes in these files, from the model that answers new chats. */

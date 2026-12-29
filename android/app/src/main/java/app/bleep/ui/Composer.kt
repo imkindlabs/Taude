@@ -174,7 +174,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     // Nothing can be said in a chat that is gone.
     if (talk.deleted) {
         if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words(if (place.private) "This private chat is over." else if (source === app.here) "This chat was deleted." else "This chat was deleted on your computer or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            Words(if (place.private) "This private chat is over." else if (source === app.here) "This chat was deleted." else "This chat was deleted on ${app.worker()} or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton(if (place.tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(place.tab)) }, height = 40.dp)
         }
         return
@@ -404,7 +404,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         commands.calledBy(text.text)?.let { return run(it) }
         val reach = source?.reach?.value
         // Nothing can answer: say so here, before the message leaves the box. Out of reach nobody knows; then it waits to be sent.
-        if (choice.id == null && reach == Reach.HERE && !working && (source === app.here || source?.models?.value?.models?.isNotEmpty() == true)) {
+        if (choice.id == null && reach == Reach.HERE && !working && (source === app.here || source?.models?.value?.let { it.known || it.models.isNotEmpty() } == true)) {
             val stopped = choice.stopped
             when {
                 starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
@@ -750,8 +750,8 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowLine()
             val all = apps?.connectors
             when {
-                all == null -> Words("Your computer didn't say.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
-                all.isEmpty() -> Words("No apps are connected. Connect one on your computer, under Settings and Connectors, and it shows up here.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                all == null -> Words("${app.worker(true)} didn't say.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                all.isEmpty() -> Words(if (remote?.way != null) "No apps are connected on ${app.worker()}. They can't be added from the phone yet." else "No apps are connected. Connect one on your computer, under Settings and Connectors, and it shows up here.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
                 else -> all.sortedByDescending { it.on }.forEach { one ->
                     val on = one.id in used
                     // Switching off is always fine; switching on is for a phone that may do everything.
@@ -760,7 +760,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                         val next = if (on) used - one.id else used + one.id
                         tapped = next
                         if (open) change(buildJsonObject { put("connectors", JsonArray(next.map(::JsonPrimitive))) }) else app.set { it.copy(connectors = next) }
-                    }, Icons.Plug, detail = if (one.on) null else "Off on your computer", enabled = may, end = { Switch(on) })
+                    }, Icons.Plug, detail = if (one.on) null else "Off on ${app.worker()}", enabled = may, end = { Switch(on) })
                 }
             }
         } else if (page == PlusPage.MODES) {
@@ -841,16 +841,17 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
         val connected = models.filter { it.from != null && !it.near }
         Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
             // A connection can lead to a program of one's own, here or on another machine in the house.
-            if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Your own" else "On your computer")
+            if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Your own" else "On ${app.worker()}")
             here.forEach { model ->
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
                     if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
                 }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
-            if (connected.isNotEmpty()) WindowTitle(if (phone) "With a key on your computer" else "With an API key")
+            if (connected.isNotEmpty()) WindowTitle(if (phone) "With a key on ${app.worker()}" else "With an API key")
             connected.forEach { model -> Keyed(model) }
-            if (far != null && !phone && models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
+            if (far?.way != null && !phone && models.isEmpty()) KeyRows(app, layer, far)
+            else if (far != null && !phone && models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
             if (phone) {
                 val (keyed, mine) = own.partition { it.from != null }
                 WindowTitle("On this phone")
@@ -898,7 +899,7 @@ fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, the
     val now = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     Question(
         layer, "Start ${modelName(model.name.ifBlank { model.id })}?",
-        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on your computer." else if (sends) "Your message goes to it as soon as it runs. That can take a minute." else "It loads on your computer. That can take a minute.",
+        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on ${app.worker()}." else if (sends) "Your message goes to it as soon as it runs. That can take a minute." else "It loads on ${app.worker()}. That can take a minute.",
         "Start", { app.startModel(model, then) },
     )
 }
@@ -938,9 +939,12 @@ private fun ProjectWindow(app: Hub, layer: Layer, at: Anchor, projects: List<app
     val remote by app.remote.collectAsStateWithLifecycle()
     Window(layer, at.bounds, 300.dp, "Project") {
         projects.forEach { project ->
-            WindowRow(project.name, { app.set { it.copy(project = project.id) }; layer.close() }, Icons.Folder, project.folder, project.id == settings.project)
+            WindowRow(project.name, { app.set { it.copy(project = project.id) }; layer.close() }, Icons.Folder, project.folder, detailLines = 2, chosen = project.id == settings.project)
         }
-        if (remote?.mayAll == true) WindowRow("New project", { layer.close(); app.stage.open { NewProjectSheet(app, it) } }, Icons.Plus)
+        remote?.takeIf { it.mayAll }?.let { source ->
+            WindowRow("New project", { layer.close(); app.stage.open { NewProjectSheet(app, it) } }, Icons.Plus)
+            WindowRow("From GitHub", { layer.close(); app.stage.open { RepositorySheet(app, it, source) } }, Icons.GitHub)
+        }
     }
 }
 

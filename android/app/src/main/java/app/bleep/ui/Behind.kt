@@ -49,7 +49,7 @@ private fun behindOf(app: Hub, thread: String): Pair<List<Behind>?, String?> {
                     all = app.remote.value?.behind(thread)
                     problem = null
                 } catch (no: IOException) {
-                    problem = no.message ?: "Your computer can't be reached."
+                    problem = no.message ?: "${app.worker(true)} can't be reached."
                 }
                 delay(if (all.orEmpty().any { it.running }) 2_000 else 8_000)
             }

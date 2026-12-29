@@ -295,7 +295,7 @@ fun ModelsPage(app: Hub) {
         }
         // What the computer has is started on its own page.
         if (remote != null) item("computer") {
-            Group(Modifier.padding(top = 20.dp), title = "On your computer") {
+            Group(Modifier.padding(top = 20.dp), title = "On ${app.worker()}") {
                 // Bleep's own, or a server of one's own beside it. What ran before the computer went away says nothing.
                 val running = if (remote?.reach?.collectAsStateWithLifecycle()?.value != Reach.HERE) null else models.now?.let { it.name ?: it.id } ?: models.models.firstOrNull { it.near && it.state == "on" }?.name
                 Line(

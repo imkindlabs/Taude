@@ -73,6 +73,7 @@ import app.bleep.data.fullName
 import app.bleep.data.handedName
 import app.bleep.data.kind
 import app.bleep.data.library
+import app.bleep.data.workerOf
 import app.bleep.nav.Place
 import java.text.DateFormat
 import java.util.Date
@@ -95,7 +96,7 @@ object Filed {
             // Models are on the Models page, and what was put away stays away.
             items = remote.library().items.filter { !it.archived && it.model == null }
         } catch (no: java.io.IOException) {
-            problem = no.message ?: "Your computer can't be reached."
+            problem = no.message ?: "${workerOf(remote, true)} can't be reached."
         }
     }
 

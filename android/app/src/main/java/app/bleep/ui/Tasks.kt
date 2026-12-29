@@ -127,7 +127,7 @@ fun TasksPage(app: Hub) {
                     Planned.ahead = told.now - System.currentTimeMillis()
                     Planned.problem = null
                 } catch (no: java.io.IOException) {
-                    Planned.problem = no.message ?: "Your computer can't be reached."
+                    Planned.problem = no.message ?: "${app.worker(true)} can't be reached."
                 }
                 // While one runs its end is worth knowing soon.
                 delay(if (Planned.tasks.orEmpty().any { it.running }) 3_000 else 15_000)
@@ -139,7 +139,7 @@ fun TasksPage(app: Hub) {
         if (Planned.problem != null) Empty(Icons.Alert, "Not loaded", Planned.problem.orEmpty()) { WideButton("Try again", { Planned.asked++ }) }
     }
     if (all.isEmpty()) return if (may) Explained(
-        "Work that starts by itself", "The news every morning, or a look at your code every Monday. Your computer does it at the hour you choose.",
+        "Work that starts by itself", "The news every morning, or a look at your code every Monday. ${app.worker(true)} does it at the hour you choose.",
         "Schedule a task", { app.stage.open { TaskSheet(app, it, null) } },
     ) { DayScene() }
     else Explained("Nothing is scheduled", "This phone may look at tasks but not make them. You can change that on your computer.", { DayScene() }) {}
@@ -149,7 +149,7 @@ fun TasksPage(app: Hub) {
             TaskRow(app, source, task, may, Modifier.animateItem().clip(joinedDown(i == 0, i == all.lastIndex)))
         }
         item("note") {
-            Words("Tasks run on your computer while Bleep is open there.", Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp), Type.note, look.soft)
+            Words(if (app.remote.value?.way != null) "Tasks run on ${app.worker()}, also while this phone is off." else "Tasks run on your computer while Bleep is open there.", Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp), Type.note, look.soft)
         }
     }
 }
@@ -391,7 +391,7 @@ private fun WhenGroup(app: Hub, turned: Turned, rule: When, clock: (String) -> S
     val at = rememberAnchor()
     val whole = DateFormat.is24HourFormat(LocalContext.current)
     Group(title = "When", note = Whens.words(rule, clock) + ".") {
-        Line("Repeat", Modifier.anchor(at), icon = Icons.Clock, value = REPEATS.firstOrNull { it.first == turned.repeat }?.second ?: "As set on your computer", enabled = may, onClick = {
+        Line("Repeat", Modifier.anchor(at), icon = Icons.Clock, value = REPEATS.firstOrNull { it.first == turned.repeat }?.second ?: "As set on ${app.worker()}", enabled = may, onClick = {
             app.stage.open { small ->
                 Window(small, at.bounds, 260.dp, "Repeat") {
                     REPEATS.forEach { (kind, name) -> WindowRow(name, { turned.repeat = kind; small.close() }, chosen = turned.repeat == kind) }

@@ -120,7 +120,7 @@ object Whens {
                 val day = "the ${nth(rule.day ?: 1)}"
                 if (step > 1) "Every $step months on $day at $time" else "Every month on $day at $time"
             }
-            else -> "Set on your computer"
+            else -> "Set on the computer"
         }
         return rule.until?.let { "$base, until ${dayWords(it, now)}" } ?: base
     }
@@ -143,14 +143,14 @@ object Whens {
     /** Why it came to nothing, and what helps, when something does. */
     fun why(run: TaskRun): String = when (run.errorCode) {
         "no_model" -> "No model was running. Choose one below and it is started for the task."
-        "model_not_loaded" -> "Its model wasn't running. Start it on your computer, or run the task from here."
+        "model_not_loaded" -> "Its model wasn't running. Start it there, or run the task from here."
         "model_load_failed" -> "Its model didn't start."
         "model_busy" -> "The model was busy with something else the whole time."
         "connection_unavailable" -> "The company of this model couldn't be reached, or its key is no longer good."
         "timeout" -> "The model took too long to answer."
         "time_limit" -> "It took longer than the task may."
         "cancelled" -> "It was stopped."
-        "interrupted" -> "Bleep was closed on your computer while it ran."
+        "interrupted" -> "Bleep was closed there while it ran."
         "empty" -> "The model gave no answer."
         "tools_disabled" -> "This model can't use the tools the task needs."
         "computer_busy" -> "Something else was using the computer."

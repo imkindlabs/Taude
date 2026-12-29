@@ -101,14 +101,14 @@ fun archive(app: Hub, chats: List<Chat>) {
 /** A chat that works goes on working when it is out of sight, so that is asked first. */
 fun archiveAsking(app: Hub, chat: Chat) {
     if (chat.run == null) archive(app, listOf(chat)) else app.stage.open {
-        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer goes on" else "The work goes on, on your computer"}. You find the chat again under archived.", "Archive", { archive(app, listOf(chat)) })
+        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer goes on" else "The work goes on, on ${app.worker()}"}. You find the chat again under archived.", "Archive", { archive(app, listOf(chat)) })
     }
 }
 
 fun askDelete(app: Hub, chats: List<Pair<String, String>>, then: () -> Unit = {}) = app.stage.open {
     Question(
         it, if (chats.size == 1) "Delete this chat?" else "Delete ${chats.size} chats?",
-        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "They are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on your computer too") + ". This can't be undone.",
+        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "They are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
         "Delete", {
             then()
             app.act { chats.forEach { (id, _) -> app.sourceOf(id)?.delete(id); app.forgetPlace(id) } }
@@ -141,7 +141,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     fun then(open: (Layer) -> @Composable () -> Unit) { layer.close(); app.stage.open { open(it)() } }
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
-            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "It moves to your chats" else "It moves to your chats, on your computer", enabled = talk.run == null && talk.messages.isNotEmpty())
+            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "It moves to your chats" else "It moves to your chats, on ${app.worker()}", enabled = talk.run == null && talk.messages.isNotEmpty())
             WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing of it is left", warn = true)
         } else {
             talk.head?.project?.let { project ->

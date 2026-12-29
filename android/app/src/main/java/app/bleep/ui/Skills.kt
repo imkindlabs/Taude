@@ -53,7 +53,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
         try {
             value = remote?.skills(project)
         } catch (no: java.io.IOException) {
-            problem = no.message ?: "Your computer can't be reached."
+            problem = no.message ?: "${app.worker(true)} can't be reached."
         }
     }
     val may = remote?.mayAll == true
@@ -62,7 +62,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
             layer.close()
             return onPick(skill.name)
         }
-        if (!may || skill.source == "project") return app.stage.say("${skill.name} is off on your computer")
+        if (!may || skill.source == "project") return app.stage.say("${skill.name} is off on ${app.worker()}")
         app.act {
             remote?.switchSkill(skill.name, true)
             layer.close()
@@ -77,7 +77,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
         when {
             problem != null -> Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) }
             listed == null -> {}
-            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "A skill is a set of instructions the model follows when you call it. Add one on your computer, under Settings and Skills.", Modifier.padding(top = 60.dp))
+            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "A skill is a set of instructions the model follows when you call it. " + (if (app.remote.value?.way != null) "A project brings its own in the folder .agents/skills." else "Add one on your computer, under Settings and Skills."), Modifier.padding(top = 60.dp))
             else -> LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
                 val shown = listed.filter { asked in it.name || asked in it.about.lowercase() }
                 val (on, off) = shown.partition { it.on }
@@ -112,7 +112,7 @@ private fun SkillSheet(app: Hub, layer: Layer, skill: Skill, project: String?, o
         try {
             value = remote?.skill(skill.name, project)
         } catch (no: java.io.IOException) {
-            problem = no.message ?: "Your computer can't be reached."
+            problem = no.message ?: "${app.worker(true)} can't be reached."
         }
     }
     Sheet(layer, "@${skill.name}", full = true) {
@@ -131,7 +131,7 @@ private fun SkillSheet(app: Hub, layer: Layer, skill: Skill, project: String?, o
                             throw no
                         }
                     }
-                }, "In every chat on your computer", Icons.Book)
+                }, "In every chat on ${app.worker()}", Icons.Book)
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
             val blocks = remember(text) { text?.text?.let(Markdown::read) ?: emptyList() }
