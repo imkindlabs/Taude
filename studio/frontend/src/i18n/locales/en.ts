@@ -8145,6 +8145,19 @@ export const en = {
     notLinked: "No longer lets this computer in",
     signIn: "Asks you to sign in again",
     cancel: "Cancel",
+    age: {
+      older: "Has an older Bleep",
+      newer: "Has a newer Bleep",
+      olderThere: "{name} has an older Bleep. Some things may not work until you update it there.",
+      olderOverSsh: "{name} has an older Bleep. Some things may not work until it is updated.",
+      newerThere: "{name} has a newer Bleep. Update the one on this computer too, so that everything works.",
+      update: "Update it",
+      title: "Update Bleep on {name}?",
+      text: "This computer sends its own Bleep there and starts it again. Chats, files and models stay. Answers being written there at that moment are cut off.",
+      going: "Updating Bleep on {where}",
+      updated: "{name} is up to date",
+      alreadyNew: "It is up to date already.",
+    },
     away: {
       title: "{name} can't be reached",
       text: "It may be off, asleep or on another network. This page goes away by itself when it answers.",
@@ -8249,6 +8262,7 @@ export const en = {
         noRoom: "{where} has too little room. Bleep needs 4 GB free.",
         noInternet: "This computer isn't on the internet, which setting up needs.",
         noInternetThere: "{where} isn't on the internet, which setting up needs.",
+        restartThere: "The new Bleep is on {where}, but the old one still runs, because somebody started it there by hand. Restart it there.",
       },
     },
     list: {

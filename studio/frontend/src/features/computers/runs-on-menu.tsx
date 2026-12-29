@@ -38,7 +38,7 @@ function Row({
 /** Where the work happens, for any menu. */
 export function RunsOnItems() {
   const t = useT();
-  const { computers, states, setAdding } = useComputersStore();
+  const { computers, states, ages, setAdding } = useComputersStore();
   return (
     <>
       <DropdownMenuLabel className="px-3 pb-1 pt-2 font-normal text-muted-foreground">
@@ -54,6 +54,7 @@ export function RunsOnItems() {
       {(computers ?? []).map((computer) => {
         const state = states[computer.id];
         const away = state === "unreachable" || state === "not_linked";
+        const age = ages[computer.id];
         return (
           <Row
             key={computer.id}
@@ -68,6 +69,8 @@ export function RunsOnItems() {
                     ? t("computers.signIn")
                     : away
                     ? t("computers.unreachable")
+                    : age === "older" || age === "newer"
+                      ? t(age === "older" ? "computers.age.older" : "computers.age.newer")
                     : computer.ssh
                       ? t("computers.overSsh")
                       : t("computers.ready")

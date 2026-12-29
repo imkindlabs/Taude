@@ -10182,6 +10182,19 @@ export const ptBR = {
     notLinked: "Não aceita mais este computador",
     signIn: "Pede que você entre de novo",
     cancel: "Cancelar",
+    age: {
+      older: "Tem um Bleep mais antigo",
+      newer: "Tem um Bleep mais novo",
+      olderThere: "{name} tem um Bleep mais antigo. Algumas coisas podem não funcionar até você atualizá-lo lá.",
+      olderOverSsh: "{name} tem um Bleep mais antigo. Algumas coisas podem não funcionar até ele ser atualizado.",
+      newerThere: "{name} tem um Bleep mais novo. Atualize também o deste computador para que tudo funcione.",
+      update: "Atualizar",
+      title: "Atualizar o Bleep em {name}?",
+      text: "Este computador envia o próprio Bleep para lá e o reinicia. Chats, arquivos e modelos ficam. As respostas que estiverem sendo escritas lá nesse momento são interrompidas.",
+      going: "Atualizando o Bleep em {where}",
+      updated: "{name} está atualizado",
+      alreadyNew: "Já está atualizado.",
+    },
     away: {
       title: "Não foi possível acessar {name}",
       text: "Ele pode estar desligado, suspenso ou em outra rede. Esta página some sozinha quando ele responder.",
@@ -10286,6 +10299,7 @@ export const ptBR = {
         noRoom: "{where} tem pouco espaço. O Bleep precisa de 4 GB livres.",
         noInternet: "Este computador está sem internet, necessária para a instalação.",
         noInternetThere: "{where} está sem internet, necessária para a instalação.",
+        restartThere: "O novo Bleep está em {where}, mas o antigo ainda está rodando, porque alguém o iniciou lá manualmente. Reinicie-o lá.",
       },
     },
     list: {

@@ -8,12 +8,17 @@ const Dialog = lazy(() =>
   import("./add-computer-dialog").then((module) => ({ default: module.AddComputerDialog })),
 );
 
-/** The window that adds a computer, fetched when it is asked for the first time. */
+const Update = lazy(() =>
+  import("./update-computer-dialog").then((module) => ({ default: module.UpdateComputerDialog })),
+);
+
+/** The windows that add a computer or update the Bleep on one, fetched when they are asked for the first time. */
 export function AddComputer() {
   const adding = useComputersStore((state) => state.adding);
-  return adding ? (
+  const updating = useComputersStore((state) => state.updating);
+  return adding || updating ? (
     <Suspense fallback={null}>
-      <Dialog />
+      {adding ? <Dialog /> : updating ? <Update key={updating.id} computer={updating} /> : null}
     </Suspense>
   ) : null;
 }

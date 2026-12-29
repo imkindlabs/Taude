@@ -10537,6 +10537,19 @@ export const tr = {
     notLinked: "Artık bu bilgisayarı kabul etmiyor",
     signIn: "Yeniden oturum açmanızı istiyor",
     cancel: "İptal",
+    age: {
+      older: "Daha eski bir Bleep var",
+      newer: "Daha yeni bir Bleep var",
+      olderThere: "{name} üzerinde daha eski bir Bleep var. Orada güncelleyene kadar bazı şeyler çalışmayabilir.",
+      olderOverSsh: "{name} üzerinde daha eski bir Bleep var. Güncellenene kadar bazı şeyler çalışmayabilir.",
+      newerThere: "{name} üzerinde daha yeni bir Bleep var. Her şeyin çalışması için bu bilgisayardakini de güncelleyin.",
+      update: "Güncelle",
+      title: "{name} üzerindeki Bleep güncellensin mi?",
+      text: "Bu bilgisayar kendi Bleep'ini oraya gönderir ve yeniden başlatır. Sohbetler, dosyalar ve modeller kalır. O anda orada yazılmakta olan yanıtlar kesilir.",
+      going: "{where} üzerindeki Bleep güncelleniyor",
+      updated: "{name} güncel",
+      alreadyNew: "Zaten güncel.",
+    },
     away: {
       title: "{name} bilgisayarına ulaşılamıyor",
       text: "Kapalı, uykuda veya başka bir ağda olabilir. Yanıt verdiğinde bu sayfa kendiliğinden kaybolur.",
@@ -10641,6 +10654,7 @@ export const tr = {
         noRoom: "{where} üzerinde yer az. Bleep'e 4 GB boş alan gerekir.",
         noInternet: "Bu bilgisayar internete bağlı değil; kurulum için gerekli.",
         noInternetThere: "{where} internete bağlı değil; kurulum için gerekli.",
+        restartThere: "Yeni Bleep {where} üzerinde, ancak birisi eskisini orada elle başlattığı için o hâlâ çalışıyor. Orada yeniden başlatın.",
       },
     },
     list: {

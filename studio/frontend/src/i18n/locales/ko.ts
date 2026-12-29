@@ -10083,6 +10083,19 @@ export const ko = {
     notLinked: "더 이상 이 컴퓨터를 받아들이지 않음",
     signIn: "다시 로그인해야 함",
     cancel: "취소",
+    age: {
+      older: "더 오래된 Bleep이 있음",
+      newer: "더 새로운 Bleep이 있음",
+      olderThere: "{name}의 Bleep이 더 오래된 버전입니다. 그쪽에서 업데이트하기 전까지 일부 기능이 작동하지 않을 수 있습니다.",
+      olderOverSsh: "{name}의 Bleep이 더 오래된 버전입니다. 업데이트하기 전까지 일부 기능이 작동하지 않을 수 있습니다.",
+      newerThere: "{name}의 Bleep이 더 새로운 버전입니다. 모두 잘 작동하도록 이 컴퓨터의 Bleep도 업데이트하세요.",
+      update: "업데이트",
+      title: "{name}의 Bleep을 업데이트할까요?",
+      text: "이 컴퓨터가 자신의 Bleep을 보내고 그쪽에서 다시 시작합니다. 채팅, 파일, 모델은 그대로 남습니다. 그 순간 그쪽에서 작성 중인 답변은 끊깁니다.",
+      going: "{where}의 Bleep 업데이트 중",
+      updated: "{name}이(가) 최신 상태입니다",
+      alreadyNew: "이미 최신 상태입니다.",
+    },
     away: {
       title: "{name}에 연결할 수 없습니다",
       text: "꺼져 있거나 절전 중이거나 다른 네트워크에 있을 수 있습니다. 응답하면 이 페이지는 저절로 사라집니다.",
@@ -10187,6 +10200,7 @@ export const ko = {
         noRoom: "{where}에 공간이 부족합니다. Bleep에는 4 GB의 여유 공간이 필요합니다.",
         noInternet: "이 컴퓨터가 인터넷에 연결되어 있지 않습니다. 설치에 필요합니다.",
         noInternetThere: "{where}이(가) 인터넷에 연결되어 있지 않습니다. 설치에 필요합니다.",
+        restartThere: "새 Bleep이 {where}에 설치되었지만, 누군가 직접 시작한 이전 버전이 아직 실행 중입니다. 그쪽에서 다시 시작하세요.",
       },
     },
     list: {

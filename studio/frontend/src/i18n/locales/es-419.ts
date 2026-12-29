@@ -10642,6 +10642,19 @@ export const es419 = {
     notLinked: "Ya no deja entrar a esta computadora",
     signIn: "Te pide iniciar sesión de nuevo",
     cancel: "Cancelar",
+    age: {
+      older: "Tiene un Bleep más antiguo",
+      newer: "Tiene un Bleep más nuevo",
+      olderThere: "{name} tiene un Bleep más antiguo. Es posible que algunas cosas no funcionen hasta que lo actualices ahí.",
+      olderOverSsh: "{name} tiene un Bleep más antiguo. Es posible que algunas cosas no funcionen hasta que se actualice.",
+      newerThere: "{name} tiene un Bleep más nuevo. Actualiza también el de esta computadora para que todo funcione.",
+      update: "Actualizar",
+      title: "¿Actualizar Bleep en {name}?",
+      text: "Esta computadora envía su propio Bleep y lo reinicia ahí. Los chats, los archivos y los modelos se quedan. Las respuestas que se estén escribiendo ahí en ese momento se cortan.",
+      going: "Actualizando Bleep en {where}",
+      updated: "{name} está al día",
+      alreadyNew: "Ya está al día.",
+    },
     away: {
       title: "No se puede acceder a {name}",
       text: "Puede estar apagada, suspendida o en otra red. Esta página desaparece sola cuando responda.",
@@ -10746,6 +10759,7 @@ export const es419 = {
         noRoom: "{where} tiene poco espacio. Bleep necesita 4 GB libres.",
         noInternet: "Esta computadora no tiene Internet, y hace falta para la instalación.",
         noInternetThere: "{where} no tiene Internet, y hace falta para la instalación.",
+        restartThere: "El Bleep nuevo ya está en {where}, pero el anterior sigue en marcha porque alguien lo inició ahí a mano. Reinícialo ahí.",
       },
     },
     list: {

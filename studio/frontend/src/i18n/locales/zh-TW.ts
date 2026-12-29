@@ -10153,6 +10153,19 @@ export const zhTW = {
     notLinked: "不再允許這台電腦存取",
     signIn: "需要你重新登入",
     cancel: "取消",
+    age: {
+      older: "Bleep 版本較舊",
+      newer: "Bleep 版本較新",
+      olderThere: "{name} 上的 Bleep 版本較舊。在那邊更新之前，有些功能可能無法使用。",
+      olderOverSsh: "{name} 上的 Bleep 版本較舊。更新之前，有些功能可能無法使用。",
+      newerThere: "{name} 上的 Bleep 版本較新。請把這台電腦上的也更新，讓所有功能都能使用。",
+      update: "更新",
+      title: "要更新 {name} 上的 Bleep 嗎？",
+      text: "這台電腦會把自己的 Bleep 傳送過去並重新啟動。聊天、檔案和模型都會保留。那邊當時正在寫的回答會中斷。",
+      going: "正在更新 {where} 上的 Bleep",
+      updated: "{name} 已是最新版本",
+      alreadyNew: "已經是最新版本。",
+    },
     away: {
       title: "無法連線到 {name}",
       text: "它可能已關機、睡眠或在其他網路。它一有回應，此頁面就會自動消失。",
@@ -10257,6 +10270,7 @@ export const zhTW = {
         noRoom: "{where} 空間不足。Bleep 需要 4 GB 可用空間。",
         noInternet: "這台電腦沒有網際網路連線，安裝時需要。",
         noInternetThere: "{where} 沒有網際網路連線，安裝時需要。",
+        restartThere: "新的 Bleep 已在 {where} 上，但舊的還在執行，因為有人在那邊手動啟動了它。請在那邊重新啟動。",
       },
     },
     list: {

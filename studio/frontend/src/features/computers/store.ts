@@ -3,7 +3,7 @@
 
 import { create } from "zustand";
 import { farComputer, forgetKept, workOn } from "@/lib/far-computer";
-import { type Computer, type ComputerState, computerState, listComputers, removeComputer } from "./api";
+import { type Age, type Computer, type ComputerState, computerState, listComputers, removeComputer } from "./api";
 
 interface ComputersStore {
   /** null until it was asked for once. */
@@ -11,8 +11,13 @@ interface ComputersStore {
   /** What this computer is called. */
   name: string;
   states: Record<string, ComputerState | undefined>;
+  /** Known for those that answered. */
+  ages: Record<string, Age | null | undefined>;
   adding: boolean;
   setAdding: (adding: boolean) => void;
+  /** The one whose Bleep is about to be updated from here. */
+  updating: Computer | null;
+  setUpdating: (updating: Computer | null) => void;
   refresh: () => Promise<Computer[]>;
 }
 
@@ -20,8 +25,11 @@ export const useComputersStore = create<ComputersStore>((set) => ({
   computers: null,
   name: "",
   states: {},
+  ages: {},
   adding: false,
   setAdding: (adding) => set({ adding }),
+  updating: null,
+  setUpdating: (updating) => set({ updating }),
   refresh: async () => {
     const told = await listComputers();
     set(told);
@@ -38,7 +46,8 @@ export async function lookAtComputers(): Promise<void> {
   await refreshComputers().catch(() => undefined);
   for (const { id } of useComputersStore.getState().computers ?? []) {
     void computerState(id).then(
-      ({ state }) => useComputersStore.setState((now) => ({ states: { ...now.states, [id]: state } })),
+      ({ state, age }) =>
+        useComputersStore.setState((now) => ({ states: { ...now.states, [id]: state }, ages: { ...now.ages, [id]: age } })),
       () => undefined,
     );
   }

@@ -10389,6 +10389,19 @@ export const sv = {
     notLinked: "Släpper inte längre in den här datorn",
     signIn: "Ber dig logga in igen",
     cancel: "Avbryt",
+    age: {
+      older: "Har ett äldre Bleep",
+      newer: "Har ett nyare Bleep",
+      olderThere: "{name} har ett äldre Bleep. Vissa saker kanske inte fungerar förrän du uppdaterar det där.",
+      olderOverSsh: "{name} har ett äldre Bleep. Vissa saker kanske inte fungerar förrän det är uppdaterat.",
+      newerThere: "{name} har ett nyare Bleep. Uppdatera även det på den här datorn så att allt fungerar.",
+      update: "Uppdatera",
+      title: "Uppdatera Bleep på {name}?",
+      text: "Den här datorn skickar sitt eget Bleep dit och startar om det. Chattar, filer och modeller finns kvar. Svar som skrivs där just då avbryts.",
+      going: "Uppdaterar Bleep på {where}",
+      updated: "{name} är uppdaterad",
+      alreadyNew: "Det är redan uppdaterat.",
+    },
     away: {
       title: "{name} går inte att nå",
       text: "Den kan vara avstängd, i viloläge eller på ett annat nätverk. Den här sidan försvinner av sig själv när den svarar.",
@@ -10493,6 +10506,7 @@ export const sv = {
         noRoom: "{where} har för lite plats. Bleep behöver 4 GB ledigt.",
         noInternet: "Den här datorn har inget internet, vilket installationen kräver.",
         noInternetThere: "{where} har inget internet, vilket installationen kräver.",
+        restartThere: "Det nya Bleep finns på {where}, men det gamla körs fortfarande eftersom någon startade det där för hand. Starta om det där.",
       },
     },
     list: {

@@ -9981,6 +9981,19 @@ export const zhCN = {
     notLinked: "不再允许这台电脑访问",
     signIn: "需要你重新登录",
     cancel: "取消",
+    age: {
+      older: "Bleep 版本较旧",
+      newer: "Bleep 版本较新",
+      olderThere: "{name} 上的 Bleep 版本较旧。在那边更新之前，有些功能可能无法使用。",
+      olderOverSsh: "{name} 上的 Bleep 版本较旧。更新之前，有些功能可能无法使用。",
+      newerThere: "{name} 上的 Bleep 版本较新。请把这台电脑上的也更新，让所有功能都能使用。",
+      update: "更新",
+      title: "要更新 {name} 上的 Bleep 吗？",
+      text: "这台电脑会把自己的 Bleep 发送过去并重新启动。聊天、文件和模型都会保留。那边当时正在写的回答会中断。",
+      going: "正在更新 {where} 上的 Bleep",
+      updated: "{name} 已是最新版本",
+      alreadyNew: "已经是最新版本。",
+    },
     away: {
       title: "无法连接 {name}",
       text: "它可能已关机、休眠或在其他网络。它一有响应，此页面就会自动消失。",
@@ -10085,6 +10098,7 @@ export const zhCN = {
         noRoom: "{where} 空间不足。Bleep 需要 4 GB 可用空间。",
         noInternet: "这台电脑没有联网，安装需要联网。",
         noInternetThere: "{where} 没有联网，安装需要联网。",
+        restartThere: "新的 Bleep 已在 {where} 上，但旧的还在运行，因为有人在那边手动启动了它。请在那边重新启动。",
       },
     },
     list: {

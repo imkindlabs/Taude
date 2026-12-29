@@ -35,7 +35,11 @@ export function AwayPage() {
         }
         return told.state;
       });
-      if (told.state === "here") reached.current = true;
+      if (told.state === "here") {
+        reached.current = true;
+        const computer = farComputer;
+        void import("./age").then((module) => module.tellAge(computer, told.age));
+      }
     } catch {
       // This computer's own server has a page of its own for that.
     } finally {

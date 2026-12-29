@@ -10615,6 +10615,19 @@ export const nl = {
     notLinked: "Laat deze computer niet meer toe",
     signIn: "Vraagt je opnieuw in te loggen",
     cancel: "Annuleren",
+    age: {
+      older: "Heeft een oudere Bleep",
+      newer: "Heeft een nieuwere Bleep",
+      olderThere: "{name} heeft een oudere Bleep. Tot je hem daar bijwerkt, werken sommige dingen misschien niet.",
+      olderOverSsh: "{name} heeft een oudere Bleep. Tot hij is bijgewerkt, werken sommige dingen misschien niet.",
+      newerThere: "{name} heeft een nieuwere Bleep. Werk ook die op deze computer bij, zodat alles werkt.",
+      update: "Bijwerken",
+      title: "Bleep op {name} bijwerken?",
+      text: "Deze computer stuurt zijn eigen Bleep daarheen en start die opnieuw. Chats, bestanden en modellen blijven. Antwoorden die daar op dat moment worden geschreven, breken af.",
+      going: "Bleep op {where} wordt bijgewerkt",
+      updated: "{name} is bijgewerkt",
+      alreadyNew: "Hij is al bijgewerkt.",
+    },
     away: {
       title: "{name} is niet bereikbaar",
       text: "Misschien staat hij uit, slaapt hij of zit hij op een ander netwerk. Deze pagina verdwijnt vanzelf zodra hij antwoordt.",
@@ -10719,6 +10732,7 @@ export const nl = {
         noRoom: "{where} heeft te weinig ruimte. Bleep heeft 4 GB vrij nodig.",
         noInternet: "Deze computer heeft geen internet, en dat is nodig voor de installatie.",
         noInternetThere: "{where} heeft geen internet, en dat is nodig voor de installatie.",
+        restartThere: "De nieuwe Bleep staat op {where}, maar de oude draait nog, omdat iemand die daar met de hand heeft gestart. Start hem daar opnieuw.",
       },
     },
     list: {

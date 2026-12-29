@@ -45,6 +45,9 @@ const FAILURES: Record<string, TranslationKey> = {
   no_room: "computers.ssh.failed.noRoom",
   no_internet: "computers.ssh.failed.noInternet",
   no_internet_there: "computers.ssh.failed.noInternetThere",
+  restart_there: "computers.ssh.failed.restartThere",
+  // Somebody updated it in the meantime.
+  same: "computers.age.alreadyNew",
 };
 
 type Say = (answer: Omit<SshAnswer, "question">) => void;
@@ -198,7 +201,7 @@ function Question({ question, say, onStop }: { question: SshQuestion; say: Say; 
   return <Typed question={question} say={say} onStop={onStop} />;
 }
 
-function Progress({ session, onStop }: { session: SshSession; onStop: () => void }) {
+function Progress({ session, update, onStop }: { session: SshSession; update?: boolean; onStop: () => void }) {
   const t = useT();
   if (session.state !== "setup") {
     return (
@@ -215,7 +218,7 @@ function Progress({ session, onStop }: { session: SshSession; onStop: () => void
   }
   return (
     <div className={cn(BOX, "flex flex-col gap-3 p-4 text-left")}>
-      <p className="font-medium text-sm">{t("computers.ssh.settingUp", { where: session.host })}</p>
+      <p className="font-medium text-sm">{t(update ? "computers.age.going" : "computers.ssh.settingUp", { where: session.host })}</p>
       <ol className="flex flex-col gap-2.5">
         {session.steps.map((step) => (
           <li key={step.id} className="flex items-start gap-3 text-sm" aria-current={step.state === "now" ? "step" : undefined}>
@@ -272,8 +275,15 @@ function Failure({ session, onAgain }: { session: SshSession; onAgain: () => voi
   );
 }
 
-/** A server, or anything else one signs in to with SSH. With *computer*, sign in to that one again. */
-export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id: string, name: string) => void }) {
+/**
+ * A server, or anything else one signs in to with SSH. With *computer*, sign in to that one again; with
+ * *update* as well, this computer's Bleep goes there.
+ */
+export function OverSsh({ computer, update, onAdded }: {
+  computer?: string;
+  update?: boolean;
+  onAdded: (id: string, name: string) => void;
+}) {
   const t = useT();
   const [places, setPlaces] = useState<SshPlaces | null>(null);
   const [address, setAddress] = useState("");
@@ -299,7 +309,7 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
   }, []);
 
   const start = useCallback(
-    (what: { address?: string; computer?: string }) => {
+    (what: { address?: string; computer?: string; update?: boolean }) => {
       setError("");
       startSsh(what).then(take, (failed) => setError(failed instanceof Error ? failed.message : "failed"));
     },
@@ -319,7 +329,7 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
       timer = window.setTimeout(look, LOOK_MS);
     };
     void (async () => {
-      if (computer) await startSsh({ computer }).catch(() => undefined);
+      if (computer) await startSsh({ computer, update }).catch((failed) => setError(failed instanceof Error ? failed.message : "failed"));
       if (!over) void look();
     })();
     return () => {
@@ -328,7 +338,7 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
       // Setting up goes on by itself. A question nobody answers does not.
       if (latest.current && latest.current.state !== "setup" && !done.current) void stopSsh().catch(() => undefined);
     };
-  }, [computer, take]);
+  }, [computer, update, take]);
 
   const stop = () => {
     void stopSsh().catch(() => undefined);
@@ -345,14 +355,21 @@ export function OverSsh({ computer, onAdded }: { computer?: string; onAdded: (id
       return <Question key={session.question.id} question={session.question} say={say(session.question.id)} onStop={stop} />;
     }
     if (session.state === "failed") {
-      return <Failure session={session} onAgain={computer ? () => start({ computer }) : stop} />;
+      return <Failure session={session} onAgain={computer ? () => start({ computer, update }) : stop} />;
     }
-    return <Progress session={session} onStop={stop} />;
+    return <Progress session={session} update={update} onStop={stop} />;
+  }
+  if (update && error) {
+    return (
+      <p role="alert" className="text-sm">
+        {t(FAILURES[error] ?? "computers.problem.failed", { where: "" })}
+      </p>
+    );
   }
   if (computer) {
     return (
-      <Button type="button" variant="dark" onClick={() => start({ computer })}>
-        {t("computers.away.signIn")}
+      <Button type="button" variant="dark" onClick={() => start({ computer, update })}>
+        {t(update ? "computers.age.update" : "computers.away.signIn")}
       </Button>
     );
   }

@@ -10542,6 +10542,19 @@ export const vi = {
     notLinked: "Không còn cho máy tính này vào",
     signIn: "Yêu cầu bạn đăng nhập lại",
     cancel: "Hủy",
+    age: {
+      older: "Có Bleep cũ hơn",
+      newer: "Có Bleep mới hơn",
+      olderThere: "{name} có Bleep cũ hơn. Một số thứ có thể không hoạt động cho đến khi bạn cập nhật ở đó.",
+      olderOverSsh: "{name} có Bleep cũ hơn. Một số thứ có thể không hoạt động cho đến khi được cập nhật.",
+      newerThere: "{name} có Bleep mới hơn. Hãy cập nhật cả Bleep trên máy tính này để mọi thứ hoạt động.",
+      update: "Cập nhật",
+      title: "Cập nhật Bleep trên {name}?",
+      text: "Máy tính này gửi Bleep của mình sang đó và khởi động lại. Các cuộc trò chuyện, tệp và mô hình vẫn còn. Những câu trả lời đang được viết ở đó vào lúc ấy sẽ bị ngắt.",
+      going: "Đang cập nhật Bleep trên {where}",
+      updated: "{name} đã được cập nhật",
+      alreadyNew: "Đã là bản mới nhất.",
+    },
     away: {
       title: "Không kết nối được với {name}",
       text: "Máy có thể đang tắt, đang ngủ hoặc ở mạng khác. Trang này tự biến mất khi máy trả lời.",
@@ -10646,6 +10659,7 @@ export const vi = {
         noRoom: "{where} còn quá ít chỗ. Bleep cần trống 4 GB.",
         noInternet: "Máy tính này không có internet, mà việc cài đặt cần có.",
         noInternetThere: "{where} không có internet, mà việc cài đặt cần có.",
+        restartThere: "Bleep mới đã có trên {where}, nhưng bản cũ vẫn đang chạy vì có người đã tự khởi động nó ở đó. Hãy khởi động lại ở đó.",
       },
     },
     list: {

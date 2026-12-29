@@ -10044,6 +10044,19 @@ export const ja = {
     notLinked: "このコンピューターを受け入れなくなりました",
     signIn: "もう一度サインインが必要です",
     cancel: "キャンセル",
+    age: {
+      older: "古い Bleep が入っています",
+      newer: "新しい Bleep が入っています",
+      olderThere: "{name} の Bleep は古いバージョンです。そちらで更新するまで、一部が動かないことがあります。",
+      olderOverSsh: "{name} の Bleep は古いバージョンです。更新するまで、一部が動かないことがあります。",
+      newerThere: "{name} の Bleep のほうが新しいバージョンです。すべてが動くように、このコンピューターの Bleep も更新してください。",
+      update: "更新する",
+      title: "{name} の Bleep を更新しますか？",
+      text: "このコンピューターの Bleep を送って、向こうで起動し直します。チャット、ファイル、モデルは残ります。そのとき向こうで書かれている途中の回答は中断されます。",
+      going: "{where} の Bleep を更新しています",
+      updated: "{name} は最新です",
+      alreadyNew: "すでに最新です。",
+    },
     away: {
       title: "{name}に接続できません",
       text: "電源オフ、スリープ中、または別のネットワークにあるかもしれません。応答があれば、このページは自動で消えます。",
@@ -10148,6 +10161,7 @@ export const ja = {
         noRoom: "{where}の空きが足りません。Bleepには4 GBの空きが必要です。",
         noInternet: "このコンピューターがインターネットに接続されていません。セットアップに必要です。",
         noInternetThere: "{where}がインターネットに接続されていません。セットアップに必要です。",
+        restartThere: "新しい Bleep は {where} に入りましたが、誰かが手動で起動した古いものがまだ動いています。そちらで起動し直してください。",
       },
     },
     list: {

@@ -10546,6 +10546,19 @@ export const id = {
     notLinked: "Tidak lagi menerima komputer ini",
     signIn: "Meminta Anda masuk lagi",
     cancel: "Batal",
+    age: {
+      older: "Memiliki Bleep yang lebih lama",
+      newer: "Memiliki Bleep yang lebih baru",
+      olderThere: "{name} memiliki Bleep yang lebih lama. Beberapa hal mungkin tidak berfungsi sampai Anda memperbaruinya di sana.",
+      olderOverSsh: "{name} memiliki Bleep yang lebih lama. Beberapa hal mungkin tidak berfungsi sampai diperbarui.",
+      newerThere: "{name} memiliki Bleep yang lebih baru. Perbarui juga yang ada di komputer ini agar semuanya berfungsi.",
+      update: "Perbarui",
+      title: "Perbarui Bleep di {name}?",
+      text: "Komputer ini mengirim Bleep miliknya ke sana dan memulainya kembali. Obrolan, file, dan model tetap ada. Jawaban yang sedang ditulis di sana pada saat itu akan terputus.",
+      going: "Memperbarui Bleep di {where}",
+      updated: "{name} sudah versi terbaru",
+      alreadyNew: "Sudah versi terbaru.",
+    },
     away: {
       title: "{name} tidak bisa dijangkau",
       text: "Mungkin mati, tidur, atau di jaringan lain. Halaman ini hilang sendiri saat ia menjawab.",
@@ -10650,6 +10663,7 @@ export const id = {
         noRoom: "{where} kekurangan ruang. Bleep perlu 4 GB kosong.",
         noInternet: "Komputer ini tidak terhubung ke internet, yang diperlukan untuk pemasangan.",
         noInternetThere: "{where} tidak terhubung ke internet, yang diperlukan untuk pemasangan.",
+        restartThere: "Bleep yang baru sudah ada di {where}, tetapi yang lama masih berjalan karena seseorang memulainya di sana secara manual. Mulai ulang di sana.",
       },
     },
     list: {

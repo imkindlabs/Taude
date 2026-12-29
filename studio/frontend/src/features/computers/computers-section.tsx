@@ -27,6 +27,8 @@ import { dropComputer, lookAtComputers, refreshComputers, useComputersStore } fr
 function Row({ computer, onRemove }: { computer: Computer; onRemove: () => void }) {
   const t = useT();
   const state = useComputersStore((store) => store.states[computer.id]);
+  const age = useComputersStore((store) => store.ages[computer.id]);
+  const setUpdating = useComputersStore((store) => store.setUpdating);
   const [name, setName] = useState(computer.name);
   useEffect(() => setName(computer.name), [computer.name]);
   const save = () => {
@@ -66,8 +68,19 @@ function Row({ computer, onRemove }: { computer: Computer; onRemove: () => void 
                   ? "computers.unreachable"
                   : "computers.notLinked",
           )}
+          {age === "older" || age === "newer" ? (
+            <>
+              {" · "}
+              <bdi>{t(age === "older" ? "computers.age.older" : "computers.age.newer")}</bdi>
+            </>
+          ) : null}
         </span>
       </div>
+      {age === "older" && computer.ssh ? (
+        <Button type="button" size="sm" variant="outline" onClick={() => setUpdating(computer)}>
+          {t("computers.age.update")}
+        </Button>
+      ) : null}
       {farComputer?.id === computer.id ? null : (
         <Button type="button" size="sm" variant="outline" onClick={() => workOn(computer)}>
           {t("computers.list.open")}

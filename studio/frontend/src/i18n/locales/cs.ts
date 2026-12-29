@@ -10560,6 +10560,19 @@ export const cs = {
     notLinked: "Už tento počítač nepouští dovnitř",
     signIn: "Žádá o nové přihlášení",
     cancel: "Zrušit",
+    age: {
+      older: "Má starší Bleep",
+      newer: "Má novější Bleep",
+      olderThere: "{name} má starší Bleep. Dokud ho tam neaktualizujete, některé věci nemusí fungovat.",
+      olderOverSsh: "{name} má starší Bleep. Dokud se neaktualizuje, některé věci nemusí fungovat.",
+      newerThere: "{name} má novější Bleep. Aktualizujte ho i na tomto počítači, aby vše fungovalo.",
+      update: "Aktualizovat",
+      title: "Aktualizovat Bleep na {name}?",
+      text: "Tento počítač tam pošle svůj Bleep a znovu ho spustí. Chaty, soubory a modely zůstanou. Odpovědi, které se tam právě píšou, se přeruší.",
+      going: "Aktualizuje se Bleep na {where}",
+      updated: "{name} je aktuální",
+      alreadyNew: "Už je aktuální.",
+    },
     away: {
       title: "{name} není dostupný",
       text: "Může být vypnutý, v režimu spánku nebo v jiné síti. Tato stránka sama zmizí, až odpoví.",
@@ -10664,6 +10677,7 @@ export const cs = {
         noRoom: "{where} má málo místa. Bleep potřebuje 4 GB volných.",
         noInternet: "Tento počítač není na internetu, který je k instalaci potřeba.",
         noInternetThere: "{where} není na internetu, který je k instalaci potřeba.",
+        restartThere: "Nový Bleep je na {where}, ale starý stále běží, protože ho tam někdo spustil ručně. Restartujte ho tam.",
       },
     },
     list: {
