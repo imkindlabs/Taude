@@ -25,6 +25,9 @@ data class Place(val tab: String, val kind: String = START, val id: String = "",
 
     val private get() = isPrivate(id)
 
+    /** Something that is on one computer and on no other. */
+    val far get() = (kind == CHAT || kind == PROJECT) && id.isNotEmpty() && id != PRIVATE && !isHere(id)
+
     fun sameAs(other: Place) = tab == other.tab && kind == other.kind && id == other.id
 }
 
@@ -59,13 +62,17 @@ data class Places(val list: List<Place>, val at: Int = 0) {
         else copy(list = list.map { if (it.id == id) it.copy(title = title) else it })
 
     /** A deleted chat or project must not be found again with an arrow. */
-    fun forget(id: String): Places {
+    fun forget(id: String) = without { it.id == id && id.isNotEmpty() }
+
+    /** With another computer: the same tab, and nothing behind it that is only on the last one. */
+    fun leave(): Places = without { it.far }.let { if (now.far) it.go(Place(now.tab)) else it }
+
+    private fun without(gone: (Place) -> Boolean): Places {
         val kept = ArrayList<Place>()
         var here = 0
         list.forEachIndexed { i, place ->
-            val gone = place.id == id && id.isNotEmpty()
             // Two equal neighbours are one stop.
-            if (!gone && kept.lastOrNull()?.sameAs(place) != true) kept += place
+            if (!gone(place) && kept.lastOrNull()?.sameAs(place) != true) kept += place
             if (i == at) here = kept.lastIndex
         }
         if (kept.isEmpty()) kept += Place(now.tab)

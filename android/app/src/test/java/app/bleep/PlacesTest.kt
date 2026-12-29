@@ -71,4 +71,17 @@ class IdTest {
     private companion object {
         const val EXPECTED = "9c9b4f3f-938c-5789-ace1-6750196aab29"
     }
+
+    @Test fun `another computer has none of the chats of the last one`() {
+        val here = Place("chat", Place.CHAT, "here-1")
+        val walked = Places.start("chat").go(here).go(Place("code", Place.PROJECT, "p")).go(Place("code", Place.CHAT, "t"))
+        val left = walked.leave()
+        assertEquals(listOf(Place("chat"), here, Place("code")), left.list)
+        assertEquals(Place("code"), left.now)
+        // Whoever stands on a page every computer has stays there.
+        val page = walked.go(Place("computer")).leave()
+        assertEquals(Place("computer"), page.now)
+        assertEquals(listOf(Place("chat"), here, Place("computer")), page.list)
+        assertEquals(Place("chat", Place.PRIVATE, Place.PRIVATE), Places.start("chat").go(Place("chat", Place.PRIVATE, Place.PRIVATE)).leave().now)
+    }
 }
