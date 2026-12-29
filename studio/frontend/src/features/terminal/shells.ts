@@ -9,6 +9,7 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 import { type ITheme, Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useBrowserStore } from "@/features/browser";
+import { onChatAdopted } from "@/features/browser/store";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { openLink } from "@/lib/open-link";
 import { keyIsTheShells } from "./keys";
@@ -28,8 +29,8 @@ export type Shell = {
   end: () => void;
 };
 
-const shells = new Map<string, Shell>();
 const LET_GO_AFTER_MS = 2000;
+const shells = new Map<string, Shell>();
 const SCROLLBACK = 5000;
 /** As code blocks have it. */
 const CODE_FONT = '"Fira Code", ui-monospace, monospace';
@@ -234,6 +235,10 @@ let later: ReturnType<typeof setTimeout> | undefined;
 function watchTabs(): void {
   if (watching) return;
   watching = true;
+  // A new page takes the name of its chat with the first message; its shell goes along, also with the panel closed.
+  onChatAdopted((from, to) => {
+    for (const shell of shells.values()) if (shell.chats.delete(from)) shell.chats.add(to);
+  });
   useBrowserStore.subscribe((state, before) => {
     if (state.tabs === before.tabs) return;
     clearTimeout(later);
