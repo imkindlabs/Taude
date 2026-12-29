@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useFolderLock } from "@/features/auth/folder-lock";
+import { refreshGitHub, useGitHub } from "@/features/github/github-store";
 import { FOLDER_CARD_CLASS } from "@/features/rag/components/linked-folders-manager";
 import { useT } from "@/i18n";
 import { TrashIcon } from "@/lib/hugeicons-derived";
@@ -108,6 +109,10 @@ export function ProjectSettingsPanel({ project, showFolder = false, onDelete, cl
   const t = useT();
   const locked = useFolderLock();
   const { draft, change, adopt } = useProjectDraft(project);
+  const github = useGitHub((state) => state.status?.connected ?? false);
+  useEffect(() => {
+    void refreshGitHub();
+  }, []);
   const folder = projectFolderState(draft);
   const folderRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -173,6 +178,18 @@ export function ProjectSettingsPanel({ project, showFolder = false, onDelete, cl
                 checked={draft.sandboxWorkingFolder ?? false}
                 onCheckedChange={(sandboxWorkingFolder) => change({ sandboxWorkingFolder })}
                 aria-label={t("projectDialog.edit.sandboxLabel")}
+              />
+            </ProjectSettingsRow>
+          </div>
+        )}
+        {/* A linked phone can turn it on as well, so it shows whenever it is on. */}
+        {folder.chosen && (github || draft.sendsWork) && (
+          <div className={FOLDER_CARD_CLASS}>
+            <ProjectSettingsRow label={t("projectDialog.edit.sendsLabel")} detail={t("projectDialog.edit.sendsHint")}>
+              <Switch
+                checked={draft.sendsWork ?? false}
+                onCheckedChange={(sendsWork) => change({ sendsWork })}
+                aria-label={t("projectDialog.edit.sendsLabel")}
               />
             </ProjectSettingsRow>
           </div>

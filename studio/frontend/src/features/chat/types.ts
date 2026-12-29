@@ -33,6 +33,8 @@ export interface ProjectRecord {
   workingFolderDisplay?: string | null;
   workingFolderBranch?: string | null;
   sandboxWorkingFolder?: boolean;
+  /** Each finished answer is saved and sent to GitHub, on a branch of its own. */
+  sendsWork?: boolean;
   memoryMode?: ProjectMemoryMode;
   archived: boolean;
   createdAt: number;

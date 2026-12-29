@@ -8,6 +8,7 @@ import { type FormEvent, type ReactElement, useEffect, useRef, useState } from "
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { type TranslationKey, useT } from "@/i18n";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -44,6 +45,7 @@ function Way({ title, text, children }: { title: string; text: string; children:
 function CodeSignIn({ run }: { run: (work: () => Promise<unknown>) => Promise<void> }) {
   const t = useT();
   const [code, setCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -55,6 +57,8 @@ function CodeSignIn({ run }: { run: (work: () => Promise<unknown>) => Promise<vo
     run(async () => {
       const flow = await startCode();
       setCode(flow.code);
+      // Before the browser takes the focus: only the page in front may write to the clipboard.
+      setCopied(await copyToClipboard(flow.code));
       openExternalLink(flow.url);
       let wait = flow.wait;
       try {
@@ -70,15 +74,26 @@ function CodeSignIn({ run }: { run: (work: () => Promise<unknown>) => Promise<vo
       }
     });
   return code ? (
-    <div className="flex items-center gap-3">
-      <code className="rounded-md bg-muted px-3 py-2 font-mono text-lg tracking-widest">{code}</code>
-      <Button type="button" variant="outline" size="sm" onClick={() => void copyToClipboard(code)}>
-        {t("settings.apiKeys.copy")}
-      </Button>
-      <span className="text-muted-foreground text-sm">{t("github.dialog.waiting")}</span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <code className="rounded-md bg-muted px-3 py-2 font-mono text-lg tracking-widest">{code}</code>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void copyToClipboard(code).then((done) => done && setCopied(true))}
+        >
+          {t("settings.apiKeys.copy")}
+        </Button>
+        <span className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Spinner className="size-3.5" />
+          {t("github.dialog.waiting")}
+        </span>
+      </div>
+      {copied ? <p className="text-muted-foreground text-sm">{t("github.dialog.pasteCode")}</p> : null}
     </div>
   ) : (
-    <Button type="button" className="self-start" onClick={() => void start()}>
+    <Button type="button" variant="dark" className="self-start" onClick={() => void start()}>
       {t("github.dialog.signIn")}
     </Button>
   );
