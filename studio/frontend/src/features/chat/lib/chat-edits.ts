@@ -230,15 +230,13 @@ function resultSession(result: unknown): string | undefined {
 
 export type FoundEdit = { path: string; session?: string; edit: FileEdit };
 
-function callEdit(
+function editOf(
   id: string,
   messageId: string,
   tool: string,
   args: Args,
   result: unknown,
-): FoundEdit | null {
-  const path = writtenPath(result, args);
-  if (!path) return null;
+): FileEdit | null {
   let pairs: { old: string; new: string; all: boolean }[];
   if (tool === "write_file") {
     pairs = [{ old: "", new: str(args, "content"), all: false }];
@@ -270,19 +268,27 @@ function callEdit(
     starts.push(...folded.map((hunk) => hunkStart(start, diff, hunk)));
   }
   return {
-    path,
-    session: resultSession(result),
-    edit: {
-      id,
-      messageId,
-      created,
-      everywhere: pairs.some((pair) => pair.all),
-      hunks,
-      starts,
-      added,
-      removed,
-    },
+    id,
+    messageId,
+    created,
+    everywhere: pairs.some((pair) => pair.all),
+    hunks,
+    starts,
+    added,
+    removed,
   };
+}
+
+function callEdit(
+  id: string,
+  messageId: string,
+  tool: string,
+  args: Args,
+  result: unknown,
+): FoundEdit | null {
+  const path = writtenPath(result, args);
+  const edit = path ? editOf(id, messageId, tool, args, result) : null;
+  return path && edit ? { path, session: resultSession(result), edit } : null;
 }
 
 const settled = new WeakMap<object, FoundEdit[]>();
@@ -388,6 +394,41 @@ export function chatEdits(
   live?: MessageLike,
 ): EditedFile[] {
   return editsByFile(foundEdits(messages, live), session);
+}
+
+/** What a call asks to write, whether or not it ran. Null when these lines would not say all of it. */
+export function askedChange(tool: string, args: unknown, result?: unknown): { path: string; diff: string } | null {
+  if (!args || typeof args !== "object") return null;
+  const call = args as Args;
+  const path = str(call, "path");
+  const whole =
+    tool === "write_file"
+      ? typeof call.content === "string"
+      : Array.isArray(call.edits) &&
+        call.edits.every(
+          (edit) =>
+            typeof edit?.old_string === "string" &&
+            typeof edit.new_string === "string" &&
+            ["undefined", "boolean"].includes(typeof edit.replace_all),
+        );
+  const edit = path && whole ? editOf("", "", tool, call, result) : null;
+  if (!edit || edit.added + edit.removed === 0) return null;
+  const { created, added, removed } = edit;
+  return { path, diff: unifiedDiff({ path, name: path, dir: "", created, added, removed, edits: [edit] }) };
+}
+
+/** The new text of a call that is still being written. */
+export function writtenSoFar(tool: string, args: unknown): string {
+  const call = (args && typeof args === "object" ? args : {}) as Args;
+  if (tool === "write_file") return str(call, "content");
+  const edits = Array.isArray(call.edits) ? call.edits : [];
+  const last = edits.at(-1);
+  return last && typeof last === "object" ? str(last as Args, "new_string") : "";
+}
+
+/** True when a result only repeats the change that was asked for. */
+export function isEditReceipt(result: unknown): boolean {
+  return RECEIPT.test(resultText(result).split("\n")[0] ?? "");
 }
 
 export function unifiedDiff(file: EditedFile): string {

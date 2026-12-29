@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 // eslint-disable-next-line no-restricted-imports -- the feature barrel imports this component
 import { type ActivityTranslate, callInWords } from "@/features/chat/lib/activity";
+// eslint-disable-next-line no-restricted-imports -- the feature barrel imports this component
+import { EDIT_TOOLS, askedChange, isEditReceipt, writtenSoFar } from "@/features/chat/lib/chat-edits";
 import { READ_TERMINAL_TOOL, linesAsked } from "@/features/chat/lib/terminal-tool";
 import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
 import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-aware-autoscroll";
@@ -43,6 +45,7 @@ import {
   sandboxSessionIdFor,
 } from "@/components/assistant-ui/sandbox-files";
 import { SandboxFiles } from "@/components/assistant-ui/sandbox-files-view";
+import { ToolChange, ToolDraft, prepareToolChange } from "@/components/assistant-ui/tool-change";
 import { ToolPictures } from "@/components/assistant-ui/tool-pictures";
 import { LineCounts } from "@/components/line-counts";
 import { useChatProjectScope } from "@/features/chat/chat-project-scope";
@@ -54,6 +57,7 @@ import {
   type ToolCallMessagePartComponent,
   type ToolCallMessagePartStatus,
   useAuiState,
+  useToolArgsStatus,
 } from "@assistant-ui/react";
 import {
   COMPUTER_USE_TOOL,
@@ -72,6 +76,7 @@ import {
   type ElementType,
   memo,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -659,6 +664,20 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
   // Open while it waits on Allow / Deny, so what is being approved is readable.
   const awaitingApproval = useToolAwaitingApproval(toolCallId);
 
+  const edits = EDIT_TOOLS.has(toolName);
+  const { propStatus } = useToolArgsStatus<Record<string, unknown>>();
+  // The gate opens only once the call parsed, so pending approval means all of it is there.
+  const writing =
+    edits && isToolCallRunning(status) && !awaitingApproval && Object.values(propStatus).includes("streaming");
+  const change = useMemo(
+    () => (edits && !writing ? askedChange(toolName, args, result) : null),
+    [edits, writing, toolName, args, result],
+  );
+  const draft = writing ? writtenSoFar(toolName, args) : "";
+  useEffect(() => {
+    if (writing) prepareToolChange();
+  }, [writing]);
+
   return (
     <ToolFallbackRoot
       data-chat-tool-call={toolCallId}
@@ -695,9 +714,13 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
       )}
       <ToolFallbackContent>
         <ToolFallbackError status={status} />
+        {change && <ToolChange {...change} />}
+        {draft && <ToolDraft text={draft} />}
         <ToolFallbackArgs
           argsText={
-            computerSteps.length > 0
+            change || writing
+              ? undefined
+              : computerSteps.length > 0
               ? // With the call as sent beneath them when the steps do not say all of it.
                 computerSteps.join("\n") + (computerCallFullySaid(argsText) ? "" : `\n\n${argsText}`)
               : toolName === READ_TERMINAL_TOOL
@@ -706,7 +729,9 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
           }
           className={cn(isCancelled && "opacity-60")}
         />
-        {!isCancelled && <ToolFallbackResult result={picture ? picture.text : shown} />}
+        {!isCancelled && !(change && isEditReceipt(shown)) && (
+          <ToolFallbackResult result={picture ? picture.text : shown} />
+        )}
       </ToolFallbackContent>
       {picture && <ToolPictures className="ml-5 mt-2" pictures={picture.images} />}
       {/* Files stay outside even when the card is collapsed (#10425) */}

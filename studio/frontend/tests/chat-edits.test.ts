@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { type FoundEdit, chatEdits, editsByFile, editsOfMessage, foldContext, foundEdits, lineDiff, unifiedDiff } from "../src/features/chat/lib/chat-edits.ts";
+import { type FoundEdit, askedChange, chatEdits, editsByFile, editsOfMessage, foldContext, foundEdits, isEditReceipt, lineDiff, unifiedDiff, writtenSoFar } from "../src/features/chat/lib/chat-edits.ts";
 import { stableList } from "../src/features/chat/lib/stable-list.ts";
 
 const res = (text: string, extra = {}) => ({ text, sessionId: "project-p1", images: [], ...extra });
@@ -72,4 +72,37 @@ test("a streamed token diffs no finished edit again, and a new one is found", ()
   assert.equal(both[0], first[0]);
   assert.deepEqual(editsByFile(both, "project-p1").map((file) => file.path), ["b.ts", "a.ts"]);
   assert.equal(read([one], "saved")[0]?.edit.messageId, "saved");
+});
+
+test("a change is shown as lines before it is allowed, wherever its file lies", () => {
+  assert.deepEqual(askedChange("edit_file", edit("C:\\shop\\app.py", "a\nb", "a\nc")), {
+    path: "C:\\shop\\app.py",
+    diff: "--- a/C:\\shop\\app.py\n+++ b/C:\\shop\\app.py\n@@ edit 1 @@\n a\n-b\n+c",
+  });
+  assert.match(askedChange("edit_file", edit("a.py", "a", "b", { replace_all: true }))?.diff ?? "", /@@ edit 1, every match @@/);
+  assert.match(askedChange("edit_file", edit("a.py", "", "a\nb"))?.diff ?? "", /^--- \/dev\/null\n.*\n@@ -1 \+1 @@ edit 1\n\+a\n\+b$/);
+  assert.match(askedChange("write_file", { path: "a.py", content: "x" })?.diff ?? "", /\n\+x$/);
+});
+
+test("a call that its lines would not tell in full is left to be shown as it was sent", () => {
+  for (const args of [
+    null,
+    {},
+    { path: "", edits: [{ old_string: "", new_string: "x" }] },
+    { path: "a.py", edits: "[]" },
+    { path: "a.py", edits: [{ old_string: "a", new_string: "b" }, null] },
+    { path: "a.py", edits: [{ old_string: "a", new_string: "b" }, { old_string: "c" }] },
+    { path: "a.py", edits: [{ old_string: "a", new_string: "b", replace_all: "true" }] },
+    { path: "a.py", edits: [{ old_string: "a\r\n", new_string: "a\n" }] },
+  ])
+    assert.equal(askedChange("edit_file", args), null, JSON.stringify(args));
+});
+
+test("a change still being written shows its newest text, and a receipt is told from an error", () => {
+  assert.equal(writtenSoFar("edit_file", { edits: [{ new_string: "one" }, { old_string: "x", new_string: "tw" }] }), "tw");
+  assert.equal(writtenSoFar("edit_file", { path: "a" }), "");
+  assert.equal(writtenSoFar("write_file", { content: "hel" }), "hel");
+  assert.equal(isEditReceipt(res("Edited ./a.py (2 replacements)\n@@ -1 +1 @@")), true);
+  assert.equal(isEditReceipt("Created ./a.py (3 lines)"), true);
+  assert.equal(isEditReceipt("Error: 'a.py' does not exist."), false);
 });
