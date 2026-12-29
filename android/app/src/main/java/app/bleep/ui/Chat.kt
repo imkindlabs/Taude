@@ -386,6 +386,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
         if (pictures.isNotEmpty()) PictureRow(app, pictures, end = true)
         files.forEach { FileChip(app, place.id, it) }
     }) { app.stage.open { MessageSheet(app, it, place, message.id) } }
+    if (message.auto == "checks") Words("Sent automatically because the checks failed", Modifier.padding(top = 6.dp), Type.note, look.faint, 1)
     Row(verticalAlignment = Alignment.CenterVertically) {
         // It was said in a call and not written.
         if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Spoken" }, look.faint, 17.dp)

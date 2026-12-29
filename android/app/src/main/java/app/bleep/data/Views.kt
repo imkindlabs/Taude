@@ -195,6 +195,8 @@ data class Message(
     val status: String? = null,
     val failed: Boolean = false,
     val spoken: Boolean = false,
+    /** The computer sent it by itself, and what for: "checks" are the failed ones of a pull request. */
+    val auto: String? = null,
     val doing: Doing? = null,
 ) {
     val mine get() = role == "user"

@@ -302,6 +302,8 @@ def message_view(message: dict, *, fold: Optional[RunFold] = None, running: bool
         view["quotes"] = quotes
     if metadata.get("spoken") is True:
         view["spoken"] = True
+    if metadata.get("auto"):
+        view["auto"] = metadata["auto"]
     if running:
         view["running"] = True
         if fold is not None and fold.status:
