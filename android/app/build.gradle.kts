@@ -32,6 +32,8 @@ android {
     // same, and says that this build cannot run models itself.
     sourceSets["main"].jniLibs.directories += "../engine/libs"
     sourceSets["main"].assets.directories += "../engine/info"
+    // Bleep's server for a cloud machine, from android/server/pack.py. Without it this build only signs in where Bleep is.
+    sourceSets["main"].assets.directories += "../server/out"
 
     buildTypes {
         debug {
@@ -57,9 +59,12 @@ android {
         buildConfig = true
     }
 
+    // Pressed as hard as it goes already, and this way its size is known without unpacking it.
+    androidResources.noCompress += "xz"
+
     // The engine is a program of its own. Android only lets those run that it unpacked itself.
     packaging.jniLibs.useLegacyPackaging = true
-    packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*}"
+    packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*,versions/**}"
 }
 
 dependencies {
@@ -80,11 +85,15 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.zxing)
     implementation(libs.biometric)
+    implementation(libs.jsch)
+    // The newer kinds of keys, which Android does not know by itself.
+    implementation(libs.bouncy)
     debugImplementation(libs.compose.tooling)
     debugImplementation(libs.compose.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.okhttp.mockserver)
+    testImplementation(libs.sshd)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.androidx.junit)
