@@ -342,18 +342,20 @@ private fun AboutPage(app: Hub) {
         Line("Free and open", detail = "Anyone may read, change and share the code, under the AGPL 3.0 licence.", icon = Icons.Code)
         Line("Built on Unsloth", detail = "The app on your computer began as Unsloth Desktop, by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
     }
-    Group(title = "Also in here") {
-        app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = { openLink(context, "https://github.com/ggml-org/llama.cpp") }) }
-        Line("Letters", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = {
-            app.stage.open { layer ->
-                val words = remember { listOf("geist", "fira_code").joinToString("\n\n\n") { name -> context.assets.open("licences/$name.txt").bufferedReader().use { it.readText().trim() } } }
-                Sheet(layer, "Licence of the letters", full = true) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) { Words(words, style = Type.small, color = look.soft) }
-                    SheetEnd()
-                }
+    fun licence(vararg names: String): () -> Unit = {
+        app.stage.open { layer ->
+            val words = remember { names.joinToString("\n\n\n") { name -> context.assets.open("licences/$name.txt").bufferedReader().use { it.readText().trim() } } }
+            Sheet(layer, "Licence", full = true) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) { Words(words, style = Type.small, color = look.soft) }
+                SheetEnd()
             }
-        })
-        Line("Signs", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette)
-        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box)
+        }
+    }
+    Group(title = "Also in here") {
+        app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = licence("llama")) }
+        Line("Letters", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
+        Line("Signs", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
+        Line("Way to cloud machines", detail = "JSch, under a BSD licence, and Bouncy Castle, under the MIT licence", icon = Icons.Server, onClick = licence("ssh"))
+        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box, onClick = licence("apache"))
     }
 }

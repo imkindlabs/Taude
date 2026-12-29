@@ -342,26 +342,27 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
     Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
     Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Words("Connect your computer", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("In Bleep on your computer, open Settings, then Linked devices, and let devices connect. It shows up here by itself.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("In Bleep there, open Settings, then Linked devices, and let devices connect.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
         val found = around?.computers.orEmpty()
-        Column(Modifier.padding(top = 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(top = if (found.isEmpty()) 14.dp else 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
             found.forEach { one ->
                 Line(
                     one.name, detail = if (known.any { it.name == one.name && one.address in it.addresses }) "Linked already" else platformName(one.platform), icon = Icons.Computer,
                     onClick = { onWay(LinkWay.NEAR, one) }, end = { Words("Connect", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) },
                 )
             }
-            if (found.isEmpty()) Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (around?.network == false) Sign(Icons.WifiOff, color = look.soft, size = 18.dp) else Working(name = "")
-                Words(if (around?.network == false) "This phone is on no Wi-Fi. It has to be in the same one as your computer." else "Looking on this Wi-Fi", Modifier.padding(start = 14.dp), Type.small, look.soft)
+            if (found.isEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) {
+                if (around?.network == false) Sign(Icons.WifiOff, color = look.soft, size = 16.dp) else Working(name = "")
+                Words(if (around?.network == false) "This phone is on no Wi-Fi. It has to be in the same one." else "Looking on this Wi-Fi", Modifier.padding(start = 10.dp), Type.note, look.soft)
             }
         }
-        Row(Modifier.padding(top = 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = if (found.isEmpty()) 16.dp else 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             WideButton("Scan a code", { onWay(LinkWay.SCAN, null) }, Modifier.weight(1f), icon = Icons.Qr)
             WideButton("Type a code", { onWay(LinkWay.TYPE, null) }, Modifier.weight(1f), icon = Icons.Key)
         }
-        Group(Modifier.padding(top = 26.dp), title = "No computer around?") {
-            Line("Use a cloud machine", detail = "Rent one at any company and code on it from here", icon = Icons.Server, onClick = { app.stage.open { CloudSheet(app, it) } })
+        // In sight without pulling the sheet up: who is far from their computer needs exactly this.
+        Column(Modifier.padding(top = 8.dp).clip(Box14)) {
+            Line("Use a cloud machine", detail = "No computer around? Rent one and work on it from here", icon = Icons.Server, onClick = { app.stage.open { CloudSheet(app, it) } })
         }
     }
 }

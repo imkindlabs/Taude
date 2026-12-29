@@ -72,8 +72,14 @@ class Joining(
     /** What opens the page: the machine that was begun last time, or the question where one is. */
     fun begin() {
         if (work?.isActive == true || shown.value !is Join.Where && shown.value !is Join.Done) return
-        val left = files.get<Spot>(LEFT, secret = true)
+        // One that is linked goes on by itself, also when the app was closed in the middle of its update.
+        val left = files.get<Spot>(LEFT, secret = true)?.takeIf { known(it) == null }
         if (left == null) shown.value = Join.Where() else go(left)
+    }
+
+    /** Nothing goes on at a machine that was removed. */
+    fun drop(spot: Spot) {
+        if (files.get<Spot>(LEFT, secret = true) == spot) files.delete(LEFT)
     }
 
     fun where(text: String) {

@@ -315,6 +315,7 @@ class Hub(val app: Application) {
         val remote = remoteOf(computer)
         val inUse = this.remote.value === remote
         if (remote.way != null) {
+            computer.berth?.let { berth -> withContext(Dispatchers.IO) { joining.drop(berth.spot) } }
             // It may take the machine a while, and nothing here has to wait for it.
             scope.launch { leaveCloud(remote) }
             remote.forget()
