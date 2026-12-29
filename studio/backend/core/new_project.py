@@ -45,7 +45,8 @@ def _place() -> Path:
     return Path.home() / BRAND_NAME
 
 
-def _new_folder(name: str) -> str:
+def _new_folder(name: str) -> tuple[str, int]:
+    """The folder, and which one of this name it is."""
     place = _place()
     place.mkdir(parents = True, exist_ok = True)
     for again in range(1, 100):
@@ -55,7 +56,7 @@ def _new_folder(name: str) -> str:
         except FileExistsError:
             # Never one that is there already: it may hold somebody's work.
             continue
-        return str(folder)
+        return str(folder), again
     raise NotMade("There are too many folders with this name. Choose another one.")
 
 
@@ -64,7 +65,7 @@ def _begin(name: str, fill: Callable[[str], None] = lambda folder: None) -> tupl
     from storage import studio_db
 
     try:
-        folder = _new_folder(folder_name(name))
+        folder, again = _new_folder(folder_name(name))
     except OSError as no:
         logger.warning("new_project.folder_failed", exc_info = True)
         raise NotMade(f"The computer can't make a folder in {_place()}.") from no
@@ -72,7 +73,7 @@ def _begin(name: str, fill: Callable[[str], None] = lambda folder: None) -> tupl
         fill(folder)
         now = int(time.time() * 1000)
         project = studio_db.upsert_chat_project(
-            {"id": str(uuid.uuid4()), "name": name, "createdAt": now, "updatedAt": now},
+            {"id": str(uuid.uuid4()), "name": name if again == 1 else f"{name} {again}", "createdAt": now, "updatedAt": now},
             working_folder = _checked_project_folder(os.path.realpath(folder)),
         )
     except BaseException:

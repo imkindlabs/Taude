@@ -135,7 +135,8 @@ def test_a_repository_is_copied_into_a_new_folder(person, shop):
     assert routes.change_project(made["id"], routes.ProjectHabits(sendsWork = False), {})["sendsWork"] is False
     assert overview.home(overview.RunWatch())["projects"][0]["sends"] is False
     # The same one again stands beside it: work may be going on in the first.
-    assert Path(copied("ada/shop")["folder"]).name == "shop-2"
+    second = copied("ada/shop")
+    assert (Path(second["folder"]).name, second["name"]) == ("shop-2", "shop 2")
 
 
 @pytest.mark.parametrize("name", ["ada/gone", "ada/..", "shop", "https://example.com/x", "ada/shop/../../etc", "--upload-pack=x/y"])
