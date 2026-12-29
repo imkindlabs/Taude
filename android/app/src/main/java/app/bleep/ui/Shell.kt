@@ -6,6 +6,9 @@ package app.bleep.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.layout.positionInRoot
@@ -123,11 +126,15 @@ import app.bleep.Hub
 import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Reach
+import app.bleep.data.Remote
 import app.bleep.data.Row as Chat
 import app.bleep.data.Source
 import app.bleep.data.Tabs
+import app.bleep.line.NotLinked
+import app.bleep.line.NotReached
 import app.bleep.nav.Place
 import app.bleep.nav.Places
+import java.io.IOException
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
@@ -428,18 +435,26 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
     val there = animateFloatAsState(if (name != null) 1f else 0f, spring(1f, 600f), label = "large")
     val tall = LARGE * LocalDensity.current.fontScale.coerceAtLeast(1f)
     val header = headerHeight()
+    val pull = remember { Pull() }
+    val source = remote.takeIf { place.kind != Place.SETTINGS && place.tab != Tabs.MODELS }
     Layout(
         {
-            Box(Modifier.then(if (name != null) Modifier.nestedScroll(shrinking(title, tall)) else Modifier).clip(PAGE).background(look.page), propagateMinConstraints = true) { PageBody(app, place, home) }
+            Box { if (source != null) PullScene(pull, source.computer.collectAsStateWithLifecycle().value.name) }
+            // A page with too little on it to scroll can still be pulled.
+            val moves = if (name != null) Modifier.nestedScroll(shrinking(title, tall, pull, source)).scrollable(rememberScrollableState { 0f }, Orientation.Vertical) else Modifier
+            Box(moves.clip(PAGE).background(look.page), propagateMinConstraints = true) { PageBody(app, place, home) }
             last?.let { LargeName(it, title, there, chosen, header, tall, inHeader = nameGoesUp(app, place)) }
         },
         Modifier.fillMaxSize().background(look.ground),
     ) { parts, room ->
         val top = (header.toPx() * head.value).roundToInt()
-        val page = parts[0].measure(Constraints.fixed(room.maxWidth, (room.maxHeight - top).coerceAtLeast(0)))
-        val words = parts.getOrNull(1)?.measure(room.copy(minWidth = 0, minHeight = 0))
+        val scene = parts[0].measure(Constraints(maxWidth = room.maxWidth))
+        val page = parts[1].measure(Constraints.fixed(room.maxWidth, (room.maxHeight - top).coerceAtLeast(0)))
+        val words = parts.getOrNull(2)?.measure(room.copy(minWidth = 0, minHeight = 0))
         layout(room.maxWidth, room.maxHeight) {
-            page.placeWithLayer(0, top + (tall.toPx() * there.value * (1f - title.shrunk)).roundToInt())
+            val edge = top + (tall.toPx() * there.value * (1f - title.shrunk) + pull.by).roundToInt()
+            scene.placeWithLayer(0, edge - scene.height)
+            page.placeWithLayer(0, edge)
             words?.place(0, top)
         }
     }
@@ -550,11 +565,34 @@ private fun LargeName(name: String, title: Title, there: State<Float>, chosen: B
     )
 }
 
-/** Moving the page up first takes the large name away; it comes back at the very top. */
+/** What is wrong with [computer] right now, or nothing. What is open is fetched anew. */
+private suspend fun askAgain(app: Hub, computer: Remote): String? {
+    val name = computer.computer.value.name
+    app.nudge()
+    return try {
+        computer.refreshMe()
+        // The other pages look by themselves every few seconds.
+        Filed.asked++
+        runCatching { computer.refreshModels() }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        null
+    } catch (_: NotReached) {
+        "$name doesn't answer"
+    } catch (_: NotLinked) {
+        "$name no longer knows this phone"
+    } catch (_: IOException) {
+        "$name doesn't let this phone in"
+    }
+}
+
+/** Moving the page up first takes the large name away; it comes back at the very top. Further down asks the computer [of] this page again. */
 @Composable
-private fun shrinking(title: Title, high: Dp): NestedScrollConnection {
+private fun shrinking(title: Title, high: Dp, pull: Pull, of: Remote?): NestedScrollConnection {
     val tall = with(LocalDensity.current) { high.toPx() }
-    return remember(title, tall) {
+    val room = with(LocalDensity.current) { PULL.toPx() }
+    val scope = rememberCoroutineScope()
+    val app = hub
+    val touch = touch
+    return remember(title, tall, room, of, touch) {
         object : NestedScrollConnection {
             fun move(by: Float): Offset {
                 val before = title.shrunk
@@ -564,9 +602,24 @@ private fun shrinking(title: Title, high: Dp): NestedScrollConnection {
                 return Offset(0f, (before - next) * tall)
             }
 
-            override fun onPreScroll(available: Offset, source: NestedScrollSource) = if (available.y < 0) move(available.y) else Offset.Zero
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y >= 0) return Offset.Zero
+                val back = pull.drag(available.y, room) {}
+                return Offset(0f, back) + move(available.y - back)
+            }
 
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = if (available.y > 0) move(available.y) else Offset.Zero
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (available.y <= 0) return Offset.Zero
+                val moved = move(available.y)
+                val left = available.y - moved.y
+                return if (left <= 0 || of == null || source != NestedScrollSource.UserInput) moved else moved + Offset(0f, pull.drag(left, room, touch::tick))
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (of == null || pull.by == 0f || pull.now != Pull.Now.FREE) return Velocity.Zero
+                pull.release(room, scope) { askAgain(app, of) }
+                return available
+            }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
                 val at = title.shrunk
