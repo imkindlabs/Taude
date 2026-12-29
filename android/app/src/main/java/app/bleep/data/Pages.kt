@@ -27,6 +27,9 @@ data class Machine(val memory: Share = Share(), val app: Double? = null, val bus
 data class FileEntry(val name: String, val kind: String = "file", val size: Long? = null, val hidden: Boolean = false)
 
 @Serializable
+data class MadeProject(val id: String, val name: String = "", val folder: String = "")
+
+@Serializable
 data class FileList(val path: String = "", val entries: List<FileEntry> = emptyList(), val truncated: Boolean = false)
 
 @Serializable
@@ -191,6 +194,8 @@ suspend fun Remote.commitDiff(project: String, sha: String, path: String): Diff 
 suspend fun Remote.branches(project: String): Branches = ask("GET", "${project(project)}/git/branches")
 suspend fun Remote.gitDo(project: String, what: String, body: String = "{}") = call("POST", "${project(project)}/git/$what", body)
 suspend fun Remote.gitName(project: String, name: String, mail: String) = call("PUT", "${project(project)}/git/identity", body { put("name", name); put("email", mail) })
+/** Where the folder goes is the computer's choice. */
+suspend fun Remote.newProject(name: String): MadeProject = ask("POST", "/api/linked/projects", body { put("name", name) })
 suspend fun Remote.work(project: String, thread: String): Work = ask("GET", "${project(project)}/git/pull-request?thread_id=${thread.inQuery()}")
 
 /** A name for the changes in these files, from the model that answers new chats. */

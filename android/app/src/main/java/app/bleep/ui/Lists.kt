@@ -375,14 +375,15 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val all = (if (archivedShown) put else home.threads).filter { if (inside) it.project == place.id else it.code }
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     val reach = reachNow()
-    if (all.isEmpty()) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        when {
-            // Why nothing is here comes before what could be here.
-            reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty() -> Box(Modifier.padding(16.dp)) { AwayNote(app) }
-            archivedShown -> Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
-            home.projects.none { it.code } -> Empty(Icons.FolderOpen, "No project yet", "Open a folder in Bleep on your computer. Then you can start work in it from here.")
-            else -> Empty(Icons.Code, "Nothing here yet", "Write below what should be done. The work happens on your computer and goes on when you put the phone away.")
-        }
+    val away = reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty()
+    if (all.isEmpty() && (away || archivedShown)) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
+        // Why nothing is here comes before what could be here.
+        if (away) Box(Modifier.padding(16.dp)) { AwayNote(app) }
+        else Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
+    }
+    if (all.isEmpty()) {
+        val project = workIn(home, place, settings)
+        return if (project == null) FirstProject(app) else CodeStart(app, place, project)
     }
     val groups: List<Pair<String, List<Chat>>> = remember(all, settings.group, archivedShown, names) { grouped(all, if (inside && settings.group == "project") "date" else settings.group, names) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {

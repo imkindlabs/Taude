@@ -115,6 +115,7 @@ import app.bleep.data.Model
 import app.bleep.data.Part
 import app.bleep.data.Quoted
 import app.bleep.data.Reach
+import app.bleep.data.Settings
 import app.bleep.data.Tabs
 import app.bleep.data.Talk
 import app.bleep.data.ThreadHead
@@ -904,19 +905,28 @@ fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, the
 
 // --- Project chips -----------------------------------------------------------------------------------
 
+/** The project a new session works in: the one the page is about, the last one chosen, or the newest. */
+fun workIn(home: Home, place: Place, settings: Settings): app.bleep.data.Project? {
+    val projects = home.projects.filter { it.code }
+    return projects.firstOrNull { it.id == if (place.kind == Place.PROJECT) place.id else settings.project } ?: projects.maxByOrNull { it.at }
+}
+
 /** Which folder a new session works in. */
 @Composable
 private fun ProjectChips(app: Hub, place: Place, home: Home) {
     val settings by app.settings.collectAsStateWithLifecycle()
+    val remote by app.remote.collectAsStateWithLifecycle()
     val projects = home.projects.filter { it.code }.sortedByDescending { it.at }
     val inside = place.kind == Place.PROJECT
-    val chosen = projects.firstOrNull { it.id == if (inside) place.id else settings.project } ?: projects.firstOrNull()
+    val more = remote?.mayAll == true
+    val chosen = workIn(home, place, settings)
     LaunchedEffect(chosen?.id) { if (chosen != null && chosen.id != settings.project) app.set { it.copy(project = chosen.id) } }
     val at = rememberAnchor()
     Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
-        if (chosen == null) Chip(Icons.Folder, "Open a folder on your computer first", null)
+        if (chosen == null && more) Chip(Icons.Plus, "New project", { app.stage.open { NewProjectSheet(app, it) } })
+        else if (chosen == null) Chip(Icons.Folder, "Open a folder on your computer first", null)
         else {
-            Chip(Icons.Folder, chosen.name, if (!inside && projects.size > 1) ({ app.stage.open { ProjectWindow(app, it, at, projects) } }) else null, Modifier.anchor(at))
+            Chip(Icons.Folder, chosen.name, if (!inside && (more || projects.size > 1)) ({ app.stage.open { ProjectWindow(app, it, at, projects) } }) else null, Modifier.anchor(at))
             if (!chosen.branch.isNullOrBlank()) Chip(Icons.Branch, chosen.branch, null)
         }
     }
@@ -925,10 +935,12 @@ private fun ProjectChips(app: Hub, place: Place, home: Home) {
 @Composable
 private fun ProjectWindow(app: Hub, layer: Layer, at: Anchor, projects: List<app.bleep.data.Project>) {
     val settings by app.settings.collectAsStateWithLifecycle()
+    val remote by app.remote.collectAsStateWithLifecycle()
     Window(layer, at.bounds, 300.dp, "Project") {
         projects.forEach { project ->
             WindowRow(project.name, { app.set { it.copy(project = project.id) }; layer.close() }, Icons.Folder, project.folder, project.id == settings.project)
         }
+        if (remote?.mayAll == true) WindowRow("New project", { layer.close(); app.stage.open { NewProjectSheet(app, it) } }, Icons.Plus)
     }
 }
 

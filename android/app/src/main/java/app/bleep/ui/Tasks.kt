@@ -135,16 +135,14 @@ fun TasksPage(app: Hub) {
         }
     }
     val all = Planned.tasks
-    if (all.isNullOrEmpty()) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        when {
-            all == null && Planned.problem != null -> Empty(Icons.Alert, "Not loaded", Planned.problem.orEmpty()) { WideButton("Try again", { Planned.asked++ }) }
-            all == null -> {}
-            may -> Empty(Icons.Clock, "Schedule your first task", "Say what should be done and when, like the news every morning or a weekly look at your code.") {
-                WideButton("Schedule a task", { app.stage.open { TaskSheet(app, it, null) } }, kind = Look3.MAIN)
-            }
-            else -> Empty(Icons.Clock, "Nothing is scheduled", "This phone may look at tasks but not make them. You can change that on your computer.")
-        }
+    if (all == null) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
+        if (Planned.problem != null) Empty(Icons.Alert, "Not loaded", Planned.problem.orEmpty()) { WideButton("Try again", { Planned.asked++ }) }
     }
+    if (all.isEmpty()) return if (may) Explained(
+        "Work that starts by itself", "The news every morning, or a look at your code every Monday. Your computer does it at the hour you choose.",
+        "Schedule a task", { app.stage.open { TaskSheet(app, it, null) } },
+    ) { DayScene() }
+    else Explained("Nothing is scheduled", "This phone may look at tasks but not make them. You can change that on your computer.", { DayScene() }) {}
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item("away") { AwayNote(app) }
         itemsIndexed(all, { _, task -> task.id }) { i, task ->

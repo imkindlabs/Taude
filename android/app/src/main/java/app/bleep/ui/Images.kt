@@ -408,9 +408,8 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
     val under = with(LocalDensity.current) { frame.covered.toDp() }
     val at = rememberAnchor()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxHeight - under
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = under + 20.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = under + 20.dp),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
             if (away) Box(Modifier.padding(bottom = 20.dp)) { AwayNote(app) }
@@ -424,7 +423,11 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
                 },
                 Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center,
             )
-            if (by == null) WideButton("Choose a model", { app.stage.open { PainterWindow(app, it, at) } }, Modifier.padding(top = 22.dp).anchor(at), Look3.MAIN)
+            if (by == null) {
+                WideButton("Choose a model", { app.stage.open { PainterWindow(app, it, at) } }, Modifier.padding(top = 22.dp).anchor(at), Look3.MAIN)
+                // Without anything on the computer the key is the quick way, and nobody should have to look for it.
+                WideButton("Use an API key", { app.stage.open { AddKeySheet(app, it, pictures = true) } }, Modifier.padding(top = 8.dp))
+            }
             else Column(Modifier.padding(top = 22.dp).widthIn(max = 420.dp).fillMaxWidth().clip(Box14), Arrangement.spacedBy(2.dp)) {
                 IDEAS.forEach { idea -> Line(idea, value = "", onClick = { app.draft(Tabs.IMAGES) { it.copy(text = idea) }; frame.write++ }) }
             }
@@ -607,7 +610,7 @@ fun ImageBox(app: Hub) {
                 Row {
                     val at = rememberAnchor()
                     // Made out of a picture, it keeps that one's outline.
-                    if (from == null) Box(
+                    if (from == null && by != null) Box(
                         Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(SmallBox).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
                             .semantics { contentDescription = "Shape: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} pictures" else "" },
                         Alignment.Center,

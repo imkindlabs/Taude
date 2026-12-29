@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,9 +116,9 @@ fun FilesPage(app: Hub) {
     val all = Filed.items
     val drawers = remember(all) { Drawer.entries.filter { one -> all.orEmpty().any { one.has(it.kind) } } }
     val shown = remember(all, asked, drawer) { all.orEmpty().filter { (drawer == null || drawer!!.has(it.kind)) && it.answers(asked) } }
-    if (all?.isEmpty() == true && home.projects.none { it.code } && reach == Reach.HERE) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        Empty(Icons.Files, "No files yet", "Pictures and files you send, and everything your models make for you, can be found here.")
-    }
+    if (all?.isEmpty() == true && home.projects.none { it.code } && reach == Reach.HERE) return Explained(
+        "Everything in one place", "Files you send, and everything your models make for you, can be found here.", { FilesScene() },
+    ) {}
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val across = (maxWidth / 104.dp).toInt().coerceIn(3, 8)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = under + 8.dp)) {
@@ -146,6 +148,13 @@ fun FilesPage(app: Hub) {
                 }
                 all != null && shown.isEmpty() && (asked.isNotEmpty() && folders.isEmpty() || drawer != null) -> item("none") {
                     Words(if (asked.isEmpty()) "Nothing here." else "No file is called that.", Modifier.padding(start = 16.dp, top = 28.dp), Type.small, look.soft)
+                }
+                all?.isEmpty() == true -> item("nothing") {
+                    Column(Modifier.fillMaxWidth().padding(top = 44.dp, start = 16.dp, end = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        FilesScene()
+                        Words("Nothing from your chats yet", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
+                        Words("Files you send, and everything your models make for you, show up here.", Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
+                    }
                 }
                 else -> byDay(app, shown, across, whole = drawer != null || asked.isNotEmpty()) { drawer = Drawer.PICTURES }
             }

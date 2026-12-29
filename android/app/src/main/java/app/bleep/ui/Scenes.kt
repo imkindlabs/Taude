@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -85,19 +86,23 @@ private fun Float.between(from: Float, to: Float): Float {
 
 /** What stands in a tab that can't do its work yet: a scene, what the tab is for, and the one thing to do. */
 @Composable
-fun Explained(title: String, note: String, button: String, onClick: () -> Unit, other: Pair<String, () -> Unit>? = null, scene: @Composable () -> Unit) {
+fun Explained(title: String, note: String, button: String, onClick: () -> Unit, other: Pair<String, () -> Unit>? = null, scene: @Composable () -> Unit) = Explained(title, note, scene) {
+    WideButton(button, onClick, Modifier.padding(top = 22.dp), Look3.MAIN)
+    if (other != null) WideButton(other.first, other.second, Modifier.padding(top = 8.dp))
+}
+
+@Composable
+fun Explained(title: String, note: String, scene: @Composable () -> Unit, foot: @Composable () -> Unit) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxHeight - under
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room).padding(start = 28.dp, end = 28.dp, top = 20.dp, bottom = under + 20.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(start = 28.dp, end = 28.dp, top = 20.dp, bottom = under + 20.dp),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
             scene()
             Words(title, Modifier.padding(top = 26.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
             Words(note, Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
-            WideButton(button, onClick, Modifier.padding(top = 22.dp), Look3.MAIN)
-            if (other != null) WideButton(other.first, other.second, Modifier.padding(top = 8.dp))
+            foot()
         }
     }
 }
@@ -112,8 +117,8 @@ fun NeedsComputer(app: Hub, tab: String) {
             "Say what you want to see", "Your computer paints it with a model of your own, so nobody else sees what you asked for. A company does it with an API key.",
             "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },
         ) { PictureScene() }
-        Tabs.TASKS -> Explained("Work that starts by itself", "Every morning, every Monday, or once at a time you choose. Your computer does it, and this phone tells you how it went.", "Connect a computer", connect) { Mascot("sleep", 85.dp, restAfterMs = 20_000) }
-        else -> Explained("The files of your projects", "Look at what is in them, find a line, or show a file to somebody. They stay on your computer.", "Connect a computer", connect) { Mascot("search", 85.dp, restAfterMs = 20_000) }
+        Tabs.TASKS -> Explained("Work that starts by itself", "Every morning, every Monday, or once at a time you choose. Your computer does it, and this phone tells you how it went.", "Connect a computer", connect) { DayScene() }
+        else -> Explained("The files of your projects", "Look at what is in them, find a line, or show a file to somebody. They stay on your computer.", "Connect a computer", connect) { FilesScene() }
     }
 }
 
@@ -138,6 +143,88 @@ fun CodeScene() = Box(Modifier.size(320.dp, 128.dp).clearAndSetSemantics {}, Ali
     }
     Mascot("work", 85.dp, restAfterMs = 36_000)
 }
+
+/** What lies on the desk and what somebody finds there: he looks at one paper after the other, and it shows what is in it. */
+@Composable
+fun FilesScene() = Box(Modifier.size(320.dp, 128.dp).clearAndSetSemantics {}, Alignment.Center) {
+    val now = play(length = 6f, rest = 0f, times = 6)
+    val calm = still
+    val colors = look
+    PAPERS.forEachIndexed { i, (kind, x, y) ->
+        Canvas(
+            Modifier.offset(x.dp, y.dp).size(38.dp, 48.dp).graphicsLayer {
+                val t = now.value
+                val light = if (calm) 0.6f else (1f - abs(t - 0.6f - i * 0.95f) / 0.75f).coerceIn(0f, 1f)
+                alpha = 0.5f + 0.5f * light
+                translationY = (sin((t / 6f + i * 0.31f) * 2 * PI).toFloat() * 2.5f - 5f * light) * density
+            },
+        ) { paper(kind, colors) }
+    }
+    Mascot("search", 85.dp, restAfterMs = 36_000)
+}
+
+private enum class Paper { PICTURE, TABLE, WRITING, CODE, CHART, SOUND }
+
+private val PAPERS = listOf(
+    Triple(Paper.PICTURE, -137, -24), Triple(Paper.TABLE, -100, 22), Triple(Paper.CODE, -84, -36),
+    Triple(Paper.CHART, 64, -36), Triple(Paper.WRITING, 86, 22), Triple(Paper.SOUND, 128, -22),
+)
+
+/** One sheet with a corner folded over, drawn in blocks like everything around him. */
+private fun DrawScope.paper(kind: Paper, colors: Colors) {
+    val block = size.width / 13
+    fun put(x: Int, y: Int, wide: Int, tall: Int, color: Color) = drawRect(color, Offset(x * block, y * block), Size(wide * block + 0.5f, tall * block + 0.5f))
+    put(0, 0, 10, 16, colors.raised)
+    put(10, 3, 3, 13, colors.raised)
+    put(10, 0, 1, 3, colors.faint); put(11, 1, 1, 2, colors.faint); put(12, 2, 1, 1, colors.faint)
+    val line = colors.faint
+    when (kind) {
+        Paper.PICTURE -> {
+            put(2, 5, 9, 8, Color(0xFF4F78B8)); put(8, 6, 2, 2, Color(0xFFF2B84B))
+            put(2, 11, 9, 2, Color(0xFF2F7D5B)); put(3, 10, 3, 1, Color(0xFF2F7D5B)); put(4, 9, 1, 1, Color(0xFF2F7D5B))
+        }
+        Paper.TABLE -> {
+            put(2, 5, 9, 2, Color(0xFF3E8E63))
+            for (y in listOf(8, 10, 12)) for (x in listOf(2, 5, 8)) put(x, y, 2, 1, line)
+        }
+        Paper.WRITING -> { put(2, 5, 5, 1, colors.soft); for ((y, wide) in listOf(7 to 9, 9 to 8, 11 to 9, 13 to 4)) put(2, y, wide, 1, line) }
+        Paper.CODE -> {
+            put(2, 5, 4, 1, Color(0xFFB08CE0)); put(4, 7, 3, 1, Color(0xFF5B93E6)); put(8, 7, 3, 1, line)
+            put(4, 9, 5, 1, Color(0xFF4EC27A)); put(4, 11, 2, 1, line); put(2, 13, 3, 1, Color(0xFFB08CE0))
+        }
+        Paper.CHART -> { put(2, 10, 2, 3, Color(0xFF5B93E6)); put(5, 7, 2, 6, Color(0xFF5B93E6)); put(8, 5, 2, 8, Color(0xFF5B93E6)); put(2, 13, 9, 1, line) }
+        Paper.SOUND -> listOf(2, 5, 3, 7, 4, 6, 2, 4, 1).forEachIndexed { x, tall -> put(2 + x, 9 - tall / 2, 1, tall, if (x % 2 == 0) Color(0xFFE08E6D) else line) }
+    }
+}
+
+/** A day goes by while he sleeps. At the hour somebody chose he gets up, does the work, and lies down again. */
+@Composable
+fun DayScene() = Box(Modifier.size(320.dp, 128.dp).clearAndSetSemantics {}, Alignment.BottomCenter) {
+    val now = play(length = 9f, rest = 4.6f, times = 5)
+    val at by remember { derivedStateOf { val t = now.value; if (t < 3.4f) "sleep" else if (t < 5.6f) "work" else if (t < 6.6f) "done" else "sleep" } }
+    val colors = look
+    Canvas(Modifier.fillMaxSize()) {
+        val t = now.value
+        val block = 3.dp.toPx()
+        val middle = Offset(size.width / 2, size.height + 6.dp.toPx())
+        val far = 122.dp.toPx()
+        fun on(turn: Float) = Offset(middle.x - kotlin.math.cos(turn * PI).toFloat() * far * 1.18f, middle.y - sin(turn * PI).toFloat() * far)
+        fun put(place: Offset, x: Float, y: Float, wide: Float, tall: Float, color: Color) = drawRect(color, Offset(place.x + x * block, place.y + y * block), Size(wide * block, tall * block))
+        // The way of the sun, with a mark at the chosen hour that lights up when it is there.
+        for (i in 1 until HOURS) if (i != HOURS / 2) put(on(i / HOURS.toFloat()), -0.5f, -0.5f, 1f, 1f, colors.pressed)
+        val turn = when { t < 3.4f -> 0.06f + 0.44f * t.between(0f, 3.4f); t < 6.6f -> 0.5f; else -> 0.5f + 0.44f * t.between(6.6f, 9f) }
+        val top = on(0.5f)
+        val lit = t in 3.4f..6.6f
+        val ring = if (lit) colors.blue else colors.faint
+        put(top, -4.5f, -3.5f, 1f, 7f, ring); put(top, 3.5f, -3.5f, 1f, 7f, ring); put(top, -3.5f, -4.5f, 7f, 1f, ring); put(top, -3.5f, 3.5f, 7f, 1f, ring)
+        val sun = on(turn)
+        put(sun, -2.5f, -1.5f, 5f, 3f, SUN); put(sun, -1.5f, -2.5f, 3f, 5f, SUN)
+    }
+    Mascot(at, 68.dp, restAfterMs = 46_000)
+}
+
+private const val HOURS = 24
+private val SUN = Color(0xFFF2B84B)
 
 /** A picture comes out of the noise, block by block, as an image model makes one. */
 @Composable
