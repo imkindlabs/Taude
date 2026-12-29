@@ -5884,6 +5884,7 @@ class ChatPrefsPayload(BaseModel):
     temporaryChatByDefault: Optional[bool] = None
     generationStatsUpdates: Optional[Literal["settled", "realtime"]] = None
     followUpQuestions: Optional[bool] = None
+    asksQuestions: Optional[bool] = None
     suggestNextMessage: Optional[bool] = None
     recapWhenBack: Optional[bool] = None
 
