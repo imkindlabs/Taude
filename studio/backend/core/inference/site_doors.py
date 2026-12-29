@@ -24,11 +24,13 @@ import threading
 from ctypes import wintypes
 from pathlib import Path
 
-from .doorman import inside as doorman
+# The rest of this file is asked on every system, where a command serves what: only the doors are Windows' own.
+if sys.platform == "win32":
+    from .doorman import inside as doorman
 
 logger = logging.getLogger(__name__)
 
-DOORMAN = Path(doorman.__file__).resolve()
+DOORMAN = Path(__file__).resolve().parent / "doorman" / "inside.py"
 _doors: "set[Door]" = set()
 
 # A command that is not marked as a background one but reads like a server. A wrong guess costs 50 ms.

@@ -29,6 +29,22 @@ def free_port():
         return sock.getsockname()[1]
 
 
+def test_other_systems_do_without_the_windows_part(monkeypatch):
+    """Every command asks this file whether it serves something, so it has to load everywhere."""
+    import importlib.util
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    for only_there in ("_winapi", "msvcrt", "winreg"):
+        monkeypatch.setitem(sys.modules, only_there, None)
+    monkeypatch.delitem(sys.modules, "core.inference.doorman.inside", raising = False)
+    spec = importlib.util.spec_from_file_location("core.inference.site_doors_elsewhere", site_doors.__file__)
+    elsewhere = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(elsewhere)
+    assert elsewhere.reads_like_a_server("npm run dev")
+    assert elsewhere.address(3000) is None
+    assert elsewhere.DOORMAN == site_doors.DOORMAN and elsewhere.DOORMAN.is_file()
+
+
 def until(true, seconds = 15):
     ends = time.monotonic() + seconds
     while time.monotonic() < ends:
