@@ -7130,12 +7130,12 @@ html.dark .translate-page .hub-tab-toggle-pill {
 		scrollbar-color: transparent transparent !important;
 	}
 
-	:root.client-windows .aui-thread-viewport:hover {
+	:root.client-windows .aui-thread-viewport:hover:not([data-fits]) {
 		scrollbar-color: rgb(99 99 99 / 0.4) transparent !important;
 	}
 
-	.dark:root.client-windows .aui-thread-viewport:hover,
-	:root.client-windows .dark .aui-thread-viewport:hover {
+	.dark:root.client-windows .aui-thread-viewport:hover:not([data-fits]),
+	:root.client-windows .dark .aui-thread-viewport:hover:not([data-fits]) {
 		scrollbar-color: rgb(164 164 164 / 0.4) transparent !important;
 	}
 

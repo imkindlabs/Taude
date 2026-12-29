@@ -41,6 +41,20 @@ export function bothEdgesGutterMisplaced(doc: Document = document): boolean {
   return misplacedCache ?? false;
 }
 
+/** Windows draws arrows at the ends of the bar, also where there is nothing to scroll. The bar shows
+ *  under the pointer only, so that is when it is looked at. */
+export function hideIdleScrollbar(viewport: HTMLElement): () => void {
+  const look = () => viewport.toggleAttribute("data-fits", viewport.scrollHeight <= viewport.clientHeight);
+  const scrolls = () => viewport.removeAttribute("data-fits");
+  viewport.addEventListener("pointerenter", look);
+  viewport.addEventListener("scroll", scrolls, { passive: true });
+  return () => {
+    viewport.removeEventListener("pointerenter", look);
+    viewport.removeEventListener("scroll", scrolls);
+    scrolls();
+  };
+}
+
 const gutterSyncs = new WeakMap<HTMLElement, () => void>();
 
 export function syncThreadGutter(viewport: HTMLElement): void {

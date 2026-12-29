@@ -116,6 +116,7 @@ import { attachWheelHoverSuppression } from "@/components/assistant-ui/thread-wh
 import { threadHasResearchMessage } from "@/components/assistant-ui/thread-research-presence";
 import {
   THREAD_GUTTER_CHANGE_EVENT,
+  hideIdleScrollbar,
   syncThreadGutter,
   watchThreadGutter,
 } from "@/components/assistant-ui/thread-gutter";
@@ -2703,6 +2704,7 @@ export const Thread: FC<{
     if (!viewportEl) return;
     return watchThreadGutter(viewportEl);
   }, [viewportEl]);
+  useEffect(() => (viewportEl ? hideIdleScrollbar(viewportEl) : undefined), [viewportEl]);
 
   // composer growth applies immediately because content below the scroll position is invisible.
   // composer shrink waits until clamping scrollTop is safe or a bottom pin owns the motion.

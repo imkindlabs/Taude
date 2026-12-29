@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  hideIdleScrollbar,
   THREAD_GUTTER_CHANGE_EVENT,
   THREAD_GUTTER_SHIFT_ATTRIBUTE,
   syncThreadGutter,
@@ -117,4 +118,27 @@ test("a remounted viewport is shifted before paint, and the dock syncs the gutte
   const thread = readSrc("components/assistant-ui/thread.tsx");
   assert.match(thread, LAYOUT_WATCH);
   assert.match(thread, DOCK_SYNCS_FIRST);
+});
+
+test("a chat that fits shows no scrollbar arrows, until it scrolls", () => {
+  const heard = new Map<string, () => void>();
+  let fits = false;
+  const viewport = {
+    scrollHeight: 500,
+    clientHeight: 500,
+    addEventListener: (name: string, run: () => void) => heard.set(name, run),
+    removeEventListener: (name: string) => heard.delete(name),
+    toggleAttribute: (_name: string, on: boolean) => { fits = on; return on; },
+    removeAttribute: () => { fits = false; },
+  };
+  const stop = hideIdleScrollbar(viewport as unknown as HTMLElement);
+  heard.get("pointerenter")?.();
+  assert.equal(fits, true);
+  heard.get("scroll")?.();
+  assert.equal(fits, false);
+  viewport.scrollHeight = 900;
+  heard.get("pointerenter")?.();
+  assert.equal(fits, false);
+  stop();
+  assert.equal(heard.size, 0);
 });
