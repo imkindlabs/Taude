@@ -55,6 +55,7 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
         "terminal" -> word("command") to "bash"
         "python" -> word("code") to "python"
         "edit_file" -> editText(args) to "diff"
+        "github" -> githubWish(args) to "text"
         else -> args.entries.joinToString("\n") { (name, value) -> "$name: ${(value as? JsonPrimitive)?.contentOrNull ?: value}" } to "text"
     }
     val outside = listOf("write", "read").flatMap { kind -> (paths?.get(kind) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList() }.distinct()
@@ -63,6 +64,7 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
             if (DELETES.containsMatchIn(text)) add("Deletes files")
             if (THROWS_AWAY.containsMatchIn(text)) add("Throws away changes")
         }
+        if (tool == "github") addAll(githubDangers(args))
         if (outside.isNotEmpty()) add("Outside the project: ${outside.joinToString(", ")}")
     }
     val notes = buildList {
@@ -70,7 +72,7 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
         val everywhere = (args["edits"] as? JsonArray)?.any { edit -> ((edit as? JsonObject)?.get("replace_all") as? JsonPrimitive)?.contentOrNull.toBoolean() } == true
         if (tool == "edit_file" && everywhere) add("Changes every place that matches")
         if ((tool == "terminal" || tool == "python") && INTERNET.containsMatchIn(text)) add("Uses the internet")
-        if (tool == "web_search" || tool.startsWith("mcp__") || tool == "github") add("Uses the internet")
+        if (tool == "web_search" || tool.startsWith("mcp__") || (tool == "github" && githubGoesOut(args))) add("Uses the internet")
     }
     return Wish(text.trim().ifEmpty { tool }, language, word("description").ifBlank { null } ?: word("path").takeIf { path -> tool == "edit_file" && path.any { it == '/' || it == '\\' } }, dangers, notes)
 }

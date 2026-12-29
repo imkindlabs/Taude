@@ -29,7 +29,9 @@ import app.bleep.phone.Fetch
 import app.bleep.phone.Own
 import app.bleep.phone.Pace
 import app.bleep.ui.STEP_NAMES
+import app.bleep.ui.askLine
 import app.bleep.ui.askTitle
+import app.bleep.ui.seenWhole
 import app.bleep.ui.because
 import app.bleep.ui.doing
 import app.bleep.ui.loadingWords
@@ -114,10 +116,10 @@ class Notes(private val hub: Hub) {
             return
         }
         val wish = wishOf(ask.tool, ask.args, ask.paths)
-        val short = !ask.cut && ask.paths == null && '\n' !in wish.text && wish.text.length <= 60 && wish.dangers.isEmpty()
+        val short = seenWhole(ask, wish)
         val lines = listOf(wish.text) + wish.dangers
         val note = base(ASK, row).setSilent(quiet).setSubText(home.projects.firstOrNull { it.id == row.project }?.name)
-            .setContentText(if (ask.tool == "edit_file") askTitle(ask) else "${askTitle(ask)}: ${wish.text.lineSequence().first()}")
+            .setContentText(askLine(ask, wish))
             .setStyle(NotificationCompat.BigTextStyle().bigText("${askTitle(ask)}\n${lines.joinToString("\n").take(700)}"))
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             // What it is about stays private on a locked phone.

@@ -130,6 +130,23 @@ fun askTitle(ask: Ask): String {
     return if (ask.tool == "edit_file" && file.isNotBlank()) "Wants to change $file" else askTitle(ask.tool)
 }
 
+/** What a notification says without being opened: as little as possible in front, so that the request itself has the room. */
+fun askLine(ask: Ask, wish: Wish): String {
+    val first = wish.text.lineSequence().first()
+    return when (ask.tool) {
+        "edit_file" -> askTitle(ask)
+        "terminal", "python" -> "Run: $first"
+        "github" -> first
+        else -> "${askTitle(ask)}: $first"
+    }
+}
+
+/** Whether that line shows all there is to allow, on a narrow phone too. */
+fun seenWhole(ask: Ask, wish: Wish): Boolean {
+    val line = askLine(ask, wish)
+    return !ask.cut && ask.paths == null && wish.dangers.isEmpty() && line.length <= 40 && line.endsWith(wish.text)
+}
+
 fun askTitle(tool: String): String = when {
     tool == "terminal" -> "Wants to run a command"
     tool == "python" -> "Wants to run some Python"

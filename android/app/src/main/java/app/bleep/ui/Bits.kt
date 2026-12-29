@@ -163,6 +163,8 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         val looked = tools.count { it.name in setOf("view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
         if (looked > 0) add("looked up ${some(looked, "one thing", "things")}")
         tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, uses) -> add("used $name${if (uses.size > 1) " ${uses.size} times" else ""}") }
+        val hub = tools.filter { it.name == "github" && it.state != "failed" && it.state != "stopped" }
+        if (hub.isNotEmpty()) add(hub.singleOrNull()?.let { deedOf(it.args) }?.over?.replaceFirstChar { it.lowercase() } ?: "used GitHub${if (hub.size > 1) " ${hub.size} times" else ""}")
         val rest = tools.count { !it.name.startsWith("mcp__") && it.name !in KNOWN }
         if (rest > 0) add("took ${some(rest, "one more step", "more steps")}")
         if (all.any { it.state == "skipped" }) add("skipped ${stepNoun(all, "skipped")}")
@@ -184,7 +186,7 @@ fun stepNoun(parts: List<Part>, state: String): String {
     return if (names.size == 1) "a $one" else "${names.size} ${if (one == "search") "searches" else "${one}s"}"
 }
 
-private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url")
+private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url", "github")
 
 private fun Part.first(name: String) = arg(name)?.trim()?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim()
 
@@ -214,7 +216,8 @@ fun stepTitle(part: Part): String {
         "update_todos" -> say("Planning", "Planned", "Plan")
         "read_terminal" -> say("Reading the terminal", "Read the terminal", "Read the terminal")
         "generate_image" -> say("Making a picture", "Made a picture", "Make a picture")
-        "github" -> say("Using GitHub", "Used GitHub", "Use GitHub")
+        // One that failed changed nothing, so it is not told as done.
+        "github" -> deedOf(part.args)?.let { if (part.state == "failed") it.plain else say(it.going, it.over, it.plain) } ?: say("Using GitHub", "Used GitHub", "Use GitHub")
         else -> if (part.name.startsWith("mcp__")) appName(part.name).let { say("Using $it", "Used $it", "Use $it") } else part.name.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 }
@@ -224,6 +227,7 @@ fun stepDetail(part: Part): String? = when (part.name) {
     "terminal" -> part.arg("command")?.trim()?.replace(Regex("\\s*\n\\s*"), " ")
     "python" -> part.first("code")
     "edit_file" -> part.arg("path")?.takeIf { '/' in it || '\\' in it }
+    "github" -> part.first("title") ?: part.first("text") ?: part.first("query")
     else -> part.first("query") ?: part.first("url") ?: part.first("name")
 }?.takeIf { it.isNotBlank() }
 
