@@ -184,7 +184,7 @@ def had() -> dict:
 
     return {
         "keys": [
-            {"kind": one["provider_type"], "name": one["display_name"], "base": one["base_url"], "models": one["models"]}
+            {"id": one["id"], "kind": one["provider_type"], "name": one["display_name"], "base": one["base_url"], "models": one["models"]}
             for one in providers_db.list_providers()
         ],
         "github": github_account.status()["login"],
@@ -228,9 +228,13 @@ def _give_key(told: dict) -> None:
 
 
 def give(told: dict) -> dict:
-    """What the person hands over from the phone: keys for models and the sign-in for GitHub."""
+    """What the person hands over from the phone: keys for models and the sign-in for GitHub. ``drop`` takes keys back."""
     from core import github_account
+    from storage import credential_secrets, providers_db
 
+    for made in told.get("drop") or []:
+        credential_secrets.delete_provider_api_key(str(made))
+        providers_db.delete_provider(str(made))
     for one in told.get("keys") or []:
         _give_key(one)
     if told.get("github"):

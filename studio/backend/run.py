@@ -2994,6 +2994,8 @@ def run_server(
     # utils/uvicorn_h11_shutdown.py.
     from utils.uvicorn_h11_shutdown import uvicorn_http_protocol
 
+    from core.linked_devices.link import KEEP_IDLE_SECONDS
+
     config_kwargs = dict(
         host = host,
         port = port,
@@ -3001,6 +3003,8 @@ def run_server(
         access_log = False,
         server_header = False,
         http = uvicorn_http_protocol(),
+        # Devices that come over SSH arrive here, and count on an idle connection as they do at the link's own port.
+        timeout_keep_alive = KEEP_IDLE_SECONDS,
     )
     # Proxy headers only where trusted, else any loopback peer picks request.client: utils/forwarded_headers.py
     from utils.forwarded_headers import uvicorn_forwarded_kwargs, wrap_direct_server

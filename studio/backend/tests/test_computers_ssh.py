@@ -547,6 +547,17 @@ def test_the_door_on_the_loopback_is_for_computers_only(server):
     assert passed.json()["path"] == "/b/1"
 
 
+def test_an_idle_connection_is_kept_for_longer_than_a_device_keeps_it():
+    """Or a question now and then goes out on a connection that was closed a moment ago, and is lost."""
+    import run
+    from core.computers import line
+    from core.linked_devices.link import KEEP_IDLE_SECONDS
+
+    assert "timeout_keep_alive = KEEP_IDLE_SECONDS" in Path(run.__file__).read_text(encoding = "utf-8")
+    kept = re.search(r"keepalive_expiry = (\d+)", Path(line.__file__).read_text(encoding = "utf-8"))
+    assert KEEP_IDLE_SECONDS > int(kept[1])
+
+
 def test_the_server_stays_as_long_as_somebody_needs_it(monkeypatch):
     stopped = []
     monkeypatch.setattr(door, "_stop_own", lambda: stopped.append(1))
@@ -589,6 +600,10 @@ def test_keys_are_handed_over_and_never_told_back(monkeypatch):
         with pytest.raises(Exception):
             door.give({"keys": [wrong]})
     assert len(door.had()["keys"]) == 2
+    # Taken back: the connection goes, and its key with it.
+    gone = kept["openrouter"]["id"]
+    assert [one["name"] for one in door.give({"drop": [gone]})["keys"]] == ["Shed"]
+    assert credential_secrets.get_provider_api_key(gone) is None
 
 
 def test_what_comes_through_that_door_knows_its_app(monkeypatch):
