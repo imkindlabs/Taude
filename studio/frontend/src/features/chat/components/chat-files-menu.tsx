@@ -57,6 +57,7 @@ import {
   fileKind,
   formatSize,
 } from "@/features/library";
+import { usePulls } from "@/features/github/pull-requests";
 import { ChevronLeftStandardIcon } from "@/lib/chevron-icons";
 import { type TranslationKey, translate, useLocale, useT } from "@/i18n";
 import {
@@ -1243,7 +1244,12 @@ export function FilesProjectBridge() {
   useEffect(() => {
     if (!projectId) return;
     window.addEventListener("focus", rereadProject);
-    return () => window.removeEventListener("focus", rereadProject);
+    // Work was sent, or a pull request opened, after the turn was over.
+    const unsubscribe = usePulls.subscribe(rereadProject);
+    return () => {
+      window.removeEventListener("focus", rereadProject);
+      unsubscribe();
+    };
   }, [projectId]);
   useEffect(() => {
     if (!projectId || !running) return;

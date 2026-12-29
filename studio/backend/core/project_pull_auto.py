@@ -74,7 +74,7 @@ def turn_ended(run: dict, status: str) -> None:
 
 
 async def keep(app: Any) -> None:
-    """With the app: looks at the open ones every few minutes, while somebody wants them fixed."""
+    """With the app: looks at the open ones every few minutes."""
     global _app
     _app = app
     try:
@@ -130,7 +130,8 @@ async def _keep_on_github(run: dict, status: str) -> None:
         paths = await asyncio.to_thread(project_git.savable, root)
         # What was stopped halfway is worth as much on another disk. It is only not worth asking for words.
         words = await _words(thread["id"], root, paths) if status == "completed" else ""
-        await asyncio.to_thread(_save_and_send, thread, root, words or "Work in progress")
+        if await asyncio.to_thread(_save_and_send, thread, root, words or "Work in progress"):
+            project_pull.stirred()
     except _REFUSED as error:
         # It stays saved here, and the chat's Changes page still has the button.
         logger.info("work.not_sent", error = type(error).__name__, code = getattr(error, "code", None))
@@ -150,25 +151,75 @@ def _sent_from(thread_id: str) -> Optional[tuple[dict, str]]:
     return None if set(_replying(inside)) - {thread_id} else found
 
 
-def _save_and_send(thread: dict, root: str, words: str) -> None:
+def _save_and_send(thread: dict, root: str, words: str) -> bool:
     from core.inference.github_tool import name_author
 
     with _writing(root) as repo:
         state = project_git.state(root)
         if not state["branch"] or state["operation"] or not project_pull._ADDRESS.fullmatch(state["remoteUrl"] or ""):
-            return
+            return False
         new = project_git.savable(root)
         if not new and not state["ahead"]:
-            return
+            return False
         # An empty repository gets its first commit on the main branch: there is nothing yet to branch off from.
         if state["mainBranch"] and state["head"]:
             project_git.switch(repo, _new_branch(repo, thread.get("title") or ""), create = True)
+            # What this chat did before is over, and the new branch gets a pull request of its own.
+            project_pull.forget(thread["id"])
         if new:
             name_author(repo)
             project_git.commit(repo, words, new, state["head"])
         state = project_git.state(root)
         if state["ahead"]:
             project_git.push(repo, state["branch"], state["head"], state["remoteUrl"])
+    return True
+
+
+def come_home(thread_id: str) -> None:
+    """Merged work is finished work: the folder goes back to the branch it went into, as that is on GitHub now, or the
+    next task would start from the old one."""
+    from core.linked_devices.overview import branch_of
+    from routes.project_git import _replying
+
+    pull = project_pull.kept([thread_id]).get(thread_id)
+    found = _sent_from(thread_id) if pull else None
+    if found is None or branch_of(found[1]) != pull["head"] or _replying(found[0]["projectId"]):
+        return
+    root = found[1]
+    pull = project_pull.refresh(thread_id, pull, _ROUND_SECONDS / 2)
+    if pull["state"] != "merged":
+        return
+    with _writing(root) as repo:
+        state = project_git.state(root)
+        address = project_pull._ADDRESS.fullmatch(state["remoteUrl"] or "")
+        if not address or address[1].lower() != pull["repository"].lower() or state["operation"]:
+            return
+        # Something was added after the merge: that is not finished yet.
+        if state["branch"] != pull["head"] or state["head"] != pull["sha"] or project_git.savable(root):
+            return
+        base = pull["base"]
+        here = project_git._ref_exists(repo, f"refs/heads/{base}")
+        project_git.switch(repo, base, remote = None if here else state["remote"])
+        project_git.pull(repo, base)
+    project_pull.stirred()
+
+
+def merged(repository: str, number: int) -> None:
+    for thread_id, pull in project_pull.kept().items():
+        if (pull["repository"], pull["number"]) == (repository, number):
+            _try_to_come_home(thread_id)
+
+
+def _try_to_come_home(thread_id: str) -> None:
+    try:
+        come_home(thread_id)
+    except _REFUSED as error:
+        logger.info("work.not_home", error = type(error).__name__, code = getattr(error, "code", None))
+
+
+def _all_come_home() -> None:
+    for thread_id in project_pull.kept():
+        _try_to_come_home(thread_id)
 
 
 def _new_branch(repo: Any, title: str) -> str:
@@ -226,6 +277,8 @@ def _open(thread_id: str, since: int) -> Optional[dict]:
 
 
 async def _round() -> None:
+    # Merged on GitHub's own pages, perhaps.
+    await asyncio.to_thread(_all_come_home)
     if not await asyncio.to_thread(code_choices.fixes_pulls):
         return
     # One in a round: they share the model.

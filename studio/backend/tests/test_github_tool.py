@@ -354,8 +354,8 @@ def test_work_on_a_branch_can_become_a_pull_request(github, branch):
 def test_only_saved_lines_count(github, branch):
     (branch / "notes.txt").write_text("one\ntwo\n")
     found = project_pull.look(str(branch), "t1", "Ticket closing")
-    # The note and the private .env stay on this computer.
-    assert (found["added"], found["removed"], found["changed"]) == (1, 0, 2)
+    # The note is still to be saved. Nobody is asked to save the private .env.
+    assert (found["added"], found["removed"], found["changed"]) == (1, 0, 1)
 
 
 def test_several_steps_take_the_name_of_the_chat(github, branch):

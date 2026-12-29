@@ -89,6 +89,13 @@ def revision() -> int:
     return _revision
 
 
+def stirred() -> None:
+    """Something was sent without anybody asking: whoever looks at the project should look again."""
+    global _revision
+    with _lock:
+        _revision += 1
+
+
 def _state(pull: dict) -> str:
     if pull.get("merged") or pull.get("merged_at"):
         return "merged"
@@ -302,8 +309,8 @@ def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
         state = project_git.state(root)
     except GitRefused:
         state = None
-    # Large files and files with secrets are never sent, so they do not count.
-    stays = {*state["large"], *state["secret"]} if state else set()
+    # Large files, files with secrets and what tools made are never sent, so they do not count.
+    stays = {*state["large"], *state["secret"], *state["made"]} if state else set()
     counted = [change for change in changes["changes"] if change["path"] not in stays]
     out: dict[str, Any] = {
         "repo": True,
@@ -323,7 +330,8 @@ def look(root: str, thread_id: Optional[str] = None, title: str = "") -> dict:
     if state is None:
         return {**out, "pull": public(pull)} if pull else out
     address = _ADDRESS.fullmatch(state["remoteUrl"] or "")
-    out.update(changed = state["changed"], head = state["head"])
+    # Not saved yet, of what a commit would take.
+    out.update(changed = max(0, state["changed"] - state["leftOut"]), head = state["head"])
     if address:
         out["repository"] = address[1]
     connected = github_account.connected()

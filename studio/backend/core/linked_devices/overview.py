@@ -206,9 +206,14 @@ def _plain(content_json: Optional[str]) -> str:
 
 
 def branch_of(folder: Optional[str]) -> Optional[str]:
-    """The branch a folder is on, from git's own small file: this is asked often, so git is not started."""
+    return standing_of(folder)[0]
+
+
+def standing_of(folder: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+    """The branch a folder is on and its last commit, from git's own small files: this is asked often, so git is not
+    started. No commit is told of one that git has put away in a larger file: the next one is in a small one again."""
     if not folder:
-        return None
+        return None, None
     try:
         place = Path(folder) / ".git"
         if place.is_file():
@@ -216,9 +221,17 @@ def branch_of(folder: Optional[str]) -> Optional[str]:
             place = (place.parent / place.read_text(encoding = "utf-8").partition("gitdir:")[2].strip()).resolve()
         head = (place / "HEAD").read_text(encoding = "utf-8").strip()
     except (OSError, UnicodeDecodeError):
-        return None
+        return None, None
     name = head.partition("ref: refs/heads/")[2]
-    return name or None
+    if not name:
+        return None, None
+    try:
+        shared = place / "commondir"
+        if shared.is_file():
+            place = place / shared.read_text(encoding = "utf-8").strip()
+        return name, (place / "refs" / "heads" / name).read_text(encoding = "utf-8").strip()[:12] or None
+    except (OSError, UnicodeDecodeError):
+        return name, None
 
 
 def home(watch: RunWatch, *, archived: bool = False) -> dict:
@@ -293,7 +306,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
                 "name": p["name"],
                 "code": p["id"] in code,
                 "folder": p.get("workingFolderDisplay") or p.get("workingFolder"),
-                "branch": branch_of(p.get("workingFolder")),
+                **dict(zip(("branch", "tip"), standing_of(p.get("workingFolder")))),
                 "sends": bool(p.get("sendsWork")),
                 "at": int(p.get("lastActivityAt") or p.get("updatedAt") or 0),
             }

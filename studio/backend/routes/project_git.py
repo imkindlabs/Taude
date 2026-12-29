@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from auth.authentication import get_current_subject
-from core import github_account, project_files, project_git, project_pull
+from core import github_account, project_files, project_git, project_pull, project_pull_auto
 from loggers import get_logger
 from utils.account_context import is_owner_context, via_api_key_context
 
@@ -309,7 +309,9 @@ def merge_pull_request(project_id: str, body: MergePullRequest):
     _owner_only()
     _root(project_id)
     with _refusals():
-        return project_pull.merge(body.repository, body.number, body.sha, body.method)
+        pull = project_pull.merge(body.repository, body.number, body.sha, body.method)
+        project_pull_auto.merged(body.repository, body.number)
+        return pull
 
 
 @router.post("/worktrees")

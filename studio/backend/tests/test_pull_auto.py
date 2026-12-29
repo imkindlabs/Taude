@@ -328,6 +328,51 @@ def test_a_secret_is_neither_sent_nor_shown_to_a_model(github, sending):
     assert len(sending.read) == 1 and "very-secret" not in sending.read[0] and "welcome" in sending.read[0]
 
 
+def test_what_a_tool_made_stays_here_and_whoever_looks_on_hears_of_the_rest(github, sending):
+    for name in ("node_modules/left/pad.js", "web/__pycache__/app.pyc", "env/pyvenv.cfg", "env/lib/site.py", ".DS_Store"):
+        (sending.folder / name).parent.mkdir(parents = True, exist_ok = True)
+        (sending.folder / name).write_text("made")
+    before = project_pull.revision()
+    _ends()
+    # They alone are no work.
+    assert project_git.state(str(sending.folder))["branch"] == "main" and project_pull.revision() == before
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    _ends()
+    sent = _on_github(github, "diff-tree", "-r", "--no-commit-id", "--name-only", "bleep/ticket-closing")
+    assert [name for name in sent if name] == ["app.py"] and project_pull.revision() > before
+    state = project_git.state(str(sending.folder))
+    assert (len(state["made"]), state["leftOut"], state["secret"], state["large"]) == (5, 6, [".env"], [])
+
+
+def _merged_there(github, branch):
+    _on_github(github, "update-ref", "refs/heads/main", branch)
+    github.pulls[max(github.pulls)].update(state = "closed", merged = True)
+
+
+def test_after_a_merge_the_next_work_starts_from_where_it_all_came_together(github, sending, chosen, monkeypatch):
+    monkeypatch.setattr(project_pull_auto, "_ROUND_SECONDS", 0.0)
+    chosen["openPulls"] = "ready"
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    _ends()
+    # Still open: it goes on where it is.
+    project_pull_auto._all_come_home()
+    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
+    _merged_there(github, "bleep/ticket-closing")
+    # Something is not saved yet, so it stays.
+    (sending.folder / "app.py").write_text("print('bye')\n")
+    project_pull_auto._all_come_home()
+    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    project_pull_auto._all_come_home()
+    state = project_git.state(str(sending.folder))
+    assert (state["branch"], state["behind"], state["ahead"]) == ("main", 0, 0)
+    assert (sending.folder / "app.py").read_text() == "print('welcome')\n"
+    # The same chat goes on, with a branch and a pull request of their own.
+    (sending.folder / "menu.txt").write_text("bread\n")
+    _ends()
+    assert github.pulls[max(github.pulls)]["head"]["ref"] == "bleep/ticket-closing-2" and len(github.pulls) == 2
+
+
 def test_nothing_is_sent_from_where_nobody_asked_for_it(github, sending, monkeypatch):
     before = _on_github(github, "for-each-ref")
     (sending.folder / "app.py").write_text("print('welcome')\n")

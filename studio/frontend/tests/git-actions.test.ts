@@ -54,6 +54,7 @@ test("a commit says what it waits for", () => {
 test("a commit past the end of the list leaves out what nobody ticked", () => {
   const files = [{ path: "a" }, { path: "b", oldPath: "old" }, { path: ".env" }];
   const git = state({ changed: 600, hidden: 1, large: ["z.bin"], secret: [".env"], leftOut: 2 });
+  assert.deepEqual(commitChoice(state({ large: [], secret: [], made: ["a"] }), files, {}, false).chosen.map(({ path }) => path), ["b", ".env"]);
   for (const [ticked, truncated, ...expected] of [
     [{}, false, 2, ["a", "b", "old"], 2],
     [{}, true, 598, null, 2],

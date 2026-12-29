@@ -58,7 +58,7 @@ export function commitChoice<File extends { path: string; oldPath?: string }>(
   paths: string[] | null;
   privateCount: number;
 } {
-  const leftOut = new Set([...state.large, ...state.secret]);
+  const leftOut = new Set([...state.large, ...state.secret, ...(state.made ?? [])]);
   const isTicked = ({ path }: File) => ticked[path] ?? !leftOut.has(path);
   const chosen = files.filter(isTicked);
   const everything =

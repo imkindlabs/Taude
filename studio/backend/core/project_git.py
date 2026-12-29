@@ -602,11 +602,29 @@ def _hidden(path: str) -> bool:
     return any(_hidden_name(part) for part in path.split("/"))
 
 
-def _left_out(repo: Repo, status: _Status) -> tuple[list[str], list[str], list[str]]:
+# Tools make these again whenever they need them. A project without a .gitignore has them among its new files.
+_MADE = frozenset(
+    {"node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".ipynb_checkpoints", ".gradle", ".DS_Store", "Thumbs.db"}
+)
+
+
+def _made_by_tools(repo: Repo, paths: Iterable[str]) -> list[str]:
+    folders: dict[str, bool] = {"": False}
+
+    def inside(folder: str) -> bool:
+        if folder not in folders:
+            above, _, name = folder.rpartition("/")
+            folders[folder] = inside(above) or name in _MADE or os.path.isfile(os.path.join(repo.root, folder, "pyvenv.cfg"))
+        return folders[folder]
+
+    return sorted(path for path in paths if path.rpartition("/")[2] in _MADE or inside(path.rpartition("/")[0]))
+
+
+def _left_out(repo: Repo, status: _Status) -> tuple[list[str], list[str], list[str], list[str]]:
     large, secret = [], []
-    for path in status.new:
-        if status.files[path] == "deleted" or _hidden(path):
-            continue
+    new = {path for path in status.new if status.files[path] != "deleted" and not _hidden(path)}
+    made = _made_by_tools(repo, new)
+    for path in new.difference(made):
         if _SECRET.fullmatch(path.rpartition("/")[2]):
             secret.append(path)
             continue
@@ -614,12 +632,12 @@ def _left_out(repo: Repo, status: _Status) -> tuple[list[str], list[str], list[s
             if os.lstat(os.path.join(repo.root, path)).st_size > LARGE_FILE_BYTES:
                 large.append(path)
     sources = []
-    if status.head and (large or secret) and "deleted" in status.files.values():
+    if status.head and (large or secret or made) and "deleted" in status.files.values():
         args = ("diff", *project_files._DIFF_FLAGS, "-M", "--diff-filter=R", "--name-status", "-z")
         fields = _run(repo, *args, "HEAD", "--").out.decode("utf-8", "surrogateescape").split("\0")
-        left = {*large, *secret}
+        left = {*large, *secret, *made}
         sources = [old for old, new in zip(fields[1::3], fields[2::3]) if new in left]
-    return sorted(large), sorted(secret), sources
+    return sorted(large), sorted(secret), made, sources
 
 
 def _savable(repo: Repo, status: _Status) -> list[str]:
@@ -628,7 +646,8 @@ def _savable(repo: Repo, status: _Status) -> list[str]:
 
 
 def savable(root: str) -> list[str]:
-    """What a commit of everything takes: all that changed, without new files that look secret or are very large."""
+    """What a commit of everything takes: all that changed, without new files that look secret, are very large or made
+    by tools."""
     repo = open_repo(root)
     return _savable(repo, _status(repo))
 
@@ -801,7 +820,7 @@ def state(root: str) -> dict:
     ).text.partition("/")[2]
     if known and not status.upstream:
         behind = incoming
-    large, secret, sources = _left_out(repo, status)
+    large, secret, made, sources = _left_out(repo, status)
     return {
         "branch": branch,
         "head": status.head,
@@ -821,7 +840,8 @@ def state(root: str) -> dict:
         "hidden": sum(_hidden(path) for path in status.files),
         "large": large[: project_files.CHANGES_MAX],
         "secret": secret[: project_files.CHANGES_MAX],
-        "leftOut": len(large) + len(secret) + len(sources),
+        "made": made[: project_files.CHANGES_MAX],
+        "leftOut": len(large) + len(secret) + len(made) + len(sources),
         "hooks": _hooks(repo),
         "identity": _has_identity(repo),
         "worktree": repo.linked,
