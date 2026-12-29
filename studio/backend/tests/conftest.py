@@ -863,6 +863,8 @@ def _isolate_studio_home(_studio_home_root, monkeypatch):
     home = _studio_home_root / f"home-{next(_studio_home_counter)}"
     home.mkdir()
     monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(home))
+    # A project without a folder of its own gets one in Documents: never the real one of whoever runs the tests.
+    monkeypatch.setenv("UNSLOTH_STUDIO_DOCUMENTS_HOME", str(home / "Documents"))
     for name, module in tuple(sys.modules.items()):
         if name.startswith(("storage.", "hub.storage.")) and hasattr(module, "_schema_ready"):
             monkeypatch.setattr(module, "_schema_ready", set())
