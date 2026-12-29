@@ -3,7 +3,7 @@ fn main() {
     println!("cargo:rerun-if-changed=windows/app-manifest.xml");
     println!("cargo:rerun-if-changed=server");
     if !std::path::Path::new("server/build.txt").is_file() {
-        println!("cargo:warning=No server is packed, so this app can't install, repair or update itself. Run pack_server.py first.");
+        println!("cargo:warning=No server is packed, so this app can't install, repair or update itself. See make_setup.py.");
     }
     let windows = tauri_build::WindowsAttributes::new()
         .app_manifest(include_str!("windows/app-manifest.xml"));

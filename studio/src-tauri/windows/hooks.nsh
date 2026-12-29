@@ -9,6 +9,9 @@
   ; holds an Unsloth install is ours to tidy.
   ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
     Delete "$INSTDIR\install.sh"
+    ; The server of the release before has another file name if its version changed, and the app
+    ; installs from the one it finds.
+    Delete "$INSTDIR\server\*.whl"
   ${EndIf}
 !macroend
 

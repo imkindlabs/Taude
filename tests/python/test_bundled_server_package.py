@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -73,3 +73,21 @@ def test_the_window_and_the_server_say_the_same_version():
     server = (ROOT / "studio/backend/utils/bleep_version.py").read_text(encoding="utf-8")
     (ours,) = re.findall(r'^BLEEP_VERSION = "(.+)"$', server, re.M)
     assert re.search(r'^version = "(.+)"$', window, re.M).group(1) == ours
+
+
+@pytest.mark.parametrize(
+    "text, encoding, named",
+    [
+        (r"C:\Users\Sam\.cargo\registry\ring.rs", "utf-8", True),
+        (r"c:\users\sam\CARGO~1", "utf-16-le", True),
+        ("C:/Users/Sam/x", "utf-8", True),
+        (r"C:\\Users\\Sam\\x", "utf-8", True),
+        (r"D:\source\target\libraries\ring.rs", "utf-8", False),
+    ],
+)
+def test_a_setup_file_must_not_name_who_built_it(monkeypatch, text, encoding, named):
+    monkeypatch.syspath_prepend(str(ROOT / "studio/src-tauri"))
+    import make_setup
+
+    data = b"\x00\x01" + text.encode(encoding) + b"\xff"
+    assert make_setup.names_the_user_folder(data, PureWindowsPath(r"C:\Users\Sam")) is named
