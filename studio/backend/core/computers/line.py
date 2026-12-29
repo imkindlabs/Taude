@@ -19,6 +19,7 @@ from core.linked_devices import box, pairing
 from core.linked_devices.gate import PATH
 from loggers import get_logger
 from storage import computers_db
+from utils.bleep_version import age
 
 logger = get_logger(__name__)
 
@@ -179,6 +180,8 @@ class Computer:
         self.good: Optional[str] = None
         self.clock = 0
         self.problem: Optional[str] = None
+        # What its Bleep is to this one: older, newer or same. None until it said hello.
+        self.age: Optional[str] = None
         self._told_at = 0.0
         self._finding: Optional[asyncio.Task] = None
 
@@ -206,6 +209,7 @@ class Computer:
         known = list(dict.fromkeys([*places, *self.addresses]))[:12] if not self.ssh else self.addresses
         changed = known if known != self.addresses else None
         self.addresses = known
+        self.age = age(told.get("version"))
         computers_db.update(self.id, addresses = changed, seen = True)
 
     async def _find(self) -> str:

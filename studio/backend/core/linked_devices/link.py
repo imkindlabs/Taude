@@ -16,6 +16,7 @@ from typing import Any, Optional
 from core.linked_devices.gate import PATH, DeviceGate, cut
 from core.linked_devices.tunnel import Keeper, NoTunnel
 from loggers import get_logger
+from utils.bleep_version import BLEEP_VERSION
 
 logger = get_logger(__name__)
 
@@ -307,7 +308,7 @@ def addresses() -> list[str]:
 
 def told_to_device() -> dict:
     """What a device keeps besides its key. Sent again with every ``me``, as addresses change."""
-    return {"computer": computer_name(), "addresses": addresses()}
+    return {"computer": computer_name(), "addresses": addresses(), "version": BLEEP_VERSION}
 
 
 def status() -> dict:
