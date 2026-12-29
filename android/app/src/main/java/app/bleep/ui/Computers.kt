@@ -296,7 +296,7 @@ fun ComputersSheet(app: Hub, layer: Layer) {
                     Line(computer.name, detail = if (here && reach == Reach.HERE) "Connected" else if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}" else null, icon = if (computer.berth != null) Icons.Server else Icons.Computer, color = if (here) look.blue else look.ink,
                         onClick = { app.use(computer); layer.close() }, end = { if (here) Sign(Icons.Tick, color = look.blue, size = 18.dp) })
                 }
-                Line("Link another computer", icon = Icons.Plus, value = "", onClick = { layer.close(); app.stage.open { LinkSheet(app, it) } })
+                Line("Add device", icon = Icons.Plus, value = "", onClick = { layer.close(); app.stage.open { LinkSheet(app, it) } })
             }
         }
         SheetEnd()
@@ -431,11 +431,12 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
         scanned != null || state !is Linking.No -> "Connect a computer"
         way == LinkWay.TYPE -> "Type the code"
         way == LinkWay.SCAN -> "Scan the code"
-        else -> "Connect a computer"
+        else -> "Add a device"
     }
-    Sheet(layer, title, full = true) {
-        if (state == Linking.No && way == LinkWay.NEAR) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    val looking = state == Linking.No && way == LinkWay.NEAR
+    Sheet(layer, title, full = !looking) {
+        if (looking) {
+            Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Finding(app) { next, one -> if (one != null) link(one) else way = next }
             }
         } else Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {

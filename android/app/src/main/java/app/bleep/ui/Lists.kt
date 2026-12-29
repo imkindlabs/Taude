@@ -36,7 +36,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +64,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -376,18 +379,22 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     val reach = reachNow()
     val away = reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty()
-    if (all.isEmpty() && (away || archivedShown)) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        // Why nothing is here comes before what could be here.
-        if (away) Box(Modifier.padding(16.dp)) { AwayNote(app) }
-        else Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
+    if (all.isEmpty() && archivedShown) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
+        Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
     }
-    if (all.isEmpty()) {
+    if (all.isEmpty()) return Column(Modifier.fillMaxSize()) {
+        if (!inside) Box(Modifier.padding(8.dp)) { Devices(app) }
         val project = workIn(home, place, settings)
-        return if (project == null) FirstProject(app) else CodeStart(app, place, project)
+        Box(Modifier.weight(1f)) {
+            // Why nothing is here comes before what could be here.
+            if (away) Box(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = under), Alignment.Center) { AwayNote(app) }
+            else if (project == null) FirstProject(app)
+            else CodeStart(app, place, project)
+        }
     }
     val groups: List<Pair<String, List<Chat>>> = remember(all, settings.group, archivedShown, names) { grouped(all, if (inside && settings.group == "project") "date" else settings.group, names) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
-        if (!inside && !archivedShown) item("computer") { ComputerRow(app) }
+        if (!inside && !archivedShown) item("devices") { Devices(app) }
         if (reach != Reach.HERE && reach != Reach.LOOKING) item("away") { AwayNote(app) }
         if (archivedShown) item("archived") { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Words("Archived", Modifier.weight(1f), Type.head); Tap("Back to all") { archivedShown = false } } }
         groups.forEach { (name, rows) ->
@@ -399,24 +406,50 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     }
 }
 
-/** The computer the work happens on. A tap chooses another one. */
+/** The machines work can happen on, side by side. A tap moves the work there; on the one in use it opens that one's page. */
 @Composable
-private fun ComputerRow(app: Hub) {
-    val remote by app.remote.collectAsStateWithLifecycle()
-    val computer = remote?.computer?.collectAsStateWithLifecycle()?.value ?: return
+private fun Devices(app: Hub) {
+    val all by app.computers.collectAsStateWithLifecycle()
+    val now by app.remote.collectAsStateWithLifecycle()
     val reach = reachNow()
+    val feel = touch
+    val at = rememberLazyListState(all.indexOfFirst { it.id == now?.id }.coerceAtLeast(0))
     Column {
-        Heading("Computer")
-        Row(
-            Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button) { app.stage.open { ComputersSheet(app, it) } }.heightIn(min = 52.dp).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box {
-                Sign(Icons.Computer, size = 24.dp)
-                Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp).size(9.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).background(reachColor(reach)))
+        Row {
+            Heading("Devices", Modifier.weight(1f).alignByBaseline())
+            Row(
+                Modifier.alignByBaseline().clip(SmallBox).clickable(role = Role.Button) { app.stage.open { LinkSheet(app, it) } }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
+                Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
+            ) {
+                Sign(Icons.Plus, size = 17.dp)
+                Words("Add device", style = Type.small)
             }
-            Words(computer.name, Modifier.weight(1f).padding(horizontal = 14.dp), Type.row, lines = 1)
-            Sign(Icons.Unfold, size = 21.dp)
+        }
+        LazyRow(state = at, contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(all, { it.id }) { one ->
+                val here = one.id == now?.id
+                // One alone and two take the whole width. The third one looks out at the edge.
+                val share = when (all.size) { 1 -> 1f; 2 -> 0.488f; else -> 0.44f }
+                Row(
+                    Modifier.fillParentMaxWidth(share).clip(SmallBox).background(if (here) look.raised else look.card)
+                        .clickable(role = Role.Button, onClickLabel = if (here) "Open its page" else "Work there") {
+                            feel.tick()
+                            if (here) app.go(Place(Tabs.COMPUTER)) else app.use(one)
+                        }
+                        .semantics(mergeDescendants = true) { selected = here }
+                        .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        Sign(if (one.berth != null) Icons.Server else Icons.Computer, color = if (here) look.ink else look.soft, size = 22.dp)
+                        if (here) Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp).size(9.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).background(reachColor(reach)))
+                    }
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Words(one.name, style = Type.label, color = if (here) look.ink else look.soft, lines = 1)
+                        Words(if (here) reachWords(reach) else if (one.seenAt > 0) "Seen ${ago(one.seenAt)}" else "Not seen yet", style = Type.note, color = look.soft, lines = 1)
+                    }
+                }
+            }
         }
     }
 }

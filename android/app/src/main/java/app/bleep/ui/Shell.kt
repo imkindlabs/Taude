@@ -775,11 +775,8 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
     val name = remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()
     val model = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     val state = when (reach) {
-        Reach.LOOKING -> "Connecting"
-        Reach.HERE -> model?.name?.let { "${modelName(it)} is running" } ?: model?.id?.let { "${modelName(it)} is running" } ?: "Connected"
-        Reach.AWAY -> "Can't be reached"
-        Reach.REFUSED -> "Doesn't let this phone in"
-        Reach.UNLINKED -> "No longer linked"
+        Reach.HERE -> (model?.name ?: model?.id)?.let { "${modelName(it)} is running" } ?: reachWords(reach)
+        else -> reachWords(reach)
     }
     val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }
     when {
@@ -796,6 +793,14 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
         place.tab == Tabs.CHAT -> if (reach != Reach.HERE) TwoLines(name, state, reach)
         else -> TwoLines(if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) name else tabName(place.tab), state, if (place.tab == Tabs.CODE || place.tab == Tabs.COMPUTER) reach else null, open)
     }
+}
+
+fun reachWords(reach: Reach) = when (reach) {
+    Reach.LOOKING -> "Connecting"
+    Reach.HERE -> "Connected"
+    Reach.AWAY -> "Can't be reached"
+    Reach.REFUSED -> "Doesn't let this phone in"
+    Reach.UNLINKED -> "No longer linked"
 }
 
 @Composable
