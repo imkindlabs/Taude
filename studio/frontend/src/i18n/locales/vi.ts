@@ -10692,7 +10692,7 @@ export const vi = {
       openHere: "Đang mở trên Wi-Fi này",
       away: "Khi ra ngoài",
       awayDescription: "Truy cập máy tính này từ bất cứ đâu. Kết nối đi qua đường hầm Cloudflare, nơi không thể đọc nội dung được gửi.",
-      awayAddress: "Địa chỉ thay đổi mỗi lần Bleep khởi động. Thiết bị biết địa chỉ mới khi kết nối trên Wi-Fi này, nên hãy để Bleep mở khi bạn ra ngoài.",
+      awayAddress: "Địa chỉ của máy thay đổi khi Bleep khởi động lại. Thiết bị đã kết nối một lần khi tùy chọn này bật sẽ tự tìm địa chỉ mới, trong một ghi chú được mã hóa trên máy chủ công cộng (pkarr.org). Hãy để máy tính này bật và không ngủ.",
       tunnelFetching: "Đang tải chương trình đường hầm (khoảng 55 MB, chỉ một lần)…",
       tunnelOpening: "Đang mở… Có thể mất một phút.",
       tunnelOpen: "Đang mở",

@@ -10131,7 +10131,7 @@ export const zhCN = {
       openHere: "已在此 Wi-Fi 上打开",
       away: "在外使用",
       awayDescription: "随时随地访问这台电脑。它通过 Cloudflare 隧道传输，隧道无法读取发送的内容。",
-      awayAddress: "每次启动 Bleep 都会获得新地址。设备在此 Wi-Fi 上连接时会得知新地址，因此外出时请保持 Bleep 打开。",
+      awayAddress: "Bleep 重新启动后，它的地址会改变。在此选项开启时连接过一次的设备，会从公共服务器（pkarr.org）上的加密便条中自行找到新地址。请让这台电脑保持开机且不休眠。",
       tunnelFetching: "正在下载隧道程序（约 55 MB，仅一次）…",
       tunnelOpening: "正在打开… 可能需要一分钟。",
       tunnelOpen: "已打开",

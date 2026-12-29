@@ -250,6 +250,14 @@ def _no_real_windows_commit_reading(monkeypatch):
 
 
 @pytest.fixture(autouse = True)
+def _no_notes_on_real_servers(monkeypatch):
+    """A tunnel in a test leaves no note for devices on public servers; test_linked_note.py has its own."""
+    module = sys.modules.get("core.linked_devices.note")
+    if module is not None:
+        monkeypatch.setattr(module, "SERVERS", ())
+
+
+@pytest.fixture(autouse = True)
 def _no_leaked_archive_ingest_failure(monkeypatch):
     """Reset the ingest-failure flag so one test's failure can't shift a later test's fit cut."""
     module = sys.modules.get("core.rag.conversation_archive")

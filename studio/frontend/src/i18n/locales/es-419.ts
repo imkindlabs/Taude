@@ -10792,7 +10792,7 @@ export const es419 = {
       openHere: "Abierto en esta Wi-Fi",
       away: "Fuera de casa",
       awayDescription: "Accede a esta computadora desde cualquier lugar. Pasa por un túnel de Cloudflare, que no puede leer lo que se envía.",
-      awayAddress: "Recibe una dirección nueva cada vez que se inicia Bleep. Un dispositivo la conoce al conectarse en esta Wi-Fi, así que deja Bleep abierto cuando salgas.",
+      awayAddress: "Su dirección cambia cuando Bleep se reinicia. Un dispositivo que se conectó una vez con esto activado encuentra la nueva por sí solo, en una nota cifrada en servidores públicos (pkarr.org). Mantén esta computadora encendida y activa.",
       tunnelFetching: "Descargando el programa del túnel (unos 55 MB, solo una vez)…",
       tunnelOpening: "Abriendo… Puede tardar un minuto.",
       tunnelOpen: "Abierto",

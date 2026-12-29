@@ -10332,7 +10332,7 @@ export const ptBR = {
       openHere: "Aberto neste Wi-Fi",
       away: "Fora de casa",
       awayDescription: "Acesse este computador de qualquer lugar. Passa por um túnel da Cloudflare, que não consegue ler o que é enviado.",
-      awayAddress: "Ele recebe um endereço novo cada vez que o Bleep inicia. Um dispositivo o descobre ao se conectar neste Wi-Fi, então deixe o Bleep aberto enquanto estiver fora.",
+      awayAddress: "O endereço dele muda quando o Bleep reinicia. Um dispositivo que se conectou uma vez com isto ligado encontra o novo sozinho, em uma nota criptografada em servidores públicos (pkarr.org). Deixe este computador ligado e ativo.",
       tunnelFetching: "Baixando o programa do túnel (cerca de 55 MB, só uma vez)…",
       tunnelOpening: "Abrindo… Pode levar um minuto.",
       tunnelOpen: "Aberto",

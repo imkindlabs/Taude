@@ -180,10 +180,20 @@ def _thread(thread_id: str) -> dict:
     return thread
 
 
+def _note_place(device_id: str) -> Optional[str]:
+    """Where the device finds a note with this computer's address when it is no longer where it was."""
+    from core.linked_devices import note
+    from storage import linked_devices_db as devices
+
+    key = devices.key_of(device_id) if link.saved()["away"] else None
+    return note.place(key) if key else None
+
+
 def _me(device: dict) -> dict:
     return {
         "device": {"id": device["id"], "name": device["name"], "level": device["level"]},
         **link.told_to_device(),
+        "note": _note_place(device["id"]),
         "model": turns.running_model(),
     }
 

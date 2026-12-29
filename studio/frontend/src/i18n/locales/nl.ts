@@ -10765,7 +10765,7 @@ export const nl = {
       openHere: "Open op deze wifi",
       away: "Van huis weg",
       awayDescription: "Bereik deze computer overal vandaan. Het loopt via een Cloudflare-tunnel, die niet kan lezen wat wordt verstuurd.",
-      awayAddress: "Hij krijgt een nieuw adres telkens als Bleep start. Een apparaat leert het als het op deze wifi verbindt, dus laat Bleep open terwijl je weg bent.",
+      awayAddress: "Het adres verandert als Bleep opnieuw start. Een apparaat dat één keer verbinding maakte terwijl dit aan staat, vindt het nieuwe vanzelf, in een versleutelde notitie op openbare servers (pkarr.org). Laat deze computer aan en wakker.",
       tunnelFetching: "Het tunnelprogramma wordt gedownload (ongeveer 55 MB, maar één keer)…",
       tunnelOpening: "Openen… Dit kan een minuut duren.",
       tunnelOpen: "Open",

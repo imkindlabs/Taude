@@ -10402,7 +10402,7 @@ export const fr = {
       openHere: "Ouvert sur ce Wi-Fi",
       away: "Hors de la maison",
       awayDescription: "Accédez à cet ordinateur de partout. Cela passe par un tunnel Cloudflare, qui ne peut pas lire ce qui est envoyé.",
-      awayAddress: "Il reçoit une nouvelle adresse à chaque démarrage de Bleep. Un appareil l'apprend en se connectant sur ce Wi-Fi : laissez donc Bleep ouvert quand vous sortez.",
+      awayAddress: "Son adresse change quand Bleep redémarre. Un appareil qui s'est connecté une fois avec cette option activée trouve la nouvelle tout seul, dans une note chiffrée sur des serveurs publics (pkarr.org). Laissez cet ordinateur allumé et actif.",
       tunnelFetching: "Téléchargement du programme de tunnel (environ 55 Mo, une seule fois)…",
       tunnelOpening: "Ouverture… Cela peut prendre une minute.",
       tunnelOpen: "Ouvert",

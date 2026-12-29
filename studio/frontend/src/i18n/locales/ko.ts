@@ -10233,7 +10233,7 @@ export const ko = {
       openHere: "이 Wi-Fi에서 열림",
       away: "집 밖에서",
       awayDescription: "어디서든 이 컴퓨터에 연결하세요. Cloudflare 터널을 거치며, 보낸 내용을 읽을 수 없습니다.",
-      awayAddress: "Bleep을 시작할 때마다 새 주소를 받습니다. 기기는 이 Wi-Fi에서 연결할 때 주소를 알게 되므로 외출 중에는 Bleep을 열어 두세요.",
+      awayAddress: "Bleep을 다시 시작하면 주소가 바뀝니다. 이 옵션이 켜진 동안 한 번 연결한 기기는 공개 서버(pkarr.org)의 암호화된 메모에서 새 주소를 스스로 찾습니다. 이 컴퓨터를 켜 두고 절전 모드로 들어가지 않게 하세요.",
       tunnelFetching: "터널 프로그램 다운로드 중(약 55 MB, 한 번만)…",
       tunnelOpening: "여는 중… 1분 정도 걸릴 수 있습니다.",
       tunnelOpen: "열림",

@@ -8295,7 +8295,7 @@ export const en = {
       openHere: "Open on this Wi-Fi",
       away: "Away from home",
       awayDescription: "Reach this computer from anywhere. It goes through a Cloudflare tunnel, which can't read what is sent.",
-      awayAddress: "It gets a new address each time Bleep starts. A device learns it when it connects on this Wi-Fi, so leave Bleep open while you are out.",
+      awayAddress: "Its address changes when Bleep restarts. A device that connected once while this is on finds the new one by itself, in a sealed note on public servers (pkarr.org). Keep this computer on and awake.",
       tunnelFetching: "Downloading the tunnel program (about 55 MB, only once)…",
       tunnelOpening: "Opening… This can take a minute.",
       tunnelOpen: "Open",

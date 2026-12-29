@@ -10303,7 +10303,7 @@ export const zhTW = {
       openHere: "已在此 Wi-Fi 上開啟",
       away: "在外使用",
       awayDescription: "隨時隨地連到這台電腦。它透過 Cloudflare 通道傳輸，通道無法讀取傳送的內容。",
-      awayAddress: "每次啟動 Bleep 都會取得新位址。裝置在此 Wi-Fi 上連線時會得知新位址，因此外出時請保持 Bleep 開啟。",
+      awayAddress: "Bleep 重新啟動後，它的位址會改變。在此選項開啟時連線過一次的裝置，會從公用伺服器（pkarr.org）上的加密便條中自行找到新位址。請讓這部電腦保持開機且不休眠。",
       tunnelFetching: "正在下載通道程式（約 55 MB，僅一次）…",
       tunnelOpening: "正在開啟… 可能需要一分鐘。",
       tunnelOpen: "已開啟",

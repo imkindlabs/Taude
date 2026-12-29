@@ -15,7 +15,7 @@ from typing import AsyncIterator, Optional
 
 import httpx
 
-from core.linked_devices import box, pairing
+from core.linked_devices import box, note, pairing
 from core.linked_devices.gate import PATH
 from loggers import get_logger
 from storage import computers_db
@@ -27,6 +27,7 @@ _CONNECT_SECONDS = 4.0
 _HELLO_SECONDS = 8.0
 # A streamed answer can be silent for minutes while a model reads.
 _READ_SECONDS = 15 * 60.0
+_NOTE_AGAIN_SECONDS = 60.0
 
 
 class Unreachable(Exception):
@@ -183,6 +184,7 @@ class Computer:
         # What its Bleep is to this one: older, newer or same. None until it said hello.
         self.age: Optional[str] = None
         self._told_at = 0.0
+        self._noted_at = -_NOTE_AGAIN_SECONDS
         self._finding: Optional[asyncio.Task] = None
 
     async def _try(self, address: str) -> None:
@@ -226,8 +228,27 @@ class Computer:
                     continue
             raise Unreachable
         order = [a for a in dict.fromkeys([self.good, *self.addresses]) if a]
-        if not order:
-            raise Unreachable
+        address, refused = await self._first(order)
+        if address is None:
+            address, refused_too = await self._first([a for a in await self._noted() if a not in order])
+            refused = refused or refused_too
+        if address is None:
+            raise NotLinked if refused else Unreachable
+        self.good = address
+        return address
+
+    async def _noted(self) -> list[str]:
+        """It may have restarted while this one was not connected: then a note says where it is now."""
+        if time.monotonic() - self._noted_at < _NOTE_AGAIN_SECONDS:
+            return []
+        # Notes are only written by a computer that lets its devices in from anywhere.
+        if not any(address.startswith("https://") for address in self.addresses):
+            return []
+        self._noted_at = time.monotonic()
+        return await asyncio.to_thread(note.look, self.key)
+
+    async def _first(self, order: list[str]) -> tuple[Optional[str], bool]:
+        """The address that answers first, and whether somebody there did not know this computer."""
         refused = False
         # All at once: an address of another network takes seconds to say nothing.
         waiting = {asyncio.ensure_future(self._try(address)): address for address in order}
@@ -238,13 +259,12 @@ class Computer:
                     address = waiting.pop(task)
                     problem = task.exception()
                     if problem is None:
-                        self.good = address
-                        return address
+                        return address, refused
                     refused = refused or isinstance(problem, NotLinked)
         finally:
             for task in waiting:
                 task.cancel()
-        raise NotLinked if refused else Unreachable
+        return None, refused
 
     async def reach(self, *, again: bool = False) -> str:
         """An address that works. Many requests at once look for it only once."""

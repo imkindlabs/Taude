@@ -14,6 +14,7 @@ import threading
 from typing import Any, Optional
 
 from core.linked_devices.gate import PATH, DeviceGate, cut
+from core.linked_devices.note import Notes
 from core.linked_devices.tunnel import Keeper, NoTunnel
 from loggers import get_logger
 from utils.bleep_version import BLEEP_VERSION
@@ -33,6 +34,7 @@ _addresses: list[str] = []
 _wanted: list[str] = []
 _error: Optional[str] = None
 _tunnel: Optional[Keeper] = None
+_notes: Optional[Notes] = None
 _linked: list[dict] = []
 _watching: Optional[threading.Event] = None
 
@@ -203,12 +205,29 @@ def stop() -> None:
 
 def start_tunnel(app: Any) -> None:
     """Asking twice is fine. It opens on its own thread, and the first time it fetches the tunnel program."""
-    global _tunnel
+    global _tunnel, _notes
 
     with _lock:
         if _tunnel is None:
+            _notes = Notes(_note_keys, _from_anywhere)
             _tunnel = Keeper(lambda: _tunnel_port(app), PATH, _moved)
             _tunnel.start()
+
+
+def _note_keys() -> list[bytes]:
+    """The devices that look for this computer by its address. One that comes over SSH does not."""
+    from core.linked_devices import access
+    from storage import linked_devices_db as devices
+
+    keys = (devices.key_of(device["id"]) for device in devices.list_all() if device["level"] != access.ALL)
+    return [key for key in keys if key]
+
+
+def _from_anywhere() -> list[str]:
+    """The address in the tunnel first: a note has little room."""
+    with _lock:
+        far = _tunnel.url if _tunnel is not None else None
+        return [far, *(address for address in addresses() if address != far)] if far else []
 
 
 def _tunnel_port(app: Any) -> int:
@@ -229,16 +248,22 @@ def _tunnel_port(app: Any) -> int:
 
 def _moved(url: Optional[str]) -> None:
     """A device asks where this computer is whenever it opens its live line, so a new address reaches the
-    ones that are here at once. The tunnel's address is another one each time."""
+    ones that are here at once, and a note tells the others. The tunnel's address is another one each time."""
     if url:
         cut(listening = True)
+        with _lock:
+            if _notes is not None:
+                _notes.moved()
 
 
 def stop_tunnel() -> None:
-    global _tunnel
+    global _tunnel, _notes
 
     with _lock:
         tunnel, _tunnel = _tunnel, None
+        notes, _notes = _notes, None
+    if notes is not None:
+        notes.stop()
     # Not under the lock: its thread may be waiting for that to open the gate.
     if tunnel is not None:
         tunnel.stop()

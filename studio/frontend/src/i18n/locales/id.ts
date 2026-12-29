@@ -10696,7 +10696,7 @@ export const id = {
       openHere: "Terbuka di Wi-Fi ini",
       away: "Saat di luar rumah",
       awayDescription: "Jangkau komputer ini dari mana saja. Jalurnya lewat terowongan Cloudflare, yang tidak bisa membaca apa yang dikirim.",
-      awayAddress: "Alamatnya baru setiap kali Bleep dimulai. Perangkat mengetahuinya saat terhubung di Wi-Fi ini, jadi biarkan Bleep terbuka saat Anda pergi.",
+      awayAddress: "Alamatnya berubah saat Bleep dimulai ulang. Perangkat yang pernah terhubung saat ini aktif menemukan alamat baru sendiri, dalam catatan terenkripsi di server publik (pkarr.org). Biarkan komputer ini menyala dan tidak tidur.",
       tunnelFetching: "Mengunduh program terowongan (sekitar 55 MB, hanya sekali)…",
       tunnelOpening: "Membuka… Bisa memakan waktu satu menit.",
       tunnelOpen: "Terbuka",

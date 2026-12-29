@@ -10393,7 +10393,7 @@ export const de = {
       openHere: "Offen in diesem WLAN",
       away: "Von unterwegs",
       awayDescription: "Erreiche diesen Computer von überall. Es läuft über einen Cloudflare-Tunnel, der das Gesendete nicht lesen kann.",
-      awayAddress: "Er bekommt bei jedem Start von Bleep eine neue Adresse. Ein Gerät erfährt sie, wenn es sich in diesem WLAN verbindet. Lass Bleep also offen, während du unterwegs bist.",
+      awayAddress: "Seine Adresse ändert sich, wenn Bleep neu startet. Ein Gerät, das sich einmal verbunden hat, während dies an ist, findet die neue von selbst in einer versiegelten Notiz auf öffentlichen Servern (pkarr.org). Lass diesen Computer an und wach.",
       tunnelFetching: "Tunnel-Programm wird geladen (etwa 55 MB, nur einmal)…",
       tunnelOpening: "Wird geöffnet… Das kann eine Minute dauern.",
       tunnelOpen: "Offen",

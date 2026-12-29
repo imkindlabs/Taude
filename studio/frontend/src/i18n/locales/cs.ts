@@ -10710,7 +10710,7 @@ export const cs = {
       openHere: "Otevřeno v této Wi-Fi",
       away: "Mimo domov",
       awayDescription: "Dostanete se k tomuto počítači odkudkoli. Jde to přes tunel Cloudflare, který odeslaný obsah nemůže číst.",
-      awayAddress: "Při každém spuštění Bleep dostane novou adresu. Zařízení ji zjistí, když se připojí v této Wi-Fi, takže nechte Bleep otevřený, když odcházíte.",
+      awayAddress: "Jeho adresa se při restartu Bleep změní. Zařízení, které se jednou připojilo, když je tohle zapnuté, si novou najde samo v zašifrované zprávě na veřejných serverech (pkarr.org). Nechte tento počítač zapnutý a vzhůru.",
       tunnelFetching: "Stahuje se program tunelu (asi 55 MB, jen jednou)…",
       tunnelOpening: "Otevírá se… Může to trvat minutu.",
       tunnelOpen: "Otevřený",

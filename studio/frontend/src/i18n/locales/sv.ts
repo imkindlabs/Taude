@@ -10539,7 +10539,7 @@ export const sv = {
       openHere: "Öppet på det här wifit",
       away: "Utanför hemmet",
       awayDescription: "Nå den här datorn var du än är. Det går genom en Cloudflare-tunnel, som inte kan läsa det som skickas.",
-      awayAddress: "Den får en ny adress varje gång Bleep startar. En enhet lär sig den när den ansluter på det här wifit, så låt Bleep vara öppet när du är ute.",
+      awayAddress: "Adressen ändras när Bleep startar om. En enhet som har anslutit en gång medan det här är på hittar den nya själv, i ett krypterat meddelande på offentliga servrar (pkarr.org). Låt den här datorn vara på och vaken.",
       tunnelFetching: "Hämtar tunnelprogrammet (omkring 55 MB, bara en gång)…",
       tunnelOpening: "Öppnar… Det kan ta en minut.",
       tunnelOpen: "Öppen",

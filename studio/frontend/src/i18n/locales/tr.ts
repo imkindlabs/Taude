@@ -10687,7 +10687,7 @@ export const tr = {
       openHere: "Bu Wi-Fi ağında açık",
       away: "Ev dışında",
       awayDescription: "Bu bilgisayara her yerden ulaşın. Gönderileni okuyamayan bir Cloudflare tünelinden geçer.",
-      awayAddress: "Bleep her başladığında yeni bir adres alır. Bir cihaz bu Wi-Fi ağında bağlandığında adresi öğrenir; bu yüzden dışarıdayken Bleep'i açık bırakın.",
+      awayAddress: "Bleep yeniden başladığında adresi değişir. Bu açıkken bir kez bağlanmış bir cihaz, yeni adresi herkese açık sunuculardaki (pkarr.org) şifreli bir notta kendisi bulur. Bu bilgisayarı açık ve uyanık tutun.",
       tunnelFetching: "Tünel programı indiriliyor (yaklaşık 55 MB, yalnızca bir kez)…",
       tunnelOpening: "Açılıyor… Bir dakika sürebilir.",
       tunnelOpen: "Açık",

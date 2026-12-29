@@ -10750,7 +10750,7 @@ export const pl = {
       openHere: "Otwarte w tej sieci Wi-Fi",
       away: "Poza domem",
       awayDescription: "Łącz się z tym komputerem z dowolnego miejsca. Ruch przechodzi przez tunel Cloudflare, który nie może odczytać tego, co jest wysyłane.",
-      awayAddress: "Dostaje nowy adres przy każdym uruchomieniu Bleep. Urządzenie poznaje go, gdy połączy się w tej sieci Wi-Fi, więc wychodząc, zostaw Bleep otwarty.",
+      awayAddress: "Jego adres zmienia się po ponownym uruchomieniu Bleep. Urządzenie, które raz się połączyło, gdy ta opcja była włączona, samo znajdzie nowy w zaszyfrowanej notatce na publicznych serwerach (pkarr.org). Zostaw ten komputer włączony i nieuśpiony.",
       tunnelFetching: "Pobieranie programu tunelu (około 55 MB, tylko raz)…",
       tunnelOpening: "Otwieranie… To może potrwać minutę.",
       tunnelOpen: "Otwarty",

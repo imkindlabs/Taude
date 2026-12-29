@@ -160,7 +160,9 @@ stays cool, and what you start on one goes on on the other. It also works withou
 - **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
   the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
 - **Away from home** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
-  read them. The tunnel gets a new address each time it starts. We haven't tested this part with a real tunnel yet.
+  read them. The tunnel gets a new address each time it starts, so while the switch is on, your computer leaves the address
+  in a small sealed note on public servers ([pkarr](https://pkarr.org)). Only your own devices can find and open it. We
+  haven't tested this part with a real tunnel yet.
 
 To build it you need a [JDK 17](https://adoptium.net/temurin/releases/?version=17) and the
 [Android SDK](https://developer.android.com/studio), with `JAVA_HOME` and `ANDROID_HOME` pointing to them. Then, in the
