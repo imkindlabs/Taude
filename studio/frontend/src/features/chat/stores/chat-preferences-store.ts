@@ -109,8 +109,9 @@ export interface ChatPreferencesState {
   setToolVisibility: (value: DisplayVisibility) => void;
   foldToolActivityIntoThinking: boolean;
   setFoldToolActivityIntoThinking: (value: boolean) => void;
-  followUpQuestions: boolean;
-  setFollowUpQuestions: (value: boolean) => void;
+  /** Not `followUpQuestions`: that was off for everyone and is in every saved copy. */
+  asksQuestions: boolean;
+  setAsksQuestions: (value: boolean) => void;
   /** A grey guess in the empty message box after an answer. */
   suggestNextMessage: boolean;
   setSuggestNextMessage: (value: boolean) => void;
@@ -211,8 +212,8 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
       foldToolActivityIntoThinking: false,
       setFoldToolActivityIntoThinking: (foldToolActivityIntoThinking) =>
         set({ foldToolActivityIntoThinking }),
-      followUpQuestions: false,
-      setFollowUpQuestions: (followUpQuestions) => set({ followUpQuestions }),
+      asksQuestions: true,
+      setAsksQuestions: (asksQuestions) => set({ asksQuestions }),
       suggestNextMessage: true,
       setSuggestNextMessage: (suggestNextMessage) => set({ suggestNextMessage }),
       recapWhenBack: true,
@@ -286,7 +287,7 @@ export const useChatPreferencesStore = create<ChatPreferencesState>()(
           ),
           foldToolActivityIntoThinking:
             saved?.foldToolActivityIntoThinking ?? false,
-          followUpQuestions: saved?.followUpQuestions === true,
+          asksQuestions: saved?.asksQuestions !== false,
           suggestNextMessage: saved?.suggestNextMessage !== false,
           recapWhenBack: saved?.recapWhenBack !== false,
           pastedTextMinChars: normalisePastedTextMinChars(

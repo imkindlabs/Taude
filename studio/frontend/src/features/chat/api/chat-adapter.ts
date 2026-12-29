@@ -606,7 +606,7 @@ import {
 } from "../lib/partial-offload";
 
 function askUserTool(messages: Parameters<typeof userTexts>[0], interactive = true): string[] {
-  if (!interactive || !useChatPreferencesStore.getState().followUpQuestions) return [];
+  if (!interactive || !useChatPreferencesStore.getState().asksQuestions) return [];
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i]?.role !== "user") continue;
     if (askUserSkipped(messageText(messages[i].content), translate("askUser.skipMessage"))) return [];

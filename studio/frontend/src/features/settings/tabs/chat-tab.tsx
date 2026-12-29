@@ -524,11 +524,11 @@ export function ChatTab() {
   const recapWhenBack = useChatPreferencesStore((state) => state.recapWhenBack);
   const setRecapWhenBack = useChatPreferencesStore((state) => state.setRecapWhenBack);
   const setSuggestNextMessage = useChatPreferencesStore((state) => state.setSuggestNextMessage);
-  const followUpQuestions = useChatPreferencesStore(
-    (state) => state.followUpQuestions,
+  const asksQuestions = useChatPreferencesStore(
+    (state) => state.asksQuestions,
   );
-  const setFollowUpQuestions = useChatPreferencesStore(
-    (state) => state.setFollowUpQuestions,
+  const setAsksQuestions = useChatPreferencesStore(
+    (state) => state.setAsksQuestions,
   );
   const viewLevel = useChatPreferencesStore(viewLevelOf);
   // Fold cannot coexist with always expanded; the stored fold preference is kept so it comes back.
@@ -953,8 +953,8 @@ export function ChatTab() {
         >
           <Switch
             aria-label={t("settings.chat.tools.followUpQuestions")}
-            checked={followUpQuestions}
-            onCheckedChange={setFollowUpQuestions}
+            checked={asksQuestions}
+            onCheckedChange={setAsksQuestions}
           />
         </SettingsRow>
         <SettingsRow
