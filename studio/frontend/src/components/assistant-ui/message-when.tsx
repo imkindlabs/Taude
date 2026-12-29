@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import type { ReactElement } from "react";
 import { timeAgo } from "@/features/chat/lib/time-ago";
 import { useLocale, useT } from "@/i18n";
@@ -28,7 +29,7 @@ export function MessageWhen({ at, className }: { at: number; className?: string 
         className,
       )}
     >
-      {clock} <span className="opacity-75">({timeAgo(locale, at, now) || "just now"})</span>
+      {clock} <span className="opacity-75">({timeAgo(locale, at, now) || t("messageActions.justNow")})</span>
     </time>
   );
 }

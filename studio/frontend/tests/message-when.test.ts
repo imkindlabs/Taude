@@ -7,7 +7,7 @@ import { readSrc } from "./helpers/kit.ts";
 
 test("a message shows its time and, in brackets, how long ago that was", () => {
   const when = readSrc("components/assistant-ui/message-when.tsx");
-  assert.match(when, /\{clock\} <span className="opacity-75">\(\{timeAgo\(locale, at, now\) \|\| "just now"\}\)<\/span>/);
+  assert.match(when, /\{clock\} <span className="opacity-75">\(\{timeAgo\(locale, at, now\) \|\| t\("messageActions\.justNow"\)\}\)<\/span>/);
   assert.match(when, /useMinuteClock\(\)/);
 });
 
