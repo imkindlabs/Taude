@@ -261,6 +261,8 @@ private fun WebSheet(app: Hub, layer: Layer, place: Place, message: String, part
 @Composable
 fun Page(html: String, modifier: Modifier) = AndroidView({ context ->
     WebView(context).apply {
+        // Without this a page takes the window to have no height, and what is as tall as the window is gone.
+        layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
         settings.javaScriptEnabled = true
         settings.allowFileAccess = false
         settings.allowContentAccess = false
