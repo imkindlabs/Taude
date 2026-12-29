@@ -18,7 +18,7 @@ function lift(pattern: RegExp, what: string): string {
 }
 
 const body = lift(
-  /const retry = useCallback\(\(\) => \{[\s\S]*?\n  \}, \[\]\);/,
+  /const startAgain = useCallback\(\(byHand: boolean\) => \{[\s\S]*?\n  \}, \[\]\);/,
   "the retry callback",
 );
 
@@ -27,13 +27,15 @@ type Run = {
   preflights: number;
   forcedAfter: boolean;
   heldRepairAllowed: boolean;
+  statuses: string[];
 };
 
-function runRetry(status: string, forced: boolean): Run {
+function runRetry(status: string, forced: boolean, byHand = true): Run {
   const repairs: boolean[] = [];
   const forcedRepairRef = { current: forced };
   const allowHeldRuntimeRepairRef = { current: false };
   let preflights = 0;
+  const statuses: string[] = [];
   const noop = () => {};
   const scope = {
     statusRef: { current: status },
@@ -63,17 +65,19 @@ function runRetry(status: string, forced: boolean): Run {
     setExternalServerPort: noop,
     stopExternalServerPoll: noop,
     stopManagedEnvironmentWait: noop,
+    setBackendStatus: (next: string) => statuses.push(next),
   };
   const keys = Object.keys(scope);
   new Function(
     ...keys,
-    `${body.replace(/^const retry = /, "return ")}`.replace(/;\s*$/, ";"),
-  )(...keys.map((key) => (scope as Record<string, unknown>)[key]))();
+    body.replace(/^const startAgain = /, "return ").replace("(byHand: boolean)", "(byHand)"),
+  )(...keys.map((key) => (scope as Record<string, unknown>)[key]))(byHand);
   return {
     repairs,
     preflights,
     forcedAfter: forcedRepairRef.current,
     heldRepairAllowed: allowHeldRuntimeRepairRef.current,
+    statuses,
   };
 }
 
@@ -111,4 +115,18 @@ test("retry lets its preflight repair a recently repaired runtime; a forced resu
     assert.equal(run.heldRepairAllowed, true, `${status}: the hold is lifted for it`);
   }
   assert.equal(runRetry("repair-error", true).heldRepairAllowed, false);
+});
+
+test("starting again by itself never repairs what was just repaired, and leaves the error so the next one is seen", () => {
+  const run = runRetry("error", false, false);
+  assert.equal(run.preflights, 1);
+  assert.equal(run.heldRepairAllowed, false);
+  assert.deepEqual(run.statuses, ["checking"]);
+  assert.deepEqual(runRetry("error", false).statuses, []);
+});
+
+test("Retry is a start by hand, and only a plain error starts again by itself", () => {
+  assert.match(src, /const retry = useCallback\(\(\) => startAgain\(true\), \[startAgain\]\);/);
+  assert.match(src, /if \(status !== "error" \|\| authFailureRef\.current\) return;/);
+  assert.match(src, /if \(!isAppClosing\(\)\) startAgain\(false\);/);
 });

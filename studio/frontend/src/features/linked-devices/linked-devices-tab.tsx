@@ -24,10 +24,14 @@ import { ComputersSection } from "@/features/computers/computers-section";
 import { GuestAsks, useNear } from "@/features/computers/near-parts";
 import { SettingsRow } from "@/features/settings/components/settings-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { loadKeepAwake, updateKeepAwake } from "@/features/settings/api/keep-awake";
+import { loadLaunchAtLogin, updateLaunchAtLogin } from "@/features/settings/api/launch-at-login";
+import { useDesktopBooleanSetting } from "@/features/settings/hooks/use-desktop-boolean-setting";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import "@/i18n/en/surfaces";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { Tick02Icon } from "@/lib/tick-icon";
+import { isTauri } from "@/lib/api-base";
 import { cn } from "@/lib/utils";
 import {
   type Level,
@@ -325,6 +329,60 @@ function DeviceRow({
   );
 }
 
+function DesktopSwitch({ label, description, setting }: {
+  label: string;
+  description: string;
+  setting: ReturnType<typeof useDesktopBooleanSetting>;
+}) {
+  if (!setting.supported && !setting.error) return null;
+  return (
+    <SettingsRow
+      label={label}
+      description={setting.error ? <span className="text-destructive">{setting.error}</span> : description}
+    >
+      <Switch
+        aria-label={label}
+        checked={setting.value ?? false}
+        disabled={setting.value === null || setting.saving}
+        onCheckedChange={(next) => void setting.update(next)}
+      />
+    </SettingsRow>
+  );
+}
+
+/** What else it takes to reach this computer for days, with nobody in front of it. The same switches as in General. */
+function StaysReachable() {
+  const t = useT();
+  const awake = useDesktopBooleanSetting({
+    enabled: isTauri,
+    load: loadKeepAwake,
+    save: updateKeepAwake,
+    loadError: t("settings.general.power.loadError"),
+    saveError: t("settings.general.power.saveError"),
+  });
+  const atLogin = useDesktopBooleanSetting({
+    enabled: isTauri,
+    load: loadLaunchAtLogin,
+    save: updateLaunchAtLogin,
+    loadError: t("settings.general.startup.loadError"),
+    saveError: t("settings.general.startup.saveError"),
+  });
+  return (
+    <>
+      <DesktopSwitch
+        label={t("settings.general.power.keepAwake")}
+        description={t("settings.general.power.keepAwakeDescription")}
+        setting={awake}
+      />
+      <DesktopSwitch
+        label={t("settings.general.startup.launchAtLogin")}
+        description={t("settings.general.startup.launchAtLoginDescription")}
+        setting={atLogin}
+      />
+    </>
+  );
+}
+
 export function LinkedDevicesTab(): ReactElement {
   const t = useT();
   const [line, setLine] = useState<LineStatus | null>(null);
@@ -436,6 +494,7 @@ export function LinkedDevicesTab(): ReactElement {
             aria-label={t("computers.devices.away")}
           />
         </SettingsRow>
+        {on && line?.away ? <StaysReachable /> : null}
         {error ? (
           <p role="alert" className="py-1.5 text-destructive text-xs">
             {error}

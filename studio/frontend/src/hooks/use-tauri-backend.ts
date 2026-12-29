@@ -12,6 +12,7 @@ import {
 } from "react";
 import { isTauri, setApiBase } from "@/lib/api-base";
 import { BackendLogBuffer } from "./backend-log-lines";
+import { ComeBack } from "./come-back";
 import { toast } from "@/lib/toast";
 import { invalidateHardwareInfo } from "@/hooks/use-hardware-info";
 import {
@@ -671,7 +672,7 @@ export function useTauriBackend(shellReady = false) {
     }
   }
 
-  const retry = useCallback(() => {
+  const startAgain = useCallback((byHand: boolean) => {
     // Retry on a FORCED repair re-runs it: the transactional installer restores the old environment, so
     // a preflight would restart the same CPU-only backend.
     const resumeForcedRepair =
@@ -696,9 +697,23 @@ export function useTauriBackend(shellReady = false) {
       void startRepair({ forceInstaller: true });
       return;
     }
-    allowHeldRuntimeRepairRef.current = true;
+    allowHeldRuntimeRepairRef.current = byHand;
+    // Out of "error", so that failing once more is a change that is noticed.
+    if (!byHand) setBackendStatus("checking");
     checkInstallAndStart();
   }, []);
+  const retry = useCallback(() => startAgain(true), [startAgain]);
+
+  const [comeBack] = useState(() => new ComeBack());
+  useEffect(() => {
+    if (status === "running") comeBack.up(Date.now());
+    // A refused sign-in is refused again, and an error of the installer needs a person.
+    if (status !== "error" || authFailureRef.current) return;
+    const timer = window.setTimeout(() => {
+      if (!isAppClosing()) startAgain(false);
+    }, comeBack.down(Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [status, comeBack, startAgain]);
 
   const retryInstall = useCallback(async () => {
     const resume = elevationResumeRef.current;

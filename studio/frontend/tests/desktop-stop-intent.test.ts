@@ -258,7 +258,7 @@ test("every deliberate start drops the marker", async () => {
   );
 
   const retry = hook.slice(
-    hook.indexOf("const retry = useCallback"),
+    hook.indexOf("const startAgain = useCallback"),
     hook.indexOf("const retryInstall"),
   );
   assert.match(retry, /clearServerStopIntent\(\);/);
