@@ -779,6 +779,7 @@ export const id = {
     writable: "{path} (dapat ditulis)",
   },
   askUser: {
+    several: "Pilih satu atau lebih",
     label: "Pertanyaan",
     typeOwn: "Atau ketik jawaban Anda sendiri",
     skip: "Lewati",

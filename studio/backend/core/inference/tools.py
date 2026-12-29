@@ -61,6 +61,7 @@ from .browser_agent import (
 from .computer_use import execute_computer_tool, is_computer_tool
 from core.quick_html import QuickHTMLParser
 from .media_chat_tools import MEDIA_CHAT_TOOLS
+from .tool_facts import ASK_USER_MAX_QUESTIONS
 from . import file_history
 from . import self_kill_guard
 
@@ -14762,6 +14763,7 @@ ASK_USER_TOOL = {
             "Ask one essential multiple-choice question with 2 to 4 short options. "
             "Ends this turn until the user picks or types a reply. Use only when "
             "a missing decision changes the work and has no sensible default. "
+            f"For several decisions, call it up to {ASK_USER_MAX_QUESTIONS} times in the same response. "
             "Request files or pasted text in a plain reply."
         ),
         "parameters": {
@@ -14773,13 +14775,27 @@ ASK_USER_TOOL = {
                 },
                 "options": {
                     "type": "array",
-                    "items": {"type": "string"},
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "label": {"type": "string", "description": "The answer, a few words."},
+                            "description": {
+                                "type": "string",
+                                "description": "What picking it means, one short sentence.",
+                            },
+                        },
+                        "required": ["label"],
+                    },
                     "minItems": 2,
                     "maxItems": ASK_USER_MAX_OPTIONS,
                     "description": (
-                        f"2 to {ASK_USER_MAX_OPTIONS} short, distinct answers the user can "
-                        "pick from."
+                        f"2 to {ASK_USER_MAX_OPTIONS} distinct answers the user can pick from, "
+                        "the one you recommend first."
                     ),
+                },
+                "multiple": {
+                    "type": "boolean",
+                    "description": "True when the user may pick more than one.",
                 },
             },
             "required": ["question", "options"],
@@ -14896,8 +14912,9 @@ def _ask_user_result(arguments: dict) -> str:
             "asking."
         )
     listed = "; ".join(options)
+    several = " (any number of them)" if arguments.get("multiple") is True else ""
     return (
-        f"Asked the user: {question} Options: {listed}. Your "
+        f"Asked the user: {question} Options{several}: {listed}. Your "
         "response ended here; the user's answer is their next message. Continue from it."
     )
 

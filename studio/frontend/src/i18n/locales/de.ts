@@ -717,6 +717,7 @@ export const de = {
     writable: "{path} (beschreibbar)",
   },
   askUser: {
+    several: "Eine oder mehrere auswählen",
     label: "Frage",
     typeOwn: "Oder eigene Antwort eingeben",
     skip: "Überspringen",

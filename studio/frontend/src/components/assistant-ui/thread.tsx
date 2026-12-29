@@ -145,6 +145,7 @@ import { withToolConfirmation } from "@/components/assistant-ui/tool-confirmatio
 import { ToolFallback } from "@/components/assistant-ui/tool-fallback";
 import { ConnectAppToolUI } from "@/components/assistant-ui/tool-ui-connect-app";
 import { AskUserToolUI } from "@/components/assistant-ui/tool-ui-ask-user";
+import { UserWords } from "@/components/assistant-ui/user-answers";
 import { settledRound } from "@/components/assistant-ui/settled-round";
 import { useStepsFold } from "@/components/assistant-ui/steps-fold";
 import { ToolGroup } from "@/components/assistant-ui/tool-group";
@@ -10283,7 +10284,7 @@ const UserMessage: FC = () => {
               <div
                 dir="auto"
                 className="aui-user-message-content wrap-break-word [&_p]:whitespace-pre-wrap! w-fit max-w-[80%] rounded-xl bg-[#f5f5f5] px-4 py-2.5 text-[#0f1114] dark:text-foreground dark:bg-card">
-                <MessagePrimitive.Parts />
+                <UserWords />
               </div>
             ) : null}
             <UserMessageFooter>

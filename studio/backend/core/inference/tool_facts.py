@@ -28,6 +28,8 @@ _mcp_reads: set[str] = set()
 
 
 ASK_USER_TOOL_NAME = "ask_user"
+# Asked together in one response, they are one card with one answer.
+ASK_USER_MAX_QUESTIONS = 4
 
 # Results blocked until the user acts: telling the user what to do is the answer, not a stall.
 AWAITS_USER = ("[needs_user_load",)

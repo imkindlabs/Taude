@@ -778,6 +778,7 @@ export const fa = {
     writable: "{path} (قابل نوشتن)",
   },
   askUser: {
+    several: "یک یا چند گزینه را انتخاب کنید",
     label: "پرسش",
     typeOwn: "یا پاسخ خودتان را بنویسید",
     skip: "رد کردن",

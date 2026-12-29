@@ -718,6 +718,7 @@ export const ja = {
     writable: "{path} (書き込み可)",
   },
   askUser: {
+    several: "1 つ以上選んでください",
     label: "質問",
     typeOwn: "または自分で回答を入力",
     skip: "スキップ",

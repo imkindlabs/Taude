@@ -780,6 +780,7 @@ export const vi = {
     writable: "{path} (ghi được)",
   },
   askUser: {
+    several: "Chọn một hoặc nhiều mục",
     label: "Câu hỏi",
     typeOwn: "Hoặc nhập câu trả lời của bạn",
     skip: "Bỏ qua",

@@ -717,6 +717,7 @@ export const ru = {
     writable: "{path} (запись)",
   },
   askUser: {
+    several: "Выберите один или несколько вариантов",
     label: "Вопрос",
     typeOwn: "Или введите свой ответ",
     skip: "Пропустить",

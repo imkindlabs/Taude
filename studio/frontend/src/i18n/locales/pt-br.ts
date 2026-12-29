@@ -717,6 +717,7 @@ export const ptBR = {
     writable: "{path} (gravável)",
   },
   askUser: {
+    several: "Escolha uma ou mais",
     label: "Pergunta",
     typeOwn: "Ou digite sua própria resposta",
     skip: "Pular",

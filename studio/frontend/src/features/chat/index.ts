@@ -796,9 +796,14 @@ export { readLastLocalModelLoad } from "./utils/last-local-model-load";
 export { decideAutoRead } from "./utils/auto-read-aloud";
 export { wantsDownloadManagerStaging } from "./utils/model-download-staging";
 export {
-  askUserChosen,
+  type AskUserAnswer,
+  type AskUserChoice,
+  askUserAnswers,
+  askUserChoices,
   askUserDrafts,
-  askUserOptions,
+  askUserJoined,
+  askUserPicked,
+  askUserReply,
   askUserShown,
   awaitsUserAnswer,
   markAskUserLiteralReply,

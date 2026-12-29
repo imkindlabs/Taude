@@ -783,6 +783,7 @@ export const nl = {
     writable: "{path} (schrijfbaar)",
   },
   askUser: {
+    several: "Kies een of meer",
     label: "Vraag",
     typeOwn: "Of typ je eigen antwoord",
     skip: "Overslaan",

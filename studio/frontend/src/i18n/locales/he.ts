@@ -737,6 +737,7 @@ export const he = {
     writable: "{path} (ניתן לכתיבה)",
   },
   askUser: {
+    several: "אפשר לבחור תשובה אחת או יותר",
     label: "שאלה",
     typeOwn: "או הקלידו תשובה משלכם",
     skip: "דלג",

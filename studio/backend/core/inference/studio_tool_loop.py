@@ -198,7 +198,7 @@ _TOOL_SKIPPED = {
     "The model was asked to make it again.",
 }
 
-_ASK_USER_SKIPPED = "Unsloth did not show this question because one was already asked."
+_ASK_USER_SKIPPED = "Unsloth did not show this question because enough were already asked."
 
 # Verbatim from the local loops: the last pass answers instead of asking for more.
 _BUDGET_EXHAUSTED_NUDGE = (
@@ -2186,7 +2186,7 @@ async def _stream_with_studio_tools(
                     result = (
                         _ASK_USER_SKIPPED
                         if decision.tool_name == ASK_USER_TOOL_NAME
-                        and decision.action == "render_html_repeat"
+                        and decision.action == "awaiting_answer"
                         else _TOOL_SKIPPED.get(decision.action, "Unsloth did not run this call.")
                     ),
                     provenance = decision.provenance,

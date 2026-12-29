@@ -6,8 +6,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  askUserAnswers,
+  askUserChoices,
   askUserChosen,
+  askUserJoined,
   askUserOptions,
+  askUserPicked,
+  askUserReply,
   askUserShown,
   askUserSkipped,
   awaitsUserAnswer,
@@ -35,6 +40,41 @@ test("options are normalized like the backend does", () => {
   ]);
   assert.deepEqual(askUserOptions(7), []);
   assert.deepEqual(askUserOptions(undefined), []);
+});
+
+test("an option may say what picking it means", () => {
+  assert.deepEqual(
+    askUserChoices([
+      { label: "Here", description: " On this\n computer " },
+      { label: "Cloud", description: 7 },
+      "Later",
+    ]),
+    [{ label: "Here", description: "On this computer" }, { label: "Cloud" }, { label: "Later" }],
+  );
+});
+
+test("a question that takes several marks each of them, beside words of the user's own", () => {
+  const options = ["Red", "Red, dark", "Blue"];
+  assert.deepEqual(askUserPicked(options, askUserJoined(["Red", "Blue"]), true), [0, 2]);
+  assert.deepEqual(askUserPicked(options, "Red, dark", true), [1]);
+  assert.deepEqual(askUserPicked(options, askUserJoined(["Blue", "and gold"]), true), [2]);
+  assert.deepEqual(askUserPicked(options, "Red, Blue", false), []);
+  assert.deepEqual(askUserPicked(options, "Reddish", true), []);
+  assert.deepEqual(askUserPicked(options, null, true), []);
+});
+
+test("one answer is sent alone, several under their questions, and only those read as answers", () => {
+  assert.equal(askUserReply([{ question: "Which?", answer: "Red" }]), "Red");
+  const answers = [
+    { question: "Which\ncolour?", answer: "Red, Blue" },
+    { question: "Where?", answer: "Here" },
+  ];
+  const sent = askUserReply(answers);
+  assert.equal(sent, "Which colour?\n\u2192 Red, Blue\n\nWhere?\n\u2192 Here");
+  assert.deepEqual(askUserAnswers(sent), [{ question: "Which colour?", answer: "Red, Blue" }, answers[1]]);
+  assert.equal(askUserAnswers("Red"), null);
+  assert.equal(askUserAnswers("Do this\n\nand that"), null);
+  assert.equal(askUserAnswers(`${sent}\n\nand hurry`), null);
 });
 
 test("long options are kept whole", () => {
@@ -100,7 +140,7 @@ test("only interactive chats can opt into follow-up questions", () => {
   );
   assert.match(
     adapter,
-    /!interactive \|\| !useChatPreferencesStore\.getState\(\)\.followUpQuestions/,
+    /!interactive \|\| !useChatPreferencesStore\.getState\(\)\.asksQuestions/,
   );
   assert.doesNotMatch(adapter, /^\s+ASK_USER_TOOL_NAME,$/m);
 });
@@ -115,7 +155,7 @@ test("only a question that was shown takes an answer", () => {
   );
   assert.match(
     card,
-    /const answerable =\s+!isRunning &&\s+askUserShown\(result\) &&/,
+    /const shown = parts\.every\(\(part\) => askUserShown\(part\.result\)\);\s+const answerable =\s+shown &&\s+isLast &&/,
   );
   assert.match(card, /thread\.composer\.dictation != null/);
   assert.match(card, /!threadRunning &&\s+!dictating &&/);

@@ -115,28 +115,41 @@ def test_it_never_asks_for_approval():
     assert not tools_mod.is_potentially_unsafe_tool_call("ask_user", QUESTION)
 
 
-def test_the_controller_ends_the_turn_once_and_refuses_a_second_question():
+def _asks(controller, call_id, question):
+    return controller.prepare_call(
+        {"id": call_id, "function": {"name": "ask_user", "arguments": json.dumps(question)}}
+    )
+
+
+def test_a_response_may_ask_four_questions_and_nothing_else_runs_after_the_first():
     controller = ToolLoopController(tools = [ASK_USER_TOOL])
     controller.begin_batch()
-    first = controller.prepare_call(
-        {"id": "a", "function": {"name": "ask_user", "arguments": json.dumps(QUESTION)}}
-    )
+    first = _asks(controller, "a", QUESTION)
     assert first.should_execute
     assert not controller.asked_user
     controller.record_result(first, tools_mod._ask_user_result(QUESTION))
     assert controller.asked_user
 
-    second = controller.prepare_call(
-        {
-            "id": "b",
-            "function": {
-                "name": "ask_user",
-                "arguments": json.dumps({"question": "Another?", "options": ["X", "Y"]}),
-            },
-        }
-    )
-    assert not second.should_execute
-    assert "ask_user already asked" in controller.record_noop(second).result
+    assert _asks(controller, "again", QUESTION).action == "duplicate"
+    for number in range(2, 5):
+        question = {"question": f"Number {number}?", "options": ["X", "Y"]}
+        decision = _asks(controller, str(number), question)
+        assert decision.should_execute
+        controller.record_result(decision, tools_mod._ask_user_result(question))
+    fifth = _asks(controller, "e", {"question": "Number 5?", "options": ["X", "Y"]})
+    assert fifth.action == "awaiting_answer"
+    assert "waiting for the user's answer" in controller.record_noop(fifth).result
+
+
+def test_choices_may_say_what_picking_them_means():
+    question = {
+        "question": "Where should it run?",
+        "options": [{"label": "Here", "description": "On this computer"}, {"label": "Cloud"}],
+    }
+    shown = tools_mod._ask_user_result(question)
+    assert shown.startswith("Asked the user: Where should it run? Options: Here; Cloud. ")
+    several = tools_mod._ask_user_result({**question, "multiple": True})
+    assert "Options (any number of them): Here; Cloud. " in several
 
 
 def test_a_failed_question_does_not_end_the_turn():

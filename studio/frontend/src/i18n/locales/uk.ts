@@ -780,6 +780,7 @@ export const uk = {
     writable: "{path} (запис)",
   },
   askUser: {
+    several: "Виберіть один або кілька варіантів",
     label: "Питання",
     typeOwn: "Або введіть власну відповідь",
     skip: "Пропустити",

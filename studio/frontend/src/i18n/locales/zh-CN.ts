@@ -717,6 +717,7 @@ export const zhCN = {
     writable: "{path}（可写）",
   },
   askUser: {
+    several: "可选一项或多项",
     label: "问题",
     typeOwn: "或输入你自己的回答",
     skip: "跳过",

@@ -779,6 +779,7 @@ export const cs = {
     writable: "{path} (zápis)",
   },
   askUser: {
+    several: "Vyberte jednu nebo více možností",
     label: "Otázka",
     typeOwn: "Nebo napište vlastní odpověď",
     skip: "Přeskočit",

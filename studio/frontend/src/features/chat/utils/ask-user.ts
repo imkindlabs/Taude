@@ -10,7 +10,19 @@ const LIST_MARKER = /^\s*(?:[-*•]|\d+[.)]|[A-Da-d][.)])\s+/;
 const LONE_SURROGATE =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
-export function askUserOptions(raw: unknown): string[] {
+export interface AskUserChoice {
+  label: string;
+  /** What picking it means. */
+  description?: string;
+}
+
+const tidy = (text: string) =>
+  text.replace(LONE_SURROGATE, "\uFFFD").split(/\s+/).filter(Boolean).join(" ");
+
+export const askUserOptions = (raw: unknown): string[] =>
+  askUserChoices(raw).map(({ label }) => label);
+
+export function askUserChoices(raw: unknown): AskUserChoice[] {
   let value = raw;
   if (typeof value === "string") {
     const text = value.trim();
@@ -21,24 +33,21 @@ export function askUserOptions(raw: unknown): string[] {
     }
   }
   if (!Array.isArray(value)) return [];
-  const options: string[] = [];
+  const options: AskUserChoice[] = [];
   const seen = new Set<string>();
   for (let item of value) {
+    let description = "";
     if (item && typeof item === "object") {
       const entry = item as Record<string, unknown>;
       item = entry.label || entry.text || entry.value || "";
+      if (typeof entry.description === "string") description = tidy(entry.description);
     }
     if (typeof item !== "string" && typeof item !== "number") continue;
-    const option = String(item)
-      .replace(LONE_SURROGATE, "\uFFFD")
-      .replace(LIST_MARKER, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .join(" ");
-    const key = option.toLocaleLowerCase();
-    if (option && !seen.has(key)) {
+    const label = tidy(String(item).replace(LIST_MARKER, ""));
+    const key = label.toLocaleLowerCase();
+    if (label && !seen.has(key)) {
       seen.add(key);
-      options.push(option);
+      options.push(description ? { label, description } : { label });
     }
   }
   return options.slice(0, MAX_OPTIONS);
@@ -83,6 +92,49 @@ export function askUserChosen(
     const old = Array.from(option).slice(0, OLD_ANSWER_CHARS).join("").trimEnd();
     return [option, old].some((text) => text.toLocaleLowerCase() === said);
   });
+}
+
+/** Every option an answer names: those of a question that takes several stand side by side in it. */
+export function askUserPicked(options: string[], answer: string | null, multiple: boolean): number[] {
+  const one = askUserChosen(options, answer);
+  if (one >= 0) return [one];
+  if (!multiple || !answer) return [];
+  let rest = tidy(answer);
+  return options.flatMap((option, index) => {
+    if (rest !== option && !rest.startsWith(`${option}${BETWEEN}`)) return [];
+    rest = rest.slice(option.length + BETWEEN.length);
+    return [index];
+  });
+}
+
+const BETWEEN = ", ";
+const ANSWER = "\u2192 ";
+
+export const askUserJoined = (picked: readonly string[]): string => picked.join(BETWEEN);
+
+export interface AskUserAnswer {
+  question: string;
+  answer: string;
+}
+
+/** The message a card sends: one answer stands alone, several each under their question. */
+export function askUserReply(answers: readonly AskUserAnswer[]): string {
+  const [only] = answers;
+  if (only && answers.length === 1) return only.answer;
+  return answers.map(({ question, answer }) => `${tidy(question)}\n${ANSWER}${tidy(answer)}`).join("\n\n");
+}
+
+/** The answers of a message that a card with several questions sent, or null for any other. */
+export function askUserAnswers(text: string): AskUserAnswer[] | null {
+  const blocks = text.trim().split("\n\n");
+  if (blocks.length < 2) return null;
+  const answers = blocks.map((block) => {
+    const [question, answer, ...more] = block.split("\n");
+    return question && answer?.startsWith(ANSWER) && more.length === 0
+      ? { question, answer: answer.slice(ANSWER.length) }
+      : null;
+  });
+  return answers.every((answer) => answer !== null) ? answers : null;
 }
 
 export function askUserSkipped(

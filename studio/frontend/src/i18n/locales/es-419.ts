@@ -783,6 +783,7 @@ export const es419 = {
     writable: "{path} (con escritura)",
   },
   askUser: {
+    several: "Elige una o más",
     label: "Pregunta",
     typeOwn: "O escribe tu propia respuesta",
     skip: "Omitir",

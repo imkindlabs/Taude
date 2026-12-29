@@ -782,6 +782,7 @@ export const pl = {
     writable: "{path} (zapis)",
   },
   askUser: {
+    several: "Wybierz jedną lub więcej opcji",
     label: "Pytanie",
     typeOwn: "Lub wpisz własną odpowiedź",
     skip: "Pomiń",

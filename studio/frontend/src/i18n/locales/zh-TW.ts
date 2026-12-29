@@ -751,6 +751,7 @@ export const zhTW = {
     writable: "{path}（可寫入）",
   },
   askUser: {
+    several: "可選一項或多項",
     label: "問題",
     typeOwn: "或輸入你自己的回答",
     skip: "略過",

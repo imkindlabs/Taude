@@ -779,6 +779,7 @@ export const tr = {
     writable: "{path} (yazılabilir)",
   },
   askUser: {
+    several: "Bir veya daha fazlasını seçin",
     label: "Soru",
     typeOwn: "Ya da kendi yanıtınızı yazın",
     skip: "Atla",

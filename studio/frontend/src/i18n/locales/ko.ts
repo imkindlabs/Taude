@@ -717,6 +717,7 @@ export const ko = {
     writable: "{path} (쓰기 가능)",
   },
   askUser: {
+    several: "하나 이상 선택하세요",
     label: "질문",
     typeOwn: "또는 직접 답변 입력",
     skip: "건너뛰기",

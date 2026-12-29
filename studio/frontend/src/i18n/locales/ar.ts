@@ -717,6 +717,7 @@ export const ar = {
     writable: "{path} (قابل للكتابة)",
   },
   askUser: {
+    several: "اختر إجابة واحدة أو أكثر",
     label: "سؤال",
     typeOwn: "أو اكتب إجابتك الخاصة",
     skip: "تخطي",

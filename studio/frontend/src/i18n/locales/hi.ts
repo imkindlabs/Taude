@@ -717,6 +717,7 @@ export const hi = {
     writable: "{path} (लिखने योग्य)",
   },
   askUser: {
+    several: "एक या अधिक चुनें",
     label: "प्रश्न",
     typeOwn: "या अपना उत्तर लिखें",
     skip: "छोड़ें",

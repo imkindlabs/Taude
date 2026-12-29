@@ -714,6 +714,7 @@ export const it = {
     writable: "{path} (scrivibile)",
   },
   askUser: {
+    several: "Scegli una o più opzioni",
     label: "Domanda",
     typeOwn: "Oppure scrivi la tua risposta",
     skip: "Salta",

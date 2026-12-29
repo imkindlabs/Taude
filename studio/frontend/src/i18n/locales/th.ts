@@ -753,6 +753,7 @@ export const th = {
     writable: "{path} (เขียนได้)",
   },
   askUser: {
+    several: "เลือกได้หนึ่งข้อขึ้นไป",
     label: "คำถาม",
     typeOwn: "หรือพิมพ์คำตอบของคุณเอง",
     skip: "ข้าม",

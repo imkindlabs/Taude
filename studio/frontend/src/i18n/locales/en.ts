@@ -714,6 +714,7 @@ export const en = {
     writable: "{path} (writable)",
   },
   askUser: {
+    several: "Pick one or more",
     label: "Question",
     typeOwn: "Or type your own answer",
     skip: "Skip",

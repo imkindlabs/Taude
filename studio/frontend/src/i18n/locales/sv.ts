@@ -743,6 +743,7 @@ export const sv = {
     writable: "{path} (skrivbar)",
   },
   askUser: {
+    several: "Välj ett eller flera",
     label: "Fråga",
     typeOwn: "Eller skriv ditt eget svar",
     skip: "Hoppa över",
