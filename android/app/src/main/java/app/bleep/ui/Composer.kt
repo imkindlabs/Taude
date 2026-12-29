@@ -439,7 +439,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         !mayWrite -> "This phone may only look"
         ears.on -> if (ears.warming) "Listening. The first words take a moment" else "Listening"
         ask != null -> "Or say what to do instead"
-        working -> if (settings.sendAtOnce) "Say something else" else "Queue a message"
+        working -> if (settings.sendAtOnce) "Send directly" else "Queue a message"
         open -> "Reply"
         // With very large letters the model's name leaves room for one word.
         place.tab == Tabs.CODE -> if (density.fontScale > 1.35f) "Start" else "Start a session"
@@ -519,7 +519,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                         Box(
                             Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
                                 enabled = ready, role = Role.Button,
-                                onLongClickLabel = if (settings.sendAtOnce) "Let it wait" else "Stop and send now",
+                                onLongClickLabel = if (settings.sendAtOnce) "Queue" else "Send directly",
                                 onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
                             ) {
                                 if (ears.on) ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) }; send() } else send()

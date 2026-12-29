@@ -97,7 +97,7 @@ fun SettingsPage(app: Hub, page: String) {
                         Line(PAGES.getValue("tabs"), detail = if (computer != null) "Which ones, and in what order" else "Which one opens first", icon = Icons.Tabs, onClick = { open("tabs") })
                         Line(settingsTitle(app, "you").orEmpty(), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
                         Line(PAGES.getValue("web"), detail = "Who searches, and in which chats", icon = Icons.Globe, onClick = { open("web") })
-                        Line(PAGES.getValue("chats"), detail = "Sending while the model works, speaking", icon = Icons.Text, onClick = { open("chats") })
+                        Line(PAGES.getValue("chats"), detail = "Queue or send directly, reading aloud", icon = Icons.Text, onClick = { open("chats") })
                     }
                     Group {
                         Line(PAGES.getValue("tell"), detail = "When something is done or needs you", icon = Icons.Bell, onClick = { open("tell") })
@@ -209,8 +209,11 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     val context = LocalContext.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val linked = remote != null
-    Group(title = "A message while the model works") {
-        Several("What Send does", listOf(false to "Let it wait", true to "Stop and send"), settings.sendAtOnce, "Hold Send for the other one, just this once.") { value -> app.set { it.copy(sendAtOnce = value) } }
+    Group(title = "When the model is still answering") {
+        Several(
+            "Send a message", listOf(false to "Queue", true to "Send directly"), settings.sendAtOnce,
+            (if (settings.sendAtOnce) "The answer stops and your message goes first." else "Your message waits until the answer is finished.") + " Hold Send to do the other one once.",
+        ) { value -> app.set { it.copy(sendAtOnce = value) } }
     }
     if (linked) Group(title = "Going back to an earlier message") {
         Several("Files changed since", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind stands under your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }

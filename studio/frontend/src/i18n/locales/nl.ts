@@ -975,15 +975,12 @@ export const nl = {
       "Enter verstuurt een prompt van één regel. Zodra de prompt meer dan één regel heeft, voegt Enter een nieuwe regel toe en verstuurt {mod} + Enter.",
     sendAlwaysDescription:
       "{mod} + Enter verstuurt. Enter voegt een nieuwe regel toe.",
-    followUp: "Gedrag bij vervolgberichten",
-    followUpDescription:
-      "Wat er gebeurt als je iets verstuurt tijdens een antwoord. Druk op {shortcut} om eenmalig het omgekeerde te doen.",
+    followUp: "Als het model nog antwoordt",
+    followUpDescription: "In de wachtrij: je bericht wacht tot het antwoord klaar is. Direct versturen: het antwoord stopt en jouw bericht gaat voor. {shortcut} doet één keer het andere.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} in een prompt met meerdere regels)",
-    queue: "Wachtrij",
-    steer: "Bijsturen",
-    steerDescription:
-      "Bijsturen stopt het huidige antwoord en verstuurt je vervolgbericht als volgende.",
+    queue: "In de wachtrij",
+    steer: "Direct versturen",
     settings: "Instellingen voor invoerveld",
     preview: "Opgemaakt voorbeeld",
   },
@@ -1021,11 +1018,11 @@ export const nl = {
     editLabel: "Prompt {position} in wachtrij bewerken",
     cancel: "Annuleren",
     save: "Opslaan",
-    turnOffQueueing: "Wachtrij uitschakelen",
-    turnOnQueueing: "Wachtrij inschakelen",
+    turnOffQueueing: "Altijd direct versturen",
+    turnOnQueueing: "Altijd in de wachtrij",
     resume: "Wachtrij hervatten",
     queueButton: "Bericht in wachtrij zetten",
-    steerButton: "Antwoord bijsturen",
+    steerButton: "Direct versturen",
     sendTooltip: "Bericht versturen ({shortcut})",
     sendLabel: "Bericht versturen",
     followUpTooltip: "{action} ({send}) · {opposite} voor het omgekeerde",
@@ -2599,7 +2596,7 @@ export const nl = {
           description: "Stuur het concept in een aftakking van deze chat",
         },
         steerMessage: {
-          label: "Antwoord bijsturen",
+          label: "Direct versturen",
           description:
             "Het huidige antwoord stoppen en het concept als volgende versturen",
         },
@@ -8529,8 +8526,8 @@ export const nl = {
   },
   chatComposer: {
     working: {
-      add: "Aan de wachtrij toevoegen",
-      sendNow: "Meteen versturen",
+      add: "In de wachtrij",
+      sendNow: "Direct versturen",
       queueFirst: "{send} voor de wachtrij, {opposite} om nu te versturen",
       sendFirst: "{send} om nu te versturen, {opposite} voor de wachtrij",
     },

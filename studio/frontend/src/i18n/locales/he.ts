@@ -917,14 +917,11 @@ export const he = {
     sendMultilineDescription:
       "Enter שולח הנחיה בת שורה אחת. כשיש בה יותר משורה אחת, Enter מוסיף שורה חדשה ו-{mod} + Enter שולח.",
     sendAlwaysDescription: "{mod} + Enter שולח. Enter מוסיף שורה חדשה.",
-    followUp: "התנהגות המשך",
-    followUpDescription:
-      "מה קורה כשאתה שולח במהלך תשובה. לחץ על {shortcut} כדי לעשות את ההפך פעם אחת.",
+    followUp: "כשהמודל עדיין עונה",
+    followUpDescription: "הוספה לתור: ההודעה שלכם מחכה עד שהתשובה מסתיימת. שליחה ישירה: התשובה נעצרת וההודעה שלכם ראשונה. {shortcut} עושה את האפשרות השנייה פעם אחת.",
     followUpMultilineShortcut: "{shortcut} ({multiline} בהנחיה מרובת שורות)",
-    queue: "תור",
-    steer: "הכוונה",
-    steerDescription:
-      "הכוונה עוצרת את התשובה הנוכחית ושולחת את הודעת ההמשך שלך מיד אחריה.",
+    queue: "הוספה לתור",
+    steer: "שליחה ישירה",
     settings: "הגדרות עורך ההודעות",
     preview: "תצוגה מקדימה מעוצבת",
   },
@@ -960,11 +957,11 @@ export const he = {
     editLabel: "ערוך הנחיה בתור {position}",
     cancel: "ביטול",
     save: "שמירה",
-    turnOffQueueing: "כבה את התור",
-    turnOnQueueing: "הפעל את התור",
+    turnOffQueueing: "תמיד לשלוח ישירות",
+    turnOnQueueing: "תמיד להוסיף לתור",
     resume: "המשך את התור",
     queueButton: "הוסף הודעה לתור",
-    steerButton: "הכוון את התשובה",
+    steerButton: "שליחה ישירה",
     sendTooltip: "שלח הודעה ({shortcut})",
     sendLabel: "שלח הודעה",
     followUpTooltip: "{action} ({send}) · {opposite} לפעולה ההפוכה",
@@ -2489,7 +2486,7 @@ export const he = {
           description: "שליחת הטיוטה בפיצול של הצ'אט הזה",
         },
         steerMessage: {
-          label: "הכוונת התשובה",
+          label: "שליחה ישירה",
           description: "עצור את התשובה הנוכחית ושלח את הטיוטה מיד אחריה",
         },
         stopGeneration: {
@@ -8159,7 +8156,7 @@ export const he = {
   chatComposer: {
     working: {
       add: "הוספה לתור",
-      sendNow: "שליחה מיד",
+      sendNow: "שליחה ישירה",
       queueFirst: "{send} להוספה לתור, {opposite} לשליחה עכשיו",
       sendFirst: "{send} לשליחה עכשיו, {opposite} להוספה לתור",
     },

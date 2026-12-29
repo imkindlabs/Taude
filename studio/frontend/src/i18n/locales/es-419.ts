@@ -973,15 +973,12 @@ export const es419 = {
     sendMultilineDescription:
       "Enter envía un mensaje de una línea. Cuando tiene más de una línea, Enter agrega una línea nueva y {mod} + Enter envía.",
     sendAlwaysDescription: "{mod} + Enter envía. Enter agrega una línea nueva.",
-    followUp: "Mensajes de seguimiento",
-    followUpDescription:
-      "Qué ocurre cuando envías durante una respuesta. Presiona {shortcut} para hacer lo contrario una vez.",
+    followUp: "Cuando el modelo todavía responde",
+    followUpDescription: "Poner en cola: tu mensaje espera a que termine la respuesta. Enviar directo: la respuesta se detiene y tu mensaje va primero. {shortcut} usa la otra opción una vez.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} en un mensaje de varias líneas)",
     queue: "Poner en cola",
-    steer: "Redirigir",
-    steerDescription:
-      "Redirigir detiene la respuesta actual y envía tu mensaje de seguimiento a continuación.",
+    steer: "Enviar directo",
     settings: "Configuración del redactor",
     preview: "Vista previa con formato",
   },
@@ -1018,11 +1015,11 @@ export const es419 = {
     editLabel: "Editar el mensaje en cola {position}",
     cancel: "Cancelar",
     save: "Guardar",
-    turnOffQueueing: "Desactivar la cola",
-    turnOnQueueing: "Activar la cola",
+    turnOffQueueing: "Enviar siempre directo",
+    turnOnQueueing: "Poner siempre en cola",
     resume: "Reanudar la cola",
     queueButton: "Poner el mensaje en cola",
-    steerButton: "Redirigir la respuesta",
+    steerButton: "Enviar directo",
     sendTooltip: "Enviar mensaje ({shortcut})",
     sendLabel: "Enviar mensaje",
     followUpTooltip: "{action} ({send}) · {opposite} para lo contrario",
@@ -2594,7 +2591,7 @@ export const es419 = {
           description: "Enviar el borrador en una bifurcación de este chat",
         },
         steerMessage: {
-          label: "Redirigir la respuesta",
+          label: "Enviar directo",
           description:
             "Detener la respuesta actual y enviar el borrador a continuación",
         },
@@ -8565,8 +8562,8 @@ export const es419 = {
   },
   chatComposer: {
     working: {
-      add: "Agregar a la cola",
-      sendNow: "Enviar enseguida",
+      add: "Poner en cola",
+      sendNow: "Enviar directo",
       queueFirst: "{send} para poner en cola, {opposite} para enviar ya",
       sendFirst: "{send} para enviar ya, {opposite} para poner en cola",
     },

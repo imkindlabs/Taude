@@ -974,15 +974,12 @@ export const pl = {
     sendMultilineDescription:
       "Enter wysyła prompt jednowierszowy. Gdy prompt ma więcej niż jeden wiersz, Enter dodaje nowy wiersz, a {mod} + Enter wysyła.",
     sendAlwaysDescription: "{mod} + Enter wysyła. Enter dodaje nowy wiersz.",
-    followUp: "Zachowanie kolejnych wiadomości",
-    followUpDescription:
-      "Co się dzieje, gdy wysyłasz wiadomość w trakcie odpowiedzi. Naciśnij {shortcut}, aby jednorazowo zrobić odwrotnie.",
+    followUp: "Gdy model jeszcze odpowiada",
+    followUpDescription: "Do kolejki: wiadomość czeka, aż odpowiedź się skończy. Wyślij od razu: odpowiedź się zatrzymuje, a twoja wiadomość idzie pierwsza. {shortcut} jednorazowo robi to drugie.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} w prompcie wielowierszowym)",
-    queue: "Kolejka",
-    steer: "Przekierowanie",
-    steerDescription:
-      "Przekierowanie zatrzymuje bieżącą odpowiedź i wysyła Twoją kolejną wiadomość jako następną.",
+    queue: "Do kolejki",
+    steer: "Wyślij od razu",
     settings: "Ustawienia pola wiadomości",
     preview: "Sformatowany podgląd",
   },
@@ -1018,11 +1015,11 @@ export const pl = {
     editLabel: "Edytuj prompt z kolejki {position}",
     cancel: "Anuluj",
     save: "Zapisz",
-    turnOffQueueing: "Wyłącz kolejkowanie",
-    turnOnQueueing: "Włącz kolejkowanie",
+    turnOffQueueing: "Zawsze wysyłaj od razu",
+    turnOnQueueing: "Zawsze dodawaj do kolejki",
     resume: "Wznów kolejkę",
     queueButton: "Dodaj wiadomość do kolejki",
-    steerButton: "Przekieruj odpowiedź",
+    steerButton: "Wyślij od razu",
     sendTooltip: "Wyślij wiadomość ({shortcut})",
     sendLabel: "Wyślij wiadomość",
     followUpTooltip: "{action} ({send}) · {opposite}, aby zrobić odwrotnie",
@@ -2594,7 +2591,7 @@ export const pl = {
           description: "Wyślij szkic w rozgałęzieniu tego czatu",
         },
         steerMessage: {
-          label: "Przekieruj odpowiedź",
+          label: "Wyślij od razu",
           description:
             "Zatrzymaj bieżącą odpowiedź i wyślij wersję roboczą jako następną",
         },
@@ -8525,7 +8522,7 @@ export const pl = {
   },
   chatComposer: {
     working: {
-      add: "Dodaj do kolejki",
+      add: "Do kolejki",
       sendNow: "Wyślij od razu",
       queueFirst: "{send}, aby dodać do kolejki, {opposite}, aby wysłać teraz",
       sendFirst: "{send}, aby wysłać teraz, {opposite}, aby dodać do kolejki",

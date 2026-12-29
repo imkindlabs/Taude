@@ -931,13 +931,11 @@ export const th = {
     sendMultilineDescription:
       "Enter จะส่งพรอมต์บรรทัดเดียว เมื่อพรอมต์มีมากกว่าหนึ่งบรรทัด Enter จะขึ้นบรรทัดใหม่ และ {mod} + Enter จะส่ง",
     sendAlwaysDescription: "{mod} + Enter เพื่อส่ง Enter เพื่อขึ้นบรรทัดใหม่",
-    followUp: "ลักษณะการส่งข้อความต่อเนื่อง",
-    followUpDescription:
-      "สิ่งที่เกิดขึ้นเมื่อคุณส่งข้อความระหว่างที่มีการตอบกลับ กด {shortcut} เพื่อทำในทางตรงข้ามหนึ่งครั้ง",
+    followUp: "เมื่อโมเดลยังตอบอยู่",
+    followUpDescription: "เข้าคิว: ข้อความของคุณรอจนกว่าคำตอบจะเสร็จ ส่งทันที: คำตอบหยุดและข้อความของคุณไปก่อน {shortcut} จะใช้อีกแบบหนึ่งครั้ง",
     followUpMultilineShortcut: "{shortcut} ({multiline} ในพรอมต์หลายบรรทัด)",
     queue: "เข้าคิว",
-    steer: "แทรก",
-    steerDescription: "แทรกจะหยุดคำตอบปัจจุบันและส่งข้อความต่อเนื่องของคุณเป็นลำดับถัดไป",
+    steer: "ส่งทันที",
     settings: "การตั้งค่าช่องเขียนข้อความ",
     preview: "ตัวอย่างแบบจัดรูปแบบ",
   },
@@ -973,11 +971,11 @@ export const th = {
     editLabel: "แก้ไขพรอมต์ในคิว {position}",
     cancel: "ยกเลิก",
     save: "บันทึก",
-    turnOffQueueing: "ปิดการเข้าคิว",
-    turnOnQueueing: "เปิดการเข้าคิว",
+    turnOffQueueing: "ส่งทันทีเสมอ",
+    turnOnQueueing: "เข้าคิวเสมอ",
     resume: "ดำเนินการคิวต่อ",
     queueButton: "นำข้อความเข้าคิว",
-    steerButton: "แทรกคำตอบ",
+    steerButton: "ส่งทันที",
     sendTooltip: "ส่งข้อความ ({shortcut})",
     sendLabel: "ส่งข้อความ",
     followUpTooltip: "{action} ({send}) · {opposite} สำหรับทางตรงข้าม",
@@ -2507,7 +2505,7 @@ export const th = {
           description: "ส่งฉบับร่างในแชตที่แยกออกมา",
         },
         steerMessage: {
-          label: "แทรกคำตอบ",
+          label: "ส่งทันที",
           description: "หยุดคำตอบปัจจุบันและส่งฉบับร่างเป็นลำดับถัดไป",
         },
         stopGeneration: {
@@ -8188,7 +8186,7 @@ export const th = {
   },
   chatComposer: {
     working: {
-      add: "เพิ่มลงในคิว",
+      add: "เข้าคิว",
       sendNow: "ส่งทันที",
       queueFirst: "{send} เพื่อเข้าคิว, {opposite} เพื่อส่งตอนนี้",
       sendFirst: "{send} เพื่อส่งตอนนี้, {opposite} เพื่อเข้าคิว",

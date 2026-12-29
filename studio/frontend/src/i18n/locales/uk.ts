@@ -974,15 +974,12 @@ export const uk = {
     sendMultilineDescription:
       "Enter надсилає однорядковий запит. Коли рядків більше одного, Enter додає новий рядок, а {mod} + Enter надсилає.",
     sendAlwaysDescription: "{mod} + Enter надсилає. Enter додає новий рядок.",
-    followUp: "Поведінка наступних повідомлень",
-    followUpDescription:
-      "Що відбувається, коли ви надсилаєте повідомлення під час відповіді. Натисніть {shortcut}, щоб один раз зробити навпаки.",
+    followUp: "Коли модель ще відповідає",
+    followUpDescription: "До черги: повідомлення чекає, доки відповідь не закінчиться. Надіслати одразу: відповідь зупиняється, і ваше повідомлення йде першим. {shortcut} один раз робить навпаки.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} у багаторядковому запиті)",
-    queue: "Додати в чергу",
-    steer: "Скерувати",
-    steerDescription:
-      "«Скерувати» зупиняє поточну відповідь і надсилає ваше наступне повідомлення.",
+    queue: "До черги",
+    steer: "Надіслати одразу",
     settings: "Налаштування поля введення",
     preview: "Відформатований попередній перегляд",
   },
@@ -1018,11 +1015,11 @@ export const uk = {
     editLabel: "Редагувати запит у черзі {position}",
     cancel: "Скасувати",
     save: "Зберегти",
-    turnOffQueueing: "Вимкнути чергу",
-    turnOnQueueing: "Увімкнути чергу",
+    turnOffQueueing: "Завжди надсилати одразу",
+    turnOnQueueing: "Завжди додавати до черги",
     resume: "Відновити чергу",
     queueButton: "Додати повідомлення в чергу",
-    steerButton: "Скерувати відповідь",
+    steerButton: "Надіслати одразу",
     sendTooltip: "Надіслати повідомлення ({shortcut})",
     sendLabel: "Надіслати повідомлення",
     followUpTooltip: "{action} ({send}) · {opposite}, щоб зробити навпаки",
@@ -2588,7 +2585,7 @@ export const uk = {
           description: "Надіслати чернетку у відгалуженні цього чату",
         },
         steerMessage: {
-          label: "Скерувати відповідь",
+          label: "Надіслати одразу",
           description:
             "Зупинити поточну відповідь і надіслати чернетку наступною",
         },
@@ -8515,7 +8512,7 @@ export const uk = {
   },
   chatComposer: {
     working: {
-      add: "Додати до черги",
+      add: "До черги",
       sendNow: "Надіслати одразу",
       queueFirst: "{send}: до черги, {opposite}: надіслати зараз",
       sendFirst: "{send}: надіслати зараз, {opposite}: до черги",

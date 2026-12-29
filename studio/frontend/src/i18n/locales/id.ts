@@ -969,14 +969,11 @@ export const id = {
       "Enter mengirim prompt satu baris. Setelah prompt lebih dari satu baris, Enter menambahkan baris baru dan {mod} + Enter mengirim.",
     sendAlwaysDescription:
       "{mod} + Enter untuk mengirim. Enter menambahkan baris baru.",
-    followUp: "Perilaku pesan lanjutan",
-    followUpDescription:
-      "Apa yang terjadi saat Anda mengirim selama respons berlangsung. Tekan {shortcut} untuk melakukan kebalikannya sekali.",
+    followUp: "Saat model masih menjawab",
+    followUpDescription: "Antrekan: pesan Anda menunggu sampai jawaban selesai. Kirim langsung: jawaban berhenti dan pesan Anda didahulukan. {shortcut} memakai pilihan yang lain satu kali.",
     followUpMultilineShortcut: "{shortcut} ({multiline} di prompt multibaris)",
     queue: "Antrekan",
-    steer: "Arahkan",
-    steerDescription:
-      "Arahkan menghentikan respons saat ini dan mengirim pesan lanjutan Anda berikutnya.",
+    steer: "Kirim langsung",
     settings: "Pengaturan kolom pesan",
     preview: "Pratinjau berformat",
   },
@@ -1012,11 +1009,11 @@ export const id = {
     editLabel: "Edit prompt dalam antrean {position}",
     cancel: "Batal",
     save: "Simpan",
-    turnOffQueueing: "Nonaktifkan antrean",
-    turnOnQueueing: "Aktifkan antrean",
+    turnOffQueueing: "Selalu kirim langsung",
+    turnOnQueueing: "Selalu antrekan",
     resume: "Lanjutkan antrean",
     queueButton: "Antrekan pesan",
-    steerButton: "Arahkan respons",
+    steerButton: "Kirim langsung",
     sendTooltip: "Kirim pesan ({shortcut})",
     sendLabel: "Kirim pesan",
     followUpTooltip: "{action} ({send}) · {opposite} untuk kebalikannya",
@@ -2580,7 +2577,7 @@ export const id = {
           description: "Kirim draf di cabang dari obrolan ini",
         },
         steerMessage: {
-          label: "Arahkan respons",
+          label: "Kirim langsung",
           description: "Hentikan respons saat ini dan kirim draf berikutnya",
         },
         stopGeneration: {
@@ -8471,7 +8468,7 @@ export const id = {
   },
   chatComposer: {
     working: {
-      add: "Tambahkan ke antrean",
+      add: "Antrekan",
       sendNow: "Kirim langsung",
       queueFirst: "{send} untuk mengantre, {opposite} untuk kirim sekarang",
       sendFirst: "{send} untuk kirim sekarang, {opposite} untuk mengantre",

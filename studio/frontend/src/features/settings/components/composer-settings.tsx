@@ -102,7 +102,6 @@ export function ComposerSettings({ embedded = false }: { embedded?: boolean }) {
             description={t("composerSettings.followUpDescription", {
               shortcut: oppositeShortcut,
             })}
-            hint={t("composerSettings.steerDescription")}
           >
             <div
               className="hub-tab-toggle inline-flex h-8 items-center rounded-md"

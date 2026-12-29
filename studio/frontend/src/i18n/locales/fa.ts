@@ -966,14 +966,11 @@ export const fa = {
       "Enter پرامپت یک‌خطی را ارسال می‌کند. وقتی پرامپت بیش از یک خط داشته باشد، Enter خط جدید اضافه می‌کند و {mod} + Enter ارسال می‌کند.",
     sendAlwaysDescription:
       "{mod} + Enter ارسال می‌کند. Enter خط جدید اضافه می‌کند.",
-    followUp: "رفتار پیگیری",
-    followUpDescription:
-      "اتفاقی که هنگام ارسال در حین یک پاسخ می‌افتد. برای انجام کار برعکس برای یک بار، {shortcut} را فشار دهید.",
+    followUp: "وقتی مدل هنوز در حال پاسخ دادن است",
+    followUpDescription: "رفتن در صف: پیام شما تا پایان پاسخ منتظر می‌ماند. فرستادن مستقیم: پاسخ متوقف می‌شود و پیام شما اول می‌رود. {shortcut} یک بار گزینهٔ دیگر را به کار می‌برد.",
     followUpMultilineShortcut: "{shortcut} ({multiline} در پرامپت چندخطی)",
-    queue: "صف",
-    steer: "هدایت",
-    steerDescription:
-      "«هدایت» پاسخ فعلی را متوقف می‌کند و پیام پیگیری شما را بلافاصله پس از آن ارسال می‌کند.",
+    queue: "رفتن در صف",
+    steer: "فرستادن مستقیم",
     settings: "تنظیمات کادر نوشتن",
     preview: "پیش‌نمایش قالب‌بندی‌شده",
   },
@@ -1009,11 +1006,11 @@ export const fa = {
     editLabel: "ویرایش پرامپت در صف {position}",
     cancel: "لغو",
     save: "ذخیره",
-    turnOffQueueing: "خاموش کردن صف‌بندی",
-    turnOnQueueing: "روشن کردن صف‌بندی",
+    turnOffQueueing: "همیشه مستقیم فرستاده شود",
+    turnOnQueueing: "همیشه در صف برود",
     resume: "ازسرگیری صف",
     queueButton: "افزودن پیام به صف",
-    steerButton: "هدایت پاسخ",
+    steerButton: "فرستادن مستقیم",
     sendTooltip: "ارسال پیام ({shortcut})",
     sendLabel: "ارسال پیام",
     followUpTooltip: "{action} ({send}) · {opposite} برای حالت برعکس",
@@ -2569,7 +2566,7 @@ export const fa = {
           description: "فرستادن پیش‌نویس در انشعابی از این گفت‌وگو",
         },
         steerMessage: {
-          label: "هدایت پاسخ",
+          label: "فرستادن مستقیم",
           description: "توقف پاسخ فعلی و ارسال پیش‌نویس در نوبت بعد",
         },
         stopGeneration: {
@@ -8441,8 +8438,8 @@ export const fa = {
   },
   chatComposer: {
     working: {
-      add: "افزودن به صف",
-      sendNow: "فرستادن فوری",
+      add: "رفتن در صف",
+      sendNow: "فرستادن مستقیم",
       queueFirst: "{send} برای صف، {opposite} برای فرستادن فوری",
       sendFirst: "{send} برای فرستادن فوری، {opposite} برای صف",
     },

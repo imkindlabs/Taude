@@ -968,15 +968,12 @@ export const vi = {
     sendMultilineDescription:
       "Enter gửi lời nhắc một dòng. Khi lời nhắc có nhiều hơn một dòng, Enter sẽ xuống dòng và {mod} + Enter sẽ gửi.",
     sendAlwaysDescription: "{mod} + Enter để gửi. Enter để xuống dòng.",
-    followUp: "Hành vi tin nhắn tiếp theo",
-    followUpDescription:
-      "Điều xảy ra khi bạn gửi trong lúc đang có phản hồi. Nhấn {shortcut} để làm ngược lại một lần.",
+    followUp: "Khi mô hình vẫn đang trả lời",
+    followUpDescription: "Xếp hàng: tin nhắn của bạn đợi đến khi câu trả lời xong. Gửi trực tiếp: câu trả lời dừng lại và tin nhắn của bạn đi trước. {shortcut} dùng cách còn lại một lần.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} trong lời nhắc nhiều dòng)",
     queue: "Xếp hàng",
-    steer: "Điều hướng",
-    steerDescription:
-      "Điều hướng sẽ dừng phản hồi hiện tại và gửi tin nhắn tiếp theo của bạn ngay sau đó.",
+    steer: "Gửi trực tiếp",
     settings: "Cài đặt khung soạn thảo",
     preview: "Bản xem trước có định dạng",
   },
@@ -1012,11 +1009,11 @@ export const vi = {
     editLabel: "Chỉnh sửa lời nhắc trong hàng đợi {position}",
     cancel: "Hủy",
     save: "Lưu",
-    turnOffQueueing: "Tắt xếp hàng",
-    turnOnQueueing: "Bật xếp hàng",
+    turnOffQueueing: "Luôn gửi trực tiếp",
+    turnOnQueueing: "Luôn xếp hàng",
     resume: "Tiếp tục hàng đợi",
     queueButton: "Đưa tin nhắn vào hàng đợi",
-    steerButton: "Điều hướng phản hồi",
+    steerButton: "Gửi trực tiếp",
     sendTooltip: "Gửi tin nhắn ({shortcut})",
     sendLabel: "Gửi tin nhắn",
     followUpTooltip: "{action} ({send}) · {opposite} để làm ngược lại",
@@ -2584,7 +2581,7 @@ export const vi = {
           description: "Gửi bản nháp trong một nhánh của cuộc trò chuyện này",
         },
         steerMessage: {
-          label: "Điều hướng phản hồi",
+          label: "Gửi trực tiếp",
           description: "Dừng phản hồi hiện tại và gửi bản nháp tiếp theo",
         },
         stopGeneration: {
@@ -8468,8 +8465,8 @@ export const vi = {
   },
   chatComposer: {
     working: {
-      add: "Thêm vào hàng đợi",
-      sendNow: "Gửi ngay",
+      add: "Xếp hàng",
+      sendNow: "Gửi trực tiếp",
       queueFirst: "{send} để xếp hàng, {opposite} để gửi ngay",
       sendFirst: "{send} để gửi ngay, {opposite} để xếp hàng",
     },

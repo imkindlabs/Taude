@@ -966,14 +966,11 @@ export const tr = {
     sendMultilineDescription:
       "Enter tek satırlık istemi gönderir. İstem birden fazla satır olduğunda Enter yeni satır ekler, {mod} + Enter gönderir.",
     sendAlwaysDescription: "{mod} + Enter gönderir. Enter yeni satır ekler.",
-    followUp: "Devam mesajı davranışı",
-    followUpDescription:
-      "Yanıt sırasında gönderdiğinizde ne olacağı. Bir kereliğine tersini yapmak için {shortcut} tuşlarına basın.",
+    followUp: "Model hâlâ yanıt verirken",
+    followUpDescription: "Sıraya al: Mesajınız yanıt bitene kadar bekler. Doğrudan gönder: Yanıt durur ve mesajınız öne geçer. {shortcut} bir kez diğerini yapar.",
     followUpMultilineShortcut: "{shortcut} (çok satırlı istemde {multiline})",
     queue: "Sıraya al",
-    steer: "Yönlendir",
-    steerDescription:
-      "Yönlendir, geçerli yanıtı durdurur ve devam mesajınızı hemen ardından gönderir.",
+    steer: "Doğrudan gönder",
     settings: "Yazma alanı ayarları",
     preview: "Biçimlendirilmiş önizleme",
   },
@@ -1009,11 +1006,11 @@ export const tr = {
     editLabel: "Sıradaki istemi düzenle: {position}",
     cancel: "İptal",
     save: "Kaydet",
-    turnOffQueueing: "Sıraya almayı kapat",
-    turnOnQueueing: "Sıraya almayı aç",
+    turnOffQueueing: "Her zaman doğrudan gönder",
+    turnOnQueueing: "Her zaman sıraya al",
     resume: "Sırayı sürdür",
     queueButton: "Mesajı sıraya al",
-    steerButton: "Yanıtı yönlendir",
+    steerButton: "Doğrudan gönder",
     sendTooltip: "Mesajı gönder ({shortcut})",
     sendLabel: "Mesajı gönder",
     followUpTooltip: "{action} ({send}) · tersi için {opposite}",
@@ -2578,7 +2575,7 @@ export const tr = {
           description: "Taslağı bu sohbetin bir çatalında gönder",
         },
         steerMessage: {
-          label: "Yanıtı yönlendir",
+          label: "Doğrudan gönder",
           description:
             "Geçerli yanıtı durdurun ve taslağı sıradaki olarak gönderin",
         },
@@ -8467,8 +8464,8 @@ export const tr = {
   },
   chatComposer: {
     working: {
-      add: "Sıraya ekle",
-      sendNow: "Hemen gönder",
+      add: "Sıraya al",
+      sendNow: "Doğrudan gönder",
       queueFirst: "Sıraya eklemek için {send}, hemen göndermek için {opposite}",
       sendFirst: "Hemen göndermek için {send}, sıraya eklemek için {opposite}",
     },

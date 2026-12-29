@@ -969,15 +969,12 @@ export const cs = {
     sendMultilineDescription:
       "Enter odešle jednořádkový prompt. Jakmile má prompt více řádků, Enter přidá nový řádek a {mod} + Enter odešle.",
     sendAlwaysDescription: "{mod} + Enter odešle. Enter přidá nový řádek.",
-    followUp: "Chování navazujících zpráv",
-    followUpDescription:
-      "Co se stane, když odešlete zprávu během generování odpovědi. Stisknutím {shortcut} jednorázově provedete opak.",
+    followUp: "Když model ještě odpovídá",
+    followUpDescription: "Zařadit do fronty: zpráva počká, až bude odpověď hotová. Odeslat hned: odpověď se zastaví a vaše zpráva jde první. {shortcut} jednou použije druhou možnost.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} ve víceřádkovém promptu)",
     queue: "Zařadit do fronty",
-    steer: "Usměrnit",
-    steerDescription:
-      "Usměrnění zastaví aktuální odpověď a jako další odešle vaši navazující zprávu.",
+    steer: "Odeslat hned",
     settings: "Nastavení pole zprávy",
     preview: "Formátovaný náhled",
   },
@@ -1013,11 +1010,11 @@ export const cs = {
     editLabel: "Upravit prompt ve frontě {position}",
     cancel: "Zrušit",
     save: "Uložit",
-    turnOffQueueing: "Vypnout řazení do fronty",
-    turnOnQueueing: "Zapnout řazení do fronty",
+    turnOffQueueing: "Vždy odeslat hned",
+    turnOnQueueing: "Vždy zařadit do fronty",
     resume: "Obnovit frontu",
     queueButton: "Zařadit zprávu do fronty",
-    steerButton: "Usměrnit odpověď",
+    steerButton: "Odeslat hned",
     sendTooltip: "Odeslat zprávu ({shortcut})",
     sendLabel: "Odeslat zprávu",
     followUpTooltip: "{action} ({send}) · {opposite} pro opak",
@@ -2583,7 +2580,7 @@ export const cs = {
           description: "Poslat koncept ve větvi tohoto chatu",
         },
         steerMessage: {
-          label: "Usměrnit odpověď",
+          label: "Odeslat hned",
           description: "Zastavit aktuální odpověď a jako další odeslat koncept",
         },
         stopGeneration: {
@@ -8491,7 +8488,7 @@ export const cs = {
   },
   chatComposer: {
     working: {
-      add: "Přidat do fronty",
+      add: "Zařadit do fronty",
       sendNow: "Odeslat hned",
       queueFirst: "{send} zařadí do fronty, {opposite} odešle hned",
       sendFirst: "{send} odešle hned, {opposite} zařadí do fronty",

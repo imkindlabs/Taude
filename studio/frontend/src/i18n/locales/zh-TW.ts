@@ -926,13 +926,11 @@ export const zhTW = {
     sendMultilineDescription:
       "單行提示詞按 Enter 即傳送。超過一行後，按 Enter 會換行，按 {mod} + Enter 才傳送。",
     sendAlwaysDescription: "按 {mod} + Enter 傳送。按 Enter 換行。",
-    followUp: "後續訊息行為",
-    followUpDescription:
-      "在回應進行中傳送訊息時的處理方式。按 {shortcut} 可單次執行相反的動作。",
+    followUp: "模型還在回答時",
+    followUpDescription: "排隊：你的訊息會等到回答結束。直接傳送：停止回答，先處理你的訊息。{shortcut} 可臨時改用另一種方式一次。",
     followUpMultilineShortcut: "{shortcut}（多行提示詞中為 {multiline}）",
-    queue: "排入佇列",
-    steer: "引導",
-    steerDescription: "「引導」會停止目前的回應，並接著傳送您的後續訊息。",
+    queue: "排隊",
+    steer: "直接傳送",
     settings: "輸入框設定",
     preview: "格式化預覽",
   },
@@ -968,11 +966,11 @@ export const zhTW = {
     editLabel: "編輯佇列中的提示詞 {position}",
     cancel: "取消",
     save: "儲存",
-    turnOffQueueing: "關閉佇列",
-    turnOnQueueing: "開啟佇列",
+    turnOffQueueing: "一律直接傳送",
+    turnOnQueueing: "一律排隊",
     resume: "繼續佇列",
     queueButton: "將訊息排入佇列",
-    steerButton: "引導回應",
+    steerButton: "直接傳送",
     sendTooltip: "傳送訊息（{shortcut}）",
     sendLabel: "傳送訊息",
     followUpTooltip: "{action}（{send}）· 按 {opposite} 執行相反動作",
@@ -2492,7 +2490,7 @@ export const zhTW = {
           description: "在此聊天的分支中傳送草稿",
         },
         steerMessage: {
-          label: "引導回應",
+          label: "直接傳送",
           description: "停止目前的回應，並接著傳送草稿",
         },
         stopGeneration: {
@@ -8124,8 +8122,8 @@ export const zhTW = {
   },
   chatComposer: {
     working: {
-      add: "加入佇列",
-      sendNow: "立即傳送",
+      add: "排隊",
+      sendNow: "直接傳送",
       queueFirst: "{send} 加入佇列，{opposite} 立即傳送",
       sendFirst: "{send} 立即傳送，{opposite} 加入佇列",
     },

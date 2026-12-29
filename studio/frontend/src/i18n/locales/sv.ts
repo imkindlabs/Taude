@@ -929,15 +929,12 @@ export const sv = {
       "Enter skickar en uppmaning på en rad. När den har mer än en rad lägger Enter till en ny rad och {mod} + Enter skickar.",
     sendAlwaysDescription:
       "{mod} + Enter skickar. Enter lägger till en ny rad.",
-    followUp: "Beteende för uppföljningar",
-    followUpDescription:
-      "Vad som händer när du skickar under ett svar. Tryck på {shortcut} för att göra tvärtom en gång.",
+    followUp: "När modellen fortfarande svarar",
+    followUpDescription: "Köa: ditt meddelande väntar tills svaret är klart. Skicka direkt: svaret stoppas och ditt meddelande går först. {shortcut} gör det andra en gång.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} i en uppmaning med flera rader)",
     queue: "Köa",
-    steer: "Styr",
-    steerDescription:
-      "Styr stoppar det aktuella svaret och skickar din uppföljning härnäst.",
+    steer: "Skicka direkt",
     settings: "Inställningar för skrivfält",
     preview: "Formaterad förhandsvisning",
   },
@@ -973,11 +970,11 @@ export const sv = {
     editLabel: "Redigera köad uppmaning {position}",
     cancel: "Avbryt",
     save: "Spara",
-    turnOffQueueing: "Stäng av köning",
-    turnOnQueueing: "Aktivera köning",
+    turnOffQueueing: "Skicka alltid direkt",
+    turnOnQueueing: "Köa alltid",
     resume: "Återuppta kön",
     queueButton: "Köa meddelande",
-    steerButton: "Styr svaret",
+    steerButton: "Skicka direkt",
     sendTooltip: "Skicka meddelande ({shortcut})",
     sendLabel: "Skicka meddelande",
     followUpTooltip: "{action} ({send}) · {opposite} för motsatsen",
@@ -2525,7 +2522,7 @@ export const sv = {
           description: "Skicka utkastet i en förgrening av chatten",
         },
         steerMessage: {
-          label: "Styr svaret",
+          label: "Skicka direkt",
           description: "Stoppa det aktuella svaret och skicka utkastet härnäst",
         },
         stopGeneration: {
@@ -8312,7 +8309,7 @@ export const sv = {
   },
   chatComposer: {
     working: {
-      add: "Lägg i kön",
+      add: "Köa",
       sendNow: "Skicka direkt",
       queueFirst: "{send} för att köa, {opposite} för att skicka nu",
       sendFirst: "{send} för att skicka nu, {opposite} för att köa",
