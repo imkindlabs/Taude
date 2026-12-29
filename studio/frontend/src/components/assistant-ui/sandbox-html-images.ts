@@ -24,11 +24,12 @@ const SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
   "image/bmp": (b) => ascii(b, 0, "BM"),
   "image/avif": (b) => ascii(b, 4, "ftyp"),
 };
-const RASTER = /\.(png|jpe?g|gif|webp|bmp|avif)$/i;
+export const RASTER = /\.(png|jpe?g|gif|webp|bmp|avif)$/i;
 
-function relativeImage(src: string): string | null {
+/** Where in the page's folder an address with this ending points, or null when it leads out of it. */
+export function relativeFile(src: string, ending: RegExp): string | null {
   const path = src.trim().split(/[?#]/, 1)[0];
-  if (!RASTER.test(path)) {
+  if (!ending.test(path)) {
     return null;
   }
   try {
@@ -44,6 +45,31 @@ function relativeImage(src: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** The folder of a page, with its slash, or null for a path that may lead out of it. */
+export function pageFolder(file: string): string | null {
+  const folder = file.slice(0, file.lastIndexOf("/") + 1);
+  return folder.split("/").some((part) => part === ".." || part === ".") ? null : folder;
+}
+
+/** An image as a data: address. Null, its body unread, for anything else and what `affords` turns down. */
+export async function imageAddress(response: Response, affords: (size: number) => boolean): Promise<string | null> {
+  const mime = response.headers.get("content-type") ?? "";
+  const size = Number(response.headers.get("content-length"));
+  if (!response.ok || !Object.hasOwn(SIGNATURES, mime) || !Number.isSafeInteger(size) || !affords(size)) {
+    await response.body?.cancel();
+    return null;
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length !== size || !SIGNATURES[mime](bytes)) {
+    return null;
+  }
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return `data:${mime};base64,${btoa(binary)}`;
 }
 
 type Location = { startOffset: number; endOffset: number };
@@ -78,8 +104,9 @@ async function imageReferences(html: string) {
       continue;
     }
     const loc = node.sourceCodeLocation?.attrs?.src;
-    const path = relativeImage(
+    const path = relativeFile(
       node.attrs.find((attr) => attr.name === "src")?.value ?? "",
+      RASTER,
     );
     if (!(loc && path)) {
       continue;
@@ -108,8 +135,8 @@ export async function embedSandboxImages(
   if (!/<img[\s/]/i.test(html)) {
     return html;
   }
-  const folder = file.slice(0, file.lastIndexOf("/") + 1);
-  if (folder.split("/").some((part) => part === ".." || part === ".")) {
+  const folder = pageFolder(file);
+  if (folder === null) {
     return html;
   }
   const refs = await imageReferences(html);
@@ -134,29 +161,13 @@ export async function embedSandboxImages(
           sandboxFilePath(sessionId, `${folder}${path}`),
           { signal: stop.signal },
         );
-        const mime = response.headers.get("content-type") ?? "";
-        const size = Number(response.headers.get("content-length"));
-        const cost = size * locations.length;
-        if (
-          stop.signal.aborted ||
-          !response.ok ||
-          !Object.hasOwn(SIGNATURES, mime) ||
-          !Number.isSafeInteger(size) ||
-          cost > remaining
-        ) {
-          await response.body?.cancel();
-          continue;
-        }
-        remaining -= cost;
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        if (bytes.length !== size || !SIGNATURES[mime](bytes)) {
-          continue;
-        }
-        let binary = "";
-        for (let i = 0; i < bytes.length; i += 8192) {
-          binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-        }
-        const url = `data:${mime};base64,${btoa(binary)}`;
+        const url = await imageAddress(response, (size) => {
+          const cost = size * locations.length;
+          if (stop.signal.aborted || cost > remaining) return false;
+          remaining -= cost;
+          return true;
+        });
+        if (url === null) continue;
         for (const loc of locations) {
           patches.push({ ...loc, url });
         }

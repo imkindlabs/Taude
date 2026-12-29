@@ -153,6 +153,12 @@ export function openReactInBrowser({
   if (tabId) store.setFileView(tabId, { mode: view });
 }
 
+/** Pages open in this chat are read again after a file beside them changed. `keys` is what their keys start with. */
+export function rereadPagesInBrowser(keys: string): void {
+  const store = useBrowserStore.getState();
+  for (const tab of chatTabs(store)) if (tab.openKey?.startsWith(htmlOpenKey(keys))) store.reload(tab.id);
+}
+
 /** The view showing `key`'s HTML, or null if it is not on screen. */
 export function useShownHtmlView(key: string): FileViewMode | null {
   return useBrowserStore((state) => {

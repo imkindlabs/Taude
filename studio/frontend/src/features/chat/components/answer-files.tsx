@@ -2,9 +2,10 @@
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
 import { useMessageMemo } from "@/components/assistant-ui/use-message-memo";
-import { isPreviewableHtml } from "@/components/assistant-ui/sandbox-html-preview";
+import { isPreviewableHtml, sandboxHtmlOpenKey } from "@/components/assistant-ui/sandbox-html-preview";
 import { LineCounts } from "@/components/line-counts";
 import { Spinner } from "@/components/ui/spinner";
+import { rereadPagesInBrowser } from "@/features/browser";
 import { KIND_ICONS, fileKind } from "@/features/library";
 import { useT } from "@/i18n";
 import "@/i18n/en/surfaces";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useAui, useAuiState } from "@assistant-ui/react";
 import { PlusMinusSquare01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { rewindChatThread } from "../api/rewind-api";
 import { SandboxHtmlOpens } from "../artifacts/sandbox-html-card";
 import { useOwnFolder } from "../chat-project-scope";
@@ -48,6 +49,13 @@ function Files() {
     const status = message.status?.type;
     return status !== "running" && status !== "requires-action";
   });
+  // A page opens as soon as it is written, often before the styles and scripts it names.
+  const changes = useRef(found.length);
+  useEffect(() => {
+    if (changes.current === found.length) return;
+    changes.current = found.length;
+    if (!over) rereadPagesInBrowser(sandboxHtmlOpenKey(session, ""));
+  }, [found.length, over, session]);
   if (files.length === 0) return null;
   return (
     <>
