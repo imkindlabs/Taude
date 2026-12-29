@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
-import { keyCaps } from "@/features/settings/lib/key-caps";
+import { keyCaps } from "@/features/settings";
 import type { ReactElement } from "react";
 
 export interface SendWay {

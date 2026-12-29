@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
-import { type ShortcutId, useAnyFieldShortcutLabel } from "@/features/settings";
-import { keyCaps } from "@/features/settings/lib/key-caps";
+import { keyCaps, type ShortcutId, useAnyFieldShortcutLabel } from "@/features/settings";
 import { cn } from "@/lib/utils";
 import type { ReactElement } from "react";
 
