@@ -9865,6 +9865,20 @@ export const fr = {
       conflicted: "En conflit",
     },
     activity: {
+      starting: {
+        search: "Recherche sur le web…",
+        read: "Lecture d'une page…",
+        browse: "Ouverture d'une page…",
+        edit: "Écriture d'un fichier…",
+        terminal: "Exécution d'une commande…",
+        image: "Création d'une image…",
+        video: "Création d'une vidéo…",
+        look: "Regarde une image…",
+        docs: "Recherche dans vos documents…",
+        research: "Recherche approfondie…",
+        skill: "Rédaction d'une compétence…",
+        forget: "Oubli d'une information…",
+      },
       search: {
         done: "A recherché {subject} sur le web",
         running: "Recherche de {subject} sur le web…",

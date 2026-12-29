@@ -9696,6 +9696,20 @@ export const ko = {
       conflicted: "충돌",
     },
     activity: {
+      starting: {
+        search: "웹 검색 중…",
+        read: "페이지 읽는 중…",
+        browse: "페이지 여는 중…",
+        edit: "파일 작성 중…",
+        terminal: "명령 실행 중…",
+        image: "이미지 만드는 중…",
+        video: "동영상 만드는 중…",
+        look: "이미지 살펴보는 중…",
+        docs: "내 문서 검색 중…",
+        research: "조사 중…",
+        skill: "스킬 작성 중…",
+        forget: "기억에서 지우는 중…",
+      },
       search: {
         done: "웹에서 {subject} 검색함",
         running: "웹에서 {subject} 검색 중…",

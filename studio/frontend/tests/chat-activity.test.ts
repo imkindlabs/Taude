@@ -63,10 +63,23 @@ test("a run of calls is one line: each kind once, the lines changed and the fail
   ] };
   const steps = activity.runActivity(message, 1, 6, false);
   assert.deepEqual(steps.map(({ part }) => part), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(activity.describeRun(steps, tr), { text: "Edited x.py · Ran 2 commands · Created y.py · Looked at shot.png", failed: 1, delta: [3, 1] });
+  assert.deepEqual(activity.describeRun(steps, tr), { text: "Edited x.py · Ran pytest · Created y.py · Looked at shot.png", failed: 1, delta: [3, 1] });
   assert.deepEqual(activity.describeRun(steps.slice(1, 2), tr), { text: "pytest stopped with an error", failed: 0, delta: [0, 0] });
   const live = activity.runActivity({ ...message, parts: [tool("terminal", { command: "npm test" })] }, 0, 0, true);
   assert.equal(activity.describeRun(live, tr).text, "Running npm test…");
+  const twice = activity.runActivity({ ...message, parts: [2, 2].map((at) => message.parts[at]) }, 0, 1, false);
+  assert.deepEqual(activity.describeRun(twice, tr), { text: "Ran 2 commands", failed: 2, delta: [0, 0] });
+});
+
+test("a step says in plain words what is coming before its first detail is written", () => {
+  const says = (toolName: string, args: object, state: "running" | "done" = "running") =>
+    activity.callInWords(toolName, args, state === "done" ? "ok" : undefined, state, tr)?.line;
+  assert.equal(says("edit_file", {}), "Writing a file…");
+  assert.equal(says("edit_file", { edits: [{ old_string: "" }] }), "Writing a file…");
+  assert.equal(says("edit_file", { path: "a/x.py" }), "Editing x.py…");
+  assert.equal(says("terminal", {}), "Running a command…");
+  assert.equal(says("view_image", {}), "Looking at an image…");
+  assert.equal(says("terminal", {}, "done"), "Used terminal");
 });
 
 test("a step that finishes changes only the newest chunk of the list, so the other rows are not drawn again", () => {

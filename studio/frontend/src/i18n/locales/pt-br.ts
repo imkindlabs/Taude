@@ -9795,6 +9795,20 @@ export const ptBR = {
       conflicted: "Em conflito",
     },
     activity: {
+      starting: {
+        search: "Pesquisando na web…",
+        read: "Lendo uma página…",
+        browse: "Abrindo uma página…",
+        edit: "Escrevendo um arquivo…",
+        terminal: "Executando um comando…",
+        image: "Criando uma imagem…",
+        video: "Criando um vídeo…",
+        look: "Olhando uma imagem…",
+        docs: "Pesquisando seus documentos…",
+        research: "Pesquisando a fundo…",
+        skill: "Escrevendo uma skill…",
+        forget: "Esquecendo algo…",
+      },
       search: {
         done: "Pesquisou na web por {subject}",
         running: "Pesquisando na web por {subject}…",

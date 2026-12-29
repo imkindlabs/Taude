@@ -10253,6 +10253,20 @@ export const es419 = {
       conflicted: "En conflicto",
     },
     activity: {
+      starting: {
+        search: "Buscando en la web…",
+        read: "Leyendo una página…",
+        browse: "Abriendo una página…",
+        edit: "Escribiendo un archivo…",
+        terminal: "Ejecutando un comando…",
+        image: "Creando una imagen…",
+        video: "Creando un video…",
+        look: "Mirando una imagen…",
+        docs: "Buscando en tus documentos…",
+        research: "Investigando…",
+        skill: "Escribiendo una habilidad…",
+        forget: "Olvidando algo…",
+      },
       search: {
         done: "Busqué en la web {subject}",
         running: "Buscando en la web {subject}…",

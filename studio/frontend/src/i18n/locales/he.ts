@@ -9825,6 +9825,20 @@ export const he = {
       conflicted: "בהתנגשות",
     },
     activity: {
+      starting: {
+        search: "מחפש באינטרנט…",
+        read: "קורא דף…",
+        browse: "פותח דף…",
+        edit: "כותב קובץ…",
+        terminal: "מריץ פקודה…",
+        image: "יוצר תמונה…",
+        video: "יוצר סרטון…",
+        look: "מסתכל על תמונה…",
+        docs: "מחפש במסמכים שלך…",
+        research: "חוקר…",
+        skill: "כותב מיומנות…",
+        forget: "שוכח משהו…",
+      },
       search: {
         done: "חיפש באינטרנט את {subject}",
         running: "מחפש באינטרנט את {subject}…",

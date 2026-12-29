@@ -439,10 +439,10 @@ function failure(item: Line, tr: ActivityTranslate): string {
 function sentence(item: Line, tr: ActivityTranslate): string {
   const { kind, subject, action, state } = item;
   if (state === "failed") return failure(item, tr);
-  if (!subject && item.tool && NEEDS_SUBJECT.has(kind))
-    return tr(state === "running" ? "tool.running" : "tool.done", {
-      subject: humanToolName(item.tool),
-    });
+  if (!subject && NEEDS_SUBJECT.has(kind)) {
+    if (state === "running") return tr(`starting.${kind === "create" ? "edit" : kind}`);
+    if (item.tool) return tr("tool.done", { subject: humanToolName(item.tool) });
+  }
   if (state === "running") {
     if (kind === "python" && action === "chart") return tr("python.chart");
     return tr(`${kind}.running`, { subject });
@@ -586,8 +586,9 @@ export function describeRun(items: readonly Line[], tr: ActivityTranslate): RunI
     const first = same[0] as Line;
     // On its own it says itself what went wrong.
     if (same.length === 1) return describeActivity({ ...first, delta: undefined, files: undefined }, tr);
-    failed += same.filter((item) => item.state === "failed").length;
-    return groupHead(same, tr);
+    const worked = same.filter((item) => item.state !== "failed");
+    failed += same.length - worked.length;
+    return groupHead(worked.length > 0 ? worked : same, tr);
   });
   return { text: text.join(" · "), failed, delta };
 }

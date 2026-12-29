@@ -10211,6 +10211,20 @@ export const pl = {
       conflicted: "Konflikt",
     },
     activity: {
+      starting: {
+        search: "Wyszukiwanie w sieci…",
+        read: "Czytanie strony…",
+        browse: "Otwieranie strony…",
+        edit: "Pisanie pliku…",
+        terminal: "Uruchamianie polecenia…",
+        image: "Tworzenie obrazu…",
+        video: "Tworzenie wideo…",
+        look: "Oglądanie obrazu…",
+        docs: "Przeszukiwanie Twoich dokumentów…",
+        research: "Badanie tematu…",
+        skill: "Pisanie umiejętności…",
+        forget: "Usuwanie z pamięci…",
+      },
       search: {
         done: "Wyszukano w sieci {subject}",
         running: "Wyszukiwanie w sieci {subject}…",

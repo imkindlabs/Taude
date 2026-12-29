@@ -10148,6 +10148,20 @@ export const tr = {
       conflicted: "Çakışma var",
     },
     activity: {
+      starting: {
+        search: "Web'de aranıyor…",
+        read: "Bir sayfa okunuyor…",
+        browse: "Bir sayfa açılıyor…",
+        edit: "Dosya yazılıyor…",
+        terminal: "Komut çalıştırılıyor…",
+        image: "Görsel oluşturuluyor…",
+        video: "Video oluşturuluyor…",
+        look: "Görsel inceleniyor…",
+        docs: "Belgelerinizde aranıyor…",
+        research: "Araştırılıyor…",
+        skill: "Beceri yazılıyor…",
+        forget: "Bellekten siliniyor…",
+      },
       search: {
         done: "Web'de arandı: {subject}",
         running: "Web'de aranıyor: {subject}…",

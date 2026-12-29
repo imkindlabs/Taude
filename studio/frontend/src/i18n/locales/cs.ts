@@ -10171,6 +10171,20 @@ export const cs = {
       conflicted: "Konflikt",
     },
     activity: {
+      starting: {
+        search: "Hledám na webu…",
+        read: "Čtu stránku…",
+        browse: "Otevírám stránku…",
+        edit: "Píšu soubor…",
+        terminal: "Spouštím příkaz…",
+        image: "Vytvářím obrázek…",
+        video: "Vytvářím video…",
+        look: "Prohlížím obrázek…",
+        docs: "Hledám ve vašich dokumentech…",
+        research: "Zkoumám…",
+        skill: "Píšu dovednost…",
+        forget: "Zapomínám údaj…",
+      },
       search: {
         done: "Vyhledáno na webu: {subject}",
         running: "Hledám na webu: {subject}…",

@@ -9765,6 +9765,20 @@ export const zhTW = {
       conflicted: "有衝突",
     },
     activity: {
+      starting: {
+        search: "正在網路上搜尋…",
+        read: "正在閱讀網頁…",
+        browse: "正在開啟網頁…",
+        edit: "正在寫檔案…",
+        terminal: "正在執行命令…",
+        image: "正在產生圖片…",
+        video: "正在產生影片…",
+        look: "正在查看圖片…",
+        docs: "正在你的文件中搜尋…",
+        research: "正在研究…",
+        skill: "正在撰寫技能…",
+        forget: "正在從記憶中刪除…",
+      },
       search: {
         done: "已在網路上搜尋 {subject}",
         running: "正在網路上搜尋 {subject}…",

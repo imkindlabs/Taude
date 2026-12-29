@@ -10153,6 +10153,20 @@ export const vi = {
       conflicted: "Xung đột",
     },
     activity: {
+      starting: {
+        search: "Đang tìm kiếm trên web…",
+        read: "Đang đọc một trang…",
+        browse: "Đang mở một trang…",
+        edit: "Đang viết tệp…",
+        terminal: "Đang chạy lệnh…",
+        image: "Đang tạo hình ảnh…",
+        video: "Đang tạo video…",
+        look: "Đang xem hình ảnh…",
+        docs: "Đang tìm trong tài liệu của bạn…",
+        research: "Đang nghiên cứu…",
+        skill: "Đang viết kỹ năng…",
+        forget: "Đang quên một mục…",
+      },
       search: {
         done: "Đã tìm kiếm trên web: {subject}",
         running: "Đang tìm kiếm trên web: {subject}…",

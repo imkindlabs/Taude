@@ -9657,6 +9657,20 @@ export const ja = {
       conflicted: "競合",
     },
     activity: {
+      starting: {
+        search: "ウェブで検索中…",
+        read: "ページを読んでいます…",
+        browse: "ページを開いています…",
+        edit: "ファイルを書いています…",
+        terminal: "コマンドを実行中…",
+        image: "画像を作成中…",
+        video: "動画を作成中…",
+        look: "画像を見ています…",
+        docs: "ドキュメントを検索中…",
+        research: "リサーチ中…",
+        skill: "スキルを作成中…",
+        forget: "記憶を消しています…",
+      },
       search: {
         done: "{subject} をウェブで検索しました",
         running: "{subject} をウェブで検索中…",

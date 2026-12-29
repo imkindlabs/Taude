@@ -9856,6 +9856,20 @@ export const de = {
       conflicted: "Konflikt",
     },
     activity: {
+      starting: {
+        search: "Suche im Web…",
+        read: "Lese eine Seite…",
+        browse: "Öffne eine Seite…",
+        edit: "Schreibe eine Datei…",
+        terminal: "Führe einen Befehl aus…",
+        image: "Erstelle ein Bild…",
+        video: "Erstelle ein Video…",
+        look: "Sehe mir ein Bild an…",
+        docs: "Durchsuche deine Dokumente…",
+        research: "Recherchiere…",
+        skill: "Schreibe einen Skill…",
+        forget: "Vergesse etwas…",
+      },
       search: {
         done: "Im Web nach {subject} gesucht",
         running: "Suche im Web nach {subject}…",

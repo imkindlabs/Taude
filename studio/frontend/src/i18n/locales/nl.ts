@@ -10226,6 +10226,20 @@ export const nl = {
       conflicted: "Conflict",
     },
     activity: {
+      starting: {
+        search: "Op het web zoeken…",
+        read: "Een pagina lezen…",
+        browse: "Een pagina openen…",
+        edit: "Een bestand schrijven…",
+        terminal: "Een opdracht uitvoeren…",
+        image: "Een afbeelding maken…",
+        video: "Een video maken…",
+        look: "Een afbeelding bekijken…",
+        docs: "Je documenten doorzoeken…",
+        research: "Onderzoek doen…",
+        skill: "Een vaardigheid schrijven…",
+        forget: "Iets vergeten…",
+      },
       search: {
         done: "Op het web gezocht naar {subject}",
         running: "Op het web zoeken naar {subject}…",

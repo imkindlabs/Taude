@@ -10157,6 +10157,20 @@ export const id = {
       conflicted: "Konflik",
     },
     activity: {
+      starting: {
+        search: "Mencari di web…",
+        read: "Sedang membaca halaman…",
+        browse: "Sedang membuka halaman…",
+        edit: "Sedang menulis file…",
+        terminal: "Sedang menjalankan perintah…",
+        image: "Sedang membuat gambar…",
+        video: "Sedang membuat video…",
+        look: "Sedang melihat gambar…",
+        docs: "Mencari di dokumen Anda…",
+        research: "Sedang meriset…",
+        skill: "Sedang menulis skill…",
+        forget: "Sedang melupakan sesuatu…",
+      },
       search: {
         done: "Mencari {subject} di web",
         running: "Mencari {subject} di web…",

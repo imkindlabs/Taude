@@ -9594,6 +9594,20 @@ export const zhCN = {
       conflicted: "有冲突",
     },
     activity: {
+      starting: {
+        search: "正在网上搜索…",
+        read: "正在阅读网页…",
+        browse: "正在打开网页…",
+        edit: "正在写文件…",
+        terminal: "正在运行命令…",
+        image: "正在生成图片…",
+        video: "正在生成视频…",
+        look: "正在查看图片…",
+        docs: "正在你的文档中搜索…",
+        research: "正在研究…",
+        skill: "正在编写技能…",
+        forget: "正在从记忆中删除…",
+      },
       search: {
         done: "已在网上搜索 {subject}",
         running: "正在网上搜索 {subject}…",

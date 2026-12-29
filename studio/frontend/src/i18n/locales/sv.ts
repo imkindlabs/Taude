@@ -10000,6 +10000,20 @@ export const sv = {
       conflicted: "I konflikt",
     },
     activity: {
+      starting: {
+        search: "Söker på webben…",
+        read: "Läser en sida…",
+        browse: "Öppnar en sida…",
+        edit: "Skriver en fil…",
+        terminal: "Kör ett kommando…",
+        image: "Skapar en bild…",
+        video: "Skapar en video…",
+        look: "Tittar på en bild…",
+        docs: "Söker i dina dokument…",
+        research: "Undersöker…",
+        skill: "Skriver en färdighet…",
+        forget: "Glömmer något…",
+      },
       search: {
         done: "Sökte på webben efter {subject}",
         running: "Söker på webben efter {subject}…",

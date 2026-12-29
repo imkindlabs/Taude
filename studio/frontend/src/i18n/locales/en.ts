@@ -9620,6 +9620,21 @@ export const en = {
       conflicted: "Conflicted",
     },
     activity: {
+      // While the model is still writing what the step is about.
+      starting: {
+        search: "Searching the web…",
+        read: "Reading a page…",
+        browse: "Opening a page…",
+        edit: "Writing a file…",
+        terminal: "Running a command…",
+        image: "Making an image…",
+        video: "Making a video…",
+        look: "Looking at an image…",
+        docs: "Searching your documents…",
+        research: "Researching…",
+        skill: "Writing a skill…",
+        forget: "Forgetting something…",
+      },
       search: {
         done: "Searched the web for {subject}",
         running: "Searching the web for {subject}…",
