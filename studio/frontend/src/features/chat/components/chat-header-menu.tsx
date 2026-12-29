@@ -410,6 +410,11 @@ function ChatMenuItems({
       <Item onSelect={menu.fork} disabled={!menu.canFork} accel="F">
         {t("library.chats.menu.fork")}
       </Item>
+      {menu.item.type === "single" ? (
+        <Item onSelect={menu.copyLink} accel="L">
+          {t("linkMenu.copyLink")}
+        </Item>
+      ) : null}
       {pull && menu.project ? (
         <Item
           sign={<PullSign pull={pull} className="ms-auto size-icon" />}
@@ -434,9 +439,6 @@ function ChatMenuItems({
                 {t("settings.keyboardShortcuts.actions.copyChatAsMarkdown.label")}
                 <Shortcut id="copyChatAsMarkdown" />
               </DropdownMenuItem>
-              {menu.item.type === "single" ? (
-                <DropdownMenuItem onSelect={menu.copyLink}>{t("linkMenu.copyLink")}</DropdownMenuItem>
-              ) : null}
               <DropdownMenuItem onSelect={menu.copySessionId}>
                 {t("settings.keyboardShortcuts.actions.copySessionId.label")}
                 <Shortcut id="copySessionId" />

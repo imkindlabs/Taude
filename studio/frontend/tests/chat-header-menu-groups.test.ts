@@ -19,6 +19,7 @@ test("the chat menu holds what is used often, the rest is one step further", () 
     "<DropdownMenuSeparator",
     "shell.sections.moveTo",
     "menu.fork",
+    "menu.copyLink",
     "<PermissionSubmenu />",
     "chatMenu.others",
     "chatMenu.compact",
@@ -40,7 +41,7 @@ test("the chat menu holds what is used often, the rest is one step further", () 
 
 test("each letter in the chat menu picks one entry", () => {
   const letters = [...MENU.matchAll(/ accel="(\w+)"/g)].map((found) => found[1]);
-  assert.deepEqual(letters, ["P", "U", "R", "F", "A", "Delete"]);
+  assert.deepEqual(letters, ["P", "U", "R", "F", "L", "A", "Delete"]);
 });
 
 test("the chat menu brings no icons, except how its pull request stands", () => {
