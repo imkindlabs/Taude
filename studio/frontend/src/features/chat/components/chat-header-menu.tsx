@@ -176,7 +176,7 @@ function PermissionSubmenu() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        Permissions
+        {t("shell.permissions")}
         <span className="ms-auto truncate ps-3 text-muted-foreground">{t(active.labelKey)}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(330px*var(--ui-space-scale,1))]">

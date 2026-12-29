@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { FolderSearchIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement } from "react";
 import { BleepMascot } from "@/components/bleep-mascot";
 import { Button } from "@/components/ui/button";
 import { CloneRepository } from "@/features/github/clone-repository";
+import { useT } from "@/i18n";
 import { ProjectIcon } from "@/lib/project-icon";
 import { sortProjectsByActivity, useChatProjects } from "../hooks/use-chat-projects";
 import { isCodeProject } from "../stores/workspace-mode-store";
@@ -17,6 +19,7 @@ const RECENT_FOLDERS = 5;
 
 /** The Code side before a folder is open: nothing can run until there is one to stay inside. */
 export function CodeStart(): ReactElement {
+  const t = useT();
   const { projects } = useChatProjects();
   const canChoose = useCanChooseFolder();
   const start = useStartInProject();
@@ -34,26 +37,26 @@ export function CodeStart(): ReactElement {
     >
       <BleepMascot state="work" className="size-[calc(104px*var(--ui-space-scale,1))]" />
       <h1 className="mt-3 font-heading font-medium text-2xl tracking-[-0.02em]">
-        Open a folder to start coding
+        {t("chatComposer.codeStart.title")}
       </h1>
       <p className="mt-2 text-balance text-muted-foreground text-sm">
-        The model reads, edits and runs things inside that one folder and nowhere else.
+        {t("chatComposer.codeStart.about")}
       </p>
       {canChoose ? (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Button type="button" className="rounded-md px-5" disabled={picking} onClick={() => void change(true)}>
             <HugeiconsIcon icon={FolderSearchIcon} strokeWidth={1.9} className="size-4" />
-            Open folder
+            {t("chatComposer.codeStart.openFolder")}
           </Button>
           <CloneRepository onOpen={start} />
         </div>
       ) : (
         <p className="mt-5 text-muted-foreground text-sm">
-          Folders can only be opened by this app's owner.
+          {t("chatComposer.codeStart.ownerOnly")}
         </p>
       )}
       {recent.length > 0 ? (
-        <ul className="mt-6 flex w-full flex-col gap-0.5 text-start" aria-label="Recent folders">
+        <ul className="mt-6 flex w-full flex-col gap-0.5 text-start" aria-label={t("chatComposer.codeStart.recent")}>
           {recent.map((project) => (
             <li key={project.id}>
               <button

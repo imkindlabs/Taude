@@ -107,7 +107,7 @@ export function QuoteNote({
             event.preventDefault();
             save();
           }}
-          placeholder={listening ? "Listening…" : t("chatComposer.quotes.commentPlaceholder")}
+          placeholder={listening ? t("chatComposer.quoteNote.listening") : t("chatComposer.quotes.commentPlaceholder")}
           aria-label={t("chatComposer.quotes.commentPlaceholder")}
           className="max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-snug outline-none [field-sizing:content] placeholder:text-muted-foreground"
         />
@@ -126,7 +126,7 @@ export function QuoteNote({
         >
           <MicIcon className="size-4" />
         </button>
-        <button type="submit" aria-label="Add to your message" title="Add to your message" className={cn(BUTTON, draft.trim() && "text-foreground")}>
+        <button type="submit" aria-label={t("chatComposer.quoteNote.add")} title={t("chatComposer.quoteNote.add")} className={cn(BUTTON, draft.trim() && "text-foreground")}>
           <ArrowUpIcon className="size-4" />
         </button>
       </div>

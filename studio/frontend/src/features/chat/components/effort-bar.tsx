@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -12,6 +13,7 @@ import {
   useState,
 } from "react";
 import type { SliderLevel } from "@/components/assistant-ui/composer-model-picker/picker-model";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { type EffortStream, startEffortStream } from "./effort-stream";
 import { barPosition, nearestStop, stopAfterKey } from "./effort-stops";
@@ -35,6 +37,7 @@ export function EffortBar({
   usual?: string | null;
   help?: ReactNode;
 }): ReactElement {
+  const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<EffortStream | null>(null);
@@ -106,8 +109,8 @@ export function EffortBar({
         {help ? <span className="ms-auto flex">{help}</span> : null}
       </div>
       <div className="mt-3 flex justify-between text-ui-12p5 text-muted-foreground">
-        <span>Faster</span>
-        <span>Smarter</span>
+        <span>{t("chatComposer.effort.faster")}</span>
+        <span>{t("chatComposer.effort.smarter")}</span>
       </div>
       <div
         ref={trackRef}
@@ -159,7 +162,7 @@ export function EffortBar({
                 : { left: barPosition(usualIndex, span, count) + KNOB / 2 }
             }
           >
-            Recommended
+            {t("chatComposer.effort.recommended")}
           </span>
         </div>
       ) : null}

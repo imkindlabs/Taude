@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // eslint-disable-next-line no-restricted-imports -- The characters barrel reaches back into @/features/chat (an import cycle).
+import "@/i18n/en/surfaces";
 import { listChatProjects } from "./chat-api";
 import { isCodeProject } from "../stores/workspace-mode-store";
 import {
@@ -8153,7 +8154,7 @@ export function createOpenAIStreamAdapter(
                 throw new ChatGenerationTerminalError(
                   "failed",
                   generationRun?.error ||
-                    "Bleep restarted while this was being written.",
+                    translate("chatExtras.restarted"),
                 );
               }
               if (generationStatus === "cancelled" && !runSignal.aborted) {

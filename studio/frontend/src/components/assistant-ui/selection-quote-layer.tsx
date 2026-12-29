@@ -580,8 +580,8 @@ export const SelectionQuoteLayer: FC<{
               </button>
               <button
                 type="button"
-                aria-label="Quote and speak your reply"
-                title="Quote and speak your reply"
+                aria-label={t("chatExtras.quoteAndSpeak")}
+                title={t("chatExtras.quoteAndSpeak")}
                 className={cn(button, "w-7 justify-center px-0")}
                 onClick={() => quotePicked(true)}
               >

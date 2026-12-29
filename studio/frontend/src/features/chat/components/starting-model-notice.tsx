@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { type ReactElement, useEffect, useRef } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { useIsAccountOwner } from "@/features/auth";
+import { useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { startServer } from "../api/start-files-api";
 import { parseExternalModelId } from "../external-providers";
@@ -14,6 +16,7 @@ import { refreshStartFiles, useStartFile } from "../stores/start-files-store";
 
 /** A big model takes a while to load, so say it's on its way, or why it isn't. */
 export function StartingModelNotice(): ReactElement | null {
+  const t = useT();
   const owner = useIsAccountOwner();
   const picked = useChatRuntimeStore((s) => parseExternalModelId(s.params.checkpoint)?.providerId ?? null);
   const providerId = owner ? picked : null;
@@ -44,8 +47,8 @@ export function StartingModelNotice(): ReactElement | null {
         {state === "starting" ? <Spinner className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 whitespace-pre-line break-words">
           {state === "starting"
-            ? "Starting your model. You can write already, it answers once it's ready."
-            : (file?.detail ?? "Your model couldn't be started.")}
+            ? t("chatComposer.startingModel.starting")
+            : (file?.detail ?? t("chatComposer.startingModel.failed"))}
         </span>
       </span>
       {state === "failed" ? (
@@ -54,7 +57,7 @@ export function StartingModelNotice(): ReactElement | null {
           onClick={retry}
           className="shrink-0 cursor-pointer rounded-md bg-foreground px-3 py-1 font-medium text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Try again
+          {t("chatComposer.startingModel.again")}
         </button>
       ) : null}
     </div>

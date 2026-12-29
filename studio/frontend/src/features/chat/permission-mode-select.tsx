@@ -448,7 +448,7 @@ export function PermissionModeMenuItems({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-ui-13 leading-tight">{t("settings.general.permissions.names.full")}…</span>
             <span className="text-xs font-normal leading-snug text-muted-foreground">
-              Needs the folder lock turned off in Settings
+              {t("chatExtras.needsLockOff")}
             </span>
           </span>
         </DropdownMenuItem>

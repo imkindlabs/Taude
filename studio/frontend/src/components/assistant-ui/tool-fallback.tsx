@@ -3,6 +3,7 @@
 
 "use client";
 
+import "@/i18n/en/surfaces";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -247,13 +248,14 @@ function ToolFallbackTrigger({
   /** Keep the label to one line when open, for a label that repeats an argument the content shows in full. */
   singleLine?: boolean;
 }) {
+  const t = useT();
   const wrapWhenOpen = !singleLine;
   const statusType = status?.type ?? "complete";
   const isRunning = isToolCallRunning(status);
   const approvalOutcome = useAuiState(({ part }) => approvalOutcomeOf(part));
   const isCancelled =
     isToolCallCancelled(status) || approvalOutcome === "cancelled";
-  const label = autoMatched ? "Found tools" : toolFallbackLabel(status, approvalOutcome);
+  const label = autoMatched ? t("chatExtras.foundTools") : toolFallbackLabel(status, approvalOutcome);
   const name = toolArgText(toolName);
   const StatusIcon =
     statusType === "complete"

@@ -107,7 +107,7 @@ function harness({ owner = true, disclosure = false, grantedThread = "", scopedF
         useEmptyDraft: () => ({ empty: held.draft === "", emptyNow: () => held.draft === "" }),
       },
       "@/features/chat/side-chat-focus": { useChatShortcutClaims: () => () => true },
-      "@/features/github/call-label": { GITHUB_TOOL_NAME: "github" },
+      "@/features/github/tool-call": { GITHUB_TOOL_NAME: "github" },
       "@/features/chat": {
         useChatActive: () => true,
         useChatNavigationStore: (selector: (s: unknown) => unknown) => selector({ selectionActive: false }),
@@ -303,7 +303,7 @@ test("Always allow is its own button, with Full Access behind its chevron", asyn
   assert.deepEqual(remembered, [["project-shared:chat-a", "terminal", undefined]]);
   assert.deepEqual(h.alwaysApps, []);
   assert.equal(controls(harness({ owner: false }).render()), "Allow|Always allow|Deny");
-  assert.equal(controls(harness({ disclosure: true }).render()), "Share image once|Deny");
+  assert.equal(controls(harness({ disclosure: true }).render()), "chatExtras.shareImageOnce|Deny");
 });
 
 test("a permission level picked while Always allow is being sent wins over it", async () => {

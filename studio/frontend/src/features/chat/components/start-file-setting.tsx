@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { type ReactElement, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useIsAccountOwner } from "@/features/auth";
 import { pickNativeStartFile } from "@/features/native-intents";
+import { useT } from "@/i18n";
 import { isTauriHere } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import {
@@ -19,14 +21,15 @@ import {
 import { refreshStartFiles, useStartFile } from "../stores/start-files-store";
 
 const STATE = {
-  stopped: "Not running",
-  starting: "Starting…",
-  running: "Running",
-  failed: "Couldn't start",
+  stopped: "chatExtras.startFile.stopped",
+  starting: "chatExtras.startFile.starting",
+  running: "chatExtras.startFile.running",
+  failed: "chatExtras.startFile.failed",
 } as const;
 
 /** Which script starts the server behind this connection. Saved at once, apart from the form around it. */
 export function StartFileSetting({ providerId }: { providerId: string }): ReactElement | null {
+  const t = useT();
   const owner = useIsAccountOwner();
   const file = useStartFile(isTauriHere && owner ? providerId : null);
   const [busy, setBusy] = useState(false);
@@ -54,9 +57,9 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
     <div data-start-file="" className="flex flex-col gap-3 py-3">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <p className="text-sm font-medium">Start file</p>
+          <p className="text-sm font-medium">{t("chatExtras.startFile.title")}</p>
           <p className="text-xs leading-snug text-muted-foreground">
-            The script you use to start this model. Unsloth runs it for you, and stops it when you close the app.
+            {t("chatExtras.startFile.about")}
           </p>
           {file ? (
             <p className="truncate font-mono text-xs" title={file.path}>
@@ -66,7 +69,7 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
         </div>
         <div className="flex shrink-0 gap-2">
           <Button type="button" variant="muted" size="sm" disabled={busy} onClick={() => void choose()}>
-            {file ? "Change" : "Choose file"}
+            {t(file ? "chatExtras.startFile.change" : "chatExtras.startFile.choose")}
           </Button>
           {file ? (
             <Button
@@ -76,7 +79,7 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
               disabled={busy}
               onClick={() => void run(() => removeStartFile(providerId))}
             >
-              Remove
+              {t("browser.pages.remove")}
             </Button>
           ) : null}
         </div>
@@ -85,7 +88,7 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
         <>
           <div className="flex items-center justify-between gap-4">
             <Label htmlFor="start-file-on-open" className="text-sm">
-              Start when Unsloth opens
+              {t("chatExtras.startFile.onOpen")}
             </Label>
             <Switch
               id="start-file-on-open"
@@ -96,7 +99,7 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
           </div>
           <div className="flex items-start justify-between gap-4">
             <p role="status" className="min-w-0 text-sm">
-              {STATE[file.state]}
+              {t(STATE[file.state])}
               {file.detail ? (
                 <span className="block whitespace-pre-line break-words text-xs text-muted-foreground">
                   {file.detail}
@@ -110,7 +113,7 @@ export function StartFileSetting({ providerId }: { providerId: string }): ReactE
               disabled={busy}
               onClick={() => void run(() => (up ? stopServer(providerId) : startServer(providerId)))}
             >
-              {up ? "Stop" : "Start"}
+              {t(up ? "chatExtras.startFile.stop" : "chatExtras.startFile.start")}
             </Button>
           </div>
         </>

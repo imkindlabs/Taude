@@ -149,14 +149,14 @@ function PromptQueueHeader({
         <HeaderButton
           key="send-all"
           className="gap-1.5 text-foreground"
-          title="Send everything waiting now, as one message"
+          title={t("promptQueue.sendAllHint")}
           onClick={(event) => {
             onSendAll();
             focusComposerAfterKey(event);
           }}
         >
           <ArrowUpIcon className="size-3.5" />
-          Send all
+          {t("promptQueue.sendAll")}
         </HeaderButton>
       )}
     </div>

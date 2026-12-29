@@ -3,6 +3,7 @@
 
 "use client";
 
+import "@/i18n/en/surfaces";
 import { Button } from "@/components/ui/button";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import {
@@ -42,7 +43,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useChatActive, useChatNavigationStore } from "@/features/chat";
 import { useInDetachedChat } from "@/features/chat/runtime-provider";
 import { useChatShortcutClaims } from "@/features/chat/side-chat-focus";
-import { GITHUB_TOOL_NAME } from "@/features/github/call-label";
+import { GITHUB_TOOL_NAME } from "@/features/github/tool-call";
 import { AnswerKeys } from "./answer-keys";
 import { ANSWER_SETTLE_MS, isOnScreen } from "./answer-line";
 import { useAnswerTurn, useEmptyDraft } from "./answer-turn";
@@ -311,7 +312,7 @@ export function ToolConfirmationControls({
           disabled={pending !== null || failure === "gone"}
           onClick={() => void resolve("allow")}
         >
-          <span className="cap-centered">{disclosure ? "Share image once" : t("toolApproval.allow")}</span>
+          <span className="cap-centered">{t(disclosure ? "chatExtras.shareImageOnce" : "toolApproval.allow")}</span>
           {keyboardReady ? <AnswerKeys id="approveToolRequest" resting={!draftEmpty} /> : null}
         </Button>
         {offerAlways ? null : fullAccessMenu}

@@ -32,11 +32,6 @@ function ContextMeterSlot(): ReactElement {
   return <div ref={setSlot} data-context-meter="" className="flex shrink-0 items-center empty:hidden" />;
 }
 
-const THINKING = [
-  { value: "off", label: "Off" },
-  { value: "on", label: "On" },
-];
-
 /** How hard the model thinks. The stops are the loaded model's own. */
 export function EffortButton(): ReactElement | null {
   const t = useT();
@@ -46,11 +41,11 @@ export function EffortButton(): ReactElement | null {
 
   // A model that only switches thinking on and off gets two stops; one that can't change gets none.
   const switchOnly = reasoning.supportsReasoning && !reasoning.isEffort && !reasoning.lockedOn;
-  const levels = reasoning.isEffort ? reasoning.levels : switchOnly ? THINKING : [];
+  const levels = reasoning.isEffort ? reasoning.levels : switchOnly ? [{ value: "off", label: t("settings.general.notifications.frequency.off") }, { value: "on", label: t("settings.mcp.status.on") }] : [];
   const fixed = levels.length < 2;
   const value = reasoning.isEffort ? reasoning.value : reasoning.enabled ? "on" : "off";
   const at = Math.max(0, levels.findIndex((level) => level.value === value));
-  const label = fixed ? "Fixed" : (levels[at]?.label ?? value);
+  const label = fixed ? t("chatComposer.effort.fixed") : (levels[at]?.label ?? value);
   const top = !fixed && at === levels.length - 1;
 
   return (
@@ -60,7 +55,7 @@ export function EffortButton(): ReactElement | null {
           type="button"
           data-effort-button=""
           disabled={fixed}
-          title={fixed ? "This model always thinks the same amount" : "Effort"}
+          title={t(fixed ? "chatComposer.effort.alwaysSame" : "composerModelPicker.foot.effort")}
           className={cn(
             "inline-flex h-[calc(24px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center rounded-[7px] px-2 text-ui-13 transition-colors hover:bg-wash-8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent",
             open && "bg-wash-8 text-foreground",
@@ -94,15 +89,14 @@ export function EffortButton(): ReactElement | null {
               <TooltipTrigger asChild={true}>
                 <button
                   type="button"
-                  aria-label="What effort does"
+                  aria-label={t("chatComposer.effort.whatItDoes")}
                   className="cursor-default rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={1.75} className="size-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" align="end" className="max-w-56">
-                More effort lets the model think longer before it answers. That helps with hard
-                questions and code, and takes more time.
+                {t("chatComposer.effort.help")}
               </TooltipContent>
             </Tooltip>
           }
