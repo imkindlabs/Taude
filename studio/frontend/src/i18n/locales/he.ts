@@ -6,6 +6,7 @@ import type { en } from "./en";
 
 export const he = {
   turns: {
+    previousMessage: "ההודעה הקודמת",
     label: "סבב {number}",
     bookmarkedLabel: "סבב {number}, מסומן",
     bookmark: "סימון הסבב",

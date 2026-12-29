@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const id = {
   turns: {
+    previousMessage: "Pesan sebelumnya",
     label: "Giliran {number}",
     bookmarkedLabel: "Giliran {number}, ditandai",
     bookmark: "Tandai giliran",

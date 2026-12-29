@@ -238,6 +238,7 @@ import { markAutomaticRunStart } from "@/components/assistant-ui/automatic-run-s
 import { NewLine, NewLineKeeper } from "@/components/assistant-ui/new-line";
 import { Recap, RecapKeeper } from "@/components/assistant-ui/recap";
 import { RewoundLine } from "@/components/assistant-ui/rewound-line";
+import { PreviousMessage } from "@/components/assistant-ui/previous-message";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
@@ -2997,6 +2998,15 @@ export const Thread: FC<{
             )}
           />
           {!hideComposer && <ThreadGlassCover />}
+          <PreviousMessage
+            key={runtimeThreadId}
+            viewport={viewportEl}
+            className={
+              hideComposer
+                ? "top-3"
+                : "top-[calc(var(--studio-content-top-inset,0px)+var(--studio-chat-header-height,48px)+10px)]"
+            }
+          />
           <GeneratedImageViewportOverlay
             hideComposer={hideComposer}
             bottomOffsetPx={footerBottomPx}

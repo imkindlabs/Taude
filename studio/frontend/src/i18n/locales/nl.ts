@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const nl = {
   turns: {
+    previousMessage: "Vorig bericht",
     label: "Beurt {number}",
     bookmarkedLabel: "Beurt {number}, met bladwijzer",
     bookmark: "Bladwijzer voor beurt",

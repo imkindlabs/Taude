@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const zhTW = {
   turns: {
+    previousMessage: "上一則訊息",
     label: "第 {number} 輪",
     bookmarkedLabel: "第 {number} 輪，已加書籤",
     bookmark: "為此輪加書籤",

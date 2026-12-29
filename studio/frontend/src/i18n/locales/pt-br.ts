@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const ptBR = {
   turns: {
+    previousMessage: "Mensagem anterior",
     label: "Turno {number}",
     bookmarkedLabel: "Turno {number}, com marcador",
     bookmark: "Marcar turno",

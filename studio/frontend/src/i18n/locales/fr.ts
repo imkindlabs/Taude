@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const fr = {
   turns: {
+    previousMessage: "Message précédent",
     label: "Tour {number}",
     bookmarkedLabel: "Tour {number}, en favori",
     bookmark: "Ajouter le tour aux favoris",

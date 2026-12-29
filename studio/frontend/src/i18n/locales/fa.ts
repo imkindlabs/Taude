@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const fa = {
   turns: {
+    previousMessage: "پیام قبلی",
     label: "نوبت {number}",
     bookmarkedLabel: "نوبت {number}، نشانک‌شده",
     bookmark: "نشانک‌گذاری نوبت",

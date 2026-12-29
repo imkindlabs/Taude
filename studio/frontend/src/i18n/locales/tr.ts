@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const tr = {
   turns: {
+    previousMessage: "Önceki mesaj",
     label: "Tur {number}",
     bookmarkedLabel: "Tur {number}, yer imli",
     bookmark: "Turu yer imlerine ekle",

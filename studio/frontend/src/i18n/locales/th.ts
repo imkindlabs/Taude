@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const th = {
   turns: {
+    previousMessage: "ข้อความก่อนหน้า",
     label: "รอบที่ {number}",
     bookmarkedLabel: "รอบที่ {number} (บุ๊กมาร์กแล้ว)",
     bookmark: "บุ๊กมาร์กรอบนี้",

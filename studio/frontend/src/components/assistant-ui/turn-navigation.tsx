@@ -107,11 +107,12 @@ export const PinAnswerButton: FC = () => {
   );
 };
 
-async function jumpToMessageIn(
+export async function jumpToMessageIn(
   viewport: HTMLElement,
   messageId: string,
   detachFromBottom: () => void,
   findTarget?: FindMessageTarget,
+  room = 0,
 ): Promise<void> {
   const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
   let target = viewport.querySelector<HTMLElement>(selector);
@@ -130,7 +131,7 @@ async function jumpToMessageIn(
   if (findTarget) {
     restoreWindowedMessage(viewport, target);
   }
-  const inset = messageJumpInset(viewport, Boolean(findTarget));
+  const inset = messageJumpInset(viewport, Boolean(findTarget)) + room;
   alignTurnTop(viewport, target, JUMP_ALIGN_FRAMES, inset, findTarget);
   if (!findTarget) shineTurn(target);
 }

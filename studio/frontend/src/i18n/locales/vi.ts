@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const vi = {
   turns: {
+    previousMessage: "Tin nhắn trước",
     label: "Lượt {number}",
     bookmarkedLabel: "Lượt {number}, đã đánh dấu",
     bookmark: "Đánh dấu lượt",

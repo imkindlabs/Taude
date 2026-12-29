@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const es419 = {
   turns: {
+    previousMessage: "Mensaje anterior",
     label: "Turno {number}",
     bookmarkedLabel: "Turno {number}, con marcador",
     bookmark: "Marcar turno",

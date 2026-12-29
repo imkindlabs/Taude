@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const uk = {
   turns: {
+    previousMessage: "Попереднє повідомлення",
     label: "Хід {number}",
     bookmarkedLabel: "Хід {number}, у закладках",
     bookmark: "Додати хід у закладки",

@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const de = {
   turns: {
+    previousMessage: "Vorherige Nachricht",
     label: "Runde {number}",
     bookmarkedLabel: "Runde {number}, mit Lesezeichen",
     bookmark: "Lesezeichen für Runde setzen",

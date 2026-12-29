@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const ar = {
   turns: {
+    previousMessage: "الرسالة السابقة",
     label: "الجولة {number}",
     bookmarkedLabel: "الجولة {number}، عليها إشارة مرجعية",
     bookmark: "إضافة إشارة مرجعية للجولة",

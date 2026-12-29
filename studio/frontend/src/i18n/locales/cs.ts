@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const cs = {
   turns: {
+    previousMessage: "Předchozí zpráva",
     label: "Kolo {number}",
     bookmarkedLabel: "Kolo {number}, se záložkou",
     bookmark: "Přidat záložku ke kolu",

@@ -3,6 +3,7 @@
 
 export const sv = {
   turns: {
+    previousMessage: "Föregående meddelande",
     label: "Tur {number}",
     bookmarkedLabel: "Tur {number}, bokmärkt",
     bookmark: "Bokmärk tur",

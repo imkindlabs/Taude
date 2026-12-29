@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const hi = {
   turns: {
+    previousMessage: "पिछला संदेश",
     label: "टर्न {number}",
     bookmarkedLabel: "टर्न {number}, बुकमार्क किया गया",
     bookmark: "टर्न बुकमार्क करें",

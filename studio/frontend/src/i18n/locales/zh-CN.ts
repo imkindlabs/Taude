@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const zhCN = {
   turns: {
+    previousMessage: "上一条消息",
     label: "第 {number} 轮",
     bookmarkedLabel: "第 {number} 轮，已加书签",
     bookmark: "为此轮加书签",

@@ -7,6 +7,7 @@ import type { en } from "./en.ts";
 
 export const ja = {
   turns: {
+    previousMessage: "前のメッセージ",
     label: "ターン {number}",
     bookmarkedLabel: "ターン {number}（ブックマーク済み）",
     bookmark: "ターンをブックマーク",

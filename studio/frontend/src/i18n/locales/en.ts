@@ -3,6 +3,7 @@
 
 export const en = {
   turns: {
+    previousMessage: "Previous message",
     label: "Turn {number}",
     bookmarkedLabel: "Turn {number}, bookmarked",
     bookmark: "Bookmark turn",

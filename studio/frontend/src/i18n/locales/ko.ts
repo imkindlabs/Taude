@@ -6,6 +6,7 @@ import type { en } from "./en.ts";
 
 export const ko = {
   turns: {
+    previousMessage: "이전 메시지",
     label: "턴 {number}",
     bookmarkedLabel: "턴 {number}, 북마크됨",
     bookmark: "턴 북마크",
