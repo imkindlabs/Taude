@@ -280,12 +280,15 @@ private fun RenamePhone(layer: Layer, source: Remote, now: String, app: Hub) {
     }, enabled = name.text.isNotBlank()) { Field(name, "Name", Modifier.padding(top = 14.dp).fillMaxWidth()) }
 }
 
+/** As it says on the box: a machine of 2 GB shows a little less by itself. */
+internal fun sold(gigabytes: Double): String = if (gigabytes < 4) "%s".format((gigabytes * 2).roundToInt() / 2.0).removeSuffix(".0") else "%.0f".format(gigabytes)
+
 @Composable
 private fun Gauge(name: String, used: Double, total: Double, note: String?) = Column(Modifier.fillMaxWidth().background(look.card).padding(16.dp, 12.dp)) {
     val share = if (total > 0) (used / total).toFloat() else 0f
     Row(Modifier.padding(bottom = 8.dp)) {
         Words(name, Modifier.weight(1f), Type.small, lines = 1)
-        Words("%.1f of %.0f GB".format(used, total), style = Type.small, color = look.soft)
+        Words("%.1f of %s GB".format(used, sold(total)), style = Type.small, color = look.soft)
     }
     val shown by androidx.compose.animation.core.animateFloatAsState(share, androidx.compose.animation.core.tween(500), label = "gauge")
     Meter(shown, color = if (share > 0.95f) look.warn else look.blueFill)

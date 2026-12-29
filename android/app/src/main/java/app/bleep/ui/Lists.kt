@@ -500,7 +500,9 @@ fun AwayNote(app: Hub) {
     if (reach == Reach.REFUSED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(14.dp)) {
         Words("${computer.name} answers, but doesn't let this phone in", style = Type.label)
         val said = troubleNow()
-        Words((if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Bleep there often helps. Until then this phone asks again by itself.", Modifier.padding(top = 4.dp), Type.small, look.soft)
+        // At a cloud machine it is this app that noticed, and it says what to do.
+        val why = if (computer.berth != null && said.isNotBlank()) said else (if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Bleep there often helps. Until then this phone asks again by itself."
+        Words(why, Modifier.padding(top = 4.dp), Type.small, look.soft)
         Row(Modifier.padding(top = 8.dp)) {
             Tap("Try again") { app.nudge() }
             remote?.let { source -> Tap("Remove the link") { askUnlink(app, source) } }
