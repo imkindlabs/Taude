@@ -9,6 +9,7 @@ import { CodeSourceView } from "@/components/code-source-view";
 import { DiffView } from "@/components/diff-view";
 import { Spinner } from "@/components/ui/spinner";
 import { useBrowserStore } from "@/features/browser";
+import { githubCallLabel } from "@/features/github/call-label";
 import { KIND_ICONS as FILE_ICONS } from "@/features/library";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
@@ -56,6 +57,7 @@ import {
   type ToolDetail,
   arrangeActivity,
   chatToolActivity,
+  clip,
   chunkFromOldest,
   describeActivity,
   describeGroup,
@@ -118,16 +120,23 @@ function useActivityTranslate(): ActivityTranslate {
 }
 
 export function useRunningActivityLine(): string | null {
+  const t = useT();
   const tr = useActivityTranslate();
   const item = useToolActivityStore((state) =>
     state.items.find((entry) => entry.state === "running"),
   );
-  return item ? describeActivity(item, tr) : null;
+  return item ? describeActivity(inWords(item, t), tr) : null;
 }
 
 export function useHasToolActivity(): boolean {
   return useToolActivityStore((state) => state.items.length > 0);
 }
+
+type Translate = ReturnType<typeof useT>;
+
+/** What a GitHub call does, in the language shown now. */
+const inWords = <T extends Pick<ToolActivity, "subject" | "github">>(item: T, t: Translate): T =>
+  item.github ? { ...item, subject: clip(githubCallLabel(item.github, t)) } : item;
 
 let readPart: (messageId: string, part: number) => unknown = () => null;
 
@@ -426,14 +435,15 @@ function FinishedList({ groups, shown, tr, locale }: ChunkProps & { shown: boole
   );
 }
 
-const itemsOf = new WeakMap<ToolActivity, Item>();
+const itemsOf = new WeakMap<ToolActivity, { item: Item; t: Translate }>();
 
 // One item per call, so a row whose call did not change is not drawn again.
-function toolItem(tool: ToolActivity): Item {
-  let item = itemsOf.get(tool);
+function toolItem(tool: ToolActivity, t: Translate): Item {
+  const known = itemsOf.get(tool);
+  let item = known?.t === t || !tool.github ? known?.item : undefined;
   if (!item) {
     item = {
-      ...tool,
+      ...inWords(tool, t),
       open: () =>
         requestJumpToMessage(tool.messageId, (message) =>
           findChatOutputTarget(message, {
@@ -444,7 +454,7 @@ function toolItem(tool: ToolActivity): Item {
         ),
       detail: () => toolDetail(readPart(tool.messageId, tool.part)),
     };
-    itemsOf.set(tool, item);
+    itemsOf.set(tool, { item, t });
   }
   return item;
 }
@@ -468,7 +478,7 @@ function useActivityItems(chat: string): Item[] {
   const sideRunning = useSideChatRunning(chat);
   return useMemo(() => {
     const calls = runStatus ? withoutResearchCall(tools, runMessageId) : tools;
-    const items = calls.map(toolItem);
+    const items = calls.map((tool) => toolItem(tool, t));
     if (runId && runStatus) {
       items.push({
         id: `research:${runId}`,

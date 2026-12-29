@@ -3,7 +3,7 @@
 
 // Tool calls that stay visible whatever the fold preferences say; shared by the group and header.
 
-import { asksToConnect, GITHUB_TOOL_NAME } from "../../features/github/call-label.ts";
+import { asksToConnect, GITHUB_TOOL_NAME } from "../../features/github/tool-call.ts";
 import { MEDIA_CHAT_TOOLS, hasCreatedFiles } from "./sandbox-files.ts";
 
 export interface ToolPartLike {

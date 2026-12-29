@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { GithubIcon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   cloneRepository,
   type GitHubRepository,
@@ -24,6 +26,7 @@ import {
 
 /** "Open from GitHub": choose a repository, get a copy on this computer, start in it. */
 export function CloneRepository({ onOpen }: { onOpen: (projectId: string) => Promise<void> }): ReactElement {
+  const t = useT();
   const connected = useGitHub((state) => Boolean(state.status?.connected));
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -75,21 +78,21 @@ export function CloneRepository({ onOpen }: { onOpen: (projectId: string) => Pro
         onClick={() => (connected ? setOpen(true) : openGitHubDialog())}
       >
         <HugeiconsIcon icon={GithubIcon} strokeWidth={1.9} className="size-4" />
-        {connected ? "Open from GitHub" : "Connect GitHub"}
+        {t(connected ? "github.clone.open" : "github.connect")}
       </Button>
       <Dialog open={open} onOpenChange={(next) => !copying && setOpen(next)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Open from GitHub</DialogTitle>
-            <DialogDescription>The repository is copied into the Bleep folder in your user folder.</DialogDescription>
+            <DialogTitle>{t("github.clone.open")}</DialogTitle>
+            <DialogDescription>{t("github.clone.hint")}</DialogDescription>
           </DialogHeader>
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search your repositories"
-            aria-label="Search your repositories"
+            placeholder={t("github.clone.search")}
+            aria-label={t("github.clone.search")}
           />
-          <ul className="flex max-h-72 flex-col gap-0.5 overflow-y-auto" aria-label="Repositories">
+          <ul className="flex max-h-72 flex-col gap-0.5 overflow-y-auto" aria-label={t("github.clone.list")}>
             {found?.map((repo) => (
               <li key={repo.name}>
                 <button
@@ -100,18 +103,18 @@ export function CloneRepository({ onOpen }: { onOpen: (projectId: string) => Pro
                 >
                   <span className="shrink-0 font-medium">{repo.name}</span>
                   {repo.private ? (
-                    <HugeiconsIcon icon={SquareLock02Icon} strokeWidth={1.75} className="size-3.5 shrink-0" aria-label="Private" />
+                    <HugeiconsIcon icon={SquareLock02Icon} strokeWidth={1.75} className="size-3.5 shrink-0" aria-label={t("github.clone.private")} />
                   ) : null}
                   <span className="min-w-0 flex-1 truncate text-muted-foreground text-xs">
-                    {copying === repo.name ? "Copying…" : repo.description}
+                    {copying === repo.name ? t("github.clone.copying") : repo.description}
                   </span>
                 </button>
               </li>
             ))}
             {found?.length === 0 ? (
-              <li className="px-3 py-2 text-muted-foreground text-sm">No repositories found.</li>
+              <li className="px-3 py-2 text-muted-foreground text-sm">{t("github.clone.none")}</li>
             ) : null}
-            {found === null && !error ? <li className="px-3 py-2 text-muted-foreground text-sm">Loading…</li> : null}
+            {found === null && !error ? <li className="px-3 py-2 text-muted-foreground text-sm">{t("shell.search.loading")}</li> : null}
           </ul>
           {error ? (
             <p role="alert" className="text-destructive text-sm">

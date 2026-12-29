@@ -51,7 +51,7 @@ import { usePinnedChatsSync } from "@/features/chat/hooks/use-pinned-chats-sync"
 import { useExportRuntimeLifecycle } from "@/features/export";
 import { FIND_SCOPE_ATTRIBUTE, FindInPage } from "@/features/find-in-page";
 import { OnboardingMount } from "@/features/onboarding";
-import { GitHubDialog } from "@/features/github/github-dialog";
+import { useGitHub } from "@/features/github/github-store";
 import { usePullDialog } from "@/features/github/pull-requests";
 import { HfTokenWarningDialog } from "@/features/hf-auth";
 import { InterfaceZoom, zoomInterfaceFromMenu } from "@/features/interface-zoom";
@@ -272,6 +272,10 @@ const CreateImageDownloads = lazy(() =>
   })),
 );
 
+const GitHubDialog = lazy(() =>
+  import("@/features/github/github-dialog").then((m) => ({ default: m.GitHubDialog })),
+);
+
 const PullRequestDialog = lazy(() =>
   import("@/features/github/pull-request-dialog").then((m) => ({ default: m.PullRequestDialog })),
 );
@@ -385,12 +389,17 @@ function CredentialBootstrapGate({
     if (active && ready) return startLlamaCppAutoReload();
   }, [active, ready]);
 
+  const gitHubAsked = useGitHub((state) => state.dialogOpen);
   const pullAsked = usePullDialog((state) => state.asked !== null);
 
   return (
     <>
       <SettingsDialogMount active={active && ready} />
-      {active && ready ? <GitHubDialog /> : null}
+      {gitHubAsked && active && ready ? (
+        <Suspense fallback={null}>
+          <GitHubDialog />
+        </Suspense>
+      ) : null}
       {pullAsked && active && ready ? (
         <Suspense fallback={null}>
           <PullRequestDialog />

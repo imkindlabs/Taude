@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { githubCallLabel } from "../../github/call-label.ts";
 import { formatMcpToolName } from "../utils/mcp-tool-name.ts";
 import { lineCounts } from "./chat-edits.ts";
 import { TASK_LIST_TOOL } from "./task-list.ts";
@@ -42,6 +41,8 @@ export type ToolActivity = {
   action?: string;
   files?: string[];
   delta?: [number, number];
+  /** A GitHub call, put into words where it is shown, in the language of that moment. */
+  github?: Args;
   state: ActivityState;
 };
 
@@ -246,7 +247,7 @@ export function describeCall(
     case "connect_app":
       return { kind: "tool", subject: clip(str(args, "name")) };
     case "github":
-      return { kind: "tool", subject: clip(githubCallLabel(args)) };
+      return { kind: "tool", subject: "GitHub", github: args };
     case "ask_user":
       return { kind: "ask", subject: clip(str(args, "question")) };
     case "background_task":

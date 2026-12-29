@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type FormEvent, type ReactElement, type ReactNode, useEffect, useState } from "react";
@@ -39,11 +40,11 @@ const STATE_WORDS: Record<PullState, TranslationKey> = {
   closed: "shell.pull.closed",
 };
 
-const WHY: Record<NonNullable<Work["why"]>, string> = {
-  no_github: "This folder is not linked to a repository on GitHub.",
-  main: "Put the work on its own branch first. The main branch can't be merged into itself.",
-  nothing_saved: "This branch has no commits of its own yet. Commit the work first.",
-  not_connected: "Connect your GitHub account, and pull requests can be opened and merged here.",
+const WHY: Record<NonNullable<Work["why"]>, TranslationKey> = {
+  no_github: "github.pull.noGithub",
+  main: "github.pull.main",
+  nothing_saved: "github.pull.nothingSaved",
+  not_connected: "github.pull.notConnected",
 };
 
 export function PullRequestDialog(): ReactElement {
@@ -87,7 +88,7 @@ export function PullRequestDialog(): ReactElement {
     <Dialog open={true} onOpenChange={(open) => !open && !busy && closePullDialog()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{pull ? t("shell.pull.label", { number: pull.number }) : "New pull request"}</DialogTitle>
+          <DialogTitle>{pull ? t("shell.pull.label", { number: pull.number }) : t("github.pull.new")}</DialogTitle>
           <DialogDescription asChild={true}>
             <div>
               {pull ? (
@@ -122,16 +123,16 @@ export function PullRequestDialog(): ReactElement {
         ) : null}
         {work && !work.ready && !pull ? (
           <>
-            <p className="text-sm">{WHY[work.why ?? "no_github"]}</p>
+            <p className="text-sm">{t(WHY[work.why ?? "no_github"])}</p>
             {work.why === "not_connected" ? (
               <DialogFooter>
                 {page ? (
                   <Button type="button" variant="outline" onClick={() => openExternalLink(page)}>
-                    Open it on github.com
+                    {t("github.pull.openOnGithub")}
                   </Button>
                 ) : null}
                 <Button type="button" onClick={openGitHubDialog}>
-                  Connect GitHub
+                  {t("github.connect")}
                 </Button>
               </DialogFooter>
             ) : null}
@@ -148,12 +149,14 @@ export function PullRequestDialog(): ReactElement {
 }
 
 function Way({ from, to, repository }: { from?: string; to?: string; repository?: string }): ReactNode {
+  const t = useT();
   if (!from || !to) return repository ?? null;
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-      <code className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 text-foreground text-xs">{from}</code>
-      <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={1.75} className="size-3.5 shrink-0 rtl:rotate-180" aria-label="into" />
-      <code className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 text-foreground text-xs">{to}</code>
+      <span className="sr-only">{t("github.pull.way", { from, to })}</span>
+      <code aria-hidden={true} className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 text-foreground text-xs">{from}</code>
+      <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={1.75} className="size-3.5 shrink-0 rtl:rotate-180" aria-hidden={true} />
+      <code aria-hidden={true} className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 text-foreground text-xs">{to}</code>
       {repository ? <span className="min-w-0 truncate text-xs">{repository}</span> : null}
     </span>
   );
@@ -175,6 +178,7 @@ function NewPull({
   busy: boolean;
   onCreate: (form: { title: string; text: string; url: string; draft: boolean }) => void;
 }) {
+  const t = useT();
   const [title, setTitle] = useState(ready.title);
   const [text, setText] = useState(ready.text);
   const [draft, setDraft] = useState(false);
@@ -183,34 +187,34 @@ function NewPull({
     if (title.trim() && !busy) onCreate({ title: title.trim(), text: text.trim(), url: ready.url, draft });
   };
   const notes = [
-    ready.sends ? `The commits on ${work.branch} go to GitHub first.` : null,
-    work.changed ? `${work.changed === 1 ? "1 file is" : `${work.changed} files are`} not committed yet and will not be in it.` : null,
+    ready.sends ? t("github.pull.sendsFirst", { branch: work.branch ?? "" }) : null,
+    work.changed ? t("github.pull.uncommitted", { count: work.changed }) : null,
   ].filter(Boolean);
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-col gap-3">
-      <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={250} aria-label="Title" placeholder="Title" autoFocus={true} />
+      <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={250} aria-label={t("github.pull.title")} placeholder={t("github.pull.title")} autoFocus={true} />
       <Textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
-        aria-label="What it does and why"
-        placeholder="What it does and why (you can leave this out)"
+        aria-label={t("github.pull.text")}
+        placeholder={t("github.pull.textOptional")}
         className="max-h-60 min-h-28"
       />
       <label className="flex cursor-pointer items-center justify-between gap-4 text-sm">
         <span>
-          Draft
-          <span className="block text-muted-foreground text-xs">It says that the work is not finished yet</span>
+          {t("shell.pull.draft")}
+          <span className="block text-muted-foreground text-xs">{t("github.pull.draftHint")}</span>
         </span>
         <Switch checked={draft} onCheckedChange={setDraft} />
       </label>
       {notes.length > 0 ? <p className="text-muted-foreground text-xs">{notes.join(" ")}</p> : null}
       <DialogFooter className="items-center">
         <Button type="button" variant="ghost" onClick={seeChanges} className="gap-2 sm:mr-auto">
-          See the changes <PullLines added={work.added} removed={work.removed} />
+          {t("github.pull.seeChanges")} <PullLines added={work.added} removed={work.removed} />
         </Button>
         <Button type="submit" disabled={busy || !title.trim()}>
           {busy ? <Spinner className="size-4" /> : null}
-          {ready.sends ? "Push and create" : "Create"}
+          {t(ready.sends ? "github.pull.pushCreate" : "github.pull.create")}
         </Button>
       </DialogFooter>
     </form>
@@ -237,16 +241,16 @@ function OpenedPull({ pull, busy, onMerge }: { pull: Pull; busy: boolean; onMerg
       {asking && mayMerge ? (
         <div className="flex flex-col gap-3 rounded-[10px] border p-4">
           <p className="text-sm">
-            It goes into {pull.base} of {pull.repository} on GitHub, for everyone who uses it.
+            {t("github.pull.goesInto", { base: pull.base ?? "", repository: pull.repository })}
           </p>
           <SegmentedControl<"merge" | "squash">
             value={method}
             options={[
-              { value: "merge", label: "Every commit" },
-              { value: "squash", label: "As one commit" },
+              { value: "merge", label: t("github.pull.everyCommit") },
+              { value: "squash", label: t("github.pull.oneCommit") },
             ]}
             onValueChange={setMethod}
-            ariaLabel="How to merge"
+            ariaLabel={t("github.pull.howToMerge")}
             size="compact"
             className="self-start"
           />
@@ -256,7 +260,7 @@ function OpenedPull({ pull, busy, onMerge }: { pull: Pull; busy: boolean; onMerg
             </Button>
             <Button type="button" disabled={busy} onClick={() => onMerge(method)}>
               {busy ? <Spinner className="size-4" /> : null}
-              Merge into {pull.base}
+              {t("github.pull.mergeInto", { base: pull.base ?? "" })}
             </Button>
           </DialogFooter>
         </div>
@@ -264,15 +268,15 @@ function OpenedPull({ pull, busy, onMerge }: { pull: Pull; busy: boolean; onMerg
         <DialogFooter className="items-center">
           {pull.state === "merged" ? null : (
             <Button type="button" variant="ghost" onClick={seeChanges} className="sm:mr-auto">
-              See the changes
+              {t("github.pull.seeChanges")}
             </Button>
           )}
           <Button type="button" variant="outline" onClick={() => openExternalLink(pull.url)}>
-            Open on GitHub
+            {t("github.pull.openOnGithub")}
           </Button>
           {mayMerge ? (
             <Button type="button" onClick={() => setAsking(true)}>
-              Merge…
+              {t("github.pull.merge")}
             </Button>
           ) : null}
         </DialogFooter>

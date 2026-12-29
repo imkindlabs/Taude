@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { type TranslationKey, useT } from "@/i18n";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { openExternalLink } from "@/lib/open-link";
 import {
@@ -21,7 +23,11 @@ import {
   useGitHub,
 } from "./github-store";
 
-const HOW = { cli: "GitHub CLI", code: "a code", token: "a token" } as const;
+const SIGNED_IN = {
+  cli: "github.dialog.withCli",
+  code: "github.dialog.withCode",
+  token: "github.dialog.withToken",
+} as const satisfies Record<string, TranslationKey>;
 
 function Way({ title, text, children }: { title: string; text: string; children: ReactElement }) {
   return (
@@ -36,6 +42,7 @@ function Way({ title, text, children }: { title: string; text: string; children:
 }
 
 function CodeSignIn({ run }: { run: (work: () => Promise<unknown>) => Promise<void> }) {
+  const t = useT();
   const [code, setCode] = useState<string | null>(null);
   const live = useRef(true);
   useEffect(() => {
@@ -66,18 +73,19 @@ function CodeSignIn({ run }: { run: (work: () => Promise<unknown>) => Promise<vo
     <div className="flex items-center gap-3">
       <code className="rounded-md bg-muted px-3 py-2 font-mono text-lg tracking-widest">{code}</code>
       <Button type="button" variant="outline" size="sm" onClick={() => void copyToClipboard(code)}>
-        Copy
+        {t("settings.apiKeys.copy")}
       </Button>
-      <span className="text-muted-foreground text-sm">Waiting for GitHub…</span>
+      <span className="text-muted-foreground text-sm">{t("github.dialog.waiting")}</span>
     </div>
   ) : (
     <Button type="button" className="self-start" onClick={() => void start()}>
-      Sign in with GitHub
+      {t("github.dialog.signIn")}
     </Button>
   );
 }
 
 export function GitHubDialog(): ReactElement {
+  const t = useT();
   const open = useGitHub((state) => state.dialogOpen);
   const status = useGitHub((state) => state.status);
   const modelsMayUse = useGitHub((state) => state.modelsMayUse);
@@ -119,24 +127,24 @@ export function GitHubDialog(): ReactElement {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <HugeiconsIcon icon={GithubIcon} strokeWidth={1.75} className="size-5" />
-            {status?.connected ? "GitHub" : "Connect GitHub"}
+            {status?.connected ? "GitHub" : t("github.connect")}
           </DialogTitle>
           <DialogDescription>
             {status?.connected
-              ? `Signed in as ${status.login} with ${status.source ? HOW[status.source] : "GitHub"}.`
-              : "Push your work, open pull requests and create repositories from a code chat. Your sign-in stays on this computer, and models never see it."}
+              ? t(SIGNED_IN[status.source ?? "token"], { login: status.login ?? "" })
+              : t("github.dialog.about")}
           </DialogDescription>
         </DialogHeader>
         {status?.connected ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4 rounded-[10px] border p-4">
               <div>
-                <p className="font-medium text-sm">Models can use GitHub</p>
+                <p className="font-medium text-sm">{t("github.modelsMay")}</p>
                 <p className="mt-1 text-muted-foreground text-sm">
-                  In code chats. Every commit, push and merge asks you first, unless you chose Full access.
+                  {t("github.dialog.modelsMayHint", { access: t("settings.general.permissions.names.full") })}
                 </p>
               </div>
-              <Switch checked={modelsMayUse} onCheckedChange={setModelsMayUse} aria-label="Models can use GitHub" />
+              <Switch checked={modelsMayUse} onCheckedChange={setModelsMayUse} aria-label={t("github.modelsMay")} />
             </div>
             <Button
               type="button"
@@ -145,35 +153,29 @@ export function GitHubDialog(): ReactElement {
               disabled={busy}
               onClick={() => void run(disconnectGitHub)}
             >
-              Disconnect
+              {t("settings.agents.claudeDesktop.disconnect")}
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
             {status?.code ? (
-              <Way title="Sign in with a code" text="GitHub opens in your browser and asks for the code shown here.">
+              <Way title={t("github.dialog.codeTitle")} text={t("github.dialog.codeHint")}>
                 <CodeSignIn run={run} />
               </Way>
             ) : null}
             {status?.cli ? (
-              <Way
-                title="Use GitHub CLI"
-                text="GitHub CLI is installed on this computer. If you are signed in there, that is all you need."
-              >
+              <Way title={t("github.dialog.cliTitle")} text={t("github.dialog.cliHint")}>
                 <Button
                   type="button"
                   className="self-start"
                   disabled={busy}
                   onClick={() => void run(connectWithCli)}
                 >
-                  Use my GitHub CLI sign-in
+                  {t("github.dialog.cliUse")}
                 </Button>
               </Way>
             ) : null}
-            <Way
-              title="Paste a token"
-              text="GitHub makes one for you with the right boxes already ticked. Choose which repositories it can reach."
-            >
+            <Way title={t("github.dialog.tokenTitle")} text={t("github.dialog.tokenHint")}>
               <form onSubmit={submitToken} className="flex flex-wrap items-center gap-2">
                 <Input
                   type="password"
@@ -182,11 +184,11 @@ export function GitHubDialog(): ReactElement {
                   value={token}
                   onChange={(event) => setToken(event.target.value)}
                   placeholder="github_pat_…"
-                  aria-label="GitHub token"
+                  aria-label={t("github.dialog.tokenLabel")}
                   className="min-w-0 flex-1 font-mono"
                 />
                 <Button type="submit" variant="outline" disabled={busy || !token.trim()}>
-                  Connect
+                  {t("settings.connectors.connect")}
                 </Button>
                 <Button
                   type="button"
@@ -194,7 +196,7 @@ export function GitHubDialog(): ReactElement {
                   className="h-auto w-full justify-start px-0 text-muted-foreground"
                   onClick={() => status && openExternalLink(status.tokenUrl)}
                 >
-                  Create a token on GitHub
+                  {t("github.dialog.tokenMake")}
                 </Button>
               </form>
             </Way>

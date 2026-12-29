@@ -37,5 +37,5 @@ test("the main branch, another host, or an unfinished merge offers none", () => 
 test("merging asks first, and names the branch it goes into", () => {
   const dialog = readSrc("features/github/pull-request-dialog.tsx");
   assert.match(dialog, /onClick=\{\(\) => setAsking\(true\)\}/);
-  assert.match(dialog, /Merge into \{pull\.base\}/);
+  assert.match(dialog, /t\("github\.pull\.mergeInto", \{ base: pull\.base/);
 });

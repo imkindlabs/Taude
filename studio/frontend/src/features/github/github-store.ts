@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { authFetch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
-import { GITHUB_TOOL_NAME } from "./call-label";
+import { GITHUB_TOOL_NAME } from "./tool-call";
 
 export interface GitHubStatus {
   connected: boolean;

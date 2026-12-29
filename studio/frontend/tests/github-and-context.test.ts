@@ -5,13 +5,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { connectedSegments } from "../src/features/chat/lib/connected-context.ts";
 import { holdsOwnOutput } from "../src/components/assistant-ui/tool-fold-exemptions.ts";
-import { asksToConnect, githubCallDetails, githubCallLabel } from "../src/features/github/call-label.ts";
+import { registerBundlerResolver } from "./helpers/kit.ts";
+
+registerBundlerResolver();
+const calls = await import("../src/features/github/call-label.ts");
+const { translate } = await import("../src/i18n/messages.ts");
+const { asksToConnect } = await import("../src/features/github/tool-call.ts");
+const say: Parameters<typeof calls.githubCallLabel>[1] = (key, values) => translate(key, values, "en");
+const githubCallLabel = (args: Record<string, unknown>) => calls.githubCallLabel(args, say);
+const githubCallDetails = (args: Record<string, unknown>) => calls.githubCallDetails(args, say);
 
 test("a GitHub call says what it does and to what", () => {
   assert.equal(githubCallLabel({ action: "push", repository: "ada/shop", branch: "main" }), "Push main to ada/shop");
   assert.equal(
     githubCallLabel({ action: "merge_pull_request", repository: "ada/shop", number: 7 }),
-    "Merge pull request #7 on ada/shop",
+    "Merge pull request #7 · ada/shop",
   );
   assert.equal(githubCallLabel({ action: "delete_everything" }), "GitHub");
   assert.equal(githubCallLabel({ action: "" }), "GitHub");
