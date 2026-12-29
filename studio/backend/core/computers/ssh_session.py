@@ -23,9 +23,10 @@ Keep = Callable[..., dict]
 
 
 class Session:
-    def __init__(self, place: dict, keep: Keep, computer_id: Optional[str] = None) -> None:
+    def __init__(self, place: dict, keep: Keep, computer_id: Optional[str] = None, *, update: bool = False) -> None:
         self.place = place
         self.computer_id = computer_id
+        self.update = update
         self.state = "connecting"
         self.question: Optional[dict] = None
         self.problem: Optional[dict] = None
@@ -88,15 +89,17 @@ class Session:
             connection = await way.open()
             self.state = "looking"
             far = await ssh.look(connection)
-            if not far.python:
+            fresh_there = not far.python
+            if fresh_there or self.update:
                 reason = ssh_setup.why_not(far)
                 if reason:
                     raise ssh.Failed(reason)
-                said = await self.ask({
-                    "kind": "setup", "system": far.label or far.system, "gpu": far.gpu, "freeGb": far.free_kb >> 20,
-                })
-                if not (said or {}).get("yes"):
-                    raise ssh.Failed("cancelled")
+                if fresh_there:
+                    said = await self.ask({
+                        "kind": "setup", "system": far.label or far.system, "gpu": far.gpu, "freeGb": far.free_kb >> 20,
+                    })
+                    if not (said or {}).get("yes"):
+                        raise ssh.Failed("cancelled")
                 self.state = "setup"
                 self.steps = [{"id": step, "state": "next", "detail": ""} for step in ssh_setup.STEPS]
                 await ssh_setup.set_up(far, self._tell)
@@ -104,13 +107,19 @@ class Session:
             else:
                 self.state = "opening"
             tunnel = ssh.Tunnel(way, far)
-            told = await self._door(far)
-            await tunnel.bring(int(told["port"]))
-            if way.known.keep_key and await ssh.leave_key(far, fresh):
-                await asyncio.to_thread(ssh.save_key, told["id"], fresh)
-            row = await asyncio.to_thread(self._save, told, far)
-            ssh.hold(row["id"], tunnel)
-            held = True
+            async with ssh.at_the_door(self.computer_id or ""):
+                if self.steps:
+                    # The one that runs is still the old one. It went on working until here.
+                    stopped = (await ssh.door(far, "stop")).get("stopped")
+                    if self.update and not stopped:
+                        raise ssh.Failed("restart_there")
+                told = await self._door(far)
+                await tunnel.bring(int(told["port"]))
+                if way.known.keep_key and await ssh.leave_key(far, fresh):
+                    await asyncio.to_thread(ssh.save_key, told["id"], fresh)
+                row = await asyncio.to_thread(self._save, told, far)
+                ssh.hold(row["id"], tunnel)
+                held = True
             line.forget(row["id"])
             for one in self.steps:
                 one["state"], one["detail"] = "done", ""
@@ -167,11 +176,14 @@ class Session:
 current: Optional[Session] = None
 
 
-async def start(place: dict, keep: Keep, computer_id: Optional[str] = None) -> Session:
+async def start(place: dict, keep: Keep, computer_id: Optional[str] = None, *, update: bool = False) -> Session:
     global current
     if current is not None and not current.over:
+        if update and current.update and current.computer_id == computer_id:
+            # Its window was closed in between, and it went on.
+            return current
         await current.cancel()
-    current = Session(place, keep, computer_id)
+    current = Session(place, keep, computer_id, update = update)
     return current
 
 

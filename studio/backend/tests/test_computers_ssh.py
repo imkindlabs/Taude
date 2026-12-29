@@ -13,6 +13,7 @@ import shlex
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 import zipfile
@@ -22,7 +23,7 @@ from pathlib import Path
 import httpx
 import pytest
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 
 asyncssh = pytest.importorskip("asyncssh")
 
@@ -31,6 +32,7 @@ from core.linked_devices import access, box, gate, link, loopback, pairing
 from routes import computers as routes
 from storage import computers_db
 from storage import linked_devices_db as devices
+from utils.bleep_version import BLEEP_VERSION, age
 
 PASSWORD = "sea-otter-7"
 
@@ -59,9 +61,13 @@ def _fresh(tmp_path, monkeypatch):
     forget()
 
 
+# Which Bleep runs over there.
+THERE = {"version": BLEEP_VERSION}
+
+
 async def _app(scope, receive, send):
     """Stands in for the app over there."""
-    told = {"computer": "Study", "addresses": [], "platform": "linux", "path": scope["path"]}
+    told = {"computer": "Study", "addresses": [], "platform": "linux", "path": scope["path"], "version": THERE["version"]}
     await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
     await send({"type": "http.response.body", "body": json.dumps(told).encode()})
 
@@ -92,6 +98,7 @@ class Box:
         self.code = how.get("code")
         self.bleep = how.get("bleep", True)
         self.patience = how.get("patience", 60)
+        self.stops = how.get("stops", lambda: {"stopped": True})
         self.host_key = asyncssh.generate_private_key("ssh-ed25519")
         self.keys = set(how.get("keys", ()))
         self.tried, self.visits, self.scripts, self.files, self.led_to = [], 0, [], {}, []
@@ -190,8 +197,11 @@ class Box:
         if "-m studio.door " in text:
             words = shlex.split(text.split("-m studio.door ", 1)[1].split(" < ")[0])
             asked = dict(zip(words[1::2], words[2::2]))
-            told = door.close_door(asked["--id"]) if words[0] == "close" else door.open_door(
-                asked["--name"], asked["--platform"], asked.get("--id"))
+            if words[0] == "stop":
+                told = self.stops()
+            else:
+                told = door.close_door(asked["--id"]) if words[0] == "close" else door.open_door(
+                    asked["--name"], asked["--platform"], asked.get("--id"))
             return f"Welcome to Debian\n{door.MARK}{json.dumps(told)}\n", 0
         if "echo bleep-kept" in text:
             self.keys.add(re.search(r"ssh-ed25519 (\S+)", text)[1])
@@ -208,9 +218,9 @@ def _data(key):
     return key.export_public_key().decode().split()[1]
 
 
-async def _meet(place, computer_id = None, slowly = 0.0, **answers):
+async def _meet(place, computer_id = None, slowly = 0.0, update = False, **answers):
     """Go through the questions as a person would. Returns the session and what it asked."""
-    now = await ssh_session.start(ssh.place_of(place) if isinstance(place, str) else place, routes.keep, computer_id)
+    now = await ssh_session.start(ssh.place_of(place) if isinstance(place, str) else place, routes.keep, computer_id, update = update)
     asked = []
     until = time.monotonic() + 20
     while not now.over:
@@ -240,6 +250,7 @@ def _start_again():
     ssh._tunnels.clear()
     ssh._answered.clear()
     ssh._waiting.clear()
+    ssh._doors.clear()
     line._known.clear()
 
 
@@ -470,12 +481,12 @@ def test_looking_at_the_list_signs_in_nowhere(server):
     async def go():
         async with Box() as far:
             now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed())
-            assert await routes._state(now.computer, False) == "here"
+            assert (await routes._state(now.computer, False))["state"] == "here"
             _start_again()
             visits = far.visits
-            assert await routes._state(now.computer, False) == "asleep"
+            assert await routes._state(now.computer, False) == {"state": "asleep", "age": None}
             assert far.visits == visits
-            assert await routes._state(now.computer, True) == "here"
+            assert (await routes._state(now.computer, True))["state"] == "here"
 
     asyncio.run(go())
 
@@ -588,6 +599,136 @@ def test_bleep_is_set_up_after_a_yes(server, monkeypatch, tmp_path):
             assert not any("sudo" in text for text in far.scripts)
 
     asyncio.run(go())
+
+
+def test_an_older_one_is_brought_up_to_date(server, monkeypatch, tmp_path):
+    _pretend_files(monkeypatch, tmp_path)
+    monkeypatch.setitem(THERE, "version", "0.0.9")
+
+    def stops():
+        THERE["version"] = BLEEP_VERSION
+        return {"stopped": True}
+
+    async def go():
+        async with Box(stops = stops) as far:
+            now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed())
+            assert await routes.state(now.computer, _owner = "me") == {"state": "here", "age": "older"}
+            place = {name: value for name, value in computers_db.get(now.computer)["ssh"].items() if name != "there"}
+            far.scripts.clear()
+            again, asked = await _meet(place, now.computer, update = True)
+            assert (again.state, again.problem, asked, again.computer) == ("done", None, [], now.computer)
+            assert "unsloth-1.0-py3-none-any.whl" in far.files
+            # It works on until the new one is there, and only then starts again.
+            order = [next(at for at, text in enumerate(far.scripts) if word in text) for word in (
+                "--reinstall-package", "-m studio.door stop", "-m studio.door open")]
+            assert order == sorted(order)
+            assert await routes.state(now.computer, _owner = "me") == {"state": "here", "age": "same"}
+            # One that is as new, or newer, is left alone.
+            with pytest.raises(HTTPException) as refused:
+                await routes.ssh_start(routes.SshRequest(computer = now.computer, update = True), _owner = "me")
+            assert refused.value.status_code == 409
+
+    asyncio.run(go())
+
+
+def test_who_asks_for_it_during_an_update_waits_and_starts_no_second_server(server, monkeypatch, tmp_path):
+    _pretend_files(monkeypatch, tmp_path)
+    monkeypatch.setitem(THERE, "version", "0.0.9")
+    stopping = threading.Event()
+
+    def stops():
+        stopping.set()
+        time.sleep(0.5)
+        return {"stopped": True}
+
+    async def go():
+        async with Box(stops = stops) as far:
+            now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed())
+            place = {name: value for name, value in computers_db.get(now.computer)["ssh"].items() if name != "there"}
+            computer = await line.get(now.computer)
+            far.scripts.clear()
+
+            async def knock():
+                await asyncio.to_thread(stopping.wait, 20)
+                # Its server is gone for a moment, which the window notices at once.
+                return await ssh.address_of(computer, again = True)
+
+            (again, _), address = await asyncio.gather(_meet(place, now.computer, update = True), knock())
+            assert (again.state, again.problem) == ("done", None)
+            assert address == ssh._tunnels[now.computer].address
+            assert sum("-m studio.door open" in text for text in far.scripts) == 1
+
+    asyncio.run(go())
+
+
+def test_an_update_goes_on_when_its_window_is_opened_again(server, monkeypatch, tmp_path):
+    _pretend_files(monkeypatch, tmp_path)
+    monkeypatch.setitem(THERE, "version", "0.0.9")
+
+    async def go():
+        async with Box(stops = lambda: time.sleep(0.5) or {"stopped": True}) as far:
+            now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed())
+            await (await line.get(now.computer)).hello()
+            asked = routes.SshRequest(computer = now.computer, update = True)
+            await routes.ssh_start(asked, _owner = "me")
+            going = ssh_session.current
+            await routes.ssh_start(asked, _owner = "me")
+            assert ssh_session.current is going
+            while not going.over:
+                await asyncio.sleep(0.02)
+            assert going.problem is None
+            assert sum("-m studio.door stop" in text for text in far.scripts) == 1
+
+    asyncio.run(go())
+
+
+def test_a_server_somebody_started_by_hand_is_theirs_to_restart(server, monkeypatch, tmp_path):
+    _pretend_files(monkeypatch, tmp_path)
+    monkeypatch.setitem(THERE, "version", "")
+
+    async def go():
+        async with Box(stops = lambda: {"stopped": False}) as far:
+            now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed())
+            place = {name: value for name, value in computers_db.get(now.computer)["ssh"].items() if name != "there"}
+            again, _ = await _meet(place, now.computer, update = True)
+            assert again.problem["code"] == "restart_there"
+            assert await (await line.get(now.computer)).hello()
+
+    asyncio.run(go())
+
+
+def test_the_door_stops_only_its_own_server(tmp_path, monkeypatch):
+    root = tmp_path / "home"
+    root.mkdir(exist_ok = True)
+    monkeypatch.setattr(door, "_root", lambda: root)
+    # The words a server has in its command line.
+    other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "studio"])
+    try:
+        monkeypatch.setattr(door, "running", lambda: 4711 if other.poll() is None else None)
+        assert door.stop() == {"stopped": False}
+        (root / door._OWN).write_text(json.dumps({"pid": other.pid, "port": 4712}), encoding = "utf-8")
+        assert door.stop() == {"stopped": False} and other.poll() is None
+        (root / door._OWN).write_text(json.dumps({"pid": other.pid, "port": 4711}), encoding = "utf-8")
+        assert door.stop() == {"stopped": True} and other.wait(5) is not None
+        assert not (root / door._OWN).exists()
+        assert door.stop() == {"stopped": True}
+    finally:
+        other.kill()
+
+
+@pytest.mark.parametrize("there, here, word", [
+    ("0.1.0", "0.1.0", "same"), ("0.1", "0.1.0", "same"), ("0.1.0", "0.2.0", "older"), ("0.10.0", "0.9.9", "newer"),
+    ("1.0.0-beta", "1.0.0", "same"), (None, "0.1.0", "older"), ("", "0.1.0", "older"), ({"a": 1}, "0.1.0", "older"), ("0.1.0", "", "newer"),
+])
+def test_which_of_two_is_older(there, here, word):
+    assert age(there, here) == word
+
+
+def test_every_greeting_says_the_version():
+    assert link.told_to_device()["version"] == BLEEP_VERSION
+    # The phone app is built with the number in this file, so the form of its line must stay.
+    text = (Path(__file__).resolve().parents[1] / "utils" / "bleep_version.py").read_text(encoding = "utf-8")
+    assert re.search(r'BLEEP_VERSION = "(\d+)\.(\d+)\.(\d+)"', text)
 
 
 def test_no_to_setting_it_up_changes_nothing(server, monkeypatch, tmp_path):

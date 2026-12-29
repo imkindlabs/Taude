@@ -165,6 +165,8 @@ class SshRequest(_Body):
     # A new one, or one from the list that wants to be signed in to again.
     address: Optional[Annotated[str, Field(max_length = 300)]] = None
     computer: Optional[Id] = None
+    # Put this computer's own copy of Bleep there again, as the one there is older.
+    update: StrictBool = False
 
 
 @router.post("/ssh")
@@ -175,13 +177,20 @@ async def ssh_start(body: SshRequest, _owner: str = Depends(_owner_at_the_comput
         row = await asyncio.to_thread(computers_db.get, body.computer)
         if row is None or not row["ssh"]:
             raise HTTPException(status_code = 404, detail = "gone")
+        if body.update:
+            known = await line.get(body.computer)
+            # Never put an older one over a newer one.
+            if known is None or known.age != "older":
+                raise HTTPException(status_code = 409, detail = "same")
         place = {name: value for name, value in row["ssh"].items() if name != "there"}
     else:
         try:
+            if body.update:
+                raise ssh.Failed("bad_address")
             place = ssh.place_of(body.address or "")
         except ssh.Failed as problem:
             raise HTTPException(status_code = 400, detail = problem.code) from None
-    return (await ssh_session.start(place, keep, body.computer)).view()
+    return (await ssh_session.start(place, keep, body.computer, update = body.update)).view()
 
 
 class SshAnswer(_Body):
@@ -216,25 +225,25 @@ async def ssh_stop(_owner: str = Depends(_owner_at_the_computer)) -> Response:
 # --- One of them ---------------------------------------------------------------------------------
 
 
-async def _state(computer_id: str, wake: bool) -> str:
+async def _state(computer_id: str, wake: bool) -> dict:
     computer = await line.get(computer_id)
     if computer is None:
-        return "gone"
+        return {"state": "gone"}
     if computer.ssh is not None and not wake:
         from core.computers import ssh
 
         # Looking at a list signs in nowhere and starts nothing.
         if not ssh.connected(computer_id):
-            return "asleep"
+            return {"state": "asleep", "age": computer.age}
     if await computer.hello():
-        return "here"
-    return computer.problem or "unreachable"
+        return {"state": "here", "age": computer.age}
+    return {"state": computer.problem or "unreachable"}
 
 
 @router.get("/{computer_id}/state")
 async def state(computer_id: Id, wake: bool = False, _owner: str = Depends(_owner_at_the_computer)) -> dict:
     """Whether it answers now. Asked for each one, so a slow one does not hold up the others."""
-    return {"state": await _state(computer_id, wake)}
+    return await _state(computer_id, wake)
 
 
 class LinkRequest(_Body):

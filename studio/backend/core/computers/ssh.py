@@ -702,6 +702,12 @@ _tunnels: dict[str, Tunnel] = {}
 _answered: dict[str, Known] = {}
 # Trying keys again and again gets an address locked out. So after a no, the person has to ask for it.
 _waiting: set[str] = set()
+_doors: dict[str, asyncio.Lock] = {}
+
+
+def at_the_door(computer_id: str) -> asyncio.Lock:
+    """One at a time: two who find no server there would each start one."""
+    return _doors.setdefault(computer_id, asyncio.Lock())
 
 
 def connected(computer_id: str) -> bool:
@@ -745,12 +751,20 @@ async def address_of(computer: "line.Computer", *, again: bool = False) -> str:
                 way.close()
                 raise
         name = await asyncio.to_thread(own.computer_name)
-        told = await door(tunnel.far, "open", "--name", name, "--platform", own.platform_name(), "--id", computer.id)
-        if told.get("gone"):
-            tunnel.close()
-            raise line.NotLinked
-        address = await tunnel.bring(int(told["port"]))
-        hold(computer.id, tunnel)
+        before = _tunnels.get(computer.id)
+        async with at_the_door(computer.id):
+            # Somebody signed in to it or updated it while this waited.
+            newer = _tunnels.get(computer.id)
+            if newer is not None and newer is not before and newer.alive:
+                if tunnel is not newer:
+                    tunnel.close()
+                return newer.address
+            told = await door(tunnel.far, "open", "--name", name, "--platform", own.platform_name(), "--id", computer.id)
+            if told.get("gone"):
+                tunnel.close()
+                raise line.NotLinked
+            address = await tunnel.bring(int(told["port"]))
+            hold(computer.id, tunnel)
         return address
     except Failed as problem:
         if tunnel is not None and tunnel is not _tunnels.get(computer.id):

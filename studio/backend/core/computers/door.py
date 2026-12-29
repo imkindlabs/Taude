@@ -9,6 +9,7 @@ same sealed line as to a computer in the next room (``core.linked_devices.gate``
 
     python -m studio.door open --name Desk --platform windows [--id 0011223344556677]
     python -m studio.door close --id 0011223344556677
+    python -m studio.door stop
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Optional
 # Before each line meant for the caller; everything else on the way is noise of the shell over there.
 MARK = "@bleep "
 _START_SECONDS = 240
+_STOP_SECONDS = 20
 _OWN = "server-for-ssh.json"
 
 
@@ -131,31 +133,47 @@ def open_door(name: str, platform: str, known_id: Optional[str]) -> dict:
     return {**told, "id": device["id"], "key": pairing.b64(key)}
 
 
+def _stop_own() -> bool:
+    """End the server that was started for callers like this. Whether there was one."""
+    import psutil
+
+    own = _root() / _OWN
+    stopped = False
+    try:
+        noted = json.loads(own.read_text(encoding = "utf-8"))
+        process = psutil.Process(int(noted["pid"]))
+        if running() == noted["port"] and "studio" in " ".join(process.cmdline()):
+            process.terminate()
+            stopped = True
+            process.wait(_STOP_SECONDS)
+    except psutil.TimeoutExpired:
+        process.kill()
+    except (OSError, ValueError, KeyError, psutil.Error):
+        pass
+    own.unlink(missing_ok = True)
+    return stopped
+
+
 def close_door(known_id: str) -> dict:
     """Forget the caller. The server goes too, if it was started for callers like this and none is left."""
     from core.linked_devices import access
     from storage import linked_devices_db as devices
 
     devices.remove(known_id)
-    own = _root() / _OWN
-    if any(device["level"] == access.ALL for device in devices.list_all()) or not own.is_file():
-        return {"closed": True}
-    try:
-        import psutil
-
-        noted = json.loads(own.read_text(encoding = "utf-8"))
-        process = psutil.Process(int(noted["pid"]))
-        if running() == noted["port"] and "studio" in " ".join(process.cmdline()):
-            process.terminate()
-    except (OSError, ValueError, KeyError, psutil.Error):
-        pass
-    own.unlink(missing_ok = True)
+    if not any(device["level"] == access.ALL for device in devices.list_all()):
+        _stop_own()
     return {"closed": True}
+
+
+def stop() -> dict:
+    """Before an update. A server somebody started there by hand is theirs to restart."""
+    _stop_own()
+    return {"stopped": running() is None}
 
 
 def main(arguments: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog = "door")
-    parser.add_argument("what", choices = ("open", "close"))
+    parser.add_argument("what", choices = ("open", "close", "stop"))
     parser.add_argument("--name", default = "Computer")
     parser.add_argument("--platform", default = "")
     parser.add_argument("--id")
@@ -163,6 +181,8 @@ def main(arguments: Optional[list[str]] = None) -> int:
     try:
         if asked.what == "close":
             _say(**close_door(asked.id or ""))
+        elif asked.what == "stop":
+            _say(**stop())
         else:
             _say(**open_door(asked.name[:60], asked.platform[:40], asked.id))
         return 0
