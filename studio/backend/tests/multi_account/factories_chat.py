@@ -206,6 +206,34 @@ _PHONE_ONLY = "only the sealed request of a linked phone gets here: to a login t
 _AT_THE_COMPUTER = "owner-only route: a managed account gets 403 whatever it names"
 
 
+def _computer_routes() -> dict:
+    """The other computers this one can use, and the way through to one: nobody but its owner gets there."""
+
+    def one(status: int, body: dict | None = None, **more: str) -> Factory:
+        return Factory(
+            "chat-fork-source",
+            body,
+            owner = (status,),
+            right = (403,),
+            wrong = (403,),
+            self_expected = (status,),
+            reason = _AT_THE_COMPUTER,
+            extra_params = {"computer_id": "0" * 16, **more},
+        )
+
+    return {
+        # One it doesn't know is gone, and it says so.
+        "routes.computers:GET:/{computer_id}/state": one(200),
+        "routes.computers:PATCH:/{computer_id}": one(404, {"name": "matrix"}),
+        # Removing one that is not there is already done.
+        "routes.computers:DELETE:/{computer_id}": one(204),
+        **{
+            f"routes.computers:{method}:/{{computer_id}}/{{path:path}}": one(503, path = "api/health")
+            for method in ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE")
+        },
+    }
+
+
 def _phone_routes() -> dict:
     """Every address of the phone's side that names something, new ones included."""
     from routes.linked_devices import device_router
@@ -242,6 +270,7 @@ _FORK_COUNT_REASON = (
 
 FACTORIES = {
     **_phone_routes(),
+    **_computer_routes(),
     "routes.chat_generation_runs:GET:/{run_id}": Factory("chat-generation-run", fragment = RUN_ID),
     "routes.chat_generation_runs:POST:/{run_id}/cancel": Factory(
         "chat-generation-run", fragment = '"status":"cancelled"'
