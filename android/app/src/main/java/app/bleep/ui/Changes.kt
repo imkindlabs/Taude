@@ -237,10 +237,19 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
         app.launchSafely({ work(); onDone() }, { app.stage.say(it) }) { busy = false }
     }
     val paths = JsonArray(chosen.map { JsonPrimitive(it.path) })
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).boxed(look.card, look.line).padding(10.dp), Arrangement.spacedBy(8.dp)) {
-        if (state.replying.isNotEmpty()) Words("The model is working in this project. You can save when it is done.", Modifier.padding(4.dp), Type.note, look.soft)
-        if (chosen.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val sending = state.remote != null && state.remoteUrl != null && state.branch != null && state.head != null && state.ahead > 0
+    val getting = state.remote != null && state.incoming > 0
+    val note = when {
+        state.replying.isNotEmpty() -> "The model is working in this project. You can save when it is done."
+        chosen.isNotEmpty() || sending || getting -> null
+        state.changed > 0 -> "Tick what should be saved."
+        state.remote == null -> "Nothing to save. This project has no GitHub address."
+        else -> "Nothing to save or send."
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).boxed(look.card, look.line)) {
+        if (note != null) Words(note, Modifier.padding(horizontal = 16.dp, vertical = 14.dp), Type.note, look.soft)
+        if (chosen.isNotEmpty() || sending || getting) Column(Modifier.padding(start = 10.dp, end = 10.dp, top = if (note == null) 10.dp else 0.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) {
+            if (chosen.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Field(words, "What changed, in a few words", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
                 var thinking by remember { mutableStateOf(false) }
                 IconButton(Icons.Spark, if (thinking) "The model is thinking of words" else "Suggest words", {
@@ -248,26 +257,26 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
                     app.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
                 }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
             }
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                if (chosen.isNotEmpty()) WideButton(if (busy) "Saving" else if (chosen.size == 1) "Save 1 file" else "Save ${chosen.size} files", {
+                    fun save() = run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Saved") }
+                    if (state.identity) save() else app.stage.open { NameSheet(app, it, project) { save() } }
+                }, Modifier.weight(1f), Look3.MAIN, !busy && words.text.isNotBlank() && state.replying.isEmpty(), height = 44.dp)
+                if (getting) WideButton("Get ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
+                if (sending) WideButton(if (chosen.isEmpty()) "Send ${state.ahead} to GitHub" else "Send ${state.ahead}", {
+                    app.stage.open {
+                        Question(it, "Send to GitHub?", "${if (state.ahead == 1) "1 saved step goes" else "${state.ahead} saved steps go"} from ${state.branch} to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Send", {
+                            run { remote?.gitDo(project, "push", body { put("branch", state.branch); put("head", state.head); put("url", state.remoteUrl) }); app.stage.say("Sent to GitHub") }
+                        })
+                    }
+                }, Modifier.weight(1f), enabled = !busy, icon = Icons.ArrowUp, height = 44.dp)
+            }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            if (chosen.isNotEmpty()) WideButton(if (busy) "Saving" else if (chosen.size == 1) "Save 1 file" else "Save ${chosen.size} files", {
-                fun save() = run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Saved") }
-                if (state.identity) save() else app.stage.open { NameSheet(app, it, project) { save() } }
-            }, Modifier.weight(1f), Look3.MAIN, !busy && words.text.isNotBlank() && state.replying.isEmpty(), height = 44.dp)
-            if (state.remote != null && state.incoming > 0) WideButton("Get ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
-            if (state.remote != null && state.ahead > 0 && state.branch != null && state.head != null && state.remoteUrl != null) WideButton(if (chosen.isEmpty()) "Send ${state.ahead} to GitHub" else "Send ${state.ahead}", {
-                app.stage.open {
-                    Question(it, "Send to GitHub?", "${if (state.ahead == 1) "1 saved step goes" else "${state.ahead} saved steps go"} from ${state.branch} to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Send", {
-                        run { remote?.gitDo(project, "push", body { put("branch", state.branch); put("head", state.head); put("url", state.remoteUrl) }); app.stage.say("Sent to GitHub") }
-                    })
-                }
-            }, Modifier.weight(1f), enabled = !busy, icon = Icons.ArrowUp, height = 44.dp)
-        }
-        if (chosen.isEmpty() && (state.remote == null || state.ahead == 0 && state.incoming == 0)) Words(if (state.remote == null) "Nothing to save. This project has no GitHub address." else "Nothing to save or send.", Modifier.padding(4.dp), Type.note, look.soft)
         remote?.takeIf { state.remoteUrl.orEmpty().contains("github.com") }?.let { source ->
             val home by source.home.collectAsStateWithLifecycle()
             val sends = home.projects.firstOrNull { it.id == project }?.sends == true
             var turned by remember(sends) { mutableStateOf(sends) }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
             SwitchLine("Send after every answer", turned, { on ->
                 turned = on
                 app.launchSafely({ source.sendsWork(project, on) }, { app.stage.say(it); turned = sends }) {}

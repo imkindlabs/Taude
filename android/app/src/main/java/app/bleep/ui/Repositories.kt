@@ -200,12 +200,13 @@ private fun TokenPage(now: GitHubNow, busy: Boolean, problem: String?, onToken: 
     WideButton(if (busy) "Connecting" else "Connect", { onToken(typed.text.toString().trim()) }, Modifier.padding(top = 12.dp).fillMaxWidth(), if (typed.text.isBlank()) Look3.PLAIN else Look3.MAIN, ready)
 }
 
-/** Whether the computer is signed in to GitHub, as one row that also gets it there. */
+/** Whether the computer is signed in to GitHub, as one row: it leads to the repositories, or to signing in. */
 @Composable
 fun GitHubLine(app: Hub, source: Remote, enabled: Boolean) {
     var tries by remember { mutableIntStateOf(0) }
     var now by remember(source) { mutableStateOf<GitHubNow?>(null) }
-    LaunchedEffect(source, tries, enabled) {
+    // Somebody may have signed out on the page behind it.
+    LaunchedEffect(source, tries, enabled, app.stage.layers.isEmpty()) {
         if (enabled) try {
             now = source.github()
         } catch (gone: CancellationException) {
@@ -215,16 +216,13 @@ fun GitHubLine(app: Hub, source: Remote, enabled: Boolean) {
         }
     }
     val found = now
-    val name = source.computer.value.name
     val login = found?.login
     Line(
         if (login == null) "Connect GitHub" else "GitHub", detail = if (login == null) "To copy your repositories there and send the work back" else "Connected as $login", icon = Icons.GitHub,
         enabled = enabled && found != null, onClick = {
             if (found == null) Unit
             else if (login == null) app.stage.open { GitHubSheet(app, it, source, found) { tries++ } }
-            else app.stage.open {
-                Question(it, "Sign $name out of GitHub?", "The projects there stay. New work can't be sent until you connect it again.", "Sign out", { app.act { app.handGitHub(source, ""); tries++ } }, warn = true)
-            }
+            else app.stage.open { RepositorySheet(app, it, source) }
         },
     )
 }
@@ -253,7 +251,22 @@ fun RepositorySheet(app: Hub, layer: Layer, source: Remote) {
             problem = troubleWith(no, source)
         }
     }
-    Sheet(layer, "From GitHub", full = true) {
+    val at = rememberAnchor()
+    Sheet(layer, "From GitHub", full = true, actions = {
+        val login = github?.login
+        if (login != null) Chip(null, login, if (source.way == null) null else ({
+            app.stage.open { small ->
+                Window(small, at.bounds, 240.dp, "GitHub") {
+                    WindowRow("Sign out of GitHub", {
+                        small.close()
+                        app.stage.open {
+                            Question(it, "Sign ${source.computer.value.name} out of GitHub?", "The projects there stay. New work can't be sent until you connect it again.", "Sign out", { app.act { app.handGitHub(source, ""); layer.close() } }, warn = true)
+                        }
+                    }, warn = true)
+                }
+            }
+        }), Modifier.anchor(at).padding(end = 4.dp))
+    }) {
         val now = github
         val found = all
         when {
