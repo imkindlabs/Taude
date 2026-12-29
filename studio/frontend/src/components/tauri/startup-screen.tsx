@@ -96,8 +96,8 @@ function NotInstalledContent({
   const [phase, setPhase] = useState<
     "idle" | "checking" | "explain" | "elevating"
   >("idle");
-  const [withTraining, setWithTraining] = useState(false);
-  const chatOnly = !withTraining;
+  const [withMedia, setWithMedia] = useState(false);
+  const chatOnly = !withMedia;
   const t = useT();
 
   // Synchronous: a double click lands before the re-render that disables the buttons.
@@ -109,8 +109,8 @@ function NotInstalledContent({
     }
     busy.current = true;
     setPhase("checking");
-    // Only training compiles kernels, whose paths get that long.
-    if (withTraining && (await windowsLongPathsNeedPrompt())) {
+    // Only PyTorch compiles kernels, whose paths get that long.
+    if (withMedia && (await windowsLongPathsNeedPrompt())) {
       busy.current = false;
       setPhase("explain");
     } else {
@@ -169,16 +169,16 @@ function NotInstalledContent({
         </Button>
         <div className="flex items-center gap-2">
           <Checkbox
-            id="install-with-training"
-            checked={withTraining}
+            id="install-with-media"
+            checked={withMedia}
             disabled={phase !== "idle"}
-            onCheckedChange={(checked) => setWithTraining(checked === true)}
+            onCheckedChange={(checked) => setWithMedia(checked === true)}
           />
           <Label
-            htmlFor="install-with-training"
+            htmlFor="install-with-media"
             className="text-ui-12 font-normal text-muted-foreground"
           >
-            {t("desktopStartup.withTraining")}
+            {t("desktopStartup.withMedia")}
           </Label>
         </div>
         <InstallLocation disabled={phase !== "idle"} />

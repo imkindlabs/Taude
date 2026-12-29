@@ -7978,7 +7978,7 @@ export const sv = {
     checking: "Kontrollerar...",
     installPrompt: "Klicka på Kom igång för att installera Unsloth.",
     getStarted: "Kom igång",
-    withTraining: "Installera även träningsverktygen (flera GB till)",
+    withMedia: "Installera även verktygen för att skapa bilder, video och ljud (flera GB till)",
     installLocation: "Installationsplats:",
     changeLocation: "Ändra",
     useDefaultLocation: "Använd standard",

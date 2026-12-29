@@ -7752,7 +7752,7 @@ export const hi = {
     checking: "जाँच हो रही है...",
     installPrompt: "Unsloth इंस्टॉल करने के लिए, शुरू करें पर क्लिक करें।",
     getStarted: "शुरू करें",
-    withTraining: "ट्रेनिंग टूल भी इंस्टॉल करें (कई GB और)",
+    withMedia: "इमेज, वीडियो और ऑडियो बनाने के टूल भी इंस्टॉल करें (कई GB और)",
     installLocation: "इंस्टॉल स्थान:",
     changeLocation: "बदलें",
     useDefaultLocation: "डिफ़ॉल्ट उपयोग करें",

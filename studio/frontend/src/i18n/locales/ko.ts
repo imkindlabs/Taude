@@ -7710,7 +7710,7 @@ export const ko = {
     checking: "확인 중...",
     installPrompt: "Unsloth를 설치하려면 시작하기를 클릭하세요.",
     getStarted: "시작하기",
-    withTraining: "학습 도구도 설치(수 GB 추가)",
+    withMedia: "이미지, 동영상, 오디오 제작 도구도 설치(수 GB 추가)",
     installLocation: "설치 위치:",
     changeLocation: "변경",
     useDefaultLocation: "기본값 사용",

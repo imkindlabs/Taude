@@ -7824,7 +7824,7 @@ export const he = {
     checking: "בודק...",
     installPrompt: "כדי להתקין את Unsloth, לחץ על \"התחל\".",
     getStarted: "התחל",
-    withTraining: "להתקין גם את כלי האימון (עוד כמה GB)",
+    withMedia: "להתקין גם את הכלים ליצירת תמונות, וידאו ושמע (עוד כמה GB)",
     installLocation: "מיקום ההתקנה:",
     changeLocation: "שנה",
     useDefaultLocation: "השתמש בברירת המחדל",

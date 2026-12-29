@@ -7770,7 +7770,7 @@ export const ru = {
     checking: "Проверка...",
     installPrompt: "Чтобы установить Unsloth, нажмите «Начать».",
     getStarted: "Начать",
-    withTraining: "Установить также инструменты обучения (ещё несколько ГБ)",
+    withMedia: "Установить также инструменты для создания изображений, видео и аудио (ещё несколько ГБ)",
     installLocation: "Папка установки:",
     changeLocation: "Изменить",
     useDefaultLocation: "По умолчанию",

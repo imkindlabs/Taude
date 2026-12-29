@@ -7620,7 +7620,7 @@ export const zhCN = {
     checking: "正在检查...",
     installPrompt: "要安装 Unsloth，请点击“开始使用”。",
     getStarted: "开始使用",
-    withTraining: "同时安装训练工具（多占几个 GB）",
+    withMedia: "同时安装图像、视频和音频生成工具（多占几个 GB）",
     installLocation: "安装位置：",
     changeLocation: "更改",
     useDefaultLocation: "使用默认位置",

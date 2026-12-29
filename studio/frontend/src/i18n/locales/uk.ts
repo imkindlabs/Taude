@@ -8176,7 +8176,7 @@ export const uk = {
     checking: "Перевірка...",
     installPrompt: "Щоб інсталювати Unsloth, натисніть «Почати».",
     getStarted: "Почати",
-    withTraining: "Встановити також інструменти навчання (ще кілька ГБ)",
+    withMedia: "Встановити також інструменти для створення зображень, відео й аудіо (ще кілька ГБ)",
     installLocation: "Розташування інсталяції:",
     changeLocation: "Змінити",
     useDefaultLocation: "Використати стандартне",

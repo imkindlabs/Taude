@@ -8156,7 +8156,7 @@ export const cs = {
     checking: "Kontrola...",
     installPrompt: "Chcete-li nainstalovat Unsloth, klikněte na Začít.",
     getStarted: "Začít",
-    withTraining: "Nainstalovat i nástroje pro trénování (o několik GB víc)",
+    withMedia: "Nainstalovat i nástroje pro tvorbu obrázků, videa a zvuku (o několik GB víc)",
     installLocation: "Umístění instalace:",
     changeLocation: "Změnit",
     useDefaultLocation: "Použít výchozí",

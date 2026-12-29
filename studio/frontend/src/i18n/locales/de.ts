@@ -7821,7 +7821,7 @@ export const de = {
     checking: "Wird geprüft...",
     installPrompt: "Klicken Sie auf „Los geht’s“, um Unsloth zu installieren.",
     getStarted: "Los geht’s",
-    withTraining: "Auch die Werkzeuge fürs Training installieren (mehrere GB mehr)",
+    withMedia: "Auch die Werkzeuge zum Erstellen von Bildern, Videos und Audio installieren (mehrere GB mehr)",
     installLocation: "Installationsort:",
     changeLocation: "Ändern",
     useDefaultLocation: "Standard verwenden",

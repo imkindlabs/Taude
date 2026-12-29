@@ -7793,7 +7793,7 @@ export const zhTW = {
     checking: "正在檢查…",
     installPrompt: "若要安裝 Unsloth，請按一下「開始使用」。",
     getStarted: "開始使用",
-    withTraining: "同時安裝訓練工具（多佔幾 GB）",
+    withMedia: "同時安裝圖片、影片和音訊生成工具（多佔幾 GB）",
     installLocation: "安裝位置：",
     changeLocation: "變更",
     useDefaultLocation: "使用預設值",

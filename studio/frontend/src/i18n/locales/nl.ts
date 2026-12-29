@@ -8190,7 +8190,7 @@ export const nl = {
     checking: "Controleren...",
     installPrompt: "Klik op Aan de slag om Unsloth te installeren.",
     getStarted: "Aan de slag",
-    withTraining: "Ook de trainingstools installeren (enkele GB extra)",
+    withMedia: "Ook de tools voor het maken van afbeeldingen, video en audio installeren (enkele GB extra)",
     installLocation: "Installatielocatie:",
     changeLocation: "Wijzigen",
     useDefaultLocation: "Standaard gebruiken",
