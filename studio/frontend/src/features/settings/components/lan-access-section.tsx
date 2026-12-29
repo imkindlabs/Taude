@@ -54,6 +54,7 @@ import { QrCode01Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import QRCode from "react-qr-code";
+import { ChangePasswordDialog } from "./change-password-dialog";
 import { SettingsRow } from "./settings-row";
 import { SettingsSection } from "./settings-section";
 import { UrlPill } from "./url-pill";
@@ -260,6 +261,7 @@ export function LanAccessSection() {
   const [addressDraft, setAddressDraft] = useState<string[]>([]);
   const [addressError, setAddressError] = useState<string | null>(null);
   const [pollRevision, setPollRevision] = useState(0);
+  const [askingPassword, setAskingPassword] = useState(false);
   const [pollEnabled, setPollEnabled] = useState(true);
   const mutationEpoch = useRef(0);
   const pollSuppressed = useRef(false);
@@ -425,10 +427,15 @@ export function LanAccessSection() {
     status?.configuredPort ?? null,
   );
   const stopAction = status?.state === "online";
+  // As with the Cloudflare address: Start asks for the missing password instead of standing there grey.
+  const needsPassword =
+    isTauri && status?.blockReason === "admin_password_change_required";
   // Start and auto-start bind the saved choice, never an unsaved one
   const actionDisabled =
     busy !== null ||
-    (stopAction ? !status?.canStop : !status?.canStart || addressesDirty);
+    (stopAction
+      ? !status?.canStop
+      : !(status?.canStart || needsPassword) || addressesDirty);
   const actionLabel =
     busy === "start"
       ? "Starting…"
@@ -464,7 +471,13 @@ export function LanAccessSection() {
             size="sm"
             variant={stopAction ? "outline" : "dark"}
             className="gap-1.5"
-            onClick={stopAction ? stop : start}
+            onClick={
+              stopAction
+                ? stop
+                : needsPassword
+                  ? () => setAskingPassword(true)
+                  : start
+            }
             disabled={actionDisabled}
           >
             {stopAction ? (
@@ -483,6 +496,12 @@ export function LanAccessSection() {
               />
             )}
           </Button>
+          <ChangePasswordDialog
+            initial={true}
+            open={askingPassword}
+            onOpenChange={setAskingPassword}
+            onDone={start}
+          />
         </div>
       </SettingsRow>
 

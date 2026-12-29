@@ -317,7 +317,7 @@ export function lanAccessBlockMessage(
       return "Unsloth is still starting.";
     case "admin_password_change_required":
       return isDesktop
-        ? "Set a remote password before putting this server on the network."
+        ? "Anyone on this network can open the sign-in page, so this needs a password. Start asks you for one."
         : "Change the administrator password before putting this server on the network. In the desktop app, run unsloth studio reset-password.";
     case "launch_managed":
       return launchManagedMessage(status);
