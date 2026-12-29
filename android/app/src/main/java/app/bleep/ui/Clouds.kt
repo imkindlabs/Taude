@@ -183,7 +183,8 @@ private fun WhoPage(app: Hub, at: Join.Who) {
     Field(word, if (key != null) "Passphrase of the key, if it has one" else "Password", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, options = KeyboardOptions(imeAction = ImeAction.Go), onDone = { go() })
     Trouble(
         when (at.problem) {
-            "denied" -> if (key != null) "The machine doesn't know that key." else "That is not the right password for ${at.spot.user}."
+            "denied" -> if (key != null) "The machine doesn't know that key." else if (at.spot.user == "root") "That didn't work for root. Is the password right? Many companies give another name for the first sign-in, such as ubuntu or debian. Then go back and write it before the address, like ubuntu@${at.spot.host}."
+            else "That is not the right password for ${at.spot.user}."
             "keys_only" -> "This machine takes no passwords. Use a key: copy the one of this phone below and add it there, or open the key file you got."
             "second_step" -> "This machine asks for a second step that this phone can't answer. Add this phone's key there, then try again."
             "key_file" -> "That file is not a key, or its passphrase is another one."
