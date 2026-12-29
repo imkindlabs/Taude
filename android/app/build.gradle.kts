@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// One number for all parts of Bleep: the two ends of a link compare it.
+val bleepVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../studio/backend/utils/bleep_version.py")).asText.get()
+    .let { Regex("""BLEEP_VERSION = "(\d+)\.(\d+)\.(\d+)"""").find(it)!!.destructured.toList().map(String::toInt) }
+
 android {
     namespace = "app.bleep"
     compileSdk {
@@ -17,8 +21,8 @@ android {
         applicationId = "app.bleep"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = bleepVersion.let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+        versionName = bleepVersion.joinToString(".")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // An old phone of 32 bits still works with a computer or an API key; only the engine is not for it.
         ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")

@@ -70,11 +70,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import app.bleep.BuildConfig
 import app.bleep.Hub
+import app.bleep.data.Age
 import app.bleep.data.Machine
 import app.bleep.data.Model
 import app.bleep.data.Reach
 import app.bleep.data.Remote
+import app.bleep.data.ageOf
 import app.bleep.data.machine
 import app.bleep.line.LinkCode
 import app.bleep.line.NearComputer
@@ -142,6 +145,7 @@ fun ComputerPage(app: Hub) {
         Arrangement.spacedBy(20.dp),
     ) {
         AwayNote(app)
+        me?.takeIf { reach == Reach.HERE }?.let { AgeNote(computer.name, ageOf(it.version, BuildConfig.VERSION_NAME)) }
         val running = me?.model ?: models.now
         // A server of one's own runs beside Bleep and not inside it.
         val own = if (running?.id != null) null else models.models.filter { it.near }.let { near -> near.firstOrNull { it.state == "on" } ?: near.firstOrNull { it.state == "starting" } }
@@ -210,6 +214,19 @@ fun ComputerPage(app: Hub) {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })
             Line("Remove this link", icon = Icons.Link, color = look.warn, onClick = { askUnlink(app, source) })
+        }
+    }
+}
+
+/** Two that are not equally new understand each other, but not in everything. */
+@Composable
+private fun AgeNote(computer: String, age: Age) {
+    if (age == Age.SAME) return
+    Row(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Sign(Icons.Again, color = look.soft, size = 18.dp)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Words(if (age == Age.OLDER) "$computer has an older Bleep" else "This app is older than the Bleep on $computer", style = Type.small)
+            Words(if (age == Age.OLDER) "Some things here may not work until you update it there." else "Some things may not work until you update the app.", style = Type.note, color = look.soft)
         }
     }
 }
