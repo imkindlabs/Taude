@@ -39,8 +39,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
 - **Your phone, linked or on its own.** Follow a task, approve a command, look through the changes, or try out the website
   from the sofa. Without a computer, the phone runs small models itself. [More below](#the-phone-app).
 - **Your other computers.** Bleep finds one on the same network by itself, and you compare a number on both screens. For a
-  Linux server, sign in over SSH and Bleep sets itself up there. Under the message box you pick which computer a chat runs
-  on. SSH has been tried with one Debian machine so far.
+  Linux server, sign in over SSH and Bleep sets itself up there, and updates itself from this window later. Under the
+  message box you pick which computer a chat runs on. SSH has been tried with one Debian machine so far.
 - **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
   opens and stops it when it closes. [How](#connect-a-model).
 - **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
@@ -151,6 +151,9 @@ stays cool, and what you start on one goes on on the other. It also works withou
   what the pages say, so this works with every model, however small. Free, or with your own key for Tavily, Exa or Brave.
 - **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. On the
   same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
+- **Code without a computer.** Rent a small Linux machine at any company and give the phone its address. Bleep sets itself up
+  there, takes your API key and your GitHub repositories, and goes on with the work while the phone is in your pocket.
+  Tried with one emulated Debian machine so far.
 - **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys
   or link another device. You can unlink one at any time.
 - **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
