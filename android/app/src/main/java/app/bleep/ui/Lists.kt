@@ -395,7 +395,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val groups: List<Pair<String, List<Chat>>> = remember(all, settings.group, archivedShown, names) { grouped(all, if (inside && settings.group == "project") "date" else settings.group, names) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = under)) {
         if (!inside && !archivedShown) item("devices") { Devices(app) }
-        if (reach != Reach.HERE && reach != Reach.LOOKING) item("away") { AwayNote(app) }
+        if (reach != Reach.HERE && reach != Reach.LOOKING) item("away") { Box(Modifier.padding(top = 6.dp)) { AwayNote(app) } }
         if (archivedShown) item("archived") { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Words("Archived", Modifier.weight(1f), Type.head); Tap("Back to all") { archivedShown = false } } }
         groups.forEach { (name, rows) ->
             item("h-$name", "heading") { Heading(name, Modifier.animateItem()) }
@@ -511,7 +511,9 @@ fun AwayNote(app: Hub) {
         Sign(Icons.WifiOff, color = look.soft, size = 18.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
             Words("${computer.name} can't be reached", style = Type.small)
-            Words(if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}. Is it on, with Bleep open?" else "Is it on, with Bleep open?", style = Type.note, color = look.soft)
+            // On a rented machine Bleep is started from here.
+            val check = if (computer.berth != null) "Is it switched on?" else "Is it on, with Bleep open?"
+            Words(if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}. $check" else check, style = Type.note, color = look.soft)
         }
         Tap("Try again") { app.nudge() }
     }

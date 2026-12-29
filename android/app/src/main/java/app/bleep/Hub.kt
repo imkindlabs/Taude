@@ -315,7 +315,8 @@ class Hub(val app: Application) {
         val remote = remoteOf(computer)
         val inUse = this.remote.value === remote
         if (remote.way != null) {
-            leaveCloud(remote)
+            // It may take the machine a while, and nothing here has to wait for it.
+            scope.launch { leaveCloud(remote) }
             remote.forget()
         } else if (tellIt) remote.unlink() else remote.forget()
         withContext(Dispatchers.Main) {
@@ -411,16 +412,20 @@ class Hub(val app: Application) {
     private suspend fun leaveCloud(remote: Remote) {
         val way = remote.way ?: return
         val berth = way.berth
+        var out = false
         withContext(Dispatchers.IO) {
-            withTimeoutOrNull(20_000) {
+            withTimeoutOrNull(60_000) {
                 runCatching {
-                    val shell = way.shell()
-                    cloud.door(shell, berth.home, berth.python, "close", "--id", remote.id)
-                    cloud.takeKey(shell, signer)
+                    way.leave { shell ->
+                        // The key first: it is what lets this phone in.
+                        cloud.takeKey(shell, signer)
+                        out = true
+                        cloud.door(shell, berth.home, berth.python, "close", "--id", remote.id)
+                    }
                 }
             }
-            way.close()
         }
+        if (!out) withContext(Dispatchers.Main) { stage.say("${remote.computer.value.name} didn't answer. This phone's key is still on it.") }
     }
 
     val nearby by lazy { Nearby(app) }

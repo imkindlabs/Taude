@@ -3,14 +3,20 @@
 
 package app.bleep
 
+import app.bleep.cloud.Berth
 import app.bleep.cloud.Cloud
 import app.bleep.cloud.Found
 import app.bleep.cloud.Pack
 import app.bleep.cloud.Shell
 import app.bleep.cloud.Snag
 import app.bleep.cloud.Stage
+import app.bleep.cloud.Way
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -116,6 +122,31 @@ class CloudTest {
         assertEquals("no_internet", ends("@off", "error: dns error: failed to lookup address information", "@fail failed"))
         assertEquals("no_room", ends("@off", "OSError: [Errno 28] No space left on device", "@fail failed"))
         assertEquals("the machine was switched off", "stopped", ends("@off", "@step parts"))
+    }
+
+    @Test
+    fun `nothing starts Bleep again while this phone leaves`() = runBlocking {
+        val signer = TestKey()
+        val done = CopyOnWriteArrayList<String>()
+        val box = Machine(null, signer) { command, input, say ->
+            val text = input.decodeToString()
+            when {
+                "open" in command -> { done += "open"; say("@bleep {\"port\": 1}") }
+                "close" in command -> { Thread.sleep(300); done += "close"; say("@bleep {\"closed\": true}") }
+                "authorized_keys" in text -> done += "key"
+            }
+            0
+        }.also { open += it }
+        val way = Way("0011", Berth(box.met(), "/h", "/p"), signer, cloud)
+        coroutineScope {
+            val leaving = launch(Dispatchers.IO) { way.leave { shell -> cloud.takeKey(shell, signer); cloud.door(shell, "/h", "/p", "close", "--id", "0011") } }
+            while (done.isEmpty()) delay(10)
+            // The chats notice that the line is cut, and try to get back.
+            assertNull(way.open { true })
+            leaving.join()
+        }
+        assertNull(way.open { true })
+        assertEquals(listOf("key", "close"), done.toList())
     }
 
     @Test

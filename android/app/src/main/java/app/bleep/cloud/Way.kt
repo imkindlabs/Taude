@@ -32,7 +32,11 @@ class Way(
     /** Where on this phone the door is. */
     private var place = ""
 
+    @Volatile
+    private var left = false
+
     override suspend fun open(opens: suspend (String) -> Boolean): String? = door.withLock {
+        if (left) return null
         if (shell?.alive == true && place.isNotEmpty() && opens(place)) return place
         val fresh = signIn()
         if (berth.port > 0) {
@@ -78,9 +82,20 @@ class Way(
         }
     }
 
-    suspend fun close() = door.withLock {
-        shell?.close()
-        shell = null
+    /**
+     * The last thing done over there. From here on nothing of this app comes back: the chats would notice that Bleep
+     * was stopped, start it again and cut this off.
+     */
+    suspend fun leave(last: suspend (Shell) -> Unit) {
+        left = true
+        door.withLock {
+            try {
+                last(shell?.takeIf { it.alive } ?: signIn())
+            } finally {
+                shell?.close()
+                shell = null
+            }
+        }
     }
 
     private fun at(port: Int) = "http://127.0.0.1:$port"
