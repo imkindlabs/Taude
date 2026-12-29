@@ -18,6 +18,7 @@ mod browser_proxy;
 #[cfg(target_os = "linux")]
 mod browser_linux;
 mod browser_webview;
+mod chat_window;
 mod commands;
 #[cfg(target_os = "linux")]
 mod debian_update;
@@ -1262,6 +1263,17 @@ fn setup_linux_media_permissions(app: &tauri::App) -> Result<(), Box<dyn std::er
 #[cfg(windows)]
 #[cfg_attr(debug_assertions, allow(dead_code))]
 fn setup_windows_browser_guards(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let window = app.get_webview_window("main").ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::NotFound, "main window not found")
+    })?;
+    guard_windows_page(&window)
+}
+
+#[cfg(windows)]
+#[cfg_attr(debug_assertions, allow(dead_code))]
+pub(crate) fn guard_windows_page(
+    window: &tauri::WebviewWindow,
+) -> Result<(), Box<dyn std::error::Error>> {
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         ICoreWebView2Controller, ICoreWebView2_11, COREWEBVIEW2_CONTEXT_MENU_TARGET_KIND,
         COREWEBVIEW2_CONTEXT_MENU_TARGET_KIND_PAGE,
@@ -1273,9 +1285,6 @@ fn setup_windows_browser_guards(app: &tauri::App) -> Result<(), Box<dyn std::err
         GetKeyState, VK_CONTROL, VK_F5, VK_MENU, VK_R, VK_SHIFT,
     };
 
-    let window = app.get_webview_window("main").ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::NotFound, "main window not found")
-    })?;
     window.with_webview(|webview| unsafe {
         // Keep the menus and non-refresh accelerators the WebView2 settings would disable together.
         // The explicit type makes dependency version mismatches fail here.
@@ -2689,7 +2698,8 @@ fn main() {
     });
     info!("Native saved app layout restore enabled: {restore_initial_layout}");
     let mut window_state = tauri_plugin_window_state::Builder::new()
-        .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED);
+        .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+        .with_filter(|label| label == "main");
     if !restore_initial_layout {
         window_state = window_state.skip_initial_state("main");
     }
@@ -2741,12 +2751,15 @@ fn main() {
         .manage(browser_webview::new_browser_capture_rules())
         .manage(browser_downloads::new_browser_downloads())
         .invoke_handler(|invoke| {
-            if invoke.message.webview().label() != "main" || invoke.message.webview().window().label() != "main" {
-                invoke.resolver.reject("Bleep commands are only available to the main webview");
+            // A page of the browser panel shares the main window, so the page itself is asked as well.
+            let (page, window) = (invoke.message.webview(), invoke.message.webview().window());
+            if page.label() != window.label() || !chat_window::may_call(page.label(), invoke.message.command()) {
+                invoke.resolver.reject("Bleep commands are only available to the app's own windows");
                 return true;
             }
             let handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
             app_menu::set_app_menu_actions,
+            chat_window::open_chat_window,
             appimage_webkit::missing_media_codec_packages,
             #[cfg(target_os = "linux")]
             linux_speech::linux_system_voice_available,
@@ -2990,7 +3003,7 @@ fn main() {
         .on_webview_event(|webview, event| {
             // The multi-webview runtime delivers OS drops to the webview, not the window.
             // Browser page drops must not authorize paths for Studio's native intake.
-            if webview.label() == "main" {
+            if chat_window::is_ours(webview.label()) {
                 if let tauri::WebviewEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) =
                     event
                 {
@@ -3012,8 +3025,15 @@ fn main() {
                     _ => {}
                 }
             }
+            // A chat beside the app opens and closes on its own.
+            if chat_window::is_label(window.label()) {
+                if matches!(event, tauri::WindowEvent::Resized(_)) {
+                    chat_window::note_size(window);
+                }
+                return;
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                // Never close directly: the only window, so closing exits before the reap.
+                // Never close directly: closing it exits before the reap.
                 api.prevent_close();
                 let close_to_tray = window.state::<CloseToTrayState>().0.load(Ordering::SeqCst);
                 match main_window_close_action(close_to_tray) {

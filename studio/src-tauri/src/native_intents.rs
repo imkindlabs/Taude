@@ -412,10 +412,10 @@ fn prune_expired(inner: &mut NativeIntakeInner) {
 }
 
 pub(crate) fn ensure_main_window(webview: &tauri::Webview) -> Result<(), String> {
-    if webview.label() == "main" {
+    if crate::chat_window::is_ours(webview.label()) {
         Ok(())
     } else {
-        Err("Native path commands are only available to the main window.".to_string())
+        Err("Native path commands are only available to the app's own windows.".to_string())
     }
 }
 

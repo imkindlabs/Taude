@@ -94,7 +94,7 @@ test("Rust authorizes only drops on the main webview", () => {
     main.indexOf(".on_webview_event("),
     main.indexOf(".on_window_event("),
   );
-  assert.match(handler, /webview.label\(\) == "main"/);
+  assert.match(handler, /chat_window::is_ours\(webview\.label\(\)\)/);
   assert.match(handler, /tauri::WebviewEvent::DragDrop\(tauri::DragDropEvent::Drop/);
   assert.match(handler, /note_dropped_paths\(paths\)/);
   assert.doesNotMatch(main, /tauri::WindowEvent::DragDrop/);

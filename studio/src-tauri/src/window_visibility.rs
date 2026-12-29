@@ -28,9 +28,13 @@ pub fn install(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let window = app.get_webview_window("main").ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::NotFound, "main window not found")
     })?;
+    Ok(follow(&window)?)
+}
+
+#[cfg(windows)]
+pub fn follow(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     let parent = window.hwnd()?.0 as isize;
-    window.with_webview(move |webview| follower::attach(parent as _, webview.controller()))?;
-    Ok(())
+    window.with_webview(move |webview| follower::attach(parent as _, webview.controller()))
 }
 
 #[cfg(windows)]
@@ -73,7 +77,7 @@ mod follower {
         unsafe {
             if SetWindowSubclass(parent, Some(window_proc), SUBCLASS_ID, follower as usize) == 0 {
                 drop(Box::from_raw(follower));
-                warn!("Could not watch the main window; its page keeps drawing while hidden");
+                warn!("Could not watch a window; its page keeps drawing while hidden");
             }
         }
     }
