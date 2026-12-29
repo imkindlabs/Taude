@@ -274,3 +274,7 @@ studio/backend/requirements/.*-filtered-*.txt
 tests/security/fixtures/malicious_wheel.whl
 tests/security/fixtures/malicious_sdist.tar.gz
 tests/security/fixtures/clean_wheel.whl
+
+# Put there by studio/src-tauri/pack_server.py
+/studio/src-tauri/server/*.whl
+/studio/src-tauri/server/build.txt

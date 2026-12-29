@@ -30,7 +30,8 @@
       "icons/linux/256x256.png"
     ],
     "resources": {
-      "../../install.sh": "install.sh"
+      "../../install.sh": "install.sh",
+      "server/": "server/"
     }
   }
 }

@@ -419,10 +419,18 @@ fn is_elevation_request(code: i32, packages: &[String]) -> bool {
     code == 2 && !packages.is_empty()
 }
 
+#[cfg(windows)]
+pub(crate) use powershell_script_path as plain_path;
+
+#[cfg(not(windows))]
+pub(crate) fn plain_path(path: &Path) -> PathBuf {
+    path.to_path_buf()
+}
+
 /// PowerShell 5.1 applies RemoteSigned differently to `\\?\` verbatim paths, which
 /// `canonicalize` returns, so convert the two lossless forms before `-File`.
 #[cfg(windows)]
-fn powershell_script_path(path: &Path) -> PathBuf {
+pub(crate) fn powershell_script_path(path: &Path) -> PathBuf {
     use std::ffi::OsString;
     use std::os::windows::ffi::{OsStrExt, OsStringExt};
 
@@ -664,6 +672,7 @@ fn spawn_script(
         "UNSLOTH_DESKTOP_BACKEND_VERSION",
         crate::preflight::expected_backend_version(),
     );
+    crate::bundled_server::hand_over(&mut cmd)?;
     for (name, value) in extra_env {
         cmd.env(name, value);
     }

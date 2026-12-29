@@ -8993,7 +8993,7 @@ def _repair_damaged_core_payload(
             "--reinstall-package",
             name,
             "--force-reinstall",
-            name,
+            _core_spec(name),
         )
         importlib.invalidate_caches()
         # Presence first: --force-reinstall uninstalls before installing.
@@ -9121,7 +9121,7 @@ def _repair_duplicate_core_metadata(
             overlaid = bool(source_repo) and _is_overlayable_core_package(name)
             # Stage overlays too: a git fetch or build can fail after every record is removed.
             staged = _stage_replacement(
-                _overlay_source_spec(name, source_repo) if overlaid else name
+                _overlay_source_spec(name, source_repo) if overlaid else _core_spec(name)
             )
             if staged is None:
                 _safe_print(
@@ -10106,9 +10106,18 @@ def _no_torch_pair(
         cap = [f"unsloth<{version}"]
 
 
+def _core_spec(name: str) -> str:
+    """What to install for *name*: for the server itself the file the window brought, since the package
+    index has Unsloth's own under the same name."""
+    own = os.environ.get("BLEEP_SERVER_PACKAGE", "").strip()
+    return own if own and _canonical_package_name(name) == "unsloth" else name
+
+
 def _desktop_unsloth_spec(package_name: str) -> "tuple[str, str]":
     """Backend requirements permitted by the Desktop floor and package index (#14031)."""
     zoo_spec = "unsloth-zoo"
+    if _core_spec(package_name) != package_name:
+        return _core_spec(package_name), zoo_spec
     desktop_min_ver = os.environ.get("UNSLOTH_DESKTOP_BACKEND_VERSION", "").strip()
     if package_name != "unsloth" or (not desktop_min_ver and not NO_TORCH):
         return package_name, zoo_spec

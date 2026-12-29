@@ -85,6 +85,8 @@ def studio(monkeypatch, tmp_path):
     spec.loader.exec_module(module)
     # update() flocks STUDIO_HOME, which defaults to the real home and races xdist workers.
     monkeypatch.setattr(module, "STUDIO_HOME", tmp_path / "studio_home")
+    # As the window starts an update.
+    monkeypatch.setenv("BLEEP_SERVER_PACKAGE", "unsloth-1.2.3-py3-none-any.whl")
     return module
 
 
@@ -164,6 +166,43 @@ def _unrunnable_version_run(calls):
 
 def _update(studio, *, verify = True):
     studio.update(local = False, package = "unsloth", verbose = False, verify = verify)
+
+
+def _from_a_terminal(studio, monkeypatch, tmp_path, *, damaged):
+    _configure_windows(monkeypatch, studio, tmp_path)
+    monkeypatch.delenv("BLEEP_SERVER_PACKAGE")
+    monkeypatch.setattr(studio.subprocess, "run", _successful_version_run())
+    seen = []
+    monkeypatch.setattr(
+        studio,
+        "_run_setup_script",
+        lambda **_kwargs: seen.append(studio.os.environ.get("SKIP_STUDIO_BASE")),
+    )
+    manifest = types.SimpleNamespace(damaged_payload_files = lambda *_args, **_kwargs: damaged)
+    monkeypatch.setattr(
+        studio._studio_deps, "load_install_manifest_module", lambda: manifest, raising = False
+    )
+    monkeypatch.setattr(
+        studio._studio_deps, "installed_metadata_conflicts", lambda **_kwargs: [], raising = False
+    )
+    return seen
+
+
+def test_an_update_from_a_terminal_leaves_the_server_alone(studio, monkeypatch, tmp_path):
+    """The package index has Unsloth's own server under this name."""
+    seen = _from_a_terminal(studio, monkeypatch, tmp_path, damaged = [])
+    # Set by the update itself; registered here so that it is taken back after the test.
+    monkeypatch.setenv("SKIP_STUDIO_BASE", "0")
+    _update(studio)
+    assert seen == ["1"]
+
+
+def test_a_damaged_server_is_left_to_the_window(studio, monkeypatch, tmp_path, capsys):
+    seen = _from_a_terminal(studio, monkeypatch, tmp_path, damaged = ["gone.py"])
+    with pytest.raises(studio.typer.Exit):
+        _update(studio)
+    assert seen == []
+    assert "Open its window" in capsys.readouterr().err
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason = "Windows DLL locking only")

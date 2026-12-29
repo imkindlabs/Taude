@@ -8199,7 +8199,13 @@ _relax_unsloth_floors_to_index() {
             > "$_UNSLOTH_FEED_CEILING_MARKER" 2>/dev/null || true
     fi
 }
-_relax_unsloth_floors_to_index
+# The window brings Bleep's server with it. The package index has Unsloth's own under the same name.
+if [ -n "${BLEEP_SERVER_PACKAGE:-}" ] && [ "${PACKAGE_NAME:-unsloth}" = unsloth ]; then
+    _unsloth_release_install_spec=$BLEEP_SERVER_PACKAGE
+    _unsloth_desktop_install_spec=$BLEEP_SERVER_PACKAGE
+else
+    _relax_unsloth_floors_to_index
+fi
 
 if [ "$_MIGRATED" = true ]; then
     _gfx906_bnb_snapshot

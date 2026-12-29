@@ -42,6 +42,7 @@ mod keep_awake;
 mod linux_gpu_supervisor;
 #[cfg(target_os = "linux")]
 mod linux_webkit;
+mod bundled_server;
 mod long_paths;
 mod loopback_http;
 #[cfg(target_os = "macos")]
@@ -2918,6 +2919,7 @@ fn main() {
         .setup(|app| {
             #[cfg(target_os = "linux")]
             app.manage(std::sync::Mutex::new(linux_speech::Playback::default()));
+            bundled_server::remember(app.handle());
             // Resolve here, before any window path can ask: this consumes the relaunch marker.
             let launched_hidden = was_launched_hidden(app.handle().clone());
             #[cfg(not(target_os = "macos"))]

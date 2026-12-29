@@ -1035,8 +1035,19 @@ fn feed_ceiling_holds(bin: &Path, version: Option<&str>, expected: &str) -> bool
     ceiling.requested == expected && compare_versions(&installed, &available).is_ge()
 }
 
+/// Two releases of the app can bring servers of the same version.
+fn server_of_another_release(bin: &Path) -> Option<String> {
+    let venv_dir = bin.parent()?.parent()?;
+    site_packages_dirs(venv_dir)
+        .iter()
+        .any(|dir| crate::bundled_server::is_another_build(dir))
+        .then(|| "desktop_backend_version_outdated".to_string())
+}
+
 fn managed_capability_stale_reason(bin: &Path, capability: &DesktopCapability) -> Option<String> {
-    let reason = desktop_capability_stale_reason(capability)?;
+    let Some(reason) = desktop_capability_stale_reason(capability) else {
+        return server_of_another_release(bin);
+    };
     let version = capability.version.as_deref();
     if reason == "desktop_backend_version_outdated"
         && feed_ceiling_holds(bin, version, expected_backend_version())

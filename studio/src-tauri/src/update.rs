@@ -115,6 +115,7 @@ fn spawn_update(
 
     configure_tauri_update_environment(&mut cmd);
     configure_runtime_gate_environment(&mut cmd);
+    crate::bundled_server::hand_over(&mut cmd)?;
 
     // read_lossy_lines decodes UTF-8; Python otherwise uses the locale code page.
     #[cfg(windows)]

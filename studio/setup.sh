@@ -3430,11 +3430,16 @@ sys.exit(2 if conflict else (0 if version else 1))
         INSTALLED_VER=""
     fi
 
-    LATEST_VER=$(_setup_http_get_timed "https://pypi.org/pypi/$_PKG_NAME/json" 2>/dev/null \
-        | "$VENV_DIR/bin/python" -c "import sys,json; print(json.load(sys.stdin)['info']['version'])" 2>/dev/null \
-        || echo "")
+    LATEST_VER=""
+    if [ -z "${BLEEP_SERVER_PACKAGE:-}" ]; then
+        LATEST_VER=$(_setup_http_get_timed "https://pypi.org/pypi/$_PKG_NAME/json" 2>/dev/null \
+            | "$VENV_DIR/bin/python" -c "import sys,json; print(json.load(sys.stdin)['info']['version'])" 2>/dev/null \
+            || echo "")
+    fi
 
-    if [ "$_INSTALLED_VERSION_PROBE_EXIT" -eq 2 ]; then
+    if [ -n "${BLEEP_SERVER_PACKAGE:-}" ]; then
+        substep "installing the server that came with the app..."
+    elif [ "$_INSTALLED_VERSION_PROBE_EXIT" -eq 2 ]; then
         substep "duplicate metadata found for a core package -- forcing package repair..."
     elif [ -n "$INSTALLED_VER" ] && [ -n "$LATEST_VER" ] && [ "$INSTALLED_VER" = "$LATEST_VER" ]; then
         step "python" "$_PKG_NAME $INSTALLED_VER is up to date"

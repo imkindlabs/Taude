@@ -6,7 +6,8 @@
       "icons/icon.icns"
     ],
     "resources": {
-      "../../install.sh": "install.sh"
+      "../../install.sh": "install.sh",
+      "server/": "server/"
     },
     "macOS": {
       "entitlements": "./Entitlements.plist",
