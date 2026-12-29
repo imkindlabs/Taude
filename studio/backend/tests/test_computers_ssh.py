@@ -794,6 +794,21 @@ def test_the_door_starts_nothing_in_the_middle_of_an_update(tmp_path, monkeypatc
     assert started == [1]
 
 
+def test_a_machine_that_starts_wakes_its_server_only_for_somebody(tmp_path, monkeypatch):
+    linked: list = []
+    monkeypatch.setattr("storage.linked_devices_db.list_all", lambda: linked)
+    monkeypatch.setattr(door, "_root", lambda: tmp_path)
+    monkeypatch.setattr(door, "running", lambda: None)
+    monkeypatch.setattr(door, "_being_set_up", lambda: False)
+    monkeypatch.setattr(door, "_start", lambda: 4711)
+    assert door.wake() == {"port": None}
+    linked.append({"id": "0011"})
+    assert door.wake() == {"port": 4711}
+    # The phone was quicker.
+    monkeypatch.setattr(door, "running", lambda: 4712)
+    assert door.wake() == {"port": 4712}
+
+
 _SLOW_SERVER = """
 import sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer

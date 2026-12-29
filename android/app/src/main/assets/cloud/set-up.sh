@@ -9,7 +9,8 @@
 # The phone sent this file and PACK, which is Bleep's server (android/server/pack.py), and starts it on its own, so the
 # phone may lose its connection or be put away. Everything goes into the folder HOME, and deleting that undoes it. Only
 # Git and bubblewrap, which keeps a model inside its folder, come from the system's own shop, and only where this may
-# install something. Safe to run again after it broke off: what is there is kept.
+# install something. And ~/.config/systemd/user/bleep.service starts Bleep with the machine, as long as HOME is there.
+# Safe to run again after it broke off: what is there is kept.
 set -eu
 
 home=$1 pack=$2 sum=$3 gpu=${4:-}
@@ -103,6 +104,30 @@ if [ -n "$gpu" ]; then
   step engine
   UNSLOTH_PROGRESS_PERCENT_STEP=5 "$python" "$site/install_llama_prebuilt.py" \
     --install-dir "$home/llama.cpp" --llama-tag latest --published-repo unslothai/llama.cpp || echo "@note no_engine"
+fi
+
+# A rented machine starts again now and then, and what is planned on it should not wait until its owner looks in. Not
+# every machine has systemd, and not every one lets a plain user do this: there Bleep starts when the phone connects.
+if has loginctl && { $admin loginctl enable-linger "$(id -un)" || loginctl enable-linger; } 2>/dev/null; then
+  units="$HOME/.config/systemd/user"
+  mkdir -p "$units/default.target.wants"
+  cat > "$units/bleep.service" << UNIT
+[Unit]
+Description=Bleep
+ConditionPathExists=$python
+ConditionPathExists=!$home/setup-unfinished
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment="UNSLOTH_STUDIO_HOME=$home" PYTHONUTF8=1
+ExecStart="$python" -m studio.door wake
+
+[Install]
+WantedBy=default.target
+UNIT
+  ln -sf ../bleep.service "$units/default.target.wants/bleep.service"
+else echo "Bleep starts when the phone connects, not with this machine."
 fi
 
 rm -f setup-unfinished

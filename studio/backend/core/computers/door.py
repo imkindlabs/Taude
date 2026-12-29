@@ -13,6 +13,9 @@ same sealed line as to a computer in the next room (``core.linked_devices.gate``
     python -m studio.door had
     python -m studio.door close --id 0011223344556677
     python -m studio.door stop
+    python -m studio.door wake
+
+``wake`` is for the machine itself: set-up.sh of the phone has it run whenever a rented machine starts.
 """
 
 from __future__ import annotations
@@ -158,6 +161,17 @@ def _start() -> int:
     raise RuntimeError(tail.strip() or "The server did not start.")
 
 
+def _running_or_started() -> int:
+    with _alone():
+        port = running()
+        if port is None:
+            if _being_set_up():
+                # Its files are being replaced: a server started now would run with half of the old ones.
+                raise RuntimeError("It is being updated right now.")
+            port = _start()
+        return port
+
+
 def open_door(name: str, platform: str, known_id: Optional[str], level: str = "", model: str = "") -> dict:
     from auth.storage import DEFAULT_ADMIN_USERNAME
     from core.linked_devices import access, box, link, pairing
@@ -167,13 +181,7 @@ def open_door(name: str, platform: str, known_id: Optional[str], level: str = ""
     port = running()
     if port is None:
         _say(step = "start")
-        with _alone():
-            port = running()
-            if port is None:
-                if _being_set_up():
-                    # Its files are being replaced: a server started now would run with half of the old ones.
-                    raise RuntimeError("It is being updated right now.")
-                port = _start()
+        port = _running_or_started()
     told: dict = {"port": port, "computer": link.computer_name(), "platform": link.platform_name()}
     if known_id:
         device = devices.get(known_id)
@@ -303,9 +311,17 @@ def stop() -> dict:
     return {"stopped": running() is None}
 
 
+def wake() -> dict:
+    """The machine has just started. What was planned here goes on without waiting for its owner to look in."""
+    from storage import linked_devices_db as devices
+
+    # With nobody linked any more there is no owner left who would want that.
+    return {"port": _running_or_started() if devices.list_all() else None}
+
+
 def main(arguments: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog = "door")
-    parser.add_argument("what", choices = ("open", "close", "stop", "give", "had"))
+    parser.add_argument("what", choices = ("open", "close", "stop", "wake", "give", "had"))
     parser.add_argument("--name", default = "Computer")
     parser.add_argument("--platform", default = "")
     parser.add_argument("--model", default = "")
@@ -317,6 +333,8 @@ def main(arguments: Optional[list[str]] = None) -> int:
             _say(**close_door(asked.id or ""))
         elif asked.what == "stop":
             _say(**stop())
+        elif asked.what == "wake":
+            _say(**wake())
         elif asked.what == "give":
             # Not on the command line, where every program on this computer could read it.
             _say(**give(json.loads(sys.stdin.buffer.read())))

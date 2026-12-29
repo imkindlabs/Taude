@@ -237,7 +237,7 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
         ).joinToString(" · "))
         if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "That is little memory", "Bleep may be slow or stop there. 2 GB are better.", look.warn)
     }
-    Group(Modifier.padding(top = 20.dp), title = "What is put there", note = "Everything of Bleep goes into one folder of ${at.spot.user}. Deleting that folder removes it.") {
+    Group(Modifier.padding(top = 20.dp), title = "What is put there", note = "Everything of Bleep goes into one folder of ${at.spot.user}, and it starts with the machine. Deleting that folder removes it.") {
         Fact(Icons.Download, if (older) "Bleep ${BuildConfig.VERSION_NAME}, over the old one" else "Bleep and its own Python", if (older) "Only what is new is fetched" else "About 1 GB of its disk")
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
