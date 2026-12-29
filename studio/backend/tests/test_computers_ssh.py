@@ -5,6 +5,7 @@
 shell would answer is made up. Nothing here looks into the real ``~/.ssh`` or asks the real agent."""
 
 import asyncio
+import base64
 import hashlib
 import json
 import os
@@ -530,9 +531,64 @@ def test_the_door_on_the_loopback_is_for_computers_only(server):
     assert asyncio.run(go(access.ALL)) == 200
     with pytest.raises((line.NotLinked, line.Unreachable, line.CutOff, httpx.HTTPError)):
         asyncio.run(go("full"))
+
+    async def phone(target):
+        told = door.open_door("Pixel", "Android 16", None, "full", "Google Pixel 9")
+        kept = devices.get(told["id"])
+        assert (kept["level"], kept["name"], kept["model"], kept["lastRoute"]) == ("full", "Pixel", "Google Pixel 9", "ssh")
+        address, key = f"http://127.0.0.1:{told['port']}", base64.urlsafe_b64decode(told["key"] + "=")
+        return (await line.ask(address, bytes.fromhex(told["id"]), key, "GET", target)).status
+
+    # Let in by whoever signed in over SSH, and still no more than a phone.
+    assert asyncio.run(phone("/api/linked/me")) == 200
+    assert asyncio.run(phone("/api/settings")) == 403
     # What a proxy passed on was not signed in to here.
     passed = httpx.post(f"http://127.0.0.1:{server}/b/1", content = b"x", headers = {"x-forwarded-for": "203.0.113.9"})
     assert passed.json()["path"] == "/b/1"
+
+
+def test_the_server_stays_as_long_as_somebody_needs_it(monkeypatch):
+    stopped = []
+    monkeypatch.setattr(door, "_stop_own", lambda: stopped.append(1))
+
+    def add(level):
+        return devices.add(subject = "unsloth", name = "x", model = "", platform = "", level = level, key = box.new_key())["id"]
+
+    desk, phone, tablet = add(access.ALL), add("full"), add("full")
+    door.close_door(phone)
+    assert not stopped
+    door.close_door(desk)
+    assert stopped, "it was there for the computer"
+    stopped.clear()
+    door.close_door(add("full"))
+    assert not stopped, "the tablet may need it"
+    door.close_door(tablet)
+    assert stopped
+
+
+def test_keys_are_handed_over_and_never_told_back(monkeypatch):
+    from core import github_account
+    from storage import credential_secrets, providers_db
+
+    asked = []
+    monkeypatch.setattr(github_account, "connect_token", asked.append)
+    first = {"kind": "openrouter", "name": "OpenRouter", "key": "sk-or-1", "models": ["a/b"], "known": ["a/b", "c/d"]}
+    own = {"kind": "custom", "name": "Shed", "base": "https://models.example/v1", "key": "k2", "models": ["m"], "anthropic": True}
+    told = door.give({"keys": [first, own], "github": "ghp_0123456789012345678901"})
+    assert asked == ["ghp_0123456789012345678901"]
+    assert "sk-or-1" not in json.dumps(told) and "k2" not in json.dumps(told)
+    assert [(one["kind"], one["models"]) for one in told["keys"]] == [("openrouter", ["a/b"]), ("custom", ["m"])]
+    kept = {one["provider_type"]: one for one in providers_db.list_providers()}
+    assert kept["custom"]["api_type"] == "messages"
+    assert credential_secrets.get_provider_api_key(kept["openrouter"]["id"]) == "sk-or-1"
+    # The same place again is the same connection, with its new key and models.
+    again = door.give({"keys": [{**first, "key": "sk-or-2", "models": ["c/d"]}]})
+    assert len(again["keys"]) == 2 and again["keys"][0]["models"] == ["c/d"]
+    assert credential_secrets.get_provider_api_key(kept["openrouter"]["id"]) == "sk-or-2"
+    for wrong in ({"kind": "nobody", "models": ["a"]}, {**first, "models": []}, {**own, "base": "file:///etc/passwd"}):
+        with pytest.raises(Exception):
+            door.give({"keys": [wrong]})
+    assert len(door.had()["keys"]) == 2
 
 
 def test_what_comes_through_that_door_knows_its_app(monkeypatch):

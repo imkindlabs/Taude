@@ -8,6 +8,9 @@ caller a key of its own, and says on which port of the loopback the server liste
 same sealed line as to a computer in the next room (``core.linked_devices.gate``).
 
     python -m studio.door open --name Desk --platform windows [--id 0011223344556677]
+    python -m studio.door open --name Pixel --model "Google Pixel 9" --platform "Android 16" --level full
+    python -m studio.door give < what.json
+    python -m studio.door had
     python -m studio.door close --id 0011223344556677
     python -m studio.door stop
 """
@@ -110,9 +113,10 @@ def _start() -> int:
     raise RuntimeError(tail.strip() or "The server did not start.")
 
 
-def open_door(name: str, platform: str, known_id: Optional[str]) -> dict:
+def open_door(name: str, platform: str, known_id: Optional[str], level: str = "", model: str = "") -> dict:
     from auth.storage import DEFAULT_ADMIN_USERNAME
     from core.linked_devices import access, box, link, pairing
+    from core.linked_devices.gate import SSH
     from storage import linked_devices_db as devices
 
     port = running()
@@ -128,8 +132,12 @@ def open_door(name: str, platform: str, known_id: Optional[str]) -> dict:
         return {**told, "id": known_id}
     key = box.new_key()
     device = devices.add(
-        subject = DEFAULT_ADMIN_USERNAME, name = name, model = "", platform = platform, level = access.ALL, key = key,
+        subject = DEFAULT_ADMIN_USERNAME, name = name, model = model, platform = platform, key = key,
+        # A phone is a phone here too: what it may do does not depend on the way it came.
+        level = access.FULL if level == access.FULL else access.ALL,
     )
+    # Says that this one comes by SSH, which is what opens the loopback to a phone.
+    devices.seen(device["id"], SSH)
     return {**told, "id": device["id"], "key": pairing.b64(key)}
 
 
@@ -159,10 +167,75 @@ def close_door(known_id: str) -> dict:
     from core.linked_devices import access
     from storage import linked_devices_db as devices
 
+    gone = devices.get(known_id)
     devices.remove(known_id)
-    if not any(device["level"] == access.ALL for device in devices.list_all()):
-        _stop_own()
+    left = devices.list_all()
+    # Only a computer always comes this way. A phone may have, so with one of those left the server stays when a phone goes.
+    if not any(device["level"] == access.ALL for device in left):
+        if not left or gone is None or gone["level"] == access.ALL:
+            _stop_own()
     return {"closed": True}
+
+
+def had() -> dict:
+    """What models and which GitHub account this computer can use, without any key."""
+    from core import github_account
+    from storage import providers_db
+
+    return {
+        "keys": [
+            {"kind": one["provider_type"], "name": one["display_name"], "base": one["base_url"], "models": one["models"]}
+            for one in providers_db.list_providers()
+        ],
+        "github": github_account.status()["login"],
+    }
+
+
+def _give_key(told: dict) -> None:
+    """A way to models, as the person keeps it on the phone. The same place twice is the same one, with its new key."""
+    import uuid
+
+    from core.inference.providers import get_connectable_provider_info, validate_provider_base_url
+    from storage import credential_secrets, providers_db
+
+    kind, key = str(told["kind"]), str(told.get("key") or "").strip()
+    info = get_connectable_provider_info(kind)
+    if info is None:
+        raise ValueError(f"This Bleep does not know {kind}. Update it first.")
+    base = validate_provider_base_url(str(told.get("base") or info["base_url"]))
+    models = [one for one in told.get("models") or [] if isinstance(one, str) and one]
+    if not models:
+        raise ValueError("No model was chosen.")
+    known = [one for one in told.get("known") or [] if isinstance(one, str) and one]
+    before = next(
+        (one for one in providers_db.list_providers() if (one["provider_type"], one["base_url"]) == (kind, base)), None)
+    made = before["id"] if before else uuid.uuid4().hex[:16]
+    if before:
+        providers_db.update_provider(made, models = models, available_models = known or models, is_enabled = True)
+    else:
+        providers_db.create_provider(
+            id = made, provider_type = kind, display_name = str(told.get("name") or info["display_name"])[:80], base_url = base,
+            models = models, available_models = known or models,
+            api_type = "messages" if kind == "custom" and told.get("anthropic") else "chat_completions",
+        )
+    if key:
+        try:
+            credential_secrets.save_provider_api_key(made, key)
+        except Exception:
+            if before is None:
+                providers_db.delete_provider(made)
+            raise
+
+
+def give(told: dict) -> dict:
+    """What the person hands over from the phone: keys for models and the sign-in for GitHub."""
+    from core import github_account
+
+    for one in told.get("keys") or []:
+        _give_key(one)
+    if told.get("github"):
+        github_account.connect_token(str(told["github"]))
+    return had()
 
 
 def stop() -> dict:
@@ -173,9 +246,11 @@ def stop() -> dict:
 
 def main(arguments: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog = "door")
-    parser.add_argument("what", choices = ("open", "close", "stop"))
+    parser.add_argument("what", choices = ("open", "close", "stop", "give", "had"))
     parser.add_argument("--name", default = "Computer")
     parser.add_argument("--platform", default = "")
+    parser.add_argument("--model", default = "")
+    parser.add_argument("--level", default = "")
     parser.add_argument("--id")
     asked = parser.parse_args(arguments)
     try:
@@ -183,8 +258,13 @@ def main(arguments: Optional[list[str]] = None) -> int:
             _say(**close_door(asked.id or ""))
         elif asked.what == "stop":
             _say(**stop())
+        elif asked.what == "give":
+            # Not on the command line, where every program on this computer could read it.
+            _say(**give(json.loads(sys.stdin.buffer.read())))
+        elif asked.what == "had":
+            _say(**had())
         else:
-            _say(**open_door(asked.name[:60], asked.platform[:40], asked.id))
+            _say(**open_door(asked.name[:60], asked.platform[:40], asked.id, asked.level, asked.model[:60]))
         return 0
     except Exception as problem:  # noqa: BLE001 - the caller shows it, there is nobody here to read it
         _say(error = f"{type(problem).__name__}: {problem}"[-1800:])

@@ -313,7 +313,9 @@ class DeviceGate:
     ) -> None:
         try:
             key, device, linking = await asyncio.to_thread(self._holder, device_id)
-            if self.route == SSH and (device is None or device["level"] != access.ALL):
+            if self.route == SSH and (device is None or access.ALL != device["level"] and device["lastRoute"] != SSH):
+                # Nobody links here, and a phone from the Wi-Fi has no business on the loopback. One that was let in
+                # by ``studio.door`` has: somebody signed in to this computer with it.
                 raise _Refused
             opener = box.Opener(box.ask_key(key, salt))
             asked = _Asked(receive, opener, list(opener.feed(first)), more)
