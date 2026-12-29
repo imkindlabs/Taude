@@ -160,10 +160,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepView(app: Hub, pl
                 else -> if (shown.args.isNotEmpty()) CodeBox(wishOf(part.name, shown.args, null).text, "")
             }
             val out = shown.out?.trimEnd()
-            if (!out.isNullOrBlank()) {
-                Words(if (part.live) "So far" else "What came back", style = Type.section, color = look.soft)
+            val named = if (part.name == "terminal" || part.name == "python") "Output" else "Result"
+            // A change that worked answers with the change, which stands above already.
+            val twice = part.name == "edit_file" && out != null && "\n@@ " in out
+            if (!out.isNullOrBlank() && !twice) {
+                Words(if (part.live) "$named so far" else named, style = Type.section, color = look.soft)
                 if (part.name == "web_search") remember(out) { Markdown.read(out) }.forEach { BlockView(it, style = Type.small) } else CodeBox(out, "")
-            } else if (part.state == "done") Words("Nothing came back.", style = Type.note, color = look.soft)
+            } else if (part.state == "done" && !twice) Words("No ${named.lowercase()}", style = Type.note, color = look.soft)
             if (part.cut && whole == null) WideButton(if (loading) "Loading" else "Show all of it", {
                 loading = true
                 app.act { try { whole = app.sourceOf(place.id)?.whole(place.id, message, part.id) } finally { loading = false } }
