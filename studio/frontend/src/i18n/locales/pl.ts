@@ -8560,6 +8560,11 @@ export const pl = {
     customizeMenu: "Dostosuj to menu",
     lookAtPicture: "Obejrzyj {name}",
     workspace: {
+      chatFolder: "Folder czatu",
+      chatFolderTitle: "Tu są pliki, które tworzy ten czat. Kliknij, aby je zobaczyć albo pracować w folderze projektu.",
+      chatFolderFiles: "Zobacz pliki tego czatu",
+      workInProject: "Pracuj w projekcie",
+      notSaved: "Ten czat nie jest zapisywany",
       label: "Obszar roboczy",
       host: "Host Unsloth",
       newChatIn: "Nowy czat w",

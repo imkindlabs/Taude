@@ -107,6 +107,7 @@ test("new inventories only build file groups and rows while the popover content 
         useActivitySidebar: (select: (s: { open: boolean }) => unknown) => select({ open: false }),
         useActivitySidebarFits: () => true,
       },
+      "@/features/github/pull-requests": { usePulls: Object.assign(() => undefined, { subscribe: () => () => {} }) },
       "@/features/library": {
         formatSize: (bytes: number | null) =>
           bytes === null ? null : `${bytes} B`,
@@ -261,6 +262,7 @@ test("a clicked file opens in the browser panel, as a page or as a file", async 
     "@/components/assistant-ui/composer-model-picker/list-scrollbar": {},
     "@/components/assistant-ui/use-sandbox-image": {},
     "@/hooks/use-scroll-fades": {},
+    "@/features/github/pull-requests": { usePulls: Object.assign(() => undefined, { subscribe: () => () => {} }) },
     "@/features/library": {},
     "@/features/settings": {},
     "radix-ui": { Tooltip: { Trigger: children } },

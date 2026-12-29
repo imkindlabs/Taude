@@ -8347,6 +8347,11 @@ export const sv = {
     customizeMenu: "Anpassa den här menyn",
     lookAtPicture: "Titta på {name}",
     workspace: {
+      chatFolder: "Chattens mapp",
+      chatFolderTitle: "Filer som den här chatten skapar finns här. Klicka för att se dem eller arbeta i en projektmapp.",
+      chatFolderFiles: "Visa chattens filer",
+      workInProject: "Arbeta i ett projekt",
+      notSaved: "Den här chatten sparas inte",
       label: "Arbetsyta",
       host: "Unsloth-värd",
       newChatIn: "Ny chatt i",

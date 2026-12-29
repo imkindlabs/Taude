@@ -8224,6 +8224,11 @@ export const th = {
     customizeMenu: "ปรับแต่งเมนูนี้",
     lookAtPicture: "ดู {name}",
     workspace: {
+      chatFolder: "โฟลเดอร์แชท",
+      chatFolderTitle: "ไฟล์ที่แชทนี้สร้างจะเก็บไว้ที่นี่ คลิกเพื่อดูไฟล์หรือทำงานในโฟลเดอร์โปรเจกต์",
+      chatFolderFiles: "ดูไฟล์ของแชทนี้",
+      workInProject: "ทำงานในโปรเจกต์",
+      notSaved: "แชทนี้จะไม่ถูกบันทึก",
       label: "พื้นที่ทำงาน",
       host: "โฮสต์ Unsloth",
       newChatIn: "แชตใหม่ใน",

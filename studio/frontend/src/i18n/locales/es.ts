@@ -8187,6 +8187,11 @@ export const es = {
     customizeMenu: "Personalizar este menú",
     lookAtPicture: "Ver {name}",
     workspace: {
+      chatFolder: "Carpeta del chat",
+      chatFolderTitle: "Aquí se guardan los archivos que crea este chat. Haz clic para verlos o para trabajar en la carpeta de un proyecto.",
+      chatFolderFiles: "Ver los archivos de este chat",
+      workInProject: "Trabajar en un proyecto",
+      notSaved: "Este chat no se guarda",
       label: "Espacio de trabajo",
       host: "Host de Unsloth",
       newChatIn: "Nuevo chat en",

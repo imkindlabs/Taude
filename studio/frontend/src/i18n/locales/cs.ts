@@ -8526,6 +8526,11 @@ export const cs = {
     customizeMenu: "Přizpůsobit tuto nabídku",
     lookAtPicture: "Prohlédnout {name}",
     workspace: {
+      chatFolder: "Složka chatu",
+      chatFolderTitle: "Sem se ukládají soubory, které tento chat vytvoří. Kliknutím je zobrazíte nebo začnete pracovat ve složce projektu.",
+      chatFolderFiles: "Zobrazit soubory tohoto chatu",
+      workInProject: "Pracovat v projektu",
+      notSaved: "Tento chat se neukládá",
       label: "Pracovní prostor",
       host: "Hostitel Studia",
       newChatIn: "Nový chat v",

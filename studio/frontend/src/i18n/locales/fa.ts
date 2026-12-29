@@ -8476,6 +8476,11 @@ export const fa = {
     customizeMenu: "سفارشی کردن این منو",
     lookAtPicture: "دیدن {name}",
     workspace: {
+      chatFolder: "پوشهٔ گفتگو",
+      chatFolderTitle: "پرونده‌هایی که این گفتگو می‌سازد اینجا نگه داشته می‌شوند. برای دیدن آن‌ها یا کار در پوشهٔ یک پروژه کلیک کنید.",
+      chatFolderFiles: "دیدن پرونده‌های این گفتگو",
+      workInProject: "کار در یک پروژه",
+      notSaved: "این گفتگو ذخیره نمی‌شود",
       label: "فضای کاری",
       host: "میزبان Unsloth",
       newChatIn: "گفت‌وگوی تازه در",

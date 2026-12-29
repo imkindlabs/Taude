@@ -8160,6 +8160,11 @@ export const zhTW = {
     customizeMenu: "自訂此選單",
     lookAtPicture: "查看 {name}",
     workspace: {
+      chatFolder: "聊天資料夾",
+      chatFolderTitle: "這個聊天產生的檔案放在這裡。點擊可查看檔案，或改在專案資料夾中工作。",
+      chatFolderFiles: "查看這個聊天的檔案",
+      workInProject: "在專案中工作",
+      notSaved: "這個聊天不會儲存",
       label: "工作區",
       host: "Unsloth 主機",
       newChatIn: "在此新增聊天",

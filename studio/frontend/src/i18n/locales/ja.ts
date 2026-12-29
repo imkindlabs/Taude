@@ -8041,6 +8041,11 @@ export const ja = {
     customizeMenu: "このメニューをカスタマイズ",
     lookAtPicture: "{name}を見る",
     workspace: {
+      chatFolder: "チャットのフォルダー",
+      chatFolderTitle: "このチャットで作られたファイルはここに保存されます。クリックすると、ファイルを見たり、プロジェクトのフォルダーで作業したりできます。",
+      chatFolderFiles: "このチャットのファイルを見る",
+      workInProject: "プロジェクトで作業する",
+      notSaved: "このチャットは保存されません",
       label: "ワークスペース",
       host: "Unsloth ホスト",
       newChatIn: "次で新しいチャット",

@@ -8182,6 +8182,11 @@ export const it = {
     customizeMenu: "Personalizza questo menu",
     lookAtPicture: "Guarda {name}",
     workspace: {
+      chatFolder: "Cartella della chat",
+      chatFolderTitle: "Qui restano i file creati da questa chat. Fai clic per vederli o per lavorare nella cartella di un progetto.",
+      chatFolderFiles: "Vedi i file di questa chat",
+      workInProject: "Lavora in un progetto",
+      notSaved: "Questa chat non viene salvata",
       label: "Area di lavoro",
       host: "Host di Unsloth",
       newChatIn: "Nuova chat in",

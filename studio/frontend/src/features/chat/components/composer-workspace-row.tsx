@@ -20,9 +20,11 @@ import { isLoopbackUrl } from "@/features/browser/address";
 import { RunsOnItems } from "@/features/computers/runs-on-menu";
 import { lookAtComputers } from "@/features/computers/store";
 import { useT } from "@/i18n";
-import { isTauri } from "@/lib/api-base";
+import { isTauri, isTauriHere } from "@/lib/api-base";
 import { farComputer } from "@/lib/far-computer";
+import { Folder02Icon } from "@/lib/folder-icons";
 import { ProjectIcon } from "@/lib/project-icon";
+import { TemporaryChatIcon } from "@/lib/temporary-chat-icon";
 import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
 import {
@@ -37,6 +39,7 @@ import { GitBranchIcon } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import {
+  type ComponentProps,
   type RefObject,
   useEffect,
   useLayoutEffect,
@@ -47,13 +50,15 @@ import { useChatProjectScope } from "../chat-project-scope";
 import { useChatProjects } from "../hooks/use-chat-projects";
 import { useStudioDevice } from "../hooks/use-studio-device";
 import { useInDetachedChat } from "../runtime-provider";
+import { useActiveChatMenuStore } from "../stores/active-chat-menu-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import type { ProjectRecord } from "../types";
 import { BranchMenu } from "./branch-menu";
-import { openProjectFolderFiles } from "./chat-files-menu";
+import { openChatOwnFiles, openProjectFolderFiles } from "./chat-files-menu";
 import { NewProjectDialog } from "./lazy-project-dialogs";
 import { projectForFolder, useStartInProject } from "./folder-chooser";
+import { OpenChatFolderItem } from "./open-chat-folder-item";
 import { useCanChooseFolder, useFolderChoice } from "./working-folder-picker";
 import {
   MenuSearch,
@@ -71,6 +76,10 @@ import {
 
 const ROW_LABEL =
   "flex h-[calc(24px*var(--ui-space-scale,1))] min-w-0 items-center gap-1.5 px-1.5";
+const ROW =
+  "relative z-20 flex min-w-0 items-center gap-1 px-[calc(6px*var(--ui-space-scale,1))] text-ui-13 text-muted-foreground";
+const NEW_LINE = "mt-[calc(12px*var(--ui-space-scale,1))]";
+const LINE = "mt-[calc(6px*var(--ui-space-scale,1))] mb-[calc(-8px*var(--ui-space-scale,1))]";
 const SEARCH_FROM = 6;
 const DEVICE_NAME =
   "composer-device-name min-w-0 max-w-[calc(150px*var(--ui-space-scale,1))] truncate";
@@ -220,6 +229,57 @@ function DeviceMenu({ name, icon, projects, projectId, onPick, onOpenFolder }: {
   );
 }
 
+/** A chat outside any project: where its files lie, and the way into a folder. */
+function ChatFolderMenu({ projects, onOpenFolder }: {
+  projects: readonly ProjectRecord[];
+  onOpenFolder: (() => void) | null;
+}) {
+  const t = useT();
+  // Null for a chat the list doesn't hold, which can't be moved either.
+  const menu = useActiveChatMenuStore((state) => state.menu);
+  const recent = [...projects].sort((x, y) => y.updatedAt - x.updatedAt);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild={true}>
+        <button type="button" data-chat-folder="" className={PILL} title={t("chatComposer.workspace.chatFolderTitle")}>
+          <HugeiconsIcon icon={Folder02Icon} strokeWidth={1.75} className={ROW_ICON} />
+          <span className="truncate">{t("chatComposer.workspace.chatFolder")}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="pill-menu-items w-64">
+        <DropdownMenuItem onSelect={openChatOwnFiles}>{t("chatComposer.workspace.chatFolderFiles")}</DropdownMenuItem>
+        {menu && isTauriHere ? <OpenChatFolderItem item={menu.item} Item={WordsOnlyItem} /> : null}
+        {menu && (recent.length > 0 || onOpenFolder) ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="px-3 pb-1 pt-1.5 font-normal text-muted-foreground">
+              {t("chatComposer.workspace.workInProject")}
+            </DropdownMenuLabel>
+            <div className="max-h-64 overflow-y-auto overscroll-contain">
+              {recent.map((project) => (
+                <DropdownMenuItem key={project.id} onSelect={() => menu.moveToProject(project.id)}>
+                  <PickerIcon icon={ProjectIcon} />
+                  <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+            {onOpenFolder ? (
+              <DropdownMenuItem onSelect={onOpenFolder}>
+                <PickerIcon icon={FolderSearchIcon} />
+                {t("chatComposer.workspace.openFolder")}
+              </DropdownMenuItem>
+            ) : null}
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function WordsOnlyItem({ className, ...props }: ComponentProps<typeof DropdownMenuItem>) {
+  return <DropdownMenuItem {...props} className={cn(className, "[&>svg]:hidden")} />;
+}
+
 export function ComposerWorkspaceRow() {
   const t = useT();
   const projectId = useChatProjectScope();
@@ -245,13 +305,34 @@ export function ComposerWorkspaceRow() {
   const start = useStartInProject();
   const rowRef = useRef<HTMLDivElement | null>(null);
   useAlignWithPlus(rowRef);
+  // This chat goes along into the folder, instead of a new one starting there.
+  const bringsChat = useRef(false);
   const { picking, change, browser } = useFolderChoice({
     onChange: async (selection) => {
-      if (selection) void start((await projectForFolder(selection)).id);
+      if (!selection) return;
+      const { menu } = useActiveChatMenuStore.getState();
+      const { id } = await projectForFolder(selection);
+      if (!bringsChat.current) void start(id);
+      // Somebody who has gone on to another chat meanwhile did not mean that one.
+      else if (useActiveChatMenuStore.getState().menu?.item.id === menu?.item.id) menu?.moveToProject(id);
     },
   });
+  const openFolder = (withChat: boolean) => {
+    bringsChat.current = withChat;
+    void change(true);
+  };
 
-  if (detached || incognito || (AT_THE_COMPUTER && !isNew && !project)) return null;
+  if (detached) return null;
+  if (incognito) {
+    return (
+      <div ref={rowRef} className={cn(ROW, isNew ? NEW_LINE : LINE)}>
+        <span data-chat-not-saved="" className={cn(ROW_LABEL, "px-2.5")}>
+          <HugeiconsIcon icon={TemporaryChatIcon} strokeWidth={1.75} className={ROW_ICON} />
+          <span className="truncate">{t("chatComposer.workspace.notSaved")}</span>
+        </span>
+      </div>
+    );
+  }
   const deviceName = farComputer?.name || device?.name || t("chatComposer.workspace.host");
   const branch =
     project?.workingFolderStatus === "ok" ? project.workingFolderBranch : null;
@@ -280,7 +361,7 @@ export function ComposerWorkspaceRow() {
       projects={projects}
       projectId={projectId}
       onPick={(id) => void start(id)}
-      onOpenFolder={canChoose ? () => void change(true) : null}
+      onOpenFolder={canChoose ? () => openFolder(false) : null}
     />
   );
 
@@ -397,7 +478,7 @@ export function ComposerWorkspaceRow() {
             {t("projectsPage.newProject")}
           </DropdownMenuItem>
           {canChoose ? (
-            <DropdownMenuItem onSelect={() => void change(true)}>
+            <DropdownMenuItem onSelect={() => openFolder(false)}>
               <PickerIcon icon={FolderSearchIcon} />
               {t("chatComposer.workspace.openFolder")}
             </DropdownMenuItem>
@@ -405,7 +486,9 @@ export function ComposerWorkspaceRow() {
         </PickerMenu>
       </DropdownMenu>
     </span>
-  ) : !project ? null : (
+  ) : !project ? (
+    <ChatFolderMenu projects={projects} onOpenFolder={canChoose ? () => openFolder(true) : null} />
+  ) : (
     <button
       type="button"
       data-composer-project-files=""
@@ -432,12 +515,7 @@ export function ComposerWorkspaceRow() {
       ref={rowRef}
       data-composer-workspace=""
       data-new={isNew ? "" : undefined}
-      className={cn(
-        "relative z-20 flex min-w-0 items-center gap-1 px-[calc(6px*var(--ui-space-scale,1))] text-ui-13 text-muted-foreground",
-        isNew
-          ? "mt-[calc(12px*var(--ui-space-scale,1))]"
-          : "mt-[calc(6px*var(--ui-space-scale,1))] mb-[calc(-8px*var(--ui-space-scale,1))]",
-      )}
+      className={cn(ROW, isNew ? NEW_LINE : LINE)}
     >
       {devicePill}
       {projectPill}

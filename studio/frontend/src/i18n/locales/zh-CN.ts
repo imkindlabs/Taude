@@ -7989,6 +7989,11 @@ export const zhCN = {
     customizeMenu: "自定义此菜单",
     lookAtPicture: "查看 {name}",
     workspace: {
+      chatFolder: "聊天文件夹",
+      chatFolderTitle: "这个聊天生成的文件放在这里。点击可查看文件，或改在项目文件夹中工作。",
+      chatFolderFiles: "查看这个聊天的文件",
+      workInProject: "在项目中工作",
+      notSaved: "这个聊天不会保存",
       label: "工作区",
       host: "Unsloth 主机",
       newChatIn: "在此新建聊天",

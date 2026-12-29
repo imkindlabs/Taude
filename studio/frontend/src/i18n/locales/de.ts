@@ -8190,6 +8190,11 @@ export const de = {
     customizeMenu: "Dieses Menü anpassen",
     lookAtPicture: "{name} ansehen",
     workspace: {
+      chatFolder: "Chat-Ordner",
+      chatFolderTitle: "Hier liegen die Dateien, die dieser Chat erstellt. Klicke, um sie zu sehen oder in einem Projektordner zu arbeiten.",
+      chatFolderFiles: "Dateien dieses Chats ansehen",
+      workInProject: "In einem Projekt arbeiten",
+      notSaved: "Dieser Chat wird nicht gespeichert",
       label: "Arbeitsbereich",
       host: "Unsloth-Host",
       newChatIn: "Neuer Chat in",

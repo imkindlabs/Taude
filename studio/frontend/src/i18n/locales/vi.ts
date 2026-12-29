@@ -8503,6 +8503,11 @@ export const vi = {
     customizeMenu: "Tùy chỉnh menu này",
     lookAtPicture: "Xem {name}",
     workspace: {
+      chatFolder: "Thư mục trò chuyện",
+      chatFolderTitle: "Tệp mà cuộc trò chuyện này tạo ra được giữ ở đây. Nhấp để xem hoặc để làm việc trong thư mục dự án.",
+      chatFolderFiles: "Xem tệp của cuộc trò chuyện này",
+      workInProject: "Làm việc trong một dự án",
+      notSaved: "Cuộc trò chuyện này không được lưu",
       label: "Không gian làm việc",
       host: "Máy chủ Unsloth",
       newChatIn: "Trò chuyện mới trong",

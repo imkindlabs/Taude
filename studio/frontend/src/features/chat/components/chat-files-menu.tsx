@@ -1073,11 +1073,16 @@ function ChatFilesList() {
 
 const useFilesSource = create<{ source: "chat" | "project" | null }>(() => ({ source: null }));
 
-export function openProjectFolderFiles(): void {
-  useFilesSource.setState({ source: "project" });
+function openFiles(source: "chat" | "project"): void {
+  useFilesSource.setState({ source });
   const { activeTabId, openSurface } = useBrowserStore.getState();
   openSurface({ surface: "files" }, activeTabId ?? undefined);
 }
+
+export const openProjectFolderFiles = (): void => openFiles("project");
+
+/** What the chat itself was given and has made. */
+export const openChatOwnFiles = (): void => openFiles("chat");
 
 export function ChatFilesPanel() {
   const t = useT();

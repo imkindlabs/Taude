@@ -8564,6 +8564,11 @@ export const nl = {
     customizeMenu: "Dit menu aanpassen",
     lookAtPicture: "{name} bekijken",
     workspace: {
+      chatFolder: "Chatmap",
+      chatFolderTitle: "Bestanden die deze chat maakt, staan hier. Klik om ze te bekijken of om in een projectmap te werken.",
+      chatFolderFiles: "Bestanden van deze chat bekijken",
+      workInProject: "In een project werken",
+      notSaved: "Deze chat wordt niet bewaard",
       label: "Werkruimte",
       host: "Unsloth-host",
       newChatIn: "Nieuwe chat in",

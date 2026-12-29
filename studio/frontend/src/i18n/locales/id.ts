@@ -8506,6 +8506,11 @@ export const id = {
     customizeMenu: "Sesuaikan menu ini",
     lookAtPicture: "Lihat {name}",
     workspace: {
+      chatFolder: "Folder obrolan",
+      chatFolderTitle: "File yang dibuat obrolan ini disimpan di sini. Klik untuk melihatnya atau untuk bekerja di folder proyek.",
+      chatFolderFiles: "Lihat file obrolan ini",
+      workInProject: "Bekerja di proyek",
+      notSaved: "Obrolan ini tidak disimpan",
       label: "Ruang kerja",
       host: "Host Unsloth",
       newChatIn: "Obrolan baru di",

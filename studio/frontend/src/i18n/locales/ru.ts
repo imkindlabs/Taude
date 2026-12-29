@@ -8139,6 +8139,11 @@ export const ru = {
     customizeMenu: "Настроить это меню",
     lookAtPicture: "Посмотреть {name}",
     workspace: {
+      chatFolder: "Папка чата",
+      chatFolderTitle: "Здесь лежат файлы, которые создаёт этот чат. Нажмите, чтобы посмотреть их или работать в папке проекта.",
+      chatFolderFiles: "Посмотреть файлы этого чата",
+      workInProject: "Работать в проекте",
+      notSaved: "Этот чат не сохраняется",
       label: "Рабочее пространство",
       host: "Хост Unsloth",
       newChatIn: "Новый чат в",

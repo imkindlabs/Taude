@@ -8108,6 +8108,11 @@ export const ar = {
     customizeMenu: "تخصيص هذه القائمة",
     lookAtPicture: "عرض {name}",
     workspace: {
+      chatFolder: "مجلد المحادثة",
+      chatFolderTitle: "تُحفظ هنا الملفات التي تنشئها هذه المحادثة. انقر لرؤيتها أو للعمل في مجلد مشروع.",
+      chatFolderFiles: "عرض ملفات هذه المحادثة",
+      workInProject: "العمل في مشروع",
+      notSaved: "لن تُحفظ هذه المحادثة",
       label: "مساحة العمل",
       host: "مضيف Unsloth",
       newChatIn: "محادثة جديدة في",

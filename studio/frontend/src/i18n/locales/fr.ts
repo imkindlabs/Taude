@@ -8202,6 +8202,11 @@ export const fr = {
     customizeMenu: "Personnaliser ce menu",
     lookAtPicture: "Voir {name}",
     workspace: {
+      chatFolder: "Dossier du chat",
+      chatFolderTitle: "Les fichiers créés par ce chat sont gardés ici. Cliquez pour les voir ou pour travailler dans le dossier d'un projet.",
+      chatFolderFiles: "Voir les fichiers de ce chat",
+      workInProject: "Travailler dans un projet",
+      notSaved: "Ce chat n'est pas enregistré",
       label: "Espace de travail",
       host: "Hôte Unsloth",
       newChatIn: "Nouveau chat dans",

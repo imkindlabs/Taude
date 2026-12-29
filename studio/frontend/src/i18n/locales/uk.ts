@@ -8550,6 +8550,11 @@ export const uk = {
     customizeMenu: "Налаштувати це меню",
     lookAtPicture: "Переглянути {name}",
     workspace: {
+      chatFolder: "Папка чату",
+      chatFolderTitle: "Тут лежать файли, які створює цей чат. Натисніть, щоб переглянути їх або працювати в папці проєкту.",
+      chatFolderFiles: "Переглянути файли цього чату",
+      workInProject: "Працювати в проєкті",
+      notSaved: "Цей чат не зберігається",
       label: "Робочий простір",
       host: "Хост Unsloth",
       newChatIn: "Новий чат у",

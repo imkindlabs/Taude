@@ -8193,6 +8193,11 @@ export const he = {
     customizeMenu: "התאמה אישית של התפריט",
     lookAtPicture: "הצגת {name}",
     workspace: {
+      chatFolder: "תיקיית הצ'אט",
+      chatFolderTitle: "הקבצים שהצ'אט הזה יוצר נשמרים כאן. לחצו כדי לראות אותם או כדי לעבוד בתיקייה של פרויקט.",
+      chatFolderFiles: "הצגת הקבצים של הצ'אט הזה",
+      workInProject: "עבודה בפרויקט",
+      notSaved: "הצ'אט הזה לא נשמר",
       label: "סביבת עבודה",
       host: "מארח Unsloth",
       newChatIn: "צ'אט חדש ב",

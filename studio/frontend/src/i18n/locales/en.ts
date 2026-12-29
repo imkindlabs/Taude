@@ -8385,6 +8385,11 @@ export const en = {
     customizeMenu: "Customize this menu",
     lookAtPicture: "Look at {name}",
     workspace: {
+      chatFolder: "Chat folder",
+      chatFolderTitle: "Files this chat makes are kept here. Click to see them, or to work in a project folder.",
+      chatFolderFiles: "See this chat's files",
+      workInProject: "Work in a project",
+      notSaved: "This chat is not saved",
       label: "Workspace",
       host: "Unsloth host",
       newChatIn: "New chat in",

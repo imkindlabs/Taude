@@ -8079,6 +8079,11 @@ export const ko = {
     customizeMenu: "이 메뉴 사용자 지정",
     lookAtPicture: "{name} 보기",
     workspace: {
+      chatFolder: "채팅 폴더",
+      chatFolderTitle: "이 채팅이 만든 파일은 여기에 보관됩니다. 클릭하면 파일을 보거나 프로젝트 폴더에서 작업할 수 있습니다.",
+      chatFolderFiles: "이 채팅의 파일 보기",
+      workInProject: "프로젝트에서 작업",
+      notSaved: "이 채팅은 저장되지 않습니다",
       label: "작업 공간",
       host: "Unsloth 호스트",
       newChatIn: "다음에서 새 채팅",

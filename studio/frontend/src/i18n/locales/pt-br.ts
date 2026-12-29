@@ -8142,6 +8142,11 @@ export const ptBR = {
     customizeMenu: "Personalizar este menu",
     lookAtPicture: "Ver {name}",
     workspace: {
+      chatFolder: "Pasta do chat",
+      chatFolderTitle: "Os arquivos que este chat cria ficam aqui. Clique para vê-los ou para trabalhar na pasta de um projeto.",
+      chatFolderFiles: "Ver os arquivos deste chat",
+      workInProject: "Trabalhar em um projeto",
+      notSaved: "Este chat não é salvo",
       label: "Espaço de trabalho",
       host: "Host do Unsloth",
       newChatIn: "Novo chat em",

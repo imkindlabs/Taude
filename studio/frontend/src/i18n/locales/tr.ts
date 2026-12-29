@@ -8502,6 +8502,11 @@ export const tr = {
     customizeMenu: "Bu menüyü özelleştir",
     lookAtPicture: "{name} resmine bak",
     workspace: {
+      chatFolder: "Sohbet klasörü",
+      chatFolderTitle: "Bu sohbetin oluşturduğu dosyalar burada durur. Görmek veya bir proje klasöründe çalışmak için tıklayın.",
+      chatFolderFiles: "Bu sohbetin dosyalarını gör",
+      workInProject: "Bir projede çalış",
+      notSaved: "Bu sohbet kaydedilmez",
       label: "Çalışma alanı",
       host: "Unsloth ana makinesi",
       newChatIn: "Şurada yeni sohbet",

@@ -8121,6 +8121,11 @@ export const hi = {
     customizeMenu: "यह मेन्यू अपने हिसाब से बनाएँ",
     lookAtPicture: "{name} देखें",
     workspace: {
+      chatFolder: "चैट फ़ोल्डर",
+      chatFolderTitle: "इस चैट की बनाई फ़ाइलें यहाँ रहती हैं। उन्हें देखने या किसी प्रोजेक्ट फ़ोल्डर में काम करने के लिए क्लिक करें।",
+      chatFolderFiles: "इस चैट की फ़ाइलें देखें",
+      workInProject: "प्रोजेक्ट में काम करें",
+      notSaved: "यह चैट सहेजी नहीं जाती",
       label: "वर्कस्पेस",
       host: "Unsloth होस्ट",
       newChatIn: "इसमें नई चैट",
