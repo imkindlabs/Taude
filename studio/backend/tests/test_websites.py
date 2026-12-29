@@ -33,7 +33,10 @@ def test_other_systems_do_without_the_windows_part(monkeypatch):
     """Every command asks this file whether it serves something, so it has to load everywhere."""
     import importlib.util
 
+    from core.inference import doorman
+
     monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delattr(doorman, "inside", raising = False)
     for only_there in ("_winapi", "msvcrt", "winreg"):
         monkeypatch.setitem(sys.modules, only_there, None)
     monkeypatch.delitem(sys.modules, "core.inference.doorman.inside", raising = False)
