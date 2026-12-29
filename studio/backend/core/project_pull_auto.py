@@ -5,11 +5,15 @@
 is sent to the failed checks of its own.
 
 Nobody watches such a turn, so it never has full access, and whatever is risky waits for an answer as always. What it
-changed is committed and sent from here: to the branch of that pull request, and nowhere else."""
+changed is committed and sent from here: to the branch of that pull request, and nowhere else.
+
+A project can also have all of its work sent to GitHub after every turn, so that a rented computer never holds the
+only copy. That goes to a branch of its own and never to the main one."""
 
 from __future__ import annotations
 
 import asyncio
+import re
 import threading
 import uuid
 from dataclasses import dataclass
@@ -21,6 +25,7 @@ from core.project_files import ProjectPathError
 from core.project_git import GitRefused
 from loggers import get_logger
 from utils.account_context import OWNER, arun_as, is_owner_context, via_api_key_context
+from utils.brand import BRAND_NAME
 
 logger = get_logger(__name__)
 
@@ -61,9 +66,9 @@ def turn_ended(run: dict, status: str) -> None:
     if _app is None or not is_owner_context() or via_api_key_context():
         return
     fix = _fixing.pop(run["id"], None)
-    if status != "completed":
+    if fix and status != "completed":
         return
-    job = asyncio.create_task(_send(fix, run) if fix else _open_for(run))
+    job = asyncio.create_task(_send(fix, run) if fix else _follow(run, status))
     _jobs.add(job)
     job.add_done_callback(_jobs.discard)
 
@@ -81,6 +86,12 @@ async def keep(app: Any) -> None:
                 logger.exception("pull_requests.round_failed")
     finally:
         _app = None
+
+
+async def _follow(run: dict, status: str) -> None:
+    await _keep_on_github(run, status)
+    if status == "completed":
+        await _open_for(run)
 
 
 def _folder(thread_id: str) -> Optional[tuple[dict, str]]:
@@ -104,6 +115,72 @@ def _writing(root: str):
     from routes.project_git import _tool_running
 
     return project_git.writing(root, busy = _tool_running)
+
+
+# --- Sending as it goes -------------------------------------------------------------------------
+
+
+async def _keep_on_github(run: dict, status: str) -> None:
+    try:
+        found = await asyncio.to_thread(_sent_from, run["threadId"])
+        if found is None:
+            return
+        thread, root = found
+        # The model reads these to find words for them, so none may be one that stays here.
+        paths = await asyncio.to_thread(project_git.savable, root)
+        # What was stopped halfway is worth as much on another disk. It is only not worth asking for words.
+        words = await _words(thread["id"], root, paths) if status == "completed" else ""
+        await asyncio.to_thread(_save_and_send, thread, root, words or "Work in progress")
+    except _REFUSED as error:
+        # It stays saved here, and the chat's Changes page still has the button.
+        logger.info("work.not_sent", error = type(error).__name__, code = getattr(error, "code", None))
+
+
+def _sent_from(thread_id: str) -> Optional[tuple[dict, str]]:
+    from routes.project_git import _replying
+    from storage import studio_db
+
+    found = _folder(thread_id)
+    if found is None:
+        return None
+    inside = found[0]["projectId"]
+    if not (studio_db.get_chat_project(inside) or {}).get("sendsWork"):
+        return None
+    # Another chat is in the middle of something in the same folder. Its end sends the work of both.
+    return None if set(_replying(inside)) - {thread_id} else found
+
+
+def _save_and_send(thread: dict, root: str, words: str) -> None:
+    from core.inference.github_tool import name_author
+
+    with _writing(root) as repo:
+        state = project_git.state(root)
+        if not state["branch"] or state["operation"] or not project_pull._ADDRESS.fullmatch(state["remoteUrl"] or ""):
+            return
+        new = project_git.savable(root)
+        if not new and not state["ahead"]:
+            return
+        # An empty repository gets its first commit on the main branch: there is nothing yet to branch off from.
+        if state["mainBranch"] and state["head"]:
+            project_git.switch(repo, _new_branch(repo, thread.get("title") or ""), create = True)
+        if new:
+            name_author(repo)
+            project_git.commit(repo, words, new, state["head"])
+        state = project_git.state(root)
+        if state["ahead"]:
+            project_git.push(repo, state["branch"], state["head"], state["remoteUrl"])
+
+
+def _new_branch(repo: Any, title: str) -> str:
+    """Named after the chat, below the prefix from Settings or the app's own name."""
+    plain = "-".join(re.findall(r"[^\W_]+", title.lower()))[:40].strip("-") or "work"
+    name = code_choices.with_prefix(plain)
+    name = name if "/" in name else f"{BRAND_NAME.lower()}/{name}"
+    for again in range(1, 1000):
+        one = name if again == 1 else f"{name}-{again}"
+        if not any(project_git._ref_exists(repo, f"refs/{where}/{one}") for where in ("heads", "remotes/origin")):
+            return one
+    raise GitRefused("branch_name")
 
 
 # --- Opening ------------------------------------------------------------------------------------
@@ -269,8 +346,8 @@ def _request(run_id: str, zone: str) -> Any:
 async def _send(fix: _Fix, run: dict) -> None:
     try:
         paths = await asyncio.to_thread(_its_files, fix, run)
-        words = await _words(fix, paths) if paths else ""
-        await asyncio.to_thread(_commit_and_push, fix, paths, words)
+        words = await _words(fix.thread_id, fix.root, paths) if paths else ""
+        await asyncio.to_thread(_commit_and_push, fix, paths, words or "Fix the failing checks")
     except _REFUSED as error:
         # Its changes stay in the folder, where the chat shows them.
         logger.info("pull_requests.fix_not_sent", error = type(error).__name__, code = getattr(error, "code", None))
@@ -293,21 +370,24 @@ def _its_files(fix: _Fix, run: dict) -> list[str]:
     return [path for path in (*changed, *sorted(unknown & written)) if path not in fix.strangers]
 
 
-async def _words(fix: _Fix, paths: list[str]) -> str:
+async def _words(thread_id: str, root: str, paths: list[str]) -> str:
+    """What the chat's model says these changes are, or nothing when it can't be asked."""
+    if not paths:
+        return ""
     from core.linked_devices import short, turns
     from routes.inference import _connection_model_ref
     from storage import studio_db
 
-    thread = await asyncio.to_thread(studio_db.get_chat_thread, fix.thread_id) or {}
+    thread = await asyncio.to_thread(studio_db.get_chat_thread, thread_id) or {}
     model = thread.get("modelId") if _connection_model_ref(thread.get("modelId") or "") else None
-    diff = await asyncio.to_thread(project_git.draft, fix.root, paths)
-    subject, zone = await asyncio.to_thread(_whose, fix.thread_id)
+    diff = await asyncio.to_thread(project_git.draft, root, paths)
+    subject, zone = await asyncio.to_thread(_whose, thread_id)
     asked = f"<diff>\n{diff}\n</diff>\n\n{short.COMMIT_ASK}"
     try:
         reply = await short.ask(model, short.COMMIT, asked, 400, _request(uuid.uuid4().hex, zone), subject)
     except turns.TurnRefused:
         reply = ""
-    return short.commit_words(reply) or "Fix the failing checks"
+    return short.commit_words(reply)
 
 
 def _commit_and_push(fix: _Fix, paths: list[str], words: str) -> None:

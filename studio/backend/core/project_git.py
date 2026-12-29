@@ -622,6 +622,17 @@ def _left_out(repo: Repo, status: _Status) -> tuple[list[str], list[str], list[s
     return sorted(large), sorted(secret), sources
 
 
+def _savable(repo: Repo, status: _Status) -> list[str]:
+    left = {path for found in _left_out(repo, status) for path in found}
+    return [path for path in status.files if path not in left and not _hidden(path)]
+
+
+def savable(root: str) -> list[str]:
+    """What a commit of everything takes: all that changed, without new files that look secret or are very large."""
+    repo = open_repo(root)
+    return _savable(repo, _status(repo))
+
+
 def _expect(repo: Repo, status: _Status, head: Optional[str]) -> None:
     if head != status.head:
         raise GitRefused("changed")
@@ -841,8 +852,7 @@ def commit(repo: Repo, message: str, paths: Optional[list[str]], head: Optional[
     if not status.branch:
         raise GitRefused("detached")
     if paths is None:
-        left = {path for found in _left_out(repo, status) for path in found}
-        paths = [path for path in status.files if path not in left]
+        paths = _savable(repo, status)
     chosen = _chosen(status, paths)
     _refuse_filtered(repo, chosen)
     if not _has_identity(repo):

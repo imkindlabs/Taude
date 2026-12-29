@@ -6,6 +6,7 @@
 import asyncio
 import subprocess
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -269,3 +270,86 @@ def test_a_branch_that_was_changed_meanwhile_is_left_alone(github, chat, words):
     asyncio.run(project_pull_auto._send(fix, _run()))
     assert _on_github(github, "branch", "--list", "elsewhere") == [""]
     assert project_git.differing(str(chat))[0] == ["app.py"]
+
+
+# --- Sending as it goes -------------------------------------------------------------------------
+
+
+def _ends(status = "completed"):
+    async def over():
+        project_pull_auto.turn_ended(_run(), status)
+        await asyncio.gather(*project_pull_auto._jobs)
+
+    asyncio.run(over())
+
+
+@pytest.fixture
+def sending(github, chat, chosen, monkeypatch):
+    """A project that has its work sent after every turn, on the main branch and as GitHub has it."""
+    chosen["openPulls"] = "off"
+    ask(chat, "switch_branch", branch = "main")
+    studio_db.update_chat_project("p", {"sendsWork": True})
+    read = []
+
+    async def words(model, system, asked, *_):
+        read.append(asked)
+        return "Let the shop greet people"
+
+    monkeypatch.setattr(short, "ask", words)
+    return SimpleNamespace(folder = chat, read = read, main = _on_github(github, "rev-parse", "main")[0])
+
+
+def test_the_work_of_every_turn_is_sent_on_a_branch_of_its_own(github, sending):
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    (sending.folder / "menu.txt").write_text("bread\n")
+    _ends()
+    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
+    assert _on_github(github, "log", "-1", "--format=%s%n%an", "bleep/ticket-closing")[:2] == ["Let the shop greet people", "ada"]
+    assert "menu.txt" in _on_github(github, "ls-tree", "--name-only", "bleep/ticket-closing")
+    # The next turn goes on there, one that changed nothing sends nothing, and main is never touched.
+    (sending.folder / "menu.txt").write_text("bread\nmilk\n")
+    _ends("cancelled")
+    assert _on_github(github, "log", "-1", "--format=%s", "bleep/ticket-closing")[0] == "Work in progress"
+    before = _on_github(github, "for-each-ref")
+    _ends()
+    assert _on_github(github, "for-each-ref") == before
+    assert _on_github(github, "rev-parse", "main")[0] == sending.main
+    assert len(sending.read) == 1
+
+
+def test_a_secret_is_neither_sent_nor_shown_to_a_model(github, sending):
+    (sending.folder / ".env").write_text("KEY=very-secret\n")
+    _ends()
+    # Nothing but the secret is new, so there is no branch for it either.
+    assert project_git.state(str(sending.folder))["branch"] == "main" and sending.read == []
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    _ends()
+    assert ".env" not in _on_github(github, "ls-tree", "--name-only", "bleep/ticket-closing")
+    assert len(sending.read) == 1 and "very-secret" not in sending.read[0] and "welcome" in sending.read[0]
+
+
+def test_nothing_is_sent_from_where_nobody_asked_for_it(github, sending, monkeypatch):
+    before = _on_github(github, "for-each-ref")
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    studio_db.update_chat_project("p", {"sendsWork": False})
+    _ends()
+    studio_db.update_chat_project("p", {"sendsWork": True})
+    # Another chat is still at work in the same folder.
+    monkeypatch.setattr(git_routes, "_replying", lambda project: ["t1", "t2"])
+    _ends()
+    monkeypatch.setattr(git_routes, "_replying", lambda project: ["t1"])
+    subprocess.run(["git", "remote", "set-url", "origin", "https://example.com/ada/shop"], cwd = sending.folder, check = True)
+    _ends()
+    assert _on_github(github, "for-each-ref") == before
+    assert project_git.state(str(sending.folder))["branch"] == "main"
+
+
+def test_what_the_model_saved_on_main_goes_to_the_branch_too(github, sending, chosen):
+    chosen["openPulls"] = "ready"
+    (sending.folder / "app.py").write_text("print('welcome')\n")
+    ask(sending.folder, "commit", text = "Say welcome")
+    subprocess.run(["git", "branch", "bleep/ticket-closing"], cwd = sending.folder, check = True)
+    _ends()
+    assert _on_github(github, "log", "-1", "--format=%s", "bleep/ticket-closing-2")[0] == "Say welcome"
+    # And a pull request opens from it, when Settings says so.
+    assert github.pulls[1]["head"]["ref"] == "bleep/ticket-closing-2" and sending.read == []
