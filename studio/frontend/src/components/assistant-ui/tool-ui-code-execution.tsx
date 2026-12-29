@@ -139,6 +139,7 @@ const CodeExecutionToolUIImpl: ToolCallMessagePartComponent = ({
     >
       <ToolFallbackTrigger
         toolName={isRunning ? runningLabel : completedLabel}
+        title={isRunning ? runningLabel : completedLabel}
         unapprovedName={
           kind === "text_editor"
             ? path ? `File operation · ${path}` : "File operation"

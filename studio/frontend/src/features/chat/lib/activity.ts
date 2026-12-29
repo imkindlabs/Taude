@@ -262,6 +262,29 @@ export function describeCall(
   return { kind: "tool", subject: humanToolName(tool) };
 }
 
+/** One call of the answer: what it is about and its line, or null where only the name of its tool is known. */
+export function callInWords(
+  tool: unknown,
+  args: unknown,
+  result: unknown,
+  status: string | undefined,
+  tr: ActivityTranslate,
+): { subject: string; line: string } | null {
+  // Anthropic's own code tool also edits files and runs commands, and its card says which.
+  if (typeof tool !== "string" || tool === "code_execution") return null;
+  const said = describeCall(tool, args, result);
+  if (said.kind === "tool") return null;
+  const state: ActivityState =
+    status === "running"
+      ? "running"
+      : status === "incomplete"
+        ? "stopped"
+        : failed({ toolName: tool, result })
+          ? "failed"
+          : "done";
+  return { subject: said.subject, line: describeActivity({ ...said, tool, state }, tr) };
+}
+
 const settled = new WeakMap<object, ToolActivity[]>();
 
 // A streamed token makes a new message out of the same parts, so each part is read once.

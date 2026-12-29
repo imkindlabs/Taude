@@ -8,12 +8,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as jsxRuntime from "react/jsx-runtime";
 
 import * as toolText from "../src/components/assistant-ui/tool-arg-text.ts";
+import * as activity from "../src/features/chat/lib/activity.ts";
 import * as mcpNames from "../src/features/chat/utils/mcp-tool-name.ts";
 import * as htmlFences from "../src/features/chat/artifacts/html-fences.ts";
+import { en } from "../src/i18n/locales/en.ts";
 import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 const cards = new URL("../src/components/assistant-ui/", import.meta.url);
 let part: Record<string, unknown>;
+let waiting = false;
+const t = (key: string, values: Record<string, unknown> = {}) => {
+  const text = key.split(".").reduce<unknown>((node, name) => (node as Record<string, unknown>)[name], en) as string;
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
+};
 const { ToolFallbackTrigger } = loadWithStubs<
   typeof import("../src/components/assistant-ui/tool-fallback.tsx")
 >(new URL("tool-fallback.tsx", cards), {
@@ -31,7 +38,7 @@ const { ToolFallbackTrigger } = loadWithStubs<
   "lucide-react": {},
   "@/lib/chevron-icons": {},
   "@/components/ui/button": {},
-  "@/components/ui/spinner": {},
+  "@/components/ui/spinner": { Spinner: () => null },
   "@/features/chat/stores/chat-preferences-store": {},
   "@/components/assistant-ui/use-intent-aware-autoscroll": {},
   "@/hooks/use-collapse-scroll-lock": {},
@@ -40,14 +47,15 @@ const { ToolFallbackTrigger } = loadWithStubs<
   "@/features/chat/mcp-sign-in-required": {},
   "@/features/connectors": {},
   "@/features/settings": {},
-  "@/i18n": { useT: () => (key: string) => key },
+  "@/i18n": { useT: () => t },
+  "@/features/chat/lib/activity": activity,
   "@/i18n/en/surfaces": {},
   "@/components/assistant-ui/sandbox-files": {},
   "@/components/assistant-ui/sandbox-files-view": {},
   "@/components/image-viewer": {},
   "@/features/browser/download-safety": {},
   "@/features/chat/chat-project-scope": {},
-  "@/features/chat/tool-approval": {},
+  "@/features/chat/tool-approval": { useToolAwaitingApproval: () => waiting },
   "@/lib/native-files": {},
   "@/lib/strip-ansi": {},
   "@/features/computer-use/summary": {},
@@ -56,42 +64,45 @@ const { ToolFallbackTrigger } = loadWithStubs<
   "./tool-activity-open-state": {},
 });
 
+const header = (toolName: string, props: object = {}) => renderToStaticMarkup(
+  React.createElement(ToolFallbackTrigger, { toolName, status: { type: "complete" }, ...props }),
+).replace(/<[^>]+>/g, "");
+
 test("named card headers read the decision from their own part, including on reload", () => {
   for (const status of [{ type: "complete" } as const, undefined]) {
     for (const toolName of ["python", "terminal", "web_search", "mcp__server__read"]) {
-      const header = () => renderToStaticMarkup(
-        React.createElement(ToolFallbackTrigger, { toolName, status }),
-      );
       part = { type: "tool-call", toolName, provenance: { approval_outcome: "denied" } };
-      assert.match(header(), /Denied tool/, toolName);
+      assert.match(header(toolName, { status }), /^Not allowed: /, toolName);
       part = { type: "tool-call", toolName, result: "The user declined to run this tool call." };
-      assert.match(header(), /Used tool/, toolName);
+      assert.match(header(toolName, { status }), /^(Used|Ran) /, toolName);
     }
   }
 });
 
 test("a search that never ran does not claim it searched", () => {
-  const header = () => renderToStaticMarkup(
-    React.createElement(ToolFallbackTrigger, {
-      toolName: 'Searched "cats"',
-      unapprovedName: "Web search · cats",
-      status: { type: "complete" },
-    }),
-  );
-  for (const [outcome, label] of [
-    ["denied", "Denied tool"],
-    ["expired", "Approval expired"],
-    ["unattended", "Skipped tool"],
-    ["cancelled", "Cancelled tool"],
-  ]) {
-    part = { type: "tool-call", toolName: "web_search", provenance: { approval_outcome: outcome } };
-    assert.match(header(), new RegExp(`${label}:.*Web search · cats`));
-    assert.doesNotMatch(header(), /Searched/);
+  const args = { query: "cats" };
+  const search = () => header('Searched "cats"', { unapprovedName: "Web search · cats" });
+  for (const outcome of ["denied", "expired", "unattended", "cancelled"] as const) {
+    part = { type: "tool-call", toolName: "web_search", args, provenance: { approval_outcome: outcome } };
+    assert.equal(search(), `${en.chatExtras.toolOutcome[outcome]}: Web search · cats`);
   }
   for (const provenance of [undefined, { approval_outcome: "answered" }]) {
-    part = { type: "tool-call", toolName: "web_search", result: "ok", provenance };
-    assert.match(header(), /Used tool:.*Searched/);
+    part = { type: "tool-call", toolName: "web_search", args, result: "ok", provenance };
+    assert.equal(search(), "Searched the web for cats");
   }
+});
+
+test("a step says what it did to what, and while it waits for a yes only what it would touch", () => {
+  const edits = [{ old_string: "a", new_string: "b" }];
+  part = { type: "tool-call", toolCallId: "e", toolName: "edit_file", args: { path: "src/cart.py", edits } };
+  assert.equal(header("edit_file", { status: { type: "running" } }), "Editing cart.py…".repeat(2));
+  waiting = true;
+  assert.match(header("edit_file", { status: { type: "running" } }), /^Waiting for approval: cart\.py/);
+  waiting = false;
+  part = { ...part, result: "Edited" };
+  assert.equal(header("edit_file"), "Edited cart.py (+1 −1)");
+  part = { ...part, provenance: { approval_outcome: "denied" } };
+  assert.equal(header("edit_file"), "Not allowed: cart.py");
 });
 
 const { RenderHtmlToolUI } = loadWithStubs<
@@ -109,6 +120,8 @@ const { RenderHtmlToolUI } = loadWithStubs<
     useToolArgsStatus: () => ({ propStatus: {} }),
   },
   "./tool-arg-text": toolText,
+  "@/i18n": { useT: () => t },
+  "@/i18n/en/surfaces": {},
   "@/features/chat": {
     ArtifactCard: () => "ARTIFACT-CARD",
     isHeldRenderHtmlToolPart: htmlFences.isHeldRenderHtmlToolPart,
@@ -127,12 +140,7 @@ test("an HTML canvas the user did not allow is never rendered", () => {
       toolCallId: "call-1",
     } as never),
   );
-  for (const [outcome, label] of [
-    ["denied", "Denied tool"],
-    ["expired", "Approval expired"],
-    ["unattended", "Skipped tool"],
-    ["cancelled", "Cancelled tool"],
-  ]) {
+  for (const [outcome, label] of Object.entries(en.chatExtras.toolOutcome).slice(0, 4)) {
     part = { type: "tool-call", toolName: "render_html", provenance: { approval_outcome: outcome } };
     assert.doesNotMatch(card(), /ARTIFACT-CARD/, outcome);
     assert.match(card(), new RegExp(`${label}: HTML preview`), outcome);
@@ -153,7 +161,7 @@ test("a gated canvas stopped before its answer stays closed; an approved one ren
   part = { type: "tool-call", toolName: "render_html", toolApprovalId: "ap-1" };
   const stopped = card({ type: "incomplete", reason: "cancelled" });
   assert.doesNotMatch(stopped, /ARTIFACT-CARD/);
-  assert.match(stopped, /Cancelled tool: HTML preview/);
+  assert.match(stopped, /Cancelled: HTML preview/);
   for (const result of ["Rendered HTML canvas: Demo.", "(output omitted: 182 chars, no context room left)"]) {
     part = { type: "tool-call", toolName: "render_html", toolApprovalId: "ap-1", result };
     assert.match(card({ type: "complete" }, result), /ARTIFACT-CARD/, result);

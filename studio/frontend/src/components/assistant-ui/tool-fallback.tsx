@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 // eslint-disable-next-line no-restricted-imports -- the feature barrel imports this component
+import { type ActivityTranslate, callInWords } from "@/features/chat/lib/activity";
 import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
 import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-aware-autoscroll";
 import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
@@ -33,7 +34,7 @@ import {
 import { mcpSignInRequired } from "@/features/chat/mcp-sign-in-required";
 import { useConnectorsDeepLink } from "@/features/connectors";
 import { useSettingsDialogStore } from "@/features/settings";
-import { useT } from "@/i18n";
+import { type TranslationKey, useT } from "@/i18n";
 import {
   SANDBOX_FILE_TOOLS,
   type SandboxFile,
@@ -72,6 +73,7 @@ import {
   type ElementType,
   memo,
   useCallback,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -81,7 +83,7 @@ import {
   isToolCallRunning,
   plainBrowserResult,
   toolArgText,
-  toolFallbackLabel,
+  whyNotRun,
 } from "./tool-arg-text";
 import {
   syncToolActivityPreference,
@@ -232,7 +234,7 @@ function ToolFallbackTrigger({
   className,
   ...props
 }: Omit<ComponentProps<typeof CollapsibleTrigger>, "title"> & {
-  /** The whole line, in place of "Used tool: name". */
+  /** The whole line, where the call has words of its own. */
   title?: string;
   detail?: string;
   autoMatched?: string | null;
@@ -255,18 +257,49 @@ function ToolFallbackTrigger({
   const approvalOutcome = useAuiState(({ part }) => approvalOutcomeOf(part));
   const isCancelled =
     isToolCallCancelled(status) || approvalOutcome === "cancelled";
-  const label = autoMatched ? t("chatExtras.foundTools") : toolFallbackLabel(status, approvalOutcome);
+  const notRun = whyNotRun(status, approvalOutcome);
+  const awaitingApproval = useToolAwaitingApproval(
+    useAuiState(({ part }) => (part as { toolCallId?: string }).toolCallId),
+  );
+  const calledTool = useAuiState(({ part }) => (part as { toolName?: unknown }).toolName);
+  const args = useAuiState(({ part }) => (part as { args?: unknown }).args);
+  const result = useAuiState(({ part }) => (part as { result?: unknown }).result);
+  const inWords = useMemo(() => {
+    const say: ActivityTranslate = (key, values) => t(`chatExtras.activity.${key}` as TranslationKey, values);
+    return {
+      said: callInWords(calledTool, args, result, statusType, say),
+      used: (subject: string) => say(isRunning ? "tool.running" : "tool.done", { subject }),
+    };
+  }, [calledTool, args, result, statusType, isRunning, t]);
   const name = toolArgText(toolName);
   const StatusIcon =
     statusType === "complete"
       ? completeToolIcon(name)
       : statusIconMap[statusType];
+  // What has not run yet, or never will, is named without saying that it did.
+  const held = notRun !== null || awaitingApproval;
+  const heldName = held ? unapprovedName || inWords.said?.subject : "";
   const displayName =
-    approvalOutcome && unapprovedName
-      ? unapprovedName
-      : name === COMPUTER_USE_TOOL
-        ? `Computer use${detail ? ` · ${detail}` : ""}`
-        : (autoMatched ?? formatMcpToolName(name, mcpServer, mcpTool) ?? name);
+    heldName ||
+    (name === COMPUTER_USE_TOOL
+      ? `Computer use${detail ? ` · ${detail}` : ""}`
+      : (autoMatched ?? formatMcpToolName(name, mcpServer, mcpTool) ?? name));
+  const label = notRun
+    ? t(`chatExtras.toolOutcome.${notRun}`)
+    : awaitingApproval
+      ? t("shell.navigation.chatAwaitingApproval")
+      : autoMatched
+        ? t("chatExtras.foundTools")
+        : null;
+  const line = label ? (
+    <>
+      {label}: <bdi className="font-medium">{displayName}</bdi>
+    </>
+  ) : (
+    title ??
+    inWords.said?.line ??
+    (name === COMPUTER_USE_TOOL ? displayName : inWords.used(displayName))
+  );
 
   return (
     <CollapsibleTrigger
@@ -307,11 +340,7 @@ function ToolFallbackTrigger({
               "group-data-[state=open]/trigger:overflow-visible group-data-[state=open]/trigger:whitespace-normal group-data-[state=open]/trigger:break-words",
           )}
         >
-          {title ?? (
-            <>
-              {label}: <span className="font-medium">{displayName}</span>
-            </>
-          )}
+          {line}
           {suffix ? (
             <span
               data-slot="tool-fallback-trigger-suffix"
@@ -332,11 +361,7 @@ function ToolFallbackTrigger({
               "group-data-[state=open]/trigger:overflow-visible group-data-[state=open]/trigger:whitespace-normal group-data-[state=open]/trigger:break-words",
             )}
           >
-            {title ?? (
-              <>
-                {label}: <span className="font-medium">{displayName}</span>
-              </>
-            )}
+            {line}
           </span>
         )}
       </span>

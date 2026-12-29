@@ -9,96 +9,38 @@ import {
   approvalOutcomeOf,
   isToolCallCancelled,
   isToolCallRunning,
-  knowledgeBaseToolName,
   plainBrowserResult,
-  toolFallbackLabel,
+  whyNotRun,
 } from "../src/components/assistant-ui/tool-arg-text.ts";
+import { en } from "../src/i18n/locales/en.ts";
 
-test("a call still in flight says it is being used", () => {
-  assert.equal(toolFallbackLabel({ type: "running" }), "Using tool");
-  assert.equal(isToolCallRunning({ type: "running" }), true);
-});
-
-// A resultless part inherits the message's terminal status; restored history has none.
-test("every settled status says the call is over", () => {
-  assert.equal(toolFallbackLabel({ type: "complete" }), "Used tool");
-  assert.equal(toolFallbackLabel(undefined), "Used tool");
-  assert.equal(
-    toolFallbackLabel({ type: "requires-action", reason: "interrupt" }),
-    "Used tool",
-  );
-  assert.equal(
-    toolFallbackLabel({ type: "incomplete", reason: "error" }),
-    "Used tool",
-  );
-  assert.equal(
-    toolFallbackLabel({ type: "incomplete", reason: "length" }),
-    "Used tool",
-  );
-  assert.equal(isToolCallRunning({ type: "complete" }), false);
-  assert.equal(isToolCallRunning(undefined), false);
-});
-
-test("cancellation outranks the in-flight wording", () => {
-  assert.equal(
-    toolFallbackLabel({ type: "incomplete", reason: "cancelled" }),
-    "Cancelled tool",
-  );
-  assert.equal(
-    isToolCallCancelled({ type: "incomplete", reason: "cancelled" }),
-    true,
-  );
-  assert.equal(
-    isToolCallCancelled({ type: "incomplete", reason: "error" }),
-    false,
-  );
-  assert.equal(isToolCallCancelled({ type: "running" }), false);
-});
-
-test("a denied call stays denied when restored without live status", () => {
-  assert.equal(toolFallbackLabel({ type: "complete" }, "denied"), "Denied tool");
-  assert.equal(toolFallbackLabel(undefined, "denied"), "Denied tool");
-  assert.equal(toolFallbackLabel(undefined, "expired"), "Approval expired");
-  assert.equal(toolFallbackLabel(undefined, "unattended"), "Skipped tool");
-  assert.equal(toolFallbackLabel(undefined, "cancelled"), "Cancelled tool");
-  for (const outcome of ["unexpected", "answered", "toString", 1]) {
-    const part = { provenance: { approval_outcome: outcome } };
-    assert.equal(toolFallbackLabel(undefined, approvalOutcomeOf(part)), "Used tool");
+test("a call says why it never ran to its end, and nothing while it runs or once it did", () => {
+  const statuses = [
+    { type: "running" },
+    { type: "complete" },
+    undefined,
+    { type: "requires-action", reason: "interrupt" },
+    { type: "incomplete", reason: "error" },
+    { type: "incomplete", reason: "length" },
+  ] as const;
+  for (const status of statuses) {
+    assert.equal(whyNotRun(status), null);
+    assert.equal(isToolCallRunning(status), status?.type === "running");
+    assert.equal(isToolCallCancelled(status), false);
   }
 });
 
-test("a running search is never named in the past tense", () => {
-  assert.equal(
-    knowledgeBaseToolName({ isRunning: true, query: "adapters" }),
-    'Searching documents for "adapters"…',
-  );
-  assert.equal(
-    knowledgeBaseToolName({ isRunning: true, query: "" }),
-    "Searching documents…",
-  );
-});
-
-test("a finished search keeps the wording it shipped with", () => {
-  assert.equal(
-    knowledgeBaseToolName({ isRunning: false, query: "adapters" }),
-    'Searched documents for "adapters"',
-  );
-  assert.equal(
-    knowledgeBaseToolName({ isRunning: false, query: "" }),
-    "Knowledge search",
-  );
-});
-
-test("the query reaches the header, whichever tense it is in", () => {
-  for (const isRunning of [true, false]) {
-    assert.match(
-      knowledgeBaseToolName({ isRunning, query: "quantisation" }),
-      /quantisation/,
-    );
-    assert.doesNotMatch(
-      knowledgeBaseToolName({ isRunning, query: "" }),
-      /""|undefined/,
-    );
+test("a call the user stopped or did not allow keeps its reason, also when it is restored without a live status", () => {
+  assert.equal(whyNotRun({ type: "incomplete", reason: "cancelled" }), "cancelled");
+  assert.equal(isToolCallCancelled({ type: "incomplete", reason: "cancelled" }), true);
+  for (const outcome of ["denied", "expired", "unattended", "cancelled"] as const) {
+    const part = { provenance: { approval_outcome: outcome } };
+    assert.equal(whyNotRun(undefined, approvalOutcomeOf(part)), outcome);
+    assert.equal(whyNotRun({ type: "complete" }, outcome), outcome);
+    assert.ok(en.chatExtras.toolOutcome[outcome]);
+  }
+  for (const outcome of ["unexpected", "answered", "toString", 1]) {
+    assert.equal(approvalOutcomeOf({ provenance: { approval_outcome: outcome } }), null);
   }
 });
 

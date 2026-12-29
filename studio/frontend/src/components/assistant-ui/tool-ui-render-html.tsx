@@ -3,7 +3,9 @@
 
 "use client";
 
+import "@/i18n/en/surfaces";
 import { ArtifactCard, isHeldRenderHtmlToolPart } from "@/features/chat";
+import { useT } from "@/i18n";
 import { appSessionStartedAt } from "@/lib/app-session-start";
 import {
   type ToolCallMessagePartComponent,
@@ -15,9 +17,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { memo } from "react";
 import {
   approvalOutcomeOf,
-  isToolCallCancelled,
   isToolCallRunning,
-  toolFallbackLabel,
+  whyNotRun,
 } from "./tool-arg-text";
 
 type RenderHtmlArgs = Record<string, unknown> & {
@@ -31,12 +32,13 @@ const RenderHtmlToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const { propStatus } = useToolArgsStatus<RenderHtmlArgs>();
   const parsedArgs = (args as RenderHtmlArgs) ?? {};
   const code = typeof parsedArgs.code === "string" ? parsedArgs.code : "";
   const hasCode = code.trim().length > 0;
   const title =
-    typeof parsedArgs.title === "string" ? parsedArgs.title : "HTML preview";
+    typeof parsedArgs.title === "string" ? parsedArgs.title : t("chatExtras.toolOutcome.preview");
   const isRunning = isToolCallRunning(status);
   const codeIsStreaming = propStatus.code === "streaming";
 
@@ -68,10 +70,7 @@ const RenderHtmlToolUIImpl: ToolCallMessagePartComponent = ({
     (hasCode && messageCreatedThisSession);
 
   const notRun = held && !isLiveGeneratingArtifact;
-  const notRunLabel =
-    approvalOutcome || isToolCallCancelled(status)
-      ? toolFallbackLabel(status, approvalOutcome)
-      : "Not run";
+  const why = t(`chatExtras.toolOutcome.${whyNotRun(status, approvalOutcome) ?? "notRun"}`);
 
   if (!notRun && (hasCode || (isLiveGeneratingArtifact && !errorText))) {
     return (
@@ -97,20 +96,15 @@ const RenderHtmlToolUIImpl: ToolCallMessagePartComponent = ({
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="truncate text-sm font-medium leading-tight text-foreground">
             {notRun
-              ? `${notRunLabel}: HTML preview`
+              ? `${why}: ${t("chatExtras.toolOutcome.preview")}`
               : errorText
-                ? "HTML preview error"
+                ? t("chatExtras.toolOutcome.previewFailed")
                 : isStaleGeneratingArtifact
-                  ? "HTML preview interrupted"
-                  : "HTML preview unavailable"}
+                  ? t("chatExtras.toolOutcome.previewStopped")
+                  : t("chatExtras.toolOutcome.previewMissing")}
           </span>
           <span className="truncate text-ui-11 leading-none text-muted-foreground">
-            {notRun
-              ? title
-              : errorText ??
-              (isStaleGeneratingArtifact
-                ? "Refresh stopped this preview"
-                : "HTML preview")}
+            {notRun ? title : (errorText ?? title)}
           </span>
         </span>
       </div>

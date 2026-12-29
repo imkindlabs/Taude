@@ -52,7 +52,7 @@ const GitHubToolUIImpl: ToolCallMessagePartComponent = ({ toolCallId, toolName, 
       defaultOpen={status?.type === "running"}
       awaitingApproval={awaitingApproval}
     >
-      <ToolFallback.Trigger toolName={toolName} title={githubCallLabel(call, t)} status={status} icon={GitHubGlyph} />
+      <ToolFallback.Trigger toolName={toolName} title={githubCallLabel(call, t)} unapprovedName={githubCallLabel(call, t)} status={status} icon={GitHubGlyph} />
       <ToolFallback.Content>
         <ToolFallback.Error status={status} />
         {details.length > 0 ? (

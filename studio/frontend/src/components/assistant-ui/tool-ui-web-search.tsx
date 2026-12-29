@@ -177,6 +177,7 @@ const WebSearchToolUIImpl: ToolCallMessagePartComponent = ({
     >
       <ToolFallbackTrigger
         toolName={toolName}
+        title={isFindInPage || isImageOnly ? toolName : undefined}
         unapprovedName={target ? `${action} · ${target}` : action}
         status={status}
         icon={InternetGlyph}

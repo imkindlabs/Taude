@@ -36,30 +36,23 @@ export const isToolCallCancelled = (
   status?: ToolCallMessagePartStatus,
 ): boolean => status?.type === "incomplete" && status.reason === "cancelled";
 
-const APPROVAL_OUTCOME_LABELS = {
-  cancelled: "Cancelled tool",
-  denied: "Denied tool",
-  expired: "Approval expired",
-  unattended: "Skipped tool",
-} as const;
+// Each is a text of its own: chatExtras.toolOutcome.
+const APPROVAL_OUTCOMES = ["cancelled", "denied", "expired", "unattended"] as const;
 
-export type ApprovalOutcome = keyof typeof APPROVAL_OUTCOME_LABELS;
+export type ApprovalOutcome = (typeof APPROVAL_OUTCOMES)[number];
 
 export function approvalOutcomeOf(part: unknown): ApprovalOutcome | null {
   const outcome = (part as { provenance?: { approval_outcome?: unknown } } | null)
     ?.provenance?.approval_outcome;
-  return typeof outcome === "string" && Object.hasOwn(APPROVAL_OUTCOME_LABELS, outcome)
-    ? (outcome as ApprovalOutcome)
-    : null;
+  return APPROVAL_OUTCOMES.find((known) => known === outcome) ?? null;
 }
 
-export function toolFallbackLabel(
+/** Why a call never ran to its end, or null for one that did or still does. */
+export function whyNotRun(
   status?: ToolCallMessagePartStatus,
   approvalOutcome?: ApprovalOutcome | null,
-): string {
-  if (isToolCallCancelled(status)) return "Cancelled tool";
-  if (approvalOutcome) return APPROVAL_OUTCOME_LABELS[approvalOutcome];
-  return isToolCallRunning(status) ? "Using tool" : "Used tool";
+): ApprovalOutcome | null {
+  return isToolCallCancelled(status) ? "cancelled" : (approvalOutcome ?? null);
 }
 
 export interface WebSearchToolNameState {
@@ -74,7 +67,6 @@ export interface WebSearchToolNameState {
   imageLabel: string;
 }
 
-// The trigger prefixes these with "Using tool" while the call runs.
 export function webSearchToolName(state: WebSearchToolNameState): string {
   const {
     isRunning,
@@ -115,23 +107,6 @@ export function webSearchToolName(state: WebSearchToolNameState): string {
   return imageLabel && foundImages
     ? `Searched "${query}" · images for ${imageLabel}`
     : `Searched "${query}"`;
-}
-
-export interface KnowledgeBaseToolNameState {
-  isRunning: boolean;
-  query: string;
-}
-
-export function knowledgeBaseToolName(
-  state: KnowledgeBaseToolNameState,
-): string {
-  const { isRunning, query } = state;
-  if (isRunning) {
-    return query
-      ? `Searching documents for "${query}"…`
-      : "Searching documents…";
-  }
-  return query ? `Searched documents for "${query}"` : "Knowledge search";
 }
 
 // Strip the fence core/inference/browser_agent.py puts around page text: the card shows the page.

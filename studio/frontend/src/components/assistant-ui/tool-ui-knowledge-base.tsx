@@ -20,7 +20,6 @@ import { type ComponentProps, memo, useMemo, useState } from "react";
 import { Badge } from "./badge";
 import {
   isToolCallRunning,
-  knowledgeBaseToolName,
   toolArgText,
 } from "./tool-arg-text";
 import {
@@ -145,8 +144,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
       awaitingApproval={awaitingApproval}
     >
       <ToolFallbackTrigger
-        toolName={knowledgeBaseToolName({ isRunning, query })}
-        unapprovedName={query ? `Knowledge search · ${query}` : "Knowledge search"}
+        toolName="Knowledge search"
         status={status}
         icon={LibraryGlyph}
         singleLine={true}
