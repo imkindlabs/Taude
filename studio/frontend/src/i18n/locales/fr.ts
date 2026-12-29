@@ -979,6 +979,7 @@ export const fr = {
     restoredOne: "1 fichier restauré",
     restoredMany: "{count} fichiers restaurés",
     skippedCount: "{count} ignorés",
+    changedSince: "Modifié depuis, donc laissé tel quel : {files}",
     filesNotRestored: "{count} fichiers modifiés ne peuvent pas être restaurés et restent en l'état.",
     restoreFailed: "Impossible de restaurer les fichiers",
     undo: "Annuler",

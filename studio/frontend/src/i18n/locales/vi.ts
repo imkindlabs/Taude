@@ -1069,6 +1069,7 @@ export const vi = {
     restoredOne: "Đã khôi phục 1 tệp",
     restoredMany: "Đã khôi phục {count} tệp",
     skippedCount: "Đã bỏ qua {count}",
+    changedSince: "Đã thay đổi kể từ đó nên được giữ nguyên: {files}",
     filesNotRestored:
       "{count} tệp đã thay đổi không thể khôi phục và được giữ nguyên.",
     restoreFailed: "Không thể khôi phục tệp",

@@ -977,6 +977,7 @@ export const ar = {
     restoredOne: "تمت استعادة ملف واحد",
     restoredMany: "تمت استعادة {count} ملفات",
     skippedCount: "تم تخطي {count}",
+    changedSince: "تغيّر منذ ذلك الحين، لذا بقي كما هو: {files}",
     filesNotRestored: "لا يمكن استعادة {count} من الملفات المعدّلة وستبقى كما هي.",
     restoreFailed: "تعذرت استعادة الملفات",
     undo: "تراجع",

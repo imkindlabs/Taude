@@ -1079,6 +1079,7 @@ export const nl = {
     restoredOne: "1 bestand hersteld",
     restoredMany: "{count} bestanden hersteld",
     skippedCount: "{count} overgeslagen",
+    changedSince: "Sindsdien gewijzigd, dus het blijft zoals het is: {files}",
     filesNotRestored:
       "{count} gewijzigde bestanden kunnen niet worden hersteld en blijven zoals ze zijn.",
     restoreFailed: "Kan bestanden niet herstellen",

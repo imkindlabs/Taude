@@ -1069,6 +1069,7 @@ export const id = {
     restoredOne: "1 file dipulihkan",
     restoredMany: "{count} file dipulihkan",
     skippedCount: "{count} dilewati",
+    changedSince: "Sudah berubah sejak itu, jadi dibiarkan apa adanya: {files}",
     filesNotRestored:
       "{count} file yang berubah tidak dapat dipulihkan dan tetap seperti apa adanya.",
     restoreFailed: "Tidak dapat memulihkan file",

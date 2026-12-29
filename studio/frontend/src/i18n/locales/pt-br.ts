@@ -978,6 +978,7 @@ export const ptBR = {
     restoredOne: "1 arquivo restaurado",
     restoredMany: "{count} arquivos restaurados",
     skippedCount: "{count} ignorados",
+    changedSince: "Mudou desde então, por isso fica como está: {files}",
     filesNotRestored: "{count} arquivos alterados não podem ser restaurados e ficam como estão.",
     restoreFailed: "Não foi possível restaurar os arquivos",
     undo: "Desfazer",

@@ -1063,6 +1063,7 @@ export const tr = {
     restoredOne: "1 dosya geri yüklendi",
     restoredMany: "{count} dosya geri yüklendi",
     skippedCount: "{count} atlandı",
+    changedSince: "O zamandan beri değişti, bu yüzden olduğu gibi kalıyor: {files}",
     filesNotRestored:
       "Değişen {count} dosya geri yüklenemez ve olduğu gibi kalır.",
     restoreFailed: "Dosyalar geri yüklenemedi",

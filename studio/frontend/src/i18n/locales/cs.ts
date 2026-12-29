@@ -1070,6 +1070,7 @@ export const cs = {
     restoredOne: "Byl obnoven 1 soubor",
     restoredMany: "Obnovené soubory: {count}",
     skippedCount: "Přeskočeno: {count}",
+    changedSince: "Mezitím změněno, proto zůstává beze změny: {files}",
     filesNotRestored:
       "Změněné soubory, které nelze obnovit a zůstanou beze změny: {count}.",
     restoreFailed: "Soubory se nepodařilo obnovit",

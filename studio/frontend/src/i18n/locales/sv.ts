@@ -1029,6 +1029,7 @@ export const sv = {
     restoredOne: "Återställde 1 fil",
     restoredMany: "Återställde {count} filer",
     skippedCount: "{count} överhoppade",
+    changedSince: "Ändrad sedan dess, så den lämnas som den är: {files}",
     filesNotRestored: "{count} ändrade filer kan inte återställas och lämnas som de är.",
     restoreFailed: "Det gick inte att återställa filerna",
     undo: "Ångra",

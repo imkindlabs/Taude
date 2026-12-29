@@ -977,6 +977,7 @@ export const ja = {
     restoredOne: "1 件のファイルを復元しました",
     restoredMany: "{count} 件のファイルを復元しました",
     skippedCount: "{count} 件をスキップしました",
+    changedSince: "その後変更されたため、そのまま残します: {files}",
     filesNotRestored: "変更された {count} 個のファイルは復元できないため、そのまま残ります。",
     restoreFailed: "ファイルを復元できませんでした",
     undo: "元に戻す",

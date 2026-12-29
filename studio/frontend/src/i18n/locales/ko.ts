@@ -976,6 +976,7 @@ export const ko = {
     restoredOne: "파일 1개를 복원했습니다",
     restoredMany: "파일 {count}개를 복원했습니다",
     skippedCount: "{count}개 건너뜀",
+    changedSince: "이후 변경되어 그대로 둡니다: {files}",
     filesNotRestored: "변경된 파일 {count}개는 복원할 수 없어 그대로 유지됩니다.",
     restoreFailed: "파일을 복원하지 못했습니다",
     undo: "실행 취소",

@@ -1020,6 +1020,7 @@ export const zhTW = {
     restoredOne: "已還原 1 個檔案",
     restoredMany: "已還原 {count} 個檔案",
     skippedCount: "已略過 {count} 個",
+    changedSince: "之後已變更，因此保持不變：{files}",
     filesNotRestored: "有 {count} 個已變更的檔案無法還原，將維持現狀。",
     restoreFailed: "無法還原檔案",
     undo: "復原",

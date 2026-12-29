@@ -1012,6 +1012,7 @@ export const he = {
     restoredOne: "שוחזר קובץ אחד",
     restoredMany: "שוחזרו {count} קבצים",
     skippedCount: "{count} דולגו",
+    changedSince: "השתנה מאז, ולכן נשאר כמו שהוא: {files}",
     filesNotRestored: "לא ניתן לשחזר {count} קבצים ששונו, והם יישארו כפי שהם.",
     restoreFailed: "לא ניתן היה לשחזר את הקבצים",
     undo: "ביטול פעולה",

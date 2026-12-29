@@ -980,6 +980,7 @@ export const en = {
     restoredOne: "Restored 1 file",
     restoredMany: "Restored {count} files",
     skippedCount: "{count} skipped",
+    changedSince: "Changed since then, so it stays as it is: {files}",
     filesNotRestored: "{count} changed files can't be restored and stay as they are.",
     restoreFailed: "Could not restore files",
     undo: "Undo",

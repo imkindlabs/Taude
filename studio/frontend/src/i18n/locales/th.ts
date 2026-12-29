@@ -1025,6 +1025,7 @@ export const th = {
     restoredOne: "คืนค่าไฟล์ 1 ไฟล์แล้ว",
     restoredMany: "คืนค่าไฟล์ {count} ไฟล์แล้ว",
     skippedCount: "ข้าม {count} รายการ",
+    changedSince: "มีการเปลี่ยนแปลงหลังจากนั้น จึงคงไว้ตามเดิม: {files}",
     filesNotRestored: "ไฟล์ที่เปลี่ยนแปลง {count} ไฟล์ไม่สามารถคืนค่าได้และจะคงอยู่ตามเดิม",
     restoreFailed: "ไม่สามารถคืนค่าไฟล์ได้",
     undo: "เลิกทำ",

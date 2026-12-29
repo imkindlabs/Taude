@@ -977,6 +977,7 @@ export const hi = {
     restoredOne: "1 फ़ाइल पुनर्स्थापित की गई",
     restoredMany: "{count} फ़ाइलें पुनर्स्थापित की गईं",
     skippedCount: "{count} छोड़ी गईं",
+    changedSince: "इसके बाद बदला गया, इसलिए जैसा है वैसा ही रहेगा: {files}",
     filesNotRestored: "{count} बदली गई फ़ाइलें पुनर्स्थापित नहीं की जा सकतीं और जैसी हैं वैसी रहेंगी।",
     restoreFailed: "फ़ाइलें पुनर्स्थापित नहीं की जा सकीं",
     undo: "पूर्ववत करें",

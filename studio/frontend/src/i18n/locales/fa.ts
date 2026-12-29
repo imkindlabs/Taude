@@ -1065,6 +1065,7 @@ export const fa = {
     restoredOne: "1 فایل بازیابی شد",
     restoredMany: "{count} فایل بازیابی شد",
     skippedCount: "{count} مورد نادیده گرفته شد",
+    changedSince: "از آن زمان تغییر کرده، پس همان‌طور می‌ماند: {files}",
     filesNotRestored:
       "{count} فایل تغییریافته قابل بازیابی نیست و به همان شکل باقی می‌ماند.",
     restoreFailed: "بازیابی فایل‌ها ممکن نشد",

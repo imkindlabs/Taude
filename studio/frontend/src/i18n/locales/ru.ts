@@ -978,6 +978,7 @@ export const ru = {
     restoredOne: "Восстановлен 1 файл",
     restoredMany: "Восстановлено файлов: {count}",
     skippedCount: "Пропущено: {count}",
+    changedSince: "Изменено с тех пор, поэтому остаётся как есть: {files}",
     filesNotRestored: "Изменённые файлы ({count}) нельзя восстановить, они останутся как есть.",
     restoreFailed: "Не удалось восстановить файлы",
     undo: "Отменить",

@@ -1075,6 +1075,7 @@ export const uk = {
     restoredOne: "Відновлено 1 файл",
     restoredMany: "Відновлено файлів: {count}",
     skippedCount: "Пропущено: {count}",
+    changedSince: "Змінено відтоді, тому залишається як є: {files}",
     filesNotRestored:
       "Змінених файлів, які неможливо відновити і які залишаться без змін: {count}.",
     restoreFailed: "Не вдалося відновити файли",

@@ -976,6 +976,7 @@ export const zhCN = {
     restoredOne: "已恢复 1 个文件",
     restoredMany: "已恢复 {count} 个文件",
     skippedCount: "已跳过 {count} 个",
+    changedSince: "之后已被更改，因此保持不变：{files}",
     filesNotRestored: "{count} 个已更改的文件无法恢复，将保持原样。",
     restoreFailed: "无法恢复文件",
     undo: "撤销",

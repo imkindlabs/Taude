@@ -234,13 +234,14 @@ function useUndo(): { undone: boolean; busy: boolean; run: (() => void) | null }
     setBusy(true);
     try {
       const result = await rewindChatThread(thread, { turn_ids: [rewinds], dry_run: false });
-      if (rewindChangedCount(result) === 0) throw new Error(result.errors[0]);
+      const theirs = result.conflicts.length ? t("rewind.changedSince", { files: result.conflicts.map((path) => path.split(/[\\/]/).pop()).join(", ") }) : undefined;
+      if (rewindChangedCount(result) === 0) throw new Error(theirs ?? result.errors[0]);
       const note = undone ? null : undoneNote(result);
       aui.thread().composer().setQuote(note ? { text: note, messageId: REWIND_NOTE } : undefined);
       useUndoneAnswers.getState().set(asked, { next: result.undo_turn_id ?? rewinds, undone: !undone });
       rereadProject();
       const skipped = result.conflicts.length + result.untracked.length + result.errors.length;
-      if (skipped > 0) toast.warning(t("rewind.filesNotRestored", { count: skipped }));
+      if (skipped > 0) toast.warning(t("rewind.filesNotRestored", { count: skipped }), { description: theirs });
     } catch (error) {
       toast.error(t(undone ? "rewind.undoFailed" : "rewind.restoreFailed"), {
         description: error instanceof Error ? error.message : undefined,

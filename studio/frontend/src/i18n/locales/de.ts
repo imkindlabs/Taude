@@ -979,6 +979,7 @@ export const de = {
     restoredOne: "1 Datei wiederhergestellt",
     restoredMany: "{count} Dateien wiederhergestellt",
     skippedCount: "{count} übersprungen",
+    changedSince: "Seitdem geändert, bleibt deshalb wie es ist: {files}",
     filesNotRestored: "{count} geänderte Dateien können nicht wiederhergestellt werden und bleiben unverändert.",
     restoreFailed: "Dateien konnten nicht wiederhergestellt werden",
     undo: "Rückgängig",

@@ -1077,6 +1077,7 @@ export const pl = {
     restoredOne: "Przywrócono 1 plik",
     restoredMany: "Przywrócone pliki: {count}",
     skippedCount: "Pominięte: {count}",
+    changedSince: "Zmieniono od tego czasu, więc zostaje bez zmian: {files}",
     filesNotRestored:
       "Zmienionych plików, których nie można przywrócić i które pozostaną bez zmian: {count}.",
     restoreFailed: "Nie udało się przywrócić plików",

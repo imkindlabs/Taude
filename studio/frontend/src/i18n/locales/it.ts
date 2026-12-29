@@ -4971,6 +4971,7 @@ export const it = {
     restoredOne: "1 file ripristinato",
     restoredMany: "{count} file ripristinati",
     skippedCount: "{count} saltati",
+    changedSince: "Modificato nel frattempo, quindi resta com'è: {files}",
     filesNotRestored: "{count} file modificati non possono essere ripristinati e restano come sono.",
     restoreFailed: "Impossibile ripristinare i file",
     undo: "Annulla",
