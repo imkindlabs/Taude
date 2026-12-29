@@ -174,6 +174,7 @@ fun ComputerPage(app: Hub) {
                         reach != Reach.HERE -> null
                         own != null -> if (own.state == "starting") "This can take a minute" else "Ready"
                         models.models.any { it.from == null } -> if (source.mayAll) "Start one below" else "Start one on your computer"
+                        source.way != null -> if (models.models.isEmpty()) "Give it one with an API key, below" else "It uses models with an API key"
                         listed -> "Download one on your computer to start it from here"
                         else -> null
                     }
@@ -209,7 +210,7 @@ fun ComputerPage(app: Hub) {
         }
         val (near, far) = models.models.filter { it.from != null }.partition { it.near }
         ConnectionList("Your own servers", near)
-        ConnectionList("Connected with an API key", far)
+        if (source.way == null) ConnectionList("Connected with an API key", far) else CloudKeys(app, source, far, enabled = reach == Reach.HERE)
         Group(title = "Link") {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })
@@ -249,7 +250,9 @@ private fun ConnectionList(title: String, models: List<Model>) {
 
 fun askUnlink(app: Hub, source: Remote) = app.stage.open {
     Question(
-        it, "Remove the link to ${source.computer.value.name}?", "Your chats stay on the computer. What this phone kept of them is deleted here.", "Remove",
+        it, "Remove the link to ${source.computer.value.name}?",
+        if (source.way != null) "This phone's key is taken off the machine. Bleep, your chats and your projects stay there until you delete the machine, and so do the API keys you gave it." else "Your chats stay on the computer. What this phone kept of them is deleted here.",
+        "Remove",
         { app.act { app.forget(source.computer.value, tellIt = true) } }, warn = true,
     )
 }
@@ -287,7 +290,7 @@ fun ComputersSheet(app: Hub, layer: Layer) {
             Group {
                 all.forEach { computer ->
                     val here = computer.id == now?.id
-                    Line(computer.name, detail = if (here && reach == Reach.HERE) "Connected" else if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}" else null, icon = Icons.Computer, color = if (here) look.blue else look.ink,
+                    Line(computer.name, detail = if (here && reach == Reach.HERE) "Connected" else if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}" else null, icon = if (computer.berth != null) Icons.Server else Icons.Computer, color = if (here) look.blue else look.ink,
                         onClick = { app.use(computer); layer.close() }, end = { if (here) Sign(Icons.Tick, color = look.blue, size = 18.dp) })
                 }
                 Line("Link another computer", icon = Icons.Plus, value = "", onClick = { layer.close(); app.stage.open { LinkSheet(app, it) } })
@@ -344,6 +347,9 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
         Row(Modifier.padding(top = 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             WideButton("Scan a code", { onWay(LinkWay.SCAN, null) }, Modifier.weight(1f), icon = Icons.Qr)
             WideButton("Type a code", { onWay(LinkWay.TYPE, null) }, Modifier.weight(1f), icon = Icons.Key)
+        }
+        Group(Modifier.padding(top = 26.dp), title = "No computer around?") {
+            Line("Use a cloud machine", detail = "Rent one at any company and code on it from here", icon = Icons.Server, onClick = { app.stage.open { CloudSheet(app, it) } })
         }
     }
 }

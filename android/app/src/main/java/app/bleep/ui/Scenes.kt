@@ -279,6 +279,38 @@ private fun painted(x: Int, y: Int): Color {
     }
 }
 
+/** A phone, a machine somewhere far away, and what goes to and fro. He sits on the machine and works. */
+@Composable
+fun RackScene(modifier: Modifier = Modifier) = Box(modifier.size(320.dp, 140.dp).clearAndSetSemantics {}, Alignment.TopCenter) {
+    val now = play(length = 6f, rest = 0f, times = 6)
+    val colors = look
+    Mascot("work", 51.dp, Modifier.offset(x = 74.dp, y = 3.dp), restAfterMs = 36_000)
+    Canvas(Modifier.fillMaxSize()) {
+        val t = now.value
+        val block = 4.dp.toPx()
+        fun put(x: Float, y: Float, wide: Float, tall: Float, color: Color) = drawRect(color, Offset(x * block, y * block), Size(wide * block, tall * block))
+        // The phone: a frame with its corners taken off, and three lines of a chat.
+        put(7f, 13f, 10f, 1f, colors.faint); put(7f, 32f, 10f, 1f, colors.faint); put(6f, 14f, 1f, 18f, colors.faint); put(17f, 14f, 1f, 18f, colors.faint)
+        put(7f, 14f, 10f, 18f, colors.card)
+        put(11f, 17f, 5f, 2f, colors.raised); put(8f, 21f, 6f, 1f, colors.pressed); put(8f, 23f, 7f, 1f, colors.pressed)
+        put(8f, 25f, 1f + 5f * t.between(1.2f, 3f), 1f, colors.blue)
+        // The machine: three drawers with their lights.
+        for (i in 0..2) {
+            val y = 13.5f + i * 7f
+            put(47f, y, 20f, 6f, colors.raised); put(46f, y + 1f, 1f, 4f, colors.raised); put(67f, y + 1f, 1f, 4f, colors.raised)
+            for (n in 0..3) put(56f + n * 2.5f, y + 2f, 1.5f, 2f, colors.pressed)
+            val busy = ((t * (3 + i)).toInt() + i) % 3 != 0
+            put(49f, y + 2f, 1.5f, 2f, colors.green); put(52f, y + 2f, 1.5f, 2f, if (busy) colors.blue else colors.pressed)
+        }
+        // What is asked goes over, and what was done comes back.
+        for (i in 0 until 9) put(20f + i * 2.8f, 22.5f, 1f, 1f, colors.pressed)
+        val over = t.between(0.2f, 1.5f)
+        val home = t.between(3.6f, 5f)
+        if (over in 0.02f..0.98f) put(20f + 22.4f * over, 22f, 2f, 2f, colors.blue)
+        if (home in 0.02f..0.98f) put(42.4f - 22.4f * home, 22f, 2f, 2f, colors.green)
+    }
+}
+
 /**
  * Bleep's own window on the computer, in small: the pointer goes to the switch, turns it on, and the
  * computer can be reached. Nobody has to read where that is.

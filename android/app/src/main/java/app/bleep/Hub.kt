@@ -12,6 +12,11 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.os.Build
+import app.bleep.cloud.Berth
+import app.bleep.cloud.Cloud
+import app.bleep.cloud.Joining
+import app.bleep.cloud.PhoneKey
+import app.bleep.cloud.Signer
 import app.bleep.data.Album
 import app.bleep.data.Attached
 import app.bleep.data.Computer
@@ -23,6 +28,7 @@ import app.bleep.data.Found
 import app.bleep.data.Here
 import app.bleep.data.Home
 import app.bleep.data.Model
+import app.bleep.data.Models
 import app.bleep.data.Reach
 import app.bleep.data.Remote
 import app.bleep.data.Rewound
@@ -48,6 +54,8 @@ import app.bleep.line.NotReached
 import app.bleep.line.Refused
 import app.bleep.nav.Place
 import app.bleep.nav.Places
+import app.bleep.phone.Access
+import app.bleep.phone.House
 import app.bleep.phone.Own
 import app.bleep.phone.Phone
 import app.bleep.ui.Aim
@@ -97,6 +105,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.putJsonArray
 
 /** A message on its way: shown in the chat at once, kept until the computer has it. */
 @Serializable
@@ -128,6 +140,10 @@ class Hub(val app: Application) {
     })
     val files = Files(app)
     val stage = Stage()
+
+    // Before the computers: one of them may be a cloud machine, and it is reached at once.
+    val signer: Signer = PhoneKey()
+    val cloud = Cloud(app)
 
     private val savedSettings = MutableStateFlow(files.read<Settings>("settings") ?: Settings(news = NEWS))
     val settings = savedSettings.asStateFlow()
@@ -272,7 +288,7 @@ class Hub(val app: Application) {
     // --- Computers -----------------------------------------------------------------------------------
 
     fun remoteOf(computer: Computer): Remote = synchronized(remotes) {
-        remotes.getOrPut(computer.id) { Remote(computer, files, nudged.asStateFlow(), { inFront.value }) { changed -> keep(changed) } }
+        remotes.getOrPut(computer.id) { Remote(computer, files, nudged.asStateFlow(), { inFront.value }, signer, cloud) { changed -> keep(changed) } }
     }
 
     private fun keep(computer: Computer) {
@@ -284,7 +300,10 @@ class Hub(val app: Application) {
 
     suspend fun forget(computer: Computer, tellIt: Boolean) {
         val remote = remoteOf(computer)
-        if (tellIt) remote.unlink() else remote.forget()
+        if (remote.way != null) {
+            leaveCloud(remote)
+            remote.forget()
+        } else if (tellIt) remote.unlink() else remote.forget()
         withContext(Dispatchers.Main) { forgetSites() }
         synchronized(remotes) { remotes.remove(computer.id) }
         savedComputers.update { all -> all.filter { it.id != computer.id } }
@@ -326,6 +345,62 @@ class Hub(val app: Application) {
         throw problem
     }
 
+    // --- Cloud machines -------------------------------------------------------------------------------
+
+    val joining by lazy {
+        Joining(cloud, signer, files, scope, { listOf("--name", phoneName(), "--model", phoneModel(), "--platform", "Android ${Build.VERSION.RELEASE}") }) { berth, told ->
+            keep(told, emptyList(), berth.spot.host, berth)
+        }
+    }
+
+    /**
+     * Lets a cloud machine use one of this phone's keys for [models]. It goes there over the sealed connection and is kept
+     * there, or work could not go on without the phone. Returns what the machine offers from now on.
+     */
+    suspend fun handOver(remote: Remote, access: Access, models: List<String>): Models {
+        give(remote, buildJsonObject {
+            putJsonArray("keys") {
+                addJsonObject {
+                    put("kind", access.kind)
+                    put("name", access.name)
+                    put("key", access.key)
+                    // The machine knows the companies' addresses itself.
+                    if (access.house == House.OWN) { put("base", access.base); put("anthropic", access.anthropic) }
+                    putJsonArray("models") { models.forEach { add(it) } }
+                    putJsonArray("known") { access.models.forEach { add(it.id) } }
+                }
+            }
+        })
+        return remote.refreshModels()
+    }
+
+    /** Deletes a key on a cloud machine. The company still knows it. */
+    suspend fun takeKey(remote: Remote, connection: String) {
+        give(remote, buildJsonObject { putJsonArray("drop") { add(connection) } })
+        remote.refreshModels()
+    }
+
+    private suspend fun give(remote: Remote, what: JsonObject): JsonObject {
+        val way = remote.way ?: throw IOException("This works only with a cloud machine.")
+        return cloud.door(way.shell(), way.berth.home, way.berth.python, "give", input = what.toString())
+    }
+
+    /** Takes this phone off the machine again: its entry in Bleep there, and its key. */
+    private suspend fun leaveCloud(remote: Remote) {
+        val way = remote.way ?: return
+        val berth = way.berth
+        withContext(Dispatchers.IO) {
+            withTimeoutOrNull(20_000) {
+                runCatching {
+                    val shell = way.shell()
+                    cloud.door(shell, berth.home, berth.python, "close", "--id", remote.id)
+                    cloud.takeKey(shell, signer)
+                }
+            }
+            way.close()
+        }
+    }
+
     val nearby by lazy { Nearby(app) }
 
     /** Links with a computer nearby. Both screens show [number], and nothing is kept before [same] is said here. */
@@ -333,20 +408,22 @@ class Hub(val app: Application) {
         nearby.ask(one, phoneName(), phoneModel(), "Android ${Build.VERSION.RELEASE}", number, allowed, same) { told -> keep(told, listOf(one.address), one.name) }
 
     /** From now on [told] is one of the linked computers, and the one in use. */
-    private suspend fun keep(told: JsonObject, places: List<String>, name: String): Computer {
+    private suspend fun keep(told: JsonObject, places: List<String>, name: String, berth: Berth? = null): Computer {
         fun word(name: String) = told[name]?.jsonPrimitive?.contentOrNull.orEmpty()
         val computer = Computer(
             word("id"), word("key"), word("computer").ifBlank { name.ifBlank { "Computer" } },
             // The one that answered comes first: a computer in several networks can't know which of them this phone is in.
             (places.takeIf { it.size == 1 }.orEmpty() + ((told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: places)).distinct(),
-            word("level"), System.currentTimeMillis(),
+            word("level").ifEmpty { if (berth != null) "full" else "chat" }, System.currentTimeMillis(), berth = berth,
         )
         // Linked again: the old entry for the same computer would only stand there as a dead twin.
-        val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) }
+        val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) || berth != null && it.id != computer.id && it.berth?.spot == berth.spot }
         savedComputers.update { all -> all.filter { it.id != computer.id && it !in before } + computer }
         withContext(Dispatchers.IO) { files.write("computers", savedComputers.value, secret = true) }
         withContext(Dispatchers.Main) { use(computer) }
         before.forEach { old ->
+            // The same machine once more: over there the old entry goes as well.
+            if (old.berth != null) remoteOf(computer).way?.let { way -> scope.launch { runCatching { cloud.door(way.shell(), way.berth.home, way.berth.python, "close", "--id", old.id) } } }
             remoteOf(old).forget()
             synchronized(remotes) { remotes.remove(old.id) }
         }

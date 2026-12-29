@@ -56,6 +56,12 @@ class Answer(val status: Int, val headers: Map<String, String>, val body: ByteAr
     val text get() = body.decodeToString()
 }
 
+/** A way to a computer that has no address to call: [open] makes it, or says that it still works. */
+fun interface Road {
+    /** Where the computer's door is, or null. [opens] tries one. A [Refused] says what its owner can do about it. */
+    suspend fun open(opens: suspend (String) -> Boolean): String?
+}
+
 /**
  * One linked computer over the sealed line. It remembers which of the computer's addresses answered last
  * and asks the others when that one stops.
@@ -66,6 +72,8 @@ class Line(
     private val http: OkHttpClient = client,
     private val clock: () -> Long = System::currentTimeMillis,
     private val noteServers: List<String> = Note.SERVERS,
+    /** Goes instead of all addresses. */
+    private val road: Road? = null,
 ) {
     /** Where the computer leaves notes for this phone while it can be reached from anywhere, see [Note]. */
     @Volatile
@@ -247,6 +255,7 @@ class Line(
     }
 
     private suspend fun find(): String? {
+        if (road != null) return road.open(::opens).also { best = it }
         first(addresses)?.let { return it }
         // Nobody there. It may have restarted, and then only its last note knows where it is.
         val moved = noted().filter { it !in addresses }
@@ -386,7 +395,7 @@ class Line(
 
 /** Runs [act] as soon as the job is told to stop, not only when it has. */
 @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-private fun kotlinx.coroutines.Job.onLeaving(act: () -> Unit) = invokeOnCompletion(onCancelling = true, invokeImmediately = true) { if (it != null) act() }
+internal fun kotlinx.coroutines.Job.onLeaving(act: () -> Unit) = invokeOnCompletion(onCancelling = true, invokeImmediately = true) { if (it != null) act() }
 
 internal suspend fun Call.await(): Response = suspendCancellableCoroutine { waiting ->
     waiting.invokeOnCancellation { cancel() }

@@ -4,6 +4,7 @@
 package app.bleep.data
 
 import androidx.compose.runtime.Immutable
+import app.bleep.cloud.Berth
 import kotlinx.serialization.Serializable
 
 @Immutable
@@ -107,6 +108,8 @@ data class Computer(
     val seenAt: Long = 0,
     /** Where it leaves notes for this phone, see [app.bleep.line.Note]. Empty while it can't be reached from anywhere. */
     val note: String = "",
+    /** For a cloud machine, which has no address but a sign-in over SSH. */
+    val berth: Berth? = null,
 )
 
 @Immutable

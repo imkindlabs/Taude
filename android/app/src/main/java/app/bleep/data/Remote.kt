@@ -3,6 +3,9 @@
 
 package app.bleep.data
 
+import app.bleep.cloud.Cloud
+import app.bleep.cloud.Signer
+import app.bleep.cloud.Way
 import app.bleep.line.Answer
 import app.bleep.line.DeviceKey
 import app.bleep.line.Line
@@ -50,6 +53,8 @@ class Remote(
     private val nudges: StateFlow<Int>,
     /** Whether somebody is looking: then a lost line is noticed and mended in seconds, and otherwise the phone may sleep. */
     private val inFront: () -> Boolean = { true },
+    private val signer: Signer? = null,
+    private val cloud: Cloud? = null,
     private val onChanged: (Computer) -> Unit,
 ) : Source {
     val id = computer.id
@@ -57,7 +62,10 @@ class Remote(
     private val saved = MutableStateFlow(computer)
     val computer = saved.asStateFlow()
 
-    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses).also { it.note = computer.note }
+    /** How to get to a machine that only has SSH. */
+    val way: Way? = computer.berth?.let { berth -> if (signer == null || cloud == null) null else Way(id, berth, signer, cloud) { now -> change { it.copy(berth = now) } } }
+
+    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses, road = way).also { it.note = computer.note }
 
     private val shownHome = MutableStateFlow(files.get<Home>("home-$id") ?: Home())
     override val home = shownHome.asStateFlow()
@@ -245,7 +253,7 @@ class Remote(
         change {
             it.copy(
                 name = me.computer.ifBlank { it.name },
-                addresses = me.addresses.ifEmpty { it.addresses },
+                addresses = if (it.berth != null) emptyList() else me.addresses.ifEmpty { it.addresses },
                 level = me.device.level,
                 note = me.note,
                 seenAt = System.currentTimeMillis(),
@@ -278,7 +286,7 @@ class Remote(
     }
 
     override suspend fun answer(ask: String, allow: Boolean) {
-        call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") }, patience = SOON)
+        call("POST", "/api/linked/approve", body { put("id", ask); put("decision", if (allow) "allow" else "deny") }, again = true, patience = SOON)
     }
 
     override suspend fun change(thread: String, to: JsonObject) {

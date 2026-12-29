@@ -224,7 +224,7 @@ private fun fitColor(fit: Fit) = when (fit) {
     Fit.TOO_BIG -> look.warn
 }
 
-private fun count(n: Long) = when {
+fun count(n: Long) = when {
     n >= 10_000_000 -> "${n / 1_000_000}M"
     n >= 1_000_000 -> "%.1fM".format(Locale.US, n / 1e6)
     n >= 1_000 -> "${n / 1_000}k"
@@ -642,7 +642,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
 
 /** First whose key it is, then the key itself. */
 @Composable
-fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean = false) {
+fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean = false, then: ((Access) -> Unit)? = null) {
     var house by remember { mutableStateOf(first) }
     val houses = if (pictures) House.entries.filter { it.paints } else House.entries
     val chosen = house
@@ -658,11 +658,11 @@ fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean 
             }
         }
         SheetEnd()
-    } else KeySheet(app, layer, chosen, if (first == null) ({ house = null }) else null, pictures)
+    } else KeySheet(app, layer, chosen, if (first == null) ({ house = null }) else null, pictures, then)
 }
 
 @Composable
-private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?, pictures: Boolean) {
+private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?, pictures: Boolean, then: ((Access) -> Unit)?) {
     val context = LocalContext.current
     val key = remember { TextFieldState() }
     val address = remember { TextFieldState() }
@@ -679,7 +679,8 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
             try {
                 val access = app.phone.keys.add(house, key.text.toString(), address.text.toString(), anthropic = anthropic)
                 layer.close()
-                if (pictures) when (access.painters.size) {
+                if (then != null) then(access)
+                else if (pictures) when (access.painters.size) {
                     0 -> app.stage.say("${access.name} is connected, but it has no model that makes pictures.")
                     1 -> { app.set { it.copy(painter = painterId(access, access.painters[0])) }; app.stage.say("${access.name} is connected") }
                     else -> app.stage.open { PaintersSheet(app, it, access.id) }
@@ -721,7 +722,7 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
 
 /** The sign of a company, or a computer for a server of one's own. */
 @Composable
-private fun KeyLogo(access: Access) {
+fun KeyLogo(access: Access) {
     if (access.house != House.OWN) return Logo(connectionMaker(access.kind), access.name, size = 30.dp)
     Box(Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
 }
