@@ -1102,6 +1102,11 @@ export const zhTW = {
   chatMenu: {
     find: "在聊天中尋找",
     openIn: "開啟於",
+    newWindow: "新視窗",
+    openNewWindow: "在新視窗中開啟",
+    mainWindow: "主視窗",
+    tooManyWindows: "已有八個聊天在各自的視窗中開啟。請先關閉其中一個。",
+    windowFailed: "無法開啟視窗。",
     projectPage: "專案頁面",
     terminal: "終端機",
     others: "更多",

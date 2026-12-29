@@ -1059,6 +1059,11 @@ export const ar = {
   chatMenu: {
     find: "البحث في المحادثة",
     openIn: "فتح في",
+    newWindow: "نافذة جديدة",
+    openNewWindow: "فتح في نافذة جديدة",
+    mainWindow: "النافذة الرئيسية",
+    tooManyWindows: "هناك ثماني محادثات مفتوحة في نوافذ خاصة بها. أغلق إحداها أولًا.",
+    windowFailed: "تعذّر فتح النافذة.",
     projectPage: "صفحة المشروع",
     terminal: "الطرفية",
     others: "المزيد",

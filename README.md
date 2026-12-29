@@ -24,6 +24,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   use the same running model, and switching between them restarts nothing.
 - **Your model, your choice.** Connect a llama.cpp, Ollama, vLLM or SGLang server you already run, download a model from
   the built-in hub, or use an API key from OpenAI, Google, Mistral, DeepSeek, OpenRouter and others.
+- **A chat in its own window.** Put two chats side by side, or keep one beside your editor. A chat window has just the
+  chat, and opens and closes on its own.
 - **Easy on memory.** The window and its server used 527 to 585 MB together in our tests. A
   [RAM test](scripts/ram_test.py) fails when they pass 1 GB. The model's own memory comes on top.
 - **Folder lock.** On by default. Commands run inside a sandbox that keeps them in the open folder, or they don't run at

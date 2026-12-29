@@ -1060,6 +1060,11 @@ export const ptBR = {
   chatMenu: {
     find: "Buscar no chat",
     openIn: "Abrir em",
+    newWindow: "Nova janela",
+    openNewWindow: "Abrir em uma nova janela",
+    mainWindow: "Janela principal",
+    tooManyWindows: "Já há oito chats abertos em janelas próprias. Feche um deles primeiro.",
+    windowFailed: "Não foi possível abrir a janela.",
     projectPage: "Página do projeto",
     terminal: "Terminal",
     others: "Mais",

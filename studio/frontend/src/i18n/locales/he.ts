@@ -1095,6 +1095,11 @@ export const he = {
   chatMenu: {
     find: "חיפוש בצ'אט",
     openIn: "פתיחה ב",
+    newWindow: "חלון חדש",
+    openNewWindow: "פתיחה בחלון חדש",
+    mainWindow: "החלון הראשי",
+    tooManyWindows: "שמונה צ'אטים כבר פתוחים בחלונות משלהם. יש לסגור אחד מהם קודם.",
+    windowFailed: "לא ניתן היה לפתוח את החלון.",
     projectPage: "עמוד הפרויקט",
     terminal: "מסוף",
     others: "עוד",

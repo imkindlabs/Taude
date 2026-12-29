@@ -57,7 +57,9 @@ import {
   useActiveChatMenuStore,
 } from "../stores/active-chat-menu-store";
 import { requestThreadCompaction } from "../stores/compact-request-store";
+import { OWN_CHAT } from "@/lib/own-window";
 import { isExternalModelId } from "../external-providers";
+import { backToMainWindow } from "../utils/own-window";
 import {
   liveThreadBranch,
   liveThreadRunning,
@@ -492,6 +494,11 @@ function OpenInSubmenu({ menu }: { menu: ActiveChatMenu }) {
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>{t("chatMenu.openIn")}</DropdownMenuSubTrigger>
       <DropdownMenuSubContent className={cn(MENU, "w-56")}>
+        {OWN_CHAT ? (
+          <Item onSelect={() => void backToMainWindow()}>{t("chatMenu.mainWindow")}</Item>
+        ) : menu.openWindow ? (
+          <Item onSelect={menu.openWindow}>{t("chatMenu.newWindow")}</Item>
+        ) : null}
         {project ? (
           <Item onSelect={() => void navigate({ to: "/chat", search: { project: project.id } })}>
             {t("chatMenu.projectPage")}

@@ -37,7 +37,9 @@ import {
 } from "@/features/chat/utils/open-folder-as-project";
 import { startLlamaCppAutoReload } from "@/features/chat/llama-cpp-auto-reload";
 import { StopRunningChatsDialog } from "@/features/chat/components/stop-running-chats-dialog";
+import { useActiveChatMenuStore } from "@/features/chat/stores/active-chat-menu-store";
 import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
+import { isTauri } from "@/lib/api-base";
 import {
   applyTemporaryChatDefaultAtLaunch,
   newChatsStartTemporary,
@@ -63,6 +65,8 @@ import { ManagedEngineOfferDialog } from "@/features/model-picker/components/man
 import { SharedRunConfigLinkHandler } from "@/features/model-picker/sharing/link-handler";
 import { backfillModelOverrides } from "@/features/model-picker/api/migrate-model-overrides";
 import { hydratePins } from "@/lib/pins-mirror";
+import { OWN_CHAT, hearChatWindows } from "@/lib/own-window";
+import { leaveOwnChat } from "@/features/chat/utils/own-window";
 import { usePersonalizationSync } from "@/features/profile";
 import { useDeviceSettingsSync } from "@/features/settings/hooks/use-device-settings-sync";
 import { ScheduledTaskRunNotifier } from "@/features/scheduled-tasks/run-notifier";
@@ -98,6 +102,7 @@ import {
   redirect,
   useMatches,
   useNavigate,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
@@ -254,7 +259,7 @@ function ChatPage(props: ChatPageProps) {
 // whose element is the one it rendered last. Neither form adds a fiber level, so the useId paths
 // the reload snapshot relies on are unchanged.
 const appSidebar = <AppSidebar />;
-const navbar = <Navbar />;
+const navbar = OWN_CHAT ? null : <Navbar />;
 const commandPalette = <CommandPalette />;
 const hfTokenWarningDialog = <HfTokenWarningDialog />;
 const remoteCodeConsentDialog = <RemoteCodeConsentDialog />;
@@ -386,7 +391,7 @@ function CredentialBootstrapGate({
     };
   }, [active]);
   useEffect(() => {
-    if (active && ready) return startLlamaCppAutoReload();
+    if (active && ready && !OWN_CHAT) return startLlamaCppAutoReload();
   }, [active, ready]);
 
   const gitHubAsked = useGitHub((state) => state.dialogOpen);
@@ -452,6 +457,7 @@ function isChatOnlyAllowed(pathname: string, trainAvailable: boolean): boolean {
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location, preload }) => {
+    if (!preload) keepToOwnChat(location);
     await fetchDeviceType({
       // Hover preloads must leave an idle session cold.
       detectHardware: !preload && routeNeedsHardware(location.pathname),
@@ -473,7 +479,40 @@ export const Route = createRootRoute({
 
 const HIDDEN_NAVBAR_ROUTES = ["/login", "/change-password"];
 
+function isAuthPage(pathname: string): boolean {
+  return pathname === "/signup" || HIDDEN_NAVBAR_ROUTES.includes(pathname);
+}
+
+/** A chat window shows its chat and the sign-in, nothing else. */
+function keepToOwnChat({ pathname, href, search }: { pathname: string; href: string; search: object }): void {
+  if (!OWN_CHAT || isAuthPage(pathname)) return;
+  if (pathname === "/chat" && "thread" in search && search.thread === OWN_CHAT) return;
+  // The page after signing in is nobody's wish.
+  if (pathname !== "/") void leaveOwnChat(href);
+  throw redirect({ to: "/chat", search: { thread: OWN_CHAT }, replace: true });
+}
+
+/** What a chat window was asked for and does not show itself. */
+function useChatWindowRequests(enabled: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!enabled || OWN_CHAT) return;
+    return hearChatWindows((asked) => {
+      const settings = useSettingsDialogStore.getState();
+      if ("settings" in asked) {
+        const tab = SETTINGS_TABS.find((one) => one === asked.settings);
+        settings.openDialog(tab, { entry: asked.entry });
+      } else {
+        settings.closeDialog();
+        router.history.push(asked.go);
+      }
+    });
+  }, [enabled, router]);
+}
+
 const DEFAULT_DOCUMENT_TITLE = BRAND_NAME;
+
+const NO_SIDEBAR = { pinned: false, setPinned: () => undefined, togglePinned: () => undefined };
 
 function RootLayout() {
   const t = useT();
@@ -508,7 +547,9 @@ function RootLayout() {
   // The in-page titlebar, shared by Windows and Linux; the data-windows-* names predate Linux using it.
   const windowsTitlebar = shouldUseCustomWindowTitlebar();
   const windowsWallpaperPage = !isChatRoute && windowsTitlebar;
-  const { pinned, setPinned, togglePinned } = useSidebarPin();
+  const sidebarPin = useSidebarPin();
+  const { pinned, setPinned, togglePinned } = OWN_CHAT ? NO_SIDEBAR : sidebarPin;
+  useChatWindowRequests(!isAuthFlowRoute);
   const navigate = useNavigate();
 
   const rawSearch = useRouterState({ select: (s) => s.location.search }) as
@@ -587,14 +628,21 @@ function RootLayout() {
   });
 
   const settingsDialogOpen = useSettingsDialogStore((s) => s.open);
+  const chatTitle = useActiveChatMenuStore((s) => (OWN_CHAT ? s.menu?.item.title : undefined));
   const documentTitle =
-    settingsDialogOpen && !isAuthFlowRoute ? t("settings.title") : matchedTitle;
+    settingsDialogOpen && !isAuthFlowRoute ? t("settings.title") : chatTitle || matchedTitle;
 
   useLayoutEffect(() => {
     document.title = documentTitle
       ? `${documentTitle} - ${DEFAULT_DOCUMENT_TITLE}`
       : DEFAULT_DOCUMENT_TITLE;
   }, [documentTitle]);
+  useEffect(() => {
+    if (!isTauri || !chatTitle) return;
+    void import("@tauri-apps/api/window")
+      .then(({ getCurrentWindow }) => getCurrentWindow().setTitle(chatTitle))
+      .catch(() => undefined);
+  }, [chatTitle]);
 
   // Desktop mounts this root before the port exists; authFetch retries keep the URL it started with.
   const desktopShellReady = useDesktopShellReady();
@@ -628,6 +676,10 @@ function RootLayout() {
     incognito?: boolean;
     standalone?: boolean;
   }) => {
+    if (OWN_CHAT) {
+      void leaveOwnChat(`/chat?new=${createNavigationNonce()}`);
+      return;
+    }
     const chatRuntime = useChatRuntimeStore.getState();
     // Off Chat, the hidden runtime project must not become the new chat's project.
     const openProjectId = isChatRoute ? chatRuntime.activeProjectId : null;
@@ -794,9 +846,13 @@ function RootLayout() {
       <WindowMaterialMount route={hideNavbar ? undefined : isChatRoute ? "chat" : "page"} />
       <ReloadSnapshotPrivacy />
       {!isAuthFlowRoute && <ChatSettingsHydrationMount />}
-      {!isAuthFlowRoute && <LowDiskNoticeMount />}
-      {!isAuthFlowRoute && <OnboardingMount />}
-      {!isAuthFlowRoute && <ApiMonitorOverlay />}
+      {OWN_CHAT ? null : (
+        <>
+          {!isAuthFlowRoute && <LowDiskNoticeMount />}
+          {!isAuthFlowRoute && <OnboardingMount />}
+          {!isAuthFlowRoute && <ApiMonitorOverlay />}
+        </>
+      )}
       {hfTokenWarningDialog}
       {remoteCodeConsentDialog}
       {downloadApprovalDialog}
@@ -828,8 +884,9 @@ function RootLayout() {
           className="relative !min-h-0 h-[calc(100dvh-var(--studio-titlebar-height,0px))] overflow-hidden"
         >
           <ChatBackground route={isChatRoute ? "chat" : "page"} backdrop />
-          {appSidebar}
-          <SidebarEdgeTrigger />
+          {/* In a chat window it stays for the chat's menu and dialogs, unseen. */}
+          {OWN_CHAT ? <div hidden={true}>{appSidebar}</div> : appSidebar}
+          {OWN_CHAT ? null : <SidebarEdgeTrigger />}
           {windowsWallpaperPage && (
             <div
               data-slot="page-wallpaper-blur"
@@ -944,8 +1001,12 @@ function RootLayout() {
         </SidebarProvider>
       )}
       {/* These side-effect-only mounts stay last so they cannot shift existing React useId paths. */}
-      {!isAuthFlowRoute && <HubSourceNoticeMount />}
-      {!isAuthFlowRoute && <ScheduledTaskRunNotifier />}
+      {OWN_CHAT ? null : (
+        <>
+          {!isAuthFlowRoute && <HubSourceNoticeMount />}
+          {!isAuthFlowRoute && <ScheduledTaskRunNotifier />}
+        </>
+      )}
       {!isAuthFlowRoute && <BlockedOriginPrompt />}
       {!isAuthFlowRoute && (
         <Suspense fallback={null}>

@@ -1149,6 +1149,11 @@ export const fa = {
   chatMenu: {
     find: "جستجو در گفت‌وگو",
     openIn: "باز کردن در",
+    newWindow: "پنجرهٔ جدید",
+    openNewWindow: "باز کردن در پنجرهٔ جدید",
+    mainWindow: "پنجرهٔ اصلی",
+    tooManyWindows: "هشت گفتگو همین حالا در پنجره‌های جداگانه باز هستند. ابتدا یکی را ببندید.",
+    windowFailed: "پنجره باز نشد.",
     projectPage: "صفحهٔ پروژه",
     terminal: "ترمینال",
     others: "بیشتر",

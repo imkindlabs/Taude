@@ -308,11 +308,33 @@ export function DesktopTitlebarNavigation({
 // How long the revealed fullscreen titlebar lingers after the pointer leaves it.
 const FULLSCREEN_TITLEBAR_HIDE_DELAY_MS = 400;
 
+/** Behind the buttons of a chat window's one bar: hold it to move the window. */
+export function WindowDragArea(): ReactElement {
+  const act = (action: (appWindow: TauriWindow) => Promise<void>) =>
+    void getAppWindow().then(action).catch(() => undefined);
+  return (
+    <div
+      aria-hidden="true"
+      data-window-chrome=""
+      className="pointer-events-auto absolute inset-0 -z-1"
+      onMouseDown={(event) => {
+        if (event.button === 0 && event.detail === 1) act((appWindow) => appWindow.startDragging());
+      }}
+      onDoubleClick={(event) => {
+        if (event.button === 0) act((appWindow) => appWindow.toggleMaximize());
+      }}
+    />
+  );
+}
+
 export function WindowTitlebar({
   showSidebarSurface = false,
   fullscreen = false,
+  buttonsOnly = false,
 }: {
   showSidebarSurface?: boolean;
+  /** The page has a bar of its own there, with a WindowDragArea in it. */
+  buttonsOnly?: boolean;
   /** Fullscreen: the bar hides and slides back in over the content from the top edge. */
   fullscreen?: boolean;
 }): ReactElement | null {
@@ -609,18 +631,20 @@ export function WindowTitlebar({
             />
           </div>
         )}
-        <div
-          data-slot="window-titlebar-drag"
-          data-window-chrome=""
-          className="pointer-events-auto absolute top-0 h-full"
-          style={{
-            left: titlebarNavigationWidth,
-            right: "var(--studio-window-control-inset,138px)",
-          }}
-          onMouseDown={handleDragMouseDown}
-          onDoubleClick={handleDragDoubleClick}
-          aria-hidden="true"
-        />
+        {buttonsOnly ? null : (
+          <div
+            data-slot="window-titlebar-drag"
+            data-window-chrome=""
+            className="pointer-events-auto absolute top-0 h-full"
+            style={{
+              left: titlebarNavigationWidth,
+              right: "var(--studio-window-control-inset,138px)",
+            }}
+            onMouseDown={handleDragMouseDown}
+            onDoubleClick={handleDragDoubleClick}
+            aria-hidden="true"
+          />
+        )}
         <div
           className={cn(
             // Keep native window actions crisp above the visual modal backdrop.

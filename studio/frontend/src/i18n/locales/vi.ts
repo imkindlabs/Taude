@@ -1153,6 +1153,11 @@ export const vi = {
   chatMenu: {
     find: "Tìm trong cuộc trò chuyện",
     openIn: "Mở trong",
+    newWindow: "Cửa sổ mới",
+    openNewWindow: "Mở trong cửa sổ mới",
+    mainWindow: "Cửa sổ chính",
+    tooManyWindows: "Đã có tám cuộc trò chuyện mở trong cửa sổ riêng. Hãy đóng bớt một cửa sổ trước.",
+    windowFailed: "Không thể mở cửa sổ.",
     projectPage: "Trang dự án",
     terminal: "Terminal",
     others: "Thêm",

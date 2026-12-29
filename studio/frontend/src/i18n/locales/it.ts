@@ -5040,6 +5040,11 @@ export const it = {
   chatMenu: {
     find: "Cerca nella chat",
     openIn: "Apri in",
+    newWindow: "Nuova finestra",
+    openNewWindow: "Apri in una nuova finestra",
+    mainWindow: "Finestra principale",
+    tooManyWindows: "Ci sono già otto chat aperte in finestre proprie. Chiudine prima una.",
+    windowFailed: "Non è stato possibile aprire la finestra.",
     projectPage: "Pagina del progetto",
     terminal: "Terminale",
     others: "Altro",

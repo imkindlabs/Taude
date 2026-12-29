@@ -1163,6 +1163,11 @@ export const nl = {
   chatMenu: {
     find: "Zoeken in chat",
     openIn: "Openen in",
+    newWindow: "Nieuw venster",
+    openNewWindow: "Openen in nieuw venster",
+    mainWindow: "Hoofdvenster",
+    tooManyWindows: "Er zijn al acht chats in een eigen venster geopend. Sluit er eerst een.",
+    windowFailed: "Het venster kon niet worden geopend.",
     projectPage: "Projectpagina",
     terminal: "Terminal",
     others: "Meer",

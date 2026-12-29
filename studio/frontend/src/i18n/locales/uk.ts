@@ -1159,6 +1159,11 @@ export const uk = {
   chatMenu: {
     find: "Знайти в чаті",
     openIn: "Відкрити в",
+    newWindow: "Нове вікно",
+    openNewWindow: "Відкрити в новому вікні",
+    mainWindow: "Головне вікно",
+    tooManyWindows: "В окремих вікнах уже відкрито вісім чатів. Спочатку закрийте один із них.",
+    windowFailed: "Не вдалося відкрити вікно.",
     projectPage: "Сторінка проєкту",
     terminal: "Термінал",
     others: "Більше",

@@ -1,4 +1,5 @@
-import { farComputer } from './far-computer.ts'
+import { farComputer, stayOnThisComputer } from './far-computer.ts'
+import { OWN_CHAT } from './own-window.ts'
 import { noteFarTrouble } from './far-trouble.ts'
 
 let apiBase = ''
@@ -22,6 +23,22 @@ if (isTauri) {
 }
 
 const initialApiBase = apiBase
+/** The main window starts the server and writes its port down here for the chat windows. */
+const PORT_KEY = 'bleep.server-port'
+
+// A chat window is for a chat of the computer it was opened on.
+if (OWN_CHAT) stayOnThisComputer()
+
+if (isTauri && OWN_CHAT) {
+  const follow = () => {
+    const port = Number(window.localStorage.getItem(PORT_KEY))
+    if (Number.isInteger(port) && port > 0 && port <= 65535) apiBase = `http://127.0.0.1:${port}`
+  }
+  follow()
+  window.addEventListener('storage', (event) => {
+    if (event.key === PORT_KEY) follow()
+  })
+}
 
 const LOOPBACK_BASE_PORT = /^https?:\/\/127\.0\.0\.1:(\d+)$/
 
@@ -31,6 +48,13 @@ export function resetApiBase() {
 
 export function setApiBase(port: number) {
   apiBase = `http://127.0.0.1:${port}`
+  if (isTauri && !OWN_CHAT) {
+    try {
+      window.localStorage.setItem(PORT_KEY, String(port))
+    } catch {
+      // Only chat windows need it.
+    }
+  }
 }
 
 export function getApiBase(): string {

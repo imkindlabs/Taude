@@ -1058,6 +1058,11 @@ export const zhCN = {
   chatMenu: {
     find: "在聊天中查找",
     openIn: "打开方式",
+    newWindow: "新窗口",
+    openNewWindow: "在新窗口中打开",
+    mainWindow: "主窗口",
+    tooManyWindows: "已有八个聊天在单独的窗口中打开。请先关闭其中一个。",
+    windowFailed: "无法打开窗口。",
     projectPage: "项目页面",
     terminal: "终端",
     others: "更多",

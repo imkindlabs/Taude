@@ -1059,6 +1059,11 @@ export const hi = {
   chatMenu: {
     find: "चैट में खोजें",
     openIn: "यहाँ खोलें",
+    newWindow: "नई विंडो",
+    openNewWindow: "नई विंडो में खोलें",
+    mainWindow: "मुख्य विंडो",
+    tooManyWindows: "आठ चैट पहले से अपनी-अपनी विंडो में खुली हैं। पहले उनमें से एक बंद करें।",
+    windowFailed: "विंडो नहीं खुल सकी।",
     projectPage: "प्रोजेक्ट पेज",
     terminal: "टर्मिनल",
     others: "और",

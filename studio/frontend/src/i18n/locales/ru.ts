@@ -1060,6 +1060,11 @@ export const ru = {
   chatMenu: {
     find: "Найти в чате",
     openIn: "Открыть в",
+    newWindow: "Новое окно",
+    openNewWindow: "Открыть в новом окне",
+    mainWindow: "Главное окно",
+    tooManyWindows: "В отдельных окнах уже открыто восемь чатов. Сначала закройте один из них.",
+    windowFailed: "Не удалось открыть окно.",
     projectPage: "Страница проекта",
     terminal: "Терминал",
     others: "Ещё",

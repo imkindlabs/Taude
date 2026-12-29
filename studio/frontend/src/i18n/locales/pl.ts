@@ -1161,6 +1161,11 @@ export const pl = {
   chatMenu: {
     find: "Znajdź w czacie",
     openIn: "Otwórz w",
+    newWindow: "Nowe okno",
+    openNewWindow: "Otwórz w nowym oknie",
+    mainWindow: "Okno główne",
+    tooManyWindows: "Osiem czatów jest już otwartych we własnych oknach. Najpierw zamknij jeden z nich.",
+    windowFailed: "Nie udało się otworzyć okna.",
     projectPage: "Strona projektu",
     terminal: "Terminal",
     others: "Więcej",

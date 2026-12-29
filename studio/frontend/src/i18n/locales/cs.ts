@@ -1154,6 +1154,11 @@ export const cs = {
   chatMenu: {
     find: "Najít v chatu",
     openIn: "Otevřít v",
+    newWindow: "Nové okno",
+    openNewWindow: "Otevřít v novém okně",
+    mainWindow: "Hlavní okno",
+    tooManyWindows: "Ve vlastních oknech už je otevřeno osm chatů. Nejdřív jeden z nich zavřete.",
+    windowFailed: "Okno se nepodařilo otevřít.",
     projectPage: "Stránka projektu",
     terminal: "Terminál",
     others: "Další",

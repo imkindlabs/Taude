@@ -1153,6 +1153,11 @@ export const id = {
   chatMenu: {
     find: "Cari di obrolan",
     openIn: "Buka di",
+    newWindow: "Jendela baru",
+    openNewWindow: "Buka di jendela baru",
+    mainWindow: "Jendela utama",
+    tooManyWindows: "Delapan obrolan sudah terbuka di jendelanya sendiri. Tutup salah satunya dulu.",
+    windowFailed: "Jendela tidak dapat dibuka.",
     projectPage: "Halaman proyek",
     terminal: "Terminal",
     others: "Lainnya",

@@ -1059,6 +1059,11 @@ export const ja = {
   chatMenu: {
     find: "チャット内を検索",
     openIn: "次で開く",
+    newWindow: "新しいウィンドウ",
+    openNewWindow: "新しいウィンドウで開く",
+    mainWindow: "メインウィンドウ",
+    tooManyWindows: "すでに8件のチャットが個別のウィンドウで開いています。先にどれかを閉じてください。",
+    windowFailed: "ウィンドウを開けませんでした。",
     projectPage: "プロジェクトページ",
     terminal: "ターミナル",
     others: "その他",

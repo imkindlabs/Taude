@@ -26,6 +26,8 @@ export interface ActiveChatMenu {
   copyMarkdown: () => void;
   copySessionId: () => void;
   copyLink: () => void;
+  /** Null for a comparison, which is two chats. */
+  openWindow: (() => void) | null;
   archived: boolean;
   /** Into the archive, or out of it. */
   archive: () => void;

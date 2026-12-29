@@ -6,9 +6,8 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const SRC = new URL("../src/", import.meta.url);
-const CAPABILITIES = new URL(
-  "../../src-tauri/capabilities/default.json",
-  import.meta.url,
+const CAPABILITIES = ["default.json", "chat-window.json"].map(
+  (name) => new URL(`../../src-tauri/capabilities/${name}`, import.meta.url),
 );
 const WINDOW_SETTER =
   /\b(?:win|appWindow|getCurrentWindow\(\))\.(set\w+|maximize|unmaximize|minimize|unminimize|toggleMaximize|show|hide|center|close|start\w+|request\w+)\(/g;
@@ -18,7 +17,9 @@ const toPermission = (method: string) =>
 
 // A denied call rejects at runtime and sends setup down its resizable fallback.
 test("every window setter the frontend calls is granted", async () => {
-  const granted = JSON.parse(await readFile(CAPABILITIES, "utf8")).permissions;
+  const granted = (
+    await Promise.all(CAPABILITIES.map(async (file) => JSON.parse(await readFile(file, "utf8")).permissions))
+  ).flat();
   const files = await readdir(SRC, { recursive: true });
   const used = new Set<string>();
   for (const file of files.filter((f) => SOURCE_FILE.test(f))) {

@@ -127,6 +127,7 @@ import { SIDEBAR_SURFACE } from "@/lib/surface-registry";
 import { cn } from "@/lib/utils";
 import { createNavigationNonce } from "@/lib/navigation-nonce";
 import { chatLink } from "@/features/deep-links";
+import { openInOwnWindow } from "@/features/chat/utils/own-window";
 import { copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
 import { isTauri } from "@/lib/api-base";
 import { CHAT_SLOTS, useHeldChatKeys } from "@/hooks/use-held-chat-keys";
@@ -138,6 +139,7 @@ import { useHoverFlyout } from "@/hooks/use-hover-flyout";
 import { NAV_FLYOUT_INTENT, NAV_TOOLTIP_INTENT } from "@/lib/hover-intent";
 import {
   ArchiveIcon,
+  SquareArrowUpRight02Icon,
   Cancel01Icon,
   BadgeInfoIcon,
   ChefHatIcon,
@@ -4652,6 +4654,12 @@ export function AppSidebar() {
     }
   }
 
+  /** Shown twice it would take its memory twice, so the main window lets go of it. */
+  async function openChatWindow(item: SidebarItem) {
+    const shownHere = isChatRoute && activeThreadId === item.id;
+    if ((await openInOwnWindow(item.id, item.title)) && shownHere) openNewChat();
+  }
+
   async function copyLinkToChat(item: SidebarItem) {
     const link = chatLink(item.id, isTauri ? undefined : window.location.origin);
     if (await copyToClipboard(link)) toast.success(t("linkMenu.linkCopied"));
@@ -4927,6 +4935,7 @@ export function AppSidebar() {
         copyMarkdown: () => void copyChatItemAsMarkdown(item),
         copySessionId: () => void copyChatSessionId(item),
         copyLink: () => void copyLinkToChat(item),
+        openWindow: item.type === "single" ? () => void openChatWindow(item) : null,
         archived: !listedActiveItem,
         archive: () => void (listedActiveItem ? handleArchiveThread(item) : unarchiveChatItem(item)),
         sleep: sleepSupported
@@ -5936,6 +5945,12 @@ export function AppSidebar() {
               <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-icon" />
               <span>{t("library.chats.menu.fork")}</span>
             </P.Item>
+            {item.type === "single" ? (
+              <P.Item onSelect={() => void openChatWindow(item)}>
+                <HugeiconsIcon icon={SquareArrowUpRight02Icon} strokeWidth={1.75} className="size-icon" />
+                <span>{t("chatMenu.openNewWindow")}</span>
+              </P.Item>
+            ) : null}
             {/* Projects and sections in one place: both are where the chat is kept. */}
             <P.Sub>
               <P.SubTrigger>

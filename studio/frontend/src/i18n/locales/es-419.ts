@@ -1160,6 +1160,11 @@ export const es419 = {
   chatMenu: {
     find: "Buscar en el chat",
     openIn: "Abrir en",
+    newWindow: "Ventana nueva",
+    openNewWindow: "Abrir en una ventana nueva",
+    mainWindow: "Ventana principal",
+    tooManyWindows: "Ya hay ocho chats abiertos en ventanas propias. Cierra uno primero.",
+    windowFailed: "No se pudo abrir la ventana.",
     projectPage: "Página del proyecto",
     terminal: "Terminal",
     others: "Más",

@@ -66,6 +66,7 @@ import { type BackendStatus, useTauriBackend } from "@/hooks/use-tauri-backend";
 import { useTauriUpdate } from "@/hooks/use-tauri-update";
 import { useUiSpaceScale } from "@/hooks/use-ui-space-scale";
 import { isTauri } from "@/lib/api-base";
+import { OWN_CHAT, askMainWindow } from "@/lib/own-window";
 import {
   getDesktopFullscreen,
   subscribeDesktopFullscreen,
@@ -806,6 +807,65 @@ function DesktopChromeVarsEffect({
   return null;
 }
 
+/** One slim bar: the chat's own, with the window's buttons at its end. */
+const CHAT_WINDOW_STYLE = {
+  ...CUSTOM_CHROME_STYLE,
+  "--studio-startup-top-inset": "8px",
+  "--studio-content-top-inset": "0px",
+  "--studio-non-chat-content-top-inset": "0px",
+  "--studio-non-chat-scroller-top": "0px",
+  "--studio-chat-scroller-top": "0px",
+  "--studio-hidden-route-top-inset": "34px",
+  "--studio-chat-header-right-inset": "138px",
+  // Level with the window's buttons, whose bar is 34px and does not scale.
+  "--studio-chat-header-padding-top": "max(0px, 17px - 15px * var(--ui-space-scale, 1))",
+  "--studio-chat-header-height": "calc(17px + 22px * var(--ui-space-scale, 1))",
+} as CSSProperties;
+
+/** A chat beside the app. The main window has started the server and signed in; this one shows the chat. */
+function ChatWindowFrame({ children }: { children: ReactNode }) {
+  const usesCustomTitlebar = shouldUseCustomWindowTitlebar();
+  useLayoutEffect(() => {
+    setDesktopShellReady(true);
+    void Promise.all([import("@tauri-apps/api/window"), document.fonts.ready])
+      .then(async ([{ getCurrentWindow }]) => {
+        await getCurrentWindow().show();
+        await getCurrentWindow().setFocus();
+      })
+      .catch(() => undefined);
+    // Settings are about the whole app and open there.
+    return useSettingsDialogStore.subscribe((state) => {
+      if (!state.open) return;
+      askMainWindow({ settings: state.activeTab, entry: state.entryRequested ?? undefined });
+      state.closeDialog();
+      void import("@tauri-apps/api/core")
+        .then(({ invoke }) => invoke("reveal_main_window"))
+        .catch(() => undefined);
+    });
+  }, []);
+  return (
+    <div
+      className="relative h-dvh min-h-0 overflow-hidden bg-background"
+      style={usesCustomTitlebar ? CHAT_WINDOW_STYLE : MAC_NATIVE_CHROME_STYLE}
+    >
+      <DesktopChromeVarsEffect
+        usesCustomTitlebar={usesCustomTitlebar}
+        usesNativeMacTitlebar={!usesCustomTitlebar && shouldUseNativeMacWindowTitlebar()}
+        customTitlebarHidden={false}
+      />
+      <WindowTitlebar buttonsOnly={true} />
+      <div className="h-full min-h-0 overflow-hidden">{children}</div>
+      <div
+        ref={cornerInsetScope}
+        className="pointer-events-none modal-pe-live fixed right-0 bottom-0"
+        style={{ padding: STACK_CARD_INSET_RIGHT, zIndex: Z_LAYER.OVERLAY_STACK }}
+      >
+        <FloatingStopReading />
+      </div>
+    </div>
+  );
+}
+
 function TauriWrapper({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const blockingScreenRef = useSurfaceRef<HTMLDivElement>(MODAL_SURFACE);
@@ -1334,8 +1394,12 @@ export function AppProvider({ children }: AppProviderProps) {
         <TitleTooltipLayer />
         <AppearanceCustomizationEffect />
         <LowDeviceScaleEffect />
-        <DeepLinkHandler onOpenUrls={receiveSharedRunConfigUrls} />
-        <TauriWrapper>{children}</TauriWrapper>
+        {OWN_CHAT ? null : <DeepLinkHandler onOpenUrls={receiveSharedRunConfigUrls} />}
+        {isTauri && OWN_CHAT ? (
+          <ChatWindowFrame>{children}</ChatWindowFrame>
+        ) : (
+          <TauriWrapper>{children}</TauriWrapper>
+        )}
         <SttDownloadPrompt />
         <AwayPage />
         <AddComputer />

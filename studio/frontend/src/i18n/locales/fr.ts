@@ -1061,6 +1061,11 @@ export const fr = {
   chatMenu: {
     find: "Rechercher dans le chat",
     openIn: "Ouvrir dans",
+    newWindow: "Nouvelle fenêtre",
+    openNewWindow: "Ouvrir dans une nouvelle fenêtre",
+    mainWindow: "Fenêtre principale",
+    tooManyWindows: "Huit discussions sont déjà ouvertes dans leur propre fenêtre. Fermez-en d'abord une.",
+    windowFailed: "La fenêtre n'a pas pu être ouverte.",
     projectPage: "Page du projet",
     terminal: "Terminal",
     others: "Plus",

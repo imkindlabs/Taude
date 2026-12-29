@@ -157,11 +157,11 @@ test("the real route guard keeps hover preloads cold and starts detection on nav
   assert.ok(match, "root route guard moved");
   const beforeLoad = new Function(
     "fetchDeviceType", "routeNeedsHardware", "usePlatformStore",
-    "isChatOnlyAllowed", "waitsOutUnknownVerdict", "redirect",
+    "isChatOnlyAllowed", "waitsOutUnknownVerdict", "redirect", "keepToOwnChat",
     "return async ({ location, preload }) => {" + match[1] + "};",
   )(
     fetchDeviceType, routeNeedsHardware, usePlatformStore,
-    () => true, () => true, () => { throw new Error("unexpected redirect"); },
+    () => true, () => true, () => { throw new Error("unexpected redirect"); }, () => undefined,
   ) as (options: { location: { pathname: string }; preload: boolean }) => Promise<void>;
 
   await beforeLoad({ location: { pathname: "/studio" }, preload: true });
@@ -247,11 +247,11 @@ test("a deferred verdict neither redirects nor blocks Train entry points on a gu
   assert.ok(match, "root route guard moved");
   const beforeLoad = new Function(
     "fetchDeviceType", "routeNeedsHardware", "usePlatformStore",
-    "isChatOnlyAllowed", "waitsOutUnknownVerdict", "redirect",
+    "isChatOnlyAllowed", "waitsOutUnknownVerdict", "redirect", "keepToOwnChat",
     "return async ({ location, preload }) => {" + match[1] + "};",
   )(
     fetchDeviceType, routeNeedsHardware, usePlatformStore,
-    () => false, () => false, () => { throw new Error("redirected"); },
+    () => false, () => false, () => { throw new Error("redirected"); }, () => undefined,
   ) as (options: { location: { pathname: string }; preload: boolean }) => Promise<void>;
 
   await beforeLoad({ location: { pathname: "/settings" }, preload: false });

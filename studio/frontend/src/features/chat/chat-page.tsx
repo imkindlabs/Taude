@@ -75,6 +75,8 @@ import {
 } from "@/components/ui/resizable";
 import { jumpListeners } from "@/components/assistant-ui/message-jump";
 import { useSidebar } from "@/components/ui/sidebar";
+import { WindowDragArea } from "@/components/tauri/window-titlebar";
+import { OWN_CHAT } from "@/lib/own-window";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useIsMobile, useIsCompact } from "@/hooks/use-mobile";
@@ -493,7 +495,8 @@ function useBrowserChatHost(active: boolean, overlay = false): void {
   useEffect(() => {
     if (!active || isMobile) return;
     setBrowserPanelAvailable(true);
-    setInAppLinkHandler(openUrlInBrowser);
+    // The real browser panel belongs to the main window; beside a chat of its own the system's one is nearer.
+    if (!(isTauri && OWN_CHAT)) setInAppLinkHandler(openUrlInBrowser);
     const focusComposer = () => document.querySelector<HTMLTextAreaElement>(COMPOSER_INPUT_SELECTOR)?.focus();
     useBrowserStore.setState({
       requestEdits: (prompt, file) => {
@@ -5840,7 +5843,7 @@ export function ChatPage({
           className={cn(
             "pointer-events-none absolute top-[var(--studio-content-top-inset,0px)] left-[var(--studio-side-panel-left,0px)] right-[calc(var(--thread-scrollbar-gutter,10px)+var(--studio-side-panel-width,0px))] z-40 flex h-[var(--studio-chat-header-height,48px)] shrink-0 items-start bg-background pt-[var(--studio-chat-header-padding-top,11px)] pr-[calc(max(0px,var(--studio-top-bar-end)-var(--thread-scrollbar-gutter,10px))+var(--studio-chat-header-right-inset,var(--studio-window-control-inset,0px)))]",
             isMobile
-              ? "pl-12"
+              ? OWN_CHAT ? "pl-2" : "pl-12"
               : pinned
                 ? "pl-2"
                 : isTauri
@@ -5851,8 +5854,9 @@ export function ChatPage({
               "right-[var(--thread-scrollbar-gutter,10px)] left-auto w-auto bg-transparent pl-0",
           )}
         >
+          {isTauri && OWN_CHAT ? <WindowDragArea /> : null}
           <div data-wallpaper-chrome-controls="" data-chat-model-controls="" className={cn("group/chat-model-controls pointer-events-auto flex min-w-0 items-center gap-1", activityDocked && "max-w-[45%]")}>
-            {isTauri && !isMobile && !pinned && view.mode !== "compare" && (
+            {isTauri && !OWN_CHAT && !isMobile && !pinned && view.mode !== "compare" && (
               <Button
                 type="button"
                 variant="ghost"

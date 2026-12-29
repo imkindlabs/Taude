@@ -1147,6 +1147,11 @@ export const tr = {
   chatMenu: {
     find: "Sohbette bul",
     openIn: "Şurada aç",
+    newWindow: "Yeni pencere",
+    openNewWindow: "Yeni pencerede aç",
+    mainWindow: "Ana pencere",
+    tooManyWindows: "Sekiz sohbet zaten kendi penceresinde açık. Önce birini kapatın.",
+    windowFailed: "Pencere açılamadı.",
     projectPage: "Proje sayfası",
     terminal: "Terminal",
     others: "Daha fazla",

@@ -222,7 +222,7 @@ test("a chat row forks from its own menu", async () => {
   );
   assert.match(
     APP_SIDEBAR,
-    /<P\.Item\n\s*disabled=\{!canForkChatRow\(item\)[^]*?<span>\{t\("library\.chats\.menu\.fork"\)\}<\/span>\n\s*<\/P\.Item>\n\s*\{\/\* Projects and sections in one place[^]*?\*\/\}\n\s*<P\.Sub>/,
+    /<P\.Item\n\s*disabled=\{!canForkChatRow\(item\)[^]*?<span>\{t\("library\.chats\.menu\.fork"\)\}<\/span>\n\s*<\/P\.Item>\n(?:\s*\{item\.type === "single" \? \([^]*?openChatWindow[^]*?\) : null\}\n)?\s*\{\/\* Projects and sections in one place[^]*?\*\/\}\n\s*<P\.Sub>/,
   );
   const rowMenu = APP_SIDEBAR.slice(
     APP_SIDEBAR.indexOf("function renderChatRowMenuItems("),

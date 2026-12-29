@@ -1112,6 +1112,11 @@ export const sv = {
   chatMenu: {
     find: "Sök i chatten",
     openIn: "Öppna i",
+    newWindow: "Nytt fönster",
+    openNewWindow: "Öppna i nytt fönster",
+    mainWindow: "Huvudfönstret",
+    tooManyWindows: "Åtta chattar är redan öppna i egna fönster. Stäng en av dem först.",
+    windowFailed: "Fönstret kunde inte öppnas.",
     projectPage: "Projektsida",
     terminal: "Terminal",
     others: "Mer",

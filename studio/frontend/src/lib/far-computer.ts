@@ -19,6 +19,7 @@ const SIGN_IN_PAGES = /^\/(login|signup|change-password)(\/|$)/;
 /** Who is signed in, and how the window itself looks and behaves: the same wherever the work happens. */
 const SHARED = new Set([
   CHOICE_KEY,
+  "bleep.server-port",
   "theme",
   "palette",
   "sidebar_pinned",
@@ -179,6 +180,15 @@ export function workOn(computer: FarComputer | null): void {
   window.sessionStorage.setItem(CHOICE_KEY, choice);
   window.localStorage.setItem(CHOICE_KEY, choice);
   window.location.replace("/");
+}
+
+/** This window keeps its computer, wherever another window goes next. */
+export function stayOnThisComputer(): void {
+  try {
+    window.sessionStorage.setItem(CHOICE_KEY, farComputer ? JSON.stringify(farComputer) : HERE);
+  } catch {
+    // Without storage no other window's choice reaches this one either.
+  }
 }
 
 /** Everything the browser kept for a computer that is gone from the list. */

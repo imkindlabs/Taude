@@ -1063,6 +1063,11 @@ export const en = {
   chatMenu: {
     find: "Find in chat",
     openIn: "Open in",
+    newWindow: "New window",
+    openNewWindow: "Open in new window",
+    mainWindow: "Main window",
+    tooManyWindows: "Eight chats are open in windows of their own already. Close one of them first.",
+    windowFailed: "The window could not be opened.",
     projectPage: "Project page",
     terminal: "Terminal",
     others: "More",

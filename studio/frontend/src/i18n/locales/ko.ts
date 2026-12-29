@@ -1058,6 +1058,11 @@ export const ko = {
   chatMenu: {
     find: "채팅에서 찾기",
     openIn: "다음에서 열기",
+    newWindow: "새 창",
+    openNewWindow: "새 창에서 열기",
+    mainWindow: "기본 창",
+    tooManyWindows: "이미 채팅 8개가 각각의 창에 열려 있습니다. 먼저 하나를 닫으세요.",
+    windowFailed: "창을 열 수 없습니다.",
     projectPage: "프로젝트 페이지",
     terminal: "터미널",
     others: "더 보기",

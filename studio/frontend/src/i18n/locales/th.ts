@@ -1107,6 +1107,11 @@ export const th = {
   chatMenu: {
     find: "ค้นหาในแชต",
     openIn: "เปิดใน",
+    newWindow: "หน้าต่างใหม่",
+    openNewWindow: "เปิดในหน้าต่างใหม่",
+    mainWindow: "หน้าต่างหลัก",
+    tooManyWindows: "มีแชทเปิดอยู่ในหน้าต่างของตัวเองแล้วแปดแชท ปิดสักหนึ่งแชทก่อน",
+    windowFailed: "เปิดหน้าต่างไม่ได้",
     projectPage: "หน้าโปรเจกต์",
     terminal: "เทอร์มินัล",
     others: "เพิ่มเติม",
