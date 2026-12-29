@@ -70,6 +70,17 @@ def running() -> Optional[int]:
     return None
 
 
+def _being_set_up() -> bool:
+    """Whether set-up.sh is at work here, as android/app/src/main/assets/cloud/look.sh asks it."""
+    import psutil
+
+    try:
+        pid = int((_root() / "set-up.pid").read_text(encoding = "utf-8"))
+        return any("set-up.sh" in word for word in psutil.Process(pid).cmdline())
+    except (OSError, ValueError, psutil.Error):
+        return False
+
+
 def _command(port: int) -> list[str]:
     return [sys.executable, "-m", "unsloth_cli", "studio", "--api-only", "-H", "127.0.0.1", "-p", str(port)]
 
@@ -121,6 +132,9 @@ def open_door(name: str, platform: str, known_id: Optional[str], level: str = ""
 
     port = running()
     if port is None:
+        if _being_set_up():
+            # Its files are being replaced: a server started now would run with half of the old ones.
+            raise RuntimeError("It is being updated right now.")
         _say(step = "start")
         port = _start()
     told: dict = {"port": port, "computer": link.computer_name(), "platform": link.platform_name()}

@@ -18,6 +18,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -140,12 +141,17 @@ fun ComputerPage(app: Hub) {
             }
         }
     }
+    // Each computer's page is read from its top.
+    val scroll = remember(source) { ScrollState(0) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp),
         Arrangement.spacedBy(20.dp),
     ) {
         AwayNote(app)
-        me?.takeIf { reach == Reach.HERE }?.let { AgeNote(computer.name, ageOf(it.version, BuildConfig.VERSION_NAME)) }
+        me?.takeIf { reach == Reach.HERE }?.let { now ->
+            // Nobody sits at a rented machine. This app brings its Bleep along.
+            AgeNote(computer.name, ageOf(now.version, BuildConfig.VERSION_NAME), source.way?.let { way -> { app.stage.open { CloudSheet(app, it, renew = way.berth.spot) } } })
+        }
         val running = me?.model ?: models.now
         // A server of one's own runs beside Bleep and not inside it.
         val own = if (running?.id != null) null else models.models.filter { it.near }.let { near -> near.firstOrNull { it.state == "on" } ?: near.firstOrNull { it.state == "starting" } }
@@ -224,14 +230,15 @@ fun ComputerPage(app: Hub) {
 
 /** Two that are not equally new understand each other, but not in everything. */
 @Composable
-private fun AgeNote(computer: String, age: Age) {
+private fun AgeNote(computer: String, age: Age, update: (() -> Unit)?) {
     if (age == Age.SAME) return
     Row(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Sign(Icons.Again, color = look.soft, size = 18.dp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Words(if (age == Age.OLDER) "$computer has an older Bleep" else "This app is older than the Bleep on $computer", style = Type.small)
-            Words(if (age == Age.OLDER) "Some things here may not work until you update it there." else "Some things may not work until you update the app.", style = Type.note, color = look.soft)
+            Words(if (age == Age.OLDER) (if (update != null) "Some things here may not work until it is updated." else "Some things here may not work until you update it there.") else "Some things may not work until you update the app.", style = Type.note, color = look.soft)
         }
+        if (age == Age.OLDER && update != null) Tap("Update", onClick = update)
     }
 }
 

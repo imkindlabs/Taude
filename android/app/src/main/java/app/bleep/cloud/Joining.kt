@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -45,7 +46,7 @@ sealed interface Join {
 
     data class Broken(val spot: Spot, val there: Found?, val why: String, val said: String) : Join
 
-    data class Done(val computer: Computer, val notes: List<String>, val made: Boolean) : Join
+    data class Done(val computer: Computer, val notes: List<String>, val made: Boolean, /** It had an older Bleep before. */ val renewed: Boolean = false) : Join
 }
 
 /**
@@ -57,6 +58,8 @@ class Joining(
     private val signer: Signer,
     private val files: Store,
     private val scope: CoroutineScope,
+    /** The machine at this place, when it is linked already. */
+    private val known: (Spot) -> Computer?,
     /** What the machine's list of devices calls this phone: `--name`, `--model` and `--platform`. */
     private val self: () -> List<String>,
     private val keep: suspend (Berth, JsonObject) -> Computer,
@@ -78,7 +81,12 @@ class Joining(
         if (spot == null) shown.value = Join.Where(text, "address") else go(spot)
     }
 
-    private fun go(spot: Spot) = start(Join.Knocking(spot)) {
+    /** Offers this app's own Bleep to a machine that has an older one. */
+    fun renew(spot: Spot) {
+        if (work?.isActive != true || shown.value !is Join.Working) go(spot, renew = true)
+    }
+
+    private fun go(spot: Spot, renew: Boolean = false) = start(Join.Knocking(spot)) {
         var there = spot
         val open = try {
             try {
@@ -91,7 +99,7 @@ class Joining(
             shown.value = Join.Who(there, first = spot.mark.isEmpty())
             return@start
         }
-        arrived(there, open)
+        arrived(there, open, renew)
     }
 
     fun password(word: String) = signIn { Shell.open(it, signer, password = word) }
@@ -118,12 +126,12 @@ class Joining(
         }
     }
 
-    private suspend fun arrived(spot: Spot, open: Shell) {
+    private suspend fun arrived(spot: Spot, open: Shell, renew: Boolean = false) {
         shell = open
         val there = cloud.look(open)
         when {
             there.busy -> follow(spot, there)
-            there.ready -> link(spot, there, emptyList(), made = false)
+            there.ready && !renew -> link(spot, there, emptyList(), made = false)
             there.whyNot() != null -> throw Snag(there.whyNot()!!)
             else -> shown.value = Join.Ready(spot, there)
         }
@@ -150,20 +158,24 @@ class Joining(
         shown.value = Join.Working(spot, there, Stage("tools"))
         val notes = cloud.follow(there.home, { reach(spot, there) }) { shown.value = Join.Working(spot, there, it) }
         shown.value = Join.Working(spot, there, Stage("start"))
-        link(spot, persist(spot, there) { cloud.look(it) }, notes, made = true)
+        link(spot, persist(spot, there) { cloud.look(it) }, notes, made = true, had = there.python.isNotEmpty())
     }
 
-    private suspend fun link(spot: Spot, there: Found, notes: List<String>, made: Boolean) {
+    private suspend fun link(spot: Spot, there: Found, notes: List<String>, made: Boolean, had: Boolean = false) {
         if (!there.ready) throw Snag("failed", "Bleep is not there.")
         shown.value = Join.Working(spot, there, Stage("start"))
-        val told = persist(spot, there) { cloud.door(it, there.home, there.python, "open", "--level", "full", *self().toTypedArray()) }
+        // One that knows this phone goes on with the same link. It may have been removed there.
+        val before = known(spot)
+        val again = before?.let { persist(spot, there) { shell -> cloud.door(shell, there.home, there.python, "open", "--id", it.id) } }?.takeIf { "id" in it }
+        val told = if (before != null && again != null) JsonObject(again + mapOf("key" to JsonPrimitive(before.key), "level" to JsonPrimitive(before.level)))
+        else persist(spot, there) { cloud.door(it, there.home, there.python, "open", "--level", "full", *self().toTypedArray()) }
         val berth = Berth(spot, there.home, there.python, told["port"]?.jsonPrimitive?.intOrNull ?: 0)
         val name = told["computer"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank { spot.host }
-        val computer = keep(berth, JsonObject(told + ("computer" to kotlinx.serialization.json.JsonPrimitive(name))))
+        val computer = keep(berth, JsonObject(told + ("computer" to JsonPrimitive(name))))
         files.delete(LEFT)
         shell?.close()
         shell = null
-        shown.value = Join.Done(computer, notes, made)
+        shown.value = Join.Done(computer, notes, made, made && had)
     }
 
     /** Does [what] again after a broken line. What is asked there may all be asked twice. */

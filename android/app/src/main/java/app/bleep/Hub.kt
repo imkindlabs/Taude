@@ -366,7 +366,7 @@ class Hub(val app: Application) {
     // --- Cloud machines -------------------------------------------------------------------------------
 
     val joining by lazy {
-        Joining(cloud, signer, files, scope, { listOf("--name", phoneName(), "--model", phoneModel(), "--platform", "Android ${Build.VERSION.RELEASE}") }) { berth, told ->
+        Joining(cloud, signer, files, scope, { spot -> savedComputers.value.firstOrNull { it.berth?.spot == spot } }, { listOf("--name", phoneName(), "--model", phoneModel(), "--platform", "Android ${Build.VERSION.RELEASE}") }) { berth, told ->
             keep(told, emptyList(), berth.spot.host, berth)
         }
     }

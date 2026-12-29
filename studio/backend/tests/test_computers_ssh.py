@@ -774,6 +774,26 @@ def test_a_server_somebody_started_by_hand_is_theirs_to_restart(server, monkeypa
     asyncio.run(go())
 
 
+def test_the_door_starts_nothing_in_the_middle_of_an_update(tmp_path, monkeypatch):
+    monkeypatch.setattr(door, "_root", lambda: tmp_path)
+    monkeypatch.setattr(door, "running", lambda: None)
+    started = []
+    monkeypatch.setattr(door, "_start", lambda: started.append(1) or 4711)
+    # What set-up.sh looks like from outside: a program with that name among its words.
+    work = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "/h/set-up.sh"])
+    try:
+        (tmp_path / "set-up.pid").write_text(f"{work.pid}\n", encoding = "utf-8")
+        with pytest.raises(RuntimeError, match = "being updated"):
+            door.open_door("Pixel", "Android 16", "0011")
+        assert not started
+    finally:
+        work.kill()
+        work.wait()
+    # It broke off, so nobody is at it any more.
+    assert door.open_door("Pixel", "Android 16", "0011")["gone"] is True
+    assert started == [1]
+
+
 def test_the_door_stops_only_its_own_server(tmp_path, monkeypatch):
     root = tmp_path / "home"
     root.mkdir(exist_ok = True)

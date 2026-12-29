@@ -71,10 +71,10 @@ import kotlinx.coroutines.withContext
 private val PLAIN = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go)
 
 @Composable
-fun CloudSheet(app: Hub, layer: Layer) {
+fun CloudSheet(app: Hub, layer: Layer, /** One that has Bleep already, and should get a newer one. */ renew: Spot? = null) {
     val joining = app.joining
     val now by joining.now.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { joining.begin() }
+    LaunchedEffect(Unit) { if (renew != null) joining.renew(renew) else joining.begin() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { joining.close() } }
     val feel = touch
     LaunchedEffect(now::class) {
@@ -84,7 +84,8 @@ fun CloudSheet(app: Hub, layer: Layer) {
             app.stage.layers.forEach { if (it !== layer) it.close() }
         } else if (now is Join.Broken) feel.no()
     }
-    val back: (() -> Unit)? = if (now is Join.Who || now is Join.Ready || now is Join.Broken || now is Join.Knocking) ({ joining.back() }) else null
+    // The way back leads to the question where the machine is, which nobody asks here.
+    val back: (() -> Unit)? = if (renew == null && (now is Join.Who || now is Join.Ready || now is Join.Broken || now is Join.Knocking)) ({ joining.back() }) else null
     layer.onBack = { if (back != null) { back(); true } else false }
     Sheet(layer, "Cloud machine", full = true, onBack = back) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -220,7 +221,7 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
     val there = at.there
     val older = there.python.isNotEmpty()
     RackScene(Modifier.padding(top = 10.dp))
-    Top(if (older) "Bleep there is older" else "${at.spot.host} is ready for Bleep", if (older) "It has to be updated once before this phone can use it. Chats and projects stay." else "It takes a few minutes. You can close this or put the phone away meanwhile, it goes on by itself.")
+    Top(if (older) "Bleep there is older" else "${at.spot.host} is ready for Bleep", if (older) (if (there.phones) "Chats and projects stay. What it is working on right now stops." else "It has to be updated once before this phone can use it. Chats and projects stay.") else "It takes a few minutes. You can close this or put the phone away meanwhile, it goes on by itself.")
     Group(title = "The machine") {
         Fact(Icons.Server, there.label.ifBlank { "Linux" }, listOfNotNull(
             there.memoryKb.takeIf { it > 0 }?.let { "%.0f GB memory".format(Math.ceil(gigabytes(it))) }, there.freeKb.takeIf { it > 0 }?.let { "%.0f GB free".format(gigabytes(it)) }, there.gpu.ifBlank { null },
@@ -228,7 +229,7 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
         if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "That is little memory", "Bleep may be slow or stop there. 2 GB are better.", look.warn)
     }
     Group(Modifier.padding(top = 20.dp), title = "What is put there", note = "Everything of Bleep goes into one folder of ${at.spot.user}. Deleting that folder removes it.") {
-        Fact(Icons.Download, if (older) "Bleep ${BuildConfig.VERSION_NAME}, over the old one" else "Bleep and its own Python", "About 1.5 GB")
+        Fact(Icons.Download, if (older) "Bleep ${BuildConfig.VERSION_NAME}, over the old one" else "Bleep and its own Python", if (older) "Only what is new is fetched" else "About 1.5 GB")
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
             if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For changes and GitHub" else "It keeps the model inside your project's folder")
@@ -249,7 +250,7 @@ private fun WorkingPage(at: Join.Working) {
     val away = now > 0
     // Not the pose that counts to a hundred: real numbers stand below.
     Mascot(if (at.waiting) "sleep" else "work", 85.dp, Modifier.padding(top = 26.dp))
-    Words(if (at.waiting) "Waiting for the connection" else "Setting up ${at.spot.host}", Modifier.padding(top = 20.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
+    Words(if (at.waiting) "Waiting for the connection" else (if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host, Modifier.padding(top = 20.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
     Words(
         if (!away) "Keep this open for a moment. When it is over there, the machine goes on by itself." else "The machine goes on by itself. You can close this or put the phone away, and come back later.",
         Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center,
@@ -305,7 +306,8 @@ private fun BrokenPage(app: Hub, at: Join.Broken) {
 
 @Composable
 private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
-    Says("done", "${at.computer.name} is linked", if (at.made) "Bleep runs there now. Your chats and projects on it go on when this phone is off." else "Bleep was there already. Your chats are on their way.")
+    if (at.renewed) Says("done", "${at.computer.name} is up to date", "It runs the Bleep that came with this app now.")
+    else Says("done", "${at.computer.name} is linked", if (at.made) "Bleep runs there now. Your chats and projects on it go on when this phone is off." else "Bleep was there already. Your chats are on their way.")
     val notes = at.notes.mapNotNull {
         when (it) {
             "no_git" -> "Git is missing there" to "Without it there is no history of changes, and no GitHub."
