@@ -152,20 +152,31 @@ class Remote(
 
     override suspend fun watchTalk(thread: String) {
         val talk = talkState(thread)
+        var kept = false
         try {
             keepAsking("chat", until = { talk.value.deleted }, ends = { it.status == 404 }) { heard ->
                 line.follow("/api/linked/threads/${thread.inPath()}/live", beat()).collect { text ->
                     heard()
-                    talk.value = talk.value.take(text)
+                    val before = talk.value
+                    val now = before.take(text)
+                    talk.value = now
+                    // Not only when the page closes: an empty battery says no goodbye.
+                    if (!kept || before.run != null && now.run == null) kept = keep(thread, now)
                 }
             }
         } catch (gone: Refused) {
             if (gone.status == 404) talk.update { it.copy(deleted = true, run = null) } else throw gone
         } finally {
             val now = talk.value
-            if (now.deleted) files.delete("talk-$id-$thread")
-            else if (now.head != null && !Place.isPrivate(thread)) runCatching { files.put("talk-$id-$thread", SavedTalk(now)) }
+            if (now.deleted) files.delete("talk-$id-$thread") else keep(thread, now)
         }
+    }
+
+    /** For reading while the computer is off. Whether there was something to keep. */
+    private fun keep(thread: String, talk: Talk): Boolean {
+        if (talk.head == null || Place.isPrivate(thread)) return false
+        runCatching { files.put("talk-$id-$thread", SavedTalk(talk)) }
+        return true
     }
 
     private fun beat() = if (inFront()) 4 else 15

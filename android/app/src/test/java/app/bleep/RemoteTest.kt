@@ -68,8 +68,8 @@ class RemoteTest {
 
     @After fun shut() = server.close()
 
-    private fun remote() = Remote(
-        Computer("0011223344556677", Base64.getUrlEncoder().encodeToString(key), "Study", listOf("http://127.0.0.1:${server.port}"), "full", 0), Memory(), nudges,
+    private fun remote(files: Memory = Memory()) = Remote(
+        Computer("0011223344556677", Base64.getUrlEncoder().encodeToString(key), "Study", listOf("http://127.0.0.1:${server.port}"), "full", 0), files, nudges,
     ) {}
 
     private fun watching(on: CoroutineScope, what: suspend () -> Unit): Job = on.launch(Dispatchers.Default) { what() }
@@ -115,6 +115,21 @@ class RemoteTest {
         nudges.update { it + 1 }
         withTimeout(10_000) { job.join() }
         assertTrue(remote.talk("t1").value.deleted)
+    }
+
+    @Test
+    fun `an open chat can be read again although the app was killed`() = runBlocking {
+        val chat = """{"op":"thread","thread":{"id":"t1"},"run":RUN,"messages":[{"id":"m1","role":"user"}]}"""
+        for ((run, more) in listOf("null" to "", "\"r1\"" to "", "\"r1\"" to "\n{\"op\":\"message\",\"message\":{\"id\":\"m2\",\"role\":\"assistant\"}}")) {
+            says = { if (it.endsWith("/live")) 200 to chat.replace("RUN", run) + more + "\n" else 200 to me }
+            val files = Memory()
+            // Its page stays open all the time.
+            val job = watching(this) { remote(files).watchTalk("t1") }
+            val count = if (more.isEmpty()) 1 else 2
+            withTimeout(10_000) { while (remote(files).talk("t1").value.messages.size != count) delay(20) }
+            assertTrue(job.isActive)
+            job.cancelAndJoin()
+        }
     }
 
     @Test
