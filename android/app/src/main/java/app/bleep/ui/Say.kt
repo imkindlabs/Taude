@@ -104,7 +104,7 @@ fun effortName(level: String?, levels: List<String> = emptyList()): String = whe
     null, "" -> ""
     "off", "none" -> "Off"
     "high" -> if (levels == listOf("off", "high")) "On" else "High"
-    "xhigh" -> "xHigh"
+    "xhigh" -> "xhigh"
     else -> level.replaceFirstChar { it.uppercase() }
 }
 

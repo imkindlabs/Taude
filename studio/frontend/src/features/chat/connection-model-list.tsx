@@ -58,7 +58,7 @@ export function modelDetails(
     .filter((effort) => effort !== "none")
     .map((effort) =>
       effort === "xhigh"
-        ? "XHigh"
+        ? "xhigh"
         : effort.charAt(0).toUpperCase() + effort.slice(1),
     );
   details.push([

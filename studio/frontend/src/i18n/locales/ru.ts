@@ -9212,7 +9212,7 @@ export const ru = {
       medium: "Среднее",
       high: "Высокое",
       max: "Макс.",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Избранное",

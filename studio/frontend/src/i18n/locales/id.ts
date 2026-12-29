@@ -9579,7 +9579,7 @@ export const id = {
       medium: "Sedang",
       high: "Tinggi",
       max: "Maks",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Favorit",

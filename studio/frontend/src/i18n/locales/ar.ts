@@ -9166,7 +9166,7 @@ export const ar = {
       medium: "متوسط",
       high: "مرتفع",
       max: "أقصى",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "المفضلة",

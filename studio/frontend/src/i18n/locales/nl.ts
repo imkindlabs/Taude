@@ -9648,7 +9648,7 @@ export const nl = {
       medium: "Gemiddeld",
       high: "Hoog",
       max: "Max.",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Favorieten",

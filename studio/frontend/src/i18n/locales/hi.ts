@@ -9187,7 +9187,7 @@ export const hi = {
       medium: "मध्यम",
       high: "उच्च",
       max: "अधिकतम",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "पसंदीदा",

@@ -9542,7 +9542,7 @@ export const fa = {
       medium: "متوسط",
       high: "زیاد",
       max: "حداکثر",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "علاقه‌مندی‌ها",

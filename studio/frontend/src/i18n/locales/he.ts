@@ -9247,7 +9247,7 @@ export const he = {
       medium: "בינוני",
       high: "גבוה",
       max: "מקסימלי",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "מועדפים",

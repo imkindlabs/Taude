@@ -9217,7 +9217,7 @@ export const ptBR = {
       medium: "Médio",
       high: "Alto",
       max: "Máximo",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Favoritos",

@@ -9593,7 +9593,7 @@ export const cs = {
       medium: "Střední",
       high: "Vysoká",
       max: "Max.",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Oblíbené",

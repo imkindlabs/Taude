@@ -485,7 +485,7 @@ export function effortLabel(level: string, modelId?: string | null): string {
   const id = norm(modelId);
   return id.startsWith("claude-opus-4-6") || id.startsWith("claude-sonnet-4-6")
     ? "Max"
-    : "xHigh";
+    : "xhigh";
 }
 
 export function sliderLevels(

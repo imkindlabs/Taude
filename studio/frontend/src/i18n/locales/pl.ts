@@ -9633,7 +9633,7 @@ export const pl = {
       medium: "Średni",
       high: "Wysoki",
       max: "Maks.",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Ulubione",

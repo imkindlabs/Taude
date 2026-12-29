@@ -9263,7 +9263,7 @@ export const it = {
       medium: "Medio",
       high: "Alto",
       max: "Massimo",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Preferiti",

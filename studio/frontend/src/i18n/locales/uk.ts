@@ -9621,7 +9621,7 @@ export const uk = {
       medium: "Середній",
       high: "Високий",
       max: "Макс.",
-      extraHigh: "xHigh",
+      extraHigh: "xhigh",
     },
     tabs: {
       favorites: "Вибране",
