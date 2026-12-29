@@ -85,8 +85,30 @@ def _command(port: int) -> list[str]:
     return [sys.executable, "-m", "unsloth_cli", "studio", "--api-only", "-H", "127.0.0.1", "-p", str(port)]
 
 
-def _start() -> int:
+def _alone():
+    """One caller at a time looks for a server and starts one. The next one then finds it, instead of starting its own."""
+    from filelock import FileLock
+
+    return FileLock(_root() / ".server-for-ssh.lock", timeout = _START_SECONDS)
+
+
+def _begun():
+    """The server started for callers like this and its port, also while it does not answer yet."""
+    import psutil
+
+    try:
+        noted = json.loads((_root() / _OWN).read_text(encoding = "utf-8"))
+        process, port = psutil.Process(int(noted["pid"])), int(noted["port"])
+        words = process.cmdline()
+    except (OSError, ValueError, KeyError, psutil.Error):
+        return None
+    return (process, port) if "studio" in " ".join(words) and str(port) in words else None
+
+
+def _launch():
     """A server of its own that stays when the connection ends, so long work goes on."""
+    import psutil
+
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
@@ -100,27 +122,39 @@ def _start() -> int:
         apart = {"creationflags": flags | subprocess.CREATE_BREAKAWAY_FROM_JOB}
     with open(logs / "server-for-ssh.log", "wb") as log:
         try:
-            made = subprocess.Popen(
+            made = psutil.Popen(
                 command, stdin = subprocess.DEVNULL, stdout = log, stderr = log, cwd = root, **apart
             )
         except OSError:
             if sys.platform != "win32":
                 raise
             # Not every Windows service lets its children leave.
-            made = subprocess.Popen(
+            made = psutil.Popen(
                 command, stdin = subprocess.DEVNULL, stdout = log, stderr = log, cwd = root, creationflags = flags
             )
+    # At once: the connection may end before it answers, and whoever comes next should wait for this one.
+    (root / _OWN).write_text(json.dumps({"pid": made.pid, "port": port}), encoding = "utf-8")
+    return made, port
+
+
+def _start() -> int:
+    """The port of a server that answers: the one that is on its way already, or a new one."""
+    import psutil
+
+    server, port = _begun() or _launch()
     until = time.monotonic() + _START_SECONDS
     while time.monotonic() < until:
         if _answers(port):
-            (root / _OWN).write_text(json.dumps({"pid": made.pid, "port": port}), encoding = "utf-8")
             return port
-        if made.poll() is not None:
+        try:
+            server.wait(0.4)
             break
-        time.sleep(0.4)
-    if made.poll() is None:
-        made.kill()
-    tail = (logs / "server-for-ssh.log").read_text(encoding = "utf-8", errors = "replace")[-1500:]
+        except psutil.TimeoutExpired:
+            continue
+    else:
+        server.kill()
+    (_root() / _OWN).unlink(missing_ok = True)
+    tail = (_root() / "logs" / "server-for-ssh.log").read_text(encoding = "utf-8", errors = "replace")[-1500:]
     raise RuntimeError(tail.strip() or "The server did not start.")
 
 
@@ -132,11 +166,14 @@ def open_door(name: str, platform: str, known_id: Optional[str], level: str = ""
 
     port = running()
     if port is None:
-        if _being_set_up():
-            # Its files are being replaced: a server started now would run with half of the old ones.
-            raise RuntimeError("It is being updated right now.")
         _say(step = "start")
-        port = _start()
+        with _alone():
+            port = running()
+            if port is None:
+                if _being_set_up():
+                    # Its files are being replaced: a server started now would run with half of the old ones.
+                    raise RuntimeError("It is being updated right now.")
+                port = _start()
     told: dict = {"port": port, "computer": link.computer_name(), "platform": link.platform_name()}
     if known_id:
         device = devices.get(known_id)
@@ -164,7 +201,8 @@ def _stop_own() -> bool:
     try:
         noted = json.loads(own.read_text(encoding = "utf-8"))
         process = psutil.Process(int(noted["pid"]))
-        if running() == noted["port"] and "studio" in " ".join(process.cmdline()):
+        # One that is still starting answers nobody yet. It has its port among its words.
+        if _begun() or running() == noted["port"] and "studio" in " ".join(process.cmdline()):
             process.terminate()
             stopped = True
             process.wait(_STOP_SECONDS)

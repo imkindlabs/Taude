@@ -794,6 +794,58 @@ def test_the_door_starts_nothing_in_the_middle_of_an_update(tmp_path, monkeypatc
     assert started == [1]
 
 
+_SLOW_SERVER = """
+import sys, time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.end_headers()
+    def log_message(self, *_): pass
+time.sleep(1.5)
+HTTPServer(("127.0.0.1", int(sys.argv[2])), Health).serve_forever()
+"""
+
+
+@pytest.fixture
+def slow_server(tmp_path, monkeypatch):
+    """A server that needs a moment until it answers. Gives the ports of all that were started."""
+    ports = []
+
+    def command(port):
+        ports.append(port)
+        return [sys.executable, "-c", _SLOW_SERVER, "studio", str(port)]
+
+    monkeypatch.setattr(door, "_root", lambda: tmp_path)
+    monkeypatch.setattr(door, "_command", command)
+    monkeypatch.setattr(door, "running", lambda: next((port for port in ports if door._answers(port)), None))
+    yield ports
+    door._stop_own()
+
+
+def test_two_who_come_at_once_get_the_same_server(slow_server):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(3) as pool:
+        told = list(pool.map(lambda _: door.open_door("Pixel", "Android 16", "0011"), range(3)))
+    assert len(slow_server) == 1 and {one["port"] for one in told} == set(slow_server)
+
+
+def test_whoever_comes_after_a_cut_line_waits_for_the_server_on_its_way(slow_server):
+    server, port = door._launch()
+    assert door.open_door("Pixel", "Android 16", "0011")["port"] == port and slow_server == [port]
+    assert door.stop() == {"stopped": True} and not server.is_running()
+    # An update may come before it answers at all.
+    late, _ = door._launch()
+    assert door.stop() == {"stopped": True} and not late.is_running()
+
+
+def test_a_server_that_does_not_start_says_why(slow_server, monkeypatch):
+    monkeypatch.setattr(door, "_command", lambda _port: [sys.executable, "-c", "raise SystemExit('no room')", "studio"])
+    with pytest.raises(RuntimeError, match = "no room"):
+        door.open_door("Pixel", "Android 16", "0011")
+    assert not (door._root() / door._OWN).exists()
+
+
 def test_the_door_stops_only_its_own_server(tmp_path, monkeypatch):
     root = tmp_path / "home"
     root.mkdir(exist_ok = True)
