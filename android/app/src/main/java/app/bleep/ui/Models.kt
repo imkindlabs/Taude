@@ -63,6 +63,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bleep.Hub
 import app.bleep.data.Here
 import app.bleep.data.Model
+import app.bleep.data.Models
+import app.bleep.data.Reach
 import app.bleep.data.Tabs
 import app.bleep.nav.Place
 import app.bleep.phone.Access
@@ -234,6 +236,18 @@ private fun large(params: Long) = if (params >= 1_000_000_000) "%.1fB".format(Lo
 
 // --- The page ------------------------------------------------------------------------------------------
 
+/** What a key brings, in a few words: "312 models, 8 for images". */
+fun offer(access: Access): String {
+    val (chat, paint) = access.models to access.painters
+    val one = (chat + paint).singleOrNull()
+    return when {
+        one != null -> modelName(one.name.ifBlank { one.id }) + if (paint.isEmpty()) "" else ", for images"
+        paint.isEmpty() -> "${chat.size} models"
+        chat.isEmpty() -> "${paint.size} models for images"
+        else -> "${chat.size} model${if (chat.size == 1) "" else "s"}, ${paint.size} for images"
+    }
+}
+
 /** All models of this phone: those that lie on it, those on their way, those behind a key, and all there are to find. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -243,6 +257,9 @@ fun ModelsPage(app: Hub) {
     val fetches by phone.shelf.fetches.collectAsStateWithLifecycle()
     val keys by phone.keys.all.collectAsStateWithLifecycle()
     val now by phone.engine.now.collectAsStateWithLifecycle()
+    val remote by app.remote.collectAsStateWithLifecycle()
+    val models = remote?.models?.collectAsStateWithLifecycle()?.value ?: Models()
+    val computer = remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
@@ -271,9 +288,21 @@ fun ModelsPage(app: Hub) {
         item("keys") {
             Group(Modifier.padding(top = 20.dp), title = "With an API key") {
                 keys.forEach { access ->
-                    Line(access.name, detail = if (access.models.size == 1) modelName(access.models[0].name.ifBlank { access.models[0].id }) else "${access.models.size} models", start = { KeyLogo(access) }, onClick = { app.stage.open { AccessSheet(app, it, access.id) } })
+                    Line(access.name, detail = offer(access), start = { KeyLogo(access) }, onClick = { app.stage.open { AccessSheet(app, it, access.id) } })
                 }
                 Line("Add an API key", icon = Icons.Key, detail = if (keys.isEmpty()) "OpenRouter, Anthropic, OpenAI, Google, a server of your own and others" else null, onClick = { app.stage.open { AddKeySheet(app, it) } }, value = "")
+            }
+        }
+        // What the computer has is started on its own page.
+        if (remote != null) item("computer") {
+            Group(Modifier.padding(top = 20.dp), title = "On your computer") {
+                // Bleep's own, or a server of one's own beside it. What ran before the computer went away says nothing.
+                val running = if (remote?.reach?.collectAsStateWithLifecycle()?.value != Reach.HERE) null else models.now?.let { it.name ?: it.id } ?: models.models.firstOrNull { it.near && it.state == "on" }?.name
+                Line(
+                    computer, icon = Icons.Computer,
+                    detail = if (running != null) "${modelName(running)} is running" else if (models.models.isEmpty()) "No models yet" else if (models.models.size == 1) "One model" else "${models.models.size} models",
+                    onClick = { app.go(Place(Tabs.COMPUTER)) },
+                )
             }
         }
         if (phone.engine.able) {
@@ -281,7 +310,7 @@ fun ModelsPage(app: Hub) {
                 Column(Modifier.padding(top = 24.dp, bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
                     Words("Find models", Modifier.padding(start = 12.dp), Type.section, look.soft)
                     // The keyboard leaves little room, so what is found moves up to be seen.
-                    SearchField(Finding.words, "Name, maker or a link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(2) } }, look.card)
+                    SearchField(Finding.words, "Name, maker or a link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(if (remote != null) 3 else 2) } }, look.card)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most used").forEach { (order, name) ->
                             Pick(name, Finding.order == order) { Finding.order = order }
@@ -712,7 +741,8 @@ private fun AccessSheet(app: Hub, layer: Layer, id: String) {
     var asking by remember { mutableStateOf(false) }
     Sheet(layer, access.name) {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
-            Line("Choose a model", detail = if (access.models.size == 1) "There is one" else "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
+            if (access.models.isNotEmpty()) Line("Choose a model", detail = if (access.models.size == 1) "There is one" else "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
+            if (access.painters.isNotEmpty()) Line("Make images", detail = if (access.painters.size == 1) modelName(access.painters[0].name.ifBlank { access.painters[0].id }) else "${access.painters.size} models for that", icon = Icons.Images, onClick = { layer.close(); app.go(Place(Tabs.IMAGES)) })
             Line("Look for new models", detail = if (asking) "Asking ${access.name}" else "Last asked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
                 asking = true
                 app.act { try { app.phone.keys.refresh(id) } finally { asking = false } }

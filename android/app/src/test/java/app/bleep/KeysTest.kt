@@ -4,9 +4,12 @@
 package app.bleep
 
 import app.bleep.line.Refused
+import app.bleep.phone.Access
 import app.bleep.phone.House
 import app.bleep.phone.Keys
+import app.bleep.phone.Known
 import app.bleep.phone.freshNet
+import app.bleep.ui.offer
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +35,16 @@ class KeysTest {
     @After fun close() {
         scope.cancel()
         server.close()
+    }
+
+    @Test fun `a key says what it brings, models for images too`() {
+        fun offer(models: Int, painters: Int) = offer(Access("a", "custom", "A", "", models = List(models) { Known("m$it", "Model $it") }, painters = List(painters) { Known("p$it", "Painter $it") }))
+        assertEquals("Model 0", offer(1, 0))
+        assertEquals("Painter 0, for images", offer(0, 1))
+        assertEquals("312 models, 8 for images", offer(312, 8))
+        assertEquals("1 model, 2 for images", offer(1, 2))
+        assertEquals("3 models for images", offer(0, 3))
+        assertEquals("0 models", offer(0, 0))
     }
 
     @Test fun `Anthropic's list says itself what each model can do`() {
