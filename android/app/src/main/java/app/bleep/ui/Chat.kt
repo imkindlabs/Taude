@@ -68,15 +68,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -554,12 +559,13 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
             delay(1000)
         }
     }
+    // The first of the words while there is nothing more exact to say.
+    val turn = remember { BUSY.indices.random() - System.currentTimeMillis() / BUSY_FOR }
     val pose = when {
         step?.t == Part.TOOL -> poseFor(step.name)
         step?.t == Part.THINK -> "think"
         bit.writing -> "talk"
-        doing?.what == "sum" -> "work"
-        else -> "load"
+        else -> "work"
     }
     val words = when {
         step?.t == Part.TOOL -> stepTitle(step)
@@ -569,13 +575,12 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         doing?.what == "read" -> if (bit.message.parts.lastOrNull()?.name == "web_search") "Reading what it found" else "Reading the chat"
         doing?.what == "start" -> "Starting the model"
         doing?.what == "turn" -> "Waiting for the answer in another chat"
-        bit.message.parts.isEmpty() -> "Getting ready"
-        else -> "Going on"
+        else -> BUSY[(turn + now / BUSY_FOR).mod(BUSY.size)]
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         Mascot(pose, 28.dp, Modifier.padding(end = 10.dp), perSecond = if (bit.writing) 4 else 8, restAfterMs = 60_000)
         AnimatedContent(words, Modifier.weight(1f, fill = false), transitionSpec = { (fadeIn(tween(140, 80)) togetherWith fadeOut(tween(80))).using(SizeTransform(clip = false)) }, label = "now") {
-            Words(it, style = Type.small, color = look.soft, lines = 1)
+            Words(it, Modifier.glint(), Type.small, look.soft, 1)
         }
         val seconds = now - began
         val share = doing?.share?.takeIf { step == null && !bit.writing }
@@ -583,6 +588,38 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         if (seconds > 2000) Words(" · ${lasted(seconds)}", style = Type.small.copy(fontFeatureSettings = "tnum"), color = look.faint, lines = 1)
     }
 }
+
+private val BUSY = listOf(
+    "Thinking it over", "Brewing", "Digging", "Untangling", "Chewing on it", "Connecting the dots", "Tinkering",
+    "Piecing it together", "Cooking", "Taking a closer look", "Unscrambling", "Polishing",
+)
+private const val BUSY_FOR = 5000L
+
+/** A light passes over the words now and then: this is what runs. In steps and with rests, so an hour of work costs little. */
+@Composable
+private fun Modifier.glint(): Modifier {
+    if (still) return this
+    val at = remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            for (step in 0..GLINT_STEPS) {
+                at.floatValue = step / GLINT_STEPS.toFloat()
+                delay(33)
+            }
+            delay(1200)
+        }
+    }
+    val light = look.ink
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        if (at.floatValue < 1f) {
+            val reach = 44.dp.toPx()
+            val x = at.floatValue * (size.width + 2 * reach) - reach
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, light, Color.Transparent), x - reach, x + reach), blendMode = BlendMode.SrcAtop)
+        }
+    }
+}
+private const val GLINT_STEPS = 36
 
 @Composable
 private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned: Boolean) {

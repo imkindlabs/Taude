@@ -8333,6 +8333,7 @@ export const id = {
     copied: "Disalin",
   },
   generationStats: {
+    words: "Memikirkannya|Menyeduh|Menggali|Mengurai|Mengunyah|Menghubungkan titik-titik|Mengutak-atik|Menyusun potongan|Memasak|Melihat lebih dekat|Memecahkan sandi|Memoles",
     working: "Memproses...",
     startingClaude: "Memulai Claude...",
     processingPrompt: "Memproses prompt {percent}%",

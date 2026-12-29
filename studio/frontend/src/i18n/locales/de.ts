@@ -8017,6 +8017,7 @@ export const de = {
     copied: "Kopiert",
   },
   generationStats: {
+    words: "Grübelt|Braut|Gräbt nach|Entwirrt|Kaut darauf herum|Zählt eins und eins zusammen|Tüftelt|Puzzelt|Kocht|Schaut genauer hin|Entschlüsselt|Feilt daran",
     working: "Wird bearbeitet...",
     startingClaude: "Claude wird gestartet...",
     processingPrompt: "Prompt-Verarbeitung {percent}%",

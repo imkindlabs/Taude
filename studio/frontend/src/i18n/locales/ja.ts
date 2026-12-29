@@ -7868,6 +7868,7 @@ export const ja = {
     copied: "コピーしました",
   },
   generationStats: {
+    words: "じっくり考え中|抽出中|掘り下げ中|ほどき中|かみ砕き中|点と点をつなぎ中|いじり中|組み立て中|煮込み中|よく見ています|解読中|磨き上げ中",
     working: "処理中...",
     startingClaude: "Claude を起動中...",
     processingPrompt: "プロンプトを処理中 {percent}%",

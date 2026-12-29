@@ -8387,6 +8387,7 @@ export const pl = {
     copied: "Skopiowano",
   },
   generationStats: {
+    words: "Zastanawia się|Parzy|Kopie głębiej|Rozplątuje|Przeżuwa|Łączy fakty|Majsterkuje|Składa w całość|Gotuje|Przygląda się|Rozszyfrowuje|Poleruje",
     working: "Przetwarzanie...",
     startingClaude: "Uruchamianie Claude...",
     processingPrompt: "Przetwarzanie promptu {percent}%",

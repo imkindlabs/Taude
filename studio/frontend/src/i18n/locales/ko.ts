@@ -7906,6 +7906,7 @@ export const ko = {
     copied: "복사됨",
   },
   generationStats: {
+    words: "곰곰이 생각하는 중|우려내는 중|파헤치는 중|실타래 푸는 중|곱씹는 중|점을 잇는 중|이리저리 만져보는 중|조각 맞추는 중|요리하는 중|자세히 보는 중|해독하는 중|다듬는 중",
     working: "처리 중...",
     startingClaude: "Claude 시작 중...",
     processingPrompt: "프롬프트 처리 중 {percent}%",

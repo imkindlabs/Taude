@@ -8014,6 +8014,7 @@ export const es = {
     copied: "Copiado",
   },
   generationStats: {
+    words: "Dándole vueltas|Preparando|Escarbando|Desenredando|Rumiándolo|Atando cabos|Trasteando|Encajando las piezas|Cocinando|Mirando de cerca|Descifrando|Puliendo",
     working: "Procesando...",
     startingClaude: "Iniciando Claude...",
     processingPrompt: "Procesando el prompt {percent}%",

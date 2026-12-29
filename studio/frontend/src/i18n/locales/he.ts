@@ -8020,6 +8020,7 @@ export const he = {
     copied: "הועתק",
   },
   generationStats: {
+    words: "חושב על זה|חולט|חופר|מתיר קשרים|לועס את זה|מחבר את הנקודות|מתעסק|מרכיב את החלקים|מבשל|מסתכל מקרוב|מפענח|מלטש",
     working: "מעבד...",
     startingClaude: "מפעיל את Claude...",
     processingPrompt: "עיבוד הפרומפט {percent}%",

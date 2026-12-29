@@ -8029,6 +8029,7 @@ export const fr = {
     copied: "Copié",
   },
   generationStats: {
+    words: "Cogite|Infuse|Creuse|Démêle|Rumine|Relie les points|Bricole|Assemble les morceaux|Mijote|Regarde de plus près|Déchiffre|Peaufine",
     working: "Traitement en cours...",
     startingClaude: "Démarrage de Claude...",
     processingPrompt: "Traitement du prompt {percent} %",

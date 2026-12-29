@@ -8353,6 +8353,7 @@ export const cs = {
     copied: "Zkopírováno",
   },
   generationStats: {
+    words: "Přemýšlím|Vařím|Kopu do hloubky|Rozmotávám|Přežvykuji|Spojuji souvislosti|Kutím|Skládám dohromady|Louhuji|Dívám se zblízka|Rozluštuji|Leštím",
     working: "Probíhá zpracování...",
     startingClaude: "Spouštění Claude...",
     processingPrompt: "Zpracování promptu {percent} %",

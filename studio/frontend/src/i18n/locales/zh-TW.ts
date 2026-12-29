@@ -7987,6 +7987,7 @@ export const zhTW = {
     copied: "已複製",
   },
   generationStats: {
+    words: "仔細琢磨|醞釀中|深挖中|理清頭緒|細細咀嚼|串起線索|搗鼓中|拼湊中|烹煮中|湊近細看|解碼中|打磨中",
     working: "處理中...",
     startingClaude: "正在啟動 Claude...",
     processingPrompt: "正在處理提示詞 {percent}%",

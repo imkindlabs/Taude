@@ -7969,6 +7969,7 @@ export const ptBR = {
     copied: "Copiado",
   },
   generationStats: {
+    words: "Matutando|Passando o café|Cavando|Desenrolando|Ruminando|Ligando os pontos|Fuçando|Juntando as peças|Cozinhando|Olhando de perto|Decifrando|Dando um polimento",
     working: "Processando...",
     startingClaude: "Iniciando o Claude...",
     processingPrompt: "Processando prompt {percent}%",

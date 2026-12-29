@@ -8391,6 +8391,7 @@ export const nl = {
     copied: "Gekopieerd",
   },
   generationStats: {
+    words: "Denkt erover na|Brouwt|Graaft|Ontwart|Kauwt erop|Legt verbanden|Knutselt|Past de stukjes in elkaar|Kookt|Kijkt van dichtbij|Ontcijfert|Poetst op",
     working: "Bezig...",
     startingClaude: "Claude starten...",
     processingPrompt: "Prompt verwerken {percent}%",

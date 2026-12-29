@@ -8073,6 +8073,8 @@ export const en = {
     copied: "Copied",
   },
   generationStats: {
+    // Said one after another while the model works, split at each |. Any number of them.
+    words: "Thinking it over|Brewing|Digging|Untangling|Chewing on it|Connecting the dots|Tinkering|Piecing it together|Cooking|Taking a closer look|Unscrambling|Polishing",
     working: "Working...",
     startingClaude: "Starting Claude...",
     processingPrompt: "Processing prompt {percent}%",

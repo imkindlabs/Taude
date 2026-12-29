@@ -8174,6 +8174,7 @@ export const sv = {
     copied: "Kopierat",
   },
   generationStats: {
+    words: "Funderar|Brygger|Gräver|Reder ut|Tuggar på det|Lägger ihop ett och ett|Pysslar|Pusslar ihop|Kokar|Tittar närmare|Avkodar|Putsar",
     working: "Arbetar...",
     startingClaude: "Startar Claude...",
     processingPrompt: "Bearbetar prompt {percent}%",

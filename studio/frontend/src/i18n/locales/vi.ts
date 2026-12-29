@@ -8330,6 +8330,7 @@ export const vi = {
     copied: "Đã sao chép",
   },
   generationStats: {
+    words: "Đang ngẫm nghĩ|Đang pha|Đang đào sâu|Đang gỡ rối|Đang nghiền ngẫm|Đang nối các điểm|Đang mày mò|Đang ghép các mảnh|Đang nấu|Đang nhìn kỹ hơn|Đang giải mã|Đang đánh bóng",
     working: "Đang xử lý...",
     startingClaude: "Đang khởi động Claude...",
     processingPrompt: "Đang xử lý lời nhắc {percent}%",

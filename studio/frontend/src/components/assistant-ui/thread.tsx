@@ -240,6 +240,7 @@ import { Recap, RecapKeeper } from "@/components/assistant-ui/recap";
 import { RewoundLine } from "@/components/assistant-ui/rewound-line";
 import { PreviousMessage } from "@/components/assistant-ui/previous-message";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
+import { WorkingWords } from "@/components/assistant-ui/working-line";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
   PinAnswerButton,
@@ -8704,11 +8705,7 @@ const GeneratingStatus: FC = () => {
   const percent = prefill ? prefillPercent(prefill) : null;
   // Held at 100% until the first token: going back to Working... for that moment would flash too.
   if (prefill === null || !labelShown || percent === null || decoding) {
-    return (
-      <span className="generating-glint text-sm text-muted-foreground">
-        {t("generationStats.working")}
-      </span>
-    );
+    return <WorkingWords />;
   }
   const timeLeft = formatPrefillTimeLeft(prefill, t);
   return (

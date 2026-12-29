@@ -8329,6 +8329,7 @@ export const tr = {
     copied: "Kopyalandı",
   },
   generationStats: {
+    words: "Kafa yoruyor|Demliyor|Kazıyor|Düğümü çözüyor|Üzerinde düşünüyor|Noktaları birleştiriyor|Kurcalıyor|Parçaları birleştiriyor|Pişiriyor|Yakından bakıyor|Şifreyi çözüyor|Cilalıyor",
     working: "İşleniyor...",
     startingClaude: "Claude başlatılıyor...",
     processingPrompt: "İstem işleniyor %{percent}",

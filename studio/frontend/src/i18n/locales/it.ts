@@ -8009,6 +8009,7 @@ export const it = {
     copied: "Copiato",
   },
   generationStats: {
+    words: "Ci pensa su|In infusione|Scava|Sbroglia la matassa|Rimugina|Unisce i puntini|Armeggia|Mette insieme i pezzi|Cucina|Guarda più da vicino|Decifra|Lucida",
     working: "Elaborazione...",
     startingClaude: "Avvio di Claude...",
     processingPrompt: "Elaborazione del prompt {percent}%",

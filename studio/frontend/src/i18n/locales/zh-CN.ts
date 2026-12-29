@@ -7816,6 +7816,7 @@ export const zhCN = {
     copied: "已复制",
   },
   generationStats: {
+    words: "仔细琢磨|酝酿中|深挖中|理清头绪|细细咀嚼|串联线索|捣鼓中|拼凑中|烹制中|凑近细看|解码中|打磨中",
     working: "正在处理...",
     startingClaude: "正在启动 Claude...",
     processingPrompt: "正在处理提示词 {percent}%",
