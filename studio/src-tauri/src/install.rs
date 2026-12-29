@@ -942,7 +942,7 @@ struct InstallerEnv {
 /// Whether the managed venv under `root` was installed GGUF-only. Mirrors
 /// install_manifest.recorded_no_torch: the manifest key wins, the marker answers only when
 /// the manifest is missing (an interrupted pass) or predates the key.
-fn recorded_no_torch(root: &Path) -> bool {
+pub(crate) fn recorded_no_torch(root: &Path) -> bool {
     let venv = root.join("unsloth_studio");
     let recorded = std::fs::read_to_string(venv.join("unsloth_install_manifest.json"))
         .ok()
@@ -953,13 +953,14 @@ fn recorded_no_torch(root: &Path) -> bool {
 
 /// Extra environment for the installer child. UNSLOTH_TORCH_UPGRADE=1 is install.sh's and
 /// install.ps1's opt-out from keeping an existing install's torch release.
-/// UNSLOTH_SKIP_LONG_PATHS=1: Long Paths declined on the startup screen, so setup.ps1 skips its UAC.
+/// UNSLOTH_SKIP_LONG_PATHS=1: setup.ps1 skips its UAC. Long Paths were declined on the startup screen, or
+/// PyTorch stays out, whose compiled kernels are what needs them.
 fn installer_env(env: InstallerEnv) -> Vec<(&'static str, &'static str)> {
     let mut vars = Vec::new();
     if env.upgrade_torch {
         vars.push(("UNSLOTH_TORCH_UPGRADE", "1"));
     }
-    if env.skip_long_paths {
+    if env.skip_long_paths || env.no_torch {
         vars.push(("UNSLOTH_SKIP_LONG_PATHS", "1"));
     }
     // Always set, so an UNSLOTH_NO_TORCH inherited by the app cannot override the choice.
@@ -1680,7 +1681,10 @@ mod tests {
             no_torch: true,
             ..Default::default()
         };
-        assert_eq!(installer_env(chat_only), vec![("UNSLOTH_NO_TORCH", "1")]);
+        assert_eq!(
+            installer_env(chat_only),
+            vec![("UNSLOTH_SKIP_LONG_PATHS", "1"), ("UNSLOTH_NO_TORCH", "1")]
+        );
     }
 
     #[test]

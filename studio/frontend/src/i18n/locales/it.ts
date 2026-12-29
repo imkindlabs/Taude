@@ -7813,7 +7813,7 @@ export const it = {
     checking: "Verifica in corso...",
     installPrompt: "Per installare Unsloth, fai clic su Inizia.",
     getStarted: "Inizia",
-    chatOnly: "Solo chat: installazione più leggera, senza addestramento",
+    withTraining: "Installa anche gli strumenti di addestramento (diversi GB in più)",
     installLocation: "Percorso di installazione:",
     changeLocation: "Cambia",
     useDefaultLocation: "Usa predefinito",

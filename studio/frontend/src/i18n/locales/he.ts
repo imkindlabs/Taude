@@ -7824,7 +7824,7 @@ export const he = {
     checking: "בודק...",
     installPrompt: "כדי להתקין את Unsloth, לחץ על \"התחל\".",
     getStarted: "התחל",
-    chatOnly: "צ'אט בלבד: התקנה קטנה יותר, ללא אימון",
+    withTraining: "להתקין גם את כלי האימון (עוד כמה GB)",
     installLocation: "מיקום ההתקנה:",
     changeLocation: "שנה",
     useDefaultLocation: "השתמש בברירת המחדל",

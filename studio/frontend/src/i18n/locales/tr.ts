@@ -8129,7 +8129,7 @@ export const tr = {
     checking: "Denetleniyor...",
     installPrompt: "Unsloth'u kurmak için Başlayın'a tıklayın.",
     getStarted: "Başlayın",
-    chatOnly: "Yalnızca sohbet: daha küçük kurulum, eğitim yok",
+    withTraining: "Eğitim araçlarını da kur (birkaç GB daha)",
     installLocation: "Kurulum konumu:",
     changeLocation: "Değiştir",
     useDefaultLocation: "Varsayılanı kullan",

@@ -96,7 +96,8 @@ function NotInstalledContent({
   const [phase, setPhase] = useState<
     "idle" | "checking" | "explain" | "elevating"
   >("idle");
-  const [chatOnly, setChatOnly] = useState(false);
+  const [withTraining, setWithTraining] = useState(false);
+  const chatOnly = !withTraining;
   const t = useT();
 
   // Synchronous: a double click lands before the re-render that disables the buttons.
@@ -108,7 +109,8 @@ function NotInstalledContent({
     }
     busy.current = true;
     setPhase("checking");
-    if (await windowsLongPathsNeedPrompt()) {
+    // Only training compiles kernels, whose paths get that long.
+    if (withTraining && (await windowsLongPathsNeedPrompt())) {
       busy.current = false;
       setPhase("explain");
     } else {
@@ -167,16 +169,16 @@ function NotInstalledContent({
         </Button>
         <div className="flex items-center gap-2">
           <Checkbox
-            id="install-chat-only"
-            checked={chatOnly}
+            id="install-with-training"
+            checked={withTraining}
             disabled={phase !== "idle"}
-            onCheckedChange={(checked) => setChatOnly(checked === true)}
+            onCheckedChange={(checked) => setWithTraining(checked === true)}
           />
           <Label
-            htmlFor="install-chat-only"
+            htmlFor="install-with-training"
             className="text-ui-12 font-normal text-muted-foreground"
           >
-            {t("desktopStartup.chatOnly")}
+            {t("desktopStartup.withTraining")}
           </Label>
         </div>
         <InstallLocation disabled={phase !== "idle"} />

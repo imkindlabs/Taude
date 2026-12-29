@@ -7672,7 +7672,7 @@ export const ja = {
     checking: "確認しています...",
     installPrompt: "Unsloth をインストールするには、「はじめる」をクリックしてください。",
     getStarted: "はじめる",
-    chatOnly: "チャットのみ: インストールサイズが小さく、トレーニングなし",
+    withTraining: "トレーニング用ツールもインストールする（さらに数 GB）",
     installLocation: "インストール先:",
     changeLocation: "変更",
     useDefaultLocation: "デフォルトを使用",

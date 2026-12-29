@@ -7773,7 +7773,7 @@ export const ptBR = {
     checking: "Verificando...",
     installPrompt: "Para instalar o Unsloth, clique em Começar.",
     getStarted: "Começar",
-    chatOnly: "Somente chat: instalação menor, sem treinamento",
+    withTraining: "Instalar também as ferramentas de treinamento (vários GB a mais)",
     installLocation: "Local de instalação:",
     changeLocation: "Alterar",
     useDefaultLocation: "Usar padrão",

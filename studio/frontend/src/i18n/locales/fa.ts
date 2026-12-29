@@ -8104,7 +8104,7 @@ export const fa = {
     checking: "در حال بررسی...",
     installPrompt: "برای نصب Unsloth، روی «شروع کنید» کلیک کنید.",
     getStarted: "شروع کنید",
-    chatOnly: "فقط گفتگو: نصب کوچک‌تر، بدون آموزش",
+    withTraining: "نصب ابزارهای آموزش هم (چند گیگابایت بیشتر)",
     installLocation: "محل نصب:",
     changeLocation: "تغییر",
     useDefaultLocation: "استفاده از پیش‌فرض",

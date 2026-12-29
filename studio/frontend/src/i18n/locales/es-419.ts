@@ -8228,7 +8228,7 @@ export const es419 = {
     checking: "Verificando...",
     installPrompt: "Para instalar Unsloth, haz clic en Empezar.",
     getStarted: "Empezar",
-    chatOnly: "Solo chat: instalación más ligera, sin entrenamiento",
+    withTraining: "Instalar también las herramientas de entrenamiento (varios GB más)",
     installLocation: "Ubicación de instalación:",
     changeLocation: "Cambiar",
     useDefaultLocation: "Usar predeterminada",

@@ -7978,7 +7978,7 @@ export const sv = {
     checking: "Kontrollerar...",
     installPrompt: "Klicka på Kom igång för att installera Unsloth.",
     getStarted: "Kom igång",
-    chatOnly: "Endast chatt: mindre installation, ingen träning",
+    withTraining: "Installera även träningsverktygen (flera GB till)",
     installLocation: "Installationsplats:",
     changeLocation: "Ändra",
     useDefaultLocation: "Använd standard",

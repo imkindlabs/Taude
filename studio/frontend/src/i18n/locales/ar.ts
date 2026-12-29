@@ -7739,7 +7739,7 @@ export const ar = {
     checking: "جارٍ التحقق...",
     installPrompt: "لتثبيت Unsloth، انقر على ابدأ.",
     getStarted: "ابدأ",
-    chatOnly: "الدردشة فقط: تثبيت أصغر، بدون تدريب",
+    withTraining: "تثبيت أدوات التدريب أيضًا (عدة غيغابايت إضافية)",
     installLocation: "موقع التثبيت:",
     changeLocation: "تغيير",
     useDefaultLocation: "استخدام الافتراضي",

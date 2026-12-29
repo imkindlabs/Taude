@@ -74,6 +74,12 @@ fn configure_tauri_update_environment(cmd: &mut Command) {
         "UNSLOTH_DESKTOP_BACKEND_VERSION",
         crate::preflight::expected_backend_version(),
     );
+    // As in install.rs: without PyTorch there is no reason to ask for administrator rights.
+    if crate::studio_home::studio_root()
+        .is_some_and(|root| crate::install::recorded_no_torch(&root))
+    {
+        cmd.env("UNSLOTH_SKIP_LONG_PATHS", "1");
+    }
 }
 
 // The shell holds the POSIX flock around the update child, so the CLI must inherit the gate.

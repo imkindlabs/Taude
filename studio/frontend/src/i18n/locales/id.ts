@@ -8133,7 +8133,7 @@ export const id = {
     checking: "Memeriksa...",
     installPrompt: "Untuk menginstal Unsloth, klik Mulai.",
     getStarted: "Mulai",
-    chatOnly: "Hanya chat: instalasi lebih kecil, tanpa pelatihan",
+    withTraining: "Instal juga alat pelatihan (tambah beberapa GB)",
     installLocation: "Lokasi instalasi:",
     changeLocation: "Ubah",
     useDefaultLocation: "Gunakan default",
