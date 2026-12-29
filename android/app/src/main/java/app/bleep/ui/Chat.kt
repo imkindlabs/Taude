@@ -14,6 +14,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -129,6 +131,13 @@ private fun LazyListState.toEnd(): Float? {
     return (last.offset + last.size - (info.viewportEndOffset - info.afterContentPadding)).toFloat()
 }
 
+/** Where in [rows] the message of the person stands whose beginning went out of sight last at the top, or -1. [head] rows come before them. */
+private fun LazyListState.saidBefore(rows: List<Bit>, head: Int): Int {
+    val seen = layoutInfo.visibleItemsInfo
+    val top = seen.firstOrNull { it.offset >= -8 }?.index ?: ((seen.lastOrNull()?.index ?: -1) + 1)
+    return (minOf(top - head, rows.size) - 1 downTo 0).firstOrNull { rows[it] is Bit.Mine } ?: -1
+}
+
 @Composable
 fun ChatPage(app: Hub, place: Place) {
     val thread = place.id
@@ -216,6 +225,31 @@ fun ChatPage(app: Hub, place: Place) {
     LaunchedEffect(words) { if (!follow && placed) fresh = true }
     val away by remember { derivedStateOf { list.toEnd().let { it == null || it > 240 } } }
     LaunchedEffect(away) { if (!away) fresh = false }
+    // Whoever reads upwards is looking for something, and most often for what they said.
+    var rising by remember(thread) { mutableStateOf(false) }
+    val calm = still
+    val before by remember(thread) { derivedStateOf { rising && !follow && placed && (latest.first.more || list.saidBefore(bits.orEmpty(), 0) >= 0) } }
+    fun toBefore() {
+        feel.tick()
+        frame.reading = false
+        scope.launch {
+            // Far back in a long chat it has to be fetched first.
+            val row = withTimeoutOrNull(10_000) {
+                while (true) {
+                    val head = if (latest.first.more) 1 else 0
+                    val found = list.saidBefore(bits.orEmpty(), head)
+                    if (found >= 0) return@withTimeoutOrNull found + head
+                    if (!latest.first.more) return@withTimeoutOrNull 0
+                    runCatching { source?.older(thread) }
+                    delay(100)
+                }
+                @Suppress("UNREACHABLE_CODE") 0
+            } ?: return@launch
+            // Below the button, which stays for the one before that.
+            val room = -with(density) { 46.dp.roundToPx() }
+            if (calm) list.scrollToItem(row, room) else list.animateScrollToItem(row, room)
+        }
+    }
 
     val touchy = remember(thread) {
         object : NestedScrollConnection {
@@ -228,6 +262,7 @@ fun ChatPage(app: Hub, place: Place) {
                 down += consumed.y
                 if (down < -far && (list.toEnd() ?: 999f) > far) frame.reading = true
                 if (down > far) frame.reading = false
+                if (down > far) rising = true else if (down < -far) rising = false
                 if ((list.toEnd() ?: 999f) < 4f) {
                     follow = true
                     frame.reading = false
@@ -277,6 +312,15 @@ fun ChatPage(app: Hub, place: Place) {
             if (work != null && project != null && !shown.isNullOrEmpty()) item("work", "work") { WorkChip(app, thread, project, work) }
         }
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(page, page.copy(alpha = 0f)))))
+        AnimatedVisibility(
+            before, Modifier.align(Alignment.TopCenter).padding(top = 10.dp),
+            enter = fadeIn(tween(120)) + slideInVertically(tween(160)) { -it / 2 }, exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { -it / 2 },
+        ) {
+            Row(Modifier.height(42.dp).boxed(look.window, look.line, SmallBox).clickable(role = Role.Button) { toBefore() }.padding(start = 12.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Sign(Icons.ArrowUp, size = 18.dp)
+                Words("Previous message", Modifier.padding(start = 9.dp), Type.label, lines = 1)
+            }
+        }
         AnimatedVisibility(
             away && placed && !shown.isNullOrEmpty(), Modifier.align(Alignment.BottomCenter).padding(bottom = (under - 8.dp).coerceAtLeast(0.dp)),
             enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.8f), exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
