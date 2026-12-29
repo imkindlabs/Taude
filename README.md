@@ -153,7 +153,7 @@ stays cool, and what you start on one goes on on the other. It also works withou
   same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
 - **Code without a computer.** Rent a small Linux machine at any company and give the phone its address. Bleep sets itself up
   there, takes your API key and your GitHub repositories, and goes on with the work while the phone is in your pocket.
-  Tried with one emulated Debian machine so far.
+  1 GB of memory and 5 GB of free disk are enough. Tried with emulated Debian 13, Ubuntu 24.04 and Ubuntu 26.04 machines.
 - **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys
   or link another device. You can unlink one at any time.
 - **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
