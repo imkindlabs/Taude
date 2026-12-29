@@ -66,6 +66,9 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
         if (outside.isNotEmpty()) add("Outside the project: ${outside.joinToString(", ")}")
     }
     val notes = buildList {
+        // The lines show one place only, however many there are.
+        val everywhere = (args["edits"] as? JsonArray)?.any { edit -> ((edit as? JsonObject)?.get("replace_all") as? JsonPrimitive)?.contentOrNull.toBoolean() } == true
+        if (tool == "edit_file" && everywhere) add("Changes every place that matches")
         if ((tool == "terminal" || tool == "python") && INTERNET.containsMatchIn(text)) add("Uses the internet")
         if (tool == "web_search" || tool.startsWith("mcp__") || tool == "github") add("Uses the internet")
     }

@@ -13,8 +13,10 @@ import app.bleep.phone.Keys
 import app.bleep.phone.Look
 import app.bleep.phone.Painter
 import app.bleep.phone.Shape
+import app.bleep.phone.Style
 import app.bleep.phone.Wish
 import app.bleep.phone.freshNet
+import app.bleep.ui.rowsOf
 import app.bleep.ui.sized
 import java.io.IOException
 import java.util.Base64
@@ -231,5 +233,25 @@ class PainterTest {
         // A very long strip stays within what a model takes.
         assertTrue(sized(10_000, 200).let { it.first <= 2048 && it.second >= 256 })
         assertEquals(1024 to 1024, sized(0, 0))
+    }
+
+    @Test fun `pictures fill their rows without holes`() {
+        fun rows(vararg ratios: Float) = rowsOf(ratios.toList(), 396f, 6f, 190f)
+        assertEquals(emptyList<Int>(), rows())
+        assertEquals(listOf(1), rows(0.67f))
+        // One of each outline shares a row, two squares do too, and a wide one may stand alone.
+        assertEquals(listOf(2), rows(0.67f, 1.5f))
+        assertEquals(listOf(2, 2), rows(1f, 1f, 1f, 1f))
+        assertEquals(listOf(1), rows(1.78f))
+        // The last one is not left over by itself when the others can make room.
+        assertEquals(listOf(3), rows(1f, 1f, 1f))
+        val many = List(200) { listOf(0.67f, 1f, 1.5f, 0.56f, 1.78f)[it * 7 % 5] }
+        assertEquals(200, rows(*many.toFloatArray()).sum())
+        assertTrue(rows(*many.toFloatArray()).all { it in 1..4 })
+    }
+
+    @Test fun `a style goes behind the words`() {
+        assertEquals("A fox, black ink drawing, fine lines on white paper", Style.INK.on(" A fox. "))
+        assertTrue(Style.INK.on("").startsWith("Redraw this picture"))
     }
 }

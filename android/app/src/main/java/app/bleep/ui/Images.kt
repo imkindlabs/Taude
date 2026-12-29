@@ -12,34 +12,34 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -100,6 +100,7 @@ import app.bleep.data.ImageModel
 import app.bleep.data.ImageState
 import app.bleep.data.ImageSteps
 import app.bleep.data.MadeImage
+import app.bleep.data.Making
 import app.bleep.data.Picture
 import app.bleep.data.Reach
 import app.bleep.data.Remote
@@ -116,16 +117,17 @@ import app.bleep.data.makeImage
 import app.bleep.data.startImages
 import app.bleep.data.starts
 import app.bleep.data.stopImages
-import app.bleep.nav.Place
 import app.bleep.phone.Access
 import app.bleep.phone.House
 import app.bleep.phone.Known
 import app.bleep.phone.Look
 import app.bleep.phone.Shape
+import app.bleep.phone.Style
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -155,6 +157,7 @@ private object Painting {
     /** Pictures that went wrong and were cleared away. */
     val gone = mutableStateListOf<String>()
     var count by mutableIntStateOf(1)
+    var style by mutableStateOf<Style?>(null)
 
     val going get() = jobs.filter { it.status == "running" || it.status == "queued" }
     val name get() = state?.takeIf { it.loaded }?.let { modelName(it.name ?: it.repo.orEmpty()) }
@@ -206,6 +209,27 @@ internal fun sized(wide: Int, tall: Int): Pair<Int, Int> {
     val scale = sqrt(1024.0 * 1024 / (wide.toDouble() * tall))
     fun step(n: Int) = ((n * scale / 16).roundToInt() * 16).coerceIn(256, 2048)
     return step(wide) to step(tall)
+}
+
+/**
+ * How many pictures stand side by side, row after row. The ones in a row are equally tall and fill it from edge
+ * to edge, so there are no holes. [room] is how wide a row is, and [aim] how tall one looks best.
+ */
+internal fun rowsOf(ratios: List<Float>, room: Float, gap: Float, aim: Float): List<Int> {
+    // How far from [aim] the rows are with the first n pictures, and how many of those stand in the last row.
+    val off = FloatArray(ratios.size + 1) { if (it == 0) 0f else Float.MAX_VALUE }
+    val last = IntArray(ratios.size + 1)
+    for (end in 1..ratios.size) {
+        var sum = 0f
+        for (count in 1..end) {
+            sum += ratios[end - count]
+            val tall = (room - gap * (count - 1)) / sum
+            if (count > 1 && tall < aim * 0.5f) break
+            val now = off[end - count] + ln(tall / aim).let { it * it }
+            if (now < off[end]) { off[end] = now; last[end] = count }
+        }
+    }
+    return generateSequence(ratios.size) { it - last[it] }.takeWhile { it > 0 }.map { last[it] }.toList().asReversed()
 }
 
 /** Has [words] painted. Whatever goes wrong before it is on its way is said, and [back] gets the words again. */
@@ -329,67 +353,86 @@ fun ImagesPage(app: Hub) {
     val by = painterNow(app)
     if (pictures.isEmpty() && going.isEmpty() && making.isEmpty() && failed.isEmpty()) return PaintStart(app, by, away)
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
-    val grid = rememberLazyStaggeredGridState()
-    // The grid stays with the picture that was at its top, so whatever comes in above it would come in unseen.
+    val list = rememberLazyListState()
+    // The list stays with the picture that was at its top, so whatever comes in above it would come in unseen.
     val news = remember(making, going, failed) { making.map { it.id to (it.problem == null) } + going.map { it.id to true } + failed.map { it.id to false } }
     var known by remember { mutableStateOf(news) }
     LaunchedEffect(news) {
         val fresh = news - known.toSet()
         known = news
         // What was asked for just now is worth going to from anywhere, bad news only where the eyes already are.
-        if (fresh.any { it.second } || (fresh.isNotEmpty() && grid.firstVisibleItemIndex <= 2)) grid.animateScrollToItem(0)
+        if (fresh.any { it.second } || (fresh.isNotEmpty() && list.firstVisibleItemIndex <= 2)) list.animateScrollToItem(0)
     }
-    LazyVerticalStaggeredGrid(
-        StaggeredGridCells.Adaptive(150.dp), Modifier.fillMaxSize(), grid, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = under + 8.dp),
-        verticalItemSpacing = 6.dp, horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (away) item("away", span = StaggeredGridItemSpan.FullLine) { AwayNote(app) }
-        making.filter { it.problem != null }.forEach { one ->
-            item("bad-${one.id}", span = StaggeredGridItemSpan.FullLine) { WentWrong(one.words, one.problem.orEmpty(), Modifier.animateItem(), { app.album.again(one.id) }) { app.album.drop(one.id) } }
-        }
-        failed.forEach { job ->
-            item("bad-${job.id}", span = StaggeredGridItemSpan.FullLine) {
-                // The words are kept there, and a picture it began with is not.
-                val again: (() -> Unit)? = if (by?.far == true && job.workflow == null) ({ Painting.gone += job.id; paint(app, by, job.prompt, job.width, job.height, Shape.SQUARE, null) }) else null
-                WentWrong(job.prompt, job.error ?: "${app.worker(true)} could not make it.", Modifier.animateItem(), again) { Painting.gone += job.id }
-            }
-        }
-        val paints = making.any { it.problem == null } || going.isNotEmpty()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val room = maxWidth - 24.dp
+        val aim = if (room > 560.dp) 230.dp else 190.dp
         // What is being made stands where it will be when it is done.
-        (if (paints && TODAY !in days) listOf(TODAY) + days.keys else days.keys).forEach { day ->
-            item("d-$day", span = StaggeredGridItemSpan.FullLine) { Words(day, Modifier.animateItem().padding(start = 6.dp, top = 12.dp, bottom = 6.dp).semantics { heading() }, Type.section, look.soft) }
-            if (day == TODAY) {
-                items(making.filter { it.problem == null }, { it.id }) { one ->
-                    val since by produceState(System.currentTimeMillis() - one.at, one.at) { while (true) { value = System.currentTimeMillis() - one.at; delay(1000) } }
-                    BeingMade(one.words, one.shape.wide.toFloat() / one.shape.tall, lasted(since), null, null, true, Modifier.animateItem()) { app.album.drop(one.id) }
-                }
-                items(going, { "job-${it.id}" }) { job ->
-                    val runs = job.status == "running"
-                    val steps = Painting.steps.takeIf { runs && it.active }
-                    BeingMade(
-                        job.prompt, if (job.width > 0 && job.height > 0) (job.width.toFloat() / job.height).coerceIn(0.45f, 2.4f) else 1f,
-                        if (!runs) "Waits its turn" else if (steps != null && steps.steps > 0) "Step ${steps.step} of ${steps.steps}" else "Getting ready",
-                        steps?.fraction ?: 0f, steps?.preview, runs, Modifier.animateItem(),
-                    ) { app.act { remote?.dropImageJob(job.id); Painting.asked++ } }
-                }
-            }
-            items(days[day].orEmpty(), { it.id }, { "picture" }) { one ->
-                RemotePicture(
-                    app, one.small, one.words, Modifier.animateItem().fillMaxWidth().aspectRatio(one.ratio).clip(Box14).clickable(onClickLabel = "Open") {
-                        app.stage.open { PaintedSheet(app, it, pictures, pictures.indexOf(one).coerceAtLeast(0)) }
-                    }, longest = 512, crop = true,
-                )
+        val rows = remember(days, making, going, room) {
+            val now = making.filter { it.problem == null }.map { Tile(it.id, it.shape.wide.toFloat() / it.shape.tall, making = it) } +
+                going.map { Tile("job-${it.id}", if (it.width > 0 && it.height > 0) (it.width.toFloat() / it.height).coerceIn(0.45f, 2.4f) else 1f, job = it) }
+            (if (now.isNotEmpty() && TODAY !in days) listOf(TODAY) + days.keys else days.keys).map { day ->
+                val tiles = (if (day == TODAY) now else emptyList()) + days[day].orEmpty().map { Tile(it.id, it.ratio, done = it) }
+                var from = 0
+                day to rowsOf(tiles.map { it.ratio }, room.value, GAP.value, aim.value).map { count -> tiles.subList(from, from + count).also { from += count } }
             }
         }
-        if (Painting.more) item("more", span = StaggeredGridItemSpan.FullLine) {
-            LaunchedEffect(Painting.pictures.size) {
-                val page = try { remote?.gallery(Painting.pictures.size) } catch (_: java.io.IOException) { null } ?: return@LaunchedEffect
-                val known = Painting.pictures.mapTo(HashSet()) { it.id }
-                Painting.pictures += page.images.filter { it.id !in known }
-                Painting.more = page.more && page.images.isNotEmpty()
+        LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = under + 8.dp), verticalArrangement = Arrangement.spacedBy(GAP)) {
+            if (away) item("away") { AwayNote(app) }
+            making.filter { it.problem != null }.forEach { one ->
+                item("bad-${one.id}") { WentWrong(one.words, one.problem.orEmpty(), Modifier.animateItem(), { app.album.again(one.id) }) { app.album.drop(one.id) } }
             }
-            Words("Loading more", Modifier.padding(14.dp), Type.note, look.soft)
+            failed.forEach { job ->
+                item("bad-${job.id}") {
+                    // The words are kept there, and a picture it began with is not.
+                    val again: (() -> Unit)? = if (by?.far == true && job.workflow == null) ({ Painting.gone += job.id; paint(app, by, job.prompt, job.width, job.height, Shape.SQUARE, null) }) else null
+                    WentWrong(job.prompt, job.error ?: "${app.worker(true)} could not make it.", Modifier.animateItem(), again) { Painting.gone += job.id }
+                }
+            }
+            rows.forEach { (day, all) ->
+                item("d-$day") { Words(day, Modifier.animateItem().padding(start = 6.dp, top = 12.dp, bottom = 6.dp).semantics { heading() }, Type.section, look.soft) }
+                items(all, { it.first().id }, { "row" }) { row ->
+                    // One alone would be as wide as the screen, and a tall one taller than it.
+                    val tall = minOf((room - GAP * (row.size - 1)) / row.sumOf { it.ratio.toDouble() }.toFloat(), aim * 1.6f)
+                    Row(Modifier.animateItem().height(tall), Arrangement.spacedBy(GAP)) {
+                        row.forEach { tile -> key(tile.id) { TileBox(app, tile, Modifier.width(tall * tile.ratio).fillMaxHeight(), pictures) } }
+                    }
+                }
+            }
+            if (Painting.more) item("more") {
+                LaunchedEffect(Painting.pictures.size) {
+                    val page = try { remote?.gallery(Painting.pictures.size) } catch (_: java.io.IOException) { null } ?: return@LaunchedEffect
+                    val known = Painting.pictures.mapTo(HashSet()) { it.id }
+                    Painting.pictures += page.images.filter { it.id !in known }
+                    Painting.more = page.more && page.images.isNotEmpty()
+                }
+                Words("Loading more", Modifier.padding(14.dp), Type.note, look.soft)
+            }
         }
+    }
+}
+
+private val GAP = 6.dp
+
+/** One place in a row: a picture, or one that is on its way. */
+@Immutable
+private class Tile(val id: String, val ratio: Float, val done: Painted? = null, val making: Making? = null, val job: ImageJob? = null)
+
+@Composable
+private fun TileBox(app: Hub, tile: Tile, modifier: Modifier, all: List<Painted>) {
+    tile.done?.let { one ->
+        RemotePicture(app, one.small, one.words, modifier.clip(Box14).clickable(onClickLabel = "Open") { app.stage.open { PaintedSheet(app, it, all, all.indexOf(one).coerceAtLeast(0)) } }, longest = 512, crop = true)
+    }
+    tile.making?.let { one ->
+        val since by produceState(System.currentTimeMillis() - one.at, one.at) { while (true) { value = System.currentTimeMillis() - one.at; delay(1000) } }
+        BeingMade(one.words, lasted(since), null, null, true, modifier) { app.album.drop(one.id) }
+    }
+    tile.job?.let { job ->
+        val runs = job.status == "running"
+        val steps = Painting.steps.takeIf { runs && it.active }
+        BeingMade(
+            job.prompt, if (!runs) "Waits its turn" else if (steps != null && steps.steps > 0) "Step ${steps.step} of ${steps.steps}" else "Getting ready",
+            steps?.fraction ?: 0f, steps?.preview, runs, modifier,
+        ) { app.act { app.remote.value?.dropImageJob(job.id); Painting.asked++ } }
     }
 }
 
@@ -437,8 +480,8 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
 
 /** A frame in the size of the picture to come. It shows what is there so far, or noise that settles. */
 @Composable
-private fun BeingMade(words: String, ratio: Float, note: String, share: Float?, preview: String?, moving: Boolean, modifier: Modifier, onDrop: () -> Unit) =
-    Box(modifier.fillMaxWidth().aspectRatio(ratio).boxed(look.card, look.line).semantics { stateDescription = note }) {
+private fun BeingMade(words: String, note: String, share: Float?, preview: String?, moving: Boolean, modifier: Modifier, onDrop: () -> Unit) =
+    Box(modifier.boxed(look.card, look.line).semantics { stateDescription = note }) {
         val seen by produceState<ImageBitmap?>(null, preview) {
             if (preview != null) value = withContext(Dispatchers.Default) {
                 runCatching { Base64.decode(preview.substringAfter(','), Base64.DEFAULT).let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap() }.getOrNull()
@@ -499,8 +542,11 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
         val one = all[i]
         var whole by remember(i) { mutableStateOf(false) }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp)) {
-            Column(Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState())) {
-                Words(one.words, Modifier.fillMaxWidth().clickable(onClickLabel = if (whole) "Show less" else "Show all of it") { whole = !whole }, Type.small, lines = if (whole) Int.MAX_VALUE else 2)
+            Row(Modifier.heightIn(max = 180.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Words(one.words, Modifier.fillMaxWidth().clickable(onClickLabel = if (whole) "Show less" else "Show all of it") { whole = !whole }, Type.small, lines = if (whole) Int.MAX_VALUE else 2)
+                }
+                Small(Icons.Copy, "Copy the words") { copyText(context, one.words); app.stage.say("Copied") }
             }
             Words(
                 listOfNotNull(
@@ -514,7 +560,14 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                     layer.close()
                     if (by != null) paint(app, by, one.words, one.wide, one.tall, nearest(one.ratio), null)
                 }
-                Act(Icons.Pencil, "Change", true, Modifier.weight(1f)) {
+                // The words with their outline, to change something in them and have it painted anew.
+                Act(Icons.Pencil, "Edit words", true, Modifier.weight(1f)) {
+                    app.set { it.copy(shape = nearest(one.ratio).name) }
+                    app.draft(Tabs.IMAGES) { Draft(text = one.words) }
+                    app.stage.closeAll()
+                    frame.write++
+                }
+                Act(Icons.Images, "Edit picture", true, Modifier.weight(1f)) {
                     app.act {
                         val start = app.takeBytes(Seen.bytes(app, one.src))
                         app.draft(Tabs.IMAGES) { Draft(text = "", pictures = listOf(start)) }
@@ -523,7 +576,6 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                         frame.write++
                     }
                 }
-                Act(Icons.Copy, "Copy words", true, Modifier.weight(1f)) { copyText(context, one.words); app.stage.say("Copied") }
                 Act(Icons.Bin, "Delete", !one.far || remote?.mayAll == true, Modifier.weight(1f)) {
                     app.stage.open { ask ->
                         Question(ask, "Delete this picture?", if (one.far) "It is deleted on ${app.worker()} too." else "This phone is the only place that has it.", "Delete", {
@@ -569,9 +621,11 @@ fun ImageBox(app: Hub) {
     LaunchedEffect(wide) { frame.writing = wide }
     val box = rememberAnchor()
     val can = from == null || by == null || by.starts
+    val style = Painting.style
     fun make() {
-        val words = app.draft(key).text.trim()
-        if (words.isEmpty() || !can) return
+        val said = app.draft(key).text.trim()
+        if (said.isEmpty() && (style == null || from == null) || !can) return
+        val words = style?.on(said) ?: said
         if (by == null) {
             focusing.clearFocus()
             app.stage.open { PainterWindow(app, it, box) }
@@ -581,50 +635,63 @@ fun ImageBox(app: Hub) {
         val before = app.draft(key)
         app.draft(key) { Draft() }
         focusing.clearFocus()
-        paint(app, by, words, shape.wide, shape.tall, shape, from, Painting.count) { if (app.draft(key).empty) app.draft(key) { before } }
-        // Several are a wish for this once: with a key each of them costs something.
+        paint(app, by, words, shape.wide, shape.tall, shape, from, Painting.count) { if (app.draft(key).empty) { app.draft(key) { before }; Painting.style = style } }
+        // Both are a wish for this once: with a key each picture costs something, and a style is easily forgotten.
         Painting.count = 1
+        Painting.style = null
     }
     val hint = if (!may) "This phone may only look" else if (from != null) "What should change?" else "Describe a picture"
-    WritingBox(
-        grown,
-        Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line, MessageBox).writesInto(focus, may),
-    ) {
-        Column {
-            Attachments(app, key, draft)
-            if (!can) Words("${by.name} can't start from a picture. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
-        }
-        BasicTextField(
-            text, Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
-            enabled = may, textStyle = Type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.blue), lineLimits = TextFieldLineLimits.MultiLine(1, 7),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            decorator = TextFieldDecorator { inner -> Box { if (text.text.isEmpty()) Words(hint, color = colors.soft, lines = 1); inner() } },
-        )
-        IconButton(Icons.Plus, "Start from a picture", { app.stage.open { FromWindow(app, it, box) } }, fill = colors.raised, enabled = may, iconSize = 22.dp)
-        Row(
-            Modifier.height(40.dp).clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Choose a model") { focusing.clearFocus(); app.stage.open { PainterWindow(app, it, box) } }.padding(horizontal = 6.dp + 7.dp * grown),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { Words(by?.name ?: startingWords() ?: "Choose a model", Modifier.weight(1f, fill = false), Type.small, lerp(colors.soft, colors.ink, grown), 1) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AnimatedVisibility(wide, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
-                Row {
-                    val at = rememberAnchor()
-                    // Made out of a picture, it keeps that one's outline.
-                    if (from == null && by != null) Box(
-                        Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(SmallBox).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
-                            .semantics { contentDescription = "Shape: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} pictures" else "" },
-                        Alignment.Center,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Outline(shape)
-                            if (Painting.count > 1) Words("× ${Painting.count}", Modifier.padding(start = 7.dp), Type.note, colors.soft, 1)
-                        }
+    Column {
+        AnimatedVisibility(wide && may && by != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
+                Style.entries.forEach { one ->
+                    val on = one == style
+                    Box(Modifier.height(36.dp).boxed(if (on) colors.blueWash else colors.card, if (on) colors.blueWash else colors.line, SmallBox).clickable(role = Role.RadioButton) { feel.tick(); Painting.style = if (on) null else one }.then(said(on)).padding(horizontal = 12.dp), Alignment.Center) {
+                        Words(one.title, style = Type.note, color = if (on) colors.blue else colors.ink, lines = 1)
                     }
-                    val ready = draft.text.isNotBlank() && may && can
-                    Box(
-                        Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Make it" },
-                        Alignment.Center,
-                    ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
+                }
+            }
+        }
+        WritingBox(
+            grown,
+            Modifier.fillMaxWidth().anchor(box).boxed(colors.card, colors.line, MessageBox).writesInto(focus, may),
+        ) {
+            Column {
+                Attachments(app, key, draft)
+                if (!can) Words("${by.name} can't start from a picture. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
+            }
+            BasicTextField(
+                text, Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
+                enabled = may, textStyle = Type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.blue), lineLimits = TextFieldLineLimits.MultiLine(1, 7),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                decorator = TextFieldDecorator { inner -> Box { if (text.text.isEmpty()) Words(hint, color = colors.soft, lines = 1); inner() } },
+            )
+            IconButton(Icons.Plus, "Start from a picture", { app.stage.open { FromWindow(app, it, box) } }, fill = colors.raised, enabled = may, iconSize = 22.dp)
+            Row(
+                Modifier.height(40.dp).clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Choose a model") { focusing.clearFocus(); app.stage.open { PainterWindow(app, it, box) } }.padding(horizontal = 6.dp + 7.dp * grown),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { Words(by?.name ?: startingWords() ?: "Choose a model", Modifier.weight(1f, fill = false), Type.small, lerp(colors.soft, colors.ink, grown), 1) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedVisibility(wide, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
+                    Row {
+                        val at = rememberAnchor()
+                        // Made out of a picture, it keeps that one's outline.
+                        if (from == null && by != null) Box(
+                            Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(SmallBox).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
+                                .semantics { contentDescription = "Shape: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} pictures" else "" },
+                            Alignment.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Outline(shape)
+                                if (Painting.count > 1) Words("× ${Painting.count}", Modifier.padding(start = 7.dp), Type.note, colors.soft, 1)
+                            }
+                        }
+                        val ready = (draft.text.isNotBlank() || (from != null && style != null)) && may && can
+                        Box(
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Make it" },
+                            Alignment.Center,
+                        ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
+                    }
                 }
             }
         }

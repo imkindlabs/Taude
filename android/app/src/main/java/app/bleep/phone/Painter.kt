@@ -47,6 +47,24 @@ enum class Shape(val title: String, val note: String, val ratio: String, val wid
     }
 }
 
+/** How a picture is made to look. What a model reads of it goes behind the words of the person. */
+enum class Style(val title: String, private val words: String) {
+    PHOTO("Photo", "photograph, natural light, sharp detail"),
+    OIL("Oil paint", "thick oil painting, visible brush strokes"),
+    WATERCOLOR("Watercolor", "watercolor painting, soft washes on rough paper"),
+    INK("Ink", "black ink drawing, fine lines on white paper"),
+    COMIC("Comic", "comic book panel, bold outlines, halftone dots"),
+    ANIME("Anime", "anime illustration, clean lines, flat colors"),
+    CLAY("Clay", "small clay figures, soft studio light"),
+    RENDER("3D", "3D render, smooth shapes, soft shadows"),
+    PIXEL("Pixel art", "pixel art, few colors"),
+    POSTER("Poster", "screen printed poster, a few flat colors"),
+    ;
+
+    /** [text] in this style. Without any it is about a picture that is there already. */
+    fun on(text: String) = text.trim().trimEnd('.', ',').ifEmpty { "Redraw this picture, the same in everything but its style" } + ", " + words
+}
+
 /** A picture somebody wants. With [from] it is made out of that one, and keeps its outline. */
 class Wish(val model: String, val words: String, val shape: Shape, val from: Look? = null)
 
