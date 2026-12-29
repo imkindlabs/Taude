@@ -300,6 +300,22 @@ def _project(project_id: Optional[str]) -> Optional[dict]:
     return studio_db.get_chat_project(project_id) if project_id else None
 
 
+class NewProject(_Body):
+    name: Annotated[str, Field(min_length = 1, max_length = 80)]
+
+
+@device_router.post("/projects", status_code = 201)
+def new_project(body: NewProject, _device: dict = Depends(_this_device)) -> dict:
+    """Start a project in a new, empty folder. It is in the list on every device a moment later."""
+    from core import new_project as making
+
+    try:
+        made = making.make(body.name)
+    except making.NotMade as no:
+        raise HTTPException(status_code = 409, detail = {"code": "not_made", "message": str(no)}) from no
+    return {"id": made["id"], "name": made["name"], "folder": made.get("workingFolder")}
+
+
 @device_router.get("/connectors")
 def connectors(
     projectId: Annotated[Optional[str], Query(max_length = 256)] = None,

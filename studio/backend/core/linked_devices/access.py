@@ -61,6 +61,8 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     # What every chat on the computer is told, and what it remembers of the person: not for a guest's phone.
     (FULL, "GET", r"/api/linked/instructions"),
     (FULL, "PUT", r"/api/linked/instructions"),
+    # A new, empty folder where this computer wants it. Which of its folders a project works in is never the phone's choice.
+    (FULL, "POST", r"/api/linked/projects"),
     # Reading what Chat already serves.
     (WATCH, "GET", rf"{_CHATS}/projects(/{_ID}(/(files(/(search|content))?|changes(/diff)?))?)?"),
     (WATCH, "GET", rf"{_CHATS}/projects/{_ID}/git(/(log|branches|pull-request|commits/{_ID}(/diff)?))?"),
