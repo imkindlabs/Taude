@@ -3922,6 +3922,22 @@ html[data-chat-font] .aui-root {
 		overflow-y: hidden !important;
 	}
 
+	/* The hint is one line, however long a language makes it. A hint takes its direction and its dots
+	   from the box it stands in. */
+	.unsloth-composer-input:placeholder-shown {
+		text-overflow: ellipsis;
+	}
+
+	.unsloth-composer-input::placeholder {
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	html:is(:lang(ar), :lang(fa), :lang(he)) .unsloth-composer-input:placeholder-shown {
+		direction: rtl;
+		text-align: left;
+	}
+
 	.unsloth-composer-input {
 		@apply min-h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent pl-0.5 pr-2 py-1 text-ui-15 font-[450] leading-6 outline-none placeholder:text-muted-foreground focus-visible:ring-0;
 	}

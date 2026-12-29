@@ -217,10 +217,12 @@ function ToolGroupTrigger({
           "aui-tool-group-trigger-label-wrapper relative min-w-0 text-left leading-none",
         )}
       >
-        <span className="block truncate leading-normal">{label}</span>
+        {/* The direction is the words' own, or a long line would lose its beginning in Arabic. */}
+        <span dir="auto" className="block truncate leading-normal">{label}</span>
         {active && (
           <span
             aria-hidden
+            dir="auto"
             data-slot="tool-group-trigger-shimmer"
             className="aui-tool-group-trigger-shimmer shimmer pointer-events-none absolute inset-0 block truncate leading-normal motion-reduce:animate-none"
           >

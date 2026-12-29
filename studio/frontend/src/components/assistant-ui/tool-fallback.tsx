@@ -350,6 +350,7 @@ function ToolFallbackTrigger({
         )}
       >
         <span
+          dir="auto"
           className={cn(
             "block truncate leading-normal",
             wrapWhenOpen &&
@@ -370,6 +371,7 @@ function ToolFallbackTrigger({
         {isRunning && (
           <span
             aria-hidden={true}
+            dir="auto"
             data-slot="tool-fallback-trigger-shimmer"
             className={cn(
               "aui-tool-fallback-trigger-shimmer shimmer pointer-events-none absolute inset-0 block truncate leading-normal motion-reduce:animate-none",

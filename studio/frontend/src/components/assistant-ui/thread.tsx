@@ -7300,8 +7300,9 @@ const ToolStatusDisplay: FC = () => {
   }
   // From the store's start time, so returning to the conversation resumes rather than restarting.
   const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
-  const label = toolStatusLabel(toolStatus);
   const kind = toolStatusKind(toolStatus);
+  // What it is about stands with its buttons in the chat.
+  const label = kind === "approval" ? t("shell.navigation.chatAwaitingApproval") : toolStatusLabel(toolStatus);
   return (
     <div
       data-slot="composer-tool-status"
