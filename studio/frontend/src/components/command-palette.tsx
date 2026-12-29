@@ -14,17 +14,15 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { useIsAccountOwner } from "@/features/auth";
 import { useChatSearchStore } from "@/features/chat/stores/chat-search-store";
 import { requestFind } from "@/features/find-in-page";
-import { DIALOG_SETTINGS_SEARCH_INDEX } from "@/features/settings/dialog-search-index";
+import type { FoundSetting } from "@/features/settings/settings-search";
 import {
-  SETTINGS_TABS,
+  type SettingsEntry,
   type SettingsTab,
   useSettingsDialogStore,
 } from "@/features/settings/stores/settings-dialog-store";
 import type { ShortcutId } from "@/features/settings/lib/keyboard-shortcuts";
-import { settingsTabVisible } from "@/features/settings/settings-tab-visibility";
 import {
   triggerShortcut,
   useShortcut,
@@ -60,12 +58,18 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Command as CommandPrimitive } from "cmdk";
-import { type ComponentProps, Suspense, lazy, memo, useEffect, useState } from "react";
+import { type ComponentProps, type RefObject, Suspense, lazy, memo, useCallback, useEffect, useRef, useState } from "react";
 import { scheduleAfterModalClose } from "./command-palette-helpers";
 
 const CommandPaletteSpotlight = lazy(() =>
   import("./command-palette-spotlight").then((m) => ({
     default: m.CommandPaletteSpotlight,
+  })),
+);
+
+const CommandPaletteSettings = lazy(() =>
+  import("./command-palette-settings").then((m) => ({
+    default: m.CommandPaletteSettings,
   })),
 );
 
@@ -158,42 +162,6 @@ const WORKSPACES: {
   },
 ];
 
-const SETTINGS_TAB_LABELS: Partial<Record<SettingsTab, TranslationKey>> = {
-  "linked-devices": "settings.tabs.linkedDevices",
-  general: "settings.tabs.general",
-  profile: "settings.tabs.profile",
-  accounts: "settings.tabs.accounts",
-  appearance: "settings.tabs.appearance",
-  resources: "settings.tabs.resources",
-  chat: "settings.tabs.chat",
-  personalization: "settings.tabs.personalization",
-  voice: "settings.tabs.voice",
-  connections: "settings.tabs.connections",
-  connectors: "settings.tabs.connectors",
-  library: "shell.navigation.library",
-  data: "settings.tabs.data",
-  "import-export": "settings.tabs.importExport",
-  knowledge: "settings.tabs.knowledge",
-  characters: "settings.tabs.characters",
-  assistants: "settings.tabs.assistants",
-  sandbox: "settings.tabs.sandbox",
-  "web-search": "settings.tabs.webSearch",
-  "api-keys": "settings.tabs.apiKeys",
-  "remote-lan": "settings.tabs.remoteLan",
-  agents: "settings.tabs.agents",
-  "keyboard-shortcuts": "settings.tabs.keyboardShortcuts",
-  browser: "browser.settingsTitle",
-  "computer-use": "computerUse.settings.title",
-  code: "settings.code.title",
-  debugging: "settings.tabs.debugging",
-  about: "settings.tabs.about",
-};
-
-function settingsTabName(tab: SettingsTab, t: (key: TranslationKey) => string): string {
-  const key = SETTINGS_TAB_LABELS[tab];
-  return key ? t(key) : tab;
-}
-
 export function CommandPalette() {
   const isOpen = useCommandPaletteStore((s) => s.isOpen);
   const setOpen = useCommandPaletteStore((s) => s.setOpen);
@@ -265,8 +233,20 @@ function PaletteContent() {
     if (isOpen && !hasOpened) setHasOpened(true);
   }
   const hasQuery = query.trim().length > 0;
+  // The chosen row is kept here, so that rows arriving late (settings) can still take the first place.
+  const [chosen, setChosen] = useState("");
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const chooseFirst = useCallback(() => {
+    const first = listRef.current?.querySelector<HTMLElement>('[cmdk-item]:not([aria-disabled="true"])');
+    if (first?.dataset.value) setChosen(first.dataset.value);
+  }, []);
   return (
-    <Command className="rounded-3xl p-0" filter={paletteFilter}>
+    <Command
+      className="rounded-3xl p-0"
+      filter={paletteFilter}
+      value={chosen}
+      onValueChange={setChosen}
+    >
       <div className="flex items-center gap-3 border-b border-border/40 py-3 pr-4 pl-6">
         <CommandPrimitive.Input
           placeholder={t("shell.commandPalette.placeholder")}
@@ -291,7 +271,13 @@ function PaletteContent() {
           />
         </button>
       </div>
-      <PaletteResults hasQuery={hasQuery} isOpen={isOpen} hasOpened={hasOpened} />
+      <PaletteResults
+        hasQuery={hasQuery}
+        isOpen={isOpen}
+        hasOpened={hasOpened}
+        listRef={listRef}
+        chooseFirst={chooseFirst}
+      />
     </Command>
   );
 }
@@ -300,15 +286,18 @@ const PaletteResults = memo(function PaletteResults({
   hasQuery,
   isOpen,
   hasOpened,
+  listRef,
+  chooseFirst,
 }: {
   hasQuery: boolean;
   isOpen: boolean;
   hasOpened: boolean;
+  listRef: RefObject<HTMLDivElement | null>;
+  chooseFirst: () => void;
 }) {
   const t = useT();
   const navigate = useNavigate();
   const close = useCommandPaletteStore((s) => s.close);
-  const isOwner = useIsAccountOwner();
   const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
   const { isDark, toggleTheme, anchorRef } = useAnimatedThemeToggle();
   const newChatAvailable = useShortcutAvailable("newChat", false);
@@ -337,15 +326,18 @@ const PaletteResults = memo(function PaletteResults({
     );
   };
 
-  const openSettings = (tab?: SettingsTab) =>
+  const openSettings = (tab?: SettingsTab, entry?: SettingsEntry) =>
     runAndClose(() => {
       useSettingsDialogStore.getState().openDialog(tab, {
+        entry,
         opener: useCommandPaletteStore.getState().opener,
       });
     });
+  const openFound = ({ tab, label, near }: FoundSetting) =>
+    openSettings(tab, label ? { label, near } : undefined)();
 
   return (
-      <CommandList className="cmd-native-scrollbar hover-scrollbar h-[calc(420px*var(--ui-space-scale,1))] max-h-[60dvh] px-2 py-1.5">
+      <CommandList ref={listRef} className="cmd-native-scrollbar hover-scrollbar h-[calc(420px*var(--ui-space-scale,1))] max-h-[60dvh] px-2 py-1.5">
         <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">
           {t("shell.commandPalette.noResults")}
         </CommandEmpty>
@@ -522,32 +514,9 @@ const PaletteResults = memo(function PaletteResults({
           </Suspense>
         )}
         {hasQuery && (
-          <>
-            <CommandSeparator />
-            <CommandGroup
-              heading={t("shell.navigation.settings")}
-              className="p-0"
-            >
-              {SETTINGS_TABS.filter((tab) =>
-                settingsTabVisible(tab, isOwner),
-              ).map((tab) => (
-                <PaletteItem
-                  key={tab}
-                  keywords={DIALOG_SETTINGS_SEARCH_INDEX[tab].map((key) =>
-                    t(key),
-                  )}
-                  onSelect={openSettings(tab)}
-                >
-                  <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} />
-                  <span className="text-muted-foreground">
-                    {t("shell.navigation.settings")}
-                  </span>
-                  <span className="text-muted-foreground">→</span>
-                  <span>{settingsTabName(tab, t)}</span>
-                </PaletteItem>
-              ))}
-            </CommandGroup>
-          </>
+          <Suspense fallback={null}>
+            <CommandPaletteSettings rowClassName={ROW_CLASS} onPick={openFound} onRows={chooseFirst} />
+          </Suspense>
         )}
       </CommandList>
   );

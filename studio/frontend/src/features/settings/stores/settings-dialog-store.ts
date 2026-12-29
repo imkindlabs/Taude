@@ -99,7 +99,11 @@ export interface TrainingApiRequest {
 /** Which archive the Data tab should open straight into. */
 export type ArchivedShelf = "chats" | "images" | "videos" | "audio";
 
+/** One row of a page, by the name it shows. `near` is the row to go to while it is not shown itself. */
+export type SettingsEntry = { label: string; near?: string };
+
 interface OpenDialogOptions {
+  entry?: SettingsEntry;
   memoryScope?: { projectId: string | null };
   scrollTarget?: SettingsScrollTarget;
   focusFallback?: HTMLElement | null;
@@ -111,6 +115,8 @@ interface SettingsDialogState {
   browsing: boolean;
   activeTab: SettingsTab;
   scrollTarget: SettingsScrollTarget | null;
+  /** The row the dialog goes to and marks once it is open. */
+  entryRequested: SettingsEntry | null;
   // The rAF focus in settings-dialog.tsx races Radix's previous-focus capture, so restore it
   // explicitly via onCloseAutoFocus.
   opener: HTMLElement | null;
@@ -140,6 +146,7 @@ interface SettingsDialogState {
   openLogs: (family?: string, sourcePath?: string | null) => void;
   consumeLogFamilyRequest: () => void;
   consumeConnectionRequest: () => void;
+  consumeEntryRequest: () => void;
   openDecisionTry: (model: string) => void;
   consumeDecisionTryRequest: () => void;
   openMediaApi: (request: MediaApiRequest) => void;
@@ -285,6 +292,7 @@ export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({
   browsing: false,
   activeTab: loadInitialTab(),
   scrollTarget: null,
+  entryRequested: null,
   memoryScopeRequested: null,
   opener: null,
   openerFallback: null,
@@ -308,6 +316,7 @@ export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({
         activeTab: next,
         // A caller that names a target replaces whatever was still pending.
         scrollTarget: target ?? pending.scrollTarget,
+        entryRequested: options?.entry ?? null,
         memoryScopeRequested:
           next === "personalization"
             ? options?.memoryScope ?? pending.memoryScopeRequested
@@ -396,6 +405,7 @@ export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({
   consumeLogFamilyRequest: () =>
     set({ logFamilyRequested: null, logSourcePathRequested: null }),
   consumeConnectionRequest: () => set({ connectionRequested: null }),
+  consumeEntryRequest: () => set({ entryRequested: null }),
   openDecisionTry: (model) =>
     set((state) => ({
       open: true,
@@ -455,6 +465,7 @@ export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({
     set({
       open: false,
       scrollTarget: null,
+      entryRequested: null,
       memoryScopeRequested: null,
       archivedRequested: null,
       logFamilyRequested: null,

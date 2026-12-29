@@ -556,8 +556,11 @@ const SettingsPanelPane = memo(function SettingsPanelPane({
       [...root.querySelectorAll<HTMLElement>("[data-settings-label]")].find(
         (el) => el.dataset.settingsLabel === label,
       );
+    let late = false;
     const attempt = (): boolean => {
-      const target = labelled(pendingScroll.entry);
+      const target =
+        labelled(pendingScroll.entry) ??
+        (late && pendingScroll.near ? labelled(pendingScroll.near) : undefined);
       if (target) {
         markSettingsHit(target);
         onPendingScrollDone();
@@ -578,10 +581,10 @@ const SettingsPanelPane = memo(function SettingsPanelPane({
     });
     // A row its page leaves out right now: go to the switch that brings it out instead.
     const near = window.setTimeout(() => {
-      const target = pendingScroll.near ? labelled(pendingScroll.near) : undefined;
-      if (!target) return;
-      markSettingsHit(target);
-      onPendingScrollDone();
+      late = true;
+      if (attempt()) {
+        observer.disconnect();
+      }
     }, 900);
     // And stop looking, or it would jump there much later.
     const giveUp = window.setTimeout(onPendingScrollDone, 4000);
@@ -815,6 +818,16 @@ export function SettingsDialog() {
     entry?: string;
   } | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Opened from outside for one row (Ctrl+K).
+  const entryRequested = useSettingsDialogStore((s) => s.entryRequested);
+  useEffect(() => {
+    if (!open || !entryRequested) {
+      return;
+    }
+    useSettingsDialogStore.getState().consumeEntryRequest();
+    setPendingScroll({ tab: activeTab, entry: entryRequested.label, near: entryRequested.near });
+  }, [open, entryRequested, activeTab]);
 
   const openResult = ({ tab, entry, near }: SearchResult) => {
     setActiveTab(tab);

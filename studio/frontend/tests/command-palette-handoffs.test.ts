@@ -9,8 +9,8 @@ const REGISTRY_SHORTCUT = /useShortcut\("openCommandPalette"/;
 const RAW_KEY_LISTENER = /addEventListener\("keydown"/;
 const SETTINGS_INDEX_IMPORT =
   /\bDIALOG_SETTINGS_SEARCH_INDEX \} from "@\/features\/settings\/dialog-search-index"/;
-const LOCALIZED_SETTINGS_KEYWORDS =
-  /keywords=\{DIALOG_SETTINGS_SEARCH_INDEX\[tab\]\.map\(\(key\) =>\s*t\(key\),?\s*\)\}/;
+const LOCALIZED_SETTINGS_ROWS =
+  /settingsSearchRows\(\s*renderedSearchEntries\(\s*DIALOG_SETTINGS_SEARCH_INDEX,\s*tab,[\s\S]*?\),\s*tab,\s*t,\s*findMessage,?\s*\)/;
 const HARDCODED_SETTINGS_KEYWORDS = /keywords:\s*\[/;
 const PALETTE_SEARCH_OPENER =
   /useChatSearchStore\.getState\(\)\.open\(\{\s*opener: useCommandPaletteStore\.getState\(\)\.opener/s;
@@ -23,6 +23,10 @@ const AUDIO_ALIASES =
 
 const palette = await readFile(
   new URL("../src/components/command-palette.tsx", import.meta.url),
+  "utf8",
+);
+const paletteSettings = await readFile(
+  new URL("../src/components/command-palette-settings.tsx", import.meta.url),
   "utf8",
 );
 const chatSearchStore = await readFile(
@@ -43,8 +47,8 @@ test("the command-palette chord comes from the rebindable shortcut registry", ()
 });
 
 test("settings commands search the localized settings index", () => {
-  assert.match(palette, SETTINGS_INDEX_IMPORT);
-  assert.match(palette, LOCALIZED_SETTINGS_KEYWORDS);
+  assert.match(paletteSettings, SETTINGS_INDEX_IMPORT);
+  assert.match(paletteSettings, LOCALIZED_SETTINGS_ROWS);
   assert.doesNotMatch(palette, HARDCODED_SETTINGS_KEYWORDS);
 });
 

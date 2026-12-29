@@ -19,7 +19,7 @@ test("the palette dialog uses the chat search surface", () => {
   assert.deepEqual(dialogClasses(PALETTE), dialogClasses(SEARCH));
   assert.match(
     PALETTE,
-    /<Command className="rounded-3xl p-0" filter=\{paletteFilter\}>/,
+    /<Command\s+className="rounded-3xl p-0"\s+filter=\{paletteFilter\}/,
   );
 });
 
@@ -50,6 +50,6 @@ test("palette rows are chat search's rounded rows", () => {
 test("the list keeps chat search's fixed height and scrollbar", () => {
   assert.match(
     PALETTE,
-    /<CommandList className="cmd-native-scrollbar hover-scrollbar h-\[calc\(420px\*var\(--ui-space-scale,1\)\)\] max-h-\[60dvh\] px-2 py-1\.5">/,
+    /<CommandList ref=\{listRef\} className="cmd-native-scrollbar hover-scrollbar h-\[calc\(420px\*var\(--ui-space-scale,1\)\)\] max-h-\[60dvh\] px-2 py-1\.5">/,
   );
 });

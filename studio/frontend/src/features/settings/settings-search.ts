@@ -4,7 +4,7 @@
 import type { TranslationKey } from "@/i18n";
 import type { HubSource } from "@/lib/hf-endpoint";
 import "../../i18n/en/surfaces.ts";
-import { foldSearchText } from "../../lib/search-match.ts";
+import { foldSearchText, searchTerms } from "../../lib/search-match.ts";
 import type { SettingsTab } from "./stores/settings-dialog-store";
 
 /** Tab names always match, so tabs without translatable rows stay reachable. */
@@ -1003,6 +1003,53 @@ export function searchAboutMatches(
     tabHaystack,
     tokens,
   );
+}
+
+export type FoundSetting = {
+  tab: SettingsTab;
+  /** The page's name. */
+  name: string;
+  /** The row on it; without one, the page itself. */
+  label?: string;
+  near?: string;
+};
+
+/**
+ * Pages and single rows that answer to a query, as one short list: pages by name first, then rows whose name starts
+ * with the words, has them, or is only known by them. Descriptions are read when no name fits.
+ */
+export function findSettings(
+  query: string,
+  pages: readonly { tab: SettingsTab; name: string; rows: readonly SettingsSearchRow[] }[],
+  most = 20,
+): FoundSetting[] {
+  const tokens = searchTerms(query);
+  if (tokens.length === 0) return [];
+  const words = tokens.join(" ");
+  const rank = (label: string): number => {
+    const name = foldSearchText(label);
+    if (name.startsWith(words)) return 1;
+    if (tokens.every((token) => ` ${name}`.includes(` ${token}`))) return 2;
+    return tokens.every((token) => name.includes(token)) ? 3 : 4;
+  };
+  const collect = (matches: typeof searchRowMatches) => {
+    const found: { at: number; one: FoundSetting }[] = [];
+    for (const { tab, name, rows } of pages) {
+      const page = foldSearchText(name);
+      if (searchTabMatches(page, tokens)) found.push({ at: 0, one: { tab, name } });
+      const seen = new Set<string>();
+      for (const row of rows) {
+        if (seen.has(row.label) || !matches(row, page, tokens)) continue;
+        seen.add(row.label);
+        // A row with the page's own name would only be the page a second time.
+        if (row.label === name) continue;
+        found.push({ at: rank(row.label), one: { tab, name, label: row.label, near: row.near } });
+      }
+    }
+    return found.sort((a, b) => a.at - b.at).map(({ one }) => one).slice(0, most);
+  };
+  const byName = collect(searchRowMatches);
+  return byName.length > 0 ? byName : collect(searchAboutMatches);
 }
 
 /** The part of a description around its first match, short enough for the list. */

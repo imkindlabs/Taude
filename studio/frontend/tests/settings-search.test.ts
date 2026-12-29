@@ -12,6 +12,7 @@ import {
   UNTRANSLATED_ROWS,
   aboutSnippet,
   createSettingsSearchIndex,
+  findSettings,
   renderedSearchEntries,
   searchAboutMatches,
   searchRowMatches,
@@ -493,4 +494,32 @@ test("a row that is not shown now leads to the switch that shows it", () => {
   assert.equal(near("appearance", "chatBackground.lens"), t("chatBackground.glassTheme"));
   assert.equal(near("characters", "settings.characters.avatars"), t("settings.rolePlay.label"));
   assert.equal(near("voice", "settings.voice.readAloud.engineLabel"), undefined);
+});
+
+test("one short list for Ctrl+K: pages by name, then rows whose name starts with the words", () => {
+  const t = (key: string) => english(key) ?? key;
+  const pages = (["general", "appearance", "chat", "voice"] as const).map((tab) => ({
+    tab,
+    name: t(`settings.tabs.${tab}`),
+    rows: settingsSearchRows(renderedSearchEntries(SETTINGS_SEARCH_INDEX, tab, "huggingface"), tab, t, english),
+  }));
+  assert.deepEqual(findSettings("  ", pages), []);
+  const [page] = findSettings("appear", pages);
+  assert.deepEqual(page, { tab: "appearance", name: "Appearance" });
+
+  const scale = findSettings("interface sc", pages)[0];
+  assert.equal(scale.tab, "appearance");
+  assert.equal(scale.label, t("settings.appearance.custom.interfaceScale.label"));
+  // The page's name may be part of what is typed.
+  assert.ok(findSettings("appearance interface scale", pages).some((one) => one.label === scale.label));
+
+  const many = findSettings("e", pages);
+  assert.equal(many.length, 20);
+  assert.equal(findSettings("e", pages, 5).length, 5);
+  const shown = many.map((one) => `${one.tab} ${one.label ?? ""}`);
+  assert.equal(new Set(shown).size, shown.length);
+
+  // Not in any name: the descriptions answer.
+  assert.deepEqual(findSettings("zzzz", pages), []);
+  assert.ok(findSettings("lens", pages).every((one) => one.near || one.label));
 });
