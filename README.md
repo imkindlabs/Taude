@@ -41,6 +41,7 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   opens and stops it when it closes. [How](#connect-a-model).
 - **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
   pull request from the folder you are working in. Bleep asks before each change, and keeps a pasted sign-in encrypted.
+  If you switch it on, Bleep opens the pull request itself and sends the model back to work when its checks fail.
 - **Hide things before you send them.** Draw on a picture you attached, point at a detail, or cover private parts with a
   solid box, pixels, blur or a brush. What you cover is gone from the picture that is sent.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
