@@ -95,7 +95,20 @@ step 2, and start Bleep from the same PowerShell window:
 $env:BLEEP_HOME = "D:\bleep-test"
 ```
 
+### A setup file for other people
+
+It brings Bleep's server along and installs everything else on the other PC by itself. Do step 1 first, then:
+
+```powershell
+python studio/src-tauri/pack_server.py
+cd studio/src-tauri
+npx @tauri-apps/cli@2 build --bundles nsis
+```
+
+The file is in `studio/src-tauri/target/release/bundle/nsis`. It isn't signed, so Windows warns whoever opens it.
+
 Images, video and audio are in the app, but making them needs PyTorch, which step 2 leaves out to keep the install small.
+The setup asks about it on the first start.
 Mac and Linux code is included too. We haven't tested Bleep there yet.
 
 ## Connect a model
