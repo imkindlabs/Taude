@@ -62,7 +62,7 @@ export function ProjectMcpSection({ value, onChange }: {
         {servers?.length ? (
           servers.map((server) => {
             const own = normalizeMcpUrl(server.url) === STUDIO_URL;
-            const name = own ? THIS_APP_LABEL : server.display_name || server.id;
+            const name = own ? t(THIS_APP_LABEL) : server.display_name || server.id;
             return (
               <ProjectSettingsRow key={server.id} icon={<ServerLogo server={server} />} label={name}>
                 <Switch

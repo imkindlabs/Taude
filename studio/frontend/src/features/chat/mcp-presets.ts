@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
+import type { TranslationKey } from "@/i18n";
 import { UNSLOTH_STUDIO_TOOLS_MCP_URL } from "./mcp-server-url";
 
 export type McpPreset = {
@@ -8,6 +10,8 @@ export type McpPreset = {
   displayName: string;
   url: string;
   label?: string;
+  /** In place of a label, where the name is a text of this app. */
+  labelKey?: TranslationKey;
   description?: string;
   hint?: string;
   disablesWebSearch?: boolean;
@@ -15,8 +19,8 @@ export type McpPreset = {
 
 /** What the app's own tools are called wherever they can be switched on: by what they do, as the app's
  * bare name in a list of connections says nothing. */
-export const THIS_APP_LABEL = "Control Unsloth";
-export const THIS_APP_DESCRIPTION = "The model can work this app for you: load a model, make a picture, read aloud";
+export const THIS_APP_LABEL = "chatExtras.thisApp.name" satisfies TranslationKey;
+export const THIS_APP_DESCRIPTION = "chatExtras.thisApp.about" satisfies TranslationKey;
 
 // This app's tools, then keyless remote presets (rate-limited); Hugging Face runs anonymously.
 export const MCP_PRESETS: readonly McpPreset[] = [
@@ -24,7 +28,7 @@ export const MCP_PRESETS: readonly McpPreset[] = [
     id: "unsloth-studio",
     displayName: "Unsloth",
     url: UNSLOTH_STUDIO_TOOLS_MCP_URL,
-    label: THIS_APP_LABEL,
+    labelKey: THIS_APP_LABEL,
   },
   {
     id: "context7",

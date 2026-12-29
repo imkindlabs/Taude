@@ -58,8 +58,6 @@ export function TileSection({ title, tiles }: { title: string; tiles: readonly G
   );
 }
 
-const UNSLOTH_APP = { label: THIS_APP_LABEL, description: `${THIS_APP_DESCRIPTION}.` };
-
 export function ConnectorGallery({ catalog, addedIds, query, hasSavedResults, onPick, onGoogle, onAddUnsloth }: {
   catalog: readonly ConnectorEntry[];
   addedIds: ReadonlySet<string>;
@@ -85,9 +83,10 @@ export function ConnectorGallery({ catalog, addedIds, query, hasSavedResults, on
       }]
     : [];
   const needle = query.trim().toLowerCase();
+  const thisApp = { label: t(THIS_APP_LABEL), description: t(THIS_APP_DESCRIPTION) };
   const unsloth =
-    onAddUnsloth && (!needle || `${UNSLOTH_APP.label} ${UNSLOTH_APP.description}`.toLowerCase().includes(needle))
-      ? [{ id: UNSLOTH_APP_ID, ...UNSLOTH_APP, onClick: onAddUnsloth }]
+    onAddUnsloth && (!needle || `${thisApp.label} ${thisApp.description}`.toLowerCase().includes(needle))
+      ? [{ id: UNSLOTH_APP_ID, ...thisApp, onClick: onAddUnsloth }]
       : [];
   if (groups.length === 0 && workspace.length === 0 && google.length === 0 && unsloth.length === 0 && !hasSavedResults) {
     return (

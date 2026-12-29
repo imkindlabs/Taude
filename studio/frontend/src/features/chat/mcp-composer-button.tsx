@@ -78,7 +78,7 @@ import { EditorLogo } from "./editor-preview/editor-logo";
 import { StudioMcpToolsDialog } from "@/features/settings/components/studio-mcp-tools-dialog";
 import { EDITOR_MCP } from "./editor-mcp-catalog";
 import { ManagedAppDialog, type ManagedAppId } from "./managed-app-dialog";
-import { MCP_PRESETS, type McpPreset, THIS_APP_DESCRIPTION } from "./mcp-presets";
+import { MCP_PRESETS, type McpPreset, THIS_APP_DESCRIPTION, THIS_APP_LABEL } from "./mcp-presets";
 import { mcpSigninName, usePendingMcpSignins } from "./mcp-oauth-signins";
 import { normalizeMcpUrl } from "./mcp-server-url";
 import { useChatActive } from "./runtime-provider";
@@ -639,7 +639,7 @@ export function useMcpMenu({
     return renderRow({
       key: inApps?.key ?? preset.id,
       description: inApps?.description,
-      label: preset.label ?? preset.displayName,
+      label: preset.labelKey ? t(preset.labelKey) : (preset.label ?? preset.displayName),
       url: preset.url,
       displayName: preset.displayName,
       enabled: enabledUrls.has(norm),
@@ -751,7 +751,7 @@ export function useMcpMenu({
           }),
         )}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>{t("settings.chat.menu.more")}</DropdownMenuSubTrigger>
           <McpMoreSubContent>
             {moreExamples.map(renderExample)}
           </McpMoreSubContent>
@@ -843,8 +843,8 @@ export function useMcpMenu({
     const unsloth = presets.find((preset) => preset.id === MCP_PINNED_PRESET);
     // Listed with the apps too: few people know chat can drive Unsloth itself.
     const unslothRow =
-      unsloth && matchesPlusQuery("unslothApp", query, `${unsloth.label ?? unsloth.displayName} ${THIS_APP_DESCRIPTION}`)
-        ? renderPresetRow(unsloth, { key: "apps-unsloth-studio", description: THIS_APP_DESCRIPTION })
+      unsloth && matchesPlusQuery("unslothApp", query, `${t(THIS_APP_LABEL)} ${t(THIS_APP_DESCRIPTION)}`)
+        ? renderPresetRow(unsloth, { key: "apps-unsloth-studio", description: t(THIS_APP_DESCRIPTION) })
         : null;
     const appIds = rankMenuConnectors(
       menuConnectors(servers, catalog, query),
