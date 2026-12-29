@@ -21,6 +21,7 @@ import {
 import {
   awaitsConfirmation,
   holdsOwnOutput,
+  onlyPictures,
   toolRunIsExempt,
 } from "../src/components/assistant-ui/tool-fold-exemptions.ts";
 import { en } from "../src/i18n/locales/en.ts";
@@ -306,11 +307,6 @@ test("the header says how many calls it is holding", () => {
   assert.equal(foldedToolSummary(0), null);
   assert.equal(foldedToolSummary(1), "1 tool call");
   assert.equal(foldedToolSummary(12), "12 tool calls");
-  const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
-  assert.match(
-    toolGroup,
-    /const label = `\$\{count\} tool \$\{count === 1 \? "call" : "calls"\}`;/,
-  );
 });
 
 test("two blocks in one message stay apart", () => {
@@ -379,6 +375,17 @@ test("a folded run is hidden, not unmounted", () => {
   assert.match(toolGroup, /data-slot="tool-run-under-thinking"/);
   const reasoning = readSrc("components/assistant-ui/reasoning.tsx");
   assert.match(reasoning, /!open && "hidden"/);
+});
+
+test("pictures alone leave a run foldable, and stand under its line", () => {
+  const seen = { text: "", images: [{ data: "aGk=", mimeType: "image/png" }] };
+  const call = (toolName: string, result?: unknown) => ({ type: "tool-call", toolName, result });
+  assert.equal(onlyPictures(call("view_image", seen)), true);
+  assert.equal(onlyPictures(call("browser_screenshot", seen)), true);
+  assert.equal(onlyPictures(call("python", seen)), false);
+  assert.equal(onlyPictures(call("view_image", "not found")), false);
+  const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
+  assert.match(toolGroup, /toolCount <= 1 \|\| cannotFold \?/);
 });
 
 test("output and approvals are never folded away", () => {

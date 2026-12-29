@@ -147,7 +147,7 @@ function ApprovalCard({
 function GroupCard() {
   return (
     <ToolGroupRoot data-probe="group-root">
-      <ToolGroupTrigger data-probe="group-trigger" count={3} />
+      <ToolGroupTrigger data-probe="group-trigger" steps={[]} />
       <ToolGroupContent data-probe="group-content">
         <Output lines={10} />
       </ToolGroupContent>

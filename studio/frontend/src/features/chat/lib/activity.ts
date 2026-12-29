@@ -211,7 +211,7 @@ export function describeCall(
         kind: creates ? "create" : "edit",
         subject: path,
         path: str(args, "path").replace(/\\/g, "/").replace(/^\.\//, ""),
-        delta: creates ? undefined : editDelta(edits),
+        delta: editDelta(edits),
       };
     }
     case "python":
@@ -266,14 +266,14 @@ export function describeCall(
   return { kind: "tool", subject: humanToolName(tool) };
 }
 
-/** One call of the answer: what it is about and its line, or null where only the name of its tool is known. */
+/** One call of the answer: what it is about, its line and the lines it changed, or null where only the name of its tool is known. */
 export function callInWords(
   tool: unknown,
   args: unknown,
   result: unknown,
   status: string | undefined,
   tr: ActivityTranslate,
-): { subject: string; line: string } | null {
+): { subject: string; line: string; failed?: true; delta?: [number, number] } | null {
   // Anthropic's own code tool also edits files and runs commands, and its card says which.
   if (typeof tool !== "string" || tool === "code_execution") return null;
   const said = describeCall(tool, args, result);
@@ -286,7 +286,12 @@ export function callInWords(
         : failed({ toolName: tool, result })
           ? "failed"
           : "done";
-  return { subject: said.kind === "console" ? tr("console.ask") : said.subject, line: describeActivity({ ...said, tool, state }, tr) };
+  return {
+    subject: said.kind === "console" ? tr("console.ask") : said.subject,
+    line: describeActivity({ ...said, delta: undefined, tool, state }, tr),
+    ...(state === "failed" ? { failed: true } : {}),
+    ...(state === "done" ? { delta: said.delta } : {}),
+  };
 }
 
 const settled = new WeakMap<object, ToolActivity[]>();
@@ -294,44 +299,46 @@ const settled = new WeakMap<object, ToolActivity[]>();
 // A streamed token makes a new message out of the same parts, so each part is read once.
 const known = new WeakMap<object, ToolActivity>();
 
+function partActivity(messageId: string, part: PartLike, index: number, live: boolean): ToolActivity | null {
+  if (part?.type !== "tool-call" || typeof part.toolName !== "string") return null;
+  // Local tool ids ("call_0") restart each turn.
+  const id = `${messageId}:${typeof part.toolCallId === "string" ? part.toolCallId : index}`;
+  const waiting = live ? "running" : "stopped";
+  const pending = part.result === undefined;
+  const last = known.get(part);
+  if (last?.id === id && last.part === index && (!pending || last.state === waiting)) return last;
+  const item: ToolActivity = {
+    id,
+    messageId,
+    ...(typeof part.toolCallId === "string"
+      ? { callId: part.toolCallId }
+      : {}),
+    part: index,
+    tool: part.toolName,
+    ...describeCall(part.toolName, part.args, part.result),
+    state: pending ? waiting : failed(part) ? "failed" : "done",
+  };
+  known.set(part, item);
+  return item;
+}
+
 function messageActivity(message: MessageLike, live: boolean): ToolActivity[] {
-  const items: ToolActivity[] = [];
-  message.content.forEach((raw, index) => {
-    const part = raw as PartLike;
-    if (
-      part?.type !== "tool-call" ||
-      typeof part.toolName !== "string" ||
-      isHiddenTool(part.toolName)
-    )
-      return;
-    // Local tool ids ("call_0") restart each turn.
-    const id = `${message.id}:${typeof part.toolCallId === "string" ? part.toolCallId : index}`;
-    const waiting = live ? "running" : "stopped";
-    const pending = part.result === undefined;
-    const last = known.get(part);
-    if (
-      last?.id === id &&
-      last.part === index &&
-      (!pending || last.state === waiting)
-    ) {
-      items.push(last);
-      return;
-    }
-    const item: ToolActivity = {
-      id,
-      messageId: message.id,
-      ...(typeof part.toolCallId === "string"
-        ? { callId: part.toolCallId }
-        : {}),
-      part: index,
-      tool: part.toolName,
-      ...describeCall(part.toolName, part.args, part.result),
-      state: pending ? waiting : failed(part) ? "failed" : "done",
-    };
-    known.set(part, item);
-    items.push(item);
+  return message.content.flatMap((raw, index) => {
+    const item = partActivity(message.id, raw as PartLike, index, live);
+    return item && !isHiddenTool(item.tool) ? [item] : [];
   });
-  return items;
+}
+
+/** The calls of one run, from part `start` to part `end`. */
+export function runActivity(
+  message: { id: string; parts: readonly unknown[] },
+  start: number,
+  end: number,
+  live: boolean,
+): ToolActivity[] {
+  return message.parts
+    .slice(start, end + 1)
+    .flatMap((part, at) => partActivity(message.id, part as PartLike, start + at, live) ?? []);
 }
 
 export function chatToolActivity(
@@ -537,20 +544,16 @@ export function describeGroup(
   const first = items[0];
   if (!first) return "";
   if (items.length === 1) return describeActivity(first, tr);
-  let count = items.length;
-  let counts = "";
-  if (first.kind === "edit" || first.kind === "create") {
-    count = new Set(items.map((item) => item.path ?? item.subject)).size;
-    counts = deltaText([
-      items.reduce((sum, item) => sum + (item.delta?.[0] ?? 0), 0),
-      items.reduce((sum, item) => sum + (item.delta?.[1] ?? 0), 0),
-    ]);
-    if (count === 1)
-      return `${tr(`${first.kind}.done`, { subject: first.subject })}${counts}`;
-  }
-  const head = `${tr(`${first.kind}.group`, { count, subject: first.subject })}${counts}`;
+  const edits = first.kind === "edit" || first.kind === "create";
+  const counts = edits
+    ? deltaText([
+        items.reduce((sum, item) => sum + (item.delta?.[0] ?? 0), 0),
+        items.reduce((sum, item) => sum + (item.delta?.[1] ?? 0), 0),
+      ])
+    : "";
+  const head = `${groupHead(items, tr)}${counts}`;
   const subjects = subjectsOf(items);
-  if (!subjects.length) return head;
+  if (!subjects.length || (edits && new Set(items.map((item) => item.path ?? item.subject)).size === 1)) return head;
   const shown = subjects.slice(0, MAX_SUBJECTS);
   if (subjects.length > MAX_SUBJECTS)
     shown.push(tr("more", { count: subjects.length - MAX_SUBJECTS }));
@@ -561,6 +564,42 @@ export function describeGroup(
     list = shown.join(", ");
   }
   return `${head} · ${list}`;
+}
+
+export type RunInWords = { text: string; failed: number; delta: [number, number] };
+
+/** A run of calls in one line: each kind once, in the order they first came. */
+export function describeRun(items: readonly Line[], tr: ActivityTranslate): RunInWords {
+  const kinds = new Map<string, Line[]>();
+  const delta: [number, number] = [0, 0];
+  for (const item of items) {
+    const key = item.kind === "tool" ? `tool:${item.subject}` : item.kind;
+    const same = kinds.get(key);
+    if (same) same.push(item);
+    else kinds.set(key, [item]);
+    if (item.state !== "done") continue;
+    delta[0] += item.delta?.[0] ?? 0;
+    delta[1] += item.delta?.[1] ?? 0;
+  }
+  let failed = 0;
+  const text = [...kinds.values()].map((same) => {
+    const first = same[0] as Line;
+    // On its own it says itself what went wrong.
+    if (same.length === 1) return describeActivity({ ...first, delta: undefined, files: undefined }, tr);
+    failed += same.filter((item) => item.state === "failed").length;
+    return groupHead(same, tr);
+  });
+  return { text: text.join(" · "), failed, delta };
+}
+
+/** Several calls of one kind, counted; the same file edited twice is one file. */
+function groupHead(items: readonly Line[], tr: ActivityTranslate): string {
+  const { kind, subject } = items[0] as Line;
+  const count =
+    kind === "edit" || kind === "create"
+      ? new Set(items.map((item) => item.path ?? item.subject)).size
+      : items.length;
+  return count === 1 ? tr(`${kind}.done`, { subject }) : tr(`${kind}.group`, { count, subject });
 }
 
 export type ToolDetail = {

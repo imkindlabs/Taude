@@ -24,6 +24,7 @@ test("each call reads as a verb and an object, and a failure in plain words; boo
     ["web_search", { url: "https://go.dev/blog" }, "Error handling in Go", "Read go.dev"],
     ["update_todos", { todos: [] }, "Task list updated", null],
     ["edit_file", { path: "src/app.py", edits }, "Edited ./src/app.py (1 replacement)", "Edited app.py (+2 −1)"],
+    ["edit_file", { path: "src/new.py", edits: [{ old_string: "", new_string: "a\nb\n" }] }, "Created", "Created new.py (+2)"],
     ["python", {}, { text: "", files: [{ name: "chart.png" }] }, "Ran Python · made chart.png"],
     ["python", {}, "Exit code 1:\nTraceback", "Python stopped with an error"],
     ["python", {}, "Error: 0.02\nBlocked: 0", "Ran Python"],
@@ -47,6 +48,25 @@ test("edits group by path, not name, and a group keeps its id as newer steps joi
   assert.equal(activity.describeGroup([first, again], tr), "Edited x.ts (+5 −1)");
   assert.equal(activity.describeGroup([first, other], tr), "Edited 2 files (+2 −3) · x.ts");
   for (const steps of [[first], [again, first], [other, again, first]]) assert.deepEqual(activity.groupActivity(steps).map(({ id }) => id), ["1"]);
+});
+
+test("a run of calls is one line: each kind once, the lines changed and the failures added up", () => {
+  const edit = (path: string, from: string, to: string) => tool("edit_file", { path, edits: [{ old_string: from, new_string: to }] }, "Edited");
+  const message = { id: "m", parts: [
+    { type: "text", text: "On it" },
+    edit("a/x.py", "one", "one\ntwo"),
+    tool("terminal", { command: "pytest" }, "Exit code 1:\nboom"),
+    edit("a/x.py", "two", "2"),
+    edit("b/y.py", "", "new"),
+    tool("terminal", { command: "pytest" }, "ok"),
+    tool("view_image", { path: "out/shot.png" }, "ok"),
+  ] };
+  const steps = activity.runActivity(message, 1, 6, false);
+  assert.deepEqual(steps.map(({ part }) => part), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(activity.describeRun(steps, tr), { text: "Edited x.py · Ran 2 commands · Created y.py · Looked at shot.png", failed: 1, delta: [3, 1] });
+  assert.deepEqual(activity.describeRun(steps.slice(1, 2), tr), { text: "pytest stopped with an error", failed: 0, delta: [0, 0] });
+  const live = activity.runActivity({ ...message, parts: [tool("terminal", { command: "npm test" })] }, 0, 0, true);
+  assert.equal(activity.describeRun(live, tr).text, "Running npm test…");
 });
 
 test("a step that finishes changes only the newest chunk of the list, so the other rows are not drawn again", () => {

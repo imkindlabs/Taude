@@ -38,13 +38,19 @@ import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-
 import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
-import { awaitsConfirmation, holdsOwnOutput } from "./tool-fold-exemptions";
+import { awaitsConfirmation, carriesImages, holdsOwnOutput, onlyPictures } from "./tool-fold-exemptions";
+import { type ToolPicture, ToolPictures } from "./tool-pictures";
+import { LineCounts } from "@/components/line-counts";
 import {
   syncToolActivityPreference,
   toolActivityOpen,
 } from "./tool-activity-open-state";
 // eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
 import { foldIsActive } from "@/features/chat/utils/display-visibility";
+// eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
+import { type ActivityTranslate, type ToolActivity, describeActivity, describeRun, runActivity } from "@/features/chat/lib/activity";
+import { type TranslationKey, useT } from "@/i18n";
+import "@/i18n/en/surfaces";
 import { WrenchIcon } from "@/lib/wrench-icon";
 
 const ANIMATION_DURATION = 200;
@@ -155,15 +161,31 @@ function ToolGroupRoot({
 }
 
 function ToolGroupTrigger({
-  count,
+  steps,
   active = false,
   className,
   ...props
 }: React.ComponentProps<typeof CollapsibleTrigger> & {
-  count: number;
+  steps: readonly ToolActivity[];
   active?: boolean;
 }) {
-  const label = `${count} tool ${count === 1 ? "call" : "calls"}`;
+  const t = useT();
+  const { now, sum } = useMemo(() => {
+    const say: ActivityTranslate = (key, values) => t(`chatExtras.activity.${key}` as TranslationKey, values);
+    const running = active ? steps.filter((step) => step.state === "running").at(-1) : undefined;
+    const over = steps.filter((step) => step.state !== "running");
+    return {
+      now: running && describeActivity(running, say),
+      sum: describeRun(over.length ? over : steps, say),
+    };
+  }, [steps, active, t]);
+  // Open, the step at work has a line of its own below; folded, this is the only one to say it.
+  const label = (
+    <>
+      <span className={cn(now && "group-data-[state=closed]/trigger:hidden")}>{sum.text}</span>
+      {now ? <span className="group-data-[state=open]/trigger:hidden">{now}</span> : null}
+    </>
+  );
 
   return (
     <CollapsibleTrigger
@@ -184,27 +206,32 @@ function ToolGroupTrigger({
         <HugeiconsIcon
           icon={WrenchIcon}
           data-slot="tool-group-trigger-wrench"
-          className="size-4 shrink-0 text-foreground"
+          className="size-4 shrink-0"
           strokeWidth={2}
         />
       )}
       <span
         data-slot="tool-group-trigger-label"
         className={cn(
-          "aui-tool-group-trigger-label-wrapper relative inline-block text-left font-medium leading-none",
+          "aui-tool-group-trigger-label-wrapper relative min-w-0 text-left leading-none",
         )}
       >
-        <span>{label}</span>
+        <span className="block truncate leading-normal">{label}</span>
         {active && (
           <span
             aria-hidden
             data-slot="tool-group-trigger-shimmer"
-            className="aui-tool-group-trigger-shimmer shimmer pointer-events-none absolute inset-0 motion-reduce:animate-none"
+            className="aui-tool-group-trigger-shimmer shimmer pointer-events-none absolute inset-0 block truncate leading-normal motion-reduce:animate-none"
           >
             {label}
           </span>
         )}
       </span>
+      {/* Folded work must not hide what went wrong. */}
+      {sum.failed > 0 && (
+        <span className="shrink-0 text-destructive">{t("browser.surfaces.activityFailed", { count: sum.failed })}</span>
+      )}
+      <LineCounts added={sum.delta[0]} removed={sum.delta[1]} />
       <HugeiconsIcon
         icon={ChevronDownStandardIcon}
         data-slot="tool-group-trigger-chevron"
@@ -242,7 +269,8 @@ function ToolGroupContent({
           "mt-2 flex flex-col gap-2",
           "group-data-[variant=outline]/tool-group-root:mt-3 group-data-[variant=outline]/tool-group-root:border-t group-data-[variant=outline]/tool-group-root:px-4 group-data-[variant=outline]/tool-group-root:pt-3",
           "group-data-[variant=muted]/tool-group-root:mt-3 group-data-[variant=muted]/tool-group-root:border-t group-data-[variant=muted]/tool-group-root:px-4 group-data-[variant=muted]/tool-group-root:pt-3",
-          "group-data-[variant=ghost]/tool-group-root:mt-3 group-data-[variant=ghost]/tool-group-root:gap-3",
+          // The line on the left says where the opened run ends.
+          "group-data-[variant=ghost]/tool-group-root:mt-3 group-data-[variant=ghost]/tool-group-root:ml-2 group-data-[variant=ghost]/tool-group-root:gap-3 group-data-[variant=ghost]/tool-group-root:border-l group-data-[variant=ghost]/tool-group-root:pl-3",
         )}
       >
         {children}
@@ -259,7 +287,9 @@ type ToolGroupComponent = FC<
   Content: typeof ToolGroupContent;
 };
 
-function sameStrings(a: readonly string[], b: readonly string[]): boolean {
+const NO_PICTURES: readonly ToolPicture[] = [];
+
+function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
   return (
     a.length === b.length && a.every((value, index) => value === b[index])
   );
@@ -273,6 +303,22 @@ const ToolGroupImpl: FC<
     (message) =>
       message.parts.slice(startIndex, endIndex + 1).some(holdsOwnOutput),
     [startIndex, endIndex],
+  );
+  // Pictures alone can stand under the folded line; everything else that lives in its card can't.
+  const cannotFold = useMessageMemo(
+    (message) =>
+      message.parts.slice(startIndex, endIndex + 1).some((part) => holdsOwnOutput(part) && !onlyPictures(part)),
+    [startIndex, endIndex],
+  );
+  const pictures = useMessageMemo(
+    (message) => {
+      const seen = message.parts.slice(startIndex, endIndex + 1).filter((part) => part.type === "tool-call" && carriesImages(part.result));
+      return seen.length === 0
+        ? NO_PICTURES
+        : seen.flatMap((part) => (part as { result: { images: ToolPicture[] } }).result.images);
+    },
+    [startIndex, endIndex],
+    sameItems,
   );
   // Force the group open while any call awaits confirmation, so the prompt is never hidden.
   const toolConfirmations = useChatRuntimeStore((s) => s.toolConfirmations);
@@ -314,7 +360,12 @@ const ToolGroupImpl: FC<
           part.type === "tool-call" ? [part.toolCallId] : [],
         ),
     [startIndex, endIndex],
-    sameStrings,
+    sameItems,
+  );
+  const steps = useMessageMemo(
+    (message) => runActivity(message, startIndex, endIndex, message.status?.type === "running"),
+    [startIndex, endIndex],
+    sameItems,
   );
   // Either scope: a first turn writes under the unresolved scope for its whole life.
   const liveKeys = useMemo(
@@ -370,15 +421,19 @@ const ToolGroupImpl: FC<
 
   // Render these directly so their persistent content never hides in a collapsed group.
   const group =
-    toolCount <= 1 || containsUngroupedTool ? (
+    toolCount <= 1 || cannotFold ? (
       <>{children}</>
     ) : (
       <ToolGroupRoot open={forceOpen ? true : undefined} defaultOpen={groupRunning}>
         <ToolGroupTrigger
-          count={toolCount}
+          steps={steps}
+          active={groupRunning}
           data-chat-part-start={startIndex}
           data-chat-part-end={endIndex}
         />
+        {pictures.length > 0 && (
+          <ToolPictures together={true} pictures={pictures} className="ml-5 mt-2 group-data-[state=open]/tool-group-root:hidden" />
+        )}
         <ToolGroupContent>{children}</ToolGroupContent>
       </ToolGroupRoot>
     );

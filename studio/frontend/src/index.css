@@ -11185,7 +11185,7 @@ html {
 	> :is(
 		[data-slot="earlier-steps"],
 		[data-slot="reasoning-root"],
-		[data-slot="tool-group-root"],
+		[data-slot="tool-group-root"]:not(:has([data-slot="tool-pictures"])),
 		[data-slot="tool-fallback-root"]:not(:has(img, video)),
 		[data-chat-text-part]
 	):has(~ [data-chat-text-part]) {

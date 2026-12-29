@@ -43,13 +43,11 @@ import {
   sandboxSessionIdFor,
 } from "@/components/assistant-ui/sandbox-files";
 import { SandboxFiles } from "@/components/assistant-ui/sandbox-files-view";
-import { openImageViewer } from "@/components/image-viewer";
-// eslint-disable-next-line no-restricted-imports -- not exported by the feature barrel
-import { withTypeExtension } from "@/features/browser/download-safety";
+import { ToolPictures } from "@/components/assistant-ui/tool-pictures";
+import { LineCounts } from "@/components/line-counts";
 import { useChatProjectScope } from "@/features/chat/chat-project-scope";
 // eslint-disable-next-line no-restricted-imports -- the feature barrel imports this component
 import { useToolAwaitingApproval } from "@/features/chat/tool-approval";
-import { urlToBlob } from "@/lib/native-files";
 import { stripAnsi, stringifyToolResult } from "@/lib/strip-ansi";
 import { cn } from "@/lib/utils";
 import {
@@ -64,7 +62,7 @@ import {
   describeComputerCall,
   plainComputerResult,
 } from "@/features/computer-use/summary";
-import { Edit03Icon, Alert02Icon, CancelCircleIcon, ComputerTerminal01Icon, Cursor02Icon } from "@hugeicons/core-free-icons";
+import { Edit03Icon, Alert02Icon, CancelCircleIcon, ComputerTerminal01Icon, Cursor02Icon, Image02Icon } from "@hugeicons/core-free-icons";
 import { LoaderIcon } from "lucide-react";
 import { InternetGlyph } from "@/lib/internet-icon";
 import { WrenchIcon } from "@/lib/wrench-icon";
@@ -194,8 +192,13 @@ function EditGlyph(props: { className?: string }) {
 function completeToolIcon(name: string): ElementType {
   if (name === COMPUTER_USE_TOOL) return ComputerGlyph;
   if (name === "edit_file") return EditGlyph;
+  if (name === "view_image") return PictureGlyph;
   if (name === READ_TERMINAL_TOOL) return TerminalGlyph;
   return name.startsWith("browser_") ? InternetGlyph : WrenchGlyph;
+}
+
+function PictureGlyph(props: { className?: string }) {
+  return <HugeiconsIcon icon={Image02Icon} strokeWidth={1.75} {...props} />;
 }
 
 function ComputerGlyph(props: { className?: string }) {
@@ -284,6 +287,8 @@ function ToolFallbackTrigger({
       : statusIconMap[statusType];
   // What has not run yet, or never will, is named without saying that it did.
   const held = notRun !== null || awaitingApproval;
+  // The step behind a folded run's "1 failed" is found at a glance.
+  const wentWrong = !held && inWords.said?.failed;
   const heldName = held ? unapprovedName || inWords.said?.subject : "";
   const displayName =
     heldName ||
@@ -323,12 +328,12 @@ function ToolFallbackTrigger({
       ) : ToolIcon ? (
         <ToolIcon
           data-slot="tool-fallback-trigger-icon"
-          className="aui-tool-fallback-trigger-icon size-4 shrink-0"
+          className={cn("aui-tool-fallback-trigger-icon size-4 shrink-0", wentWrong && "text-destructive")}
         />
       ) : (
         <StatusIcon
           data-slot="tool-fallback-trigger-icon"
-          className="aui-tool-fallback-trigger-icon size-4 shrink-0"
+          className={cn("aui-tool-fallback-trigger-icon size-4 shrink-0", wentWrong && "text-destructive")}
         />
       )}
       <span
@@ -371,6 +376,9 @@ function ToolFallbackTrigger({
           </span>
         )}
       </span>
+      {!label && !title && inWords.said?.delta ? (
+        <LineCounts added={inWords.said.delta[0]} removed={inWords.said.delta[1]} />
+      ) : null}
       <HugeiconsIcon
         icon={ChevronDownStandardIcon}
         data-slot="tool-fallback-trigger-chevron"
@@ -523,54 +531,6 @@ function ToolFallbackMcpSignIn({
   );
 }
 
-const toolImageSrc = (img: McpImageResult["images"][number]): string =>
-  `data:${img.mimeType};base64,${img.data}`;
-
-function ToolFallbackImages({
-  images,
-  className,
-}: {
-  images: McpImageResult["images"];
-  className?: string;
-}) {
-  const t = useT();
-  const open = (index: number) =>
-    openImageViewer(
-      images.map((img, i) => ({
-        key: String(i),
-        title: `Tool result ${i + 1}`,
-        fileName: withTypeExtension(`tool-result-${i + 1}`, img.mimeType, true),
-        load: () => urlToBlob(toolImageSrc(img)),
-      })),
-      index,
-    );
-  return (
-    // items-start: a stretched flex child is enlarged to the full chat width.
-    <div className={cn("flex flex-col items-start gap-2", className)}>
-      {images.map((img, i) => (
-        <button
-          key={i}
-          type="button"
-          aria-label={t("library.viewer.openImageNamed", { prompt: `Tool result ${i + 1}` })}
-          onClick={() => open(i)}
-          className={cn(
-            "max-w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            // An SVG without a pixel width collapses to nothing in a shrink-wrapped button.
-            /^image\/svg/i.test(img.mimeType) && "w-full",
-          )}
-        >
-          <img
-            src={toolImageSrc(img)}
-            alt={`Tool result ${i + 1}`}
-            loading="lazy"
-            className="block h-auto max-h-[min(70dvh,620px)] max-w-full rounded-lg border border-border"
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function ToolFallbackResult({
   result,
   className,
@@ -600,7 +560,7 @@ function ToolFallbackResult({
               {stripAnsi(imageResult.text)}
             </pre>
           )}
-          <ToolFallbackImages images={imageResult.images} className="mt-2" />
+          <ToolPictures pictures={imageResult.images} className="mt-2" />
         </>
       ) : (
         <pre className="aui-tool-fallback-result-content whitespace-pre-wrap text-xs">
@@ -748,7 +708,7 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
         />
         {!isCancelled && <ToolFallbackResult result={picture ? picture.text : shown} />}
       </ToolFallbackContent>
-      {picture && <ToolFallbackImages className="ml-5 mt-2" images={picture.images} />}
+      {picture && <ToolPictures className="ml-5 mt-2" pictures={picture.images} />}
       {/* Files stay outside even when the card is collapsed (#10425) */}
       {created && (
         <SandboxFiles

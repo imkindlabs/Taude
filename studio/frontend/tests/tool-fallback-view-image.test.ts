@@ -10,13 +10,9 @@ import { readSrc } from "./helpers/kit.ts";
 import { openingTag } from "./helpers/tsx-ast.ts";
 
 const PATH = "components/assistant-ui/tool-fallback.tsx";
-const source = ts.createSourceFile(
-  PATH,
-  readSrc(PATH),
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
-);
+const parse = (path: string) =>
+  ts.createSourceFile(path, readSrc(path), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const source = parse(PATH);
 
 function findDeclaration(name: string): ts.VariableDeclaration {
   let found: ts.VariableDeclaration | undefined;
@@ -45,7 +41,7 @@ test("the tool picture renders outside the collapsible pane", () => {
   const impl = findDeclaration("ToolFallbackImpl");
   const images: ts.Node[] = [];
   (function visit(node: ts.Node) {
-    if (openingTag(node)?.tagName.getText(source) === "ToolFallbackImages")
+    if (openingTag(node)?.tagName.getText(source) === "ToolPictures")
       images.push(node);
     ts.forEachChild(node, visit);
   })(impl);
@@ -70,9 +66,10 @@ test("the pane shows only the text of a picture that moved out", () => {
 
 // A stretched flex child is enlarged to the chat width, and with a height cap it is also distorted.
 test("a tool picture keeps its own size, capped, and opens in the image viewer", () => {
+  const source = parse("components/assistant-ui/tool-pictures.tsx");
   let images: ts.FunctionDeclaration | undefined;
   source.forEachChild((node) => {
-    if (ts.isFunctionDeclaration(node) && node.name?.text === "ToolFallbackImages")
+    if (ts.isFunctionDeclaration(node) && node.name?.text === "ToolPictures")
       images = node;
   });
   assert.ok(images);
@@ -84,24 +81,29 @@ test("a tool picture keeps its own size, capped, and opens in the image viewer",
       if (!ts.isJsxAttribute(attr)) continue;
       const name = attr.name.getText(source);
       const value = attr.initializer?.getText(source) ?? "";
-      if (name === "className") classes.set(tag!.tagName.getText(source), value);
-      if (name === "onClick") onClick = value;
+      const of = tag!.tagName.getText(source);
+      // The first button is a picture; the one after it opens the pictures that had no room.
+      if (name === "className" && !classes.has(of)) classes.set(of, value);
+      if (name === "onClick") onClick ||= value;
     }
     ts.forEachChild(node, visit);
   })(images);
   assert.match(classes.get("div") ?? "", /\bitems-start\b/);
   assert.match(classes.get("button") ?? "", /\bmax-w-full\b/);
-  assert.match(classes.get("button") ?? "", /svg\/i\.test\(img\.mimeType\) && "w-full"/);
+  assert.match(classes.get("button") ?? "", /svg\/i\.test\(picture\.mimeType\) && "w-full"/);
   assert.match(
     classes.get("img") ?? "",
-    /\bh-auto\b.*max-h-\[min\(70dvh,620px\)\].*\bmax-w-full\b/,
+    /\bh-auto max-h-\[min\(70dvh,620px\)\] max-w-full\b/,
   );
   assert.equal(onClick, "{() => open(i)}");
   assert.match(images.getText(source), /openImageViewer\(/);
 });
 
 test("a downloaded tool picture is named for its real type, never one the server made up", () => {
-  assert.match(source.text, /fileName: withTypeExtension\(`tool-result-\$\{i \+ 1\}`, img\.mimeType, true\)/);
+  assert.match(
+    readSrc("components/assistant-ui/tool-pictures.tsx"),
+    /fileName: withTypeExtension\(`tool-result-\$\{i \+ 1\}`, picture\.mimeType, true\)/,
+  );
   // The types mcp_client.py labels image payloads with, plus the image/jpg some servers send.
   for (const [type, extension] of [
     ["image/png", "png"],

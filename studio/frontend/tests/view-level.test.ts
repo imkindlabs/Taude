@@ -35,7 +35,10 @@ test("Focus folds the work before the last thing said, and only when there is so
   const tool = (result = "ok") => ({ type: "tool-call", toolName: "terminal", args: { command: "ls" }, result });
   const thought = { type: "reasoning", text: "hm" };
   let id = 0;
-  const steps = (...content: { type: string; text?: unknown }[]) => stepsBeforeAnswer({ id: `m${id++}`, content });
+  const steps = (...content: { type: string; text?: unknown }[]) => {
+    const found = stepsBeforeAnswer({ id: `m${id++}`, content });
+    return found && { steps: found.steps.length, failed: found.steps.filter((step) => step.state === "failed").length, answerAt: found.answerAt };
+  };
   assert.deepEqual(steps(thought, text("I look."), tool(), thought, tool(), text("Done.")), { steps: 2, failed: 0, answerAt: 5 });
   // What comes after the answer is not hidden, nor counted.
   assert.deepEqual(steps(tool(), text("Done."), tool()), { steps: 1, failed: 0, answerAt: 1 });

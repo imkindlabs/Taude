@@ -33,6 +33,10 @@ export function carriesImages(result: unknown): boolean {
   );
 }
 
+/** Holds nothing but pictures, and those can stand under the line of a folded run. */
+export const onlyPictures = (part: ToolPartLike): boolean =>
+  carriesImages(part.result) && !holdsOwnOutput({ ...part, result: "" });
+
 /** The call that shows the Connect GitHub button. */
 const offersToConnectGitHub = (part: ToolPartLike): boolean =>
   part.toolName === GITHUB_TOOL_NAME &&
