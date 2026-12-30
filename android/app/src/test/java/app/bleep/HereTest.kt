@@ -174,6 +174,20 @@ class HereTest {
         assertTrue(Here.clear("橋はいつ開通しましたか"))
     }
 
+    @Test fun `a question about a picture is searched only with words from the picture`() {
+        val asked = ArrayList<String>()
+        looks = { words, _ -> asked += words; Looked(emptyList(), "", "DuckDuckGo") }
+        var words = "red bakery opening hours"
+        minds.say = { told -> flow { emit(Said.Words(if (told.last().text.endsWith("would not help.]")) words else "A bakery.")); emit(Said.End("stop")) } }
+        val here = here()
+        val picture = Attached("Picture.png", "image/png", data = Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3)))
+        here.done(soon { here.send(turn("What is written there?").copy(search = true, attachments = listOf(picture))) }.threadId)
+        assertEquals(1, minds.told.first().last().pictures.size)
+        words = ""
+        here.done(soon { here.send(turn("What is written there?").copy(search = true, attachments = listOf(picture))) }.threadId)
+        assertEquals(listOf("red bakery opening hours"), asked)
+    }
+
     @Test fun `no search when none would help, and an answer all the same when it fails`() {
         var tries = 0
         looks = { _, _ -> tries++; throw IOException("DuckDuckGo can't be reached right now.") }

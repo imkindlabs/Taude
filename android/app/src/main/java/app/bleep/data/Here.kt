@@ -388,8 +388,10 @@ class Here(
         private suspend fun wanted(mind: Mind, slow: Boolean): String? {
             val mine = chat.talk.value.messages.filter { it.mine }
             val question = mine.last().text
+            // What is asked about a picture means nothing without it.
+            val pictured = mine.last().parts.any { it.t == Part.IMAGE }
             // A phone would think about it for longer than the search takes, and a first question seldom needs that.
-            if (slow && mine.size == 1 && clear(question)) return queryOf("", question)
+            if (slow && mine.size == 1 && !pictured && clear(question)) return queryOf("", question)
             val said = StringBuilder()
             var since = 0L
             val least = if ("off" in mind.efforts) "off" else mind.efforts.firstOrNull()
@@ -411,7 +413,7 @@ class Here(
                 currentCoroutineContext().ensureActive()
             }
             // A short question later on seldom says what it is about.
-            return queryOf(said.toString(), if (mine.size > 1 && question.length < 40) "${mine[mine.lastIndex - 1].text.take(120)} $question" else question)
+            return queryOf(said.toString(), if (pictured) "" else if (mine.size > 1 && question.length < 40) "${mine[mine.lastIndex - 1].text.take(120)} $question" else question)
         }
 
         private fun take(said: Said) {
