@@ -17,6 +17,7 @@ import app.bleep.data.Store
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 
 /**
  * What this phone can do without any computer: run models that lie on it, and talk to others with a key of
@@ -95,14 +97,19 @@ class Phone(private val app: Application, store: Store, private val scope: Corou
     private fun mind(own: Own): Mind {
         val head = own.head
         val context = contextOf(own)
+        val detail = own.detail ?: Sight.QUICK
         return Mind(own.name, context.toLong(), Engine.efforts(head), "off".takeIf { head.thinks }, own.eyes != null) { words, effort ->
             flow {
-                val eyes = if (words.any { it.pictures.isNotEmpty() }) shelf.eyes(own) else null
+                val seen = words.any { it.pictures.isNotEmpty() }
+                val eyes = if (seen) shelf.eyes(own) else null
                 emit(Said.Wait(if (engine.busy) "turn" else "start"))
-                engine.use(Load(own.id, shelf.file(own), context, eyes), { emit(Said.Wait("start")) }) { wire ->
-                    emit(Said.Reading(0))
-                    wire.ask(words, How(own.id, extra = Engine.extra(head, effort))).collect { said ->
-                        emit(said)
+                engine.use(Load(own.id, shelf.file(own), context, eyes, detail), { emit(Said.Wait("start")) }) { wire ->
+                    val told = if (seen) withContext(Dispatchers.Default) { words.map { word -> Word(word.role, word.text, word.pictures.map { Sight.fit(it, detail) }) } } else words
+                    // The engine can't tell how far it is with a picture, and a number that stands still looks like a fault.
+                    val looking = if (words.last().pictures.isNotEmpty()) Said.Wait("look") else if (seen) Said.Wait("read") else null
+                    emit(looking ?: Said.Reading(0))
+                    wire.ask(told, How(own.id, extra = Engine.extra(head, effort, own.tps))).collect { said ->
+                        if (said !is Said.Reading || looking == null) emit(said)
                         // The first words of a model are slower than the rest, so a very short answer says little.
                         if (said is Said.End && said.tps != null && (said.made ?: 0) >= 24) shelf.update(own.id) { it.copy(tps = said.tps) }
                     }

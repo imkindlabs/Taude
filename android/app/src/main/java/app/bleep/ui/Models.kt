@@ -81,6 +81,7 @@ import app.bleep.phone.Order
 import app.bleep.phone.Own
 import app.bleep.phone.Pace
 import app.bleep.phone.Shelf
+import app.bleep.phone.Sight
 import app.bleep.phone.Size
 import java.io.IOException
 import java.time.LocalDate
@@ -622,7 +623,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
                 Several("How much of a chat it holds", able.map { it to count(it.toLong()) }, own.context ?: usual, "Counted in tokens, which are pieces of words. More takes more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
             }
             Group {
-                if (own.eyes != null) Line("Looks at pictures", icon = Icons.Images, detail = "Attach one with +")
+                if (own.eyes != null) Several("How it looks at pictures", listOf(Sight.QUICK to "Quickly", Sight.CLOSE to "Closely"), own.detail ?: Sight.QUICK, "Closely is for small print, and takes several times as long and more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
                 else eyes?.let { part ->
                     val coming = fetches.any { it.into == own.id }
                     Line("Let it look at pictures", icon = Icons.Images, detail = if (coming) "On its way" else "Downloads ${Shelf.gigabytes(part.bytes)} more", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })

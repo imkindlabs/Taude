@@ -37,6 +37,8 @@ data class Load(
     val context: Int,
     /** The part that looks at pictures. It takes memory of its own, so it is only there when a chat has some. */
     val eyes: File? = null,
+    /** How many tokens a picture may take. */
+    val detail: Int = Sight.QUICK,
 )
 
 /** What it does now. [ready] is false while it still starts. */
@@ -112,7 +114,8 @@ class Engine(
 
     private suspend fun ready(load: Load): Running {
         running?.let { engine ->
-            val fits = engine.load.model == load.model && engine.load.context == load.context && (load.eyes == null || engine.load.eyes == load.eyes)
+            val fits = engine.load.model == load.model && engine.load.context == load.context &&
+                (load.eyes == null || engine.load.eyes == load.eyes && engine.load.detail == load.detail)
             if (fits && engine.process.isAlive) return engine
             stop()
         }
@@ -137,7 +140,12 @@ class Engine(
         val command = buildList {
             add(program!!.path)
             add("-m"); add(load.model.path)
-            load.eyes?.let { add("--mmproj"); add(it.path) }
+            load.eyes?.let {
+                add("--mmproj"); add(it.path)
+                // Both ends, as a model whose own least is above the most would not start.
+                add("--image-min-tokens"); add("${Sight.LEAST}")
+                add("--image-max-tokens"); add("${load.detail}")
+            }
             add("--host"); add("127.0.0.1")
             add("--port"); add("$port")
             add("-c"); add("${load.context}")
@@ -271,21 +279,35 @@ class Engine(
         private const val RESTS_IN_FRONT_MS = 20 * 60_000L
         private const val RESTS_MS = 4 * 60_000L
 
-        /** What only this engine understands: how far it has read, and whether to think. */
-        fun extra(head: Gguf, effort: String?): JsonObject = buildJsonObject {
+        /** What only this engine understands: how far it has read, and whether to think and for how long. [tps] is how fast the model writes here. */
+        fun extra(head: Gguf, effort: String?, tps: Double? = null): JsonObject = buildJsonObject {
             put("return_progress", true)
-            if (head.thinks && effort != null) put("chat_template_kwargs", buildJsonObject {
+            if (!head.thinks || effort == null) return@buildJsonObject
+            put("chat_template_kwargs", buildJsonObject {
                 put("enable_thinking", effort != "off")
                 if (head.levels && effort != "off") put("reasoning_effort", effort)
             })
+            // Small models often go round in circles and never come to an end by themselves, with the whole processor at work.
+            put("thinking_budget_tokens", budget(effort, tps))
+            if (effort != "off") put("reasoning_budget_message", "\n\nI have thought about this long enough. I will answer now with what I have.\n")
         }
 
         /** The stops of the effort bar for a model on the phone. */
-        fun efforts(head: Gguf): List<String> = when {
-            !head.thinks -> emptyList()
-            head.levels -> listOf("off", "low", "medium", "high")
-            else -> listOf("off", "high")
+        fun efforts(head: Gguf): List<String> = if (head.thinks) listOf("off", "low", "medium", "high") else emptyList()
+
+        /** How long a model on the phone may think before it has to answer. It is a time, as that is what a person waits and what the battery pays. */
+        fun seconds(effort: String): Int = when (effort) {
+            "off" -> 0
+            "low" -> 15
+            "medium" -> 30
+            else -> 60
         }
+
+        /** The same in tokens. Until the model has answered once here nobody knows how fast it is. */
+        internal fun budget(effort: String, tps: Double?): Int =
+            if (effort == "off") 0 else ((tps ?: UNKNOWN_TPS) * seconds(effort)).toInt().coerceIn(32, 4096)
+
+        private const val UNKNOWN_TPS = 8.0
 
         /**
          * How many of the processor's cores to use. The small ones only make the big ones wait, and a phone whose

@@ -128,6 +128,7 @@ import app.bleep.data.settle
 import app.bleep.data.standsAt
 import app.bleep.data.stopped
 import app.bleep.nav.Place
+import app.bleep.phone.Engine
 import app.bleep.phone.Shelf
 import app.bleep.text.Markdown
 import java.io.File
@@ -874,6 +875,10 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 if (source === app.here && id != null) app.set { it.copy(efforts = it.efforts + (id to level)) } else app.set { it.copy(effort = level) }
                 if (open) app.act { app.sourceOf(place.id)?.change(place.id, buildJsonObject { put("effort", level) }) }
             }, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp))
+            if (choice.id?.startsWith(Here.PHONE) == true) Words(
+                choice.effort?.takeIf { it != "off" }?.let { "Thinks for about ${Engine.seconds(it)} seconds at most, which costs battery" } ?: "Answers right away, which saves battery",
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), Type.note, look.soft,
+            )
         }
     }
 }

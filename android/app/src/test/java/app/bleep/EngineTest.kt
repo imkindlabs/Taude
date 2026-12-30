@@ -9,6 +9,7 @@ import app.bleep.phone.Gguf
 import app.bleep.phone.How
 import app.bleep.phone.Load
 import app.bleep.phone.Said
+import app.bleep.phone.Sight
 import app.bleep.phone.Word
 import app.bleep.phone.freshNet
 import java.io.ByteArrayInputStream
@@ -106,8 +107,8 @@ class EngineTest {
 
     private val home get() = File(place.root, "engine")
     private fun engine() = Engine(File(place.root, "libbleep-engine.so").apply { writeText("x") }, setOf("llama", "qwen35"), home, freshNet(), scope, 4, { true }, launcher)
-    private fun load(name: String = "a", context: Int = 4096, eyes: Boolean = false) =
-        Load(name, File(place.root, "$name.gguf"), context, File(place.root, "eyes.gguf").takeIf { eyes })
+    private fun load(name: String = "a", context: Int = 4096, eyes: Boolean = false, detail: Int = Sight.QUICK) =
+        Load(name, File(place.root, "$name.gguf"), context, File(place.root, "eyes.gguf").takeIf { eyes }, detail)
     private val hello = listOf(Word(Word.USER, "Hello"))
     private suspend fun Engine.say(load: Load) = use(load) { it.ask(hello, How("m")).toList() }
 
@@ -140,6 +141,24 @@ class EngineTest {
         assertEquals(3, launcher.started.size)
         engine.say(load("b", context = 8192))
         assertEquals(4, launcher.started.size)
+    }
+
+    @Test fun `a picture never takes more than the phone can bear`() = runBlocking {
+        val engine = engine()
+        fun most() = launcher.started.last().command.let { it.getOrNull(it.indexOf("--image-max-tokens") + 1).takeIf { _ -> "--image-max-tokens" in it } }
+        engine.say(load(detail = Sight.CLOSE))
+        assertNull(most())
+        engine.say(load(eyes = true))
+        assertEquals("256", most())
+        engine.say(load(eyes = true, detail = Sight.CLOSE))
+        assertEquals("1024", most())
+        // How closely it looks says nothing about a chat without pictures.
+        engine.say(load())
+        assertEquals(3, launcher.started.size)
+        assertEquals(1034 to 775, Sight.size(2048, 1536, Sight.QUICK))
+        assertNull(Sight.size(800, 600, Sight.QUICK))
+        assertNull(Sight.size(2048, 1536, Sight.CLOSE))
+        assertEquals(1, Sight.size(100_000_000, 1, Sight.QUICK)!!.second)
     }
 
     @Test fun `two chats take turns`() = runBlocking {
@@ -211,8 +230,20 @@ class EngineTest {
 
     @Test fun `thinking is asked for the way the model knows`() {
         assertEquals("""{"return_progress":true}""", Engine.extra(Gguf(), "high").toString())
-        assertEquals("""{"return_progress":true,"chat_template_kwargs":{"enable_thinking":false}}""", Engine.extra(Gguf(thinks = true), "off").toString())
-        assertEquals("""{"return_progress":true,"chat_template_kwargs":{"enable_thinking":true,"reasoning_effort":"high"}}""", Engine.extra(Gguf(thinks = true, levels = true), "high").toString())
-        assertEquals(listOf("off", "high"), Engine.efforts(Gguf(thinks = true)))
+        // A model that thinks no matter what it is told is stopped at once.
+        assertEquals("""{"return_progress":true,"chat_template_kwargs":{"enable_thinking":false},"thinking_budget_tokens":0}""", Engine.extra(Gguf(thinks = true), "off").toString())
+        val high = Engine.extra(Gguf(thinks = true, levels = true), "high", 12.0)
+        assertEquals("""{"enable_thinking":true,"reasoning_effort":"high"}""", high["chat_template_kwargs"].toString())
+        assertEquals("720", high["thinking_budget_tokens"].toString())
+        assertTrue("reasoning_budget_message" in high)
+        assertTrue(Engine.efforts(Gguf()).isEmpty())
+        assertEquals(listOf("off", "low", "medium", "high"), Engine.efforts(Gguf(thinks = true)))
+    }
+
+    @Test fun `thinking ends after a time, on slow phones and on fast ones`() {
+        assertEquals(listOf(0, 180, 360, 720), Engine.efforts(Gguf(thinks = true)).map { Engine.budget(it, 12.0) })
+        assertEquals(480, Engine.budget("high", null))
+        assertEquals(32, Engine.budget("low", 1.0))
+        assertEquals(4096, Engine.budget("high", 500.0))
     }
 }

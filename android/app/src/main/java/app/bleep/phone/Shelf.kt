@@ -54,6 +54,8 @@ data class Own(
     val eyesSize: Long = 0,
     /** How long a chat may be, when somebody chose that. */
     val context: Int? = null,
+    /** How closely it looks at pictures, when somebody chose that: the tokens one may take. */
+    val detail: Int? = null,
     /** How fast it wrote when it was last used here, in tokens a second. */
     val tps: Double? = null,
     val at: Long = 0,
