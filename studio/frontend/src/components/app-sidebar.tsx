@@ -746,7 +746,6 @@ function NavItem({
   dataTour,
   className,
   spinner,
-  waiting,
   tooltip,
   tooltipAction,
   alwaysTooltip,
@@ -767,7 +766,6 @@ function NavItem({
   className?: string;
   spinner?: boolean;
   // Replaces the spinner with the approval mark; the text is read after the label.
-  waiting?: string;
   onIntent?: () => void;
   // Stable hook for UI smokes asserting a row spins rather than greys out.
   testId?: string;
@@ -809,7 +807,7 @@ function NavItem({
         isActive={active}
         data-tour={dataTour}
         data-testid={testId}
-        data-spinner={spinner && !waiting ? "true" : undefined}
+        data-spinner={spinner ? "true" : undefined}
         className="sidebar-nav-btn h-[calc(33px*var(--ui-space-scale,1))] rounded-md gap-[calc(8.5px*var(--ui-space-scale,1))] pl-3 pr-2.5 font-medium group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-[calc(28px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:my-[calc(2.5px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:mx-auto"
       >
         <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0 group-hover/menu-button:animate-icon-pop" />
@@ -818,27 +816,13 @@ function NavItem({
           <span className={cn(NAV_TAG, "group-data-[collapsible=icon]:hidden")}>{badge}</span>
         )}
         {trailing}
-        {waiting ? (
-          <>
-            <span className="sr-only"> {waiting}</span>
-            <ApprovalMark className="ml-auto mr-1.5 size-3.5 group-data-[collapsible=icon]:hidden" />
-          </>
-        ) : (
-          spinner && (
-            // mr-1.5 plus the row's pr-2.5 makes 16px, matching the chat row spinner column.
-            <Spinner className="ml-auto mr-1.5 size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-          )
+        {spinner && (
+          // mr-1.5 plus the row's pr-2.5 makes 16px, matching the chat row spinner column.
+          <Spinner className="ml-auto mr-1.5 size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
         )}
       </SidebarMenuButton>
-      {waiting ? (
-        <ApprovalMark
-          testId="nav-approval"
-          className="pointer-events-none absolute right-1 top-1 hidden size-2.5 group-data-[collapsible=icon]:block"
-        />
-      ) : (
-        spinner && (
-          <Spinner className="pointer-events-none absolute right-1 top-1 hidden size-2.5 text-muted-foreground group-data-[collapsible=icon]:block" />
-        )
+      {spinner && (
+        <Spinner className="pointer-events-none absolute right-1 top-1 hidden size-2.5 text-muted-foreground group-data-[collapsible=icon]:block" />
       )}
       {overlay}
     </div>
@@ -2242,9 +2226,15 @@ export function AppSidebar() {
     const openIds = new Set(open ? getSidebarItemThreadIds(open) : [activeThreadId]);
     return new Set([...approvalWaitingThreadIds].filter((id) => !openIds.has(id)));
   }, [approvalWaitingThreadIds, activeThreadId, allChatItems]);
-  const anyChatWaiting = useMemo(
-    () => [...approvalWaitingElsewhere].some((id) => runningByThreadId[id]),
-    [approvalWaitingElsewhere, runningByThreadId],
+  // This side's list marks its own rows; what the other side holds can't be seen from here.
+  const waitingOnOtherSide = useMemo(
+    () =>
+      allChatItems.find(
+        (item) =>
+          !onThisSide(item.projectId) &&
+          getSidebarItemThreadIds(item).some((id) => approvalWaitingElsewhere.has(id) && runningByThreadId[id]),
+      ),
+    [allChatItems, onThisSide, approvalWaitingElsewhere, runningByThreadId],
   );
   // A chat started from a section header joins it once its first send gives it an id; leaving that
   // chat first drops the mark, so no later chat is filed by mistake. Turning it into a compare chat
@@ -6787,7 +6777,12 @@ export function AppSidebar() {
           usesDesktopTitlebar ? "pt-[calc(10px*var(--ui-space-scale,1))]" : "pt-[calc(4px*var(--ui-space-scale,1))]",
         )}
       >
-        <WorkspaceModeSwitch mode={workspaceMode} onChange={switchWorkspace} disabled={chatDisabled} />
+        <WorkspaceModeSwitch
+          mode={workspaceMode}
+          onChange={(next) => (waitingOnOtherSide ? openChatItem(waitingOnOtherSide) : switchWorkspace(next))}
+          waiting={waitingOnOtherSide !== undefined}
+          disabled={chatDisabled}
+        />
       </div>
       {isOwner && <NewsCard />}
       <SidebarGroup
@@ -6810,12 +6805,6 @@ export function AppSidebar() {
                 />
               }
               onIntent={prefetchChatPage}
-              // On every route: the waiting row can be folded away, behind Show more, or scrolled off.
-              waiting={
-                anyChatWaiting
-                  ? t("shell.navigation.chatAwaitingApproval")
-                  : undefined
-              }
               // An action, not a destination, so it never marks itself active: the active pill is the
               // hover pill, and on a blank new chat it left the row looking permanently hovered.
               active={false}

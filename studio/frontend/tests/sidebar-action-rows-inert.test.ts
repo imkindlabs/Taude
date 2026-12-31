@@ -52,7 +52,7 @@ test("the top of the sidebar is only the icon row, with the Chat and Code switch
   const [header, below] = rest.split("</SidebarHeader>");
   assert.doesNotMatch(header, /circle-logo|shell\.beta|BRAND_WORDMARK/);
   assert.match(header, /\(isMobile \|\| !usesDesktopTitlebar\) && \(\s*<DesktopTitlebarNavigation/);
-  assert.match(below.trimStart(), /^<div\n[\s\S]{0,300}<WorkspaceModeSwitch mode=\{workspaceMode\}/);
+  assert.match(below.trimStart(), /^<div\n[\s\S]{0,300}<WorkspaceModeSwitch\s+mode=\{workspaceMode\}/);
 });
 
 test("New chat sits 11px below desktop branding and 5px below web branding", async () => {

@@ -4,6 +4,7 @@
 import { CodeIcon, Message01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement } from "react";
+import { ApprovalMark } from "@/features/chat/components/approval-mark";
 import type { WorkspaceMode } from "@/features/chat/stores/workspace-mode-store";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -17,11 +18,14 @@ const SIDES = [
 export function WorkspaceModeSwitch({
   mode,
   onChange,
+  waiting = false,
   disabled = false,
   className,
 }: {
   mode: WorkspaceMode;
   onChange: (mode: WorkspaceMode) => void;
+  /** A chat on the other side waits for an answer. */
+  waiting?: boolean;
   disabled?: boolean;
   className?: string;
 }): ReactElement {
@@ -65,6 +69,15 @@ export function WorkspaceModeSwitch({
           >
             <HugeiconsIcon icon={side.icon} strokeWidth={1.9} className="size-[calc(15px*var(--ui-space-scale,1))] shrink-0" />
             <span className="truncate group-data-[collapsible=icon]:sr-only">{t(side.label)}</span>
+            {waiting && !active ? (
+              <>
+                <span className="sr-only"> {t("shell.navigation.chatAwaitingApproval")}</span>
+                <ApprovalMark
+                  testId="side-approval"
+                  className="size-3.5 group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:right-0.5 group-data-[collapsible=icon]:top-0.5 group-data-[collapsible=icon]:size-2.5"
+                />
+              </>
+            ) : null}
           </button>
         );
       })}

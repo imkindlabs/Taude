@@ -244,28 +244,18 @@ test("a waiting or unread row says so in its button's name, and a waiting one is
   );
 });
 
-test("the New Chat item shows the mark instead of its spinner while a chat waits", () => {
+test("a chat that waits on the other side is marked on that side's tab, which leads straight to it", () => {
   const sidebar = readSrc("components/app-sidebar.tsx");
   assert.match(
     sidebar,
-    /const anyChatWaiting = useMemo\(\s*\(\) => \[\.\.\.approvalWaitingElsewhere\]\.some\(\(id\) => runningByThreadId\[id\]\),/,
+    /!onThisSide\(item\.projectId\) &&\s*getSidebarItemThreadIds\(item\)\.some\(\(id\) => approvalWaitingElsewhere\.has\(id\) && runningByThreadId\[id\]\)/,
   );
-  // On every route, since the waiting chat's own row may not be on screen.
-  assert.match(
-    sidebar,
-    /waiting=\{\s*anyChatWaiting\s*\? t\("shell\.navigation\.chatAwaitingApproval"\)\s*: undefined\s*\}/,
-  );
+  assert.match(sidebar, /onChange=\{\(next\) => \(waitingOnOtherSide \? openChatItem\(waitingOnOtherSide\) : switchWorkspace\(next\)\)\}/);
+  assert.match(readSrc("components/workspace-mode-switch.tsx"), /\{waiting && !active \? \([\s\S]*?<ApprovalMark/);
+  // New chat starts something else, so it never carries the mark.
   const navItem = /function NavItem\([\s\S]*?\n\}\n/.exec(sidebar)?.[0] ?? "";
   assert.ok(navItem, "NavItem not found");
-  assert.match(navItem, /data-spinner=\{spinner && !waiting \? "true" : undefined\}/);
-  assert.match(
-    navItem,
-    /\{waiting \? \(\s*<>\s*<span className="sr-only"> \{waiting\}<\/span>[\s\S]*?<ApprovalMark className="ml-auto mr-1\.5 size-3\.5 group-data-\[collapsible=icon\]:hidden" \/>\s*<\/>\s*\) : \(\s*spinner && \(/,
-  );
-  assert.match(
-    navItem,
-    /\{waiting \? \(\s*<ApprovalMark\s+testId="nav-approval"\s+className="pointer-events-none absolute right-1 top-1 hidden size-2\.5 group-data-\[collapsible=icon\]:block"\s+\/>\s*\) : \(\s*spinner && \(\s*<Spinner className="pointer-events-none absolute right-1 top-1/,
-  );
+  assert.doesNotMatch(navItem, /ApprovalMark|waiting/);
 });
 
 test("the open chat is left out of the waiting marks: its card is on screen", () => {
