@@ -262,7 +262,7 @@ function CommitBox({
             submit(false);
           }
         }}
-        className="field-sizing-content block max-h-40 min-h-12 w-full resize-none bg-transparent px-3 pt-2.5 text-ui-13 outline-none placeholder:text-muted-foreground"
+        className="field-sizing-content not-supports-[field-sizing:content]:h-24 block max-h-40 min-h-12 w-full resize-none bg-transparent px-3 pt-2.5 text-ui-13 outline-none placeholder:text-muted-foreground"
       />
       <div className="flex items-center gap-1.5 p-1.5">
         {hasModel ? (

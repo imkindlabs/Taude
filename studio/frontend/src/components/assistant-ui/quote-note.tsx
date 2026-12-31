@@ -109,7 +109,7 @@ export function QuoteNote({
           }}
           placeholder={listening ? t("chatComposer.quoteNote.listening") : t("chatComposer.quotes.commentPlaceholder")}
           aria-label={t("chatComposer.quotes.commentPlaceholder")}
-          className="max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-snug outline-none [field-sizing:content] placeholder:text-muted-foreground"
+          className="max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-snug outline-none [field-sizing:content] not-supports-[field-sizing:content]:h-14 placeholder:text-muted-foreground"
         />
         <button
           ref={micRef}
