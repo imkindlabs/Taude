@@ -72,6 +72,7 @@ export function startEffortStream(canvas: HTMLCanvasElement, still: boolean): Ef
   let last = 0;
   let frame = 0;
   let stopped = false;
+  let opened = false;
 
   const paint = (now: number) => {
     if (!ctx) return;
@@ -122,6 +123,13 @@ export function startEffortStream(canvas: HTMLCanvasElement, still: boolean): Ef
       edge = next.edge;
       if (next.on && !on) since = performance.now();
       on = next.on;
+      // Opened on the highest stop already: the stream has long arrived, so it is there in full at once.
+      if (on && !opened && !still) {
+        since -= IGNITE_MS;
+        heat = 1;
+        paint(performance.now());
+      }
+      opened = true;
       if (still) {
         heat = on ? 1 : 0;
         paint(performance.now());
