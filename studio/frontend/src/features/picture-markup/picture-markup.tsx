@@ -30,6 +30,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { formatBindingValueLabel } from "@/features/settings";
 import { type TranslationKey, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
@@ -46,6 +47,7 @@ import {
   nextNumber,
   type Point,
   redo,
+  spareCanvas,
   straightened,
   textSize,
   THICKNESS,
@@ -95,7 +97,7 @@ function BarButton({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: string | null;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -151,6 +153,12 @@ export function PictureMarkup({
   const sample = useRef<ImageData | null>(null);
   const [level, setLevel] = useState<number>(THICKNESS[1]);
   const [draft, setDraft] = useState<Mark | null>(null);
+  // A quick hand moves and lets go before the next drawing, so the pointer reads the mark from here.
+  const live = useRef<Mark | null>(null);
+  const show = (mark: Mark | null) => {
+    live.current = mark;
+    setDraft(mark);
+  };
   const [typing, setTyping] = useState<Point | null>(null);
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -201,7 +209,7 @@ export function PictureMarkup({
   };
 
   const down = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (event.button !== 0 || draft || saving) return;
+    if (event.button !== 0 || live.current || saving) return;
     setLeaving(false);
     const at = pointAt(event);
     if (tool === "text") {
@@ -216,9 +224,10 @@ export function PictureMarkup({
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     const hiding = tool === "redact" ? { cover, seed: Math.floor(Math.random() * 2 ** 31) } : {};
-    setDraft({ tool, color, width, points: [at], ...hiding });
+    show({ tool, color, width, points: [at], ...hiding });
   };
   const move = (event: PointerEvent<HTMLCanvasElement>) => {
+    const draft = live.current;
     if (!draft) return;
     const at = pointAt(event);
     const [from] = draft.points;
@@ -228,16 +237,16 @@ export function PictureMarkup({
         : [from, event.shiftKey && draft.tool !== "redact" ? straightened(draft.tool, from, at) : at];
     const picture = sample.current;
     if (!picture || !natural || (draft.cover !== "pixels" && draft.cover !== "blur")) {
-      setDraft({ ...draft, points });
+      show({ ...draft, points });
       return;
     }
     const small = picture.width / natural.width;
     const [a, b] = points.map(({ x, y }) => ({ x: x * small, y: y * small }));
-    setDraft({ ...draft, points, tones: tonesOf(picture, coveredBox(a, b)) });
+    show({ ...draft, points, tones: tonesOf(picture, coveredBox(a, b)) });
   };
   const up = () => {
-    if (draft) add(draft);
-    setDraft(null);
+    if (live.current) add(live.current);
+    show(null);
   };
 
   const save = async () => {
@@ -282,7 +291,7 @@ export function PictureMarkup({
         onEscapeKeyDown={(event) => {
           event.preventDefault();
           if (typing) setTyping(null);
-          else if (draft) setDraft(null);
+          else if (draft) show(null);
           else leave();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
@@ -304,7 +313,7 @@ export function PictureMarkup({
                   setNatural({ width: naturalWidth, height: naturalHeight });
                   const shrink = Math.min(1, SAMPLE / Math.max(naturalWidth, naturalHeight));
                   const [w, h] = [naturalWidth, naturalHeight].map((side) => Math.max(1, Math.round(side * shrink)));
-                  const ctx = new OffscreenCanvas(w, h).getContext("2d");
+                  const ctx = spareCanvas(w, h);
                   ctx?.drawImage(currentTarget, 0, 0, w, h);
                   sample.current = ctx?.getImageData(0, 0, w, h) ?? null;
                 }}
@@ -316,7 +325,7 @@ export function PictureMarkup({
               onPointerDown={down}
               onPointerMove={move}
               onPointerUp={up}
-              onPointerCancel={() => setDraft(null)}
+              onPointerCancel={() => show(null)}
               className="absolute inset-0 size-full cursor-crosshair touch-none"
             />
             {typing ? (
@@ -419,12 +428,12 @@ export function PictureMarkup({
                 </BarButton>
               ))}
               <Separator />
-              <BarButton label={t("browser.annotate.undo")} hint="Ctrl+Z" disabled={!history.past.length} onClick={() => setHistory(undo)}>
+              <BarButton label={t("browser.annotate.undo")} hint={formatBindingValueLabel("Mod+KeyZ")} disabled={!history.past.length} onClick={() => setHistory(undo)}>
                 <HugeiconsIcon icon={ArrowTurnBackwardIcon} strokeWidth={1.75} className="size-5" />
               </BarButton>
               <BarButton
                 label={t("pictureMarkup.redo")}
-                hint="Ctrl+Shift+Z"
+                hint={formatBindingValueLabel("Mod+Shift+KeyZ")}
                 disabled={!history.future.length}
                 onClick={() => setHistory(redo)}
               >

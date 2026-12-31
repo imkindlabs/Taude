@@ -146,6 +146,7 @@ export {
 export type { Palette, ResolvedTheme, Theme } from "./stores/theme-store";
 
 export {
+  formatBindingValueLabel,
   isMacPlatform,
   isModEnter,
   modEnterLabel,

@@ -161,6 +161,15 @@ export function coverCells(
   return { columns, rows, colors };
 }
 
+/** A canvas nobody sees. An OffscreenCanvas would do too, but the window of an older Mac has none. */
+export function spareCanvas(width: number, height: number): CanvasRenderingContext2D | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext("2d");
+}
+
 function drawCover(ctx: Pencil, { color, cover = "solid", tones, seed = 1 }: Mark, from: Point, to: Point): void {
   const box = coveredBox(from, to);
   // First in one solid colour: whatever comes on top, nothing shows through.
@@ -168,8 +177,7 @@ function drawCover(ctx: Pencil, { color, cover = "solid", tones, seed = 1 }: Mar
   ctx.fillRect(box.x, box.y, box.width, box.height);
   if (!tones || (cover !== "pixels" && cover !== "blur") || box.width < 1 || box.height < 1) return;
   const { columns, rows, colors } = coverCells(box, tones, seed);
-  const soft = cover === "blur" && typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(columns, rows) : null;
-  const small = soft?.getContext("2d");
+  const small = cover === "blur" ? spareCanvas(columns, rows) : null;
   const edge = (index: number, count: number, start: number, length: number) => start + Math.round((index * length) / count);
   colors.forEach((tone, index) => {
     const [column, row] = [index % columns, Math.floor(index / columns)];
@@ -182,10 +190,10 @@ function drawCover(ctx: Pencil, { color, cover = "solid", tones, seed = 1 }: Mar
     ctx.fillStyle = `rgb(${tone.join(" ")})`;
     ctx.fillRect(x, y, edge(column + 1, columns, box.x, box.width) - x, edge(row + 1, rows, box.y, box.height) - y);
   });
-  if (soft && small) {
+  if (small) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(soft, box.x, box.y, box.width, box.height);
+    ctx.drawImage(small.canvas, box.x, box.y, box.width, box.height);
   }
 }
 
