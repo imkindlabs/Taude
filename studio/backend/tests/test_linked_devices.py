@@ -535,6 +535,80 @@ def test_long_results_keep_their_end_and_pictures_become_links():
     assert len(shown["out"]) < 7_000
 
 
+def _png(wide, tall) -> str:
+    from io import BytesIO
+
+    from PIL import Image
+
+    out = BytesIO()
+    Image.effect_noise((wide, tall), 90).convert("RGB").save(out, "PNG")
+    return base64.b64encode(out.getvalue()).decode()
+
+
+def test_pictures_the_model_looked_at_are_links_and_no_text():
+    one, two = _png(900, 600), _png(40, 40)
+    fold = folding.RunFold()
+    # A small model gives two steps of one answer the same id.
+    for seq, (path, data) in enumerate((("shots/a.png", one), ("C:\\x\\b.png", two))):
+        fold.feed(_chunk(seq * 2 + 1, type = "tool_start", tool_name = "view_image", tool_call_id = "call_0",
+                         arguments = {"path": path}))
+        envelope = json.dumps([{"data": data, "mimeType": "image/png"}])
+        fold.feed(_chunk(seq * 2 + 2, type = "tool_end", tool_call_id = "call_0",
+                         result = f"Opened image.\n__MCP_IMAGES__:{envelope}"))
+    message = {"id": "a1", "threadId": "t1", "role": "assistant", "createdAt": 1, "content": fold.content()}
+    steps = view.message_view(message)["parts"]
+    assert [s["out"] for s in steps] == ["Opened image."] * 2
+    assert [p["title"] for s in steps for p in s["pictures"]] == ["a.png", "b.png"]
+    links = [p["src"] for s in steps for p in s["pictures"]]
+    assert all(access.may("watch", "GET", link) for link in links)
+    assert [view.find_picture(message, link.rsplit("/", 1)[1]) for link in links] == [
+        f"data:image/png;base64,{data}" for data in (one, two)
+    ]
+    # The model still sees them when the chat goes on, and one that can't see gets no data to read.
+    asked = {"id": "u1", "threadId": "t1", "role": "user", "createdAt": 0, "content": [{"type": "text", "text": "Look"}]}
+    saved = [asked, {**message, "parentId": "u1"}]
+    for sees in (True, False):
+        sent, _ = turns.messages_for_model(
+            {"id": "t1"}, None, saved, "a1", sees_pictures = sees, keep_thinking = False
+        )
+        got = [m["content"] for m in sent if m["role"] == "tool"]
+        assert [data in content for data, content in zip((one, two), got)] == [sees, sees]
+        assert all(content.startswith("Opened image.") for content in got)
+
+
+def test_a_picture_can_be_opened_while_the_answer_goes_on(monkeypatch):
+    big = _png(900, 600)
+    part = {"type": "tool-call", "toolCallId": "c", "toolName": "view_image", "args": {},
+            "result": {"text": "Opened image.", "images": [{"data": big, "mimeType": "image/png"}]}}
+    saved = {"id": "a1", "threadId": "t1", "role": "assistant", "createdAt": 1, "content": []}
+    grown = {**saved, "content": [part]}
+    monkeypatch.setattr(linked_routes, "_message", lambda *_: saved)
+    monkeypatch.setattr(folding, "with_folded", lambda messages: [grown])
+    [step] = view.message_view(grown)["parts"]
+    name = step["pictures"][0]["src"].rsplit("/", 1)[1]
+    whole = linked_routes.picture("t1", "a1", name, None, {"id": "d1"})
+    small = linked_routes.picture("t1", "a1", name, 480, {"id": "d1"})
+    assert (whole.body, whole.media_type) == (base64.b64decode(big), "image/png")
+    assert small.media_type == "image/webp" and len(small.body) < len(whole.body)
+    # Kept under the same name on the phone otherwise.
+    assert small.headers["etag"] != whole.headers["etag"]
+    with pytest.raises(linked_routes.HTTPException):
+        linked_routes.picture("t1", "a1", "0" * 24, None, {"id": "d1"})
+
+
+def test_a_row_of_pictures_travels_small():
+    from io import BytesIO
+
+    from PIL import Image
+
+    raw = base64.b64decode(_png(900, 600))
+    small = view.small_picture(raw, 480)
+    assert len(small) < len(raw) / 4
+    assert Image.open(BytesIO(small)).size == (480, 320)
+    assert view.small_picture(base64.b64decode(_png(40, 40)), 480) is None
+    assert view.small_picture(b"no picture", 480) is None
+
+
 def test_thinking_written_into_the_text_is_split_out():
     parts = folding.split_thinking([{"type": "text", "text": "<think>hm</think>Yes. <think>more"}])
     assert [(p["type"], p["text"]) for p in parts] == [
@@ -1288,7 +1362,7 @@ def test_only_a_person_denies_a_step(outcome, state):
         "type": "tool-call", "toolCallId": "c0", "toolName": "terminal", "args": {"command": "dir"},
         "result": "Not run.", "provenance": {"approval_outcome": outcome},
     }
-    assert view._tool(part, False, "t1")["state"] == state
+    assert view._tool(part, False, {"id": "a1", "threadId": "t1"})["state"] == state
 
 
 @pytest.mark.parametrize(
@@ -1308,7 +1382,7 @@ def test_a_failed_step_is_the_same_one_as_on_the_desktop(tool, result, state):
     from core.linked_devices import view
 
     part = {"type": "tool-call", "toolCallId": "c0", "toolName": tool, "args": {}, "result": result}
-    assert view._tool(part, False, "t1")["state"] == state
+    assert view._tool(part, False, {"id": "a1", "threadId": "t1"})["state"] == state
 
 
 def test_the_window_hears_which_chats_work_and_which_ask():

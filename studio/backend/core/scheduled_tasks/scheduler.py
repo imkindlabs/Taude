@@ -1193,6 +1193,9 @@ def _tool_result(name: str, result: str) -> Any:
         if ui is not None:
             shaped["ui"] = ui
         return shaped if len(shaped) > 1 else result
+    if mcp_images.is_image_tool(name):
+        text, images = mcp_images.split_images(result)
+        return {"text": text, "images": images} if images else result
     return result
 
 

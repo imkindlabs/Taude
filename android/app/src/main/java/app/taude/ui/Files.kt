@@ -207,7 +207,7 @@ fun wanted(item: LibraryItem) = Wanted(
 )
 
 /** As wide as the page although the list around it keeps [by] free on both sides: what moves sideways goes off at the edge of the screen. */
-private fun Modifier.toTheEdges(by: Dp) = layout { one, room ->
+fun Modifier.toTheEdges(by: Dp) = layout { one, room ->
     val more = by.roundToPx() * 2
     val placed = one.measure(room.copy(minWidth = room.maxWidth + more, maxWidth = room.maxWidth + more))
     layout(room.maxWidth, placed.height) { placed.place(-by.roundToPx(), 0) }

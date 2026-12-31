@@ -41,7 +41,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -377,6 +379,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     }
     is Bit.Steps -> StepsLine(app, place, bit)
     is Bit.Pictures -> PictureRow(app, bit.parts)
+    is Bit.Looked -> SmallPictures(app, bit.parts, 20.dp)
     is Bit.Files -> FilesMade(app, place, bit)
     is Bit.Made -> MadeCard(app, place, bit)
     is Bit.Choice -> ChoiceView(app, place, bit)
@@ -926,4 +929,14 @@ fun PictureRow(app: Hub, pictures: List<Picture>, end: Boolean = false) = Row(
     Modifier.padding(vertical = 6.dp).then(if (pictures.size > 1) Modifier.keepsDrag().horizontalScroll(rememberScrollState()) else Modifier), Arrangement.spacedBy(6.dp),
 ) {
     pictures.forEach { picture -> RemotePicture(app, picture.src, picture.title, Modifier.heightIn(max = if (pictures.size == 1) 320.dp else 160.dp).clip(Box14).clickable { app.stage.open { PictureSheet(app, it, pictures, pictures.indexOf(picture)) } }) }
+}
+
+/** Squares side by side that run out of both edges of the page, [edge] away on each side. */
+@Composable
+fun SmallPictures(app: Hub, pictures: List<Picture>, edge: androidx.compose.ui.unit.Dp) = LazyRow(
+    Modifier.padding(vertical = 6.dp).toTheEdges(edge).keepsDrag(), contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    itemsIndexed(pictures) { i, picture ->
+        RemotePicture(app, picture.small, picture.title, Modifier.size(96.dp).boxed(look.card, look.line, Box14).clickable(role = Role.Button) { app.stage.open { PictureSheet(app, it, pictures, i) } }, longest = 480, crop = true)
+    }
 }

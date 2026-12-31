@@ -376,6 +376,27 @@ def _pictures_of(message: dict) -> list[dict]:
     ]
 
 
+def _looked_at(messages: list[dict]) -> dict[str, list[str]]:
+    """The pictures the newest steps showed the model, by the step's id in a trace and as the model's server reads
+    them. A model may name two steps of one answer alike, so there can be several for an id, in their order."""
+    from core.inference.mcp_images import MAX_TOTAL_MODEL_IMAGES, SENTINEL, is_image_tool
+
+    left = MAX_TOTAL_MODEL_IMAGES
+    out: dict[str, list[str]] = {}
+    for message in sorted(messages, key = lambda m: m.get("createdAt") or 0, reverse = True):
+        content = message.get("content")
+        for part in reversed(content if isinstance(content, list) else []):
+            if not isinstance(part, dict) or not is_image_tool(str(part.get("toolName"))):
+                continue
+            result = part.get("result")
+            images = result.get("images") if isinstance(result, dict) else None
+            images = images if isinstance(images, list) and 0 < len(images) <= left else []
+            left -= len(images)
+            again = f"\n{SENTINEL}{json.dumps(images)}" if images else ""
+            out.setdefault(f"{message['id']}:{part.get('toolCallId')}", []).insert(0, again)
+    return out
+
+
 def messages_for_model(
     thread: dict, project: Optional[dict], saved: list[dict], head_id: str, *,
     sees_pictures: bool, keep_thinking: bool,
@@ -383,9 +404,9 @@ def messages_for_model(
     """This branch as the model reads it, and whether earlier tool calls are part of it."""
     from core.coding_traces.session_to_trace import session_to_trace
 
-    trace = session_to_trace(
-        {**thread, "settings": None}, with_folded(saved), project = None, head_id = head_id
-    )
+    folded = with_folded(saved)
+    trace = session_to_trace({**thread, "settings": None}, folded, project = None, head_id = head_id)
+    seen = _looked_at(folded) if sees_pictures else {}
     pictures = {m["id"]: _pictures_of(m) for m in saved if m.get("role") == "user"}
     notes = {m["id"]: rewind_note(m) for m in saved if m.get("role") == "user"}
     pictured = [m.id for m in trace.messages if m.role == "user" and pictures.get(m.id)]
@@ -403,6 +424,8 @@ def messages_for_model(
             entry["content"] = [*text, *pictures[message.id]]
         elif message.role == "tool":
             entry["tool_call_id"] = message.tool_call_id
+            if seen.get(message.id):
+                entry["content"] += seen[message.id].pop(0)
         elif message.role == "assistant":
             if message.tool_calls:
                 used_tools = True

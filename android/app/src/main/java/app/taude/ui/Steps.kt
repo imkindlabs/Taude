@@ -159,6 +159,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepView(app: Hub, pl
                 "web_search" -> Words(shown.arg("query").orEmpty(), style = Type.label)
                 else -> if (shown.args.isNotEmpty()) CodeBox(wishOf(part.name, shown.args, null).text, "")
             }
+            if (part.pictures.isNotEmpty()) SmallPictures(app, part.pictures, 16.dp)
             val out = shown.out?.trimEnd()
             val named = if (part.name == "terminal" || part.name == "python") "Output" else "Result"
             // A change that worked answers with the change, which stands above already.

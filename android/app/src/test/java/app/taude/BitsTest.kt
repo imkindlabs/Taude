@@ -66,4 +66,17 @@ class BitsTest {
         assertEquals(listOf<Long?>(25, null), rows.filterIsInstance<Bit.Files>().first().files.map { it.size })
         assertEquals(rows.size, rows.map { it.key }.toSet().size)
     }
+
+    @Test
+    fun `pictures the model looked at stand in one row, apart from those it made`() {
+        fun step(name: String, src: String) = Part(t = Part.TOOL, name = name, state = "done", pictures = listOf(Picture(src)))
+        val seen = "/api/linked/threads/t/messages/a/pictures/"
+        val parts = listOf(step("view_image", "${seen}1"), step("python", "/s/plot.png"), step("mcp__pages__shot", "${seen}2"), step("view_image", "${seen}3"))
+        val rows = Bits().of(Talk(null, listOf(Message("a", "assistant", parts = parts))), emptyList())
+        assertEquals(listOf("Steps", "Looked", "Pictures", "End"), rows.map { it::class.simpleName })
+        assertEquals(listOf("1", "2", "3"), rows.filterIsInstance<Bit.Looked>().single().parts.map { it.src.substringAfterLast('/') })
+        assertEquals("${seen}1?thumb=480", Picture("${seen}1").small)
+        assertEquals("/s/plot.png", Picture("/s/plot.png").small)
+        assertEquals(rows.size, rows.map { it.key }.toSet().size)
+    }
 }

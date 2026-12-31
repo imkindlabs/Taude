@@ -132,7 +132,10 @@ data class ThreadHead(
 
 @Immutable
 @Serializable
-data class Picture(val src: String, val title: String = "")
+data class Picture(val src: String, val title: String = "") {
+    /** The same for a row of small ones. Only what is kept in a chat comes in a small size too. */
+    val small get() = if (src.startsWith("/api/linked/threads/") && "?" !in src) "$src?thumb=480" else src
+}
 
 /** A file a step left on the computer. [src] is where it can be had from. */
 @Immutable

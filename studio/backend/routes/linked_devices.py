@@ -805,16 +805,24 @@ def whole_step(
 
 @device_router.get("/threads/{thread_id}/messages/{message_id}/pictures/{name}")
 def picture(
-    thread_id: str, message_id: str, name: str, device: dict = Depends(_this_device)
+    thread_id: str, message_id: str, name: str,
+    thumb: Annotated[Optional[int], Query(ge = 32, le = 1024)] = None,
+    device: dict = Depends(_this_device),
 ) -> Response:
-    data = view.find_picture(_message(thread_id, message_id, device), name)
+    from core.linked_devices.folding import with_folded
+
+    message = _message(thread_id, message_id, device)
+    # While an answer is still going on, what it looked at is only in its run.
+    data = view.find_picture(message, name) or view.find_picture(with_folded([message])[0], name)
     head, _, body = (data or "").partition(",")
     if not body or ";base64" not in head:
         raise HTTPException(status_code = 404, detail = {"code": "no_picture", "message": "It is gone."})
+    raw = base64.b64decode(body)
+    small = view.small_picture(raw, thumb) if thumb else None
     return Response(
-        base64.b64decode(body),
-        media_type = head[len("data:") :].split(";")[0],
-        headers = {"ETag": f'"{name}"'},
+        small or raw,
+        media_type = "image/webp" if small else head[len("data:") :].split(";")[0],
+        headers = {"ETag": f'"{name}{f"-{thumb}" if small else ""}"'},
     )
 
 

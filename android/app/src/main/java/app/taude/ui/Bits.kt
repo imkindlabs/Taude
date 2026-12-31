@@ -24,6 +24,8 @@ sealed interface Bit {
     data class Prose(override val key: String, val message: String, val block: Block, val growing: Boolean) : Bit
     data class Steps(override val key: String, val message: Message, val parts: List<Part>, val words: StepWords) : Bit
     data class Pictures(override val key: String, val parts: List<app.taude.data.Picture>) : Bit
+    /** What the model looked at itself: a row of small ones. */
+    data class Looked(override val key: String, val parts: List<app.taude.data.Picture>) : Bit
     data class Files(override val key: String, val files: List<app.taude.data.Left>) : Bit
     data class Made(override val key: String, val message: String, val part: Part) : Bit
     /** Questions asked together are one card with one answer. */
@@ -94,7 +96,9 @@ class Bits {
             if (shown.isNotEmpty() && (shown.any { it.t == Part.TOOL } || !message.running || shown.any { !it.open })) {
                 out += Bit.Steps("${message.id}-s$group", message, steps.toList(), stepWords(shown, message.info?.thought))
             }
-            val pictures = steps.flatMap { it.pictures }
+            val (looked, made) = steps.partition { looksAt(it.name) }
+            looked.flatMap { it.pictures }.let { if (it.isNotEmpty()) out += Bit.Looked("${message.id}-l$group", it) }
+            val pictures = made.flatMap { it.pictures }
             if (pictures.isNotEmpty()) out += Bit.Pictures("${message.id}-p$group", pictures)
             // A file that was written twice is there once, as it was left.
             val files = steps.flatMap { it.files }.associateBy { it.src }.values.toList()
@@ -148,6 +152,9 @@ class Bits {
     }
 }
 
+/** Steps whose pictures were for the model's eyes: pages, screens and files it opened. */
+fun looksAt(tool: String) = tool == "view_image" || tool == "browser_screenshot" || tool == "computer" || tool.startsWith("mcp__")
+
 /** "Ran 4 commands, changed 2 files": what a group of steps came to. What was denied or skipped never happened, and what waits for an answer has not yet. */
 fun stepWords(parts: List<Part>, thought: Double?): StepWords {
     val all = parts.filter { it.t == Part.TOOL }
@@ -160,7 +167,9 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         if (changed > 0) add("changed ${some(changed, "a file", "files")}")
         val searched = tools.count { it.name == "web_search" }
         if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
-        val looked = tools.count { it.name in setOf("view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
+        val seen = tools.count { it.name == "view_image" && it.state != "failed" }
+        if (seen > 0) add("looked at ${some(seen, "a picture", "pictures")}")
+        val looked = tools.count { it.name in setOf("search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
         if (looked > 0) add("looked up ${some(looked, "one thing", "things")}")
         tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, uses) -> add("used $name${if (uses.size > 1) " ${uses.size} times" else ""}") }
         val hub = tools.filter { it.name == "github" && it.state != "failed" && it.state != "stopped" }

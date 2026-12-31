@@ -61,7 +61,8 @@ def _result(result: Any) -> tuple[Optional[str], list[dict]]:
             for i in (result.get("webImages") or [])
             if isinstance(i, dict)
         ]
-        text = result.get("text")
+        # What a company's model drew comes with its data, which is no text to read.
+        text = str(result.get("prompt") or "") if "image_b64" in result else result.get("text")
         if isinstance(text, str):
             return text, [p for p in pictures if p["src"]]
     return json.dumps(result, ensure_ascii = False, default = str), []
@@ -130,12 +131,47 @@ def _made(part: dict, result: Any, thread_id: str) -> tuple[list[dict], list[dic
     return pictures[:_MOST_FILES], others[:_MOST_FILES]
 
 
-def _tool(part: dict, running: bool, thread_id: str) -> dict:
+_DRAWABLE = ("image/png", "image/jpeg", "image/webp", "image/gif")
+
+
+def _seen(part: dict) -> list[tuple[str, str]]:
+    """The pictures the model looked at in this step, each as (name, data URL). They are kept in the chat itself."""
+    result = part.get("result")
+    if not isinstance(result, dict):
+        return []
+    images = result.get("images")
+    if isinstance(result.get("image_b64"), str):
+        images = [{"data": result["image_b64"], "mimeType": result.get("image_mime") or "image/png"}]
+    out = []
+    for i, image in enumerate(images if isinstance(images, list) else []):
+        if not isinstance(image, dict) or image.get("mimeType") not in _DRAWABLE:
+            continue
+        data = image.get("data")
+        if not isinstance(data, str) or not data:
+            continue
+        # A growing answer is drawn many times a second, so megabytes are not read through each time.
+        middle = len(data) // 2
+        what = f"{part.get('toolCallId')}/{i}/{len(data)}/{data[middle : middle + 256]}"
+        out.append((hashlib.sha256(what.encode()).hexdigest()[:24], f"data:{image['mimeType']};base64,{data}"))
+    return out
+
+
+def _seen_links(part: dict, thread_id: str, message_id: str) -> list[dict]:
+    path = (part.get("args") or {}).get("path") if isinstance(part.get("args"), dict) else None
+    title = re.split(r"[\\/]", path)[-1] if isinstance(path, str) else ""
+    return [
+        {"src": f"/api/linked/threads/{thread_id}/messages/{message_id}/pictures/{name}", "title": title}
+        for name, _data in _seen(part)
+    ]
+
+
+def _tool(part: dict, running: bool, message: dict) -> dict:
+    thread_id = message["threadId"]
     args, cut_args = _args(part)
     result = _with_lists(str(part.get("toolName")), part.get("result"))
     text, pictures = _result(result)
     drawn, files = _made(part, result, thread_id)
-    pictures += drawn
+    pictures += [*drawn, *_seen_links(part, thread_id, message["id"])]
     provenance = part.get("provenance") if isinstance(part.get("provenance"), dict) else {}
     outcome = provenance.get("approval_outcome")
     view: dict = {
@@ -283,7 +319,7 @@ def _parts(message: dict, running: bool) -> list[dict]:
         elif kind == "reasoning" and str(part.get("text") or "").strip():
             out.append({"t": "think", "x": str(part["text"])[:TEXT_CHARS]})
         elif kind == "tool-call":
-            out.append(_tool(part, running, message["threadId"]))
+            out.append(_tool(part, running, message))
         elif kind == "image":
             view = _picture(part.get("image"), message["threadId"], message["id"])
             if view:
@@ -400,7 +436,32 @@ def find_picture(message: dict, name: str) -> Optional[str]:
             data = part.get("image") if isinstance(part, dict) else None
             if isinstance(data, str) and data.startswith("data:") and picture_name(data) == name:
                 return data
+            if isinstance(part, dict) and part.get("type") == "tool-call":
+                for its_name, data in _seen(part):
+                    if its_name == name:
+                        return data
     return None
+
+
+def small_picture(raw: bytes, longest: int) -> Optional[bytes]:
+    """The same picture small enough for a row of them on the road, or None when it is small already."""
+    import io
+
+    from core.inference.mcp_images import MAX_IMAGE_PIXELS
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(io.BytesIO(raw)) as image:
+            if max(image.size) <= longest or image.width * image.height > MAX_IMAGE_PIXELS:
+                return None
+            image.draft("RGB", (longest, longest))
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((longest, longest))
+            out = io.BytesIO()
+            image.convert("RGBA" if "A" in image.getbands() or image.mode == "P" else "RGB").save(out, "WEBP", quality = 82)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return None
+    return out.getvalue()
 
 
 def changes(before: dict, after: dict) -> list[dict]:
