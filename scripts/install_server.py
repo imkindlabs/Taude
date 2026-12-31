@@ -32,10 +32,16 @@ if not state["ok"] or damaged:
 """
 
 
+def usual_home(user: Path) -> Path:
+    """Where the app looks. A copy from before its name changed stays where it is."""
+    home, former = user / ".taude" / "studio", user / ".bleep" / "studio"
+    return former if former.exists() and not home.exists() else home
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description = __doc__.splitlines()[0])
     # The app reads the same setting, for a copy that lives beside the usual one.
-    usual = Path(os.environ.get("TAUDE_HOME") or Path.home() / ".taude" / "studio")
+    usual = Path(os.environ.get("TAUDE_HOME") or usual_home(Path.home()))
     parser.add_argument("--home", type = Path, default = usual, help = "the app's data folder")
     home = parser.parse_args().home.expanduser().resolve()
 
