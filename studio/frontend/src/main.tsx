@@ -56,6 +56,7 @@ import { setHubSessionRefresh } from "./lib/hf-endpoint";
 import { watchInputModality } from "./lib/input-modality";
 import { watchMacStrayKeyText } from "./lib/mac-stray-key-text";
 import { watchModalPointerLock } from "./lib/modal-pointer-lock";
+import { watchIcons } from "./lib/moving-icons";
 import { watchOverlayScrollbarGutter } from "./lib/overlay-scrollbar";
 import { pinPointerListenerRegions } from "./lib/pointer-listener-pin";
 import { watchSpellCheck } from "./lib/spellcheck";
@@ -153,6 +154,7 @@ watchMessageRowContainmentOverride();
 
 watchOverlayScrollbarGutter(window);
 watchInputModality(window);
+watchIcons();
 // Before any panel group mounts: their document pointer listeners then never change WebKit's page-wide set.
 pinPointerListenerRegions(document);
 watchClosingDialogFocus(document);

@@ -810,7 +810,7 @@ function NavItem({
         data-spinner={spinner ? "true" : undefined}
         className="sidebar-nav-btn h-[calc(33px*var(--ui-space-scale,1))] rounded-md gap-[calc(8.5px*var(--ui-space-scale,1))] pl-3 pr-2.5 font-medium group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-[calc(28px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:my-[calc(2.5px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:mx-auto"
       >
-        <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0 group-hover/menu-button:animate-icon-pop" />
+        <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0" />
         <span className="text-ui-14p5 leading-ui-19 tracking-nav">{label}</span>
         {badge && (
           <span className={cn(NAV_TAG, "group-data-[collapsible=icon]:hidden")}>{badge}</span>
@@ -6946,7 +6946,8 @@ export function AppSidebar() {
                   </NavItem>
                 );
               })}
-              {/* Unpinned destinations, behind one row. It stays with none left: it holds "Edit sidebar". */}
+              {/* Unpinned destinations, behind one row. */}
+              {/* It stays with none left: it holds "Edit sidebar". */}
               <SidebarMenuItem>
                 <DropdownMenu
                   open={moreOpen}
@@ -6983,7 +6984,7 @@ export function AppSidebar() {
                                 : MORE_DOTS_ICON
                             }
                             strokeWidth={1.75}
-                            className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0 group-hover/menu-button:animate-icon-pop"
+                            className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0"
                           />
                           <span className="text-ui-14p5 leading-ui-19 tracking-nav">
                             {t("shell.navigation.more")}
