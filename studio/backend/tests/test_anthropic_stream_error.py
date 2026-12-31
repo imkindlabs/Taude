@@ -55,6 +55,8 @@ def _error(error_type, message):
 
 def _stream_lines(monkeypatch, events):
     def handler(request: httpx.Request) -> httpx.Response:
+        # Compressed, the whole answer could arrive in one lump.
+        assert request.headers["accept-encoding"] == "identity"
         return httpx.Response(
             200,
             content = _anthropic_sse([_MESSAGE_START, *events]),

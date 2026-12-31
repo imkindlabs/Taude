@@ -37,6 +37,8 @@ _OVERLOADED_SHOWN = {
 
 def _stream_lines(monkeypatch, body, **kwargs):
     def handler(request: httpx.Request) -> httpx.Response:
+        # Compressed, the whole answer could arrive in one lump.
+        assert request.headers["accept-encoding"] == "identity"
         return httpx.Response(
             200,
             content = body.encode("utf-8"),

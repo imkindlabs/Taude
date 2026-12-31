@@ -2297,9 +2297,12 @@ class ExternalProviderClient:
             headers.update(custom)
         return headers
 
-    def _chat_headers(self, thread_id: Optional[str]) -> dict[str, str]:
+    def _stream_headers(self) -> dict[str, str]:
         # A compressed stream may be passed on in lumps, and then the whole answer appears at once.
-        headers = {"Accept-Encoding": "identity", **self._auth_headers()}
+        return {"Accept-Encoding": "identity", **self._auth_headers()}
+
+    def _chat_headers(self, thread_id: Optional[str]) -> dict[str, str]:
+        headers = self._stream_headers()
         base = urlparse(self.base_url)
         if (
             base.scheme == "https"
@@ -4022,7 +4025,7 @@ class ExternalProviderClient:
 
         logger.info("Proxying Anthropic Messages API to %s (model=%s)", url, model)
 
-        request_headers = self._auth_headers()
+        request_headers = self._stream_headers()
         # preserve registry beta flags when adding request-specific flags.
         existing_beta = request_headers.get("anthropic-beta", "").strip()
         beta_parts = (
@@ -5869,7 +5872,7 @@ class ExternalProviderClient:
                     url,
                     body,
                     model_lc,
-                    headers = self._auth_headers(),
+                    headers = self._stream_headers(),
                     timeout = bounds.timeout,
                 )
             ) as response:
