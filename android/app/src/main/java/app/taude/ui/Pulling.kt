@@ -118,7 +118,7 @@ fun PullScene(pull: Pull, computer: String) {
         verticalAlignment = Alignment.Bottom,
     ) {
         Mascot(
-            when (now) { Pull.Now.FREE, Pull.Now.ASKING -> "work"; Pull.Now.HERE -> "done"; Pull.Now.AWAY -> "error" },
+            when (now) { Pull.Now.FREE, Pull.Now.ASKING -> "work"; Pull.Now.HERE -> "done"; Pull.Now.AWAY -> "oops" },
             SCENE,
         )
         SmallComputer({ pull.built(room) }, now, Modifier.padding(start = 6.dp))
@@ -168,10 +168,10 @@ private val CROSS = (0..4).flatMap { listOf(5 + it to 2 + it, 9 - it to 2 + it) 
 @Composable
 private fun SmallComputer(built: () -> Float, now: Pull.Now, modifier: Modifier) {
     Canvas(modifier.size(SCENE).clearAndSetSemantics {}) {
-        // The same blocks as his own, and on the same ground.
-        val block = floor(SCENE.toPx() / 17).coerceAtLeast(1f)
+        // Each block is two of his across, and it stands on the same ground.
+        val block = 2 * floor(SCENE.toPx() / 34).coerceAtLeast(1f)
         val left = 0f
-        val top = floor(size.height - (DOWN + 0.5f) * block)
+        val top = floor(size.height) - DOWN * block
         fun DrawScope.put(x: Int, y: Int, color: Color) = drawRect(color, Offset(left + x * block, top + y * block), Size(block, block))
         val many = (built() * PARTS.size).toInt()
         for (i in 0 until many) {

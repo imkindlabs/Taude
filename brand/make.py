@@ -283,7 +283,7 @@ def phone() -> None:
     drawing("icon_plain", 108, 108, 0.82, plain)
     drawing("sign", 24, 24, 0.38, plain)
     under = f'    <group android:translateX="51.2" android:translateY="51.2" android:scaleX="0.0875" android:scaleY="0.0875">\n        <path android:fillColor="{NIGHT}" android:pathData="{TILE}" />\n    </group>\n'
-    drawing("face", 192, 192, 1.06, whole, under)
+    drawing("face", 288, 192, 1.06, whole, under)
 
 
 if __name__ == "__main__":

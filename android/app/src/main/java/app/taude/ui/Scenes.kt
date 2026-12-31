@@ -181,7 +181,7 @@ fun FilesScene() = Box(Modifier.size(320.dp, 128.dp).clearAndSetSemantics {}, Al
             },
         ) { paper(kind, colors) }
     }
-    Mascot("search", 85.dp, restAfterMs = 36_000)
+    Mascot("idle", 85.dp, restAfterMs = 36_000)
 }
 
 private enum class Paper { PICTURE, TABLE, WRITING, CODE, CHART, SOUND }
@@ -343,7 +343,7 @@ fun WindowScene(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().hei
     val colors = look
     val frame = RoundedCornerShape(topStart = 14.dp)
     // It sits on the window and is glad when it works.
-    Mascot(if (on) "done" else "idle", 51.dp, Modifier.align(Alignment.TopEnd).padding(end = 34.dp).offset(y = 1.dp), after = if (on) "idle" else null)
+    Mascot(if (on) "done" else "idle", 51.dp, Modifier.align(Alignment.TopEnd).padding(end = 34.dp).offset(y = (-3).dp), after = if (on) "idle" else null)
     Row(Modifier.fillMaxSize().padding(top = 48.dp, start = 20.dp).clip(frame).background(colors.card).border(1.dp, colors.line, frame)) {
         Column(Modifier.width(122.dp).fillMaxHeight().background(colors.ground.copy(alpha = if (colors.dark) 0.45f else 0.5f)).padding(8.dp)) {
             Row(Modifier.padding(start = 6.dp, top = 4.dp, bottom = 10.dp), Arrangement.spacedBy(5.dp)) {

@@ -168,7 +168,7 @@ fun SitesSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Websites"
     val home = homeNow()
     val all = sitesNow(app, everyMs = 3_000)
     when {
-        all == null -> Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) { Mascot("load", 40.dp) }
+        all == null -> Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) { Mascot("fly", 40.dp) }
         all.isEmpty() -> Empty(Icons.Globe, "No website is running", "When a chat starts one on ${app.worker()}, or you do in a project's folder, you can open it here and try it out.", Modifier.padding(vertical = 40.dp))
         else -> LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Those of this chat first.
@@ -262,7 +262,7 @@ private fun SitePage(app: Hub, layer: Layer, remote: Remote, chat: Place?, first
             when {
                 site.gone -> SiteGone(app, chat, page, known, ::again)
                 !site.seen -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Mascot("load", 44.dp)
+                    Mascot("fly", 44.dp)
                     Words("Opening", Modifier.padding(top = 12.dp), Type.small, look.soft)
                 }
             }

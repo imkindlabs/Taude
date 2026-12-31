@@ -567,10 +567,8 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
     // The first of the words while there is nothing more exact to say.
     val turn = remember { BUSY.indices.random() - System.currentTimeMillis() / BUSY_FOR }
     val pose = when {
-        step?.t == Part.TOOL -> poseFor(step.name)
-        step?.t == Part.THINK -> "think"
-        bit.writing -> "talk"
-        else -> "work"
+        step?.t == Part.TOOL || bit.writing -> "work"
+        else -> "think"
     }
     val words = when {
         step?.t == Part.TOOL -> stepTitle(step)
@@ -587,7 +585,7 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         else -> BUSY[(turn + now / BUSY_FOR).mod(BUSY.size)]
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Mascot(pose, 28.dp, Modifier.padding(end = 10.dp), perSecond = if (bit.writing) 4 else 8, restAfterMs = 60_000)
+        Mascot(pose, 28.dp, Modifier.padding(end = 10.dp), perSecond = 12, restAfterMs = 60_000)
         AnimatedContent(words, Modifier.weight(1f, fill = false), transitionSpec = { (fadeIn(tween(140, 80)) togetherWith fadeOut(tween(80))).using(SizeTransform(clip = false)) }, label = "now") {
             Words(it, Modifier.glint(), Type.small, look.soft, 1)
         }
@@ -702,7 +700,7 @@ private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom
 /** While the computer can't be reached nobody here knows how far it is. It goes on without the phone. */
 @Composable
 private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-    Mascot("load", 28.dp, Modifier.padding(end = 10.dp), restAfterMs = 60_000)
+    Mascot("sleep", 28.dp, Modifier.padding(end = 10.dp), perSecond = 12, restAfterMs = 60_000)
     Words("No connection. The rest shows up once it's back.", style = Type.small, color = look.soft)
 }
 

@@ -510,11 +510,11 @@ private fun ChatStart() = BoxWithConstraints(Modifier.fillMaxSize()) {
     val free = maxHeight - under
     if (free > 160.dp) {
         val top by androidx.compose.animation.core.animateDpAsState(free * 0.45f - 43.dp, spring(0.9f, 300f), label = "mascot")
-        Mascot("idle", 85.dp, Modifier.align(Alignment.TopCenter).offset(y = top), restAfterMs = 20_000)
+        Mascot("idle", 85.dp, Modifier.align(Alignment.TopCenter).offset(y = top), restAfterMs = 20_000, turns = true)
     }
 }
 
-/** The mascot keeps quiet, and what a private chat is in two sentences. */
+/** His evil side sleeps and remembers nothing, and what a private chat is in two sentences. */
 @Composable
 private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
@@ -525,7 +525,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
         Modifier.fillMaxWidth().height(room.coerceAtLeast(0.dp)).verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 20.dp),
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
-        if (room > 300.dp) Mascot("hush", 85.dp, Modifier.padding(bottom = 22.dp), restAfterMs = 20_000, after = "hushed")
+        if (room > 300.dp) Mascot("nap", 85.dp, Modifier.padding(bottom = 22.dp), evil = true, restAfterMs = 20_000, after = "idle", turns = true)
         Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
         Words("Nothing of it is written down${if (linked) ", on this phone or on ${app.worker()}" else ""}. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.

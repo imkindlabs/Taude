@@ -101,7 +101,7 @@ fun CloudSheet(app: Hub, layer: Layer, /** One that has Taude already, and shoul
             Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (val at = now) {
                     is Join.Where -> WherePage(app, at)
-                    is Join.Knocking -> Says("search", "Looking at ${at.spot.host}", "This takes a few seconds.")
+                    is Join.Knocking -> Says("think", "Looking at ${at.spot.host}", "This takes a few seconds.")
                     is Join.Who -> WhoPage(app, at)
                     is Join.Ready -> ReadyPage(app, at)
                     is Join.Working -> WorkingPage(at)
@@ -263,7 +263,6 @@ private fun WorkingPage(at: Join.Working) {
     }
     val now = STEP_NAMES.indexOfFirst { it.first == at.now.step }
     val away = now > 0
-    // Not the pose that counts to a hundred: real numbers stand below.
     Mascot(if (at.waiting) "sleep" else "work", 85.dp, Modifier.padding(top = 26.dp))
     Words(if (at.waiting) "Waiting for the connection" else (if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host, Modifier.padding(top = 20.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
     Words(
@@ -307,7 +306,7 @@ fun because(why: String, there: Found?): Pair<String, String> = when (why) {
 @Composable
 private fun BrokenPage(app: Hub, at: Join.Broken) {
     val (title, note) = because(at.why, at.there)
-    Mascot("error", 85.dp, Modifier.padding(top = 32.dp))
+    Mascot("oops", 85.dp, Modifier.padding(top = 44.dp), after = "idle")
     Words(title, Modifier.padding(top = 22.dp).semantics { heading(); liveRegion = LiveRegionMode.Polite }, Type.head, align = TextAlign.Center)
     Words(note, Modifier.padding(top = 8.dp).widthIn(max = 350.dp), Type.small, look.soft, align = TextAlign.Center)
     if (at.said.isNotBlank()) SelectionContainer(Modifier.padding(top = 18.dp).fillMaxWidth()) {

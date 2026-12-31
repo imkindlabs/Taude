@@ -158,7 +158,7 @@ fun ComputerPage(app: Hub) {
         Group(title = "Running now") {
             Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 72.dp).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val load = starting
-                Mascot(if (load != null || reach == Reach.HERE && own?.state == "starting") "load" else if ((running?.id != null || own != null) && reach == Reach.HERE) "idle" else "sleep", 40.dp, moving = reach == Reach.HERE, restAfterMs = 30_000)
+                Mascot(if (load != null || reach == Reach.HERE && own?.state == "starting") "work" else if ((running?.id != null || own != null) && reach == Reach.HERE) "idle" else "sleep", 40.dp, moving = reach == Reach.HERE, restAfterMs = 30_000)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Words(
                         when {
@@ -454,15 +454,15 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
             }
         } else Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             when (val now = state) {
-                is Linking.Going -> Told("load", now.words, "Your computer and this phone agree on a key only they know.")
+                is Linking.Going -> Told("fly", now.words, "Your computer and this phone agree on a key only they know.")
                 is Linking.Numbers -> Numbers(now, { state = now.copy(same = true); same.complete(Unit) }, ::stop)
                 is Linking.Done -> Told("done", "Linked with ${now.name}", "Your chats are on their way.")
                 is Linking.Failed -> {
-                    Told("error", "Not linked", now.words)
+                    Told("oops", "Not linked", now.words)
                     WideButton("Try again", { state = Linking.No }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN)
                 }
                 is Linking.Sure -> {
-                    Told("plug", "Link with ${now.code.computer.ifBlank { "this computer" }}?", "Only go on if this is your own computer. What you write here is sent to it.")
+                    Told("idle", "Link with ${now.code.computer.ifBlank { "this computer" }}?", "Only go on if this is your own computer. What you write here is sent to it.")
                     WideButton("Link", { link(now.code) }, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN)
                     WideButton("Cancel", { layer.close() }, Modifier.padding(top = 8.dp).fillMaxWidth())
                 }
@@ -480,7 +480,7 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
 /** The number both screens show. Somebody in between could pass on the words, but not make these match. */
 @Composable
 private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit) {
-    Mascot("plug", 85.dp, Modifier.padding(top = 36.dp))
+    Mascot("idle", 85.dp, Modifier.padding(top = 36.dp))
     if (now.number.isEmpty()) {
         Words("Asking ${now.name}", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
     } else {

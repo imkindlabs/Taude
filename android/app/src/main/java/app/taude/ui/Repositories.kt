@@ -134,7 +134,7 @@ fun GitHubSheet(app: Hub, layer: Layer, source: Remote, now: GitHubNow, then: (S
 
 @Composable
 private fun Head(title: String, note: String) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Mascot("plug", 72.dp, Modifier.padding(top = 12.dp))
+    Mascot("work", 72.dp, Modifier.padding(top = 12.dp))
     Words(title, Modifier.padding(top = 18.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
     Words(note, Modifier.padding(top = 8.dp).widthIn(max = 350.dp), Type.small, look.soft, align = TextAlign.Center)
 }

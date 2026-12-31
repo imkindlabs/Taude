@@ -140,9 +140,8 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
 
     Column(modifier.fillMaxWidth().boxed(colors.card, colors.line).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
         Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Its two signs reach out past its own square.
-            Mascot("approve", 28.dp, Modifier.padding(horizontal = 6.dp), moving = false)
-            Spacer(Modifier.width(8.dp))
+            Mascot("idle", 28.dp, moving = false)
+            Spacer(Modifier.width(6.dp))
             Words(askTitle(ask), Modifier.weight(1f), Type.label, lines = 1)
             if (count != null) Words(count, style = Type.tiny, color = colors.soft)
         }
