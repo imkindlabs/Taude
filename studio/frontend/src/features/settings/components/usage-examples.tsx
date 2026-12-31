@@ -599,6 +599,7 @@ export function UsageExamples({
   const [availableAgents, setAvailableAgents] =
     useState<string[]>(DEFAULT_AGENTS);
   const [detectedAgents, setDetectedAgents] = useState<string[]>([]);
+  const [program, setProgram] = useState<string | null>(null);
   // set on answer, so a restored agent never validates against the defaults.
   const [agentsLoaded, setAgentsLoaded] = useState(false);
   // Guards the detection effect from clobbering a pick the user made first.
@@ -738,6 +739,7 @@ export function UsageExamples({
         if (cancelled) return;
         setAvailableAgents(info.agents);
         setDetectedAgents(info.detected);
+        setProgram(info.program);
       })
       .catch(() => {
         // Best-effort: keep the default agent list and let the user pick manually.
@@ -817,8 +819,15 @@ export function UsageExamples({
   );
   // Target the server the panel shows, not the :8888 default.
   const agentCommand = useMemo(
-    () => buildAgentCommand(base, agentKey, os, agent),
-    [base, agentKey, os, agent],
+    () =>
+      buildAgentCommand(
+        base,
+        agentKey,
+        os,
+        agent,
+        localAgentDetection ? program : null,
+      ),
+    [base, agentKey, os, agent, localAgentDetection, program],
   );
 
   const shikiLang = CURL_TYPES.has(lang)
@@ -1016,7 +1025,7 @@ export function UsageExamples({
                             <AgentIcon {...details} />
                             <span className="truncate">{details.name}</span>
                             {detectedAgents.includes(id) ? (
-                              <span className="shrink-0 rounded-md bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
+                              <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-ui-10 leading-none font-semibold text-muted-foreground">
                                 {t("settings.agents.quickstart.installed")}
                               </span>
                             ) : null}

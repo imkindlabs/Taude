@@ -502,6 +502,7 @@ export function AgentsTab() {
   // a restored pick counts as explicit, or detection would overwrite it.
   const agentSelectionChanged = useRef(storedPrefs.agentsAgent != null);
   const [detectedAgents, setDetectedAgents] = useState<Set<string>>(new Set());
+  const [program, setProgram] = useState<string | null>(null);
   const [detectionAvailable, setDetectionAvailable] = useState(false);
   const [checkCount, setCheckCount] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -650,6 +651,7 @@ export function AgentsTab() {
     selectedAgent,
     modelArgs,
     freshApiKey,
+    localDetection ? program : null,
   );
   const command = shellCommands.primary;
   const {
@@ -692,6 +694,7 @@ export function AgentsTab() {
           });
         }
         setDetectedAgents(new Set(next.detected));
+        setProgram(next.program);
         setDetectionAvailable(true);
       })
       .catch(() => {
@@ -1227,7 +1230,7 @@ export function AgentsTab() {
                           {localDetection &&
                           detectionAvailable &&
                           detectedAgents.has(agent.id) ? (
-                            <span className="shrink-0 rounded-md bg-control-accent/10 px-2 py-1 text-ui-10 leading-none font-semibold text-control-accent">
+                            <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-ui-10 leading-none font-semibold text-muted-foreground">
                               {t("settings.agents.quickstart.installed")}
                             </span>
                           ) : null}

@@ -109,6 +109,35 @@ test("the Windows selection reaches every generated command", () => {
   assert.match(commands.remoteSetup, /^\$env:UNSLOTH_STUDIO_URL =/);
 });
 
+test("a command no terminal finds by name is called by its full path, in the shell it belongs to", () => {
+  const here = "http://127.0.0.1:8888";
+  const windows = "C:\\Users\\A B\\.taude\\Scripts\\unsloth.exe";
+  const unix = "/home/a b/.taude/bin/unsloth";
+  assert.equal(
+    buildAgentCommand(here, null, "windows", "claude", windows),
+    `& '${windows}' start claude`,
+  );
+  assert.equal(
+    buildAgentCommand(here, null, "unix", "claude", unix),
+    `'${unix}' start claude`,
+  );
+  assert.equal(
+    buildAgentCommand("http://127.0.0.1:8899", null, "windows", "claude", windows),
+    `$env:UNSLOTH_STUDIO_URL="http://127.0.0.1:8899"; & '${windows}' start claude`,
+  );
+  // A WSL shell has no use for the Windows path.
+  assert.equal(
+    buildAgentCommand(here, null, "unix", "claude", windows),
+    "unsloth start claude",
+  );
+  const all = buildAgentShellCommands(here, "windows", "codex", "", null, windows);
+  for (const command of [all.primary, all.doctor, all.subagent, ...all.passThrough, all.dryRun]) {
+    assert.ok(command.startsWith(`& '${windows}' start `), command);
+  }
+  // That one is typed on another computer.
+  assert.match(all.remoteSetup, /\nunsloth start claude$/);
+});
+
 test("diagnostics target the selected agent without launch arguments or keys", () => {
   for (const { id } of SUPPORTED_AGENTS) {
     const doctor = `unsloth start doctor ${id} --json`;

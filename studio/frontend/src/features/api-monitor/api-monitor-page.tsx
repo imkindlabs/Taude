@@ -509,7 +509,7 @@ function ContextUsageBar({ value }: { value?: number | null }): ReactElement {
               ? "bg-red-500"
               : pct >= 75
                 ? "bg-amber-500"
-                : "bg-control-accent",
+                : "bg-switched-on-fill",
           )}
           style={{ width: `${pct}%` }}
         />

@@ -45,13 +45,23 @@ export function isLoopbackHost(host: string): boolean {
   );
 }
 
+/** How to call `unsloth`: by its full path where a terminal does not find it by name. */
+function programCall(program: string | null, os: AgentCommandOs): string {
+  // A Windows path means nothing to a WSL shell, nor the other way round.
+  const isWindowsPath = program !== null && /^([A-Za-z]:)?\\/.test(program);
+  if (!program || isWindowsPath !== (os === "windows")) return "unsloth";
+  const quoted = quoteShellArg(program, os);
+  return os === "windows" ? `& ${quoted}` : quoted;
+}
+
 export function buildAgentCommand(
   base: string | null | undefined,
   key: string | null | undefined,
   os: AgentCommandOs,
   agent: string = DEFAULT_AGENT,
+  program: string | null = null,
 ): string {
-  const bare = `unsloth start ${agent}`;
+  const bare = `${programCall(program, os)} start ${agent}`;
 
   let url: URL | null = null;
   try {
@@ -106,21 +116,22 @@ export function buildAgentShellCommands(
   modelArgs: string,
   // Fresh keys only: the CLI caches an explicit key per base, so a stale one overwrites a working one.
   freshKey: string | null = null,
+  program: string | null = null,
 ): AgentShellCommands {
-  const primaryBase = buildAgentCommand(base, freshKey, os, agent);
+  const primaryBase = buildAgentCommand(base, freshKey, os, agent, program);
   return {
     primary: appendCommand(primaryBase, modelArgs),
-    doctor: buildAgentCommand(base, null, os, `doctor ${agent} --json`),
+    doctor: buildAgentCommand(base, null, os, `doctor ${agent} --json`, program),
     subagent: appendCommand(
       `${primaryBase} --as-subagent`,
       modelArgs,
     ),
     remoteSetup: REMOTE_SETUP_COMMANDS[os],
     passThrough: [
-      `${buildAgentCommand(base, null, os, "claude")} --continue`,
-      `${buildAgentCommand(base, null, os, "codex")} --persist resume --last`,
+      `${buildAgentCommand(base, null, os, "claude", program)} --continue`,
+      `${buildAgentCommand(base, null, os, "codex", program)} --persist resume --last`,
     ],
-    dryRun: `${buildAgentCommand(base, null, os, "claude")} --no-launch`,
+    dryRun: `${buildAgentCommand(base, null, os, "claude", program)} --no-launch`,
   };
 }
 

@@ -6,6 +6,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from typing import Optional
 
 
@@ -106,6 +107,22 @@ def _is_on_path(agent: str) -> bool:
         return True
     except OSError:
         return False
+
+
+def start_program() -> Optional[str]:
+    """The full path of this installation's ``unsloth``, unless a terminal finds one by name. The app's own
+    setup puts nothing on PATH, so there the bare command would not be found."""
+    scripts = os.path.dirname(os.path.abspath(sys.executable))
+    own = os.path.join(scripts, "unsloth.exe" if os.name == "nt" else "unsloth")
+    # A server started from an activated environment has that folder on its own PATH; a new terminal does not.
+    elsewhere = os.pathsep.join(
+        folder
+        for folder in os.environ.get("PATH", "").split(os.pathsep)
+        if folder and os.path.normcase(os.path.abspath(folder)) != os.path.normcase(scripts)
+    )
+    if shutil.which("unsloth", path = elsewhere) or not os.path.isfile(own):
+        return None
+    return own
 
 
 def detect_installed_coding_agents() -> list[str]:

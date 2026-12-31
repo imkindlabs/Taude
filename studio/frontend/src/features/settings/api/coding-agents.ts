@@ -7,18 +7,25 @@ import { readFastApiError } from "@/lib/format-fastapi-error";
 export type CodingAgentsInfo = {
   agents: string[];
   detected: string[];
+  /** Where `unsloth` is, if a terminal does not find it by name. */
+  program: string | null;
 };
 
 type ApiCodingAgentsInfo = {
   agents: string[];
   detected: string[];
+  program?: string | null;
 };
 
 // Dedupes in-flight calls (strict-mode double mount); PATH is environment state, not cached.
 let inFlightInfo: Promise<CodingAgentsInfo> | null = null;
 
 function fromApi(info: ApiCodingAgentsInfo): CodingAgentsInfo {
-  return { agents: info.agents, detected: info.detected };
+  return {
+    agents: info.agents,
+    detected: info.detected,
+    program: info.program ?? null,
+  };
 }
 
 async function fetchCodingAgents(): Promise<CodingAgentsInfo> {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { TRAINING_ENABLED } from "@/config/features";
 import { useIsAccountOwner } from "@/features/auth";
 import { type TranslationKey, useT } from "@/i18n";
 // Not through the barrel: it pulls in chat, which every barrel importer would then load.
@@ -47,7 +48,7 @@ export type ApiExampleKind =
   | "decision"
   | "agents";
 
-/** Every example chip. Training is always one, so the tab does not come and go with the Train page's API button. */
+/** Every example chip. Training is one wherever the app can train, whatever the Train page's API button says. */
 export function useApiExampleKinds(): {
   id: ApiExampleKind;
   label: string;
@@ -70,12 +71,16 @@ export function useApiExampleKinds(): {
       icon: AiSpeechIcon,
       searchLabel: "settings.apiKeys.audioApi.title",
     },
-    {
-      id: "training",
-      label: "Train",
-      icon: TestTubeOutlineIcon,
-      searchLabel: "settings.apiKeys.trainingApi.title",
-    },
+    ...(TRAINING_ENABLED
+      ? [
+          {
+            id: "training" as const,
+            label: "Train",
+            icon: TestTubeOutlineIcon,
+            searchLabel: "settings.apiKeys.trainingApi.title" as const,
+          },
+        ]
+      : []),
     ...(isOwner
       ? [
           {

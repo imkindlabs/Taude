@@ -15,7 +15,25 @@ from utils.coding_agents import (
     CODING_AGENTS,
     detect_installed_coding_agents,
     is_deepseek_harness_executable,
+    start_program,
 )
+
+
+def test_the_command_has_its_full_path_only_where_a_terminal_would_not_find_it(tmp_path, monkeypatch):
+    scripts, other = tmp_path / "scripts", tmp_path / "other"
+    name = "unsloth.exe" if os.name == "nt" else "unsloth"
+    for folder in (scripts, other):
+        folder.mkdir()
+    monkeypatch.setattr(sys, "executable", str(scripts / "python"))
+    monkeypatch.setenv("PATH", str(scripts))
+    assert start_program() is None  # this environment has no such command
+    (scripts / name).write_bytes(b"")
+    (scripts / name).chmod(0o755)
+    assert start_program() == str(scripts / name)  # the server's own PATH is not a terminal's
+    (other / name).write_bytes(b"")
+    (other / name).chmod(0o755)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(scripts), str(other)]))
+    assert start_program() is None
 
 
 def test_matches_unsloth_start_subcommands():

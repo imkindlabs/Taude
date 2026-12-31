@@ -155,7 +155,7 @@ from utils.hub_settings import (
 )
 from picker.schemas import MAX_CHAT_TEMPLATE_BYTES, chat_template_byte_length
 from utils.reasoning_budget import validate_reasoning_budget_message
-from utils.coding_agents import CODING_AGENTS, detect_installed_coding_agents
+from utils.coding_agents import CODING_AGENTS, detect_installed_coding_agents, start_program
 from utils.multi_model_settings import (
     DEFAULT_MULTI_MODEL_ENABLED,
     DEFAULT_MULTI_MODEL_MODE,
@@ -2731,11 +2731,13 @@ class CodingAgentsResponse(BaseModel):
     agents: tuple[str, ...] = CODING_AGENTS
     # Subset of `agents` whose CLI is on PATH, used to default the API-keys panel's command.
     detected: list[str]
+    # Where `unsloth` is, if a terminal does not find it by name.
+    program: Optional[str] = None
 
 
 @_owner_settings_router.get("/coding-agents", response_model = CodingAgentsResponse)
 def get_coding_agents(current_subject: str = Depends(get_current_subject)) -> CodingAgentsResponse:
-    return CodingAgentsResponse(detected = detect_installed_coding_agents())
+    return CodingAgentsResponse(detected = detect_installed_coding_agents(), program = start_program())
 
 
 class ChatImageSwapSetting(BaseModel):

@@ -124,7 +124,7 @@ function usagePillClass(percent: number | null): string {
   if (isFiniteNumber(percent) && percent >= 70) {
     return "bg-amber-500/10 text-amber-600 dark:text-amber-400";
   }
-  return "bg-control-accent/10 text-control-accent";
+  return "bg-muted text-muted-foreground";
 }
 
 function formatGb(value: number | null | undefined): string {
