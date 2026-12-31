@@ -1045,18 +1045,49 @@ class TestReplayedReceipt:
 
 
 class TestFormatsThatAreNotText:
-    """Plain text under a Word name is a file that nothing opens, so the model is told how to make a real one."""
+    """Plain text under a Word name is a file that nothing opens, so a real one is made of it."""
+
+    def test_a_picture_is_refused_and_the_right_package_named(self, workdir):
+        result = _edit(path = "chart.png", old_string = "", new_string = "a chart\n")
+        assert result.startswith("Error: 'chart.png' was not created.") and "matplotlib" in result
+        assert not (workdir / "chart.png").exists()
 
     @pytest.mark.parametrize(
-        ("name", "package"),
-        [("letter.docx", "python-docx"), ("costs.XLSX", "openpyxl"), ("talk.pptx", "python-pptx"),
-         ("invoice.pdf", "reportlab"), ("chart.png", "matplotlib")],
+        ("name", "kind"),
+        [("letter.docx", "Word"), ("costs.XLSX", "Excel"), ("talk.pptx", "PowerPoint"), ("invoice.pdf", "PDF")],
     )
-    def test_text_is_refused_and_the_right_package_named(self, workdir, name, package):
-        result = _edit(path = name, old_string = "", new_string = "Dear landlord,\n")
-        assert result.startswith(f"Error: '{name}' was not created.")
-        assert package in result
-        assert not (workdir / name).exists()
+    def test_text_becomes_a_real_file(self, workdir, name, kind):
+        result = _edit(path = f"out/{name}", old_string = "", new_string = "# Heater\n\nDear landlord,\n")
+        assert result.startswith(f"Created {name}, a real {kind} file")
+        assert (workdir / "out" / name).read_bytes().startswith(b"%PDF-" if kind == "PDF" else b"PK")
+
+    def test_it_is_listed_for_the_user(self, workdir):
+        result = tools._edit_file({"path": "a.docx", "edits": [{"old_string": "", "new_string": "Hi"}]}, "chat")
+        assert json.loads(result.split("\n__FILES__:")[1])[0]["name"] == "a.docx"
+
+    def test_made_again_it_replaces_itself_but_nothing_somebody_changed(self, workdir):
+        from docx import Document
+
+        def made(text):
+            return _edit(path = "a.docx", old_string = "", new_string = text)
+
+        made("First")
+        assert made("Second").startswith("Replaced a.docx")
+        paper = Document(workdir / "a.docx")
+        assert [paragraph.text for paragraph in paper.paragraphs] == ["Second"]
+        assert "create it again" in _edit(path = "a.docx", old_string = "Second", new_string = "Third")
+        paper.add_paragraph("By hand")
+        paper.save(workdir / "a.docx")
+        assert "somebody changed it" in made("Third")
+        assert Document(workdir / "a.docx").paragraphs[-1].text == "By hand"
+
+    def test_what_went_wrong_is_said_and_nothing_is_left(self, workdir, monkeypatch):
+        result = _edit(path = "a.docx", old_string = "", new_string = "![Sales](../outside.png)")
+        assert result.startswith("Error: 'a.docx' was not created. '../outside.png' is not a picture in the working")
+        monkeypatch.setattr(tools.sys, "executable", str(workdir / "no-python"))
+        result = _edit(path = "a.docx", old_string = "", new_string = "Hi")
+        assert result.startswith("Error: 'a.docx' was not created: ") and "python-docx" in result
+        assert not (workdir / "a.docx").exists()
 
     @pytest.mark.parametrize("name", ["letter.md", "costs.csv", "page.html", "logo.svg", "notes"])
     def test_text_formats_are_still_written(self, workdir, name):
@@ -1075,5 +1106,5 @@ class TestFormatsThatAreNotText:
         (tmp_path / "notes.txt").write_text("hello\n")
         result = tools._created_file_sentinels(str(tmp_path), {})
         note, listed = result.split("\n__FILES__:")
-        assert note == "\nNote: 'fake.docx' is not a real .docx file and will not open. Make it again with python-docx (import docx)."
+        assert note.startswith("\nNote: 'fake.docx' is not a real .docx file and will not open. Delete it, then create it with edit_file")
         assert {entry["name"] for entry in json.loads(listed)} == {"fake.docx", "real.docx", "notes.txt"}

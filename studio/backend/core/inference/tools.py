@@ -152,6 +152,7 @@ from utils.current_date_prompt_settings import strip_current_date_update_note
 from utils.host_policy import _literal_ip_address
 from core.inference.providers import _metadata_host as _provider_metadata_host
 from utils import brand, sandbox_file_size_limit, sandbox_memory_limit, tool_result_limit
+from utils.subprocess_compat import windows_hidden_subprocess_kwargs
 from utils.folder_lock import folder_lock_on
 from utils.child_stdio import console_output_encoding
 from core.inference import tool_facts
@@ -13569,7 +13570,7 @@ def _edit_file_decode(data: bytes, path: str) -> "tuple[str, str, str, str]":
 
 def _edit_file_write(
     path: str,
-    text: str,
+    text: "str | bytes",
     newline: str,
     bom: str,
     *,
@@ -13577,7 +13578,7 @@ def _edit_file_write(
     workdir: "str | None" = None,
 ) -> str:
     """Atomic rename from a temp file; will not revert a file another chat rewrote since expect; containment rechecked before the rename catches a symlink swap."""
-    payload = (bom + text.replace("\n", newline)).encode("utf-8")
+    payload = text if isinstance(text, bytes) else (bom + text.replace("\n", newline)).encode("utf-8")
     try:
         dir_fd, leaf = _edit_file_parent(path, workdir, create_dirs = True)
     except OSError as exc:
@@ -13784,8 +13785,7 @@ def _edit_file_parent(
     return file_history.open_dir_below(root, parts[:-1], create_dirs), parts[-1]
 
 
-# Formats no plain text can be, and the package that makes them. Small models write text under such a
-# name all the same, and the person gets a file that nothing opens.
+# Formats no plain text can be, and the package that makes them.
 _NOT_PLAIN_TEXT = {
     ".docx": "python-docx (import docx)",
     ".xlsx": "openpyxl",
@@ -13795,30 +13795,99 @@ _NOT_PLAIN_TEXT = {
 }
 
 
-def _edit_file_wrong_format(name: str, text: str) -> str:
-    """Why this text can't become this kind of file, or an empty string."""
+# Of these, the ones made_documents.py makes out of a text, so that no model has to know the package.
+_MADE_FROM_TEXT = {".docx": "Word", ".pdf": "PDF", ".xlsx": "Excel", ".pptx": "PowerPoint"}
+_MADE_FROM_TEXT_SECONDS = 90
+_MADE_FROM_TEXT_MARK = f"made by {brand.BRAND_NAME}".encode()
+
+
+def _edit_file_as_format(name: str, text: str, workdir: str) -> "tuple[str | bytes, str]":
+    """What to write under this name: the text itself, or the file its format asks for. Else why not."""
     kind = os.path.splitext(name)[1].lower()
-    package = _NOT_PLAIN_TEXT.get(kind)
     # A PDF can be written out by hand.
-    if package is None or not text or text.startswith("%PDF-"):
-        return ""
+    if kind not in _NOT_PLAIN_TEXT or not text or text.startswith("%PDF-"):
+        return text, ""
+    if kind not in _MADE_FROM_TEXT:
+        return text, (
+            f"Error: '{name}' was not created. A {kind} file is not plain text, so text saved under that "
+            f"name does not open. Make it with the python tool and {_NOT_PLAIN_TEXT[kind]}, with the same "
+            "file name. Without a python tool, create a .svg or .html file instead."
+        )
+    program = os.path.join(os.path.dirname(os.path.abspath(__file__)), "made_documents.py")
+    try:
+        # In a program of its own: the packages are large, and their memory is free again afterwards.
+        done = subprocess.run(
+            [sys.executable, "-I", "-X", "utf8", program, kind[1:], brand.BRAND_NAME, workdir],
+            input = text.encode("utf-8", "ignore"),
+            capture_output = True,
+            timeout = _MADE_FROM_TEXT_SECONDS,
+            **windows_hidden_subprocess_kwargs(),
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        why = "it took too long" if isinstance(exc, subprocess.TimeoutExpired) else str(exc)
+    else:
+        if done.returncode == 0 and done.stdout:
+            return done.stdout, ""
+        said = done.stderr.decode("utf-8", "replace").strip()
+        # 2 is its own word on what to do instead; anything else is a traceback, whose last line says what.
+        if done.returncode == 2 and said:
+            return text, f"Error: '{name}' was not created. {said}"
+        logger.warning("made_documents: %s failed: %s", kind, said[-2000:])
+        why = said.rsplit("\n", 1)[-1][:300] or f"exit code {done.returncode}"
+    return text, (
+        f"Error: '{name}' was not created: {why}. Make it with the python tool and "
+        f"{_NOT_PLAIN_TEXT[kind]}, or create a .md or .html file instead."
+    )
+
+
+def _made_from_text_before(target: str) -> "bytes | None":
+    """The file's content, if this app made it out of a text and nothing has saved it since."""
+    try:
+        if not S_ISREG(os.stat(target).st_mode) or os.path.getsize(target) > _EDIT_FILE_MAX_BYTES:
+            return None
+        with open(target, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return None
+    return data if data.endswith(_MADE_FROM_TEXT_MARK) else None
+
+
+def _edit_file_create_document(
+    target: str, name: str, made: bytes, workdir: "str | None", require_absent: bool
+) -> str:
+    """Creates the document, or puts the new one in the place of the one made here before."""
+    before = None if require_absent else _made_from_text_before(target)
+    if before is None:
+        result = _edit_file_create(target, made, name, "\n", workdir = workdir, require_absent = require_absent)
+        if "already exists" in result:
+            return (
+                f"Error: '{name}' already exists and was not made here, or somebody changed it since, so it "
+                "stays as it is. Create the file under another name, or change this one with the python tool."
+            )
+        done = "Created"
+    else:
+        result = _edit_file_write(target, made, "\n", "", expect = before, workdir = workdir)
+        done = "Replaced"
+    if result.startswith("Error"):
+        return result
+    kind = os.path.splitext(name)[1].lower()
     return (
-        f"Error: '{name}' was not created. A {kind} file is not plain text, so text saved under that "
-        f"name does not open. Make it with the python tool and {package}, with the same file name. "
-        "Without a python tool, create a .md or .html file instead."
+        f"{done} {name}, a real {_MADE_FROM_TEXT[kind]} file made from your text. To change it, create it "
+        "again with the whole new text."
     )
 
 
 def _edit_file_create(
     target: str,
-    new: str,
+    new: "str | bytes",
     name: str,
     newline: str,
     workdir: "str | None" = None,
     require_absent: bool = False,
 ) -> str:
     """Creates with O_EXCL, not a lexists check, so two chats cannot drop each other's file; never clobbers, and a zero-byte target stays writable on purpose."""
-    payload = (new.replace("\n", newline)).encode("utf-8")
+    payload = new if isinstance(new, bytes) else new.replace("\n", newline).encode("utf-8")
+    lines = payload.count(b"\n") + 1 if payload else 0
     if require_absent or not os.path.lexists(target):
         try:
             dir_fd, leaf = _edit_file_parent(target, workdir, create_dirs = True)
@@ -13853,7 +13922,7 @@ def _edit_file_create(
         finally:
             if dir_fd is not None:
                 os.close(dir_fd)
-        return f"Created {name} ({new.count(chr(10)) + 1 if new else 0} lines)"
+        return f"Created {name} ({lines} lines)"
     try:
         st = os.stat(target)
     except OSError:
@@ -13869,7 +13938,7 @@ def _edit_file_create(
     error = _edit_file_write(target, new, newline, "", expect = b"", workdir = workdir)
     if error:
         return error
-    return f"Created {name} ({new.count(chr(10)) + 1 if new else 0} lines)"
+    return f"Created {name} ({lines} lines)"
 
 
 # Each entry is a full scan of up to 16 MiB; bounds a model-generated batch.
@@ -14093,18 +14162,19 @@ def _edit_file_apply(
                 f"combined with the other {len(edits) - 1} edit(s). Create the file "
                 "in one call, then edit it in the next."
             )
-        error = _edit_file_wrong_format(name, edits[0][1])
+        workdir = _get_workdir(session_id)
+        content, error = _edit_file_as_format(name, edits[0][1], workdir)
         if error:
             return error
-        result = _edit_file_create(
-            target,
-            edits[0][1],
-            name,
-            "\n",
-            workdir = None if disable_sandbox else _get_workdir(session_id),
-            require_absent = edit_version is not None,
-        )
-        if result.startswith("Created "):
+        within = None if disable_sandbox else workdir
+        fresh = edit_version is not None
+        if isinstance(content, bytes):
+            result = _edit_file_create_document(target, name, content, within, fresh)
+        else:
+            result = _edit_file_create(
+                target, content, name, "\n", workdir = within, require_absent = fresh
+            )
+        if result.startswith(("Created ", "Replaced ")):
             created.append(target)
         return result
     for index, (old, new, _) in enumerate(edits, 1):
@@ -14143,6 +14213,8 @@ def _edit_file_apply(
         return "Error: draft target changed. Nothing was written."
     before, newline, bom, error = _edit_file_decode(data, target)
     if error:
+        if data.endswith(_MADE_FROM_TEXT_MARK):
+            error += " To change it, create it again: one edit with an empty 'old_string' and the whole new text."
         return error
     after, total, first_old, first_new, change_at, error = _edit_file_apply_all(before, edits, name)
     if error:
@@ -14515,7 +14587,8 @@ EDIT_FILE_TOOL = {
             "Each must match exactly one place unless it sets replace_all; if any matches "
             "none or several, nothing is written. Paths are relative to the working "
             "directory. A successful call means the file holds what you sent, so do not "
-            "read it back."
+            "read it back. To make a .docx, .pdf or .pptx file, create it with Markdown as its "
+            "text, and an .xlsx file with CSV: they become real files of that kind."
         ),
         "parameters": {
             "type": "object",
@@ -26670,10 +26743,10 @@ def _files_nothing_opens(workdir: str, names: "list[str]") -> str:
         except OSError:
             continue
         if head and not head.startswith((*_BINARY_MAGIC, b"RIFF")):
-            lines += (
-                f"\nNote: '{name}' is not a real {kind} file and will not open. "
-                f"Make it again with {_NOT_PLAIN_TEXT[kind]}."
-            )
+            how = f"Make it again with {_NOT_PLAIN_TEXT[kind]}."
+            if kind in _MADE_FROM_TEXT:
+                how = f"Delete it, then create it with edit_file, which makes a real {kind} file of your Markdown."
+            lines += f"\nNote: '{name}' is not a real {kind} file and will not open. {how}"
     return lines
 
 

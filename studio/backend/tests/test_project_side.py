@@ -78,10 +78,10 @@ def _told(names, **more):
 def test_the_model_is_told_to_make_real_files_in_chat_only():
     chat = ("python", "edit_file", "view_image")
     for full in (False, True):
-        assert "python-docx" in _told(chat, full_access_only = full)
-        assert "python-docx" not in _told((*chat, "terminal"), full_access_only = full)
-    assert "python-docx" not in _told(chat, user_folder = "plan")
-    assert "python-docx" not in _told(("web_search",))
+        assert "(.docx)" in _told(chat, full_access_only = full)
+        assert "(.docx)" not in _told((*chat, "terminal"), full_access_only = full)
+    assert "(.docx)" not in _told(chat, user_folder = "plan")
+    assert "(.docx)" not in _told(("web_search",))
     in_folder = _told(chat, user_folder = True)
-    assert "python-docx" in in_folder and _CHAT_FOLDER_TIP in in_folder
+    assert "(.docx)" in in_folder and _CHAT_FOLDER_TIP in in_folder
     assert _CHAT_FOLDER_TIP not in _told((*chat, "terminal"), user_folder = True)
