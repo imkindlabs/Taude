@@ -49,7 +49,7 @@ export function NewsCard() {
           <span className="mb-1.5 inline-block rounded-[5px] bg-switched-on/10 px-1.5 py-1 text-ui-10 leading-none font-semibold text-switched-on">
             {t("shell.news.new")}
           </span>
-          <span className="block text-ui-13 leading-ui-18 font-medium text-pretty text-nav-fg">{t("shell.news.text")}</span>
+          <span className="block min-h-[2lh] text-ui-13 leading-ui-18 font-medium text-pretty text-nav-fg">{t("shell.news.text")}</span>
         </span>
         <Picture />
       </button>
