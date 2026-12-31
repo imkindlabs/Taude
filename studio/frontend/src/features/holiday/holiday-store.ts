@@ -8,7 +8,6 @@ import { syncAcrossWindows } from "../../lib/sync-across-windows.ts";
 import { usePersonalizationHydrated } from "../profile/personalization-hydrated.ts";
 import {
   type ColorThemeId,
-  HOLIDAY_THEME_IDS,
   type HolidayThemeId,
   isColorThemeId,
   isHolidayThemeId,
@@ -115,24 +114,11 @@ export function pickHolidayTheme(id: HolidayThemeId): void {
   setPalette(id);
 }
 
-export function pickRandomHolidayTheme(): HolidayThemeId {
-  const current = getPalette();
-  const choices = HOLIDAY_THEME_IDS.filter((id) => id !== current);
-  const id = choices[Math.floor(Math.random() * choices.length)];
-  pickHolidayTheme(id);
-  return id;
-}
-
 function restoreNormalTheme(): void {
   if (isHolidayThemeId(getPalette())) {
     setPalette(useHolidayStore.getState().restorePalette ?? "standard");
   }
   useHolidayStore.setState({ restorePalette: null });
-}
-
-export function removeHoliday(now: Date = new Date()): void {
-  restoreNormalTheme();
-  useHolidayStore.setState({ removedSeason: seasonId(now) });
 }
 
 export function hideHolidayRow(now: Date = new Date()): void {

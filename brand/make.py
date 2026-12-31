@@ -164,12 +164,6 @@ def bats() -> None:
         image = Image.new("RGB", (28 * 8, 28 * 8), "#F3E2D6" if evil else "#2B2730")
         paint(image, drawing, (14 - x) * 8, (14 - y) * 8, 8)
         save(image, folder / f"{title}.webp", lossless = True)
-    # Cut out, for inside the snow globe. His red side shows there on every page.
-    for title, act, at, box in (("fly", "done", 0.92, (17, 2, 79, 64)), ("warm", "oops", 2.3, (26, 14, 70, 58))):
-        [drawing] = bat([(act, at, True, True)])
-        whole = Image.new("RGBA", (96 * 6, 64 * 6))
-        paint(whole, drawing, 0, 0, 6)
-        save(whole.crop([edge * 6 for edge in box]), folder / f"{title}.webp", lossless = True)
     save(Image.open(folder / "hello.webp").resize((112, 112), Image.Resampling.BOX), FRONT / "src/assets/mascot-fallback.webp", lossless = True)
 
 

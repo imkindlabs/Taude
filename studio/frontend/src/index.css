@@ -10985,25 +10985,6 @@ html.webkit-cpu-paint .holiday-glint { display: none; }
 }
 @keyframes deco-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 @keyframes deco-aurora-wash { from { opacity: 0.75; } to { opacity: 1; } }
-/* Unlayered, so the global thin-scrollbar rule cannot win. */
-[data-slot="holiday-dialog-scroll"] { scrollbar-width: none; }
-[data-slot="holiday-dialog-scroll"]::-webkit-scrollbar { display: none; }
-@property --holiday-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --holiday-fade-bottom { syntax: "<length>"; inherits: false; initial-value: 56px; }
-[data-slot="holiday-dialog-scroll"] {
-	mask-image: linear-gradient(to bottom, transparent 0, #000 var(--holiday-fade-top), #000 calc(100% - var(--holiday-fade-bottom)), transparent 100%);
-}
-@supports (animation-timeline: scroll()) {
-	[data-slot="holiday-dialog-scroll"] {
-		animation: holiday-dialog-fade linear both;
-		animation-timeline: scroll(self block);
-	}
-}
-@keyframes holiday-dialog-fade {
-	0% { --holiday-fade-top: 0px; --holiday-fade-bottom: 56px; }
-	8%, 92% { --holiday-fade-top: 56px; --holiday-fade-bottom: 56px; }
-	100% { --holiday-fade-top: 56px; --holiday-fade-bottom: 0px; }
-}
 .holiday-preview > * { display: none; }
 .holiday-preview::after {
 	content: "";

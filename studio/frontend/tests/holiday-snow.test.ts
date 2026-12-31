@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -29,13 +28,4 @@ test("flakes wrap on both axes and never leave the padded window, so a gust neve
       assert.ok(y >= -30 && y < 800 + 30, `y=${y} at t=${t}`);
     }
   }
-});
-
-test("the snow globe's flakes write to the array three.js renders", () => {
-  const src = readFileSync(
-    new URL("../src/features/holiday/snow-globe.ts", import.meta.url),
-    "utf8",
-  );
-  assert.match(src, /new BufferAttribute\(pos, 3\)/);
-  assert.doesNotMatch(src, /Float32BufferAttribute\(pos/);
 });
