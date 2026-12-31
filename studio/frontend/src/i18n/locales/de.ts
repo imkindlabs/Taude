@@ -3721,8 +3721,7 @@ export const de = {
       },
       sidebarNav: {
         title: "Seitenleisten-Navigation",
-        description:
-          "Tabs der Seitenleiste anheften und neu anordnen. Nicht angeheftete Tabs landen im Menü „Mehr“.",
+        description: "Ausgewählte Seiten stehen in der Seitenleiste, die übrigen unter „Mehr“.",
         dragToReorder: "Zum Neuanordnen ziehen",
         pinToSidebar: "{name} an die Seitenleiste anheften",
         moreHolds: "Mehr ({count})",

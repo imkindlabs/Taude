@@ -7,11 +7,11 @@ import { Reorder, useDragControls } from "motion/react";
 import type { ReactElement } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/i18n";
 import type { SidebarNavItemPref } from "../stores/appearance-custom-store";
 import { useEditSidebarDialog } from "../stores/edit-sidebar-store";
-import { NAV_ITEM_META, useSidebarNavChoices } from "./sidebar-nav-customizer";
+import { NAV_ITEM_META, SidebarSide, useSidebarNavChoices } from "./sidebar-nav-customizer";
 
 function Row({
   id,
@@ -54,28 +54,39 @@ function Row({
   );
 }
 
+function Choices(): ReactElement {
+  const { side, setSide, items, isShown, setShown, reorder } = useSidebarNavChoices();
+  return (
+    <>
+      <SidebarSide side={side} onSide={setSide} />
+      <Reorder.Group
+        axis="y"
+        values={items.map((item) => item.id)}
+        onReorder={reorder}
+        className="-mx-2.5 flex max-h-[min(60vh,32rem)] flex-col overflow-y-auto"
+      >
+        {items.map((item) => (
+          <Row key={item.id} id={item.id} shown={isShown(item)} onShown={(next) => setShown(item.id, next)} />
+        ))}
+      </Reorder.Group>
+    </>
+  );
+}
+
 /** Which pages stand in the sidebar and in what order. The rest wait behind "More". */
 export function EditSidebarDialog(): ReactElement {
   const t = useT();
   const open = useEditSidebarDialog((state) => state.open);
   const setOpen = useEditSidebarDialog((state) => state.setOpen);
-  const { items, isShown, setShown, reorder } = useSidebarNavChoices();
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="gap-4 sm:max-w-[min(26rem,calc(100vw-2rem))]" aria-describedby={undefined}>
+      <DialogContent className="gap-4 sm:max-w-[min(26rem,calc(100vw-2rem))]">
         <DialogHeader>
           <DialogTitle>{t("shell.editSidebar")}</DialogTitle>
+          <DialogDescription>{t("settings.appearance.sidebarNav.description")}</DialogDescription>
         </DialogHeader>
-        <Reorder.Group
-          axis="y"
-          values={items.map((item) => item.id)}
-          onReorder={reorder}
-          className="-mx-2.5 flex max-h-[min(60vh,32rem)] flex-col overflow-y-auto"
-        >
-          {items.map((item) => (
-            <Row key={item.id} id={item.id} shown={isShown(item)} onShown={(next) => setShown(item.id, next)} />
-          ))}
-        </Reorder.Group>
+        {/* Mounted on every opening, so it begins on the side the person is on. */}
+        <Choices />
         <DialogFooter>
           <Button type="button" onClick={() => setOpen(false)} className="bg-foreground text-background hover:bg-foreground hover:opacity-90">
             {t("common.done")}

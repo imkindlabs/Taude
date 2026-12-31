@@ -35,11 +35,6 @@ test("the backend stores every customization field the frontend sends", () => {
   for (const key of Object.keys(DEFAULT_CUSTOMIZATION)) {
     assert.ok(fields.has(key), `the backend drops "${key}" on every save`);
   }
-  // Defaults to None so a pre-field record differs from a user-chosen empty list.
-  assert.match(
-    model[1],
-    /sidebarNavAuto: Optional\[list\[SidebarNavItemId\]\] = Field\(\n\s*None,/,
-  );
 });
 
 // navRows is keyed by id, so a rename silently un-gates a capability row.

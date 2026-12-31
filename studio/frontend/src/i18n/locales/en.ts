@@ -3704,8 +3704,7 @@ export const en = {
       },
       sidebarNav: {
         title: "Sidebar navigation",
-        description:
-          "Pin and reorder the sidebar tabs. Unpinned tabs go to the More menu.",
+        description: "Selected pages show in the sidebar. The rest are under More.",
         dragToReorder: "Drag to reorder",
         pinToSidebar: "Pin {name} to the sidebar",
         moreHolds: "More ({count})",

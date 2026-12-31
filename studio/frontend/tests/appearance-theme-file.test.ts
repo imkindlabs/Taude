@@ -92,7 +92,7 @@ const FULL = withLook({
     { id: "tasks", pinned: true },
     { id: "hub", pinned: false },
   ],
-  sidebarNavAuto: [],
+  sidebarNavCode: ["tasks"],
 });
 
 test("a look survives export, parse and apply, except personal fields", () => {

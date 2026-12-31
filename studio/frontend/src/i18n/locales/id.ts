@@ -3879,8 +3879,7 @@ export const id = {
       },
       sidebarNav: {
         title: "Navigasi bilah sisi",
-        description:
-          "Sematkan dan ubah urutan tab bilah sisi. Tab yang tidak disematkan masuk ke menu Lainnya.",
+        description: "Halaman yang dipilih tampil di bilah samping, sisanya ada di Lainnya.",
         dragToReorder: "Seret untuk mengubah urutan",
         pinToSidebar: "Sematkan {name} ke bilah sisi",
         moreHolds: "Lainnya ({count})",

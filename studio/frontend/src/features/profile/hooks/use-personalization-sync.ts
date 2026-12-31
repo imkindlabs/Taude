@@ -77,7 +77,7 @@ const CUSTOM_GREETING_KEYS = [
 const GREETING_KEYS = [...CUSTOM_GREETING_KEYS, "showGreetingSloth"] as const;
 const LINKED_CUSTOMIZATION_KEYS = [
   ["uiFont", "headingFont", "chatFont", "codeFont", "importedFonts"],
-  ["sidebarNav", "sidebarNavAuto"],
+  ["sidebarNav", "sidebarNavCode"],
 ] as const satisfies readonly (readonly (keyof AppearanceCustomization)[])[];
 type CustomGreeting = Pick<
   GreetingSettings,

@@ -34,16 +34,14 @@ export function resolveNavRowState(row: NavRowState): {
   };
 }
 
-/** More needs two or more rows; `shown` leaves More but is counted first. */
+/** What is not pinned waits behind More, except `shown`: the page the person is on. */
 export function placeNavRows<Id extends string>(
   rows: readonly { id: Id; pinned: boolean }[],
   shown: Id | null,
 ): { inline: Id[]; overflow: Id[] } {
-  const unpinned = rows.filter((row) => !row.pinned).map((row) => row.id);
+  const inSidebar = (row: { id: Id; pinned: boolean }) => row.pinned || row.id === shown;
   return {
-    inline: rows
-      .filter((row) => row.pinned || row.id === shown)
-      .map((row) => row.id),
-    overflow: unpinned.length > 1 ? unpinned.filter((id) => id !== shown) : [],
+    inline: rows.filter(inSidebar).map((row) => row.id),
+    overflow: rows.filter((row) => !inSidebar(row)).map((row) => row.id),
   };
 }

@@ -3743,8 +3743,7 @@ export const zhTW = {
       },
       sidebarNav: {
         title: "側邊欄導覽",
-        description:
-          "釘選並重新排列側邊欄分頁。未釘選的分頁會移到「更多」選單。",
+        description: "選取的頁面會顯示在側邊欄，其餘的在「更多」中。",
         dragToReorder: "拖曳以重新排序",
         pinToSidebar: "將 {name} 釘選到側邊欄",
         moreHolds: "更多（{count}）",

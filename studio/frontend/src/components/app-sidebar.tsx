@@ -335,7 +335,7 @@ import {
 import { sandboxSessionIdFor } from "@/components/assistant-ui/sandbox-files";
 import { NewProjectDialog } from "@/features/chat/components/lazy-project-dialogs";
 import {
-  sidebarNavRowPinned,
+  sidebarNavShown,
   useAppearanceCustomStore,
   prefersReducedMotion,
 } from "@/features/settings/stores/appearance-custom-store";
@@ -352,7 +352,6 @@ import type { ShortcutId } from "@/features/settings/lib/keyboard-shortcuts";
 import { FullInstallDialog } from "@/features/settings/components/full-install-dialog";
 import type {
   SidebarNavItemId,
-  SidebarNavItemPref,
 } from "@/features/settings";
 import { useEffectiveProfile, UserAvatar } from "@/features/profile";
 import { placeNavRows, resolveNavRowState } from "@/components/nav-row-state";
@@ -1427,9 +1426,7 @@ export function AppSidebar() {
   const sidebarNav = useAppearanceCustomStore(
     (s) => s.customization.sidebarNav,
   );
-  const sidebarNavAuto = useAppearanceCustomStore(
-    (s) => s.customization.sidebarNavAuto,
-  );
+  const sidebarNavCode = useAppearanceCustomStore((s) => s.customization.sidebarNavCode);
   const [usesCustomTitlebar] = useState(shouldUseCustomWindowTitlebar);
   const [usesNativeMacTitlebar] = useState(shouldUseNativeMacWindowTitlebar);
   // From the shortcuts store, not the default, so a rebound action never shows a dead chord.
@@ -1826,11 +1823,6 @@ export function AppSidebar() {
     (projects.length > 0 || projectsLoaded);
   const projectsSectionRendered =
     !isStudioRoute && !showTrainingRecents && projectsSectionConfigured;
-  // Not the rendered flag: Train and Recipes swap the section for their runs, and a row reappearing
-  // there reads as a setting turning itself back on. The icon rail is the exception: it hides the
-  // section in CSS, so the row is the only way to reach projects.
-  const projectsSectionShowing =
-    projectsSectionConfigured && (isMobile || sidebarState !== "collapsed");
   const chatSort = useSidebarOrganizationStore((s) => s.chatSort);
   const pinnedSort = useSidebarOrganizationStore((s) => s.pinnedSort);
   const manualOrder = useSidebarOrganizationStore((s) => s.manualOrder);
@@ -3960,13 +3952,12 @@ export function AppSidebar() {
       ),
     },
   };
-  const navRowPinned = (item: SidebarNavItemPref) =>
-    sidebarNavRowPinned(item, sidebarNavAuto, { projectsSectionShowing });
+  const shownNavIds = sidebarNavShown({ sidebarNav, sidebarNavCode }, workspaceMode);
   // audio and images are temporarily pinned while active without saving the preference.
   const { inline: inlineNavIds, overflow: overflowNavIds } = placeNavRows(
     sidebarNav
       .filter((item) => navItemOffered(item.id, rolePlay))
-      .map((item) => ({ id: item.id, pinned: workspaceMode === "chat" && navRowPinned(item) })),
+      .map((item) => ({ id: item.id, pinned: shownNavIds.has(item.id) })),
     navRows.audio.active ? "audio" : navRows.images.active ? "images" : null,
   );
   const sidebarRowsLabelled = isMobile || sidebarState !== "collapsed";
@@ -6966,161 +6957,161 @@ export function AppSidebar() {
                   </NavItem>
                 );
               })}
-              {/* Unpinned destinations, behind one row. */}
-              {overflowNavIds.length > 0 && (
-                <SidebarMenuItem>
-                  <DropdownMenu
-                    open={moreOpen}
-                    onOpenChange={setMoreOpen}
-                    modal={false}
+              {/* Unpinned destinations, behind one row. It stays with none left: it holds "Edit sidebar". */}
+              <SidebarMenuItem>
+                <DropdownMenu
+                  open={moreOpen}
+                  onOpenChange={setMoreOpen}
+                  modal={false}
+                >
+                  {/* Tooltip wraps the trigger: the `tooltip` prop returns a Tooltip root that asChild would miss. */}
+                  <Tooltip
+                    open={moreTooltipOpen && !moreOpen}
+                    onOpenChange={handleMoreTooltipOpenChange}
                   >
-                    {/* Tooltip wraps the trigger: the `tooltip` prop returns a Tooltip root that asChild would miss. */}
-                    <Tooltip
-                      open={moreTooltipOpen && !moreOpen}
-                      onOpenChange={handleMoreTooltipOpenChange}
-                    >
-                      <TooltipPrimitive.Trigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <SidebarMenuButton
-                            ref={moreTriggerRef}
-                            {...moreHover.trigger}
-                            // Not data-state: the tooltip and menu triggers both write that one.
-                            data-menu-open={moreOpen ? "true" : undefined}
-                            onPointerDown={(event) => {
-                              if (event.pointerType !== "mouse" || event.button !== 0 || event.ctrlKey) return;
-                              event.preventDefault();
-                              // An open preview never mounts again, so focus it as a click-open would.
-                              if (!morePinnedOpen && moreHover.open) {
-                                moreContentRef.current?.focus({ preventScroll: true });
-                              }
-                              setMoreOpen(!morePinnedOpen);
-                            }}
-                            className="sidebar-nav-btn h-[calc(33px*var(--ui-space-scale,1))] rounded-md gap-[calc(8.5px*var(--ui-space-scale,1))] pl-3 pr-2.5 font-medium group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-[calc(28px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:my-[calc(2.5px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:mx-auto"
-                          >
-                            <HugeiconsIcon
-                              icon={
-                                overflowNavIds.some((id) => navRows[id].dot)
-                                  ? MORE_DOTS_NOTICE_ICON
-                                  : MORE_DOTS_ICON
-                              }
-                              strokeWidth={1.75}
-                              className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0 group-hover/menu-button:animate-icon-pop"
-                            />
-                            <span className="text-ui-14p5 leading-ui-19 tracking-nav">
-                              {t("shell.navigation.more")}
-                            </span>
-                          </SidebarMenuButton>
-                        </DropdownMenuTrigger>
-                      </TooltipPrimitive.Trigger>
-                      <TooltipContent
-                        side="right"
-                        align="center"
-                        className="tooltip-compact"
-                        hidden={isMobile || sidebarState !== "collapsed"}
-                      >
-                        {t("shell.navigation.more")}
-                      </TooltipContent>
-                    </Tooltip>
-                    <DropdownMenuContent
-                      ref={moreContentRef}
-                      side={isMobile ? "bottom" : "right"}
-                      align="start"
-                      sideOffset={6}
-                      className="sidebar-more-menu w-max min-w-48 max-w-72 p-1 [--icon-dot-ring:var(--popover)] dark:[--icon-dot-ring:var(--sidebar)]"
-                      {...moreHover.content}
-                      onPointerDownOutside={(event) => {
-                        if (moreTriggerRef.current?.contains(event.target as Node)) event.preventDefault();
-                      }}
-                      {...moreContentFocusProps}
-                      onCloseAutoFocus={(event) => {
-                        const chosen = moreChosen.current;
-                        moreChosen.current = false;
-                        if (!chosen) {
-                          event.preventDefault();
-                          return;
-                        }
-                        moreFocusReturning.current = true;
-                        queueMicrotask(() => {
-                          moreFocusReturning.current = false;
-                        });
-                      }}
-                    >
-                      {overflowNavIds.map((id) => {
-                        const row = navRows[id];
-                        const rowState = resolveNavRowState(row);
-                        if (id === "images" || id === "audio") {
-                          const submenu = {
-                            icon: row.icon,
-                            label: row.label,
-                            badge: row.badge,
-                            active: row.active,
-                            disabled: rowState.disabled,
-                            tooltip: rowState.tooltip,
-                            description: row.description,
-                            spinner: rowState.spinner,
-                            onIntent: row.onIntent,
-                            onOpen: () => {
-                              setMoreOpen(false);
-                              row.onClick();
-                            },
-                            contentProps: {
-                              ...sidebarSubmenuOffsets,
-                              // portaled outside the flyout, so its hover grace must include the submenu.
-                              ...moreHover.content,
-                            },
-                          };
-                          return id === "images" ? (
-                            <ImagesMoreSubmenu
-                              key={id}
-                              {...submenu}
-                              onPick={pickImagesWorkflow}
-                            />
-                          ) : (
-                            <AudioMoreSubmenu
-                              key={id}
-                              {...submenu}
-                              onPick={pickAudioWorkflow}
-                            />
-                          );
-                        }
-                        return (
-                          <MoreMenuItem
-                            key={id}
-                            icon={row.icon}
-                            label={row.label}
-                            badge={row.badge}
-                            active={row.active}
-                            disabled={rowState.disabled}
-                            dimmed={row.dimmed}
-                            // A menu item holds no button, but selecting it runs the same action.
-                            tooltip={
-                              row.tooltipAction && !rowState.pending
-                                ? `${rowState.tooltip} Click to install it.`
-                                : rowState.tooltip
+                    <TooltipPrimitive.Trigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuButton
+                          ref={moreTriggerRef}
+                          {...moreHover.trigger}
+                          // Not data-state: the tooltip and menu triggers both write that one.
+                          data-menu-open={moreOpen ? "true" : undefined}
+                          onPointerDown={(event) => {
+                            if (event.pointerType !== "mouse" || event.button !== 0 || event.ctrlKey) return;
+                            event.preventDefault();
+                            // An open preview never mounts again, so focus it as a click-open would.
+                            if (!morePinnedOpen && moreHover.open) {
+                              moreContentRef.current?.focus({ preventScroll: true });
                             }
-                            description={row.description}
-                            spinner={rowState.spinner}
-                            newAction={row.newAction}
-                            onSelect={row.onClick}
-                            onIntent={row.onIntent}
+                            setMoreOpen(!morePinnedOpen);
+                          }}
+                          className="sidebar-nav-btn h-[calc(33px*var(--ui-space-scale,1))] rounded-md gap-[calc(8.5px*var(--ui-space-scale,1))] pl-3 pr-2.5 font-medium group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-[calc(28px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:my-[calc(2.5px*var(--ui-space-scale,1))] group-data-[collapsible=icon]:mx-auto"
+                        >
+                          <HugeiconsIcon
+                            icon={
+                              overflowNavIds.some((id) => navRows[id].dot)
+                                ? MORE_DOTS_NOTICE_ICON
+                                : MORE_DOTS_ICON
+                            }
+                            strokeWidth={1.75}
+                            className="size-icon! shrink-0 translate-x-0.5 group-data-[collapsible=icon]:translate-x-0 group-hover/menu-button:animate-icon-pop"
+                          />
+                          <span className="text-ui-14p5 leading-ui-19 tracking-nav">
+                            {t("shell.navigation.more")}
+                          </span>
+                        </SidebarMenuButton>
+                      </DropdownMenuTrigger>
+                    </TooltipPrimitive.Trigger>
+                    <TooltipContent
+                      side="right"
+                      align="center"
+                      className="tooltip-compact"
+                      hidden={isMobile || sidebarState !== "collapsed"}
+                    >
+                      {t("shell.navigation.more")}
+                    </TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent
+                    ref={moreContentRef}
+                    side={isMobile ? "bottom" : "right"}
+                    align="start"
+                    sideOffset={6}
+                    className="sidebar-more-menu w-max min-w-48 max-w-72 p-1 [--icon-dot-ring:var(--popover)] dark:[--icon-dot-ring:var(--sidebar)]"
+                    {...moreHover.content}
+                    onPointerDownOutside={(event) => {
+                      if (moreTriggerRef.current?.contains(event.target as Node)) event.preventDefault();
+                    }}
+                    {...moreContentFocusProps}
+                    onCloseAutoFocus={(event) => {
+                      const chosen = moreChosen.current;
+                      moreChosen.current = false;
+                      if (!chosen) {
+                        event.preventDefault();
+                        return;
+                      }
+                      moreFocusReturning.current = true;
+                      queueMicrotask(() => {
+                        moreFocusReturning.current = false;
+                      });
+                    }}
+                  >
+                    {overflowNavIds.map((id) => {
+                      const row = navRows[id];
+                      const rowState = resolveNavRowState(row);
+                      if (id === "images" || id === "audio") {
+                        const submenu = {
+                          icon: row.icon,
+                          label: row.label,
+                          badge: row.badge,
+                          active: row.active,
+                          disabled: rowState.disabled,
+                          tooltip: rowState.tooltip,
+                          description: row.description,
+                          spinner: rowState.spinner,
+                          onIntent: row.onIntent,
+                          onOpen: () => {
+                            setMoreOpen(false);
+                            row.onClick();
+                          },
+                          contentProps: {
+                            ...sidebarSubmenuOffsets,
+                            // portaled outside the flyout, so its hover grace must include the submenu.
+                            ...moreHover.content,
+                          },
+                        };
+                        return id === "images" ? (
+                          <ImagesMoreSubmenu
+                            key={id}
+                            {...submenu}
+                            onPick={pickImagesWorkflow}
+                          />
+                        ) : (
+                          <AudioMoreSubmenu
+                            key={id}
+                            {...submenu}
+                            onPick={pickAudioWorkflow}
                           />
                         );
-                      })}
-                      {/* Way out of the flyout: jump straight to the control that
-                          decides what lives here vs. on the sidebar itself.
-                          my-1 matches the menu's own p-1, so the gap either side
-                          of the rule equals the one under the last row. */}
+                      }
+                      return (
+                        <MoreMenuItem
+                          key={id}
+                          icon={row.icon}
+                          label={row.label}
+                          badge={row.badge}
+                          active={row.active}
+                          disabled={rowState.disabled}
+                          dimmed={row.dimmed}
+                          // A menu item holds no button, but selecting it runs the same action.
+                          tooltip={
+                            row.tooltipAction && !rowState.pending
+                              ? `${rowState.tooltip} Click to install it.`
+                              : rowState.tooltip
+                          }
+                          description={row.description}
+                          spinner={rowState.spinner}
+                          newAction={row.newAction}
+                          onSelect={row.onClick}
+                          onIntent={row.onIntent}
+                        />
+                      );
+                    })}
+                    {/* Way out of the flyout: jump straight to the control that
+                        decides what lives here vs. on the sidebar itself.
+                        my-1 matches the menu's own p-1, so the gap either side
+                        of the rule equals the one under the last row. */}
+                    {overflowNavIds.length > 0 && (
                       <DropdownMenuSeparator className="mx-1! my-1! h-0! border-t border-border/70 bg-transparent! dark:border-[rgb(255_255_255_/_calc(0.15*var(--contrast-edge-gain,1)))]" />
-                      <DropdownMenuItem
-                        onSelect={() => useEditSidebarDialog.getState().setOpen(true)}
-                      >
-                        <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
-                        <span className="min-w-0 flex-1 truncate">{t("shell.editSidebar")}…</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </SidebarMenuItem>
-              )}
+                    )}
+                    <DropdownMenuItem
+                      onSelect={() => useEditSidebarDialog.getState().setOpen(true)}
+                    >
+                      <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} />
+                      <span className="min-w-0 flex-1 truncate">{t("shell.editSidebar")}…</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

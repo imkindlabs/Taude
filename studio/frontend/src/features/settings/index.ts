@@ -65,8 +65,7 @@ export {
   migrateShippedSidebarNavDefault,
   prefersReducedMotion,
   sanitizeCustomization,
-  sidebarNavAutoAfterChoice,
-  sidebarNavRowPinned,
+  sidebarNavShown,
   useAppearanceCustomStore,
 } from "./stores/appearance-custom-store";
 export type {

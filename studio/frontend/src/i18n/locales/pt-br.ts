@@ -3702,8 +3702,7 @@ export const ptBR = {
       },
       sidebarNav: {
         title: "Navegação da barra lateral",
-        description:
-          "Fixe e reordene as abas da barra lateral. As não fixadas vão para o menu Mais.",
+        description: "As páginas selecionadas aparecem na barra lateral. As demais ficam em “Mais”.",
         dragToReorder: "Arraste para reordenar",
         pinToSidebar: "Fixar {name} na barra lateral",
         moreHolds: "Mais ({count})",

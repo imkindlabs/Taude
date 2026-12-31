@@ -3721,8 +3721,7 @@ export const fr = {
       },
       sidebarNav: {
         title: "Navigation de la barre latérale",
-        description:
-          "Épinglez et réorganisez les onglets de la barre latérale. Les onglets non épinglés vont dans le menu « Plus ».",
+        description: "Les pages sélectionnées s’affichent dans la barre latérale, les autres sous « Plus ».",
         dragToReorder: "Faites glisser pour réorganiser",
         pinToSidebar: "Épingler {name} dans la barre latérale",
         moreHolds: "Plus ({count})",

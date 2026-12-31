@@ -5660,18 +5660,15 @@ class PersonalizationCustomization(BaseModel):
         default_factory = _default_sidebar_nav,
         max_length = MAX_SIDEBAR_NAV_INPUT_ITEMS,
     )
-    # None means the record predates the field; do not server-fill a default here.
-    sidebarNavAuto: Optional[list[SidebarNavItemId]] = Field(
-        None, max_length = MAX_SIDEBAR_NAV_INPUT_ITEMS
+    # The rows Code's sidebar shows; `pinned` above is Chat's.
+    sidebarNavCode: list[SidebarNavItemId] = Field(
+        default_factory = list, max_length = MAX_SIDEBAR_NAV_INPUT_ITEMS
     )
 
-    @field_validator("sidebarNavAuto")
+    @field_validator("sidebarNavCode")
     @classmethod
-    def _validate_sidebar_nav_auto(cls, value: Optional[list[str]]) -> Optional[list[str]]:
-        if value is None:
-            return None
-        seen: set[str] = set()
-        return [item for item in value if not (item in seen or seen.add(item))]
+    def _validate_sidebar_nav_code(cls, value: list[str]) -> list[str]:
+        return list(dict.fromkeys(value))
 
     @field_validator("sidebarMenu")
     @classmethod

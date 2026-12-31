@@ -3643,8 +3643,7 @@ export const zhCN = {
       },
       sidebarNav: {
         title: "侧边栏导航",
-        description:
-          "固定并重新排序侧边栏标签。未固定的标签会进入“更多”菜单。",
+        description: "选中的页面显示在侧边栏，其余的在“更多”中。",
         dragToReorder: "拖动以重新排序",
         pinToSidebar: "将{name}固定到侧边栏",
         moreHolds: "更多（{count}）",

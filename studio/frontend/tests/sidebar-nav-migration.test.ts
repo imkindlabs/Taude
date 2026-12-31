@@ -198,21 +198,15 @@ const V9_LAYOUT = sanitizeCustomization({
   })),
 }).sidebarNav;
 
-test("an untouched sidebar takes the new More order, and keeps a choice made for Projects", () => {
-  for (const auto of [["projects"], []]) {
-    const stored = sanitizeCustomization({ sidebarNav: V9_LAYOUT, sidebarNavAuto: auto });
-    const migrated = migrateShippedSidebarNavDefault(stored, 9, 10);
-    assert.deepEqual(migrated.sidebarNav, DEFAULT_CUSTOMIZATION.sidebarNav);
-    assert.deepEqual(migrated.sidebarNavAuto, auto);
-  }
+test("an untouched sidebar takes the new More order", () => {
+  const migrated = migrateShippedSidebarNavDefault(sanitizeCustomization({ sidebarNav: V9_LAYOUT }), 9, 10);
+  assert.deepEqual(migrated.sidebarNav, DEFAULT_CUSTOMIZATION.sidebarNav);
 });
 
 test("an arranged sidebar keeps every row it had", () => {
   const arranged = V9_LAYOUT.map((item) => (item.id === "video" ? { ...item, pinned: true } : item));
-  const stored = sanitizeCustomization({ sidebarNav: arranged, sidebarNavAuto: ["projects"] });
-  const migrated = migrateShippedSidebarNavDefault(stored, 9, 10);
+  const migrated = migrateShippedSidebarNavDefault(sanitizeCustomization({ sidebarNav: arranged }), 9, 10);
   assert.deepEqual(migrated.sidebarNav, arranged);
-  assert.deepEqual(migrated.sidebarNavAuto, ["projects"]);
 });
 
 test("older records stop holding everything still once, later choices stay", async () => {

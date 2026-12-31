@@ -51,24 +51,9 @@ test("surfacing never hides the row it shared More with", () => {
   assert.deepEqual(placeNavRows(rows, "audio").overflow, ["video"]);
 });
 
-test("a lone unpinned row is still dropped with More, unless its page surfaces it", () => {
+test("a lone unpinned row waits behind More too, unless its page is open", () => {
   const rows = onlyUnpinned("audio");
-  const away = placeNavRows(rows, null);
-  assert.deepEqual(away.overflow, []);
-  assert.ok(!away.inline.includes("audio"));
-  const here = placeNavRows(rows, "audio");
-  assert.deepEqual(here.overflow, []);
-  assert.deepEqual(
-    here.inline,
-    SHIPPED.map((row) => row.id),
-  );
-});
-
-test("a lone unpinned row of another page stays dropped on Audio", () => {
-  const rows = onlyUnpinned("video");
-  for (const shown of [null, "audio"]) {
-    const placed = placeNavRows(rows, shown);
-    assert.deepEqual(placed.overflow, []);
-    assert.ok(!placed.inline.includes("video"));
-  }
+  assert.deepEqual(placeNavRows(rows, null).overflow, ["audio"]);
+  assert.ok(!placeNavRows(rows, null).inline.includes("audio"));
+  assert.deepEqual(placeNavRows(rows, "audio"), { inline: SHIPPED.map((row) => row.id), overflow: [] });
 });

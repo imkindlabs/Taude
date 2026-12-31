@@ -111,27 +111,12 @@ export type SidebarNavItemPref = {
   pinned: boolean;
 };
 
-export const SIDEBAR_NAV_AUTO_ITEM_IDS = ["projects"] as const satisfies
-  readonly SidebarNavItemId[];
-
-/** Projects steps into "More" while the Projects section lists folders, until a toggle in
- * Customize sidebar drops it from `auto`. */
-export function sidebarNavRowPinned(
-  item: SidebarNavItemPref,
-  auto: readonly SidebarNavItemId[],
-  context: { projectsSectionShowing: boolean },
-): boolean {
-  if (item.id === "projects" && auto.includes("projects")) {
-    return !context.projectsSectionShowing;
-  }
-  return item.pinned;
-}
-
-export function sidebarNavAutoAfterChoice(
-  auto: readonly SidebarNavItemId[],
-  id: SidebarNavItemId,
-): SidebarNavItemId[] {
-  return auto.filter((entry) => entry !== id);
+/** What is ticked shows. Chat and Code each have their own ticks and share one order. */
+export function sidebarNavShown(
+  { sidebarNav, sidebarNavCode }: Pick<AppearanceCustomization, "sidebarNav" | "sidebarNavCode">,
+  side: "chat" | "code",
+): Set<SidebarNavItemId> {
+  return new Set(side === "code" ? sidebarNavCode : sidebarNav.filter((item) => item.pinned).map((item) => item.id));
 }
 
 // Matches the shipped layout, so an untouched install looks unchanged.
@@ -269,8 +254,8 @@ export type AppearanceCustomization = {
   codeTabSize: CodeTabSize;
   sidebarMenu: SidebarMenuItemPref[];
   sidebarNav: SidebarNavItemPref[];
-  /** Rows still following their automatic rule; only Projects has one. */
-  sidebarNavAuto: SidebarNavItemId[];
+  /** The rows Code's sidebar shows; `pinned` above is Chat's. */
+  sidebarNavCode: SidebarNavItemId[];
 };
 
 const EMPTY_MODE_COLORS: CustomModeColors = {
@@ -308,7 +293,7 @@ export const DEFAULT_CUSTOMIZATION: AppearanceCustomization = {
     id,
     pinned: SIDEBAR_NAV_DEFAULT_PINNED[id],
   })),
-  sidebarNavAuto: [...SIDEBAR_NAV_AUTO_ITEM_IDS],
+  sidebarNavCode: [],
 };
 
 export const UI_FONT_SIZE_RANGE = { min: 12, max: 20, default: 15 } as const;
@@ -433,25 +418,8 @@ function sanitizeSidebarNav(value: unknown): SidebarNavItemPref[] {
   return items;
 }
 
-/** `undefined` predates this field; only an untouched layout gets the Projects rule. */
-function sanitizeSidebarNavAuto(
-  value: unknown,
-  nav: SidebarNavItemPref[],
-): SidebarNavItemId[] {
-  if (value === undefined || value === null) {
-    return isUntouchedSidebarNav(nav) ? [...SIDEBAR_NAV_AUTO_ITEM_IDS] : [];
-  }
-  const seen = new Set<SidebarNavItemId>();
-  for (const entry of Array.isArray(value) ? value : []) {
-    // Only rows that have a rule: anything else would silently pin itself.
-    if (
-      isSidebarNavItemId(entry) &&
-      (SIDEBAR_NAV_AUTO_ITEM_IDS as readonly string[]).includes(entry)
-    ) {
-      seen.add(entry);
-    }
-  }
-  return [...seen];
+function sanitizeSidebarNavCode(value: unknown): SidebarNavItemId[] {
+  return [...new Set((Array.isArray(value) ? value : []).filter(isSidebarNavItemId))];
 }
 
 function sanitizeSidebarMenu(value: unknown): SidebarMenuItemPref[] {
@@ -479,7 +447,6 @@ export function sanitizeCustomization(value: unknown): AppearanceCustomization {
     typeof source.contrast === "number" && Number.isFinite(source.contrast)
       ? Math.min(100, Math.max(0, Math.round(source.contrast)))
       : DEFAULT_CUSTOMIZATION.contrast;
-  const sidebarNav = sanitizeSidebarNav(source.sidebarNav);
   return {
     colors: {
       light: sanitizeModeColors(source.colors?.light),
@@ -514,8 +481,8 @@ export function sanitizeCustomization(value: unknown): AppearanceCustomization {
     codeLigatures: source.codeLigatures !== false,
     codeTabSize: CODE_TAB_SIZES.find((size) => size === source.codeTabSize) ?? 4,
     sidebarMenu: sanitizeSidebarMenu(source.sidebarMenu),
-    sidebarNav,
-    sidebarNavAuto: sanitizeSidebarNavAuto(source.sidebarNavAuto, sidebarNav),
+    sidebarNav: sanitizeSidebarNav(source.sidebarNav),
+    sidebarNavCode: sanitizeSidebarNavCode(source.sidebarNavCode),
   };
 }
 

@@ -3810,8 +3810,7 @@ export const sv = {
       },
       sidebarNav: {
         title: "Navigering i sidofältet",
-        description:
-          "Fäst och ordna om sidofältets flikar. Flikar som inte är fästa hamnar i menyn Mer.",
+        description: "Valda sidor visas i sidofältet, resten finns under Mer.",
         dragToReorder: "Dra för att ändra ordning",
         pinToSidebar: "Fäst {name} i sidofältet",
         moreHolds: "Mer ({count})",

@@ -3914,8 +3914,7 @@ export const pl = {
       },
       sidebarNav: {
         title: "Nawigacja paska bocznego",
-        description:
-          "Przypinaj karty paska bocznego i zmieniaj ich kolejność. Nieprzypięte karty trafiają do menu Więcej.",
+        description: "Zaznaczone strony są na pasku bocznym, pozostałe w menu „Więcej”.",
         dragToReorder: "Przeciągnij, aby zmienić kolejność",
         pinToSidebar: "Przypnij {name} do paska bocznego",
         moreHolds: "Więcej ({count})",

@@ -3650,8 +3650,7 @@ export const ja = {
       },
       sidebarNav: {
         title: "サイドバーナビゲーション",
-        description:
-          "サイドバーのタブを固定して並べ替えます。固定していないタブは「その他」メニューに入ります。",
+        description: "選択したページはサイドバーに表示され、残りは「その他」に入ります。",
         dragToReorder: "ドラッグして並べ替え",
         pinToSidebar: "{name} をサイドバーに固定",
         moreHolds: "その他 ({count})",

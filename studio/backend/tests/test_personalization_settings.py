@@ -275,44 +275,31 @@ def test_customization_sidebar_nav_rejects_pathological_length():
         PersonalizationPayload.model_validate(_sidebar_nav(huge))
 
 
-def _sidebar_nav_auto(value):
-    return {"appearance": {"customization": {"sidebarNavAuto": value}}}
+def _sidebar_nav_code(value):
+    return {"appearance": {"customization": {"sidebarNavCode": value}}}
 
 
-def test_customization_sidebar_nav_auto_defaults_to_none():
-    # None, not a list: the client reads it as 'predates the field'.
-    assert PersonalizationPayload().appearance.customization.sidebarNavAuto is None
-
-
-def test_customization_sidebar_nav_auto_keeps_an_explicit_empty_list():
-    p = PersonalizationPayload.model_validate(_sidebar_nav_auto([]))
-    assert p.appearance.customization.sidebarNavAuto == []
-
-
-def test_customization_sidebar_nav_auto_dedupes_and_validates():
-    p = PersonalizationPayload.model_validate(_sidebar_nav_auto(["projects", "projects"]))
-    assert p.appearance.customization.sidebarNavAuto == ["projects"]
+def test_customization_sidebar_nav_code_dedupes_and_validates():
+    assert PersonalizationPayload().appearance.customization.sidebarNavCode == []
+    p = PersonalizationPayload.model_validate(_sidebar_nav_code(["tasks", "hub", "tasks"]))
+    assert p.appearance.customization.sidebarNavCode == ["tasks", "hub"]
     with pytest.raises(ValidationError):
-        PersonalizationPayload.model_validate(_sidebar_nav_auto(["chats"]))
+        PersonalizationPayload.model_validate(_sidebar_nav_code(["chats"]))
     with pytest.raises(ValidationError):
         PersonalizationPayload.model_validate(
-            _sidebar_nav_auto(["hub"] * (MAX_SIDEBAR_NAV_INPUT_ITEMS + 1))
+            _sidebar_nav_code(["hub"] * (MAX_SIDEBAR_NAV_INPUT_ITEMS + 1))
         )
 
 
-def test_personalization_put_round_trips_sidebar_nav_auto(monkeypatch):
+def test_personalization_put_round_trips_sidebar_nav_code(monkeypatch):
     store: dict = {}
     client = _shared_setup_1(monkeypatch, store)
-    put = client.put(
-        "/api/settings/personalization",
-        json = _sidebar_nav_auto([]),
-    )
+    put = client.put("/api/settings/personalization", json = _sidebar_nav_code(["tasks"]))
     assert put.status_code == 200
-    assert put.json()["appearance"]["customization"]["sidebarNavAuto"] == []
     stored = store[pers.PERSONALIZATION_SETTING_KEY]["appearance"]["customization"]
-    assert stored["sidebarNavAuto"] == []
+    assert stored["sidebarNavCode"] == ["tasks"]
     body = client.get("/api/settings/personalization").json()
-    assert body["appearance"]["customization"]["sidebarNavAuto"] == []
+    assert body["appearance"]["customization"]["sidebarNavCode"] == ["tasks"]
 
 
 def test_customization_imported_fonts_validated():
@@ -574,7 +561,7 @@ def test_personalization_route_roundtrip_real_shape(monkeypatch):
                     {"id": "monitor", "pinned": False},
                     {"id": "assistants", "pinned": False},
                 ],
-                "sidebarNavAuto": [],
+                "sidebarNavCode": ["tasks"],
             },
         },
     }

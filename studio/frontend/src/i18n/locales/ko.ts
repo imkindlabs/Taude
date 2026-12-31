@@ -3665,8 +3665,7 @@ export const ko = {
       },
       sidebarNav: {
         title: "사이드바 탐색",
-        description:
-          "사이드바 탭을 고정하고 순서를 바꿉니다. 고정하지 않은 탭은 ‘더 보기’ 메뉴로 들어갑니다.",
+        description: "선택한 페이지는 사이드바에 표시되고 나머지는 ‘더 보기’에 있습니다.",
         dragToReorder: "끌어서 순서 변경",
         pinToSidebar: "{name}을(를) 사이드바에 고정",
         moreHolds: "더 보기({count})",

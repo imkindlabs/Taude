@@ -53,7 +53,7 @@ const FIELD_GROUP = {
   sentAttachments: "layout",
   sidebarMenu: "layout",
   sidebarNav: "layout",
-  sidebarNavAuto: "layout",
+  sidebarNavCode: "layout",
   importedFonts: "fonts",
   pointerCursors: "personal",
   reduceMotion: "personal",
@@ -315,7 +315,7 @@ export function parseThemeFile(text: string): ThemeParseResult {
     given.push([field, `look.${field}`]);
   }
   const layout = object(own(root, "layout"), "layout", LAYOUT_FIELDS);
-  // Every layout field is copied, absent ones too, so sidebarNavAuto follows sidebarNav.
+  // Every layout field is copied, absent ones too, so a layout is taken over whole.
   for (const field of layout ? LAYOUT_FIELDS : []) {
     raw[field] = own(layout, field);
     given.push([field, `layout.${field}`]);

@@ -3881,8 +3881,7 @@ export const vi = {
       },
       sidebarNav: {
         title: "Điều hướng thanh bên",
-        description:
-          "Ghim và sắp xếp lại các thẻ trên thanh bên. Thẻ chưa ghim sẽ nằm trong menu Thêm.",
+        description: "Các trang được chọn hiện ở thanh bên, phần còn lại nằm trong “Thêm”.",
         dragToReorder: "Kéo để sắp xếp lại",
         pinToSidebar: "Ghim {name} vào thanh bên",
         moreHolds: "Thêm ({count})",

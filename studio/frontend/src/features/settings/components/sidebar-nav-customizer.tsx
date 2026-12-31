@@ -27,13 +27,10 @@ import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 import type { IconSvgElement } from "@hugeicons/react";
 import type { SidebarNavItemPref } from "../stores/appearance-custom-store";
-import {
-  sidebarNavAutoAfterChoice,
-  sidebarNavRowPinned,
-  useAppearanceCustomStore,
-} from "../stores/appearance-custom-store";
-import { useChatProjects } from "@/features/chat";
-import { useSidebarOrganizationStore } from "@/features/chat";
+import { sidebarNavShown, useAppearanceCustomStore } from "../stores/appearance-custom-store";
+import { useState } from "react";
+import { SegmentedControl } from "@/components/segmented-control";
+import { type WorkspaceMode, useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 
 export const NAV_ITEM_META: Record<
   SidebarNavItemPref["id"],
@@ -67,35 +64,51 @@ function FixedRow({ icon, label }: { icon: IconSvgElement; label: string }) {
   );
 }
 
-/** The pages the sidebar can hold, and the two choices about each: shown or behind More, and where. */
+/** The pages a sidebar can hold, and the two choices about each: shown or behind More, and where. */
 export function useSidebarNavChoices() {
-  const savedNav = useAppearanceCustomStore((s) => s.customization.sidebarNav);
-  const sidebarNavAuto = useAppearanceCustomStore((s) => s.customization.sidebarNavAuto);
+  const [side, setSide] = useState(() => useWorkspaceModeStore.getState().mode);
+  const customization = useAppearanceCustomStore((s) => s.customization);
   const patch = useAppearanceCustomStore((s) => s.patch);
   const rolePlay = useOptionalFeaturesStore((s) => s.rolePlay);
-  // Without the route: this describes the sidebar in general.
-  const organizeBy = useSidebarOrganizationStore((s) => s.organizeBy);
-  const { projects } = useChatProjects();
-  const projectsSectionShowing = organizeBy === "project" && projects.length > 0;
-  const items = savedNav.filter((item) => navItemOffered(item.id, rolePlay));
+  const { sidebarNav } = customization;
+  const items = sidebarNav.filter((item) => navItemOffered(item.id, rolePlay));
+  const shown = sidebarNavShown(customization, side);
   return {
+    side,
+    setSide,
     items,
-    // For a row on its rule the sidebar state differs from `pinned`; flipping drops the rule.
-    isShown: (item: SidebarNavItemPref) => sidebarNavRowPinned(item, sidebarNavAuto, { projectsSectionShowing }),
-    setShown: (id: SidebarNavItemPref["id"], shown: boolean) =>
-      patch({
-        sidebarNav: savedNav.map((entry) => (entry.id === id ? { ...entry, pinned: shown } : entry)),
-        sidebarNavAuto: sidebarNavAutoAfterChoice(sidebarNavAuto, id),
-      }),
+    isShown: (item: SidebarNavItemPref) => shown.has(item.id),
+    setShown: (id: SidebarNavItemPref["id"], next: boolean) =>
+      patch(
+        side === "code"
+          ? { sidebarNavCode: next ? [...shown, id] : [...shown].filter((entry) => entry !== id) }
+          : { sidebarNav: sidebarNav.map((entry) => (entry.id === id ? { ...entry, pinned: next } : entry)) },
+      ),
     reorder: (ids: SidebarNavItemPref["id"][]) =>
       patch({
         // Rows not offered here keep their place at the end instead of being forgotten.
         sidebarNav: [
           ...ids.flatMap((id) => items.find((entry) => entry.id === id) ?? []),
-          ...savedNav.filter((item) => !ids.includes(item.id)),
+          ...sidebarNav.filter((item) => !ids.includes(item.id)),
         ],
       }),
   };
+}
+
+/** Chat and Code have a sidebar each. */
+export function SidebarSide({ side, onSide }: { side: WorkspaceMode; onSide: (side: WorkspaceMode) => void }) {
+  const t = useT();
+  return (
+    <SegmentedControl
+      value={side}
+      onValueChange={onSide}
+      ariaLabel={t("shell.workspaceSwitch.label")}
+      options={[
+        { value: "chat", label: t("shell.commandPalette.chat") },
+        { value: "code", label: t("settings.code.title") },
+      ]}
+    />
+  );
 }
 
 function MovableRow({
@@ -159,11 +172,17 @@ function MovableRow({
 /** A single unpinned row is hidden rather than given a More menu of one. */
 export function SidebarNavCustomizer() {
   const t = useT();
-  const { items, isShown, setShown, reorder } = useSidebarNavChoices();
+  const { side, setSide, items, isShown, setShown, reorder } = useSidebarNavChoices();
   const unpinnedCount = items.filter((item) => !isShown(item)).length;
   return (
     <div className="flex flex-col rounded-2xl border border-border/70 p-2.5">
-      <FixedRow icon={PencilEdit02Icon} label={t("shell.navigation.newChat")} />
+      <div className="pb-2">
+        <SidebarSide side={side} onSide={setSide} />
+      </div>
+      <FixedRow
+        icon={PencilEdit02Icon}
+        label={t(side === "code" ? "shell.navigation.newSession" : "shell.navigation.newChat")}
+      />
       <Reorder.Group
         axis="y"
         values={items.map((item) => item.id)}
@@ -179,7 +198,7 @@ export function SidebarNavCustomizer() {
           />
         ))}
       </Reorder.Group>
-      {unpinnedCount > 1 && (
+      {unpinnedCount > 0 && (
         <>
           <div className="mx-2 my-1 border-t border-border/70" />
           <FixedRow

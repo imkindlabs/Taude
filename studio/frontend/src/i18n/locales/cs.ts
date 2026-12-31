@@ -3895,8 +3895,7 @@ export const cs = {
       },
       sidebarNav: {
         title: "Navigace postranního panelu",
-        description:
-          "Připněte karty postranního panelu a změňte jejich pořadí. Nepřipnuté karty se přesunou do nabídky Další.",
+        description: "Vybrané stránky jsou v postranním panelu, ostatní jsou pod „Další“.",
         dragToReorder: "Přetažením změníte pořadí",
         pinToSidebar: "Připnout do postranního panelu: {name}",
         moreHolds: "Další ({count})",

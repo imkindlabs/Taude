@@ -3714,8 +3714,7 @@ export const es = {
       },
       sidebarNav: {
         title: "Navegación de la barra lateral",
-        description:
-          "Fija y reordena las pestañas de la barra lateral. Las que no fijes pasan al menú «Más».",
+        description: "Las páginas seleccionadas aparecen en la barra lateral; el resto está en «Más».",
         dragToReorder: "Arrastra para reordenar",
         pinToSidebar: "Fijar {name} en la barra lateral",
         moreHolds: "Más ({count})",

@@ -3460,8 +3460,7 @@ export const it = {
       },
       sidebarNav: {
         title: "Navigazione della barra laterale",
-        description:
-          "Fissa e riordina le schede della barra laterale. Quelle non fissate vanno nel menu «Altro».",
+        description: "Le pagine selezionate compaiono nella barra laterale, le altre sono in “Altro”.",
         dragToReorder: "Trascina per riordinare",
         pinToSidebar: "Fissa {name} nella barra laterale",
         moreHolds: "Altro ({count})",

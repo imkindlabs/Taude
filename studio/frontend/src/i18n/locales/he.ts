@@ -3730,8 +3730,7 @@ export const he = {
       },
       sidebarNav: {
         title: "ניווט סרגל צד",
-        description:
-          "הצמד ושנה את סדר הלשוניות בסרגל הצד. לשוניות שלא הוצמדו עוברות לתפריט 'עוד'.",
+        description: "הדפים המסומנים מופיעים בסרגל הצד, והשאר תחת ״עוד״.",
         dragToReorder: "גרור כדי לשנות סדר",
         pinToSidebar: "הצמד את {name} לסרגל הצד",
         moreHolds: "עוד ({count})",

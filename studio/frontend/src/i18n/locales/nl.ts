@@ -3916,8 +3916,7 @@ export const nl = {
       },
       sidebarNav: {
         title: "Navigatie in zijbalk",
-        description:
-          "De tabbladen in de zijbalk vastzetten en herschikken. Losgemaakte tabbladen gaan naar het menu Meer.",
+        description: "Geselecteerde pagina’s staan in de zijbalk, de rest onder ‘Meer’.",
         dragToReorder: "Sleep om te herschikken",
         pinToSidebar: "{name} vastzetten in de zijbalk",
         moreHolds: "Meer ({count})",

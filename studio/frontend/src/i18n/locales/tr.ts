@@ -3872,8 +3872,7 @@ export const tr = {
       },
       sidebarNav: {
         title: "Kenar çubuğu gezinmesi",
-        description:
-          "Kenar çubuğu sekmelerini sabitleyin ve yeniden sıralayın. Sabitlenmemiş sekmeler Diğer menüsüne taşınır.",
+        description: "Seçili sayfalar kenar çubuğunda görünür, kalanlar “Diğer” altındadır.",
         dragToReorder: "Yeniden sıralamak için sürükleyin",
         pinToSidebar: "{name} öğesini kenar çubuğuna sabitle",
         moreHolds: "Diğer ({count})",
