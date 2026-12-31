@@ -133,6 +133,12 @@ fn command(folder: Option<&str>) -> CommandBuilder {
     command.env("TERM", "xterm-256color");
     command.env("COLORTERM", "truecolor");
     command.env("TERM_PROGRAM", "Taude");
+    // A Mac gives an app no language, and a shell without one breaks every letter beyond plain English.
+    if cfg!(target_os = "macos")
+        && ["LANG", "LC_ALL", "LC_CTYPE"].iter().all(|name| std::env::var_os(name).is_none())
+    {
+        command.env("LANG", "en_US.UTF-8");
+    }
     let start = folder
         .map(plain)
         .map(PathBuf::from)
