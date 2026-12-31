@@ -46,6 +46,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -945,11 +947,23 @@ private fun Rail(app: Hub, tabs: List<String>, place: Place) = Column(
     val code = place.tab == Tabs.CODE
     val fresh = Place(if (code) Tabs.CODE else Tabs.CHAT)
     Box(Modifier.height(headerHeight()), Alignment.Center) {
-        IconButton(Icons.NewChat, if (code) "New session" else "New chat", { if (place.sameAs(fresh)) frame.write() else app.go(fresh) }, color = look.inkOnInk, fill = look.ink, size = KEY, wide = 56.dp, iconSize = 21.dp, shape = Box14)
+        RailButton(NEW_SIGN, if (code) "New session" else "New chat", look.inkOnInk, look.ink) { if (place.sameAs(fresh)) frame.write() else app.go(fresh) }
     }
     Box(Modifier.weight(1f).padding(vertical = 4.dp)) { TabBar(app, tabs, place, Modifier.width(56.dp).height(52.dp * tabs.size), down = true) }
     val set = place.kind == Place.SETTINGS
-    IconButton(Icons.Settings, "Settings", { if (!set) app.go(Place(place.tab, Place.SETTINGS)) }, color = if (set) look.ink else look.soft, fill = if (set) look.raised else Color.Transparent, size = KEY, wide = 56.dp, iconSize = 23.dp, shape = Box14)
+    RailButton(SETTINGS_SIGN, "Settings", if (set) look.ink else look.soft, if (set) look.raised else Color.Transparent) { if (!set) app.go(Place(place.tab, Place.SETTINGS)) }
+}
+
+@Composable
+private fun RailButton(sign: String, name: String, color: Color, fill: Color, onClick: () -> Unit) {
+    val touched = remember { MutableInteractionSource() }
+    val held by touched.collectIsPressedAsState()
+    var played by remember { mutableIntStateOf(0) }
+    Box(
+        Modifier.size(56.dp, KEY).clip(Box14).background(fill).clickable(touched, null, role = Role.Button) { played++; onClick() }
+            .semantics { contentDescription = name },
+        Alignment.Center,
+    ) { MovingSign(sign, held, played, { 0f }, fill, line = color, high = false) }
 }
 
 /** One quiet line when something waits for the person, the same on every tab. */
@@ -999,6 +1013,10 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     val chosen = tabs.indexOf(place.tab).coerceAtLeast(0)
     val box = remember { Animatable(chosen.toFloat()) }
     var held by remember { mutableStateOf(false) }
+    // The tab under the finger, and the one that was opened last with how often that happened: both move their sign.
+    var finger by remember { mutableIntStateOf(-1) }
+    var opened by remember { mutableStateOf(chosen to 0) }
+    LaunchedEffect(chosen) { if (opened.first != chosen) opened = chosen to opened.second + 1 }
     val lift = animateFloatAsState(if (held) 1f else 0f, spring(0.8f, 600f), label = "lift")
     val lit = animateFloatAsState(if (there || held) 1f else 0f, tween(140), label = "lit")
     val lifted by remember { derivedStateOf { lift.value > 0.02f } }
@@ -1023,6 +1041,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 var at = first.position
                 var sliding = false
                 var under = (at.along() / slot).toInt().coerceIn(tabs.indices)
+                finger = under
                 while (true) {
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == first.id } ?: break
@@ -1035,15 +1054,18 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                     val now = (at.along() / slot).toInt().coerceIn(tabs.indices)
                     if (now != under) {
                         under = now
+                        finger = now
                         if (sliding) feel.tick()
                     }
                     if (sliding) scope.launch { box.snapTo((at.along() / slot - 0.5f).coerceIn(0f, tabs.lastIndex.toFloat())) }
                     if (!change.pressed) break
                 }
                 held = false
+                finger = -1
                 val kept = at.across() > -56.dp.toPx() && at.across() < (if (down) size.width else size.height) + 56.dp.toPx()
                 if (kept) {
                     if (!sliding) feel.tick()
+                    opened = under to opened.second + 1
                     choose(under)
                 }
             }
@@ -1061,7 +1083,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 Alignment.Center,
             ) {
                 // The sign fills as the box arrives. While a finger slides along the bar, the name stands beside it.
-                TabSign(tab) { (1f - abs(box.value - i)).coerceIn(0f, 1f) * lit.value }
+                MovingSign(tab, i == finger, if (opened.first == i) opened.second else 0, { (1f - abs(box.value - i)).coerceIn(0f, 1f) * lit.value }, look.raised)
                 if (i == near && lifted) Words(
                     name, Modifier.wrapContentWidth(if (down) Alignment.Start else Alignment.CenterHorizontally, unbounded = true).graphicsLayer {
                         val gone = (box.value - i) * slot
@@ -1072,23 +1094,5 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TabSign(tab: String, chosen: () -> Float) = Box(Modifier.size(24.dp)) {
-    Sign(tabIcon(tab), Modifier.graphicsLayer { alpha = 1f - chosen() }, look.soft, 24.dp)
-    val (whole, cut) = when (tab) {
-        Tabs.CODE -> Icons.CodeOn to Icons.CodeCut
-        Tabs.IMAGES -> Icons.ImagesOn to Icons.ImagesCut
-        Tabs.FILES -> Icons.FilesOn to Icons.FilesCut
-        Tabs.TASKS -> Icons.ClockOn to Icons.ClockCut
-        Tabs.COMPUTER -> Icons.ComputerOn to Icons.ComputerCut
-        Tabs.MODELS -> Icons.BoxOn to Icons.BoxCut
-        else -> Icons.ChatOn to Icons.ChatCut
-    }
-    Box(Modifier.graphicsLayer { alpha = chosen() }) {
-        Sign(whole, size = 24.dp)
-        Sign(cut, color = look.raised, size = 24.dp)
     }
 }
