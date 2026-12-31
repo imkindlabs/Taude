@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -40,7 +40,7 @@ test("the language of an answer is told from its small words or its letters", ()
   for (const [code, text] of Object.entries(said)) assert.equal(spokenLanguage(text), code, text);
   // Code words in an English sentence, and too little to tell.
   assert.equal(spokenLanguage("The file cart.py is fine, and I ran npm test on it."), "en");
-  for (const text of ["", "42", "Bleep", "npm run build"]) assert.equal(spokenLanguage(text), null, text);
+  for (const text of ["", "42", "Taude", "npm run build"]) assert.equal(spokenLanguage(text), null, text);
 });
 
 test("pieces for the natural voice stay short, a long sentence stays whole", () => {

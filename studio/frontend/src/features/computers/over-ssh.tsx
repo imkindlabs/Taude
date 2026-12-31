@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
 import { ComputerTerminal01Icon } from "@hugeicons/core-free-icons";
@@ -23,7 +23,7 @@ const BOX = "rounded-[10px] border";
 
 const STEPS: Record<string, TranslationKey> = {
   python: "computers.ssh.step.python",
-  bleep: "computers.ssh.step.bleep",
+  taude: "computers.ssh.step.taude",
   parts: "computers.ssh.step.parts",
   engine: "computers.ssh.step.engine",
   start: "computers.ssh.step.start",
@@ -277,7 +277,7 @@ function Failure({ session, onAgain }: { session: SshSession; onAgain: () => voi
 
 /**
  * A server, or anything else one signs in to with SSH. With *computer*, sign in to that one again; with
- * *update* as well, this computer's Bleep goes there.
+ * *update* as well, this computer's Taude goes there.
  */
 export function OverSsh({ computer, update, onAdded }: {
   computer?: string;

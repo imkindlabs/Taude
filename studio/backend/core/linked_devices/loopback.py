@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The sealed door on the app's own port. A computer that signed in here over SSH comes out of the
 loopback, so nothing more has to listen for it, and nothing on the network can reach this one."""

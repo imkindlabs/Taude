@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { authFetch } from "@/features/auth";
 
 /** *asleep*: over SSH and not connected at the moment, which looking at it does not change. */
 export type ComputerState = "here" | "asleep" | "sign_in" | "unreachable" | "not_linked" | "gone";
 
-/** What the Bleep there is to this one. */
+/** What the Taude there is to this one. */
 export type Age = "older" | "newer" | "same";
 
 export interface Computer {
@@ -114,7 +114,7 @@ export async function call<T>(path = "", method = "GET", body?: object, signal?:
 const at = (id: string) => `/${encodeURIComponent(id)}`;
 
 export const listComputers = () => call<{ name: string; computers: Computer[] }>();
-/** *wake* also connects to one that is reached over SSH, and starts Bleep there. */
+/** *wake* also connects to one that is reached over SSH, and starts Taude there. */
 export const computerState = (id: string, wake = false) =>
   call<{ state: ComputerState; age?: Age | null }>(`${at(id)}/state${wake ? "?wake=true" : ""}`);
 export const renameComputer = (id: string, name: string) => call<Computer>(at(id), "PATCH", { name });
@@ -123,7 +123,7 @@ export const linkComputer = (link: string) => call<Computer>("/link", "POST", { 
 export const linkByAddress = (address: string, code: string) => call<Computer>("/link", "POST", { address, code });
 
 export const lookSsh = () => call<SshPlaces>("/ssh");
-/** *update* sends this computer's Bleep there again, as the one there is older. */
+/** *update* sends this computer's Taude there again, as the one there is older. */
 export const startSsh = (what: { address?: string; computer?: string; update?: boolean }) => call<SshSession>("/ssh", "POST", what);
 export const answerSsh = (answer: SshAnswer) => call<SshSession>("/ssh/answer", "POST", answer);
 export const stopSsh = () => call<null>("/ssh", "DELETE");

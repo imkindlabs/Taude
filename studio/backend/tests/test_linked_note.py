@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A note on public servers tells a device far away where this computer is after a restart."""
 
@@ -94,7 +94,7 @@ def until(done, seconds = 10):
 
 
 def test_the_place_is_the_same_on_both_ends():
-    # android/app/src/test/java/app/bleep/NoteTest.kt opens a note made for this key.
+    # android/app/src/test/java/app/taude/NoteTest.kt opens a note made for this key.
     place = note.place(KEY)
     assert place == "x6xrgewhp61hupjkem9j4qixdmk8ty97d4ewz3n5czugsfq5ykyo"
     assert note.place(b"\1" * 32) != place

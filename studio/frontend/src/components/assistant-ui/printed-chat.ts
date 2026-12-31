@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** On everything between the page and the conversation while it is printed (index.css, "Printed chat"). */
 export const PRINT_PATH = "data-print-path";

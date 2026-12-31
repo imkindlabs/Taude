@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Adding a computer over SSH, one question at a time. The window asks how far it is and answers.
 
-There is one at a time. It goes on when the window closes in the middle of setting Bleep up, because that
+There is one at a time. It goes on when the window closes in the middle of setting Taude up, because that
 takes minutes, and the window finds it again."""
 
 from __future__ import annotations

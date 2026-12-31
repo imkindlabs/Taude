@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { flushSync } from "react-dom";
 
 /** The line that stands for the steps of a long answer that are not on the page (answer-parts.tsx). */
 export const EARLIER_STEPS_SLOT = "earlier-steps";
 /** Sent to that line: put the step with this index on the page. */
-export const SHOW_STEP_EVENT = "bleep:show-step";
+export const SHOW_STEP_EVENT = "taude:show-step";
 
 /** Before a jump to a step looks for it. The step is there when this returns. */
 export function showEarlierStep(message: Element, part: number): void {

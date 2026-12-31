@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Each step of an answer drops the same old turns as the step before. In a chat of days, looking all of them up
 again took half a minute a step, and wrote the whole chat to a file."""

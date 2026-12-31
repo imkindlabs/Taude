@@ -24,7 +24,7 @@ export type GitState = {
   hidden: number;
   large: string[];
   secret: string[];
-  /** Not told by an older Bleep on another computer. */
+  /** Not told by an older Taude on another computer. */
   made?: string[];
   leftOut: number;
   hooks: boolean;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -14,7 +14,7 @@ const key = (code: string, held: Partial<Record<"ctrlKey" | "metaKey" | "altKey"
   ...held,
 });
 
-test("the shell gets its keys, also those that Bleep uses elsewhere", () => {
+test("the shell gets its keys, also those that Taude uses elsewhere", () => {
   for (const code of ["KeyK", "KeyB", "KeyR", "KeyL", "KeyF"]) assert.equal(keyIsTheShells(key(code, { ctrlKey: true }), false), "shell", code);
   assert.equal(keyIsTheShells(key("Enter"), false), "shell");
   assert.equal(keyIsTheShells(key("KeyQ", { ctrlKey: true, altKey: true }), false), "shell", "AltGr writes a letter");

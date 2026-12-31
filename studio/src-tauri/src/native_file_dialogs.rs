@@ -643,7 +643,7 @@ pub(crate) async fn save_request_with_dialog(
     let mut dialog = app
         .dialog()
         .file()
-        .set_title("Save Bleep export")
+        .set_title("Save Taude export")
         .set_file_name(file_name)
         .add_filter(filter_name, &extension_refs);
     if let Some(directory) = directory {
@@ -676,7 +676,7 @@ pub async fn begin_native_file_save(
     let mut dialog = app
         .dialog()
         .file()
-        .set_title("Save Bleep export")
+        .set_title("Save Taude export")
         .set_file_name(file_name)
         .add_filter(filter_name, &extension_refs);
     if let Some(dir) = config_dir.as_deref().and_then(last_save_dir) {
@@ -842,7 +842,7 @@ pub async fn save_native_file_from_url(
     let mut dialog = app
         .dialog()
         .file()
-        .set_title("Save Bleep export")
+        .set_title("Save Taude export")
         .set_file_name(file_name)
         .add_filter(filter_name, &extension_refs);
     if let Some(dir) = config_dir.as_deref().and_then(last_save_dir) {
@@ -900,7 +900,7 @@ pub async fn pick_native_download_directory(
     crate::native_intents::ensure_main_window(&webview)?;
     let config_dir = app.path().app_config_dir().ok();
     let (tx, rx) = tokio::sync::oneshot::channel();
-    let mut dialog = app.dialog().file().set_title("Save Bleep exports");
+    let mut dialog = app.dialog().file().set_title("Save Taude exports");
     if let Some(dir) = config_dir.as_deref().and_then(last_save_dir) {
         dialog = dialog.set_directory(dir);
     }
@@ -1110,7 +1110,7 @@ pub(crate) fn unique_destination(directory: &Path, file_name: &str) -> Result<Pa
 const NOT_THE_LOG_EXPORT: &str = "Only the local log export endpoint can be downloaded.";
 
 /// Matched by `DESKTOP_LOGIN_REQUIRED` in features/settings/api/debug-logs.ts; keep the two in step.
-const LOGIN_REQUIRED: &str = "Log export requires a signed-in Bleep session.";
+const LOGIN_REQUIRED: &str = "Log export requires a signed-in Taude session.";
 
 /// A minted desktop session where one exists, otherwise the tab's own token: desktop-login
 /// refuses on multi-account installs and can fail under a custom home. A minting error wins
@@ -2407,7 +2407,7 @@ mod tests {
     fn the_login_required_sentinel_matches_what_the_frontend_looks_for() {
         // The interface's build renames the product (vite-plugin-brand.ts); its source keeps upstream's.
         let frontend = include_str!("../../frontend/src/features/settings/api/debug-logs.ts")
-            .replace("Unsloth session", "Bleep session");
+            .replace("Unsloth session", "Taude session");
         assert!(
             frontend.contains(&format!("\"{LOGIN_REQUIRED}\"")),
             "debug-logs.ts no longer matches LOGIN_REQUIRED ({LOGIN_REQUIRED:?})"

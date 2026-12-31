@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Short questions about a chat that has just been answered: what the user may say next, or where it stands.
 
@@ -80,7 +80,7 @@ class LastTurn:
 
     thread_id: str
     payload: dict
-    # Bleep's own llama-server, or None for one that somebody else started.
+    # Taude's own llama-server, or None for one that somebody else started.
     backend: Any = None
     url: str = ""
     headers: Optional[dict] = None

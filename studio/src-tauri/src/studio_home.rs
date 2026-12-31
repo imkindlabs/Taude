@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-//! Where the desktop keeps its Studio install: `~/.bleep/studio`, or the folder picked on the
-//! Windows first-run screen, recorded in `~/.bleep/desktop_studio_home` and passed to managed
+//! Where the desktop keeps its Studio install: `~/.taude/studio`, or the folder picked on the
+//! Windows first-run screen, recorded in `~/.taude/desktop_studio_home` and passed to managed
 //! children as UNSLOTH_STUDIO_HOME. No pointer file means the default root.
 //! The server and installer treat both as a custom root, since their own default is `~/.unsloth/studio`.
 
-use crate::brand::HOME_FOLDER;
+use crate::brand::{FORMER_HOME_FOLDER, FORMER_IDENTIFIER, HOME_FOLDER};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -14,17 +14,30 @@ const POINTER_FILE: &str = "desktop_studio_home";
 
 pub(crate) const STUDIO_HOME_ENV: &str = "UNSLOTH_STUDIO_HOME";
 
-const ASKED_HOME_ENV: &str = "BLEEP_HOME";
+const ASKED_HOME_ENV: &str = "TAUDE_HOME";
 
 /// Marks UNSLOTH_STUDIO_HOME as the desktop's choice; install.ps1 --tauri refuses any other.
 pub(crate) const DESKTOP_CHOSEN_HOME_ENV: &str = "UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME";
 
+/// The app's folder in the user's home, whether or not it exists yet.
+pub(crate) fn app_folder(home: &Path) -> PathBuf {
+    let used = |folder: &Path| {
+        folder.join("studio").exists() || folder.join(POINTER_FILE).exists()
+    };
+    let (folder, former) = (home.join(HOME_FOLDER), home.join(FORMER_HOME_FOLDER));
+    if used(&former) && !used(&folder) {
+        former
+    } else {
+        folder
+    }
+}
+
 pub(crate) fn default_root_for_home(home: &Path) -> PathBuf {
-    home.join(HOME_FOLDER).join("studio")
+    app_folder(home).join("studio")
 }
 
 fn pointer_path(home: &Path) -> PathBuf {
-    home.join(HOME_FOLDER).join(POINTER_FILE)
+    app_folder(home).join(POINTER_FILE)
 }
 
 /// The folder picked on the first-run screen; a missing, empty or relative pointer means none.
@@ -68,7 +81,18 @@ pub(crate) fn own_projects_folder() -> Option<(&'static str, PathBuf)> {
 /// Such a copy also keeps its own window settings and sign-in, and runs beside the usual one: all of that
 /// goes by the app's identifier.
 pub(crate) fn identifier(usual: &str) -> String {
-    identifier_of(usual, asked_root(std::env::var_os(ASKED_HOME_ENV)).as_deref())
+    let asked = asked_root(std::env::var_os(ASKED_HOME_ENV));
+    let data = dirs::data_local_dir().unwrap_or_default();
+    identifier_of(kept_identifier(&data, usual), asked.as_deref())
+}
+
+/// The window's settings lie in a folder of this name.
+fn kept_identifier<'a>(data: &Path, usual: &'a str) -> &'a str {
+    if data.join(FORMER_IDENTIFIER).is_dir() && !data.join(usual).exists() {
+        FORMER_IDENTIFIER
+    } else {
+        usual
+    }
 }
 
 fn identifier_of(usual: &str, asked: Option<&Path>) -> String {
@@ -110,17 +134,17 @@ fn same_path(left: &Path, right: &Path) -> bool {
 
 /// `<picked>\studio` for a folder already named Unsloth, else `<picked>\Unsloth\studio`.
 pub(crate) fn root_for_picked_folder(picked: &Path) -> PathBuf {
-    let named_bleep = picked
+    let named_taude = picked
         .file_name()
         .map(|name| {
             let name = name.to_string_lossy();
-            name.eq_ignore_ascii_case("bleep") || name.eq_ignore_ascii_case(HOME_FOLDER)
+            name.eq_ignore_ascii_case("taude") || name.eq_ignore_ascii_case(HOME_FOLDER)
         })
         .unwrap_or(false);
-    if named_bleep {
+    if named_taude {
         picked.join("studio")
     } else {
-        picked.join("Bleep").join("studio")
+        picked.join("Taude").join("studio")
     }
 }
 
@@ -142,7 +166,7 @@ pub(crate) fn validate_picked_folder(picked: &Path) -> Result<(), String> {
         .write(true)
         .create_new(true)
         .open(&probe)
-        .map_err(|_| "Bleep cannot write to this folder. Choose another folder.".to_string())?;
+        .map_err(|_| "Taude cannot write to this folder. Choose another folder.".to_string())?;
     let _ = fs::remove_file(&probe);
     Ok(())
 }
@@ -178,7 +202,7 @@ pub(crate) fn write_choice_for_home(home: &Path, root: &Path) -> Result<(), Stri
     }
     let parent = pointer
         .parent()
-        .ok_or("Could not resolve the Bleep folder.")?;
+        .ok_or("Could not resolve the Taude folder.")?;
     fs::create_dir_all(parent)
         .map_err(|error| format!("Could not save the install location: {error}"))?;
     let temp = parent.join(format!("{POINTER_FILE}.tmp-{}", std::process::id()));
@@ -229,7 +253,7 @@ fn ensure_changeable(install: &crate::install::InstallState) -> Result<(), Strin
         return Err("Installation is already running.".to_string());
     }
     if crate::process::find_unsloth_binary().is_some() {
-        return Err("Bleep is already installed in this location.".to_string());
+        return Err("Taude is already installed in this location.".to_string());
     }
     Ok(())
 }
@@ -242,7 +266,7 @@ fn commit_choice(
 ) -> Result<(), String> {
     crate::install::while_install_idle(install, || {
         if crate::process::find_unsloth_binary().is_some() {
-            return Err("Bleep is already installed in this location.".to_string());
+            return Err("Taude is already installed in this location.".to_string());
         }
         write_choice_for_home(home, root)
     })
@@ -270,7 +294,7 @@ pub async fn choose_studio_install_location(
     let (tx, rx) = tokio::sync::oneshot::channel();
     app.dialog()
         .file()
-        .set_title("Choose where to install Bleep")
+        .set_title("Choose where to install Taude")
         .pick_folder(move |path| {
             let _ = tx.send(path);
         });
@@ -319,7 +343,7 @@ mod tests {
 
     #[test]
     fn a_folder_named_for_one_start_comes_first_and_must_be_a_full_path() {
-        let root = std::env::temp_dir().join("bleep-elsewhere");
+        let root = std::env::temp_dir().join("taude-elsewhere");
         assert_eq!(asked_root(Some(root.clone().into())), Some(root));
         assert_eq!(asked_root(Some("elsewhere".into())), None);
         assert_eq!(asked_root(Some("".into())), None);
@@ -328,12 +352,32 @@ mod tests {
 
     #[test]
     fn a_copy_in_a_folder_of_its_own_has_a_name_of_its_own() {
-        let usual = "app.bleep.desktop";
-        let one = identifier_of(usual, Some(Path::new("D:\\Bleep")));
+        let usual = "app.taude.desktop";
+        let one = identifier_of(usual, Some(Path::new("D:\\Taude")));
         assert_eq!(identifier_of(usual, None), usual);
         assert_ne!(one, usual);
-        assert_eq!(one, identifier_of(usual, Some(Path::new("d:/bleep/"))));
+        assert_eq!(one, identifier_of(usual, Some(Path::new("d:/taude/"))));
         assert_ne!(one, identifier_of(usual, Some(Path::new("D:\\Other"))));
+    }
+
+    #[test]
+    fn what_the_former_name_left_stays_in_use_until_there_is_something_newer() {
+        let home = temp_home("former");
+        let (now, former) = (home.join(HOME_FOLDER), home.join(FORMER_HOME_FOLDER));
+        assert_eq!(app_folder(&home), now);
+        fs::create_dir_all(former.join("studio")).unwrap();
+        fs::create_dir_all(&now).unwrap();
+        assert_eq!(studio_root_for_home(&home), former.join("studio"));
+        fs::create_dir_all(now.join("studio")).unwrap();
+        assert_eq!(studio_root_for_home(&home), now.join("studio"));
+
+        let usual = "app.taude.desktop";
+        assert_eq!(kept_identifier(&home, usual), usual);
+        fs::create_dir_all(home.join(FORMER_IDENTIFIER)).unwrap();
+        assert_eq!(kept_identifier(&home, usual), FORMER_IDENTIFIER);
+        fs::create_dir_all(home.join(usual)).unwrap();
+        assert_eq!(kept_identifier(&home, usual), usual);
+        fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]
@@ -357,7 +401,7 @@ mod tests {
     #[test]
     fn a_written_choice_is_read_back_and_reset_removes_it() {
         let home = temp_home("choice");
-        let custom = home.join("other-drive").join("Bleep").join("studio");
+        let custom = home.join("other-drive").join("Taude").join("studio");
         write_choice_for_home(&home, &custom).unwrap();
         assert_eq!(studio_root_for_home(&home), custom);
         assert_eq!(chosen_root_for_home(&home), Some(custom.clone()));
@@ -395,15 +439,15 @@ mod tests {
         });
         assert_eq!(
             root_for_picked_folder(&base),
-            base.join("Bleep").join("studio")
+            base.join("Taude").join("studio")
         );
         assert_eq!(
-            root_for_picked_folder(&base.join("Bleep")),
-            base.join("Bleep").join("studio")
+            root_for_picked_folder(&base.join("Taude")),
+            base.join("Taude").join("studio")
         );
         assert_eq!(
-            root_for_picked_folder(&base.join("bleep")),
-            base.join("bleep").join("studio")
+            root_for_picked_folder(&base.join("taude")),
+            base.join("taude").join("studio")
         );
     }
 
@@ -419,7 +463,7 @@ mod tests {
     #[test]
     fn a_root_holding_foreign_files_is_refused() {
         let home = temp_home("root");
-        let root = home.join("Bleep").join("studio");
+        let root = home.join("Taude").join("studio");
         assert!(validate_root(&root).is_ok());
         fs::create_dir_all(&root).unwrap();
         assert!(validate_root(&root).is_ok());

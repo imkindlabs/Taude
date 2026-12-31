@@ -12,7 +12,7 @@ use tauri::Manager;
 
 const PREFERENCE_FILE: &str = "keep-awake-v1";
 
-const REASON: &str = "Bleep is set to keep this computer awake";
+const REASON: &str = "Taude is set to keep this computer awake";
 
 const SUPPORTED: bool = cfg!(any(
     target_os = "windows",
@@ -273,7 +273,7 @@ mod platform {
     use std::os::fd::{FromRawFd, OwnedFd};
 
     const CALL_TIMEOUT_MS: i32 = 5_000;
-    const APP_NAME: &str = "Bleep";
+    const APP_NAME: &str = "Taude";
 
     /// Not the xdg portal's Inhibit: on Plasma 6 its inhibitions outlive `Request.Close` and
     /// the caller's exit.

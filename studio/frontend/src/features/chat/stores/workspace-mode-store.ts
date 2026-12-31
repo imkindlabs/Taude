@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -32,7 +32,7 @@ export const useWorkspaceModeStore = create<WorkspaceModeState>()(
       setLastCodeProjectId: (lastCodeProjectId) =>
         set((s) => (s.lastCodeProjectId === lastCodeProjectId ? s : { lastCodeProjectId })),
     }),
-    { name: "bleep_workspace_mode", version: 1 },
+    { name: "taude_workspace_mode", version: 1 },
   ),
 );
 

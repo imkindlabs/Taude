@@ -76,7 +76,7 @@ export interface ChatPreferencesState {
   /** Days without a new message after which a chat is archived; 0 is never. */
   archiveUnusedDays: ArchiveUnusedDays;
   setArchiveUnusedDays: (value: ArchiveUnusedDays) => void;
-  /** In front of the branches a model makes: `bleep` gives `bleep/fix-login`. Empty is none. */
+  /** In front of the branches a model makes: `taude` gives `taude/fix-login`. Empty is none. */
   branchPrefix: string;
   setBranchPrefix: (value: string) => void;
   separateCopies: SeparateCopies;

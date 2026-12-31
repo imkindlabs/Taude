@@ -10109,7 +10109,7 @@ def _no_torch_pair(
 def _core_spec(name: str) -> str:
     """What to install for *name*: for the server itself the file the window brought, since the package
     index has Unsloth's own under the same name."""
-    own = os.environ.get("BLEEP_SERVER_PACKAGE", "").strip()
+    own = os.environ.get("TAUDE_SERVER_PACKAGE", "").strip()
     return own if own and _canonical_package_name(name) == "unsloth" else name
 
 

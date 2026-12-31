@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Private chats of a phone. They live in this process and nowhere else: no row, no event and no file is
-written for them, and they are gone when the phone leaves them, when it was away for long, or when Bleep closes."""
+written for them, and they are gone when the phone leaves them, when it was away for long, or when Taude closes."""
 
 from __future__ import annotations
 

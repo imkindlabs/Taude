@@ -804,7 +804,7 @@ fn restore_missing_autostart_entry(app: &tauri::AppHandle) -> bool {
         );
         if restore {
             info!(
-                "The \"Run Bleep at login\" entry is gone but was last set to on; restoring it."
+                "The \"Run Taude at login\" entry is gone but was last set to on; restoring it."
             );
         }
         restore
@@ -1559,7 +1559,7 @@ fn confirm_quit_during_install(app: &tauri::AppHandle) -> bool {
     }
     app.dialog()
         .message(
-            "Bleep is still installing. Quitting now stops it part-way and \
+            "Taude is still installing. Quitting now stops it part-way and \
              leaves the installation incomplete, so it will need to be repaired before \
              it can start.",
         )
@@ -1584,7 +1584,7 @@ fn confirm_quit_during_update(app: &tauri::AppHandle) -> bool {
     }
     app.dialog()
         .message(
-            "Bleep is still updating. Quitting now stops it part-way and \
+            "Taude is still updating. Quitting now stops it part-way and \
              leaves the installation incomplete, so it will need to be repaired before \
              it can start.",
         )
@@ -2040,7 +2040,7 @@ fn setup_quit_menu(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(quit) = app_menu.items()?.last() {
         app_menu.remove(quit)?;
     }
-    let quit = MenuItemBuilder::with_id(APP_QUIT_MENU_ID, "Quit Bleep")
+    let quit = MenuItemBuilder::with_id(APP_QUIT_MENU_ID, "Quit Taude")
         .accelerator("CmdOrCtrl+Q")
         .build(app)?;
     app_menu.append(&quit)?;
@@ -2161,7 +2161,7 @@ fn set_tray_server_status(app: tauri::AppHandle, status: String) {
 }
 
 fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
-    let open = MenuItemBuilder::with_id("open", "Open Bleep").build(app)?;
+    let open = MenuItemBuilder::with_id("open", "Open Taude").build(app)?;
     let toggle = MenuItemBuilder::with_id("toggle", "Start/Stop Server").build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
@@ -2177,7 +2177,7 @@ fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     let tray = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
-        .tooltip("Bleep")
+        .tooltip("Taude")
         .icon(tray_icon)
         .icon_as_template(cfg!(target_os = "macos"))
         .on_menu_event(move |app, event| match event.id().as_ref() {
@@ -2609,7 +2609,7 @@ fn main() {
 
     setup_logging();
     log_panics();
-    info!("Bleep desktop app starting");
+    info!("Taude desktop app starting");
     #[cfg(target_os = "linux")]
     if std::env::var_os("APPIMAGE").is_some() {
         let (major, minor, micro) = appimage_webkit::linked_webkit_version();
@@ -2755,7 +2755,7 @@ fn main() {
             // A page of the browser panel shares the main window, so the page itself is asked as well.
             let (page, window) = (invoke.message.webview(), invoke.message.webview().window());
             if page.label() != window.label() || !chat_window::may_call(page.label(), invoke.message.command()) {
-                invoke.resolver.reject("Bleep commands are only available to the app's own windows");
+                invoke.resolver.reject("Taude commands are only available to the app's own windows");
                 return true;
             }
             let handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
@@ -2995,7 +2995,7 @@ fn main() {
                 warn!(
                     "System tray unavailable. Install libayatana-appindicator \
                      (libayatana-appindicator3-1 on Debian/Ubuntu) to enable it. \
-                     Closing the window will quit Bleep."
+                     Closing the window will quit Taude."
                 );
             }
             #[cfg(unix)]
@@ -3447,12 +3447,12 @@ media-src 'self' https:"
     #[test]
     fn windows_autostart_entry_is_written_for_the_current_user() {
         let exe = r"C:\Users\A B\AppData\Local\Unsloth\unsloth.exe";
-        let builder = windows_autostart_builder("Bleep", exe);
+        let builder = windows_autostart_builder("Taude", exe);
         assert_eq!(
             builder.windows_enable_mode,
             auto_launch::WindowsEnableMode::CurrentUser
         );
-        assert_eq!(builder.app_name.as_deref(), Some("Bleep"));
+        assert_eq!(builder.app_name.as_deref(), Some("Taude"));
         assert_eq!(builder.app_path.as_deref(), Some(exe));
         assert_eq!(builder.args, Some(vec!["--hidden".to_string()]));
         assert_eq!(
@@ -3468,7 +3468,7 @@ media-src 'self' https:"
         use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_QUERY_VALUE, KEY_SET_VALUE};
         use winreg::RegKey;
         const RUN: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-        let name = format!("Bleep autostart test {}", std::process::id());
+        let name = format!("Taude autostart test {}", std::process::id());
         let exe = std::env::current_exe().unwrap().display().to_string();
         let has = |hive, name: &str| {
             RegKey::predef(hive)
@@ -3909,7 +3909,7 @@ media-src 'self' https:"
     #[test]
     fn macos_plist_escapes_xml_metacharacters() {
         let plist = macos_launch_agent_plist(
-            "Bleep",
+            "Taude",
             "/Applications/AI & ML/Unsloth.app/Contents/MacOS/unsloth-studio",
         );
         assert!(plist.contains(

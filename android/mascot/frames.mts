@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 // Records the desktop's mascot as plain rectangles for the phone app (ui/Mascot.kt draws them):
 //   node --experimental-strip-types android/mascot/frames.mts

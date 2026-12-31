@@ -278,7 +278,7 @@ async fn exchange_desktop_secret(
 
     if response.status() == reqwest::StatusCode::NOT_FOUND {
         return Err(AuthError::StaleResponder(
-            "Running Bleep backend is too old for this desktop app. Update that backend and restart."
+            "Running Taude backend is too old for this desktop app. Update that backend and restart."
                 .to_string(),
         ));
     }
@@ -448,7 +448,7 @@ async fn desktop_auth_inner(
     }
 
     Err(
-        "Desktop auth failed. Update or repair the managed Bleep install, then restart Bleep."
+        "Desktop auth failed. Update or repair the managed Taude install, then restart Taude."
             .to_string(),
     )
 }
@@ -612,7 +612,7 @@ mod tests {
             .message();
         assert_eq!(
             error,
-            "Running Bleep backend is too old for this desktop app. Update that backend and restart."
+            "Running Taude backend is too old for this desktop app. Update that backend and restart."
         );
     }
 

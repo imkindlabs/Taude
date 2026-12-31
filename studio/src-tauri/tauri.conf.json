@@ -1,6 +1,6 @@
 {
-  "productName": "Bleep",
-  "identifier": "app.bleep.desktop",
+  "productName": "Taude",
+  "identifier": "app.taude.desktop",
   "build": {
     "beforeDevCommand": {
       "cwd": "../frontend",
@@ -21,7 +21,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Bleep",
+        "title": "Taude",
         "width": 760,
         "height": 560,
         "center": true,
@@ -37,7 +37,7 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["bleep"]
+        "schemes": ["taude"]
       }
     },
     "updater": {
@@ -51,8 +51,8 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": false,
-    "publisher": "Bleep",
-    "copyright": "© 2026 Bleep contributors. Built on Unsloth, © 2026 Unsloth AI.",
+    "publisher": "Taude",
+    "copyright": "© 2026 Taude contributors. Built on Unsloth, © 2026 Unsloth AI.",
     "license": "AGPL-3.0-only",
     "targets": ["app", "appimage", "deb", "dmg", "nsis"],
     "icon": [
@@ -92,9 +92,9 @@
           "gstreamer1.0-plugins-good",
           "gstreamer1.0-libav"
         ],
-        "desktopTemplate": "./linux/bleep.desktop",
+        "desktopTemplate": "./linux/taude.desktop",
         "files": {
-          "/usr/share/polkit-1/actions/app.bleep.desktop.update.policy": "./linux/app.bleep.desktop.update.policy"
+          "/usr/share/polkit-1/actions/app.taude.desktop.update.policy": "./linux/app.taude.desktop.update.policy"
         },
         "postRemoveScript": "./linux/postremove.sh"
       }

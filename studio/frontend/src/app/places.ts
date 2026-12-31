@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import type { RouterHistory } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 const INDEX = "__TSR_index";
 /** Kept for a reload, which keeps the places ahead as well. */
-const LAST_KEY = "bleep:places-last";
+const LAST_KEY = "taude:places-last";
 
 type Steps = { back: boolean; forward: boolean };
 

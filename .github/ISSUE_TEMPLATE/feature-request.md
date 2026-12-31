@@ -1,6 +1,6 @@
 ---
 name: Idea
-about: Something Bleep should do
+about: Something Taude should do
 title: "[Idea] "
 labels: feature request
 assignees: ''

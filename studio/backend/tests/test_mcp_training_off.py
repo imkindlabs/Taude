@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """With training off, an agent connected to /mcp isn't offered tools whose routes aren't served."""
 
@@ -28,7 +28,7 @@ asyncio.run(main())
 
 def _offered(tmp_path, training: str) -> dict:
     # A process of its own: the switch is read once, when the server starts.
-    env = {**os.environ, "BLEEP_TRAINING": training, "UNSLOTH_STUDIO_HOME": str(tmp_path)}
+    env = {**os.environ, "TAUDE_TRAINING": training, "UNSLOTH_STUDIO_HOME": str(tmp_path)}
     done = subprocess.run(
         [sys.executable, "-W", "ignore", "-c", ASK],
         cwd = BACKEND,

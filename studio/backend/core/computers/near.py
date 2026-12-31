@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Two devices in the same network that link without a code.
 
@@ -163,7 +163,7 @@ class Near:
             self.id = secrets.token_hex(8)
             self._heard, self._guest, self._host = {}, None, None
             stop = self._stop = threading.Event()
-        threading.Thread(target = self._listen, args = (stop, addresses), name = "bleep-near", daemon = True).start()
+        threading.Thread(target = self._listen, args = (stop, addresses), name = "taude-near", daemon = True).start()
 
     def close(self) -> None:
         with self._lock:

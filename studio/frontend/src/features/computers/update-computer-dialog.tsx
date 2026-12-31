@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import type { Computer } from "./api";
 import { OverSsh } from "./over-ssh";
 import { lookAtComputers, useComputersStore } from "./store";
 
-/** Puts this computer's Bleep on one that is reached over SSH and has an older one. */
+/** Puts this computer's Taude on one that is reached over SSH and has an older one. */
 export function UpdateComputerDialog({ computer }: { computer: Computer }) {
   const t = useT();
   const setUpdating = useComputersStore((state) => state.setUpdating);

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The calling end of the sealed line that ``core.linked_devices.gate`` answers.
 
@@ -19,7 +19,7 @@ from core.linked_devices import box, note, pairing
 from core.linked_devices.gate import PATH
 from loggers import get_logger
 from storage import computers_db
-from utils.bleep_version import age
+from utils.taude_version import age
 
 logger = get_logger(__name__)
 
@@ -181,7 +181,7 @@ class Computer:
         self.good: Optional[str] = None
         self.clock = 0
         self.problem: Optional[str] = None
-        # What its Bleep is to this one: older, newer or same. None until it said hello.
+        # What its Taude is to this one: older, newer or same. None until it said hello.
         self.age: Optional[str] = None
         self._told_at = 0.0
         self._noted_at = -_NOTE_AGAIN_SECONDS

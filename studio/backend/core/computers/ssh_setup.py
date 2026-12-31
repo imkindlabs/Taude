@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""Putting Bleep on a server that only has SSH. Nobody types a command there.
+"""Putting Taude on a server that only has SSH. Nobody types a command there.
 
-What is sent is this computer's own copy of Bleep's server, so both ends always speak the same. The rest
+What is sent is this computer's own copy of Taude's server, so both ends always speak the same. The rest
 (Python, the parts it is built from, the engine for models) that computer fetches itself, into one folder
 of the person who signs in: nothing asks for administrator rights, and deleting the folder undoes it all."""
 
@@ -39,7 +39,7 @@ UV_FILES = {
         "uv-aarch64-apple-darwin.tar.gz", "743f85035a1996ecb350659e01cd9faea9709829be09b1b4b03c73eaf3c9cd73"),
 }
 NEEDS_KB = 4 * 1024 * 1024
-STEPS = ("python", "bleep", "parts", "engine", "start")
+STEPS = ("python", "taude", "parts", "engine", "start")
 _PACKAGE = "unsloth"
 _LONG = 45 * 60
 
@@ -51,7 +51,7 @@ def _machine(far: Far) -> str:
 
 
 def why_not(far: Far) -> Optional[str]:
-    """A short word when Bleep cannot be set up there, or None."""
+    """A short word when Taude cannot be set up there, or None."""
     if far.windows:
         return "windows_by_hand"
     if (far.system, _machine(far)) not in UV_FILES:
@@ -94,7 +94,7 @@ def make_wheel(folder: Path) -> Path:
     try:
         package = metadata.distribution(_PACKAGE)
     except metadata.PackageNotFoundError:
-        raise Failed("failed", "This copy of Bleep was not installed as a package.") from None
+        raise Failed("failed", "This copy of Taude was not installed as a package.") from None
     files = package.files or []
     direct = package.read_text("direct_url.json") or ""
     if '"editable": true' in direct or len(files) < 100:
@@ -168,7 +168,7 @@ async def set_up(far: Far, tell: Tell) -> None:
         return lambda row: tell(step, row.strip()[:200])
 
     tell("python", "")
-    # As long as this file is there, whoever looks sees a set-up that broke off, not a Bleep to use.
+    # As long as this file is there, whoever looks sees a set-up that broke off, not a Taude to use.
     _, had = await far.script(f"""
 mkdir -p {shlex.quote(home)}/bin && : > {shlex.quote(f'{home}/{UNFINISHED}')}
 [ -x {shlex.quote(uv)} ] && {shlex.quote(uv)} --version
@@ -193,12 +193,12 @@ chmod 755 uv
 [ -x {shlex.quote(python)} ] || {shlex.quote(uv)} venv --python 3.12 {shlex.quote(home + '/unsloth_studio')}
 """, heard("python"))
 
-    tell("bleep", "")
+    tell("taude", "")
     with tempfile.TemporaryDirectory() as folder:
         wheel = await asyncio.to_thread(make_wheel, Path(folder))
         data = await asyncio.to_thread(wheel.read_bytes)
     there = f"{home}/cache/{wheel.name}"
-    await _send(far, data, there, lambda part: tell("bleep", f"{part}%"))
+    await _send(far, data, there, lambda part: tell("taude", f"{part}%"))
 
     tell("parts", "")
     pip = f"{shlex.quote(uv)} pip install --python {shlex.quote(python)}"
@@ -218,7 +218,7 @@ UNSLOTH_PROGRESS_PERCENT_STEP=5 {shlex.quote(python)} "$site/install_llama_prebu
   --install-dir {shlex.quote(home + '/llama.cpp')} --llama-tag latest --published-repo unslothai/llama.cpp
 """, heard("engine"))
     except Failed as problem:
-        # Bleep itself offers to fetch it again, and models from other places work without it.
+        # Taude itself offers to fetch it again, and models from other places work without it.
         logger.warning("computers.ssh.engine reason=%s", problem.text[-300:])
     await _do(far, f"rm -f {shlex.quote(f'{home}/{UNFINISHED}')}", heard("engine"))
     far.python = python

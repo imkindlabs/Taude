@@ -8073,14 +8073,14 @@ sys.exit(2 if conflict else (0 if version else 1))
         ($_installedVersionOutput | Out-String).Trim()
     } catch { "" }
     $LatestVer = ""
-    if (-not $env:BLEEP_SERVER_PACKAGE) {
+    if (-not $env:TAUDE_SERVER_PACKAGE) {
         try {
             $pypiJson = Invoke-RestMethod -Uri "https://pypi.org/pypi/$_PkgName/json" -TimeoutSec 5 -ErrorAction Stop
             $LatestVer = "$($pypiJson.info.version)".Trim()
         } catch { }
     }
 
-    if ($env:BLEEP_SERVER_PACKAGE) {
+    if ($env:TAUDE_SERVER_PACKAGE) {
         substep "installing the server that came with the app..."
     } elseif ($_InstalledVersionProbeExit -eq 2) {
         substep "duplicate metadata found for a core package -- forcing package repair..." "Cyan"

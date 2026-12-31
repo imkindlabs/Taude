@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The folder lock: commands run inside the OS sandbox or not at all, whatever the request says."""
 
@@ -20,7 +20,7 @@ from utils import folder_lock
 @pytest.fixture
 def locked(tmp_path, monkeypatch):
     """A user's folder opened as a project on a computer whose sandbox does not work, with the lock on."""
-    monkeypatch.setenv("BLEEP_FOLDER_LOCK", "1")
+    monkeypatch.setenv("TAUDE_FOLDER_LOCK", "1")
     monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path / "studio"))
     monkeypatch.setenv("UNSLOTH_STUDIO_PROJECTS_HOME", str(tmp_path / "Projects"))
     monkeypatch.delenv("UNSLOTH_STUDIO_SANDBOX_HOME", raising = False)
@@ -200,12 +200,12 @@ def test_no_other_folder_is_readable(locked, monkeypatch):
     monkeypatch.setattr(os_sandbox, "grantable_trusted_roots", tuple)
     monkeypatch.setattr(os_sandbox, "_grantable_read_roots", tuple)
     assert os_sandbox.model_library_roots() == ()
-    monkeypatch.setenv("BLEEP_FOLDER_LOCK", "0")
+    monkeypatch.setenv("TAUDE_FOLDER_LOCK", "0")
     assert {str(trusted), str(models)} <= set(os_sandbox.model_library_roots())
 
 
 def test_the_lock_is_on_until_the_owner_switches_it_off(locked, monkeypatch):
-    monkeypatch.delenv("BLEEP_FOLDER_LOCK")
+    monkeypatch.delenv("TAUDE_FOLDER_LOCK")
     assert folder_lock.folder_lock_on()
     folder_lock.set_folder_lock(False)
     assert not folder_lock.folder_lock_on()

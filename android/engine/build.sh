@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 #
 # Builds the engine that runs models on the phone: llama.cpp's own server (MIT licence).
 # A new kind of model usually needs a newer engine. To move on: change TAG, run this once with SHA256 empty,
@@ -52,7 +52,7 @@ for abi in "$@"; do
   strip="$(ls "$ndk"/toolchains/llvm/prebuilt/*/bin/llvm-strip* | head -1)"
   for file in "$build"/bin/*.so; do "$strip" --strip-unneeded -o "$out/$(basename "$file")" "$file"; done
   # Android unpacks and allows to run only what is called lib*.so.
-  "$strip" -o "$out/libbleep-engine.so" "$build/bin/llama-server"
+  "$strip" -o "$out/libtaude-engine.so" "$build/bin/llama-server"
   case "$abi" in arm64-v8a) triple=aarch64-linux-android ;; x86_64) triple=x86_64-linux-android ;; esac
   "$strip" --strip-unneeded -o "$out/libc++_shared.so" "$(ls "$ndk"/toolchains/llvm/prebuilt/*/sysroot/usr/lib/$triple/libc++_shared.so)"
   du -ch "$out"/* | sort -h | tail -20

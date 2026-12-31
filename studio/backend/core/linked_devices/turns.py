@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A whole chat turn from a few words: a device sends text, pictures and a choice or two, and this
-computer adds everything an open Bleep window would, from the same saved settings."""
+computer adds everything an open Taude window would, from the same saved settings."""
 
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def _saved_attachments(turn: Turn) -> list[dict]:
             saved.append(_document(item.name, item.type or "text/plain", body))
             continue
         if item.type not in _PICTURE_TYPES:
-            raise TurnRefused("bad_picture", f"{item.name} is not a picture Bleep can read.", 415)
+            raise TurnRefused("bad_picture", f"{item.name} is not a picture Taude can read.", 415)
         try:
             size = len(base64.b64decode(item.data, validate = True))
         except (binascii.Error, ValueError):

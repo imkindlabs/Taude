@@ -589,7 +589,7 @@ def _commit(
                 slot.changed.notify_all()
 
 
-CLOSED_WHILE_WRITING = "Bleep was closed or restarted while this was being written."
+CLOSED_WHILE_WRITING = "Taude was closed or restarted while this was being written."
 
 
 def _sync_assistant_status_locked(
@@ -1245,7 +1245,7 @@ def wait_for_events(
 
 
 def reconcile_runs(
-    *, error: str = "Bleep restarted during generation", stale_after_ms: int | None = None
+    *, error: str = "Taude restarted during generation", stale_after_ms: int | None = None
 ) -> list[str]:
     """Without stale_after_ms all active runs settle, else only stale-lease runs; partial output survives since content and event log are never rewritten."""
     conn = _connect()
@@ -1303,5 +1303,5 @@ def reconcile_runs(
         conn.close()
 
 
-def reconcile_orphaned_runs(error: str = "Bleep restarted during generation") -> int:
+def reconcile_orphaned_runs(error: str = "Taude restarted during generation") -> int:
     return len(reconcile_runs(error = error))

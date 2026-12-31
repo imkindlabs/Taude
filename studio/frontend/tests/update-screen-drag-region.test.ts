@@ -18,7 +18,7 @@ const { UpdateScreen } = loadWithStubs<typeof UpdateScreenModule>(
     "react/jsx-runtime": jsxRuntime,
     "motion/react": motion,
     "@/components/bleep-mascot": { BleepMascot: () => null },
-    "@/config/brand": { BRAND_WORDMARK: "bleep" },
+    "@/config/brand": { BRAND_WORDMARK: "taude" },
     "@/components/tauri/backend-download-progress": {
       parseBackendDownloadProgress: () => null,
     },

@@ -1412,7 +1412,7 @@ mod pac {
             static SESSION: OnceLock<Option<Handle>> = OnceLock::new();
             SESSION
                 .get_or_init(|| unsafe {
-                    let agent = wide("Bleep");
+                    let agent = wide("Taude");
                     let flags = WINHTTP_FLAG_ASYNC;
                     let handle = WinHttpOpen(
                         agent.as_ptr(),

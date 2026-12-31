@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** One shell for each folder. It runs on while its tab is out of sight, and ends when no chat has that tab any more. */
 
@@ -118,7 +118,7 @@ export function shellOf(folder: string, words: Words): Shell {
       terminal.clearSelection();
       event.preventDefault();
     }
-    // Bleep's own shortcuts listen on the window.
+    // Taude's own shortcuts listen on the window.
     if (does !== "app") event.stopPropagation();
     return does === "shell";
   });

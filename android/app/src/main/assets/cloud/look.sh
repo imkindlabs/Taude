@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 #
-# What kind of machine this is and whether Bleep is on it. Changes nothing.
-say() { printf '%s%s=%s\n' '@bleep-' "$1" "$2"; }
+# What kind of machine this is and whether Taude is on it. Changes nothing.
+say() { printf '%s%s=%s\n' '@taude-' "$1" "$2"; }
 say system "$(uname -s)"
 say machine "$(uname -m)"
 [ -r /etc/os-release ] && say label "$(. /etc/os-release; printf '%s' "$PRETTY_NAME")"
 say libc "$(getconf GNU_LIBC_VERSION 2>/dev/null)"
 home=
-[ -r "$HOME/.bleep/desktop_studio_home" ] && home=$(head -n 1 "$HOME/.bleep/desktop_studio_home")
-[ -n "$home" ] && [ -d "$home" ] || home="$HOME/.bleep/studio"
+[ -r "$HOME/.taude/desktop_studio_home" ] && home=$(head -n 1 "$HOME/.taude/desktop_studio_home")
+[ -n "$home" ] && [ -d "$home" ] || home="$HOME/.taude/studio"
 say home "$home"
 python="$home/unsloth_studio/bin/python"
 if [ ! -e "$home/setup-unfinished" ] && [ -x "$python" ]; then
@@ -17,7 +17,7 @@ if [ ! -e "$home/setup-unfinished" ] && [ -x "$python" ]; then
   for studio in "$home"/unsloth_studio/lib/python3*/site-packages/studio; do
     [ -r "$studio/door.py" ] || continue
     say python "$python"
-    say version "$(sed -n 's/^BLEEP_VERSION = "\(.*\)"/\1/p' "$studio/backend/utils/bleep_version.py" 2>/dev/null)"
+    say version "$(sed -n 's/^TAUDE_VERSION = "\(.*\)"/\1/p' "$studio/backend/utils/taude_version.py" 2>/dev/null)"
     grep -q '"--level"' "$studio/backend/core/computers/door.py" 2>/dev/null && say phones yes
     break
   done

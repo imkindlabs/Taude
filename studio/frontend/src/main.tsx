@@ -3,6 +3,7 @@
 
 // First, so every module reads the OS languages (see system-languages.ts).
 import "./i18n/system-languages";
+import "./lib/former-name";
 // Before all others: which computer the window works on decides what every module reads.
 import "./lib/far-computer";
 import { StrictMode } from "react";

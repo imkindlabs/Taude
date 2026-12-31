@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect } from "react";
 import { usePulls } from "@/features/github/pull-requests";
@@ -12,8 +12,8 @@ import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { updateStoredChatThread } from "../utils/chat-history-storage";
 import { sortPulls } from "../utils/pulls-over";
 
-/** Kept over a restart, so one that is merged while Bleep is closed counts too. */
-const KEY = "bleep_waiting_pulls";
+/** Kept over a restart, so one that is merged while Taude is closed counts too. */
+const KEY = "taude_waiting_pulls";
 
 function read(): string[] {
   try {

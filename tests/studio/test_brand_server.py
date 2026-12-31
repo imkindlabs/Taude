@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The server's messages get this app's name when its package is built, and nothing else in them changes."""
 
@@ -27,38 +27,38 @@ brand = _load("brand", "studio/backend/utils/brand.py")
 @pytest.mark.parametrize(
     "before, after",
     [
-        ('"Restart Unsloth to apply."', '"Restart Bleep to apply."'),
-        ('"Open Unsloth Studio, or Unsloth Desktop."', '"Open Bleep, or Bleep."'),
-        ('"from the Unsloth UI"', '"from the Bleep UI"'),
-        ('"An Unsloth server"', '"A Bleep server"'),
-        (r'"\nUnsloth Studio is up"', r'"\nBleep is up"'),
+        ('"Restart Unsloth to apply."', '"Restart Taude to apply."'),
+        ('"Open Unsloth Studio, or Unsloth Desktop."', '"Open Taude, or Taude."'),
+        ('"from the Unsloth UI"', '"from the Taude UI"'),
+        ('"An Unsloth server"', '"A Taude server"'),
+        (r'"\nUnsloth Studio is up"', r'"\nTaude is up"'),
         (r'"C:\\Unsloth"', r'"C:\\Unsloth"'),
-        (r'"Unsloth\nis up"', r'"Bleep\nis up"'),
-        (r"'Unsloth Studio\'s log'", r"'Bleep\'s log'"),
+        (r'"Unsloth\nis up"', r'"Taude\nis up"'),
+        (r"'Unsloth Studio\'s log'", r"'Taude\'s log'"),
         (r'"Unsloth\\logs"', r'"Unsloth\\logs"'),
-        ('"🦥 Unsloth Studio is running"', '"Bleep is running"'),
+        ('"🦥 Unsloth Studio is running"', '"Taude is running"'),
         ('"X-Unsloth-Events"', '"X-Unsloth-Events"'),
         ('"Unsloth UI Backend"', '"Unsloth UI Backend"'),
         ('"Unsloth optimized llama.cpp"', '"Unsloth optimized llama.cpp"'),
         ('"Unsloth\'s GPU kernels"', '"Unsloth\'s GPU kernels"'),
         ('"unsloth/Qwen3-GGUF"', '"unsloth/Qwen3-GGUF"'),
         ('glob("Unsloth*Trainer.py")', 'glob("Unsloth*Trainer.py")'),
-        ('{"User-Agent": "unsloth-studio"}', '{"User-Agent": "bleep"}'),
-        ('x = "Unsloth"  # Unsloth says so', 'x = "Bleep"  # Unsloth says so'),
+        ('{"User-Agent": "unsloth-studio"}', '{"User-Agent": "taude"}'),
+        ('x = "Unsloth"  # Unsloth says so', 'x = "Taude"  # Unsloth says so'),
         ("# Copyright 2026-present the Unsloth AI Inc. team.", "# Copyright 2026-present the Unsloth AI Inc. team."),
     ],
 )
 def test_only_the_product_name_changes(before, after):
-    assert rename.rename_python(before, "Bleep") == after
+    assert rename.rename_python(before, "Taude") == after
 
 
 def test_every_renamed_file_still_compiles_and_keeps_its_code():
-    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost)|bleep)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?)+")
+    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost)|taude)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?)+")
     changed = 0
     for path in rename.server_files(ROOT):
         source = path.read_text(encoding = "utf-8")
         # rename_python compiles whatever it changes.
-        result = (rename.rename_python if path.suffix == ".py" else rename.rename_text)(source, "Bleep")
+        result = (rename.rename_python if path.suffix == ".py" else rename.rename_text)(source, "Taude")
         if result != source:
             changed += 1
             strip = lambda text: re.sub(r"(?i)\b(a)n? \0", "\\1 \0", word.sub("\0", text))  # noqa: E731
@@ -91,6 +91,14 @@ def test_the_server_and_the_interface_share_one_name():
 
 
 @pytest.mark.skipif(sys.version_info < (3, 10), reason = "the server needs a newer Python")
+def test_a_folder_made_under_the_former_name_stays_in_use(tmp_path):
+    assert brand.app_folder(tmp_path) == tmp_path / brand.BRAND_NAME
+    (tmp_path / brand.FORMER_NAME).mkdir()
+    assert brand.app_folder(tmp_path) == tmp_path / brand.FORMER_NAME
+    (tmp_path / brand.BRAND_NAME).mkdir()
+    assert brand.app_folder(tmp_path) == tmp_path / brand.BRAND_NAME
+
+
 def test_computer_use_never_controls_this_apps_own_window(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "studio/backend"))
     from core.inference.computer_use.backends import FrontWindow
@@ -101,4 +109,4 @@ def test_computer_use_never_controls_this_apps_own_window(monkeypatch):
         assert is_own_window(FrontWindow(app = "Firefox", title = f"Chat - {name}"))
         assert is_own_window(FrontWindow(app = "x", app_id = f"{name}.exe", title = "x"))
     assert is_own_window(FrontWindow(app = "x", app_id = brand.APP_ID, title = "x"))
-    assert not is_own_window(FrontWindow(app = "Bleeper", app_id = "bleeper.exe", title = "Bleeper notes"))
+    assert not is_own_window(FrontWindow(app = "Taudeer", app_id = "taudeer.exe", title = "Taudeer notes"))

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""A connection's start file: Bleep starts the server behind it, and only from the file the owner chose."""
+"""A connection's start file: Taude starts the server behind it, and only from the file the owner chose."""
 
 import asyncio
 import os

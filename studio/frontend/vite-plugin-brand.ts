@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import type { Plugin } from "vite";
 import { BRAND_NAME } from "./src/config/brand.ts";
@@ -68,7 +68,7 @@ export function brand(): Plugin[] {
   };
   return [
     {
-      name: "bleep:brand",
+      name: "taude:brand",
       enforce: "pre",
       transform: rename,
       transformIndexHtml: (html) => brandText(html),

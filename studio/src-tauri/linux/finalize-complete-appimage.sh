@@ -57,7 +57,7 @@ done
 
 # $ORIGIN RUNPATHs so host objects do not inherit bundled libraries. The host-mode copy keeps
 # the main executable's $ORIGIN/../lib, which from usr/bin/host reaches no bundled library.
-host_copy="$appdir/usr/bin/host/bleep"
+host_copy="$appdir/usr/bin/host/taude"
 patched=0
 while IFS= read -r -d '' object; do
   [[ "$(head -c 4 "$object" 2>/dev/null || true)" == $'\177ELF' ]] || continue
@@ -88,16 +88,16 @@ fi
   echo "AppDir has usr/bin/lib, which the host-mode executable's RUNPATH reaches" >&2
   exit 1
 }
-[[ -f "$appdir/usr/bin/bleep" ]] || {
-  echo "AppDir has no usr/bin/bleep to copy for host mode" >&2
+[[ -f "$appdir/usr/bin/taude" ]] || {
+  echo "AppDir has no usr/bin/taude to copy for host mode" >&2
   exit 1
 }
 # gdk_refresh_rate.rs works only as a dynamic symbol. Checked here, not in the verifier, which also
 # audits already shipped releases.
-readelf -W --dyn-syms "$appdir/usr/bin/bleep" |
+readelf -W --dyn-syms "$appdir/usr/bin/taude" |
   awk '$NF == "gdk_monitor_get_refresh_rate" && $7 != "UND" { found = 1 } END { exit !found }' || {
-  echo "bleep does not export gdk_monitor_get_refresh_rate" >&2
+  echo "taude does not export gdk_monitor_get_refresh_rate" >&2
   exit 1
 }
-install -D -m 755 "$appdir/usr/bin/bleep" "$host_copy"
+install -D -m 755 "$appdir/usr/bin/taude" "$host_copy"
 printf 'Finalized AppImage runtime with %d $ORIGIN RUNPATHs: %s\n' "$patched" "$appdir"

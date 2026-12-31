@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Computers over SSH. The other end is a real SSH server on this computer's own loopback; only what its
 shell would answer is made up. Nothing here looks into the real ``~/.ssh`` or asks the real agent."""
@@ -33,7 +33,7 @@ from core.linked_devices import access, box, gate, link, loopback, pairing
 from routes import computers as routes
 from storage import computers_db
 from storage import linked_devices_db as devices
-from utils.bleep_version import BLEEP_VERSION, age
+from utils.taude_version import TAUDE_VERSION, age
 
 PASSWORD = "sea-otter-7"
 
@@ -62,8 +62,8 @@ def _fresh(tmp_path, monkeypatch):
     forget()
 
 
-# Which Bleep runs over there.
-THERE = {"version": BLEEP_VERSION}
+# Which Taude runs over there.
+THERE = {"version": TAUDE_VERSION}
 
 
 async def _app(scope, receive, send):
@@ -75,7 +75,7 @@ async def _app(scope, receive, send):
 
 @pytest.fixture
 def server(monkeypatch):
-    """The port of Bleep's server over there. Only the loopback leads to it."""
+    """The port of Taude's server over there. Only the loopback leads to it."""
     monkeypatch.setattr("auth.authentication.create_access_token", lambda subject, _left, **_how: f"for-{subject}")
     monkeypatch.setattr(link, "told_to_device", lambda: {"computer": "Study", "addresses": []})
     made = uvicorn.Server(uvicorn.Config(loopback.LoopbackDoor(_app), host = "127.0.0.1", port = 0, log_level = "error", lifespan = "off"))
@@ -92,12 +92,12 @@ def server(monkeypatch):
 
 
 class Box:
-    """A computer with an SSH server and, mostly, Bleep on it."""
+    """A computer with an SSH server and, mostly, Taude on it."""
 
     def __init__(self, **how):
         self.password = how.get("password", PASSWORD)
         self.code = how.get("code")
-        self.bleep = how.get("bleep", True)
+        self.taude = how.get("taude", True)
         self.patience = how.get("patience", 60)
         self.stops = how.get("stops", lambda: {"stopped": True})
         self.host_key = asyncssh.generate_private_key("ssh-ed25519")
@@ -187,14 +187,14 @@ class Box:
             return "", 0
         text = data.decode()
         self.scripts.append(text)
-        if "@bleep-" in text:
+        if "@taude-" in text:
             told = {
-                "system": "Linux", "machine": "x86_64", "label": "Debian 13", "libc": "glibc 2.41", "home": "/home/ada/.bleep/studio",
+                "system": "Linux", "machine": "x86_64", "label": "Debian 13", "libc": "glibc 2.41", "home": "/home/ada/.taude/studio",
                 "free": str(50 << 20), "gpu": "RTX 6000",
             }
-            if self.bleep:
-                told["python"] = "/home/ada/.bleep/studio/unsloth_studio/bin/python"
-            return "".join(f"@bleep-{name}={value}\n" for name, value in told.items()), 0
+            if self.taude:
+                told["python"] = "/home/ada/.taude/studio/unsloth_studio/bin/python"
+            return "".join(f"@taude-{name}={value}\n" for name, value in told.items()), 0
         if "-m studio.door " in text:
             words = shlex.split(text.split("-m studio.door ", 1)[1].split(" < ")[0])
             asked = dict(zip(words[1::2], words[2::2]))
@@ -204,14 +204,14 @@ class Box:
                 told = door.close_door(asked["--id"]) if words[0] == "close" else door.open_door(
                     asked["--name"], asked["--platform"], asked.get("--id"))
             return f"Welcome to Debian\n{door.MARK}{json.dumps(told)}\n", 0
-        if "echo bleep-kept" in text:
+        if "echo taude-kept" in text:
             self.keys.add(re.search(r"ssh-ed25519 (\S+)", text)[1])
-            return "bleep-kept\n", 0
+            return "taude-kept\n", 0
         if "grep -vF" in text:
             self.keys.discard(re.search(r"grep -vF (\S+)", text)[1].strip("'"))
             return "", 0
         if "rm -f" in text and ssh.UNFINISHED in text:
-            self.bleep = True
+            self.taude = True
         return "", 0
 
 
@@ -640,7 +640,7 @@ def test_what_comes_through_that_door_knows_its_app(monkeypatch):
     assert asyncio.run(go()) == (200, {"answer": 42, "from": "Desk"})
 
 
-# --- Setting Bleep up there ----------------------------------------------------------------------
+# --- Setting Taude up there ----------------------------------------------------------------------
 
 
 def _pretend_files(monkeypatch, tmp_path):
@@ -657,11 +657,11 @@ def _pretend_files(monkeypatch, tmp_path):
     monkeypatch.setattr(ssh_setup, "make_wheel", packed)
 
 
-def test_bleep_is_set_up_after_a_yes(server, monkeypatch, tmp_path):
+def test_taude_is_set_up_after_a_yes(server, monkeypatch, tmp_path):
     _pretend_files(monkeypatch, tmp_path)
 
     async def go():
-        async with Box(bleep = False) as far:
+        async with Box(taude = False) as far:
             now, asked = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed(), setup = YES)
             assert (now.state, now.problem) == ("done", None)
             assert {k: asked[-1][k] for k in ("kind", "system", "gpu", "freeGb")} == {
@@ -669,8 +669,8 @@ def test_bleep_is_set_up_after_a_yes(server, monkeypatch, tmp_path):
             }
             assert [(one["id"], one["state"]) for one in now.steps] == [(step, "done") for step in ssh_setup.STEPS]
             assert far.files == {"uv.tar.gz": b"uv", "unsloth-1.0-py3-none-any.whl": b"wheel" * 40000}
-            begun = next(at for at, text in enumerate(far.scripts) if f": > /home/ada/.bleep/studio/{ssh.UNFINISHED}" in text)
-            ended = next(at for at, text in enumerate(far.scripts) if f"rm -f /home/ada/.bleep/studio/{ssh.UNFINISHED}" in text)
+            begun = next(at for at, text in enumerate(far.scripts) if f": > /home/ada/.taude/studio/{ssh.UNFINISHED}" in text)
+            ended = next(at for at, text in enumerate(far.scripts) if f"rm -f /home/ada/.taude/studio/{ssh.UNFINISHED}" in text)
             opened = next(at for at, text in enumerate(far.scripts) if "-m studio.door open" in text)
             assert begun < ended < opened
             assert not any("sudo" in text for text in far.scripts)
@@ -683,7 +683,7 @@ def test_an_older_one_is_brought_up_to_date(server, monkeypatch, tmp_path):
     monkeypatch.setitem(THERE, "version", "0.0.9")
 
     def stops():
-        THERE["version"] = BLEEP_VERSION
+        THERE["version"] = TAUDE_VERSION
         return {"stopped": True}
 
     async def go():
@@ -889,17 +889,17 @@ def test_which_of_two_is_older(there, here, word):
 
 
 def test_every_greeting_says_the_version():
-    assert link.told_to_device()["version"] == BLEEP_VERSION
+    assert link.told_to_device()["version"] == TAUDE_VERSION
     # The phone app is built with the number in this file, so the form of its line must stay.
-    text = (Path(__file__).resolve().parents[1] / "utils" / "bleep_version.py").read_text(encoding = "utf-8")
-    assert re.search(r'BLEEP_VERSION = "(\d+)\.(\d+)\.(\d+)"', text)
+    text = (Path(__file__).resolve().parents[1] / "utils" / "taude_version.py").read_text(encoding = "utf-8")
+    assert re.search(r'TAUDE_VERSION = "(\d+)\.(\d+)\.(\d+)"', text)
 
 
 def test_no_to_setting_it_up_changes_nothing(server, monkeypatch, tmp_path):
     _pretend_files(monkeypatch, tmp_path)
 
     async def go():
-        async with Box(bleep = False) as far:
+        async with Box(taude = False) as far:
             now, _ = await _meet(f"ada@127.0.0.1:{far.port}", host = YES, password = _typed(), setup = {"yes": False})
             assert now.problem["code"] == "cancelled"
             assert (far.files, far.keys, len(far.scripts)) == ({}, set(), 1)
@@ -1004,7 +1004,7 @@ def test_the_lines_for_the_shell_do_what_they_say(tmp_path):
     async def go():
         assert await ssh.leave_key(far, key)
         [row] = keys.read_text().splitlines()
-        assert row.endswith(f"ssh-ed25519 {_data(key)} bleep") and row.startswith("no-agent-forwarding")
+        assert row.endswith(f"ssh-ed25519 {_data(key)} taude") and row.startswith("no-agent-forwarding")
         # The person's own last line may lack its end.
         keys.write_bytes(b"# mine\nssh-ed25519 AAAAmine ada@laptop")
         assert await ssh.leave_key(far, key)
@@ -1014,17 +1014,17 @@ def test_the_lines_for_the_shell_do_what_they_say(tmp_path):
         assert keys.read_text() == "# mine\nssh-ed25519 AAAAmine ada@laptop\n"
         assert [one.name for one in keys.parent.iterdir()] == ["authorized_keys"]
         _, said = await far.script(ssh._LOOK)
-        told = dict(re.findall(r"^@bleep-([a-z]+)=(.*)$", said, re.MULTILINE))
-        assert told["home"].endswith("/.bleep/studio") and "python" not in told
+        told = dict(re.findall(r"^@taude-([a-z]+)=(.*)$", said, re.MULTILINE))
+        assert told["home"].endswith("/.taude/studio") and "python" not in told
         assert told["free"].isdigit()
 
-        python = home / ".bleep" / "studio" / "unsloth_studio" / "bin" / "python"
+        python = home / ".taude" / "studio" / "unsloth_studio" / "bin" / "python"
         python.parent.mkdir(parents = True)
         python.write_bytes(b"#!/bin/sh\nexit 0\n")
         python.chmod(0o755)
-        assert "@bleep-python=" in (await far.script(ssh._LOOK))[1]
-        (home / ".bleep" / "studio" / ssh.UNFINISHED).touch()
-        assert "@bleep-python=" not in (await far.script(ssh._LOOK))[1]
+        assert "@taude-python=" in (await far.script(ssh._LOOK))[1]
+        (home / ".taude" / "studio" / ssh.UNFINISHED).touch()
+        assert "@taude-python=" not in (await far.script(ssh._LOOK))[1]
 
     asyncio.run(go())
 

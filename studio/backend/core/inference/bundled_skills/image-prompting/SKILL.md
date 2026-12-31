@@ -8,7 +8,7 @@ allowed-tools: generate_image generate_video
 
 Use this skill when the user asks for an image or a video and their request is short or vague.
 
-1. Read the generate_image or generate_video tool description: when it carries a tip for the model loaded in Bleep and that tip disagrees with a step below, follow the tip.
+1. Read the generate_image or generate_video tool description: when it carries a tip for the model loaded in Taude and that tip disagrees with a step below, follow the tip.
 2. Name the subject first, with the details that must stay the same across shots.
 3. Add the setting: place, time of day and weather.
 4. Pick a style: photo, illustration, painting or 3D render, plus the lens or medium when it matters.

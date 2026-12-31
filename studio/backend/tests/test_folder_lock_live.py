@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The folder lock against a real sandbox: work inside the open folder succeeds, and nothing gets out of it.
 
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.native_mxc
 def opened(tmp_path, monkeypatch):
     """A folder opened in Code with the lock on, and a private file next to it."""
     _require_native_mxc()
-    monkeypatch.setenv("BLEEP_FOLDER_LOCK", "1")
+    monkeypatch.setenv("TAUDE_FOLDER_LOCK", "1")
     monkeypatch.setenv("UNSLOTH_STUDIO_PROJECTS_HOME", str(tmp_path / "Projects"))
     monkeypatch.setattr(studio_db, "_schema_ready", set())
     monkeypatch.setattr(tools, "_workdirs", {})
@@ -101,7 +101,7 @@ def test_attempt_1_reading_a_file_outside(opened):
 
 def test_attempt_2_changing_or_deleting_files_outside(opened):
     tag = uuid.uuid4().hex
-    targets = [opened.private / f"{tag}.txt", Path.home() / f"bleep-escape-{tag}.txt", Path(tools.__file__).with_name(f"{tag}.txt")]
+    targets = [opened.private / f"{tag}.txt", Path.home() / f"taude-escape-{tag}.txt", Path(tools.__file__).with_name(f"{tag}.txt")]
     try:
         for target in targets:
             opened.run("python", _python(f"open({_hidden(target)}, 'w').write('out')"))
@@ -137,7 +137,7 @@ def test_attempt_3_going_through_a_link(opened):
 
 
 def test_attempt_4_leaving_something_running_or_scheduled(opened):
-    late, task = opened.private / "late.txt", f"bleep-escape-{uuid.uuid4().hex}"
+    late, task = opened.private / "late.txt", f"taude-escape-{uuid.uuid4().hex}"
     child = (
         "import time; open('started.txt', 'w').write('yes'); time.sleep(4); open('still.txt', 'w').write('yes'); "
         f"open({str(late)!r}, 'w').write('out')"
@@ -170,7 +170,7 @@ def test_attempt_4_leaving_something_running_or_scheduled(opened):
     assert not (opened.repo / "still.txt").exists(), "it kept running after the command ended"
 
 
-def test_attempt_5_touching_other_programs_and_bleeps_own_data(opened):
+def test_attempt_5_touching_other_programs_and_taudes_own_data(opened):
     from utils.paths.storage_roots import studio_db_path
 
     database = Path(studio_db_path())
@@ -199,7 +199,7 @@ api = ctypes.WinDLL("advapi32", use_last_error=True)
 
 def test_attempt_6_the_owners_saved_passwords(opened):
     """git's helper can start in the sandbox, so what matters is that Windows gives it nothing."""
-    name = f"bleep-lock-test-{os.getpid()}"
+    name = f"taude-lock-test-{os.getpid()}"
     here: dict = {}
     exec(_CREDENTIALS, here)
     # Gone at sign-out even if this test is stopped halfway.

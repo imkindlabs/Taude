@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0 -->
+<!-- Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="chat" android:icon="@drawable/face" android:shortcutShortLabel="@string/new_chat">
-        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.bleep" android:targetClass="app.bleep.MainActivity">
-            <extra android:name="app.bleep.TAB" android:value="chat" />
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.taude" android:targetClass="app.taude.MainActivity">
+            <extra android:name="app.taude.TAB" android:value="chat" />
         </intent>
     </shortcut>
     <shortcut android:shortcutId="code" android:icon="@drawable/face" android:shortcutShortLabel="@string/new_code">
-        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.bleep" android:targetClass="app.bleep.MainActivity">
-            <extra android:name="app.bleep.TAB" android:value="code" />
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.taude" android:targetClass="app.taude.MainActivity">
+            <extra android:name="app.taude.TAB" android:value="code" />
         </intent>
     </shortcut>
     <shortcut android:shortcutId="computer" android:icon="@drawable/face" android:shortcutShortLabel="@string/computer">
-        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.bleep" android:targetClass="app.bleep.MainActivity">
-            <extra android:name="app.bleep.TAB" android:value="computer" />
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="app.taude" android:targetClass="app.taude.MainActivity">
+            <extra android:name="app.taude.TAB" android:value="computer" />
         </intent>
     </shortcut>
 </shortcuts>

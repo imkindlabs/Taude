@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A phone starts a project: it says a name, and this computer decides everything else."""
 
@@ -26,7 +26,7 @@ from .test_github_tool import ask as work
 def person(tmp_path, monkeypatch):
     home = tmp_path / "ada"
     home.mkdir()
-    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path / "bleep"))
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path / "taude"))
     monkeypatch.setenv("UNSLOTH_STUDIO_DOCUMENTS_HOME", str(home / "Documents"))
     monkeypatch.delenv("UNSLOTH_STUDIO_PROJECTS_HOME", raising = False)
     monkeypatch.setattr(Path, "home", lambda: home)
@@ -39,7 +39,7 @@ def ask(name):
 
 def test_a_name_is_all_it_takes(person):
     made = ask("  Flower   shop ")
-    folder = person / "Bleep" / "Flower-shop"
+    folder = person / "Taude" / "Flower-shop"
     assert made["name"] == "Flower shop" and Path(made["folder"]) == folder.resolve()
     assert [p.name for p in folder.iterdir()] == ([".git"] if shutil.which("git") else [])
     (listed,) = overview.home(overview.RunWatch())["projects"]
@@ -48,7 +48,7 @@ def test_a_name_is_all_it_takes(person):
 
 
 def test_a_folder_that_is_there_is_never_taken(person):
-    old = person / "Bleep" / "shop"
+    old = person / "Taude" / "shop"
     old.mkdir(parents = True)
     (old / "mine.txt").write_text("years of work")
     assert Path(ask("shop")["folder"]).name == "shop-2"
@@ -82,13 +82,13 @@ def test_the_place_somebody_chose_in_settings_wins(person, monkeypatch):
 )
 def test_no_name_leads_out_of_the_place(person, name, folder):
     assert new_project.folder_name(name) == folder
-    assert Path(ask(name)["folder"]) == (person / "Bleep" / folder).resolve()
+    assert Path(ask(name)["folder"]) == (person / "Taude" / folder).resolve()
 
 
 def test_an_empty_name_is_refused(person):
     with pytest.raises(HTTPException) as no:
         ask("   ")
-    assert no.value.status_code == 409 and not (person / "Bleep").exists()
+    assert no.value.status_code == 409 and not (person / "Taude").exists()
     with pytest.raises(ValidationError):
         routes.NewProject(name = "shop", folder = "C:/Windows")
 
@@ -99,7 +99,7 @@ def test_nothing_stays_behind_when_it_fails(person, monkeypatch):
     monkeypatch.setattr(studio_db, "upsert_chat_project", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("full")))
     with pytest.raises(RuntimeError):
         ask("shop")
-    assert os.listdir(person / "Bleep") == []
+    assert os.listdir(person / "Taude") == []
 
 
 def test_only_a_phone_with_every_right_may():
@@ -128,8 +128,8 @@ def copied(repository, **more):
 def test_a_repository_is_copied_into_a_new_folder(person, shop):
     assert [one["name"] for one in routes.github_repositories("SHO", {})["repositories"]] == ["ada/shop"]
     made = copied("ada/shop", sendsWork = True)
-    assert Path(made["folder"]) == (person / "Bleep" / "shop").resolve()
-    assert (person / "Bleep" / "shop" / "app.py").is_file()
+    assert Path(made["folder"]) == (person / "Taude" / "shop").resolve()
+    assert (person / "Taude" / "shop" / "app.py").is_file()
     (listed,) = overview.home(overview.RunWatch())["projects"]
     assert (listed["name"], listed["branch"], listed["sends"]) == ("shop", "main", True)
     assert routes.change_project(made["id"], routes.ProjectHabits(sendsWork = False), {})["sendsWork"] is False
@@ -144,7 +144,7 @@ def test_what_can_not_be_copied_leaves_nothing_behind(person, shop, name):
     with pytest.raises(HTTPException) as no:
         copied(name)
     assert no.value.status_code == 409 and no.value.detail["message"]
-    assert not any((person / "Bleep").glob("*"))
+    assert not any((person / "Taude").glob("*"))
     assert overview.home(overview.RunWatch())["projects"] == []
 
 

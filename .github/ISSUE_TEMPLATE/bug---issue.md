@@ -18,7 +18,7 @@ assignees: ''
 
 **Your computer**
 
-- Bleep version (Settings, About):
+- Taude version (Settings, About):
 - Windows version:
 - Graphics card and its memory:
 - RAM:
@@ -26,6 +26,6 @@ assignees: ''
 **The model**
 
 - Name and size:
-- Where it runs: Bleep's own engine, your own server, or an online service
+- Where it runs: Taude's own engine, your own server, or an online service
 
 **Error text or a screenshot, if there is one**

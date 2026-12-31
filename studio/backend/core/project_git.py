@@ -1450,7 +1450,7 @@ def _main_folder(repo: Repo) -> str:
     return os.path.dirname(repo.common)
 
 
-_INSIDE = (".bleep", "worktrees")
+_INSIDE = (".taude", "worktrees")
 
 
 def _leave_out(folder: str) -> None:

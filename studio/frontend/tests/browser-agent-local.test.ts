@@ -80,7 +80,7 @@ test("a page on this computer opens in a tab of its own once the user allows it,
   assert.deepEqual((await answering(false, navigate("ask-4", "http://localhost:5174/"))).asked, ["open localhost:5174"]);
   assert.deepEqual(opened, [url]);
 
-  // Bleep's own address: refused by the desktop app even after a yes.
+  // Taude's own address: refused by the desktop app even after a yes.
   globals.__openAllowedLocalTab = async () => { throw new Error("own address"); };
   assert.match((await answering(true, navigate("ask-5", "http://localhost:8888/"))).result.error ?? "", /can't open localhost:8888/);
   // Where a redirect leads is not something the model named, and the private network is never asked for.

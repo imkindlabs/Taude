@@ -684,7 +684,7 @@ def test_desktop_titlebar_separates_navigation_from_sidebar_brand():
     assert "<ArrowRight" in titlebar
     assert "window.history.back()" in titlebar
     assert "window.history.forward()" in titlebar
-    # Bleep keeps this row for the buttons: no logo or name beside them.
+    # Taude keeps this row for the buttons: no logo or name beside them.
     assert "<DesktopTitlebarNavigation" in header
     assert "<img" not in header
 

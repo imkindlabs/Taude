@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Two sides of linked devices. ``owner_router`` is this computer's settings page: turn the line on,
 show a code, list and remove devices. ``device_router`` is what a linked device itself uses; it answers
@@ -46,7 +46,7 @@ def _owner_at_the_computer(
 ) -> str:
     """A key, another account or a linked device may not link devices or change what they can do."""
     if via_api_key or not is_owner_context() or request.scope.get("state", {}).get(DEVICE_STATE):
-        raise HTTPException(status_code = 403, detail = "Devices are linked in Bleep on the computer.")
+        raise HTTPException(status_code = 403, detail = "Devices are linked in Taude on the computer.")
     return current_subject
 
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** The parts of an answer that are on the page. A coding job may go on for hours in one answer, and each
  *  step it takes is a thought, a sentence and a card: with all of them mounted, a thousand steps weigh

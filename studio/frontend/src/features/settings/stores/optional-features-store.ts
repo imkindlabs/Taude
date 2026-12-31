@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -17,7 +17,7 @@ export const useOptionalFeaturesStore = create<OptionalFeaturesState>()(
       rolePlay: false,
       setRolePlay: (rolePlay) => set({ rolePlay }),
     }),
-    { name: "bleep_optional_features", version: 1 },
+    { name: "taude_optional_features", version: 1 },
   ),
 );
 

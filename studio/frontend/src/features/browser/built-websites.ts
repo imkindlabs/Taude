@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** The websites that are being built on this computer. They open beside the chat, not in another browser. */
 
@@ -29,7 +29,7 @@ export async function openBuiltWebsite(url: string, chat = useBrowserStore.getSt
   store.revealIn(chat, tab.id);
 }
 
-/** A link in a chat to this computer. Whatever Bleep knows nothing of goes to the person's own browser, as before. */
+/** A link in a chat to this computer. Whatever Taude knows nothing of goes to the person's own browser, as before. */
 export async function openLocalLink(url: string): Promise<void> {
   try {
     const known = builtAddress(url, await builtWebsites());

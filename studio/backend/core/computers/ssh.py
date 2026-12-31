@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Computers that are reached over SSH: a server in a rack, a rented one with a big graphics card.
 
@@ -517,18 +517,18 @@ async def _run(
         raise Failed("cut", str(problem)) from None
 
 
-# There while Bleep is being set up on that computer, and left behind when that breaks off.
+# There while Taude is being set up on that computer, and left behind when that breaks off.
 UNFINISHED = "setup-unfinished"
 _LOOK = r"""
-say() { printf '%s%s=%s\n' '@bleep-' "$1" "$2"; }
+say() { printf '%s%s=%s\n' '@taude-' "$1" "$2"; }
 say system "$(uname -s)"
 say machine "$(uname -m)"
 [ -r /etc/os-release ] && say label "$(. /etc/os-release; printf '%s' "$PRETTY_NAME")"
 command -v sw_vers >/dev/null 2>&1 && say label "macOS $(sw_vers -productVersion)"
 say libc "$(getconf GNU_LIBC_VERSION 2>/dev/null)"
 home=
-[ -r "$HOME/.bleep/desktop_studio_home" ] && home=$(head -n 1 "$HOME/.bleep/desktop_studio_home")
-[ -n "$home" ] && [ -d "$home" ] || home="$HOME/.bleep/studio"
+[ -r "$HOME/.taude/desktop_studio_home" ] && home=$(head -n 1 "$HOME/.taude/desktop_studio_home")
+[ -n "$home" ] && [ -d "$home" ] || home="$HOME/.taude/studio"
 say home "$home"
 python="$home/unsloth_studio/bin/python"
 if [ ! -e "$home/@UNFINISHED@" ] && [ -x "$python" ] && "$python" -c 'import importlib.util as u, sys; sys.exit(u.find_spec("studio.door") is None)' >/dev/null 2>&1
@@ -538,11 +538,11 @@ command -v nvidia-smi >/dev/null 2>&1 && say gpu "$(nvidia-smi --query-gpu=name 
 exit 0
 """.replace("@UNFINISHED@", UNFINISHED)
 _LOOK_WINDOWS = r"""
-function say($n, $v) { Write-Output ('@bleep-' + $n + '=' + $v) }
+function say($n, $v) { Write-Output ('@taude-' + $n + '=' + $v) }
 say system 'Windows'; say machine $env:PROCESSOR_ARCHITECTURE
 say label (Get-CimInstance Win32_OperatingSystem).Caption
-$home2 = Join-Path $env:USERPROFILE '.bleep\studio'
-$pointer = Join-Path $env:USERPROFILE '.bleep\desktop_studio_home'
+$home2 = Join-Path $env:USERPROFILE '.taude\studio'
+$pointer = Join-Path $env:USERPROFILE '.taude\desktop_studio_home'
 if (Test-Path -LiteralPath $pointer) { $p = (Get-Content -LiteralPath $pointer -TotalCount 1); if ($p -and (Test-Path -LiteralPath $p)) { $home2 = $p } }
 say home $home2
 $python = Join-Path $home2 'unsloth_studio\Scripts\python.exe'
@@ -551,17 +551,17 @@ if (Test-Path -LiteralPath $python) { & $python -c 'import importlib.util as u, 
 
 
 async def look(connection: Any) -> Far:
-    """What kind of computer it is and whether Bleep is there."""
-    _, said = await _run(connection, "echo bleep-%OS%-", "", 40)
+    """What kind of computer it is and whether Taude is there."""
+    _, said = await _run(connection, "echo taude-%OS%-", "", 40)
     far = Far(connection)
-    if "bleep-" not in said:
+    if "taude-" not in said:
         raise Failed("no_shell", said[-600:])
     # Only the two shells of Windows leave this as it is or fill it in; a Unix shell says it back too.
     code, said = await far.script(_LOOK, timeout = 60)
-    if "@bleep-system=" not in said:
+    if "@taude-system=" not in said:
         far.windows = True
         code, said = await far.script(_LOOK_WINDOWS, timeout = 90)
-    told = dict(re.findall(r"^@bleep-([a-z]+)=(.*)$", said, re.MULTILINE))
+    told = dict(re.findall(r"^@taude-([a-z]+)=(.*)$", said, re.MULTILINE))
     if not told.get("system"):
         raise Failed("no_shell", said[-600:])
     far.system, far.machine = told["system"], told.get("machine", "")
@@ -574,7 +574,7 @@ async def look(connection: Any) -> Far:
 async def door(far: Far, *arguments: str, hear: Optional[Callable[[str], None]] = None) -> dict:
     """Run ``studio.door`` there and return the last thing it said."""
     if not far.python:
-        raise Failed("no_bleep")
+        raise Failed("no_taude")
     told: list[dict] = []
 
     def listen(row: str) -> None:
@@ -610,7 +610,7 @@ _OPTIONS = "no-agent-forwarding,no-X11-forwarding,no-pty"
 
 def _own_line(key: Any) -> str:
     kind, data = key.export_public_key().decode("ascii").split()[:2]
-    return f"{_OPTIONS} {kind} {data} bleep"
+    return f"{_OPTIONS} {kind} {data} taude"
 
 
 async def leave_key(far: Far, key: Any) -> bool:
@@ -625,10 +625,10 @@ file="$HOME/.ssh/authorized_keys"
 touch "$file"
 [ ! -s "$file" ] || [ -z "$(tail -c 1 "$file")" ] || echo >> "$file"
 echo {shlex.quote(_own_line(key))} >> "$file"
-echo bleep-kept
+echo taude-kept
 """
     _, said = await far.script(text)
-    return "bleep-kept" in said
+    return "taude-kept" in said
 
 
 async def take_key(far: Far, key: Any) -> None:
@@ -640,7 +640,7 @@ async def take_key(far: Far, key: Any) -> None:
 file="$HOME/.ssh/authorized_keys"
 [ -f "$file" ] || exit 0
 umask 077
-rest=$(mktemp "$HOME/.ssh/bleep.XXXXXX") || exit 0
+rest=$(mktemp "$HOME/.ssh/taude.XXXXXX") || exit 0
 grep -vF {shlex.quote(data)} "$file" > "$rest"
 [ $? -le 1 ] && cat "$rest" > "$file"
 rm -f "$rest"
@@ -769,7 +769,7 @@ async def address_of(computer: "line.Computer", *, again: bool = False) -> str:
     except Failed as problem:
         if tunnel is not None and tunnel is not _tunnels.get(computer.id):
             tunnel.close()
-        if isinstance(problem, NeedsYou) or problem.code in ("denied", "changed", "no_bleep", "bad_settings"):
+        if isinstance(problem, NeedsYou) or problem.code in ("denied", "changed", "no_taude", "bad_settings"):
             _waiting.add(computer.id)
             raise line.SignIn from None
         logger.info("computers.ssh.unreachable computer=%s reason=%s", computer.id, problem.code)

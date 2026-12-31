@@ -251,8 +251,8 @@ done < <(find "$appdir" -type f -print0)
 ((runpath_failures == 0)) || exit 1
 
 # Releases before host mode ship no copy; a launcher that runs one needs all of it.
-if grep -aFq 'usr/bin/host/bleep' "${launchers[@]}"; then
-  host_copy="$appdir/usr/bin/host/bleep"
+if grep -aFq 'usr/bin/host/taude' "${launchers[@]}"; then
+  host_copy="$appdir/usr/bin/host/taude"
   [[ -f "$host_copy" && -x "$host_copy" ]] || {
     echo "Complete AppImage launcher runs a missing host-mode executable: $host_copy" >&2
     exit 1
@@ -267,8 +267,8 @@ if grep -aFq 'usr/bin/host/bleep' "${launchers[@]}"; then
         [[ -n "$left" && "$left" == "$right" ]]
     fi
   }
-  same_bytes "$appdir/usr/bin/bleep" "$host_copy" || {
-    echo "Complete AppImage host-mode executable differs from usr/bin/bleep" >&2
+  same_bytes "$appdir/usr/bin/taude" "$host_copy" || {
+    echo "Complete AppImage host-mode executable differs from usr/bin/taude" >&2
     exit 1
   }
   [[ ! -e "$appdir/usr/bin/lib" ]] || {

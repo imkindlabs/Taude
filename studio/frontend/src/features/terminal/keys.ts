@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 type Key = Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "code">;
 
 /**
  * Who a key belongs to while the terminal has the cursor. Nearly all are the shell's, Ctrl+K and Ctrl+B
- * included; Bleep keeps the one that opens this tab and those of the side panel. With text marked Ctrl+C
+ * included; Taude keeps the one that opens this tab and those of the side panel. With text marked Ctrl+C
  * copies, as in Windows' own terminal, and pasting is left to the page.
  */
 export function keyIsTheShells(key: Key, marked: boolean): "shell" | "app" | "copy" | "paste" {

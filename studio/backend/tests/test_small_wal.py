@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The -wal file stays small. On Windows the virus scanner reads all of it at every open after a change, so at
 SQLite's usual 4 MB each request waited a quarter of a second or more while an answer was being written."""

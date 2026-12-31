@@ -131,7 +131,7 @@ def test_the_owner_keeps_every_historical_path(studio_home):
     for fn, want in expected.items():
         assert fn() == want, fn.__name__
     assert "accounts" not in str(r.tmp_root())
-    assert r.project_workspaces_root().parts[-2:] == ("Bleep", "Projects")
+    assert r.project_workspaces_root().parts[-2:] == ("Taude", "Projects")
 
 
 def test_a_managed_account_is_rooted_under_its_id(studio_home):

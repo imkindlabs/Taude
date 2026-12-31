@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The way in from anywhere, kept open for as long as it is wanted.
 
@@ -45,7 +45,7 @@ def answers(url: str, path: str, timeout: float = 6.0) -> Optional[bool]:
 
     host = urlsplit(url).hostname or ""
     ask = (
-        f"POST {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: bleep\r\n"
+        f"POST {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: taude\r\n"
         "Content-Length: 0\r\nConnection: close\r\n\r\n"
     ).encode()
     for address in _edge_addresses():

@@ -20,7 +20,7 @@ authors = [
     {name = "Unsloth AI team"},
 ]
 maintainers = [
-    {name = "Bleep contributors"},
+    {name = "Taude contributors"},
 ]
 classifiers = [
     "Programming Language :: Python",

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A linked phone looks at a website that is being built on this computer.
 
 The phone's browser opens connections, and each one is carried here over the sealed line as it is, byte
 for byte, so live reload and web sockets work too. A visit is one long answer (what the website says)
-and a question for everything the browser says after its first words. Only websites that Bleep knows can
+and a question for everything the browser says after its first words. Only websites that Taude knows can
 be visited (core/inference/websites.py), never another port of this computer.
 """
 

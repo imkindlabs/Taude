@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
 import { ComputerIcon, LaptopIcon } from "@hugeicons/core-free-icons";
@@ -130,7 +130,8 @@ function ByCode({ onAdded }: { onAdded: (id: string, name: string) => void }) {
   const [mine, setMine] = useState<LinkCode | null>(null);
   const [came, setCame] = useState("");
   const showing = useRef(false);
-  const isLink = text.trim().startsWith("bleep:");
+  // The second is what a computer shows that is not updated since the app got its name.
+  const isLink = /^(taude|bleep):/.test(text.trim());
   const needsAddress = text.trim() !== "" && !isLink;
 
   const add = async (event: FormEvent) => {

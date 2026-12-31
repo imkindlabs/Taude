@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { type ReactElement, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -98,7 +98,7 @@ function BranchPrefix() {
   return (
     <SettingsRow
       label={t("settings.code.prefix")}
-      description={t("settings.code.prefixDescription", { example: `${cleanBranchPrefix(text) || "bleep"}/fix-login` })}
+      description={t("settings.code.prefixDescription", { example: `${cleanBranchPrefix(text) || "taude"}/fix-login` })}
     >
       <Input
         value={text}

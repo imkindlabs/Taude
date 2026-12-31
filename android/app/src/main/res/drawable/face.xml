@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0 -->
+<!-- Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="2190" android:viewportHeight="2190">
     <group android:translateX="583" android:translateY="583" android:scaleX="1" android:scaleY="1">
         <clip-path android:pathData="M350.17 0.00L673.83 0.00C774.66 0.00 825.08 0.00 879.34 17.16C938.60 38.73 985.27 85.40 1006.84 144.66C1024.00 198.92 1024.00 249.34 1024.00 350.17L1024.00 673.83C1024.00 774.66 1024.00 825.08 1006.84 879.34C985.27 938.60 938.60 985.27 879.34 1006.84C825.08 1024.00 774.66 1024.00 673.83 1024.00L350.17 1024.00C249.34 1024.00 198.92 1024.00 144.66 1006.84C85.40 985.27 38.73 938.60 17.16 879.34C0.00 825.08 0.00 774.66 0.00 673.83L0.00 350.17C0.00 249.34 0.00 198.92 17.16 144.66C38.73 85.40 85.40 38.73 144.66 17.16C198.92 0.00 249.34 0.00 350.17 0.00Z" />

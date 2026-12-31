@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A custom connection whose server speaks the format of Anthropic's Messages API."""
 
@@ -106,7 +106,7 @@ def test_the_speed_the_server_tells_is_passed_on(monkeypatch):
 
 
 @pytest.mark.parametrize(("model", "shortened"), [("qwen4-35b", False), ("claude-opus-4-8", True)])
-def test_bleep_measures_the_speed_where_all_the_thinking_is_seen(model, shortened):
+def test_taude_measures_the_speed_where_all_the_thinking_is_seen(model, shortened):
     asked = client()
     asked.set_header_context("t1", model)
     assert asked.folds_unseen_reasoning is shortened

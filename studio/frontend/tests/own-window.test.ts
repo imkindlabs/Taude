@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,7 +28,7 @@ test("the window program and the page name a chat's window alike", () => {
 test("the main window hears pages and settings, and never opens another site", async () => {
   const heard: WindowRequest[] = [];
   const stop = hearChatWindows((asked) => heard.push(asked));
-  const raw = new BroadcastChannel("bleep-windows");
+  const raw = new BroadcastChannel("taude-windows");
   for (const wrong of [null, {}, { go: "https://a.example" }, { go: "//a.example" }, { go: "/\\a.example" }, { settings: 1 }]) {
     raw.postMessage(wrong);
   }

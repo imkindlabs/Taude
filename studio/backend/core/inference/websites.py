@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The websites that are being built on this computer: what a chat's own commands serve, and what a
 person started from a project's folder. Nothing else that listens here is ever looked at."""
@@ -133,7 +133,7 @@ def _project_of(pid: int, folders: list[tuple[str, str]]) -> str | None:
 
 
 def _own_processes() -> set[int]:
-    """Bleep itself and what it runs for itself: they may have been started from a project's folder too."""
+    """Taude itself and what it runs for itself: they may have been started from a project's folder too."""
     import psutil
 
     me = psutil.Process()
@@ -163,7 +163,7 @@ def _first_answer(port: int, address: tuple[str, int]) -> tuple[bool, str] | Non
         with socket.create_connection(address, _ASK_S) as sock:
             sock.sendall(
                 f"GET / HTTP/1.1\r\nHost: localhost:{port}\r\nAccept: text/html,*/*;q=0.8\r\n"
-                "User-Agent: Bleep\r\nConnection: close\r\n\r\n".encode()
+                "User-Agent: Taude\r\nConnection: close\r\n\r\n".encode()
             )
             while len(data) < _HEAD_BYTES and not _TITLE.search(data):
                 if (left := ends - time.monotonic()) <= 0:

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""Install this copy of Bleep's server where the desktop app looks for it.
+"""Install this copy of Taude's server where the desktop app looks for it.
 
     python scripts/install_server.py
 
-Run it after building the interface, and again after changing the server. Close Bleep first. Chats and settings in
+Run it after building the interface, and again after changing the server. Close Taude first. Chats and settings in
 the same folder are kept.
 """
 
@@ -35,7 +35,7 @@ if not state["ok"] or damaged:
 def main() -> int:
     parser = argparse.ArgumentParser(description = __doc__.splitlines()[0])
     # The app reads the same setting, for a copy that lives beside the usual one.
-    usual = Path(os.environ.get("BLEEP_HOME") or Path.home() / ".bleep" / "studio")
+    usual = Path(os.environ.get("TAUDE_HOME") or Path.home() / ".taude" / "studio")
     parser.add_argument("--home", type = Path, default = usual, help = "the app's data folder")
     home = parser.parse_args().home.expanduser().resolve()
 
@@ -61,7 +61,7 @@ def main() -> int:
     finally:
         for path in leftovers:
             shutil.rmtree(path, ignore_errors = True)
-    print(f"Bleep's server is installed in {environment}")
+    print(f"Taude's server is installed in {environment}")
     return 0
 
 

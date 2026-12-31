@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A coding project that starts in a new folder: an empty one that keeps its history from the first minute, or a copy
 of one of the person's repositories on GitHub.
@@ -35,14 +35,14 @@ def folder_name(name: str) -> str:
 
 
 def _place() -> Path:
-    from utils.brand import BRAND_NAME
+    from utils.brand import app_folder
     from utils.project_workspace_settings import get_projects_home_status
 
     status = get_projects_home_status()
     if status["is_custom"]:
         return Path(status["projects_home"])
     # Not in Documents: a cloud often keeps that in step, and gets in the way of git and of thousands of small files.
-    return Path.home() / BRAND_NAME
+    return app_folder(Path.home())
 
 
 def _new_folder(name: str) -> tuple[str, int]:

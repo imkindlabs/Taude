@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -18,7 +18,7 @@ class Store {
 
 // Before anything is imported: the choice is read once, when the window loads.
 const local = new Store();
-local.setItem("bleep.computer", JSON.stringify({ id: ID, name: "Study" }));
+local.setItem("taude.computer", JSON.stringify({ id: ID, name: "Study" }));
 local.setItem("chat-draft:latest", "mine");
 (globalThis as Record<string, unknown>).window = {
   localStorage: local, sessionStorage: new Store(), Storage: Store, addEventListener() {},

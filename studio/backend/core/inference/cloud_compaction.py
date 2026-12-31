@@ -84,7 +84,7 @@ SUMMARY_SYSTEM_PROMPT = (
 # Asked at the end of the chat itself. A server on the person's own computer still has that chat in memory, so
 # it reads only this; a transcript in a chat of its own would be read from the first word again.
 IN_PLACE_PROMPT = (
-    "[Bleep, not the user] This conversation has become too long. Most of what is above is about to be "
+    "[Taude, not the user] This conversation has become too long. Most of what is above is about to be "
     "removed from your context, and you will continue from a summary that you write now. Do not work on "
     "the task in this reply. Reply with the summary only, in the same language as the conversation, under "
     "these headings:\n\n"

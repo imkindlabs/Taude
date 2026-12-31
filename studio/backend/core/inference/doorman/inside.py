@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Lets this computer visit a website that a command serves inside the Windows folder lock.
 
 The lock keeps a command away from every program on this computer, and Windows can only take that away
 in both directions at once: a website started inside could be opened by nobody. So the command is started
-by this small program, inside the same lock. It holds a private pipe to Bleep, and for each visitor Bleep
+by this small program, inside the same lock. It holds a private pipe to Taude, and for each visitor Taude
 names a port and this program connects to it. Nothing inside can ask for anything through it: a visit only
 ever begins outside.
 
@@ -19,7 +19,7 @@ import os
 import socket
 import sys
 
-SETTINGS = "BLEEP_DOORMAN"
+SETTINGS = "TAUDE_DOORMAN"
 CHUNK = 64 * 1024
 _OVERLAPPED = 0x40000000
 
@@ -164,7 +164,7 @@ def wait_at_the_door(name, word):
         pipe.sendall(word)
         port = int.from_bytes(exactly(pipe, 2), "big")
     except OSError:
-        return  # Bleep closed the door
+        return  # Taude closed the door
     _thread.start_new_thread(wait_at_the_door, (name, word))
     site = knock(port)
     try:

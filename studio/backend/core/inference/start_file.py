@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Starts the model server behind a connection from the start file its owner chose.
 
@@ -287,7 +287,7 @@ def _spawn(runner: _Runner, entry: dict) -> None:
             runner.output.append(line.rstrip()[:400])
 
     threading.Thread(
-        target = drain, args = (runner.process.stdout,), name = "bleep-start-file", daemon = True
+        target = drain, args = (runner.process.stdout,), name = "taude-start-file", daemon = True
     ).start()
 
 

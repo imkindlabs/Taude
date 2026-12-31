@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""Bleep's RAM test: the open window and its server must stay under 1 GB together.
+"""Taude's RAM test: the open window and its server must stay under 1 GB together.
 
 Start the app, use it as you normally would, then run ``python scripts/ram_test.py``. It takes the highest of a few
 readings and exits with 1 when that is over the limit. It only looks; it starts, changes and stops nothing.
@@ -16,7 +16,7 @@ import time
 import psutil
 
 LIMIT_MB = 1000
-WINDOW_NAMES = {"bleep", "bleep.exe"}
+WINDOW_NAMES = {"taude", "taude.exe"}
 MODEL_NAMES = ("llama-server", "sd-server", "sd-cli", "ollama", "whisper-server")
 
 
@@ -83,11 +83,11 @@ def main() -> int:
 
     server = find_server(args.port)
     if server is None:
-        print(f"Nothing is listening on port {args.port}. Start Bleep first, or pass --port.")
+        print(f"Nothing is listening on port {args.port}. Start Taude first, or pass --port.")
         return 2
     window = find_window()
     if window is None:
-        print("The Bleep window is not open, so only the server is counted.")
+        print("The Taude window is not open, so only the server is counted.")
 
     highest = (0, 0)
     for second in range(max(1, args.seconds)):

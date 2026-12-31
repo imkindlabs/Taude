@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
 
@@ -7,7 +7,7 @@ import { create } from "zustand";
  *  `shell.news.text`, and in news-card.tsx the picture and where it leads. Never more than one at a time. */
 export const NEWS = "phone-by-number";
 
-const KEY = "bleep_news_seen";
+const KEY = "taude_news_seen";
 
 function read(): string | null {
   try {

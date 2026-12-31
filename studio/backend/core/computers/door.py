@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Runs on the computer at the far end of an SSH connection, called by ``core.computers.ssh`` at this end.
 
-Who can sign in there over SSH may use Bleep there. So it sees to it that a server is running, gives the
+Who can sign in there over SSH may use Taude there. So it sees to it that a server is running, gives the
 caller a key of its own, and says on which port of the loopback the server listens. The rest goes over the
 same sealed line as to a computer in the next room (``core.linked_devices.gate``).
 
@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Optional
 
 # Before each line meant for the caller; everything else on the way is noise of the shell over there.
-MARK = "@bleep "
+MARK = "@taude "
 _START_SECONDS = 240
 _STOP_SECONDS = 20
 _OWN = "server-for-ssh.json"
@@ -261,7 +261,7 @@ def _give_key(told: dict) -> None:
     kind, key = str(told["kind"]), str(told.get("key") or "").strip()
     info = get_connectable_provider_info(kind)
     if info is None:
-        raise ValueError(f"This Bleep does not know {kind}. Update it first.")
+        raise ValueError(f"This Taude does not know {kind}. Update it first.")
     base = validate_provider_base_url(str(told.get("base") or info["base_url"]))
     models = [one for one in told.get("models") or [] if isinstance(one, str) and one]
     if not models:

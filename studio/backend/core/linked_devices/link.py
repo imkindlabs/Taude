@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Whether devices can reach this computer, and how: over the same Wi-Fi, and, when the owner turns it
 on, from anywhere through a tunnel. Both lead to the gate and to nothing else."""
@@ -17,7 +17,7 @@ from core.linked_devices.gate import PATH, DeviceGate, cut
 from core.linked_devices.note import Notes
 from core.linked_devices.tunnel import Keeper, NoTunnel
 from loggers import get_logger
-from utils.bleep_version import BLEEP_VERSION
+from utils.taude_version import TAUDE_VERSION
 
 logger = get_logger(__name__)
 
@@ -333,7 +333,7 @@ def addresses() -> list[str]:
 
 def told_to_device() -> dict:
     """What a device keeps besides its key. Sent again with every ``me``, as addresses change."""
-    return {"computer": computer_name(), "addresses": addresses(), "version": BLEEP_VERSION}
+    return {"computer": computer_name(), "addresses": addresses(), "version": TAUDE_VERSION}
 
 
 def status() -> dict:

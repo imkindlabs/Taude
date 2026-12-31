@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""The window brings Bleep's server along. Nothing may fetch it from the package index, which has Unsloth's own
+"""The window brings Taude's server along. Nothing may fetch it from the package index, which has Unsloth's own
 server under the same name."""
 
 from __future__ import annotations
@@ -17,12 +17,12 @@ sys.path.insert(0, str(ROOT / "studio"))
 
 import install_python_stack as ips  # noqa: E402
 
-OWN = "C:/Program Files/Bleep/server/unsloth-1.2.3-py3-none-any.whl"
+OWN = "C:/Program Files/Taude/server/unsloth-1.2.3-py3-none-any.whl"
 
 
 @pytest.fixture
 def own(monkeypatch):
-    monkeypatch.setenv("BLEEP_SERVER_PACKAGE", OWN)
+    monkeypatch.setenv("TAUDE_SERVER_PACKAGE", OWN)
     monkeypatch.setenv("UNSLOTH_DESKTOP_BACKEND_VERSION", "1.2.3")
 
 
@@ -38,7 +38,7 @@ def test_only_the_server_is_replaced_by_it(own):
 
 
 def test_without_one_the_name_stays(monkeypatch):
-    monkeypatch.delenv("BLEEP_SERVER_PACKAGE", raising=False)
+    monkeypatch.delenv("TAUDE_SERVER_PACKAGE", raising=False)
     assert ips._core_spec("unsloth") == "unsloth"
 
 
@@ -65,13 +65,13 @@ def test_a_damaged_server_is_repaired_from_it(own, monkeypatch):
 
 @pytest.mark.parametrize("script", ["install.ps1", "install.sh", "studio/setup.ps1", "studio/setup.sh"])
 def test_every_installer_knows_it(script):
-    assert "BLEEP_SERVER_PACKAGE" in (ROOT / script).read_text(encoding="utf-8")
+    assert "TAUDE_SERVER_PACKAGE" in (ROOT / script).read_text(encoding="utf-8")
 
 
 def test_the_window_and_the_server_say_the_same_version():
     window = (ROOT / "studio/src-tauri/Cargo.toml").read_text(encoding="utf-8")
-    server = (ROOT / "studio/backend/utils/bleep_version.py").read_text(encoding="utf-8")
-    (ours,) = re.findall(r'^BLEEP_VERSION = "(.+)"$', server, re.M)
+    server = (ROOT / "studio/backend/utils/taude_version.py").read_text(encoding="utf-8")
+    (ours,) = re.findall(r'^TAUDE_VERSION = "(.+)"$', server, re.M)
     assert re.search(r'^version = "(.+)"$', window, re.M).group(1) == ours
 
 

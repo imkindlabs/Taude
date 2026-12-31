@@ -86,7 +86,7 @@ def studio(monkeypatch, tmp_path):
     # update() flocks STUDIO_HOME, which defaults to the real home and races xdist workers.
     monkeypatch.setattr(module, "STUDIO_HOME", tmp_path / "studio_home")
     # As the window starts an update.
-    monkeypatch.setenv("BLEEP_SERVER_PACKAGE", "unsloth-1.2.3-py3-none-any.whl")
+    monkeypatch.setenv("TAUDE_SERVER_PACKAGE", "unsloth-1.2.3-py3-none-any.whl")
     return module
 
 
@@ -170,7 +170,7 @@ def _update(studio, *, verify = True):
 
 def _from_a_terminal(studio, monkeypatch, tmp_path, *, damaged):
     _configure_windows(monkeypatch, studio, tmp_path)
-    monkeypatch.delenv("BLEEP_SERVER_PACKAGE")
+    monkeypatch.delenv("TAUDE_SERVER_PACKAGE")
     monkeypatch.setattr(studio.subprocess, "run", _successful_version_run())
     seen = []
     monkeypatch.setattr(

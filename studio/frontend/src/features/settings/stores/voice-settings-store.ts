@@ -159,11 +159,11 @@ export interface VoiceSettingsState {
   autoReadAloud: boolean;
   setAutoReadAloud: (value: boolean) => void;
 
-  /** "natural": Bleep's own voices, made on the processor. "system": speechSynthesis voices. "studio": the loaded TTS audio model.
+  /** "natural": Taude's own voices, made on the processor. "system": speechSynthesis voices. "studio": the loaded TTS audio model.
    * "custom": a saved connection's /audio/speech endpoint. */
   ttsEngine: TtsEngine;
   setTtsEngine: (value: TtsEngine) => void;
-  /** "" until one is picked: the most natural voice for Bleep's language. */
+  /** "" until one is picked: the most natural voice for Taude's language. */
   naturalVoice: string;
   setNaturalVoice: (value: string) => void;
   /** Its download was offered and not wanted. */

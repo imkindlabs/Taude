@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -43,9 +43,9 @@ test("the way back is walked in real steps, and the way forward ends where it wa
   }) as never) as unknown as { push: (href: string) => void };
   for (const href of ["/chat?new=1", "/chat?new=2", "/chat?thread=a", "/hub", "/hub", "/projects"]) history.push(href);
   assert.deepEqual(places.map((place) => place.href), ["/chat?new=2", "/chat?thread=a", "/hub", "/projects"]);
-  assert.equal(kept.get("bleep:places-last"), "3");
+  assert.equal(kept.get("taude:places-last"), "3");
   go(1, "BACK");
   history.push("/images");
   assert.deepEqual(places.map((place) => place.href), ["/chat?new=2", "/chat?thread=a", "/images"]);
-  assert.equal(kept.get("bleep:places-last"), "2");
+  assert.equal(kept.get("taude:places-last"), "2");
 });

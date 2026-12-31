@@ -393,7 +393,7 @@ fn app_command(fallback: bool, shown: bool) -> Command {
     let mut args = std::env::args_os();
     let arg0 = args
         .next()
-        .unwrap_or_else(|| OsString::from("bleep"));
+        .unwrap_or_else(|| OsString::from("taude"));
     let mut command = Command::new(app_program(std::env::current_exe()));
     command.arg0(arg0).args(relaunch_args(args, shown));
     if fallback {

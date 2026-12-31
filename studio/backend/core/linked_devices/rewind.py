@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Going back to an earlier message from a phone. The phone takes the chat back by itself, and its next message
 starts from there; here is only what that means for the files the chat has changed since."""

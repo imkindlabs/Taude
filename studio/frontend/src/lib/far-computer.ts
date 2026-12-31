@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /**
  * The window can show another computer: every request then goes through this one to that one. What the
@@ -12,14 +12,14 @@ export interface FarComputer {
   name: string;
 }
 
-const CHOICE_KEY = "bleep.computer";
+const CHOICE_KEY = "taude.computer";
 const HERE = "here";
 const SIGN_IN_PAGES = /^\/(login|signup|change-password)(\/|$)/;
 
 /** Who is signed in, and how the window itself looks and behaves: the same wherever the work happens. */
 const SHARED = new Set([
   CHOICE_KEY,
-  "bleep.server-port",
+  "taude.server-port",
   "theme",
   "palette",
   "sidebar_pinned",

@@ -2407,7 +2407,7 @@ app.add_middleware(
     # allow_headers is the REQUEST side; a response header is unreadable to JS unless
     # exposed, and Studio is cross-origin from tauri://localhost and tunnels.
     expose_headers = [
-        "x-bleep-far",
+        "x-taude-far",
         "X-Unsloth-Conflict-Kind",
         "X-Unsloth-Chat-Revision",
         "X-Unsloth-Refusal",

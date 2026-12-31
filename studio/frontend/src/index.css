@@ -2255,7 +2255,7 @@ html[data-chat-font] .aui-root {
 @theme {
 	/* One radius scale for the whole app, fixed so no theme or region shifts it. Tiers nest
 	   concentrically (outer = inner + inset), as a menu does: 12px around 7px rows at a 5px
-	   gutter. Bleep is boxy: only dots, switches and faces are round.
+	   gutter. Taude is boxy: only dots, switches and faces are round.
 	   sm   6px  tiny tiles and swatches
 	   md   8px  buttons, fields, rows in lists, tiles inside a card (bare `rounded` too)
 	   lg  10px  compact multi-line boxes: code blocks, thumbnails
@@ -7840,11 +7840,11 @@ html.dark .translate-page .hub-tab-toggle-pill {
 }
 
 /* Quoted passages: a wash of the "on" blue, stronger while its reply is being written. */
-::highlight(bleep-quote) {
+::highlight(taude-quote) {
 	background-color: color-mix(in srgb, var(--switched-on-fill) calc(18% * var(--contrast-wash-gain, 1)), transparent);
 }
 
-::highlight(bleep-quote-open) {
+::highlight(taude-quote-open) {
 	background-color: color-mix(in srgb, var(--switched-on-fill) calc(42% * var(--contrast-wash-gain, 1)), transparent);
 }
 

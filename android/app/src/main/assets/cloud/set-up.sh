@@ -1,15 +1,15 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 #
-# Puts Bleep on this machine, for the person who runs it:
+# Puts Taude on this machine, for the person who runs it:
 #
 #   sh set-up.sh HOME PACK SHA256 [gpu]
 #
-# The phone sent this file and PACK, which is Bleep's server (android/server/pack.py), and starts it on its own, so the
+# The phone sent this file and PACK, which is Taude's server (android/server/pack.py), and starts it on its own, so the
 # phone may lose its connection or be put away. Everything goes into the folder HOME, and deleting that undoes it. Only
 # Git and bubblewrap, which keeps a model inside its folder, come from the system's own shop, and only where this may
-# install something. And ~/.config/systemd/user/bleep.service starts Bleep with the machine, as long as HOME is there.
+# install something. And ~/.config/systemd/user/taude.service starts Taude with the machine, as long as HOME is there.
 # Safe to run again after it broke off: what is there is kept.
 set -eu
 
@@ -31,7 +31,7 @@ mkdir -p "$home/bin" "$home/cache"
 # Nobody else on this machine has any business in here.
 chmod 700 "$home"
 cd "$home"
-# As long as this file is there, whoever looks sees a set-up that broke off, not a Bleep to use.
+# As long as this file is there, whoever looks sees a set-up that broke off, not a Taude to use.
 : > setup-unfinished
 export UV_CACHE_DIR="$home/cache/uv" UV_PYTHON_INSTALL_DIR="$home/python" UV_NO_PROGRESS=1 UNSLOTH_STUDIO_HOME="$home" PYTHONUTF8=1
 python="$home/unsloth_studio/bin/python"
@@ -84,7 +84,7 @@ if ! "$uv" --version 2>/dev/null | grep -q "^uv $uv_version"; then
 fi
 [ -x "$python" ] || "$uv" venv --quiet --python 3.12 "$home/unsloth_studio"
 
-step bleep
+step taude
 echo "$sum  $pack" | sha256sum -c - >/dev/null || { rm -f "$pack"; fail damaged; }
 wheel="$home/cache/$(basename "$pack" .xz)"
 "$python" -c 'import lzma, shutil, sys
@@ -100,20 +100,20 @@ site=$("$python" -c 'import studio, os; print(os.path.dirname(studio.__file__))'
 rm -f "$wheel" "$pack"
 
 if [ -n "$gpu" ]; then
-  # Models from elsewhere work without it, and Bleep offers to fetch it again.
+  # Models from elsewhere work without it, and Taude offers to fetch it again.
   step engine
   UNSLOTH_PROGRESS_PERCENT_STEP=5 "$python" "$site/install_llama_prebuilt.py" \
     --install-dir "$home/llama.cpp" --llama-tag latest --published-repo unslothai/llama.cpp || echo "@note no_engine"
 fi
 
 # A rented machine starts again now and then, and what is planned on it should not wait until its owner looks in. Not
-# every machine has systemd, and not every one lets a plain user do this: there Bleep starts when the phone connects.
+# every machine has systemd, and not every one lets a plain user do this: there Taude starts when the phone connects.
 if has loginctl && { $admin loginctl enable-linger "$(id -un)" || loginctl enable-linger; } 2>/dev/null; then
   units="$HOME/.config/systemd/user"
   mkdir -p "$units/default.target.wants"
-  cat > "$units/bleep.service" << UNIT
+  cat > "$units/taude.service" << UNIT
 [Unit]
-Description=Bleep
+Description=Taude
 ConditionPathExists=$python
 ConditionPathExists=!$home/setup-unfinished
 
@@ -126,8 +126,8 @@ ExecStart="$python" -m studio.door wake
 [Install]
 WantedBy=default.target
 UNIT
-  ln -sf ../bleep.service "$units/default.target.wants/bleep.service"
-else echo "Bleep starts when the phone connects, not with this machine."
+  ln -sf ../taude.service "$units/default.target.wants/taude.service"
+else echo "Taude starts when the phone connects, not with this machine."
 fi
 
 rm -f setup-unfinished

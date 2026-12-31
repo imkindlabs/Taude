@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """``python -m studio.door``: how a computer that signed in here over SSH asks for this one's server.
 The work is in ``core.computers.door``; this only puts the server's own folder on the path."""

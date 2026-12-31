@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """How the computer is doing, for the phone's Computer page: memory, graphics card, disk and speed."""
 
@@ -74,7 +74,7 @@ def _nvidia() -> list[dict]:
 
 
 def _app_memory() -> Optional[float]:
-    """What Bleep's own server takes, without the model."""
+    """What Taude's own server takes, without the model."""
     import psutil
 
     try:

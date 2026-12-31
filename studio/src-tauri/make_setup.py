@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Makes the setup file that other people download, for the system it runs on.
 
@@ -43,7 +43,7 @@ def main() -> None:
     libraries = HERE / "target" / "libraries"
     libraries.mkdir(parents=True, exist_ok=True)
     run("npx", "-y", "@tauri-apps/cli@2", "build", "--bundles", BUNDLES, cwd=HERE, env={**os.environ, "CARGO_HOME": str(libraries)})
-    program = BUILT / ("bleep.exe" if sys.platform == "win32" else "bleep")
+    program = BUILT / ("taude.exe" if sys.platform == "win32" else "taude")
     packed = next((HERE / "server").glob("*.whl"))
     for file in (program, packed):
         if names_the_user_folder(file.read_bytes()):

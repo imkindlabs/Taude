@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Pull requests that open by themselves, and the turns that go out to repair their checks."""
 
@@ -303,13 +303,13 @@ def test_the_work_of_every_turn_is_sent_on_a_branch_of_its_own(github, sending):
     (sending.folder / "app.py").write_text("print('welcome')\n")
     (sending.folder / "menu.txt").write_text("bread\n")
     _ends()
-    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
-    assert _on_github(github, "log", "-1", "--format=%s%n%an", "bleep/ticket-closing")[:2] == ["Let the shop greet people", "ada"]
-    assert "menu.txt" in _on_github(github, "ls-tree", "--name-only", "bleep/ticket-closing")
+    assert project_git.state(str(sending.folder))["branch"] == "taude/ticket-closing"
+    assert _on_github(github, "log", "-1", "--format=%s%n%an", "taude/ticket-closing")[:2] == ["Let the shop greet people", "ada"]
+    assert "menu.txt" in _on_github(github, "ls-tree", "--name-only", "taude/ticket-closing")
     # The next turn goes on there, one that changed nothing sends nothing, and main is never touched.
     (sending.folder / "menu.txt").write_text("bread\nmilk\n")
     _ends("cancelled")
-    assert _on_github(github, "log", "-1", "--format=%s", "bleep/ticket-closing")[0] == "Work in progress"
+    assert _on_github(github, "log", "-1", "--format=%s", "taude/ticket-closing")[0] == "Work in progress"
     before = _on_github(github, "for-each-ref")
     _ends()
     assert _on_github(github, "for-each-ref") == before
@@ -324,7 +324,7 @@ def test_a_secret_is_neither_sent_nor_shown_to_a_model(github, sending):
     assert project_git.state(str(sending.folder))["branch"] == "main" and sending.read == []
     (sending.folder / "app.py").write_text("print('welcome')\n")
     _ends()
-    assert ".env" not in _on_github(github, "ls-tree", "--name-only", "bleep/ticket-closing")
+    assert ".env" not in _on_github(github, "ls-tree", "--name-only", "taude/ticket-closing")
     assert len(sending.read) == 1 and "very-secret" not in sending.read[0] and "welcome" in sending.read[0]
 
 
@@ -338,7 +338,7 @@ def test_what_a_tool_made_stays_here_and_whoever_looks_on_hears_of_the_rest(gith
     assert project_git.state(str(sending.folder))["branch"] == "main" and project_pull.revision() == before
     (sending.folder / "app.py").write_text("print('welcome')\n")
     _ends()
-    sent = _on_github(github, "diff-tree", "-r", "--no-commit-id", "--name-only", "bleep/ticket-closing")
+    sent = _on_github(github, "diff-tree", "-r", "--no-commit-id", "--name-only", "taude/ticket-closing")
     assert [name for name in sent if name] == ["app.py"] and project_pull.revision() > before
     state = project_git.state(str(sending.folder))
     assert (len(state["made"]), state["leftOut"], state["secret"], state["large"]) == (5, 6, [".env"], [])
@@ -356,12 +356,12 @@ def test_after_a_merge_the_next_work_starts_from_where_it_all_came_together(gith
     _ends()
     # Still open: it goes on where it is.
     project_pull_auto._all_come_home()
-    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
-    _merged_there(github, "bleep/ticket-closing")
+    assert project_git.state(str(sending.folder))["branch"] == "taude/ticket-closing"
+    _merged_there(github, "taude/ticket-closing")
     # Something is not saved yet, so it stays.
     (sending.folder / "app.py").write_text("print('bye')\n")
     project_pull_auto._all_come_home()
-    assert project_git.state(str(sending.folder))["branch"] == "bleep/ticket-closing"
+    assert project_git.state(str(sending.folder))["branch"] == "taude/ticket-closing"
     (sending.folder / "app.py").write_text("print('welcome')\n")
     project_pull_auto._all_come_home()
     state = project_git.state(str(sending.folder))
@@ -370,7 +370,7 @@ def test_after_a_merge_the_next_work_starts_from_where_it_all_came_together(gith
     # The same chat goes on, with a branch and a pull request of their own.
     (sending.folder / "menu.txt").write_text("bread\n")
     _ends()
-    assert github.pulls[max(github.pulls)]["head"]["ref"] == "bleep/ticket-closing-2" and len(github.pulls) == 2
+    assert github.pulls[max(github.pulls)]["head"]["ref"] == "taude/ticket-closing-2" and len(github.pulls) == 2
 
 
 def test_nothing_is_sent_from_where_nobody_asked_for_it(github, sending, monkeypatch):
@@ -393,8 +393,8 @@ def test_what_the_model_saved_on_main_goes_to_the_branch_too(github, sending, ch
     chosen["openPulls"] = "ready"
     (sending.folder / "app.py").write_text("print('welcome')\n")
     ask(sending.folder, "commit", text = "Say welcome")
-    subprocess.run(["git", "branch", "bleep/ticket-closing"], cwd = sending.folder, check = True)
+    subprocess.run(["git", "branch", "taude/ticket-closing"], cwd = sending.folder, check = True)
     _ends()
-    assert _on_github(github, "log", "-1", "--format=%s", "bleep/ticket-closing-2")[0] == "Say welcome"
+    assert _on_github(github, "log", "-1", "--format=%s", "taude/ticket-closing-2")[0] == "Say welcome"
     # And a pull request opens from it, when Settings says so.
-    assert github.pulls[1]["head"]["ref"] == "bleep/ticket-closing-2" and sending.read == []
+    assert github.pulls[1]["head"]["ref"] == "taude/ticket-closing-2" and sending.read == []

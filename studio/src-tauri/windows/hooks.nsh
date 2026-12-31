@@ -211,11 +211,11 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  ; Desktop uninstall must not remove $PROFILE\.bleep. The CLI/web
+  ; Desktop uninstall must not remove $PROFILE\.taude. The CLI/web
   ; installers also use that tree for environments, models, outputs, and
   ; configuration, and there has been no prior public desktop release whose
   ; private state needs cleanup here.
-  DetailPrint "Kept your Bleep chats and settings at $PROFILE\.bleep"
+  DetailPrint "Kept your Taude chats and settings at $PROFILE\.taude"
   ; An update runs this uninstaller too; it must never touch models.
   ${If} $UpdateMode <> 1
     !insertmacro UNSLOTH_RESOLVE_HF_CACHE
@@ -226,6 +226,6 @@ FunctionEnd
     ${Else}
       DetailPrint "Kept downloaded models (Hugging Face cache)."
     ${EndIf}
-    DetailPrint "A custom Models folder chosen in Bleep Settings is never removed."
+    DetailPrint "A custom Models folder chosen in Taude Settings is never removed."
   ${EndIf}
 !macroend

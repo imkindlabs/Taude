@@ -24,7 +24,7 @@ if (isTauri) {
 
 const initialApiBase = apiBase
 /** The main window starts the server and writes its port down here for the chat windows. */
-const PORT_KEY = 'bleep.server-port'
+const PORT_KEY = 'taude.server-port'
 
 // A chat window is for a chat of the computer it was opened on.
 if (OWN_CHAT) stayOnThisComputer()

@@ -3431,13 +3431,13 @@ sys.exit(2 if conflict else (0 if version else 1))
     fi
 
     LATEST_VER=""
-    if [ -z "${BLEEP_SERVER_PACKAGE:-}" ]; then
+    if [ -z "${TAUDE_SERVER_PACKAGE:-}" ]; then
         LATEST_VER=$(_setup_http_get_timed "https://pypi.org/pypi/$_PKG_NAME/json" 2>/dev/null \
             | "$VENV_DIR/bin/python" -c "import sys,json; print(json.load(sys.stdin)['info']['version'])" 2>/dev/null \
             || echo "")
     fi
 
-    if [ -n "${BLEEP_SERVER_PACKAGE:-}" ]; then
+    if [ -n "${TAUDE_SERVER_PACKAGE:-}" ]; then
         substep "installing the server that came with the app..."
     elif [ "$_INSTALLED_VERSION_PROBE_EXIT" -eq 2 ]; then
         substep "duplicate metadata found for a core package -- forcing package repair..."

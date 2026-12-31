@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The sealed line between a linked device and this computer.
 
@@ -41,6 +41,7 @@ FRAME_BYTES = 64 * 1024
 _MAX_SEALED_BYTES = FRAME_BYTES + 1 + 16
 _PACK_FROM_BYTES = 512
 
+# The app's first name. Another one here, or in the other salts, would cut off every device linked so far.
 _ASK = b"bleep device line 1: ask"
 _ANSWER = b"bleep device line 1: answer"
 

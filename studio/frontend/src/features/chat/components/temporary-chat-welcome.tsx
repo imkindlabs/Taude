@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { BleepMascot } from "@/components/bleep-mascot";
 import { isLoopbackUrl, isPrivateLanUrl } from "@/features/browser/address";
@@ -10,7 +10,7 @@ import { parseExternalModelId } from "../external-providers";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useExternalProvidersStore } from "../stores/external-providers-store";
 
-/** The company that still reads along, whatever Bleep itself forgets. Null with a model of one's own. */
+/** The company that still reads along, whatever Taude itself forgets. Null with a model of one's own. */
 function useOutsideReader(): string | null {
   const checkpoint = useChatRuntimeStore((s) => s.params.checkpoint);
   const providerId = parseExternalModelId(checkpoint)?.providerId;

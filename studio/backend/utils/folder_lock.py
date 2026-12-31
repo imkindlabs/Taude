@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The folder lock: Python and Terminal run inside the OS sandbox or not at all.
 
@@ -9,7 +9,7 @@ owner can switch it off, in Settings > Security."""
 
 import os
 
-FOLDER_LOCK_ENV = "BLEEP_FOLDER_LOCK"
+FOLDER_LOCK_ENV = "TAUDE_FOLDER_LOCK"
 FOLDER_LOCK_SETTING = "folderLock"
 
 

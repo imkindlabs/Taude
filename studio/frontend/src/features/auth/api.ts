@@ -528,7 +528,7 @@ export async function authFetch(
     void redirectToAuth(true);
     return response;
   }
-  if (response.status === 503 && response.headers.has("x-bleep-far")) noteFarTrouble();
+  if (response.status === 503 && response.headers.has("x-taude-far")) noteFarTrouble();
   if (response.status !== 401) return response;
 
   const refreshToken = getRefreshToken();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { formatBytes } from "@/features/hub/lib/format";
 import { useVoiceSettingsStore } from "@/features/settings/stores/voice-settings-store";
@@ -14,7 +14,7 @@ import {
 } from "../api/natural-voice-api";
 import { spokenLanguage } from "./spoken-language";
 
-/** The picked voice; until there is one, the most natural for the language Bleep is used in. */
+/** The picked voice; until there is one, the most natural for the language Taude is used in. */
 export function naturalVoiceId(): string {
   return useVoiceSettingsStore.getState().naturalVoice || (getLocale().startsWith("en") ? "alba" : "f1");
 }

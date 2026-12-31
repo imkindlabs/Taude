@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The owner's GitHub account: how the app signed in, and every request made with it.
 
@@ -33,13 +33,13 @@ SECRET_SCOPE = "owner"
 MODELS_MAY_SETTING = "github_models_may"
 # An OAuth app's client id is public. Without one, signing in with a code is not offered.
 CLIENT_ID = ""
-CLIENT_ID_ENV = "BLEEP_GITHUB_CLIENT_ID"
+CLIENT_ID_ENV = "TAUDE_GITHUB_CLIENT_ID"
 SCOPES = "repo workflow read:org"
 TIMEOUT = 30.0
 CLI_TOKEN_SECONDS = 300.0
 FULL_NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}\Z")
 NEW_TOKEN_URL = (
-    f"{WEB}/settings/personal-access-tokens/new?name=Bleep&description=Lets+Bleep+work+with+your+repositories"
+    f"{WEB}/settings/personal-access-tokens/new?name=Taude&description=Lets+Taude+work+with+your+repositories"
     "&contents=write&pull_requests=write&issues=write&administration=write&workflows=write&actions=read&metadata=read"
 )
 
@@ -168,7 +168,7 @@ def _send(bearer: str, method: str, path: str, **kwargs) -> httpx.Response:
         "Authorization": f"Bearer {bearer}",
         "Accept": kwargs.pop("accept", "application/vnd.github+json"),
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "Bleep",
+        "User-Agent": "Taude",
     }
     try:
         # Never followed elsewhere: a moved repository answers with an address on the same host.
@@ -393,7 +393,7 @@ def create_repository(name: str, private: bool = True, description: str = "") ->
 
 def copies_folder() -> str:
     """Where copied repositories go. The app picks it, so a page can't have one written anywhere else."""
-    return os.path.join(os.path.expanduser("~"), "Bleep")
+    return os.path.join(os.path.expanduser("~"), "Taude")
 
 
 def clone(name: str) -> str:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Using another computer: linking, the way there, and the window that shows it. Both ends are real and
 talk over this computer's own loopback."""
@@ -94,7 +94,7 @@ def study(monkeypatch):
 
 
 async def _linked(address, level = "all"):
-    code = pairing.begin(level, "bleep").code
+    code = pairing.begin(level, "taude").code
     told = await line.link([address], pairing.shown_code(code).lower(), name = "Desk", platform = "windows")
     row = routes.keep(told, [address])
     computer = await line.get(row["id"])
@@ -110,7 +110,7 @@ def test_a_computer_is_linked_by_its_code_and_answers(study):
         told = await answer.json()
         assert (answer.status, told["path"], told["query"]) == (201, "/api/chat/threads", "limit=2")
         # Our own sign-in means nothing over there; the gate signs in as the person who linked us.
-        assert told["headers"]["authorization"] == "Bearer for-bleep"
+        assert told["headers"]["authorization"] == "Bearer for-taude"
         assert told["headers"]["x-unsloth-timezone"] == "UTC"
         assert answer.headers["x-unsloth-run"] == "7"
         assert not {"set-cookie", "access-control-allow-origin"} & set(answer.headers)
@@ -200,7 +200,7 @@ def _window(monkeypatch, *, owner = True):
     async def subject(_credentials):
         if not owner:
             raise HTTPException(status_code = 401, detail = "no")
-        return "bleep"
+        return "taude"
 
     async def security(_request):
         return SimpleNamespace(credentials = "jwt", scheme = "Bearer")
@@ -225,7 +225,7 @@ def test_the_window_shows_the_other_computer(study, monkeypatch):
             assert sent.json()["size"] == 300_000
             assert (await window.delete(f"/far/{computer.id}/api/auth/api-keys/1")).status_code == 403
             gone = await window.get("/far/0011223344556677/api/x")
-            assert (gone.status_code, gone.json()["code"], gone.headers["x-bleep-far"]) == (503, "not_linked", "not_linked")
+            assert (gone.status_code, gone.json()["code"], gone.headers["x-taude-far"]) == (503, "not_linked", "not_linked")
             computer.good, computer.addresses = None, ["http://127.0.0.1:9"]
             off = await window.get(f"/far/{computer.id}/api/x")
             assert (off.status_code, off.json()["code"]) == (503, "unreachable")
@@ -313,7 +313,7 @@ def test_two_windows_find_each_other_and_link_by_the_same_number(two):
         host = await _until(lambda: here.state()["host"]["number"] and here.state()["host"])
         assert guest["number"] == host["number"] and len(host["number"]) == 6
         assert (guest["name"], guest["kind"], guest["state"]) == ("Desk", "computer", "shown")
-        there.allow(guest["session"], "watch", "bleep")
+        there.allow(guest["session"], "watch", "taude")
         await _until(lambda: here.state()["host"]["state"] == "allowed")
         # Not kept before both people said yes.
         assert computers_db.list_all() == []
@@ -340,11 +340,11 @@ def test_a_no_on_either_side_leaves_nothing(two):
 
     async def go():
         guest = await asked()
-        there.allow(guest["session"], None, "bleep")
+        there.allow(guest["session"], None, "taude")
         await _until(lambda: here.state()["host"]["state"] == "refused")
         await _until(lambda: there.state()["guest"] is None)
         guest = await asked()
-        there.allow(guest["session"], "all", "bleep")
+        there.allow(guest["session"], "all", "taude")
         assert len(devices.list_all()) == 1
         here.same(False)
         await _until(lambda: not devices.list_all())
@@ -401,8 +401,8 @@ def test_a_phone_hears_who_is_there_and_gets_what_the_person_chose(two, study):
             wait = {"do": "wait", "session": said["session"], "proof": module._proof(key, "wait")}
             assert (await say(**wait))["state"] == "shown"
             with pytest.raises(module.NearError, match = "bad"):
-                there.allow(said["session"], "all", "bleep")
-            there.allow(said["session"], "full", "bleep")
+                there.allow(said["session"], "all", "taude")
+            there.allow(said["session"], "full", "taude")
             kept = module._open(key, (await say(**wait))["sealed"])
             await say(do = "done", session = said["session"], proof = module._proof(key, "done"))
         [device] = devices.list_all()

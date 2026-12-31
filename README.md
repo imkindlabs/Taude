@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="studio/frontend/src/assets/bleep-logo.svg" width="112" alt="Bleep logo">
+<img src="studio/frontend/src/assets/bleep-logo.svg" width="112" alt="Taude logo">
 
-# Bleep
+# Taude
 
 **A light desktop app for chatting and coding with open-source AI models.**<br>
 Run a model on your own computer, or bring an API key. Carry on from your phone.
 
 [What it does](#what-it-does) · [Build it](#build-it) · [Connect a model](#connect-a-model) · [Phone app](#the-phone-app) · [Roadmap](#roadmap) · [Licence](#licence-and-credits)
 
-<img src="docs/images/chat.webp" width="860" alt="The Chat side of Bleep, with an answer from a model running on the same computer">
+<img src="docs/images/chat.webp" width="860" alt="The Chat side of Taude, with an answer from a model running on the same computer">
 
 </div>
 
 > [!NOTE]
-> Bleep is an early version, built and tested on **Windows**. Chat and Code both work. Code needs a one-time sandbox setup
-> that Bleep does for you. The [phone app](#the-phone-app) is for Android and has hardly been tried on real phones yet. There
+> Taude is an early version, built and tested on **Windows**. Chat and Code both work. Code needs a one-time sandbox setup
+> that Taude does for you. The [phone app](#the-phone-app) is for Android and has hardly been tried on real phones yet. There
 > are no ready-made installers yet, so for now you [build it yourself](#build-it).
 
 ## What it does
@@ -38,20 +38,20 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   stays on.
 - **Your phone, linked or on its own.** Follow a task, approve a command, look through the changes, or try out the website
   from the sofa. Without a computer, the phone runs small models itself. [More below](#the-phone-app).
-- **Your other computers.** Bleep finds one on the same network by itself, and you compare a number on both screens. For a
-  Linux server, sign in over SSH and Bleep sets itself up there, and updates itself from this window later. Under the
+- **Your other computers.** Taude finds one on the same network by itself, and you compare a number on both screens. For a
+  Linux server, sign in over SSH and Taude sets itself up there, and updates itself from this window later. Under the
   message box you pick which computer a chat runs on. SSH has been tried with one Debian machine so far.
-- **Starts your model for you.** Pick the `.bat` you normally double-click, and Bleep runs it in the background when it
+- **Starts your model for you.** Pick the `.bat` you normally double-click, and Taude runs it in the background when it
   opens and stops it when it closes. [How](#connect-a-model).
 - **GitHub, with your yes.** Connect your account and a model can create a repository, commit, push, and open or merge a
-  pull request from the folder you are working in. Bleep asks before each change, and keeps a pasted sign-in encrypted.
-  If you switch it on, Bleep opens the pull request itself and sends the model back to work when its checks fail.
+  pull request from the folder you are working in. Taude asks before each change, and keeps a pasted sign-in encrypted.
+  If you switch it on, Taude opens the pull request itself and sends the model back to work when its checks fail.
 - **Hide things before you send them.** Draw on a picture you attached, point at a detail, or cover private parts with a
   solid box, pixels, blur or a brush. What you cover is gone from the picture that is sent.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **See what's going on.** Tokens per second on every answer, a small circle that shows how full the context is, and a
   Faster to Smarter slider for models that can think longer.
-- **In 25 languages.** The parts Bleep added are translated, but nobody who speaks them has checked that yet, and some pages
+- **In 25 languages.** The parts Taude added are translated, but nobody who speaks them has checked that yet, and some pages
   are still English only. Corrections are welcome.
 - **Extras when you want them.** Assistants, a prompt and file library, and role-play characters behind a switch in
   Settings.
@@ -76,7 +76,7 @@ npm ci
 npm run build
 cd ../..
 
-# 2. The server, installed into .bleep in your user folder
+# 2. The server, installed into .taude in your user folder
 python scripts/install_server.py
 
 # 3. The window
@@ -84,30 +84,30 @@ cd studio/src-tauri
 cargo build --release
 ```
 
-Then open `studio/src-tauri/target/release/bleep.exe`.
+Then open `studio/src-tauri/target/release/taude.exe`.
 
-After changing the code, close Bleep and run the same steps again. Your chats and settings are kept.
+After changing the code, close Taude and run the same steps again. Your chats and settings are kept.
 
 To try a version beside the one you use, give it a folder of its own for its server, chats and settings. Set it before
-step 2, and start Bleep from the same PowerShell window:
+step 2, and start Taude from the same PowerShell window:
 
 ```powershell
-$env:BLEEP_HOME = "D:\bleep-test"
+$env:TAUDE_HOME = "D:\taude-test"
 ```
 
 Images, video and audio are in the app, but making them needs PyTorch, which step 2 leaves out to keep the install small.
-Mac and Linux code is included too. We haven't tested Bleep there yet.
+Mac and Linux code is included too. We haven't tested Taude there yet.
 
 ### A setup file for other people
 
-It brings Bleep's server along and installs everything else on the other PC by itself. After `npm ci` from step 1:
+It brings Taude's server along and installs everything else on the other PC by itself. After `npm ci` from step 1:
 
 ```powershell
 python studio/src-tauri/make_setup.py
 ```
 
 It says at the end where the file is. The file isn't signed, so Windows warns whoever opens it.
-On its first start Bleep asks whether to install PyTorch as well.
+On its first start Taude asks whether to install PyTorch as well.
 
 ## Connect a model
 
@@ -117,11 +117,11 @@ On its first start Bleep asks whether to install PyTorch as well.
 llama-server -m your-model.gguf --port 8080
 ```
 
-On Bleep's first start, choose **Use a model you already run** and enter its address, such as
-`http://127.0.0.1:8080/v1`. Bleep reads the model's name and context size from the server.
+On Taude's first start, choose **Use a model you already run** and enter its address, such as
+`http://127.0.0.1:8080/v1`. Taude reads the model's name and context size from the server.
 
 To stop starting it by hand, open **Settings**, then **Model providers**, edit the connection and choose its **start
-file**: the `.bat` or `.cmd` that starts your server. Bleep only runs the exact file you picked. If its contents change, it
+file**: the `.bat` or `.cmd` that starts your server. Taude only runs the exact file you picked. If its contents change, it
 asks you to pick it again.
 
 **A model from the hub.** Open **Model hub**, pick one that fits your graphics card, and download it.
@@ -130,15 +130,15 @@ asks you to pick it again.
 
 ## The folder lock
 
-A model that can run commands can also delete the wrong thing. In Code, Bleep keeps commands inside the folder you opened:
+A model that can run commands can also delete the wrong thing. In Code, Taude keeps commands inside the folder you opened:
 
 - It is on from the start. Only you can turn it off, in **Settings** under **Security**.
-- On Windows it uses Microsoft's MXC sandbox. Bleep offers to set it up the first time you open a folder.
-- If the sandbox is missing or not working, commands stay off, so the model can't read or test your code either. Bleep
+- On Windows it uses Microsoft's MXC sandbox. Taude offers to set it up the first time you open a folder.
+- If the sandbox is missing or not working, commands stay off, so the model can't read or test your code either. Taude
   never quietly runs them without it.
 
 <div align="center">
-<img src="docs/images/code.webp" width="860" alt="The Code side of Bleep. A model on the same computer ran the tests, fixed two bugs and ran the tests again">
+<img src="docs/images/code.webp" width="860" alt="The Code side of Taude. A model on the same computer ran the tests, fixed two bugs and ran the tests again">
 <br><em>A model on this PC finding and fixing two bugs, with the lock on.</em>
 </div>
 
@@ -158,16 +158,16 @@ stays cool, and what you start on one goes on on the other. It also works withou
 
 - **Models on the phone.** Search Hugging Face from the app, download a model that fits, and chat without internet. The app
   marks which sizes suit the phone's memory. Or add an API key or the address of your own server.
-- **They search the web too.** Turn on *Search the web* behind the plus. Bleep searches before the model answers and hands it
+- **They search the web too.** Turn on *Search the web* behind the plus. Taude searches before the model answers and hands it
   what the pages say, so this works with every model, however small. Free, or with your own key for Tavily, Exa or Brave.
 - **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. On the
   same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
-- **Code without a computer.** Rent a small Linux machine at any company and give the phone its address. Bleep sets itself up
+- **Code without a computer.** Rent a small Linux machine at any company and give the phone its address. Taude sets itself up
   there, takes your API key and your GitHub repositories, and goes on with the work while the phone is in your pocket.
   1 GB of memory and 5 GB of free disk are enough. Tried with emulated Debian 13, Ubuntu 24.04 and Ubuntu 26.04 machines.
 - **You choose what a phone may do:** only look, chat, or everything. No phone can turn off the folder lock, read your keys
   or link another device. You can unlink one at any time.
-- **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Bleep account and no Bleep
+- **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Taude account and no Taude
   server. What is sent is encrypted with a key that only the two of them have.
 - **Let it read to you.** Answers and voice calls use a natural voice made on your computer, also with the screen off.
   When the computer can't be reached, the phone's own voice goes on.
@@ -198,7 +198,7 @@ bash engine/build.sh arm64-v8a
 
 New kinds of models often need a newer llama.cpp. The top of [build.sh](android/engine/build.sh) says how to move on.
 
-For cloud machines the app carries Bleep's own server along. Pack it, in the same folder, and build the app again:
+For cloud machines the app carries Taude's own server along. Pack it, in the same folder, and build the app again:
 
 ```powershell
 python server/pack.py
@@ -211,24 +211,24 @@ python server/pack.py
 3. **Stronger coding tools**, then many sessions at once
 4. **Mac and Linux**
 
-## Working on Bleep
+## Working on Taude
 
 - `studio/frontend` is the interface (React), `studio/backend` the server (Python), `studio/src-tauri` the window
   (Rust, Tauri) and `android` the phone app (Kotlin, Compose).
 - Interface tests: `npm test` in `studio/frontend`. Window tests: `cargo test` in `studio/src-tauri`. Phone tests:
   `.\gradlew.bat testDebugUnitTest` in `android`.
 - The app's name is set in [brand.ts](studio/frontend/src/config/brand.ts). For your own version, change it there and run
-  `python scripts/rename_shell.py Bleep`.
-- Training comes with the code we build on, but Bleep turns it off to stay small.
+  `python scripts/rename_shell.py Taude`.
+- Training comes with the code we build on, but Taude turns it off to stay small.
 
 ## Licence and credits
 
-Bleep is open source under the [GNU AGPL-3.0](COPYING). You can use, change and share it. If you share a changed version,
+Taude is open source under the [GNU AGPL-3.0](COPYING). You can use, change and share it. If you share a changed version,
 or let people use one over a network, you have to offer them its source code too. Some files, mostly in the
 `unsloth` folder, are under [Apache 2.0](LICENSE) instead. Each file says which licence it uses.
 
-Bleep is built on [Unsloth](https://github.com/unslothai/unsloth) by the Unsloth AI team, starting from version
-0.1.942-beta. Bleep is a separate project: Unsloth doesn't make, support or endorse it.
+Taude is built on [Unsloth](https://github.com/unslothai/unsloth) by the Unsloth AI team, starting from version
+0.1.942-beta. Taude is a separate project: Unsloth doesn't make, support or endorse it.
 
 It also relies on [llama.cpp](https://github.com/ggml-org/llama.cpp), [Tauri](https://github.com/tauri-apps/tauri),
 [assistant-ui](https://github.com/assistant-ui/assistant-ui) and

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import json
 import subprocess
@@ -312,7 +312,7 @@ def test_a_copy_goes_into_a_new_folder(github, folder, tmp_path, shown_as_github
     ask(folder, "create_repository", repository = "shop")
     ask(folder, "commit", text = "First")
     ask(folder, "push", repository = "ada/shop", branch = "main")
-    parent = tmp_path / "Bleep"
+    parent = tmp_path / "Taude"
     assert github_account.clone("ada/shop").replace("\\", "/") == (parent / "shop").as_posix()
     assert (parent / "shop" / "app.py").is_file()
     for name in ("ada/shop", "ada/../x", "--upload-pack=x/y", "ada", "ada/.."):
@@ -517,8 +517,8 @@ def choose(**changes):
 
 def test_a_model_s_branch_gets_the_prefix(github, branch):
     assert "Created fix-login" in ask(branch, "create_branch", branch = "fix-login")
-    choose(branchPrefix = "bleep")
-    assert "Created bleep/fix-prices" in ask(branch, "create_branch", branch = "fix-prices")
+    choose(branchPrefix = "taude")
+    assert "Created taude/fix-prices" in ask(branch, "create_branch", branch = "fix-prices")
     # A name that has a first part of its own stays as it was asked for.
     assert "Created docs/readme" in ask(branch, "create_branch", branch = "docs/readme")
 
@@ -531,10 +531,10 @@ def test_a_separate_copy_goes_where_the_setting_says(github, branch):
     before = project_git.state(str(branch))["changed"]
     with project_git.writing(str(branch)) as repo:
         inside = [Path(project_git.add_worktree(repo, name)["path"]) for name in ("two", "three")]
-    assert [path.parent for path in inside] == [branch / ".bleep" / "worktrees"] * 2
+    assert [path.parent for path in inside] == [branch / ".taude" / "worktrees"] * 2
     assert project_git.state(str(branch))["changed"] == before, "the copies must not show up as changes"
     assert project_git.state(str(inside[0]))["branch"] == "two"
     for left, path in ((True, inside[0]), (False, inside[1])):
         with project_git.writing(str(path)) as repo:
             project_git.remove_worktree(repo)
-        assert not path.exists() and (branch / ".bleep").exists() == left
+        assert not path.exists() and (branch / ".taude").exists() == left

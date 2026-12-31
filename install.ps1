@@ -10746,10 +10746,10 @@ print(*pair)
         }
         return $result
     }
-    # The window brings Bleep's server with it. The package index has Unsloth's own under the same name.
-    if ($env:BLEEP_SERVER_PACKAGE -and $PackageName -eq "unsloth") {
-        $_unslothReleaseInstallSpec = $env:BLEEP_SERVER_PACKAGE
-        $_unslothDesktopInstallSpec = $env:BLEEP_SERVER_PACKAGE
+    # The window brings Taude's server with it. The package index has Unsloth's own under the same name.
+    if ($env:TAUDE_SERVER_PACKAGE -and $PackageName -eq "unsloth") {
+        $_unslothReleaseInstallSpec = $env:TAUDE_SERVER_PACKAGE
+        $_unslothDesktopInstallSpec = $env:TAUDE_SERVER_PACKAGE
     } else {
         $_floors = Resolve-UnslothFloorsForIndex -ReleaseSpec $_unslothReleaseInstallSpec -ZooSpec $_unslothZooInstallSpec `
             -DesktopVersion $_desktopMinVer -Marker (Join-Path $VenvDir "unsloth_feed_ceiling.json") -NoTorch ($SkipTorch -and $PackageName -eq "unsloth")

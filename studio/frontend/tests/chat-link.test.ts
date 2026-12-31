@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -15,13 +15,13 @@ test("the link of a chat opens that chat", () => {
 
 test("a link can name a chat and nothing more", () => {
   for (const url of [
-    "bleep://chat/",
-    "bleep://chat/a1?q=delete%20everything",
-    "bleep://chat/a1/../../settings",
-    "bleep://chat/a1#x",
-    "bleep://settings/a1",
-    "https://example.com/bleep://chat/a1",
-    `bleep://chat/${"a".repeat(129)}`,
+    "taude://chat/",
+    "taude://chat/a1?q=delete%20everything",
+    "taude://chat/a1/../../settings",
+    "taude://chat/a1#x",
+    "taude://settings/a1",
+    "https://example.com/taude://chat/a1",
+    `taude://chat/${"a".repeat(129)}`,
   ])
     assert.equal(parseChatLink(url), null, url);
 });

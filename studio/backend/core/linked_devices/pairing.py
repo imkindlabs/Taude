@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Linking a new device. The computer shows a secret as a QR code or a short code to type; whoever
 holds it can open the sealed line once, and gets the device's own lasting key through it.
@@ -112,7 +112,7 @@ def claim(pairing: Pairing, phone_nonce: bytes, link) -> Optional[dict]:
 def link_text(code: str, addresses: list[str], name: str) -> str:
     """What the QR code holds. It opens the app when a phone's own camera reads it."""
     places = ",".join(quote(a, safe = ":/.[]") for a in addresses)
-    return f"bleep://link?c={code}&a={places}&n={quote(name[:40], safe = '')}"
+    return f"taude://link?c={code}&a={places}&n={quote(name[:40], safe = '')}"
 
 
 def b64(data: bytes) -> str:

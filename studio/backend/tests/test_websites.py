@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Websites that are being built here: which ones are found, how a locked one is opened from outside,
 and how a linked phone visits them."""
@@ -128,8 +128,8 @@ def test_nothing_else_that_listens_is_shown(served, nothing_else, tmp_path, monk
     assert websites.on_port(served.port) is None
 
 
-def test_what_bleep_runs_for_itself_is_not_shown(served, nothing_else, monkeypatch):
-    # Started from a project's folder as well, but by Bleep: a model server, say.
+def test_what_taude_runs_for_itself_is_not_shown(served, nothing_else, monkeypatch):
+    # Started from a project's folder as well, but by Taude: a model server, say.
     monkeypatch.setattr(websites, "_project_folders", lambda: [(os.path.normcase(os.path.realpath(served.folder)), "p1")])
     assert websites.on_port(served.port) is None
 
@@ -258,9 +258,9 @@ def test_the_doorman_changes_nothing_about_the_command():
         for command, code, said in (
             ('cmd /d /s /c "echo hi "there" & echo bad 1>&2 & exit 7"', 7, b'hi "there" \r\nbad  \r\n'),
             ('cmd /d /s /c "exit /b -1073741819"', 3221225477, b""),
-            ('cmd /d /s /c "set BLEEP"', 1, None),
+            ('cmd /d /s /c "set TAUDE"', 1, None),
         ):
-            env = {key: value for key, value in os.environ.items() if not key.startswith("BLEEP")}
+            env = {key: value for key, value in os.environ.items() if not key.startswith("TAUDE")}
             line = door.wrap(command, env)
             done = subprocess.run(line, env = env, stdout = subprocess.PIPE, stderr = subprocess.STDOUT)
             assert done.returncode == code
@@ -298,7 +298,7 @@ def test_the_lock_starts_the_doorman(tmp_path, monkeypatch):
     finally:
         door.close()
     env = dict(one.split("=", 1) for one in config["process"]["env"])
-    assert env["BLEEP_DOORMAN"].endswith("\n" + bare["process"]["commandLine"])
+    assert env["TAUDE_DOORMAN"].endswith("\n" + bare["process"]["commandLine"])
     assert "inside.py" in config["process"]["commandLine"]
     readable = [os.path.normcase(path) for path in config["filesystem"]["readonlyPaths"]]
     assert any(os.path.normcase(str(door.INSIDE)).startswith(path) for path in readable)

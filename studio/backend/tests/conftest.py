@@ -83,9 +83,9 @@ if os.environ.get("UNSLOTH_BACKEND_READS"):
 # detection at import and raises without a GPU unless this is set. setdefault so an explicit override wins.
 os.environ.setdefault("UNSLOTH_ALLOW_CPU", "1")
 # Upstream's training tests still run, though the app does not serve those routes.
-os.environ.setdefault("BLEEP_TRAINING", "1")
+os.environ.setdefault("TAUDE_TRAINING", "1")
 # Its sandbox tests cover running with the lock off; tests/test_folder_lock.py covers it on.
-os.environ.setdefault("BLEEP_FOLDER_LOCK", "0")
+os.environ.setdefault("TAUDE_FOLDER_LOCK", "0")
 # unsloth_zoo refuses to import without this; mirrors run.py and main.py.
 os.environ.setdefault("UNSLOTH_IS_PRESENT", "1")
 # Tests fake a CUDA card in this process: the load-time Triton check would find no driver and switch Triton off for

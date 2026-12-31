@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -17,7 +17,7 @@ test("news shows until it was seen, and what was seen before does not count for 
   assert.equal(useNewsStore.getState().seen, null);
   noteNewsSeen();
   assert.equal(useNewsStore.getState().seen, NEWS);
-  assert.deepEqual([...kept], [["bleep_news_seen", NEWS]]);
+  assert.deepEqual([...kept], [["taude_news_seen", NEWS]]);
   assert.match(readSrc("features/news/news-card.tsx"), /if \(seen === NEWS\) return null;/);
 });
 

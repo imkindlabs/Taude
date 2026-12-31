@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The owner's own model servers: programs on this computer, or in the same house, that a connection leads to.
 They are asked whether they are up and what their model can do. Asking never starts or loads anything."""

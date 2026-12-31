@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 //! The server that is packed next to the window. Installing, repairing and updating use this file only: the
 //! package index has Unsloth's own server under the same name.
@@ -10,11 +10,11 @@ use std::sync::OnceLock;
 
 use tauri::Manager;
 
-const PACKAGE_ENV: &str = "BLEEP_SERVER_PACKAGE";
+const PACKAGE_ENV: &str = "TAUDE_SERVER_PACKAGE";
 const FOLDER: &str = "server";
 /// Both written by pack_server.py: beside the package, and in the server as it is installed.
 const BUILD: &str = "build.txt";
-const INSTALLED_BUILD: &str = "studio/bleep-build.txt";
+const INSTALLED_BUILD: &str = "studio/taude-build.txt";
 const MISSING: &str =
     "This copy of the app has no server in it, so there is nothing to install. Download the app again.";
 
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn notices_a_server_from_another_release() {
-        let dir = std::env::temp_dir().join(format!("bleep-server-build-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("taude-server-build-{}", std::process::id()));
         let package = dir.join("unsloth-1.2.3-py3-none-any.whl");
         std::fs::create_dir_all(dir.join("studio")).unwrap();
         std::fs::write(dir.join(BUILD), "one\n").unwrap();
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn finds_the_package_and_nothing_else() {
-        let dir = std::env::temp_dir().join(format!("bleep-bundled-server-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("taude-bundled-server-{}", std::process::id()));
         assert_eq!(find(&dir), None);
         std::fs::create_dir_all(dir.join(FOLDER)).unwrap();
         std::fs::write(dir.join(FOLDER).join("README.md"), "").unwrap();

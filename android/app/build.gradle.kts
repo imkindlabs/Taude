@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,22 +7,22 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// One number for all parts of Bleep: the two ends of a link compare it.
-val bleepVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../studio/backend/utils/bleep_version.py")).asText.get()
-    .let { Regex("""BLEEP_VERSION = "(\d+)\.(\d+)\.(\d+)"""").find(it)!!.destructured.toList().map(String::toInt) }
+// One number for all parts of Taude: the two ends of a link compare it.
+val taudeVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../studio/backend/utils/taude_version.py")).asText.get()
+    .let { Regex("""TAUDE_VERSION = "(\d+)\.(\d+)\.(\d+)"""").find(it)!!.destructured.toList().map(String::toInt) }
 
 android {
-    namespace = "app.bleep"
+    namespace = "app.taude"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "app.bleep"
+        applicationId = "app.taude"
         minSdk = 28
         targetSdk = 36
-        versionCode = bleepVersion.let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
-        versionName = bleepVersion.joinToString(".")
+        versionCode = taudeVersion.let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+        versionName = taudeVersion.joinToString(".")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // An old phone of 32 bits still works with a computer or an API key; only the engine is not for it.
         ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -32,7 +32,7 @@ android {
     // same, and says that this build cannot run models itself.
     sourceSets["main"].jniLibs.directories += "../engine/libs"
     sourceSets["main"].assets.directories += "../engine/info"
-    // Bleep's server for a cloud machine, from android/server/pack.py. Without it this build only signs in where Bleep is.
+    // Taude's server for a cloud machine, from android/server/pack.py. Without it this build only signs in where Taude is.
     sourceSets["main"].assets.directories += "../server/out"
 
     buildTypes {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import type { BleepPose } from "@/assets/bleep";
 
@@ -31,7 +31,7 @@ const blink = (t: number, at: number): number =>
   ]);
 
 /**
- * He looks left, looks right, a BLEEP bar drops over his mouth, and he winks: his lips are sealed.
+ * He looks left, looks right, a TAUDE bar drops over his mouth, and he winks: his lips are sealed.
  * `rest` is his own resting pose from the player, so that he stays the same character.
  */
 export function hushPose(t: number, rest: BleepPose): BleepPose {

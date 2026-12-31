@@ -12,7 +12,7 @@ import threading
 from pathlib import Path
 
 from utils.account_context import OWNER, is_owner_context, run_as
-from utils.brand import BRAND_NAME
+from utils.brand import app_folder
 
 PROJECTS_HOME_SETTING_KEY = "projects_home"
 PROJECTS_HOME_HISTORY_SETTING_KEY = "projects_home_history"
@@ -22,7 +22,7 @@ _settings_lock = threading.RLock()
 
 def _default_projects_home() -> Path:
     from utils.paths.storage_roots import documents_root
-    return documents_root() / BRAND_NAME / "Projects"
+    return app_folder(documents_root()) / "Projects"
 
 
 def _stored_settings() -> dict:

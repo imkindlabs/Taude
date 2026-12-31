@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** A chat can have a window of its own. The window's name says which one, also after a reload. */
 const NAME = /^chat-([A-Za-z0-9_-]{1,64})$/;
@@ -26,7 +26,7 @@ export const OWN_CHAT: string | null = chatOfName(nameOfThisWindow());
 /** What another window asks the main one to show. */
 export type WindowRequest = { go: string } | { settings: string; entry?: { label: string; near?: string } };
 
-const CHANNEL = "bleep-windows";
+const CHANNEL = "taude-windows";
 
 export function askMainWindow(request: WindowRequest): void {
   const channel = new BroadcastChannel(CHANNEL);

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""Packs Bleep's server for the phone app, which puts it on a cloud machine over SSH.
+"""Packs Taude's server for the phone app, which puts it on a cloud machine over SSH.
 
     python android/server/pack.py
 
@@ -25,7 +25,7 @@ SOURCE = HERE.parents[1]
 LEFT_OUT = ("studio/frontend/",)
 # In the server itself, so it is right whatever put it there. The window compares it with the one it brings:
 # two releases can have the same version number, which is that of the Unsloth they are built on.
-MARK = "studio/bleep-build.txt"
+MARK = "studio/taude-build.txt"
 
 
 def lean(wheel: Path, left_out: "tuple[str, ...]" = LEFT_OUT) -> bytes:

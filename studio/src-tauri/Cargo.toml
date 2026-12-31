@@ -1,9 +1,9 @@
 [package]
-name = "bleep"
+name = "taude"
 # Placeholder: release-desktop.yml rewrites this (and Cargo.lock) to the SemVer studio_version.
 version = "0.1.0"
-description = "Bleep desktop app"
-authors = ["Bleep contributors", "Unsloth AI"]
+description = "Taude desktop app"
+authors = ["Taude contributors", "Unsloth AI"]
 edition = "2021"
 # std::fs::File::lock, used for the desktop ownership id.
 rust-version = "1.89"

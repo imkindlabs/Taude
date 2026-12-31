@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
 import { farComputer, forgetKept, workOn } from "@/lib/far-computer";
@@ -15,7 +15,7 @@ interface ComputersStore {
   ages: Record<string, Age | null | undefined>;
   adding: boolean;
   setAdding: (adding: boolean) => void;
-  /** The one whose Bleep is about to be updated from here. */
+  /** The one whose Taude is about to be updated from here. */
   updating: Computer | null;
   setUpdating: (updating: Computer | null) => void;
   refresh: () => Promise<Computer[]>;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
 import { translate } from "@/i18n";
@@ -7,10 +7,10 @@ import { toast } from "@/lib/toast";
 import type { Age } from "./api";
 import { useComputersStore } from "./store";
 
-const TOLD_KEY = "bleep.told-age";
+const TOLD_KEY = "taude.told-age";
 const LONG_MS = 12_000;
 
-/** Says once that the Bleep over there is another one than this, and offers to update it where that can be done from here. */
+/** Says once that the Taude over there is another one than this, and offers to update it where that can be done from here. */
 export async function tellAge({ id, name }: { id: string; name: string }, age: Age | null | undefined): Promise<void> {
   if (!age) return;
   const told = localStorage.getItem(TOLD_KEY);

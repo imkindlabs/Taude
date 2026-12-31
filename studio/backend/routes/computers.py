@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The computers this one can use. ``router`` is the list; ``far_router`` lets the window of this
 computer show another one: every address below ``/far/<computer>`` is answered over there."""
@@ -165,7 +165,7 @@ class SshRequest(_Body):
     # A new one, or one from the list that wants to be signed in to again.
     address: Optional[Annotated[str, Field(max_length = 300)]] = None
     computer: Optional[Id] = None
-    # Put this computer's own copy of Bleep there again, as the one there is older.
+    # Put this computer's own copy of Taude there again, as the one there is older.
     update: StrictBool = False
 
 
@@ -257,7 +257,8 @@ def _read_link(body: LinkRequest) -> tuple[list[str], str]:
     if body.link:
         split = urlsplit(body.link.strip())
         told = parse_qs(split.query)
-        if split.scheme != "bleep" or not told.get("c") or not told.get("a"):
+        # The second is what a computer shows that is not updated since the app got its name.
+        if split.scheme not in ("taude", "bleep") or not told.get("c") or not told.get("a"):
             raise HTTPException(status_code = 400, detail = "bad_link")
         places, code = told["a"][0].split(","), told["c"][0]
     else:
@@ -370,7 +371,7 @@ def _away(name: str, code: str) -> JSONResponse:
         "not_linked": f"{name} doesn't let this computer in any more. Add it again.",
         "sign_in": f"{name} wants you to sign in again.",
     }.get(code, f"{name} can't be reached. It may be off, asleep or on another network.")
-    return JSONResponse({"detail": text, "code": code}, status_code = 503, headers = {"x-bleep-far": code})
+    return JSONResponse({"detail": text, "code": code}, status_code = 503, headers = {"x-taude-far": code})
 
 
 @far_router.api_route(

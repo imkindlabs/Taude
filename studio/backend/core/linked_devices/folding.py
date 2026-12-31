@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """A run's stored events as the parts Chat would save for it.
 
-The server keeps every event of a run, and an open Bleep window folds them into the saved reply. A
+The server keeps every event of a run, and an open Taude window folds them into the saved reply. A
 phone may be the only one watching, so the same folding happens here, for showing and for replay."""
 
 from __future__ import annotations

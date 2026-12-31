@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The line to a linked phone: what it seals, who gets in, and what each level may do."""
 
@@ -1148,7 +1148,7 @@ def test_an_idle_line_is_let_go_by_the_phone_first(monkeypatch):
         future.result(10)
     finally:
         loop.call_soon_threadsafe(loop.stop)
-    phone = pathlib.Path(link.__file__).parents[4] / "android/app/src/main/java/app/bleep/line/Line.kt"
+    phone = pathlib.Path(link.__file__).parents[4] / "android/app/src/main/java/app/taude/line/Line.kt"
     if not phone.exists():
         pytest.skip("the phone app is not part of this copy")
     there = int(re.search(r"ConnectionPool\(\d+, (\d+), TimeUnit\.SECONDS\)", phone.read_text(encoding = "utf-8"))[1])

@@ -4429,14 +4429,14 @@ def setup(
 
 def _keep_this_server() -> None:
     """Repair everything around the server and leave the server itself alone. The package index has
-    Unsloth's own under the same name, so only the window can bring another one of Bleep's."""
+    Unsloth's own under the same name, so only the window can bring another one of Taude's."""
     manifest = _studio_deps.load_install_manifest_module()
     if _studio_deps.installed_metadata_conflicts(names = ("unsloth",)) or (
         manifest is not None and manifest.damaged_payload_files("unsloth", limit = 1)
     ):
-        typer.echo("Some of Bleep's own files are missing. Open its window: it puts them back.", err = True)
+        typer.echo("Some of Taude's own files are missing. Open its window: it puts them back.", err = True)
         raise typer.Exit(1)
-    typer.echo("Bleep itself is updated in its window. Checking its libraries and engines now.")
+    typer.echo("Taude itself is updated in its window. Checking its libraries and engines now.")
     os.environ["SKIP_STUDIO_BASE"] = "1"
 
 
@@ -4569,7 +4569,7 @@ def update(
     staging = _studio_stage.is_staging()
     # Do not inherit SKIP_STUDIO_BASE from a parent install.ps1 session.
     os.environ.pop("SKIP_STUDIO_BASE", None)
-    if not local and package == "unsloth" and not os.environ.get("BLEEP_SERVER_PACKAGE"):
+    if not local and package == "unsloth" and not os.environ.get("TAUDE_SERVER_PACKAGE"):
         _keep_this_server()
     os.environ["STUDIO_PACKAGE_NAME"] = package
     repo_root: Optional[Path] = None

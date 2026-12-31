@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+# Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """The outside of the doorman (doorman.py): a website served inside the Windows folder lock gets an
 address on this computer that every browser here can open.
 
 Windows keeps the port itself for the locked command, on the address it chose. "localhost" is two
-addresses though, 127.0.0.1 and ::1, so Bleep answers on the other one and http://localhost:3000 works
+addresses though, 127.0.0.1 and ::1, so Taude answers on the other one and http://localhost:3000 works
 as the command says it does. Nobody else on the network can reach it.
 """
 
@@ -74,7 +74,7 @@ class Door:
     INSIDE = DOORMAN.parent  # the lock has to let the doorman read its own folder
 
     def __init__(self) -> None:
-        self._name = rf"\\.\pipe\bleep-door-{secrets.token_hex(16)}"
+        self._name = rf"\\.\pipe\taude-door-{secrets.token_hex(16)}"
         self._word = secrets.token_hex(16)
         self._attributes = _attributes()
         self._changed = threading.Condition()

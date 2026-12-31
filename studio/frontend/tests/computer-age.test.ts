@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
@@ -38,7 +38,7 @@ beforeEach(() => {
   updating.length = 0;
 });
 
-test("another Bleep over there is said once, and again when that changes", async () => {
+test("another Taude over there is said once, and again when that changes", async () => {
   await tellAge(DESK, undefined);
   await tellAge(DESK, null);
   await tellAge(DESK, "same");

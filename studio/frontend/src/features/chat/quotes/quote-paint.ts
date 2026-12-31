@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 /** Colours quoted passages through the CSS Custom Highlight API, so the reply itself is never changed. */
-const OPEN = "bleep-quote-open";
-const QUOTED = "bleep-quote";
+const OPEN = "taude-quote-open";
+const QUOTED = "taude-quote";
 
 type Passages = { open: Range | null; quoted: Range[] };
 

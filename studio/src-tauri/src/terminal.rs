@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 //! The terminal tab: the person's own shell. Only the main window can call these commands, so
 //! neither a model nor a linked device can type here.
@@ -102,9 +102,9 @@ fn program() -> CommandBuilder {
     CommandBuilder::new_default_prog()
 }
 
-/// What Bleep was started with is not the shell's business.
+/// What Taude was started with is not the shell's business.
 fn is_ours(name: &str) -> bool {
-    ["BLEEP_", "UNSLOTH_", "WEBVIEW2_", "TAURI_", "WEBKIT_"]
+    ["TAUDE_", "UNSLOTH_", "WEBVIEW2_", "TAURI_", "WEBKIT_"]
         .iter()
         .any(|start| name.starts_with(start))
         || (cfg!(target_os = "linux")
@@ -112,7 +112,7 @@ fn is_ours(name: &str) -> bool {
             && ["LD_LIBRARY_PATH", "PYTHONHOME", "PYTHONPATH"].contains(&name))
 }
 
-/// Whoever started Bleep may have told it to ignore Ctrl+C, which programs hand down: nothing in the
+/// Whoever started Taude may have told it to ignore Ctrl+C, which programs hand down: nothing in the
 /// terminal could be stopped then.
 #[cfg(windows)]
 fn let_ctrl_c_through() {
@@ -132,7 +132,7 @@ fn command(folder: Option<&str>) -> CommandBuilder {
     }
     command.env("TERM", "xterm-256color");
     command.env("COLORTERM", "truecolor");
-    command.env("TERM_PROGRAM", "Bleep");
+    command.env("TERM_PROGRAM", "Taude");
     let start = folder
         .map(plain)
         .map(PathBuf::from)
@@ -308,7 +308,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn ctrl_c_stops_a_command_however_bleep_was_started() {
+    fn ctrl_c_stops_a_command_however_taude_was_started() {
         // SAFETY: sets the flag that `open` has to clear.
         unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 1) };
         let (out, from) = mpsc::channel();
@@ -361,9 +361,9 @@ mod tests {
     }
 
     #[test]
-    fn a_shell_does_not_see_what_bleep_was_started_with() {
+    fn a_shell_does_not_see_what_taude_was_started_with() {
         assert!(
-            is_ours("BLEEP_HOME")
+            is_ours("TAUDE_HOME")
                 && is_ours("UNSLOTH_STUDIO_HOME")
                 && is_ours("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
         );

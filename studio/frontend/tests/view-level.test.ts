@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright 2026-present the Bleep contributors. See /studio/LICENSE.AGPL-3.0
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,7 +12,7 @@ import {
   viewLevelOf,
 } from "../src/features/chat/utils/display-visibility.ts";
 
-test("a new Bleep shows the normal view, and each view is recognised again", () => {
+test("a new Taude shows the normal view, and each view is recognised again", () => {
   assert.equal(
     viewLevelOf({
       thinkingVisibility: DEFAULT_THINKING_VISIBILITY,
