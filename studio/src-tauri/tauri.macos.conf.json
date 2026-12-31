@@ -10,6 +10,7 @@
       "server/": "server/"
     },
     "macOS": {
+      "signingIdentity": "-",
       "entitlements": "./Entitlements.plist",
       "infoPlist": "./Info.plist",
       "dmg": {

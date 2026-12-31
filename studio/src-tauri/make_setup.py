@@ -18,7 +18,7 @@ import pack_server
 
 HERE = Path(__file__).resolve().parent
 BUILT = HERE / "target" / "release"
-BUNDLES = {"win32": "nsis", "darwin": "dmg"}.get(sys.platform, "deb,appimage")
+BUNDLES = {"win32": "nsis", "darwin": "app,dmg"}.get(sys.platform, "deb,appimage")
 
 
 def run(command: str, *rest: str, cwd: Path, env: "dict[str, str] | None" = None) -> None:
