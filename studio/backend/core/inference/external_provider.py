@@ -2298,7 +2298,8 @@ class ExternalProviderClient:
         return headers
 
     def _chat_headers(self, thread_id: Optional[str]) -> dict[str, str]:
-        headers = self._auth_headers()
+        # A compressed stream may be passed on in lumps, and then the whole answer appears at once.
+        headers = {"Accept-Encoding": "identity", **self._auth_headers()}
         base = urlparse(self.base_url)
         if (
             base.scheme == "https"

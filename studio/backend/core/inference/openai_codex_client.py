@@ -211,7 +211,12 @@ def _estimated_tokens(text: str) -> float:
 
 
 def _create_http_client() -> httpx.AsyncClient:
-    kwargs = {"timeout": httpx.Timeout(120.0, connect = 20.0), "follow_redirects": False}
+    kwargs = {
+        "timeout": httpx.Timeout(120.0, connect = 20.0),
+        "follow_redirects": False,
+        # A compressed stream may be passed on in lumps, and then the whole answer appears at once.
+        "headers": {"Accept-Encoding": "identity"},
+    }
     try:
         return httpx.AsyncClient(**kwargs)
     except (ImportError, ValueError) as exc:
