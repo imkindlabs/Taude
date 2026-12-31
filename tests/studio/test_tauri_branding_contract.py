@@ -51,16 +51,16 @@ def tiff_first_image_size(path: Path) -> tuple[int, int]:
 
 
 def test_desktop_display_name_and_ids_are_its_own() -> None:
-    """Bleep and Unsloth must be able to sit on one PC, so nothing that identifies the app is shared."""
+    """Taude and Unsloth must be able to sit on one PC, so nothing that identifies the app is shared."""
     config = json.loads(read(TAURI / "tauri.conf.json"))
-    assert config["productName"] == "Bleep"
-    assert config["app"]["windows"][0]["title"] == "Bleep"
+    assert config["productName"] == "Taude"
+    assert config["app"]["windows"][0]["title"] == "Taude"
 
-    assert config["identifier"] == "app.bleep.desktop"
-    assert config["plugins"]["deep-link"]["desktop"]["schemes"] == ["bleep"]
+    assert config["identifier"] == "app.taude.desktop"
+    assert config["plugins"]["deep-link"]["desktop"]["schemes"] == ["taude"]
     # Upstream's update feed would replace the app with Unsloth.
     assert config["plugins"]["updater"]["endpoints"] == []
-    assert 'name = "bleep"' in read(TAURI / "Cargo.toml")
+    assert 'name = "taude"' in read(TAURI / "Cargo.toml")
 
 
 def test_desktop_packages_leave_an_unsloth_install_alone() -> None:
@@ -79,14 +79,14 @@ def test_desktop_packages_leave_an_unsloth_install_alone() -> None:
     assert "depends" not in deb
 
     installer = read(TAURI / "windows/installer.nsi")
-    assert '!define INSTALLIDENTITY "Bleep"' in installer
+    assert '!define INSTALLIDENTITY "Taude"' in installer
     assert "Uninstall\\${INSTALLIDENTITY}" in installer
     assert "${MANUKEY}\\${INSTALLIDENTITY}" in installer
     assert "$LOCALAPPDATA\\${INSTALLIDENTITY}" in installer
     assert "Unsloth Studio (Desktop)" not in installer
 
 
-def test_desktop_artwork_is_bleeps_own() -> None:
+def test_desktop_artwork_is_taudes_own() -> None:
     config = json.loads(read(TAURI / "tauri.conf.json"))
     nsis = config["bundle"]["windows"]["nsis"]
     assert nsis["headerImage"] == "./windows/branding/nsis-header.bmp"
@@ -131,47 +131,17 @@ def load_module(path: Path):
     return module
 
 
-def test_dmg_background_art_is_what_its_renderer_produces() -> None:
-    """The checked-in TIFF is generated, so it has to track its own script."""
-    np = pytest.importorskip("numpy")
-    ImageSequence = pytest.importorskip("PIL.ImageSequence")
-    from PIL import Image
-
-    renderer = load_module(REPO / "scripts/make_dmg_background.py")
-    image = renderer.build()
-    expected = [
-        image.resize((renderer.WIN_W, renderer.WIN_H), Image.LANCZOS).convert("RGB"),
-        image.convert("RGB"),
-    ]
-
-    # the iterator seeks one shared handle, so each page is copied off it
-    tiff = Image.open(TAURI / "dmg/background.tiff")
-    pages = [page.convert("RGB") for page in ImageSequence.Iterator(tiff)]
-    assert [page.size for page in pages] == [page.size for page in expected]
-
-    # a tolerance, not equality, so no one Pillow build is baked in
-    for page, reference in zip(pages, expected):
-        drift = np.abs(np.asarray(page, dtype = np.int16) - np.asarray(reference, dtype = np.int16))
-        assert drift.max() <= 2
-
-
-def test_dmg_icon_label_stays_legible_over_the_halo() -> None:
-    """Finder draws black "Unsloth" text here, so tinting it up is an accessibility change."""
-    np = pytest.importorskip("numpy")
+def test_dmg_background_is_what_its_script_draws_and_leaves_the_names_readable() -> None:
     pytest.importorskip("PIL")
+    from PIL import Image, ImageSequence
 
-    renderer = load_module(REPO / "scripts/make_dmg_background.py")
-    scale = renderer.SCALE
-    label = (
-        np.asarray(renderer.build().convert("RGB"), dtype = np.float32)[
-            238 * scale : 260 * scale, 140 * scale : 220 * scale
-        ]
-        / 255.0
-    )
-
-    channel = np.where(label <= 0.04045, label / 12.92, ((label + 0.055) / 1.055) ** 2.4)
-    luminance = channel @ np.array([0.2126, 0.7152, 0.0722], dtype = np.float32)
-    assert (luminance.min() + 0.05) / 0.05 >= 7.0  # WCAG AAA for body text
+    _, plain, sharp = load_module(REPO / "scripts/make_dmg_background.py").pages()
+    with Image.open(TAURI / "dmg/background.tiff") as tiff:
+        drawn = [page.convert("RGB").copy() for page in ImageSequence.Iterator(tiff)]
+    assert [page.tobytes() for page in drawn] == [plain.tobytes(), sharp.tobytes()]
+    # The Finder writes both names in black below the icons.
+    for left in (140, 440):
+        assert plain.crop((left, 238, left + 80, 260)).getcolors() == [(80 * 22, (246, 241, 236))]
 
 
 def test_desktop_release_asset_names_are_human_readable() -> None:
