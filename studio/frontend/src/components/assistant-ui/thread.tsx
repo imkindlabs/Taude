@@ -241,6 +241,7 @@ import { RewoundLine } from "@/components/assistant-ui/rewound-line";
 import { PreviousMessage } from "@/components/assistant-ui/previous-message";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
 import { AnswerProgress } from "@/components/assistant-ui/working-line";
+import { isLateNight } from "@/lib/late-night";
 import { AnswerFiles } from "@/features/chat/components/answer-files";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
@@ -3396,7 +3397,7 @@ const DEFAULT_WELCOME: Welcome = {
 };
 
 function buildWelcome(hour: number, name: string): Welcome {
-  const evil = hour >= 23 || hour < 4;
+  const evil = isLateNight(hour);
   const g = (key: TranslationKey, act: BatAct): Welcome => ({ key, act, evil });
   const named = (
     key: TranslationKey,

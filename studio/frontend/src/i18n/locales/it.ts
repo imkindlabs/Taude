@@ -9803,7 +9803,7 @@ export const it = {
       steps: "{count} passaggi",
     },
     activity: {
-      wants: { run: "Eseguire {subject}?", edit: "Modificare {subject}?", create: "Creare {subject}?" },
+      wants: { run: "Eseguire {subject}?", command: "Eseguire questo comando?", edit: "Modificare {subject}?", create: "Creare {subject}?" },
       starting: {
         ask: "Scrittura di una domanda…",
         search: "Ricerca sul web…",

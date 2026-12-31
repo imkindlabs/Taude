@@ -374,15 +374,19 @@ def wait_tool_decision(
                 _pending.pop(approval_id, None)
 
 
-def any_decision_is_pending() -> bool:
-    """True while some call of this account awaits a human: a cheap look before asking which one."""
+def decisions_pending() -> int:
+    """How many calls of this account await a human: a cheap look before asking which ones."""
     from utils.account_context import current_account_id
 
     account = current_account_id()
     with _lock:
-        return any(
+        return sum(
             slot["account_id"] == account and not slot["event"].is_set() for slot in _pending.values()
         )
+
+
+def any_decision_is_pending() -> bool:
+    return decisions_pending() > 0
 
 
 def tool_decision_is_pending(approval_id, session_id = None) -> bool:

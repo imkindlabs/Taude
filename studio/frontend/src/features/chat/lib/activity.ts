@@ -275,7 +275,7 @@ export function describeCall(
 function wish({ kind, subject }: Described, tr: ActivityTranslate): string | null {
   if (kind === "python") return tr("wants.run", { subject: "Python" });
   if (!subject) return null;
-  if (kind === "terminal") return tr("wants.run", { subject });
+  if (kind === "terminal") return tr("wants.command");
   return kind === "edit" || kind === "create" ? tr(`wants.${kind}`, { subject }) : null;
 }
 

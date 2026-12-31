@@ -235,7 +235,8 @@ export type ModelPhase =
       inFlight: number;
       rate: number | null;
       tokens: number | null;
-    };
+    }
+  | { kind: "asking" };
 
 /** "2/8" when only some running requests report a rate. Null at zero: every reply starts without one. */
 export function partialRateCoverage(phase: ModelPhase): string | null {
@@ -259,6 +260,7 @@ export function modelPhase(response: ApiMonitorResponse | null): ModelPhase {
       (entry.event === "load" || entry.event === "download"),
   );
   const requests = running.filter(isRequest);
+  if (requests.length > 0 && (response.awaiting_approval ?? 0) >= requests.length) return { kind: "asking" };
   const generating = requests.filter(
     (entry) => entry.running_phase === "token_generation",
   );

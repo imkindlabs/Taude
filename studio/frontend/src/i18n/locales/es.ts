@@ -9799,7 +9799,7 @@ export const es = {
       steps: "{count} pasos",
     },
     activity: {
-      wants: { run: "¿Ejecutar {subject}?", edit: "¿Editar {subject}?", create: "¿Crear {subject}?" },
+      wants: { run: "¿Ejecutar {subject}?", command: "¿Ejecutar este comando?", edit: "¿Editar {subject}?", create: "¿Crear {subject}?" },
       starting: {
         ask: "Escribiendo una pregunta…",
         search: "Buscando en la web…",

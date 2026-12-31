@@ -9658,7 +9658,7 @@ export const ko = {
       steps: "{count}단계",
     },
     activity: {
-      wants: { run: "{subject} 실행을 허용할까요?", edit: "{subject} 편집을 허용할까요?", create: "{subject} 생성을 허용할까요?" },
+      wants: { run: "{subject} 실행을 허용할까요?", command: "이 명령 실행을 허용할까요?", edit: "{subject} 편집을 허용할까요?", create: "{subject} 생성을 허용할까요?" },
       starting: {
         ask: "질문 작성 중…",
         search: "웹 검색 중…",

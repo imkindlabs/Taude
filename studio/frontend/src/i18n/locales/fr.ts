@@ -9827,7 +9827,7 @@ export const fr = {
       steps: "{count} étapes",
     },
     activity: {
-      wants: { run: "Exécuter {subject} ?", edit: "Modifier {subject} ?", create: "Créer {subject} ?" },
+      wants: { run: "Exécuter {subject} ?", command: "Exécuter cette commande ?", edit: "Modifier {subject} ?", create: "Créer {subject} ?" },
       starting: {
         ask: "Rédaction d'une question…",
         search: "Recherche sur le web…",

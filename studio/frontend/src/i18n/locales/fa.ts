@@ -10082,7 +10082,7 @@ export const fa = {
       steps: "{count} مرحله",
     },
     activity: {
-      wants: { run: "{subject} اجرا شود؟", edit: "{subject} ویرایش شود؟", create: "{subject} ساخته شود؟" },
+      wants: { run: "{subject} اجرا شود؟", command: "این دستور اجرا شود؟", edit: "{subject} ویرایش شود؟", create: "{subject} ساخته شود؟" },
       starting: {
         ask: "در حال نوشتن یک سؤال…",
         search: "در حال جستجو در وب…",

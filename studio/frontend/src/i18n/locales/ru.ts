@@ -9752,7 +9752,7 @@ export const ru = {
       steps: "Шагов: {count}",
     },
     activity: {
-      wants: { run: "Запустить {subject}?", edit: "Изменить {subject}?", create: "Создать {subject}?" },
+      wants: { run: "Запустить {subject}?", command: "Запустить эту команду?", edit: "Изменить {subject}?", create: "Создать {subject}?" },
       starting: {
         ask: "Пишу вопрос…",
         search: "Ищу в интернете…",

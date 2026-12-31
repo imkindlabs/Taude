@@ -256,6 +256,13 @@ test("unreported phases need no queue and live rates can be partial", () => {
   }
 });
 
+test("a step that waits for a yes is not a reply being written, unless another one is", () => {
+  const writing = entry({ status: "running", running_phase: "token_generation", live_tok_per_sec: 0.2 });
+  assert.deepEqual(modelPhase(response([writing], { awaiting_approval: 1 })), { kind: "asking" });
+  assert.equal(modelPhase(response([writing, { ...writing, id: "other" }], { awaiting_approval: 1 })).kind, "generating");
+  assert.equal(modelPhase(response([], { awaiting_approval: 1 })).kind, "ready");
+});
+
 test("coverage is named only for a partial live rate", () => {
   const stream = (rate: number | null) =>
     entry({

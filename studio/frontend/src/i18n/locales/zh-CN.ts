@@ -9556,7 +9556,7 @@ export const zhCN = {
       steps: "{count} 个步骤",
     },
     activity: {
-      wants: { run: "运行 {subject}？", edit: "编辑 {subject}？", create: "创建 {subject}？" },
+      wants: { run: "运行 {subject}？", command: "运行这条命令？", edit: "编辑 {subject}？", create: "创建 {subject}？" },
       starting: {
         ask: "正在写问题…",
         search: "正在网上搜索…",

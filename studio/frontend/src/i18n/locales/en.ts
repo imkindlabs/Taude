@@ -9582,7 +9582,7 @@ export const en = {
       steps: "{count} steps",
     },
     activity: {
-      wants: { run: "Run {subject}?", edit: "Edit {subject}?", create: "Create {subject}?" },
+      wants: { run: "Run {subject}?", command: "Run this command?", edit: "Edit {subject}?", create: "Create {subject}?" },
       // While the model is still writing what the step is about.
       starting: {
         ask: "Writing a question…",

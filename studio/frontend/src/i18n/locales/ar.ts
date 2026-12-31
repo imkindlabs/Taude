@@ -9706,7 +9706,7 @@ export const ar = {
       steps: "عدد الخطوات: {count}",
     },
     activity: {
-      wants: { run: "تشغيل {subject}؟", edit: "تعديل {subject}؟", create: "إنشاء {subject}؟" },
+      wants: { run: "تشغيل {subject}؟", command: "تشغيل هذا الأمر؟", edit: "تعديل {subject}؟", create: "إنشاء {subject}؟" },
       starting: {
         ask: "جارٍ كتابة سؤال…",
         search: "جارٍ البحث في الويب…",

@@ -9727,7 +9727,7 @@ export const zhTW = {
       steps: "{count} 個步驟",
     },
     activity: {
-      wants: { run: "執行 {subject}？", edit: "編輯 {subject}？", create: "建立 {subject}？" },
+      wants: { run: "執行 {subject}？", command: "執行這個指令？", edit: "編輯 {subject}？", create: "建立 {subject}？" },
       starting: {
         ask: "正在寫問題…",
         search: "正在網路上搜尋…",

@@ -285,8 +285,10 @@ function ToolFallbackTrigger({
     };
   }, [calledTool, args, result, statusType, isRunning, t]);
   const name = toolArgText(toolName);
+  // Nothing turns while the step only waits to be allowed.
+  const working = isRunning && !awaitingApproval;
   const StatusIcon =
-    statusType === "complete"
+    statusType === "complete" || awaitingApproval
       ? completeToolIcon(name)
       : statusIconMap[statusType];
   // What has not run yet, or never will, is named without saying that it did.
@@ -328,7 +330,7 @@ function ToolFallbackTrigger({
       )}
       {...props}
     >
-      {isRunning ? (
+      {working ? (
         <Spinner className="aui-tool-fallback-trigger-icon" />
       ) : ToolIcon ? (
         <ToolIcon
@@ -368,7 +370,7 @@ function ToolFallbackTrigger({
             </span>
           ) : null}
         </span>
-        {isRunning && (
+        {working && (
           <span
             aria-hidden={true}
             dir="auto"

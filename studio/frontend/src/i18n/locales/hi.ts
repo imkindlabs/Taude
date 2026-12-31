@@ -9727,7 +9727,7 @@ export const hi = {
       steps: "{count} चरण",
     },
     activity: {
-      wants: { run: "{subject} चलाएँ?", edit: "{subject} संपादित करें?", create: "{subject} बनाएँ?" },
+      wants: { run: "{subject} चलाएँ?", command: "यह कमांड चलाएँ?", edit: "{subject} संपादित करें?", create: "{subject} बनाएँ?" },
       starting: {
         ask: "सवाल लिखा जा रहा है…",
         search: "वेब पर खोजा जा रहा है…",

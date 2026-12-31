@@ -10115,7 +10115,7 @@ export const vi = {
       steps: "{count} bước",
     },
     activity: {
-      wants: { run: "Chạy {subject}?", edit: "Sửa {subject}?", create: "Tạo {subject}?" },
+      wants: { run: "Chạy {subject}?", command: "Chạy lệnh này?", edit: "Sửa {subject}?", create: "Tạo {subject}?" },
       starting: {
         ask: "Đang viết câu hỏi…",
         search: "Đang tìm kiếm trên web…",

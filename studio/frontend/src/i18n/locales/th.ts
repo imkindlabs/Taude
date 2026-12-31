@@ -9821,7 +9821,7 @@ export const th = {
       steps: "{count} ขั้นตอน",
     },
     activity: {
-      wants: { run: "รัน {subject} ไหม", edit: "แก้ไข {subject} ไหม", create: "สร้าง {subject} ไหม" },
+      wants: { run: "รัน {subject} ไหม", command: "รันคำสั่งนี้ไหม", edit: "แก้ไข {subject} ไหม", create: "สร้าง {subject} ไหม" },
       starting: {
         ask: "กำลังเขียนคำถาม…",
         search: "กำลังค้นหาเว็บ…",

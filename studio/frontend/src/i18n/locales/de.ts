@@ -9818,7 +9818,7 @@ export const de = {
       steps: "{count} Schritte",
     },
     activity: {
-      wants: { run: "{subject} ausführen?", edit: "{subject} bearbeiten?", create: "{subject} erstellen?" },
+      wants: { run: "{subject} ausführen?", command: "Diesen Befehl ausführen?", edit: "{subject} bearbeiten?", create: "{subject} erstellen?" },
       starting: {
         ask: "Schreibe eine Frage…",
         search: "Suche im Web…",

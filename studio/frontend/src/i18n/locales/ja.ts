@@ -9619,7 +9619,7 @@ export const ja = {
       steps: "{count}ステップ",
     },
     activity: {
-      wants: { run: "{subject}を実行しますか？", edit: "{subject}を編集しますか？", create: "{subject}を作成しますか？" },
+      wants: { run: "{subject}を実行しますか？", command: "このコマンドを実行しますか？", edit: "{subject}を編集しますか？", create: "{subject}を作成しますか？" },
       starting: {
         ask: "質問を書いています…",
         search: "ウェブで検索中…",

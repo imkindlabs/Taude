@@ -26600,6 +26600,8 @@ async def get_api_monitor(current_subject: str = Depends(get_current_subject)):
         operating_status = "ready"
     else:
         operating_status = "idle"
+    from state.tool_approvals import decisions_pending
+
     # Logging off makes snapshot() empty, like an idle Unsloth; flag disabled so the UI can say why.
     return {
         "status": operating_status,
@@ -26608,6 +26610,7 @@ async def get_api_monitor(current_subject: str = Depends(get_current_subject)):
         "active_model": active_model,
         "context_length": context_length,
         "active_requests": active_requests,
+        "awaiting_approval": decisions_pending(),
         "queue": queue,
         "logging_enabled": api_monitor.enabled,
         "entries": api_monitor.snapshot(include_details = False, subject = current_subject),

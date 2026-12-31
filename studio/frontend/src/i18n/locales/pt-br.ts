@@ -9757,7 +9757,7 @@ export const ptBR = {
       steps: "{count} etapas",
     },
     activity: {
-      wants: { run: "Executar {subject}?", edit: "Editar {subject}?", create: "Criar {subject}?" },
+      wants: { run: "Executar {subject}?", command: "Executar este comando?", edit: "Editar {subject}?", create: "Criar {subject}?" },
       starting: {
         ask: "Escrevendo uma pergunta…",
         search: "Pesquisando na web…",

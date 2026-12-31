@@ -10161,7 +10161,7 @@ export const uk = {
       steps: "Кроків: {count}",
     },
     activity: {
-      wants: { run: "Запустити {subject}?", edit: "Змінити {subject}?", create: "Створити {subject}?" },
+      wants: { run: "Запустити {subject}?", command: "Запустити цю команду?", edit: "Змінити {subject}?", create: "Створити {subject}?" },
       starting: {
         ask: "Написання запитання…",
         search: "Пошук в інтернеті…",

@@ -618,6 +618,8 @@ export interface ApiMonitorResponse {
   active_model?: string | null;
   context_length?: number | null;
   active_requests: number;
+  /** Steps that wait for a yes; missing from older servers. */
+  awaiting_approval?: number;
   queue?: ApiMonitorQueue | null;
   /** Absent on older backends: treat only an explicit `false` as disabled. */
   logging_enabled?: boolean;

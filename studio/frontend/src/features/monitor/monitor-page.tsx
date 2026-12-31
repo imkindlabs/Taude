@@ -137,8 +137,10 @@ function headerStatus(
       return { label: "Reading prompt", tone: "busy" };
     case "loading":
       return { label: "Loading model", tone: "warn" };
+    case "asking":
+      return { label: "Waiting for you", tone: "warn" };
     case "busy":
-      return { label: "In flight", tone: "busy" };
+      return { label: "Working", tone: "busy" };
     case "ready":
       return { label: "Ready", tone: "live" };
     default:
@@ -266,7 +268,9 @@ function PhaseReadout({
         ? `Loading ${Math.round(phase.progress)}%`
         : "Loading the model"
       : phase.kind === "busy"
-        ? "In flight · no live rate"
+        ? "Working on an answer"
+        : phase.kind === "asking"
+        ? "A step waits for your approval"
         : phase.kind === "ready"
           ? (last ?? "Waiting for a request")
           : "Load a model to see it work";

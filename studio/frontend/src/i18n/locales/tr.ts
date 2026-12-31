@@ -10110,7 +10110,7 @@ export const tr = {
       steps: "{count} adım",
     },
     activity: {
-      wants: { run: "{subject} çalıştırılsın mı?", edit: "{subject} düzenlensin mi?", create: "{subject} oluşturulsun mu?" },
+      wants: { run: "{subject} çalıştırılsın mı?", command: "Bu komut çalıştırılsın mı?", edit: "{subject} düzenlensin mi?", create: "{subject} oluşturulsun mu?" },
       starting: {
         ask: "Soru yazılıyor…",
         search: "Web'de aranıyor…",

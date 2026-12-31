@@ -9962,7 +9962,7 @@ export const sv = {
       steps: "{count} steg",
     },
     activity: {
-      wants: { run: "Köra {subject}?", edit: "Redigera {subject}?", create: "Skapa {subject}?" },
+      wants: { run: "Köra {subject}?", command: "Köra det här kommandot?", edit: "Redigera {subject}?", create: "Skapa {subject}?" },
       starting: {
         ask: "Skriver en fråga…",
         search: "Söker på webben…",

@@ -10173,7 +10173,7 @@ export const pl = {
       steps: "Kroki: {count}",
     },
     activity: {
-      wants: { run: "Uruchomić {subject}?", edit: "Edytować {subject}?", create: "Utworzyć {subject}?" },
+      wants: { run: "Uruchomić {subject}?", command: "Uruchomić to polecenie?", edit: "Edytować {subject}?", create: "Utworzyć {subject}?" },
       starting: {
         ask: "Pisanie pytania…",
         search: "Wyszukiwanie w sieci…",

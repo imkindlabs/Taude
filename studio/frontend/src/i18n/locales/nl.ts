@@ -10188,7 +10188,7 @@ export const nl = {
       steps: "{count} stappen",
     },
     activity: {
-      wants: { run: "{subject} uitvoeren?", edit: "{subject} bewerken?", create: "{subject} maken?" },
+      wants: { run: "{subject} uitvoeren?", command: "Deze opdracht uitvoeren?", edit: "{subject} bewerken?", create: "{subject} maken?" },
       starting: {
         ask: "Een vraag schrijven…",
         search: "Op het web zoeken…",

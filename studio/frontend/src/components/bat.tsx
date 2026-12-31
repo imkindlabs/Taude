@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-import { type ReactElement, useEffect, useRef } from "react";
+import { type ReactElement, useEffect, useRef, useState } from "react";
 import { type BatAct, STAGE, TALL, baseOf, blocks, lengthOf, palette, stillOf } from "@/assets/bat";
 import { prefersReducedMotion } from "@/features/settings/stores/appearance-custom-store";
+import { isLateNight } from "@/lib/late-night";
 import { cn } from "@/lib/utils";
 
 /** He moves for about this long and rests: a model may need the graphics card. */
@@ -16,11 +17,12 @@ const PLAY_SECONDS = 7;
  */
 export function Bat({
   act = "idle",
-  evil = false,
+  evil: chosen,
   loop = false,
   className,
 }: {
   act?: BatAct;
+  /** By the clock when left out: good by day, evil late at night. */
   evil?: boolean;
   /** Keeps moving while on screen, for short waits such as starting up. */
   loop?: boolean;
@@ -29,6 +31,8 @@ export function Bat({
   const boxRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const turnTo = useRef<(evil: boolean) => void>(() => {});
+  const [late] = useState(isLateNight);
+  const evil = chosen ?? late;
   const wanted = useRef(evil);
 
   useEffect(() => {

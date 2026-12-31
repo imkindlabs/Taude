@@ -10119,7 +10119,7 @@ export const id = {
       steps: "{count} langkah",
     },
     activity: {
-      wants: { run: "Jalankan {subject}?", edit: "Edit {subject}?", create: "Buat {subject}?" },
+      wants: { run: "Jalankan {subject}?", command: "Jalankan perintah ini?", edit: "Edit {subject}?", create: "Buat {subject}?" },
       starting: {
         ask: "Sedang menulis pertanyaan…",
         search: "Mencari di web…",

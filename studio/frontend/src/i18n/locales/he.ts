@@ -9787,7 +9787,7 @@ export const he = {
       steps: "{count} שלבים",
     },
     activity: {
-      wants: { run: "להריץ את {subject}?", edit: "לערוך את {subject}?", create: "ליצור את {subject}?" },
+      wants: { run: "להריץ את {subject}?", command: "להריץ את הפקודה הזו?", edit: "לערוך את {subject}?", create: "ליצור את {subject}?" },
       starting: {
         ask: "כותב שאלה…",
         search: "מחפש באינטרנט…",

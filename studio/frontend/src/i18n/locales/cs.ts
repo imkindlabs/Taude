@@ -10133,7 +10133,7 @@ export const cs = {
       steps: "Kroků: {count}",
     },
     activity: {
-      wants: { run: "Spustit {subject}?", edit: "Upravit {subject}?", create: "Vytvořit {subject}?" },
+      wants: { run: "Spustit {subject}?", command: "Spustit tento příkaz?", edit: "Upravit {subject}?", create: "Vytvořit {subject}?" },
       starting: {
         ask: "Píšu otázku…",
         search: "Hledám na webu…",
