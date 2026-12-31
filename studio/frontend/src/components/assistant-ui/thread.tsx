@@ -256,6 +256,7 @@ import {
   useIsThreadAtBottom,
   useScrollThreadToBottom,
 } from "@/components/assistant-ui/use-intent-aware-autoscroll";
+import { getViewportBackdropOpen, subscribeViewportBackdrop } from "@/components/tauri/viewport-backdrop";
 import { Button } from "@/components/ui/button";
 import { MascotImg } from "@/components/mascot-img";
 import { usePromptEnhanceRun } from "@/features/chat/prompt-enhance";
@@ -7596,6 +7597,7 @@ const ComposerToolsMenu: FC<{
   const plusRef = useRef<HTMLButtonElement>(null);
   const pickerOpen = useComposerModelPickerSource()?.open ?? false;
   const onboarding = useOnboardingStore((s) => s.pages !== null);
+  const covered = useSyncExternalStore(subscribeViewportBackdrop, getViewportBackdropOpen, () => false);
   const hintShown = useDelayedShow(
     plusMenuHintVisible({
       state: hintState,
@@ -7603,6 +7605,7 @@ const ComposerToolsMenu: FC<{
       pickerOpen,
       plusOpen,
       onboarding,
+      covered,
       chatActive,
       messageCount,
     }),

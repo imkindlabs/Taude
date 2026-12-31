@@ -63,6 +63,8 @@ export interface PlusMenuHintGate {
   pickerOpen: boolean;
   plusOpen: boolean;
   onboarding: boolean;
+  /** Settings or another dialog lies over the message box. */
+  covered: boolean;
   chatActive: boolean;
   messageCount: number;
 }
@@ -74,6 +76,7 @@ export function plusMenuHintVisible(gate: PlusMenuHintGate): boolean {
     !gate.pickerOpen &&
     !gate.plusOpen &&
     !gate.onboarding &&
+    !gate.covered &&
     gate.chatActive &&
     gate.messageCount === 0
   );

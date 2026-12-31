@@ -23,6 +23,7 @@ const ready: PlusMenuHintGate = {
   pickerOpen: false,
   plusOpen: false,
   onboarding: false,
+  covered: false,
   chatActive: true,
   messageCount: 0,
 };
@@ -31,10 +32,11 @@ test("shows once a model is picked and the picker has closed", () => {
   assert.equal(plusMenuHintVisible(ready), true);
 });
 
-test("never stacks on the picker, the + menu or onboarding", () => {
+test("never stacks on the picker, the + menu, onboarding or an open dialog", () => {
   assert.equal(plusMenuHintVisible({ ...ready, pickerOpen: true }), false);
   assert.equal(plusMenuHintVisible({ ...ready, plusOpen: true }), false);
   assert.equal(plusMenuHintVisible({ ...ready, onboarding: true }), false);
+  assert.equal(plusMenuHintVisible({ ...ready, covered: true }), false);
 });
 
 test("waits for a usable model and an empty chat", () => {
