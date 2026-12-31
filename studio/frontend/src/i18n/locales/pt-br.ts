@@ -251,6 +251,7 @@ export const ptBR = {
       planDescription: "As etapas em que o assistente está trabalhando",
       planEmpty: "Ainda não há lista de tarefas neste chat",
       tasksProgress: "{done} de {total} concluídas",
+      planMore: "mais {count}",
       planCopy: "Copiar como Markdown",
       planSave: "Salvar como Markdown",
       planSaveFailed: "Não foi possível salvar as tarefas",

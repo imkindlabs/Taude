@@ -260,6 +260,7 @@ export const es419 = {
       planDescription: "Los pasos en los que trabaja el asistente",
       planEmpty: "Todavía no hay lista de tareas en este chat",
       tasksProgress: "{done} de {total} listos",
+      planMore: "{count} más",
       planCopy: "Copiar como Markdown",
       planSave: "Guardar como Markdown",
       planSaveFailed: "No se pudieron guardar las tareas",

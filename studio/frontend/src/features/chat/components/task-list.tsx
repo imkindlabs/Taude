@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import {
-  ToolFallbackContent,
-  ToolFallbackRoot,
-  ToolFallbackTrigger,
-} from "@/components/assistant-ui/tool-fallback";
-import { Spinner } from "@/components/ui/spinner";
 import { SurfaceHeader } from "@/features/browser/surface-tab";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
@@ -15,27 +9,21 @@ import { downloadFile, isDownloadCancelled } from "@/lib/native-files";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import {
-  type ToolCallMessagePartComponent,
-  useAuiState,
-} from "@assistant-ui/react";
+import { useAuiState } from "@assistant-ui/react";
 import {
   CheckListIcon,
-  CheckmarkCircle02Icon,
-  CircleIcon,
   Copy01Icon,
   Download01Icon,
-  PauseCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { useChatActive } from "../runtime-provider";
 import {
   type TaskItem,
   latestTaskList,
-  parseTaskList,
+  stepsInView,
   taskListMarkdown,
   taskProgress,
   updatesTaskList,
@@ -74,59 +62,77 @@ export function TaskListBridge() {
   return null;
 }
 
-function StepIcon({
+/** A box to tick: dashed while it waits, a light running round it at work, filled once it is done. */
+export function StepSign({
   status,
   running,
 }: { status: TaskItem["status"]; running: boolean }) {
-  if (status === "in_progress" && running)
-    return <Spinner className="size-3.5 shrink-0" />;
-  if (status === "in_progress")
-    return (
-      <HugeiconsIcon
-        icon={PauseCircleIcon}
-        strokeWidth={1.75}
-        data-step-paused=""
-        className="size-3.5 shrink-0 text-foreground"
-      />
-    );
+  const state =
+    status === "in_progress" && !running ? "paused" : status;
   return (
-    <HugeiconsIcon
-      icon={status === "completed" ? CheckmarkCircle02Icon : CircleIcon}
-      strokeWidth={1.75}
-      className={cn(
-        "size-3.5 shrink-0",
-        status === "completed" ? "text-switched-on" : "text-muted-foreground/70",
-      )}
-    />
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      data-step={state}
+      className="step-sign size-4 shrink-0"
+    >
+      <rect x="1.75" y="1.75" width="12.5" height="12.5" rx="3.5" pathLength="48" />
+      {state === "in_progress" ? (
+        <rect data-light="" x="1.75" y="1.75" width="12.5" height="12.5" rx="3.5" pathLength="48" />
+      ) : null}
+      {state === "completed" ? <path pathLength="1" d="m4.9 8.3 2.2 2.2 4.1-4.7" /> : null}
+      {state === "paused" ? <path d="M6.4 5.9v4.2M9.6 5.9v4.2" /> : null}
+    </svg>
   );
 }
 
-function TaskSteps({
+export function TaskSteps({
   items,
   running,
-  className,
-}: { items: readonly TaskItem[]; running: boolean; className?: string }) {
+  short = false,
+}: {
+  items: readonly TaskItem[];
+  running: boolean;
+  /** A long list shows what is near the step at work, and the rest on a click. */
+  short?: boolean;
+}) {
+  const t = useT();
+  const [all, setAll] = useState(!short);
+  const { from, to } = all ? { from: 0, to: items.length } : stepsInView(items);
+  const rest = (count: number) =>
+    count > 0 ? (
+      <li>
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="flex w-full cursor-pointer items-center py-1 ps-[26px] text-start text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {t("browser.surfaces.planMore", { count })}
+        </button>
+      </li>
+    ) : null;
   return (
-    <ol className={cn("flex flex-col", className)}>
-      {items.map((item, index) => (
+    <ol className="flex flex-col">
+      {rest(from)}
+      {items.slice(from, to).map((item, index) => (
         <li
-          // biome-ignore lint/suspicious/noArrayIndexKey: the model resends the list; a step's place is its identity
-          key={index}
+          key={from + index}
+          data-step-row={item.status}
           className={cn(
-            "flex min-w-0 items-start gap-2.5 py-1.5 text-ui-13p5",
-            item.status === "completed" &&
-              "text-muted-foreground line-through decoration-muted-foreground/50",
+            "flex min-w-0 items-start gap-2.5 py-1 text-ui-13p5 text-muted-foreground line-through decoration-transparent transition-colors duration-300",
+            item.status === "completed" && "decoration-muted-foreground/60",
             item.status === "in_progress" && "font-medium text-foreground",
           )}
         >
           <span className="flex h-5 items-center">
-            <StepIcon status={item.status} running={running} />
+            <StepSign status={item.status} running={running} />
           </span>
           <span dir="auto" className="min-w-0 flex-1 break-words">
             {item.step}
           </span>
         </li>
       ))}
+      {rest(items.length - to)}
     </ol>
   );
 }
@@ -264,37 +270,3 @@ export function TodosView({
     </div>
   );
 }
-
-function TaskListGlyph(props: { className?: string }) {
-  return <HugeiconsIcon icon={CheckListIcon} strokeWidth={1.75} {...props} />;
-}
-
-export const TaskListToolUI: ToolCallMessagePartComponent<{
-  todos?: unknown;
-}> = ({ args, status, toolCallId }) => {
-  const t = useT();
-  const items = parseTaskList(args);
-  const progress = items ? taskProgress(items) : null;
-  return (
-    <ToolFallbackRoot data-chat-tool-call={toolCallId}>
-      <ToolFallbackTrigger
-        toolName={t("browser.surfaces.plan")}
-        status={status}
-        icon={status?.type === "complete" ? TaskListGlyph : undefined}
-        suffix={
-          progress
-            ? t("browser.surfaces.tasksProgress", {
-                done: progress.done,
-                total: progress.total,
-              })
-            : undefined
-        }
-      />
-      <ToolFallbackContent>
-        {items ? (
-          <TaskSteps items={items} running={status?.type === "running"} />
-        ) : null}
-      </ToolFallbackContent>
-    </ToolFallbackRoot>
-  );
-};

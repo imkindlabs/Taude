@@ -21,7 +21,7 @@ const {
   prefillSecondsLeft,
   withPrefillFit,
   readGenerationProgress,
-  betweenToolRounds,
+  replyActivity,
 } = await import("../src/features/chat/lib/generation-progress.ts");
 const { describePlacement, loadedPlacementFrom } = await import(
   "../src/features/chat/lib/partial-offload.ts"
@@ -239,8 +239,8 @@ test("compaction shows until the pass's context_truncated or first prefill sampl
   const provider = readSrc("features/chat/runtime-provider.tsx");
   assert.match(provider, /progress\?\.phase === "compacting"\) \{\s*store\.setLiveCompacting\(threadId, true\);/);
   assert.match(provider, /if \(chunk\.context_truncated\) \{\s*useChatRuntimeStore\.getState\(\)\.setLiveCompacting\(threadId, false\);/);
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  const status = thread.slice(thread.indexOf("const GeneratingStatus"), thread.indexOf("// Placeholder when stop fires"));
+  const line = readSrc("components/assistant-ui/working-line.tsx");
+  const status = line.slice(line.indexOf("const GeneratingStatus"), line.indexOf("/** A list folded"));
   assert.match(status, /t\("generationStats\.compactingContext"\)/);
   assert.doesNotMatch(status, />\s*Compacting/);
 });
@@ -258,25 +258,23 @@ test("a tool result drops the last pass's figures, live or followed, so the next
   );
 });
 
-test("the status line comes back between tool rounds, after the finished call", () => {
+test("the working line stands under the answer the whole time, outside the parts it would restyle", () => {
   const thread = readSrc("components/assistant-ui/thread.tsx");
-  const indicator = thread.slice(thread.indexOf("const PartsWithRoundTail"), thread.indexOf("// Mounted only under a running reply"));
-  assert.match(indicator, /runningReplyTail\(message\.status\?\.type === "running", message\.content\)/);
-  assert.match(indicator, /tail === 2 && \(\s*<div data-slot="next-round-indicator" className="mt-2">\s*<GeneratingStatus \/>/);
-  // After the parts, so it sits under the call it follows rather than above the reply.
-  assert.match(indicator, /\{children\}\s*\{tail !== 0 && \(/);
-  assert.match(thread, /<PartsWithRoundTail>\s*<AnswerParts\s+components=\{ASSISTANT_PART_COMPONENTS\}/);
+  const content = thread.indexOf("aui-assistant-message-content");
+  const line = thread.indexOf("{isEditing || researchRunId ? null : <AnswerProgress />}");
+  assert.ok(line > content && thread.indexOf("aui-assistant-message-footer", line) > line);
+  assert.ok(thread.slice(content, line).includes("<AnswerParts components={ASSISTANT_PART_COMPONENTS} />"));
+  assert.match(readSrc("components/assistant-ui/working-line.tsx"), /if \(running\) return <Working steps=\{steps\} \/>;/);
 });
 
-test("a finished call shows the next round's status, past the sources a recovered reply ends with", () => {
+test("the sign tells waiting, thinking, writing and running apart, past the sources a recovered reply ends with", () => {
   const done = { type: "tool-call", result: "ok" };
   const source = { type: "source" };
-  assert.equal(betweenToolRounds(true, [done]), true);
-  assert.equal(betweenToolRounds(true, [done, source, source]), true);
-  assert.equal(betweenToolRounds(false, [done]), false);
-  assert.equal(betweenToolRounds(true, [{ type: "tool-call" }, source]), false, "still running");
-  assert.equal(betweenToolRounds(true, [done, { type: "text" }, source]), false, "the next pass streamed");
-  assert.equal(betweenToolRounds(true, [source]), false);
+  assert.equal(replyActivity([]), "wait");
+  assert.equal(replyActivity([{ type: "reasoning" }]), "think");
+  assert.equal(replyActivity([{ type: "tool-call" }, source]), "run");
+  assert.equal(replyActivity([{ type: "text" }, done, source, source]), "wait");
+  assert.equal(replyActivity([done, { type: "text" }]), "write");
 });
 
 test("decode frames keep draft acceptance only when both counts are there", () => {
@@ -383,8 +381,8 @@ test("languages whose noun form depends on the number put counts after a label",
 });
 
 test("the prompt line, live line, timing tooltip and placement row hold no English of their own", () => {
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  const status = thread.slice(thread.indexOf("const GeneratingStatus"), thread.indexOf("// Placeholder when stop fires"));
+  const line = readSrc("components/assistant-ui/working-line.tsx");
+  const status = line.slice(line.indexOf("const GeneratingStatus"), line.indexOf("/** A list folded"));
   assert.doesNotMatch(status, />\s*(Working\.\.\.|Processing prompt)/);
   assert.match(status, /t\("generationStats\.processingPrompt", \{ percent \}\)/);
   const timing = readSrc("components/assistant-ui/message-timing.tsx");
@@ -397,8 +395,8 @@ test("the prompt line, live line, timing tooltip and placement row hold no Engli
 
 test("both live lines wrap instead of clipping on a narrow chat column", () => {
   // .generating-glint is nowrap and overflow: hidden; at 390 px the prefill details and the decode line ran past the edge.
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  const prefill = thread.slice(thread.indexOf('data-slot="prefill-progress"'), thread.indexOf("Processing prompt"));
+  const working = readSrc("components/assistant-ui/working-line.tsx");
+  const prefill = working.slice(working.indexOf('data-slot="prefill-progress"'), working.indexOf("/** A list folded"));
   assert.match(prefill, /whitespace-normal!/);
   const line = readSrc("components/assistant-ui/live-generation-line.tsx");
   assert.doesNotMatch(line, /\bshrink-0\b/);
@@ -416,14 +414,9 @@ test("Generation details is off by default and wired into Settings > Chat > Disp
   assert.match(readSrc("features/settings/settings-search.ts"), /"settings\.chat\.showGenerationDetailsKeywords"/);
 });
 
-test("the live line follows the branch picker, so its growing text never moves the picker", () => {
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  const footer = thread.indexOf("aui-assistant-message-footer");
-  const picker = thread.indexOf("<BranchPicker", footer);
-  const line = thread.indexOf("<LiveGenerationLine />", footer);
-  const bar = thread.indexOf("<AssistantActionBar />", footer);
-  assert.ok(footer !== -1 && picker > footer, "the picker sits in the footer");
-  assert.ok(line > picker && bar > line, "picker, then the live line, then the action bar");
+test("the speed stands in the working line, after how long it has taken", () => {
+  assert.match(readSrc("components/assistant-ui/working-line.tsx"), /<HowLong \/>\s*<LiveGenerationLine \/>/);
+  assert.doesNotMatch(readSrc("components/assistant-ui/thread.tsx"), /LiveGenerationLine/);
 });
 
 test("the live line gates on the preference before any assistant-ui selector", () => {
@@ -554,8 +547,8 @@ test("a lookup table read from disk is not counted as memory", () => {
 });
 
 test("the prefill label gives way once decoding started, not at 100%", () => {
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  const status = thread.slice(thread.indexOf("const GeneratingStatus"), thread.indexOf("// Placeholder when stop fires"));
+  const line = readSrc("components/assistant-ui/working-line.tsx");
+  const status = line.slice(line.indexOf("const GeneratingStatus"), line.indexOf("/** A list folded"));
   assert.match(status, /!labelShown \|\| percent === null \|\| decoding\)/);
 });
 

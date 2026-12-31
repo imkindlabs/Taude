@@ -266,6 +266,7 @@ export const en = {
       planDescription: "The steps the assistant is working through",
       planEmpty: "No task list in this chat yet",
       tasksProgress: "{done} of {total} done",
+      planMore: "{count} more",
       planCopy: "Copy as Markdown",
       planSave: "Save as Markdown",
       planSaveFailed: "Couldn't save the to-dos",

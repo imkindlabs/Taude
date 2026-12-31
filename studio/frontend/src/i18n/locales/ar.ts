@@ -251,6 +251,7 @@ export const ar = {
       planDescription: "الخطوات التي يعمل عليها المساعد",
       planEmpty: "لا توجد قائمة مهام في هذه المحادثة بعد",
       tasksProgress: "{done} من {total} مكتملة",
+      planMore: "{count} أخرى",
       planCopy: "نسخ بتنسيق Markdown",
       planSave: "حفظ بتنسيق Markdown",
       planSaveFailed: "تعذّر حفظ المهام",

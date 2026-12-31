@@ -259,6 +259,7 @@ export const fa = {
       planDescription: "گام‌هایی که دستیار روی آن‌ها کار می‌کند",
       planEmpty: "هنوز فهرست کاری در این گفتگو نیست",
       tasksProgress: "{done} از {total} انجام شد",
+      planMore: "{count} مورد دیگر",
       planCopy: "کپی به‌صورت Markdown",
       planSave: "ذخیره به‌صورت Markdown",
       planSaveFailed: "ذخیرهٔ کارها ممکن نشد",

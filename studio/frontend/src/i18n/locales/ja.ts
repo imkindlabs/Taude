@@ -252,6 +252,7 @@ export const ja = {
       planDescription: "アシスタントが進めている手順",
       planEmpty: "このチャットにはまだタスクリストがありません",
       tasksProgress: "{total} 件中 {done} 件完了",
+      planMore: "ほか {count} 件",
       planCopy: "Markdown としてコピー",
       planSave: "Markdown として保存",
       planSaveFailed: "ToDo を保存できませんでした",

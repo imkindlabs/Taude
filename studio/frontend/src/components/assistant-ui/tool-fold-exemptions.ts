@@ -79,6 +79,16 @@ export function awaitsConfirmation(
   );
 }
 
+/** The run stands still until the person answers: allow or deny, a question, an app to connect. */
+export function waitsForPerson(part: ToolPartLike, toolConfirmations: Record<string, unknown>): boolean {
+  return (
+    awaitsConfirmation(part, toolConfirmations) ||
+    (part.type === "tool-call" &&
+      part.result === undefined &&
+      (part.toolName === "ask_user" || part.toolName === "connect_app"))
+  );
+}
+
 export function toolRunIsExempt(
   parts: readonly ToolPartLike[],
   start: number,

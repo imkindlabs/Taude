@@ -259,6 +259,7 @@ export const vi = {
       planDescription: "Các bước trợ lý đang thực hiện",
       planEmpty: "Chưa có danh sách việc cần làm trong cuộc trò chuyện này",
       tasksProgress: "Đã xong {done}/{total}",
+      planMore: "{count} mục khác",
       planCopy: "Sao chép dạng Markdown",
       planSave: "Lưu dạng Markdown",
       planSaveFailed: "Không thể lưu danh sách việc cần làm",

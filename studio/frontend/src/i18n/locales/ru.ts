@@ -251,6 +251,7 @@ export const ru = {
       planDescription: "Шаги, над которыми работает ассистент",
       planEmpty: "В этом чате пока нет списка задач",
       tasksProgress: "Готово {done} из {total}",
+      planMore: "ещё {count}",
       planCopy: "Копировать как Markdown",
       planSave: "Сохранить как Markdown",
       planSaveFailed: "Не удалось сохранить задачи",

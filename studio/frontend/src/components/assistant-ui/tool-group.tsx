@@ -301,7 +301,6 @@ function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
 const ToolGroupImpl: FC<
   PropsWithChildren<{ startIndex: number; endIndex: number }>
 > = ({ children, startIndex, endIndex }) => {
-  const toolCount = endIndex - startIndex + 1;
   const ownFolder = useOwnFolder();
   const containsUngroupedTool = useMessageMemo(
     (message) =>
@@ -425,7 +424,7 @@ const ToolGroupImpl: FC<
 
   // Render these directly so their persistent content never hides in a collapsed group.
   const group =
-    toolCount <= 1 || cannotFold ? (
+    steps.length <= 1 || cannotFold ? (
       <>{children}</>
     ) : (
       <ToolGroupRoot open={forceOpen ? true : undefined} defaultOpen={groupRunning}>

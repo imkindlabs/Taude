@@ -251,6 +251,7 @@ export const ko = {
       planDescription: "어시스턴트가 진행 중인 단계",
       planEmpty: "이 채팅에 아직 작업 목록이 없습니다",
       tasksProgress: "{total}개 중 {done}개 완료",
+      planMore: "{count}개 더",
       planCopy: "Markdown으로 복사",
       planSave: "Markdown으로 저장",
       planSaveFailed: "할 일을 저장할 수 없습니다",

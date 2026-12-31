@@ -251,6 +251,7 @@ export const zhCN = {
       planDescription: "助手正在执行的步骤",
       planEmpty: "此对话中还没有任务列表",
       tasksProgress: "已完成 {done}/{total}",
+      planMore: "另外 {count} 个",
       planCopy: "复制为 Markdown",
       planSave: "保存为 Markdown",
       planSaveFailed: "无法保存待办",

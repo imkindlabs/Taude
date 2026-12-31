@@ -140,8 +140,8 @@ export {
 export { describePlacement, offloadCountsFrom, offloadWarning } from "./lib/partial-offload";
 export type { PlacementPool } from "./lib/partial-offload";
 export {
-  betweenToolRounds,
-  runningReplyTail,
+  type ReplyActivity,
+  replyActivity,
   formatLiveDecode,
   formatPrefillDetails,
   formatPrefillTimeLeft,

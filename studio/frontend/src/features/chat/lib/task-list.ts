@@ -48,7 +48,9 @@ function rejected(result: unknown): boolean {
 
 const settledLists = new WeakMap<object, TaskItem[] | null>();
 
-function messageTaskList(message: MessageLike): TaskItem[] | null {
+/** The list a message ends with. One that is still being written counts once it is as long as the last. */
+export function messageTaskList(message: MessageLike): TaskItem[] | null {
+  let written: TaskItem[] | null = null;
   for (let index = message.content.length - 1; index >= 0; index--) {
     const part = message.content[index] as PartLike;
     if (
@@ -58,9 +60,23 @@ function messageTaskList(message: MessageLike): TaskItem[] | null {
     )
       continue;
     const items = parseTaskList(part.args);
-    if (items) return items;
+    if (!items) continue;
+    if (part.result !== undefined) return written && written.length >= items.length ? written : items;
+    written ??= items;
   }
-  return null;
+  return written;
+}
+
+const SHORT = 8;
+
+/** A long list in a chat: the last finished step, the one at work and what comes next. */
+export function stepsInView(items: readonly TaskItem[]): { from: number; to: number } {
+  if (items.length <= SHORT) return { from: 0, to: items.length };
+  const at = items.findIndex((item) => item.status !== "completed");
+  const from = Math.min(Math.max(0, (at < 0 ? items.length : at) - 1), items.length - SHORT + 2);
+  const to = from + SHORT - 2;
+  // A line that says "one more" takes the room of the one.
+  return { from: from === 1 ? 0 : from, to: to === items.length - 1 ? items.length : to };
 }
 
 export function updatesTaskList(message: MessageLike | undefined): boolean {

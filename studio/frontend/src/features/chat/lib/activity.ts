@@ -343,7 +343,9 @@ export function runActivity(
 ): ToolActivity[] {
   return message.parts
     .slice(start, end + 1)
-    .flatMap((part, at) => partActivity(message.id, part as PartLike, start + at, live) ?? []);
+    .flatMap((part, at) => partActivity(message.id, part as PartLike, start + at, live) ?? [])
+    // Drawn under the answer instead, see AnswerProgress.
+    .filter((step) => step.tool !== TASK_LIST_TOOL);
 }
 
 export function chatToolActivity(

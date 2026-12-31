@@ -259,6 +259,7 @@ export const pl = {
       planDescription: "Kroki, nad którymi pracuje asystent",
       planEmpty: "W tym czacie nie ma jeszcze listy zadań",
       tasksProgress: "Ukończono {done} z {total}",
+      planMore: "{count} więcej",
       planCopy: "Kopiuj jako Markdown",
       planSave: "Zapisz jako Markdown",
       planSaveFailed: "Nie udało się zapisać listy do zrobienia",

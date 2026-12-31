@@ -255,6 +255,7 @@ export const zhTW = {
       planDescription: "助理正在執行的步驟",
       planEmpty: "此對話中還沒有任務清單",
       tasksProgress: "已完成 {done}/{total}",
+      planMore: "另外 {count} 個",
       planCopy: "複製為 Markdown",
       planSave: "儲存為 Markdown",
       planSaveFailed: "無法儲存待辦",

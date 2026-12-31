@@ -1,11 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-import { useT } from "@/i18n";
+import { LiveGenerationLine } from "@/components/assistant-ui/live-generation-line";
+import { useMessageMemo } from "@/components/assistant-ui/use-message-memo";
+import { WorkSign } from "@/components/assistant-ui/work-sign";
+import {
+  formatPrefillDetails,
+  formatPrefillTimeLeft,
+  prefillPercent,
+  replyActivity,
+  useChatPreferencesStore,
+  useChatRuntimeStore,
+} from "@/features/chat";
+import { ApprovalMark } from "@/features/chat/components/approval-mark";
+import { StepSign, TaskSteps } from "@/features/chat/components/task-list";
+import { type TaskItem, messageTaskList, taskProgress } from "@/features/chat/lib/task-list";
+import { useLocale, useT } from "@/i18n";
 import "@/i18n/en/surfaces";
+import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { cn } from "@/lib/utils";
 import { visibleInterval } from "@/lib/visible-interval";
 import { useAuiState } from "@assistant-ui/react";
-import { type FC, useEffect, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { type FC, type ReactNode, useEffect, useId, useState } from "react";
+import { create } from "zustand";
+import { waitsForPerson } from "./tool-fold-exemptions";
 
 /** How long each word stays, in seconds. */
 const STAY = 5;
@@ -18,29 +37,209 @@ function lasted(seconds: number): string {
     : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(seconds % 60)}`;
 }
 
-/** While there is nothing more exact to say: one word after another, and how long it has taken. */
-export const WorkingWords: FC = () => {
+/** The seconds since `from`, counted while the window can be seen. */
+function useSecondsSince(from: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => visibleInterval(() => setNow(Date.now()), 1000), []);
+  return Math.max(0, Math.floor((now - from) / 1000));
+}
+
+/** While there is nothing more exact to say: one word after another. */
+const WorkingWords: FC = () => {
   const t = useT();
   const [mounted] = useState(() => ({ at: Date.now(), offset: Math.floor(Math.random() * 1000) }));
-  const [now, setNow] = useState(mounted.at);
-  // The answer's own beginning, so the time goes on between its steps.
-  const began = useAuiState(({ message }) => message.createdAt?.getTime()) ?? mounted.at;
-  useEffect(() => visibleInterval(() => setNow(Date.now()), 1000), []);
-
   const words = t("generationStats.words").split("|");
-  const turn = Math.floor((now - mounted.at) / 1000 / STAY) + mounted.offset;
-  const seconds = Math.floor((now - began) / 1000);
+  const turn = Math.floor(useSecondsSince(mounted.at) / STAY) + mounted.offset;
   return (
-    <span data-slot="working-words" className="flex min-w-0 items-baseline gap-2 text-sm text-muted-foreground">
-      <span className="sr-only">{t("generationStats.working")}</span>
-      <span key={turn} aria-hidden={true} className="generating-glint min-w-0 text-ellipsis animate-in fade-in-0 duration-300">
-        {words[turn % words.length]}
-      </span>
-      {seconds >= 3 ? (
-        <span aria-hidden={true} className="shrink-0 text-ui-12 tabular-nums opacity-60">
-          {seconds < 60 ? t("messageActions.secondsShort", { seconds }) : lasted(seconds)}
-        </span>
-      ) : null}
+    <Label slot="working-words" said={t("generationStats.working")} key={turn}>
+      {words[turn % words.length]}
+    </Label>
+  );
+};
+
+const Label: FC<{ slot: string; said?: string; children: ReactNode }> = ({ slot, said, children }) => (
+  <span data-slot={slot} className="min-w-0">
+    {said ? <span className="sr-only">{said}</span> : null}
+    <span
+      dir="auto"
+      aria-hidden={said ? true : undefined}
+      className="generating-glint max-w-full text-ellipsis animate-in fade-in-0 slide-in-from-bottom-1 duration-300"
+    >
+      {children}
     </span>
+  </span>
+);
+
+const HowLong: FC = () => {
+  const t = useT();
+  const [mounted] = useState(() => Date.now());
+  // The answer's own beginning, so the time goes on between its steps.
+  const seconds = useSecondsSince(useAuiState(({ message }) => message.createdAt?.getTime()) ?? mounted);
+  return seconds >= 1 ? (
+    <span className="shrink-0 text-ui-12 tabular-nums opacity-70">
+      {seconds < 60 ? t("messageActions.secondsShort", { seconds }) : lasted(seconds)}
+    </span>
+  ) : null;
+};
+
+/** What the model does, as exactly as it is known: the engine's own state, the step of its list, or a word. */
+const GeneratingStatus: FC<{ step: string | null }> = ({ step }) => {
+  // Keyed like DiffusionCanvas: a first turn reads "__default" until the thread persists.
+  const threadKey =
+    useAuiState(({ threadListItem }) => threadListItem.remoteId) ?? "__default";
+  const prefill = useChatRuntimeStore(
+    (s) => s.liveGenerationByThreadId[threadKey]?.prefill ?? null,
+  );
+  const labelShown = useChatRuntimeStore(
+    (s) => s.liveGenerationByThreadId[threadKey]?.prefillShown === true,
+  );
+  // A reply can decode with nothing to show yet (a tool call being written): past the prompt, back to Working.
+  const decoding = useChatRuntimeStore(
+    (s) => s.liveGenerationByThreadId[threadKey]?.decode != null,
+  );
+  const compacting = useChatRuntimeStore(
+    (s) => s.liveGenerationByThreadId[threadKey]?.compacting === true,
+  );
+  const starting = useChatRuntimeStore(
+    (s) => s.liveGenerationByThreadId[threadKey]?.starting === true,
+  );
+  const showDetails = useChatPreferencesStore((s) => s.showGenerationDetails);
+  const locale = useLocale();
+  const t = useT();
+  if (compacting) {
+    return <Label slot="compacting-progress">{t("generationStats.compactingContext")}</Label>;
+  }
+  if (starting && prefill === null && !decoding) {
+    return <Label slot="starting-claude">{t("generationStats.startingClaude")}</Label>;
+  }
+  const percent = prefill ? prefillPercent(prefill) : null;
+  // Held at 100% until the first token: going back to Working... for that moment would flash too.
+  if (prefill === null || !labelShown || percent === null || decoding) {
+    return step ? <Label slot="working-step" key={step}>{step}</Label> : <WorkingWords />;
+  }
+  const timeLeft = formatPrefillTimeLeft(prefill, t);
+  return (
+    <span
+      data-slot="prefill-progress"
+      className="generating-glint min-w-0 tabular-nums whitespace-normal!"
+    >
+      {t("generationStats.processingPrompt", { percent })}
+      {timeLeft ? ` · ${timeLeft}` : null}
+      {showDetails ? ` · ${formatPrefillDetails(prefill, t, locale)}` : null}
+    </span>
+  );
+};
+
+/** A list folded while the model works stays folded for the next one. */
+const useFolded = create<{ folded: boolean }>(() => ({ folded: false }));
+
+const sameSteps = (a: TaskItem[] | null, b: TaskItem[] | null): boolean =>
+  a === b ||
+  (a !== null && b !== null && a.length === b.length &&
+    a.every((item, at) => item.step === b[at]?.step && item.status === b[at]?.status));
+
+/** Under an answer: what is being done from the moment it was asked until the end, and how far its list is. */
+export const AnswerProgress: FC = () => {
+  const running = useAuiState(({ message }) => message.status?.type === "running");
+  const steps = useMessageMemo((message) => messageTaskList(message), [], sameSteps);
+  if (running) return <Working steps={steps} />;
+  return steps ? <Finished steps={steps} /> : null;
+};
+
+const Working: FC<{ steps: TaskItem[] | null }> = ({ steps }) => {
+  const t = useT();
+  const doing = useMessageMemo((message) => replyActivity(message.content), []);
+  const confirmations = useChatRuntimeStore((s) => s.toolConfirmations);
+  const waits = useMessageMemo(
+    (message) => message.parts.some((part) => waitsForPerson(part, confirmations)),
+    [confirmations],
+  );
+  const folded = useFolded((s) => s.folded);
+  const line = (
+    <>
+      <span className="flex size-4 shrink-0 items-center justify-center">
+        {waits ? <ApprovalMark className="size-3.5" /> : <WorkSign doing={doing} />}
+      </span>
+      {waits ? (
+        <span className="min-w-0 truncate">{t("shell.navigation.chatAwaitingApproval")}</span>
+      ) : (
+        <GeneratingStatus step={steps ? (taskProgress(steps).current?.step ?? null) : null} />
+      )}
+      <HowLong />
+      <LiveGenerationLine />
+    </>
+  );
+  return (
+    <Progress
+      line={line}
+      steps={steps}
+      running={!waits}
+      open={!folded}
+      onToggle={() => useFolded.setState({ folded: !folded })}
+    />
+  );
+};
+
+const Finished: FC<{ steps: TaskItem[] }> = ({ steps }) => {
+  const { finished } = taskProgress(steps);
+  // What was left undone is worth seeing; a list that is done has nothing more to say.
+  const [open, setOpen] = useState(!finished);
+  return (
+    <Progress
+      line={<StepSign status={finished ? "completed" : "in_progress"} running={false} />}
+      steps={steps}
+      running={false}
+      open={open}
+      onToggle={() => setOpen(!open)}
+    />
+  );
+};
+
+const Progress: FC<{
+  line: ReactNode;
+  steps: TaskItem[] | null;
+  running: boolean;
+  open: boolean;
+  onToggle: () => void;
+}> = ({ line, steps, running, open, onToggle }) => {
+  const t = useT();
+  const list = useId();
+  const progress = steps && taskProgress(steps);
+  const row = "flex min-h-6 w-full min-w-0 items-center gap-2.5 text-start text-sm text-muted-foreground";
+  return (
+    <div data-slot="answer-progress" className="mt-4 flex min-w-0 flex-col gap-2 [.aui-assistant-message-content:not(:has(>:not(.h-0)))+&]:mt-0">
+      {steps && progress ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={list}
+          onClick={onToggle}
+          className={cn(
+            row,
+            "cursor-pointer rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+        >
+          {line}
+          <span className="flex shrink-0 items-center gap-1 text-ui-12 tabular-nums">
+            {t("browser.surfaces.tasksProgress", { done: progress.done, total: progress.total })}
+            <HugeiconsIcon
+              icon={ChevronDownStandardIcon}
+              className={cn("size-3.5 transition-transform duration-200", !open && "-rotate-90 rtl:rotate-90")}
+            />
+          </span>
+        </button>
+      ) : (
+        <div className={row}>{line}</div>
+      )}
+      {steps && open ? (
+        <div
+          id={list}
+          data-slot="answer-steps"
+          className="rounded-xl border border-border/70 px-3 py-1.5 animate-in fade-in-0 slide-in-from-top-1 duration-200"
+        >
+          <TaskSteps items={steps} running={running} short={true} />
+        </div>
+      ) : null}
+    </div>
   );
 };

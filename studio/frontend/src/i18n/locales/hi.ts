@@ -251,6 +251,7 @@ export const hi = {
       planDescription: "वे चरण जिन पर असिस्टेंट काम कर रहा है",
       planEmpty: "इस चैट में अभी कोई कार्य सूची नहीं है",
       tasksProgress: "{total} में से {done} पूरे",
+      planMore: "{count} और",
       planCopy: "Markdown के रूप में कॉपी करें",
       planSave: "Markdown के रूप में सेव करें",
       planSaveFailed: "टू-डू सेव नहीं हो सके",

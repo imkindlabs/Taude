@@ -251,6 +251,7 @@ export const de = {
       planDescription: "Die Schritte, die der Assistent abarbeitet",
       planEmpty: "Noch keine Aufgabenliste in diesem Chat",
       tasksProgress: "{done} von {total} erledigt",
+      planMore: "{count} weitere",
       planCopy: "Als Markdown kopieren",
       planSave: "Als Markdown speichern",
       planSaveFailed: "Die To-dos konnten nicht gespeichert werden",

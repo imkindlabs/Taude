@@ -259,6 +259,7 @@ export const id = {
       planDescription: "Langkah-langkah yang sedang dikerjakan asisten",
       planEmpty: "Belum ada daftar tugas di chat ini",
       tasksProgress: "{done} dari {total} selesai",
+      planMore: "{count} lainnya",
       planCopy: "Salin sebagai Markdown",
       planSave: "Simpan sebagai Markdown",
       planSaveFailed: "Tidak dapat menyimpan tugas",

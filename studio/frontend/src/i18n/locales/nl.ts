@@ -259,6 +259,7 @@ export const nl = {
       planDescription: "De stappen waar de assistent aan werkt",
       planEmpty: "Nog geen takenlijst in deze chat",
       tasksProgress: "{done} van {total} klaar",
+      planMore: "nog {count}",
       planCopy: "Kopiëren als Markdown",
       planSave: "Opslaan als Markdown",
       planSaveFailed: "De taken konden niet worden opgeslagen",

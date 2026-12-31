@@ -22,29 +22,16 @@ function tokenCount(count: number, t: Translate, locale?: string): string {
   });
 }
 
-/** The newest part is a finished tool call, so the next pass has not streamed yet. Sources trail a recovered reply. */
-export function betweenToolRounds(
-  running: boolean,
-  content: readonly { type: string; result?: unknown }[],
-): boolean {
-  if (!running) return false;
-  for (let i = content.length - 1; i >= 0; i--) {
-    const part = content[i];
-    if (part.type === "source") continue;
-    return part.type === "tool-call" && part.result !== undefined;
-  }
-  return false;
-}
+/** What a running reply is at: waiting for the model, or its newest part. Sources trail a recovered reply. */
+export type ReplyActivity = "wait" | "think" | "write" | "run";
 
-/** After a running reply's parts: 0 nothing, 1 assistant-ui's empty text part, 2 that and the next-round status. */
-export function runningReplyTail(
-  running: boolean,
-  content: readonly { type: string; result?: unknown }[],
-): 0 | 1 | 2 {
-  if (!running || content.length === 0) return 0;
-  const last = content[content.length - 1].type;
-  if (last === "text" || last === "reasoning") return 0;
-  return betweenToolRounds(running, content) ? 2 : 1;
+export function replyActivity(content: readonly { type: string; result?: unknown }[]): ReplyActivity {
+  let at = content.length - 1;
+  while (content[at]?.type === "source") at -= 1;
+  const last = content[at];
+  if (last?.type === "reasoning") return "think";
+  if (last?.type === "text") return "write";
+  return last?.type === "tool-call" && last.result === undefined ? "run" : "wait";
 }
 
 export type GenerationProgressUpdate =

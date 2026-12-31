@@ -259,6 +259,7 @@ export const uk = {
       planDescription: "Кроки, над якими працює асистент",
       planEmpty: "У цьому чаті ще немає списку завдань",
       tasksProgress: "Виконано {done} з {total}",
+      planMore: "ще {count}",
       planCopy: "Копіювати як Markdown",
       planSave: "Зберегти як Markdown",
       planSaveFailed: "Не вдалося зберегти завдання",

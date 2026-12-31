@@ -248,6 +248,7 @@ export const it = {
       planDescription: "I passaggi su cui sta lavorando l'assistente",
       planEmpty: "Ancora nessun elenco di attività in questa chat",
       tasksProgress: "{done} di {total} completati",
+      planMore: "altri {count}",
       planCopy: "Copia come Markdown",
       planSave: "Salva come Markdown",
       planSaveFailed: "Impossibile salvare l'elenco Da fare",

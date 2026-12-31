@@ -5282,6 +5282,130 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
+	/* The nine squares beside the working line. Only their opacity moves, so nothing is drawn again. */
+	.work-sign {
+		--on: 1;
+		--off: 0.16;
+		display: grid;
+		grid-template-columns: repeat(3, 4px);
+		gap: 1.5px;
+		color: var(--switched-on);
+	}
+	.work-sign > span {
+		width: 4px;
+		height: 4px;
+		border-radius: 1px;
+		background: currentColor;
+		opacity: var(--off);
+		animation: work-chase 1.12s linear infinite;
+		animation-delay: calc(var(--at, 0) * -0.14s);
+	}
+	/* Waiting: a light runs round the ring. --at is how far a square is behind the first. */
+	.work-sign > span:nth-child(1) { --at: 0; --far: 2; --col: 0; }
+	.work-sign > span:nth-child(2) { --at: 7; --far: 1; --col: 1; }
+	.work-sign > span:nth-child(3) { --at: 6; --far: 2; --col: 2; }
+	.work-sign > span:nth-child(4) { --at: 1; --far: 1; --col: 0; }
+	.work-sign > span:nth-child(5) { --at: 0; --far: 0; --col: 1; }
+	.work-sign > span:nth-child(6) { --at: 5; --far: 1; --col: 2; }
+	.work-sign > span:nth-child(7) { --at: 2; --far: 2; --col: 0; }
+	.work-sign > span:nth-child(8) { --at: 3; --far: 1; --col: 1; }
+	.work-sign > span:nth-child(9) { --at: 4; --far: 2; --col: 2; }
+	.work-sign[data-work-sign="wait"] > span:nth-child(5) { animation: none; }
+	@keyframes work-chase {
+		0% { opacity: var(--on); }
+		62%, 100% { opacity: var(--off); }
+	}
+	/* Thinking: it spreads from the middle and comes back. */
+	.work-sign[data-work-sign="think"] > span {
+		animation: work-breathe 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+		animation-delay: calc(var(--far) * 0.2s - 1.7s);
+	}
+	@keyframes work-breathe {
+		0%, 100% { opacity: var(--off); }
+		38% { opacity: var(--on); }
+		70% { opacity: var(--off); }
+	}
+	/* Writing: line by line, like text. */
+	.work-sign[data-work-sign="write"] > span {
+		animation: work-write 1.6s linear infinite;
+		animation-delay: calc(var(--line) * 1s - 1.6s);
+	}
+	.work-sign > span:nth-child(1) { --line: 0; --up: 2; }
+	.work-sign > span:nth-child(2) { --line: 0.12; --up: 2; }
+	.work-sign > span:nth-child(3) { --line: 0.24; --up: 2; }
+	.work-sign > span:nth-child(4) { --line: 0.36; --up: 1; }
+	.work-sign > span:nth-child(5) { --line: 0.48; --up: 1; }
+	.work-sign > span:nth-child(6) { --line: 0.6; --up: 1; }
+	.work-sign > span:nth-child(7) { --line: 0.72; --up: 0; }
+	.work-sign > span:nth-child(8) { --line: 0.84; --up: 0; }
+	.work-sign > span:nth-child(9) { --line: 0.96; --up: 0; }
+	@keyframes work-write {
+		0% { opacity: var(--off); }
+		6%, 34% { opacity: var(--on); }
+		56%, 100% { opacity: var(--off); }
+	}
+	/* A tool at work: three columns that rise one after another. */
+	.work-sign[data-work-sign="run"] > span {
+		animation: work-rise 1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+		animation-delay: calc(var(--col) * 0.16s + var(--up) * 0.09s - 1s);
+	}
+	@keyframes work-rise {
+		0%, 100% { opacity: var(--off); }
+		35% { opacity: var(--on); }
+		80% { opacity: var(--off); }
+	}
+
+	/* The box before a step of a list. */
+	.step-sign {
+		fill: none;
+		stroke: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.step-sign[data-step="pending"] > rect {
+		stroke-dasharray: 2.4 3.6;
+	}
+	.step-sign[data-step="in_progress"] > rect:first-child {
+		stroke: color-mix(in oklab, var(--switched-on) 28%, transparent);
+	}
+	.step-sign > rect[data-light] {
+		stroke: var(--switched-on);
+		stroke-dasharray: 14 34;
+		animation: step-light 1.3s linear infinite;
+	}
+	@keyframes step-light {
+		to { stroke-dashoffset: -48; }
+	}
+	.step-sign[data-step="paused"] {
+		stroke: var(--muted-foreground);
+	}
+	.step-sign[data-step="completed"] > rect {
+		fill: var(--switched-on-fill);
+		stroke: var(--switched-on-fill);
+		transform-origin: center;
+		animation: step-fill 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.step-sign[data-step="completed"] > path {
+		stroke: white;
+		stroke-width: 1.7;
+		stroke-dasharray: 1;
+		animation: step-tick 0.24s 0.12s ease-out backwards;
+	}
+	@keyframes step-fill {
+		from { transform: scale(0.55); fill-opacity: 0; }
+	}
+	@keyframes step-tick {
+		from { stroke-dashoffset: 1; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html:not(.force-motion) .work-sign > span {
+			animation: none;
+			opacity: 0.7;
+		}
+	}
+
 	/* Indeterminate loading bar: a 1/3-width segment sweeping the track. */
 	.loading-bar-slide {
 		animation: loading-bar-slide 1.3s ease-in-out infinite;
@@ -5714,17 +5838,6 @@ html[data-chat-font] .aui-root {
 	}
 	:where(.aui-assistant-message-content > *):where(.h-0 + *) {
 		margin-top: 0;
-	}
-
-	/* thread.tsx PartsWithRoundTail is display:contents: the two rules above and the trailing reset, one level down. */
-	:where(.aui-assistant-message-content > [data-slot="round-tail"] > *) {
-		margin-top: calc(1rem * var(--ui-space-scale, 1));
-	}
-	:where(.aui-assistant-message-content > .h-0 + [data-slot="round-tail"] > *) {
-		margin-top: 0;
-	}
-	.aui-assistant-message-content > [data-slot="round-tail"]:last-child > *:last-child > *:last-child > *:last-child > *:last-child > *:last-child > *:last-child {
-		margin-bottom: 0 !important;
 	}
 
 	/* Margin collapsing keeps the gap before a following block, so this only affects a trailing code

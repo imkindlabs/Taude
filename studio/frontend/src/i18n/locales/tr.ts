@@ -259,6 +259,7 @@ export const tr = {
       planDescription: "Asistanın üzerinde çalıştığı adımlar",
       planEmpty: "Bu sohbette henüz görev listesi yok",
       tasksProgress: "{total} adımdan {done} tanesi bitti",
+      planMore: "{count} tane daha",
       planCopy: "Markdown olarak kopyala",
       planSave: "Markdown olarak kaydet",
       planSaveFailed: "Yapılacaklar kaydedilemedi",

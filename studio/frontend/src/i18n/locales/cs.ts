@@ -259,6 +259,7 @@ export const cs = {
       planDescription: "Kroky, na kterých asistent pracuje",
       planEmpty: "V tomto chatu zatím není seznam úkolů",
       tasksProgress: "Hotovo {done} z {total}",
+      planMore: "{count} dalších",
       planCopy: "Kopírovat jako Markdown",
       planSave: "Uložit jako Markdown",
       planSaveFailed: "Úkoly se nepodařilo uložit",

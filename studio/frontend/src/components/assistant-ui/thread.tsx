@@ -89,7 +89,6 @@ import {
 } from "@/components/assistant-ui/message-response-details-sheet";
 import { ComposerDraftPreview } from "@/components/assistant-ui/composer-draft-preview";
 import { PromptQueueList } from "@/components/assistant-ui/lazy-prompt-queue-list";
-import { TaskListToolUI } from "@/features/chat/components/task-list";
 import {
   keepDraftForProject,
   useStartInProject,
@@ -101,7 +100,6 @@ import { WindowedMessageBody } from "@/components/assistant-ui/windowed-message-
 import { ProgressiveMessages } from "@/components/assistant-ui/progressive-messages";
 import { MessageMenuTime } from "@/components/assistant-ui/message-menu-time";
 import { AssistantMessageTime } from "@/components/assistant-ui/assistant-message-time";
-import { LiveGenerationLine } from "@/components/assistant-ui/live-generation-line";
 import { UserMessageActionBar, UserMessageFooter } from "@/components/assistant-ui/user-message-actions";
 import { useActionBarFocusReveal } from "@/components/assistant-ui/use-action-bar-focus-reveal";
 import {
@@ -242,7 +240,7 @@ import { Recap, RecapKeeper } from "@/components/assistant-ui/recap";
 import { RewoundLine } from "@/components/assistant-ui/rewound-line";
 import { PreviousMessage } from "@/components/assistant-ui/previous-message";
 import { ThreadScrollToBottom } from "@/components/assistant-ui/thread-scroll-to-bottom";
-import { WorkingWords } from "@/components/assistant-ui/working-line";
+import { AnswerProgress } from "@/components/assistant-ui/working-line";
 import { AnswerFiles } from "@/features/chat/components/answer-files";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import {
@@ -340,10 +338,6 @@ import {
 } from "@/features/chat/external-providers";
 import { toolStatusInWords, toolStatusKind } from "@/features/chat/utils/tool-status";
 import {
-  formatPrefillDetails,
-  formatPrefillTimeLeft,
-  prefillPercent,
-  runningReplyTail,
   ToolCallsPausedNotice,
 } from "@/features/chat";
 import { replySourceMarkdown } from "@/features/chat/utils/reply-source-markdown";
@@ -8625,104 +8619,6 @@ const MessageError: FC = () => {
   );
 };
 
-const GeneratingIndicator: FC = () => {
-  const show = useAuiState(
-    ({ message }) =>
-      message.content.length === 0 && message.status?.type === "running",
-  );
-  if (!show) {
-    return null;
-  }
-  return <GeneratingStatus />;
-};
-
-// assistant-ui's empty text part (fallback off) and the next-round status, in a box owned here so React removes
-// it before appending the next part: a mid-list removal restyles the whole reply (MathML UA :nth-child rules).
-const PartsWithRoundTail: FC<{ children: ReactNode }> = ({ children }) => {
-  const tail = useAuiState(({ message }) =>
-    runningReplyTail(message.status?.type === "running", message.content),
-  );
-  return (
-    <>
-      {children}
-      {tail !== 0 && (
-        <div data-slot="round-tail" className="contents">
-          <TextMessagePartProvider text="" isRunning={true}>
-            <MarkdownText />
-          </TextMessagePartProvider>
-          {tail === 2 && (
-            <div data-slot="next-round-indicator" className="mt-2">
-              <GeneratingStatus />
-            </div>
-          )}
-        </div>
-      )}
-    </>
-  );
-};
-
-// Mounted only under a running reply waiting on the model, so the thread's other messages subscribe to nothing new.
-const GeneratingStatus: FC = () => {
-  // Keyed like DiffusionCanvas: a first turn reads "__default" until the thread persists.
-  const threadKey =
-    useAuiState(({ threadListItem }) => threadListItem.remoteId) ?? "__default";
-  const prefill = useChatRuntimeStore(
-    (s) => s.liveGenerationByThreadId[threadKey]?.prefill ?? null,
-  );
-  const labelShown = useChatRuntimeStore(
-    (s) => s.liveGenerationByThreadId[threadKey]?.prefillShown === true,
-  );
-  // A reply can decode with nothing to show yet (a tool call being written): past the prompt, back to Working.
-  const decoding = useChatRuntimeStore(
-    (s) => s.liveGenerationByThreadId[threadKey]?.decode != null,
-  );
-  const compacting = useChatRuntimeStore(
-    (s) => s.liveGenerationByThreadId[threadKey]?.compacting === true,
-  );
-  const starting = useChatRuntimeStore(
-    (s) => s.liveGenerationByThreadId[threadKey]?.starting === true,
-  );
-  const showDetails = useChatPreferencesStore((s) => s.showGenerationDetails);
-  const locale = useLocale();
-  const t = useT();
-  if (compacting) {
-    return (
-      <span
-        data-slot="compacting-progress"
-        className="generating-glint text-sm text-muted-foreground"
-      >
-        {t("generationStats.compactingContext")}
-      </span>
-    );
-  }
-  if (starting && prefill === null && !decoding) {
-    return (
-      <span
-        data-slot="starting-claude"
-        className="generating-glint text-sm text-muted-foreground"
-      >
-        {t("generationStats.startingClaude")}
-      </span>
-    );
-  }
-  const percent = prefill ? prefillPercent(prefill) : null;
-  // Held at 100% until the first token: going back to Working... for that moment would flash too.
-  if (prefill === null || !labelShown || percent === null || decoding) {
-    return <WorkingWords />;
-  }
-  const timeLeft = formatPrefillTimeLeft(prefill, t);
-  return (
-    <span
-      data-slot="prefill-progress"
-      className="generating-glint text-sm text-muted-foreground tabular-nums whitespace-normal!"
-    >
-      {t("generationStats.processingPrompt", { percent })}
-      {timeLeft ? ` · ${timeLeft}` : null}
-      {showDetails ? ` · ${formatPrefillDetails(prefill, t, locale)}` : null}
-    </span>
-  );
-};
-
 // Placeholder when stop fires before any visible content (e.g. mid-think).
 const CancelledIndicator: FC = () => {
   const t = useT();
@@ -9147,7 +9043,8 @@ const ASSISTANT_PART_COMPONENTS = {
       search_knowledge_base: KnowledgeBaseToolUIConfirmable,
       read_skill: ReadSkillToolUIConfirmable,
       update_memory: withToolConfirmation(MemoryToolUI),
-      update_todos: withToolConfirmation(TaskListToolUI),
+      // Its list stands under the answer, see AnswerProgress.
+      update_todos: withToolConfirmation(() => null),
       studio_load_skill: ReadSkillToolUIConfirmable,
       python: PythonToolUIConfirmable,
       terminal: TerminalToolUIConfirmable,
@@ -9353,14 +9250,11 @@ const AssistantMessage: FC = () => {
               <ResearchMessage />
             ) : (
               <>
-                <GeneratingIndicator />
                 <CancelledIndicator />
                 <DiffusionCanvas />
 
                 {stepsFold.line}
-                <PartsWithRoundTail>
-                  <AnswerParts components={ASSISTANT_PART_COMPONENTS} />
-                </PartsWithRoundTail>
+                <AnswerParts components={ASSISTANT_PART_COMPONENTS} />
                 <SourcesGroup />
                 <MessageHtmlArtifacts />
                 <AnswerFiles />
@@ -9372,11 +9266,11 @@ const AssistantMessage: FC = () => {
         )}
       </div>
 
+      {isEditing || researchRunId ? null : <AnswerProgress />}
       <Recap messageId={messageId} />
       <div className="aui-assistant-message-footer message-row mt-2 flex min-w-0 flex-wrap items-center gap-y-1">
         {/* Match the row height so wrapping live text cannot move the picker. */}
         <BranchPicker className="mr-0.5 h-7" />
-        <LiveGenerationLine />
         <AssistantActionBar />
         <AssistantMessageTime />
       </div>

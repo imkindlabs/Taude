@@ -252,6 +252,7 @@ export const he = {
       planDescription: "השלבים שהעוזר עובד עליהם",
       planEmpty: "עדיין אין רשימת משימות בצ'אט הזה",
       tasksProgress: "{done} מתוך {total} הושלמו",
+      planMore: "עוד {count}",
       planCopy: "העתק כ-Markdown",
       planSave: "שמור כ-Markdown",
       planSaveFailed: "לא ניתן לשמור את המשימות",

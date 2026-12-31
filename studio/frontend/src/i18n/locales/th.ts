@@ -256,6 +256,7 @@ export const th = {
       planDescription: "ขั้นตอนที่ผู้ช่วยกำลังดำเนินการ",
       planEmpty: "ยังไม่มีรายการงานในแชตนี้",
       tasksProgress: "เสร็จแล้ว {done} จาก {total}",
+      planMore: "อีก {count} รายการ",
       planCopy: "คัดลอกเป็น Markdown",
       planSave: "บันทึกเป็น Markdown",
       planSaveFailed: "บันทึกสิ่งที่ต้องทำไม่ได้",

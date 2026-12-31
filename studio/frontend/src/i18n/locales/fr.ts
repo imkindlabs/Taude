@@ -251,6 +251,7 @@ export const fr = {
       planDescription: "Les étapes sur lesquelles travaille l'assistant",
       planEmpty: "Aucune liste de tâches dans cette discussion pour l'instant",
       tasksProgress: "{done} sur {total} terminées",
+      planMore: "{count} de plus",
       planCopy: "Copier en Markdown",
       planSave: "Enregistrer en Markdown",
       planSaveFailed: "Impossible d'enregistrer la liste À faire",

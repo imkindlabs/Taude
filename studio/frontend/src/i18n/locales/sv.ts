@@ -249,6 +249,7 @@ export const sv = {
       planDescription: "Stegen som assistenten arbetar med",
       planEmpty: "Ingen uppgiftslista i den här chatten än",
       tasksProgress: "{done} av {total} klara",
+      planMore: "{count} till",
       planCopy: "Kopiera som Markdown",
       planSave: "Spara som Markdown",
       planSaveFailed: "Det gick inte att spara att göra-listan",
