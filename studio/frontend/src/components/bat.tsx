@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 const PLAY_SECONDS = 7;
 
 /**
- * The mascot. The box is as tall as he stands; wings, jumps and the line he hangs from reach out of it.
+ * The mascot. The box is as tall as he stands and he stands on its lower edge; wings, jumps and the line he hangs
+ * from reach out of it.
  * A click turns him to his other side.
  */
 export function Bat({
@@ -27,6 +28,8 @@ export function Bat({
 }): ReactElement {
   const boxRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const turnTo = useRef<(evil: boolean) => void>(() => {});
+  const wanted = useRef(evil);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -36,7 +39,7 @@ export function Bat({
     const calm = prefersReducedMotion();
     // He wakes from his nap once, lands on his feet and stays up.
     let doing = act;
-    let side = evil;
+    let side = wanted.current;
     let flipping = false;
     let request = 0;
     let shown = 0;
@@ -53,9 +56,8 @@ export function Bat({
         canvas.width = width;
         canvas.height = STAGE.height * block;
       }
-      const spare = (box.clientHeight * scale - TALL * block) / 2;
       canvas.style.width = `${width / scale}px`;
-      canvas.style.bottom = `${Math.round(spare - (STAGE.floor + baseOf(doing)) * block) / scale}px`;
+      canvas.style.bottom = `${(-(STAGE.floor + baseOf(doing)) * block) / scale}px`;
       const colours = palette(document.documentElement.classList.contains("dark"));
       context.clearRect(0, 0, canvas.width, canvas.height);
       for (const [x, y, w, h, colour] of blocks(flipping ? "flip" : doing, seconds, side)) {
@@ -75,8 +77,8 @@ export function Bat({
       if (last !== null) shown += Math.min(now - last, 100) / 1000;
       last = now;
       if (flipping && shown >= lengthOf("flip")) {
-        flipping = false;
         side = !side;
+        flipping = side !== wanted.current;
         shown = 0;
       }
       const length = lengthOf(doing);
@@ -97,16 +99,19 @@ export function Bat({
       if (calm || request !== 0 || !seen || document.hidden) return;
       request = requestAnimationFrame(step);
     };
-    const turn = () => {
+    turnTo.current = (evilNow) => {
+      wanted.current = evilNow;
+      if (flipping || side === evilNow) return;
       if (calm) {
-        side = !side;
+        side = evilNow;
         rest();
-      } else if (!flipping) {
-        flipping = true;
-        shown = 0;
-        play();
+        return;
       }
+      flipping = true;
+      shown = 0;
+      play();
     };
+    const turn = () => turnTo.current(!wanted.current);
     const onVisibility = () => (document.hidden ? pause() : play());
 
     rest();
@@ -134,7 +139,10 @@ export function Bat({
       box.removeEventListener("pointerenter", play);
       box.removeEventListener("click", turn);
     };
-  }, [act, evil, loop]);
+  }, [act, loop]);
+
+  // Told to change sides he turns around, he is never swapped.
+  useEffect(() => turnTo.current(evil), [evil]);
 
   return (
     <span ref={boxRef} aria-hidden="true" className={cn("relative inline-block shrink-0", className)}>
