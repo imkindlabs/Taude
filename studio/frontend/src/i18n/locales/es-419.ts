@@ -921,9 +921,9 @@ export const es419 = {
       "Chat de texto e imagen en GPU NVIDIA. La primera carga puede tardar más.",
   },
   sandboxSetup: {
-    levelTitle: "El sandbox del sistema no está disponible",
+    levelTitle: "Configurar el sandbox",
     levelDescription:
-      "Instálalo para usar Alto o mantén Bajo (sandbox de software).",
+      "Los comandos se ejecutan solo dentro de tu carpeta y permanecen desactivados hasta completar la configuración. En Windows se descargan 43 MB de Microsoft.",
     useLow: "Usar sandbox Bajo",
     checking: "Comprobando el sandbox en esta computadora…",
     install: "Instalar sandbox",
@@ -937,7 +937,7 @@ export const es419 = {
       "Solo el propietario puede instalarlo, desde la computadora donde se ejecuta Unsloth.",
     running:
       "Configurando. Aprueba la solicitud de contraseña o de permisos de administrador en la computadora donde se ejecuta Unsloth…",
-    succeeded: "El sandbox del sistema está listo. Sandbox Alto está activado.",
+    succeeded: "El sandbox está listo. Ya se pueden ejecutar comandos en tu carpeta.",
     stillUnavailable:
       "La configuración terminó, pero el sandbox del sistema todavía no supera su comprobación.",
     declined:
@@ -957,7 +957,7 @@ export const es419 = {
     stepAdmin: "Abre Terminal con permisos de administrador",
     stepPaste:
       "Copia el comando de abajo, pégalo en la ventana de Terminal que acabas de abrir y ejecútalo.",
-    stepReturn: "Regresa aquí y cambia a Alto",
+    stepReturn: "Vuelve aquí",
   },
   composerSettings: {
     shareDraft: "Compartir borradores entre chats",
@@ -1002,7 +1002,7 @@ export const es419 = {
     clearAll: "Borrar todo",
     clearConfirm: "¿Borrar todos los mensajes en cola?",
     paused: "En pausa",
-    steer: "Redirigir",
+    steer: "Enviar ahora",
     steerTooltip:
       "Interrumpir la respuesta y enviar este mensaje a continuación",
     steerLabel: "Redirigir con el mensaje en cola {position}",
@@ -1031,15 +1031,15 @@ export const es419 = {
       "Este mensaje ya no se puede editar porque la cola cambió.",
     announceRemoved: "Mensaje quitado de la cola.",
     announceSentNow: "Mensaje enviado.",
-    announceSteered: "Este mensaje redirigirá la respuesta a continuación.",
+    announceSteered: "El modelo responderá este mensaje a continuación.",
     announceSteerFailed:
-      "Este mensaje no pudo redirigir la respuesta. Revisa la cola e inténtalo de nuevo.",
+      "No se pudo enviar este mensaje directamente. Revisa la cola e inténtalo de nuevo.",
     announceCopied: "Mensaje copiado.",
     announceCopyFailed: "No se pudo copiar este mensaje. Inténtalo de nuevo.",
     announceQueueingOn:
       "Los nuevos mensajes de seguimiento se pondrán en cola después de la respuesta actual.",
     announceQueueingOff:
-      "Los nuevos mensajes de seguimiento redirigirán la respuesta actual.",
+      "Los mensajes nuevos ahora se envían directamente.",
     announceMoved: "Mensaje movido a la posición {position} de {total}.",
     announceMoveFailed:
       "La cola cambió antes de poder mover este mensaje. Inténtalo de nuevo.",
@@ -1047,7 +1047,7 @@ export const es419 = {
       "La cola cambió. Arrastra de nuevo para reordenar los mensajes restantes.",
     editingHint: "Editando el mensaje",
     queueingOffHint:
-      "Los mensajes nuevos interrumpen y se ejecutan a continuación.",
+      "Los mensajes nuevos interrumpen la respuesta y van primero.",
     queueingOnHint: "Los mensajes nuevos esperan su turno.",
     queueingHintShared: "La cola se conserva.",
   },
@@ -3244,15 +3244,15 @@ export const es419 = {
       permissions: {
         sectionTitle: "Permisos",
         names: {
-          ask: "Pedir aprobación",
-          auto: "Aprobar por mí",
+          ask: "Preguntar siempre",
+          auto: "Permitir editar archivos",
           plan: "Solo planear",
           off: "Ejecutar automáticamente",
           full: "Acceso total",
         },
         details: {
           ask: "Pregunta antes de cada llamada a herramienta, incluido el código de terminal y Python, las búsquedas web, la edición de archivos y las herramientas MCP. Las herramientas que ejecuta un proveedor externo no se pausan.",
-          auto: "Ejecuta por sí solo las llamadas a herramientas habituales y solo pregunta cuando una acción parece riesgosa, como leer credenciales, elevar privilegios o ejecutar comandos destructivos.",
+          auto: "Edita archivos en la carpeta abierta y ejecuta comandos habituales automáticamente. Pregunta antes de acciones riesgosas, como eliminar archivos o cambiar la configuración del sistema.",
           plan: "Revisa la carpeta y escribe un plan. No puede editar archivos ni ejecutar nada que los cambie.",
           off: "Las herramientas MCP habilitadas usan los permisos del servidor y pueden ejecutarse sin pedir aprobación. Python y la terminal usan el nivel de aislamiento seleccionado. Las llamadas riesgosas a estas herramientas siguen requiriendo aprobación si el aislamiento del sistema operativo no está disponible o si se selecciona el nivel bajo.",
           full: "Ejecuta todas las llamadas a herramientas sin preguntar y desactiva el sandbox de código, así que el código de Python y terminal puede leer y cambiar cualquier archivo al que tenga acceso tu cuenta.",
@@ -8583,9 +8583,9 @@ export const es419 = {
     removeAudio: "Quitar audio",
     quotes: {
       toolbar: "Acciones del texto seleccionado",
-      addToChat: "Agregar al chat",
+      addToChat: "Citar",
       askInSideChat: "Preguntar en el chat lateral",
-      commentPlaceholder: "Agrega un comentario opcional…",
+      commentPlaceholder: "Responder a esto…",
       remove: "Quitar cita",
       removeAll: "Quitar todo",
       viewAll: "Ver todo",
@@ -8794,8 +8794,8 @@ export const es419 = {
     triggerLabel: "Nivel de permisos para las llamadas a herramientas",
     change: "Cambiar permisos",
     descriptions: {
-      ask: "Pregunta antes de usar herramientas o internet",
-      auto: "Solo pregunta por acciones que parezcan riesgosas",
+      ask: "Preguntar antes de cada edición y comando",
+      auto: "Las ediciones se aplican; los comandos riesgosos preguntan",
       plan: "Leer y planear, sin cambiar nada",
       off: "No pregunta nunca. MCP se ejecuta fuera del sandbox",
       full: "Acceso total a tu computadora",

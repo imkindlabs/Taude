@@ -878,9 +878,9 @@ export const sv = {
       "Text- och bildchatt på NVIDIA-GPU:er. Första inläsningen kan ta längre tid.",
   },
   sandboxSetup: {
-    levelTitle: "OS-sandlådan är inte tillgänglig",
+    levelTitle: "Konfigurera sandlådan",
     levelDescription:
-      "Installera den för att använda Hög, eller behåll Låg (programvarusandlåda).",
+      "Kommandon körs bara i din mapp och är avstängda tills konfigurationen är klar. På Windows hämtas 43 MB från Microsoft.",
     useLow: "Använd sandlåda Låg",
     checking: "Kontrollerar sandlådan på den här datorn…",
     install: "Installera sandlåda",
@@ -893,7 +893,7 @@ export const sv = {
     ownerOnly: "Endast ägaren kan installera den, från datorn som kör Unsloth.",
     running:
       "Konfigurerar. Godkänn lösenords- eller administratörsfrågan på datorn som kör Unsloth…",
-    succeeded: "OS-sandlådan är klar. Sandlåda Hög är på.",
+    succeeded: "Sandlådan är klar. Kommandon kan nu köras i din mapp.",
     stillUnavailable:
       "Konfigurationen slutfördes, men OS-sandlådan klarar fortfarande inte kontrollen.",
     declined: "Lösenords- eller administratörsfrågan avböjdes.",
@@ -912,7 +912,7 @@ export const sv = {
     stepAdmin: "Öppna Terminal med administratörsbehörighet",
     stepPaste:
       "Kopiera kommandot nedan, klistra in det i Terminal-fönstret du öppnade och kör det.",
-    stepReturn: "Gå tillbaka hit och byt till Hög",
+    stepReturn: "Kom tillbaka hit",
   },
   composerSettings: {
     shareDraft: "Dela utkast mellan chattar",
@@ -958,7 +958,7 @@ export const sv = {
     clearAll: "Rensa alla",
     clearConfirm: "Rensa alla köade uppmaningar?",
     paused: "Pausad",
-    steer: "Styr",
+    steer: "Skicka nu",
     steerTooltip: "Avbryt svaret och skicka denna uppmaning härnäst",
     steerLabel: "Styr med köad uppmaning {position}",
     sendNow: "Skicka nu",
@@ -986,21 +986,21 @@ export const sv = {
       "Denna uppmaning kan inte längre redigeras eftersom kön har ändrats.",
     announceRemoved: "Uppmaningen togs bort från kön.",
     announceSentNow: "Uppmaningen skickades.",
-    announceSteered: "Denna uppmaning styr svaret härnäst.",
+    announceSteered: "Modellen svarar på det här meddelandet härnäst.",
     announceSteerFailed:
-      "Denna uppmaning kunde inte styra svaret. Kontrollera kön och försök igen.",
+      "Meddelandet kunde inte skickas direkt. Kontrollera kön och försök igen.",
     announceCopied: "Uppmaningen kopierad.",
     announceCopyFailed:
       "Det gick inte att kopiera denna uppmaning. Försök igen.",
     announceQueueingOn: "Nya uppföljningar köas efter det aktuella svaret.",
-    announceQueueingOff: "Nya uppföljningar styr det aktuella svaret.",
+    announceQueueingOff: "Nya meddelanden skickas nu direkt.",
     announceMoved: "Uppmaningen flyttades till position {position} av {total}.",
     announceMoveFailed:
       "Kön ändrades innan uppmaningen kunde flyttas. Försök igen.",
     announceDragReset:
       "Kön ändrades. Dra igen för att ändra ordning på återstående uppmaningar.",
     editingHint: "Redigerar meddelande",
-    queueingOffHint: "Nya meddelanden avbryter och körs härnäst.",
+    queueingOffHint: "Nya meddelanden avbryter svaret och går först.",
     queueingOnHint: "Nya meddelanden väntar på sin tur.",
     queueingHintShared: "Kön behålls.",
   },
@@ -3152,15 +3152,15 @@ export const sv = {
       permissions: {
         sectionTitle: "Behörigheter",
         names: {
-          ask: "Be om godkännande",
-          auto: "Godkänn åt mig",
+          ask: "Fråga varje gång",
+          auto: "Tillåt filändringar",
           plan: "Endast plan",
           off: "Kör automatiskt",
           full: "Fullständig åtkomst",
         },
         details: {
           ask: "Frågar före varje verktygsanrop, inklusive terminal- och Python-kod, webbsökningar, filredigeringar och MCP-verktyg. Verktyg som körs av en extern leverantör pausas inte.",
-          auto: "Kör rutinmässiga verktygsanrop på egen hand och frågar bara när en åtgärd ser riskabel ut, till exempel att läsa inloggningsuppgifter, höja behörigheter eller köra destruktiva kommandon.",
+          auto: "Redigerar filer i den öppna mappen och kör vanliga kommandon automatiskt. Frågar före riskabla åtgärder, som att ta bort filer eller ändra systeminställningar.",
           plan: "Ser sig om i mappen och skriver en plan. Kan inte redigera filer eller köra något som ändrar dem.",
           off: "Aktiverade MCP-verktyg använder serverns behörigheter och kan köras utan godkännande. Python och Terminal använder den valda sandlådenivån. Riskabla anrop till de verktygen kräver fortfarande godkännande om OS-isolering saknas eller sandlådenivån Låg är vald.",
           full: "Kör varje verktygsanrop utan att fråga och stänger av kodsandlådan, så att Python- och terminalkod kan läsa och ändra alla filer som ditt konto har åtkomst till.",
@@ -8330,9 +8330,9 @@ export const sv = {
     removeAudio: "Ta bort ljud",
     quotes: {
       toolbar: "Åtgärder för markerad text",
-      addToChat: "Lägg till i chatten",
+      addToChat: "Citera",
       askInSideChat: "Fråga i sidochatt",
-      commentPlaceholder: "Lägg till en valfri kommentar…",
+      commentPlaceholder: "Svara på detta…",
       remove: "Ta bort citat",
       removeAll: "Ta bort alla",
       viewAll: "Visa alla",
@@ -8541,8 +8541,8 @@ export const sv = {
     triggerLabel: "Behörighetsnivå för verktygsanrop",
     change: "Ändra behörigheter",
     descriptions: {
-      ask: "Fråga innan verktyg eller internet används",
-      auto: "Fråga bara om åtgärder som verkar riskabla",
+      ask: "Fråga före varje ändring och kommando",
+      auto: "Ändringar går igenom, riskabla kommandon frågar",
       plan: "Läs och planera, ändra inget",
       off: "Fråga aldrig. MCP körs utanför sandlådan",
       full: "Fullständig åtkomst till din dator",

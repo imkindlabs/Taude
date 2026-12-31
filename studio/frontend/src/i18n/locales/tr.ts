@@ -917,9 +917,9 @@ export const tr = {
       "NVIDIA GPU'larda metin ve görsel sohbeti. İlk yükleme daha uzun sürebilir.",
   },
   sandboxSetup: {
-    levelTitle: "İşletim sistemi korumalı alanı kullanılamıyor",
+    levelTitle: "Korumalı alanı kur",
     levelDescription:
-      "Yüksek'i kullanmak için kurun veya Düşük'te (yazılım tabanlı korumalı alan) kalın.",
+      "Komutlar yalnızca klasörünüzün içinde çalışır ve kurulum tamamlanana kadar kapalı kalır. Windows'ta kurulum Microsoft'tan 43 MB indirir.",
     useLow: "Düşük korumalı alanı kullan",
     checking: "Bu bilgisayardaki korumalı alan denetleniyor…",
     install: "Korumalı alanı kur",
@@ -933,7 +933,7 @@ export const tr = {
     running:
       "Kuruluyor. Unsloth'u çalıştıran bilgisayardaki parola veya yönetici izni isteğini onaylayın…",
     succeeded:
-      "İşletim sistemi korumalı alanı hazır. Korumalı alan Yüksek açık.",
+      "Korumalı alan hazır. Komutlar artık klasörünüzde çalışabilir.",
     stillUnavailable:
       "Kurulum tamamlandı ancak işletim sistemi korumalı alanı hâlâ denetimden geçmiyor.",
     declined: "Parola veya yönetici izni isteği reddedildi.",
@@ -950,7 +950,7 @@ export const tr = {
     manualToggle: "Bunun yerine elle çalıştır",
     stepAdmin: "Terminal uygulamasını yönetici yetkileriyle aç",
     stepPaste: "Aşağıdaki komutu kopyala, açtığın Terminal penceresine yapıştır ve çalıştır.",
-    stepReturn: "Buraya dön ve Yüksek düzeyine geç",
+    stepReturn: "Buraya dönün",
   },
   composerSettings: {
     shareDraft: "Taslakları sohbetler arasında paylaş",
@@ -994,7 +994,7 @@ export const tr = {
     clearAll: "Tümünü temizle",
     clearConfirm: "Sıradaki tüm istemler temizlensin mi?",
     paused: "Duraklatıldı",
-    steer: "Yönlendir",
+    steer: "Şimdi gönder",
     steerTooltip: "Yanıtı kesip bu istemi hemen ardından gönder",
     steerLabel: "Sıradaki istemle yönlendir: {position}",
     sendNow: "Şimdi gönder",
@@ -1021,20 +1021,20 @@ export const tr = {
     announceEditFailed: "Sıra değiştiği için bu istem artık düzenlenemez.",
     announceRemoved: "İstem sıradan kaldırıldı.",
     announceSentNow: "İstem gönderildi.",
-    announceSteered: "Bu istem yanıtı bir sonraki adımda yönlendirecek.",
+    announceSteered: "Model sıradaki yanıtı bu mesaja verecek.",
     announceSteerFailed:
-      "Bu istem yanıtı yönlendiremedi. Sırayı kontrol edip yeniden deneyin.",
+      "Bu mesaj doğrudan gönderilemedi. Kuyruğu kontrol edip yeniden deneyin.",
     announceCopied: "İstem kopyalandı.",
     announceCopyFailed: "Bu istem kopyalanamadı. Yeniden deneyin.",
     announceQueueingOn:
       "Yeni devam mesajları geçerli yanıttan sonra sıraya alınacak.",
-    announceQueueingOff: "Yeni devam mesajları geçerli yanıtı yönlendirecek.",
+    announceQueueingOff: "Yeni mesajlar artık doğrudan gönderiliyor.",
     announceMoved: "İstem {position} / {total} konumuna taşındı.",
     announceMoveFailed: "Bu istem taşınamadan sıra değişti. Yeniden deneyin.",
     announceDragReset:
       "Sıra değişti. Kalan istemleri yeniden sıralamak için tekrar sürükleyin.",
     editingHint: "Mesaj düzenleniyor",
-    queueingOffHint: "Yeni mesajlar yanıtı keser ve hemen ardından çalışır.",
+    queueingOffHint: "Yeni mesajlar yanıtı keser ve önce gider.",
     queueingOnHint: "Yeni mesajlar sırasını bekler.",
     queueingHintShared: "Sıra korunur.",
   },
@@ -3207,15 +3207,15 @@ export const tr = {
       permissions: {
         sectionTitle: "İzinler",
         names: {
-          ask: "Onay iste",
-          auto: "Benim yerime onayla",
+          ask: "Her seferinde sor",
+          auto: "Dosya düzenlemeye izin ver",
           plan: "Yalnızca planla",
           off: "Otomatik çalıştır",
           full: "Tam erişim",
         },
         details: {
           ask: "Terminal ve Python kodu, web aramaları, dosya düzenlemeleri ve MCP araçları dahil her araç çağrısından önce sorar. Harici bir sağlayıcının çalıştırdığı araçlar duraklatılmaz.",
-          auto: "Rutin araç çağrılarını kendi başına çalıştırır ve yalnızca kimlik bilgilerini okumak, ayrıcalıkları yükseltmek veya yıkıcı komutlar çalıştırmak gibi riskli görünen bir eylemde sorar.",
+          auto: "Açık klasördeki dosyaları düzenler ve olağan komutları otomatik çalıştırır. Dosya silme veya sistem ayarlarını değiştirme gibi riskli işlemlerden önce sorar.",
           plan: "Klasöre göz atar ve bir plan yazar. Dosyaları düzenleyemez veya onları değiştiren bir şey çalıştıramaz.",
           off: "Etkin MCP araçları sunucunun izinlerini kullanır ve onay istemeden çalışabilir. Python ve Terminal seçilen korumalı alan düzeyini kullanır. İşletim sistemi yalıtımı kullanılamıyorsa veya korumalı alan düzeyi düşükse bu araçların riskli çağrıları yine onay ister.",
           full: "Her araç çağrısını sormadan çalıştırır ve kod korumalı alanını kapatır; böylece Python ve terminal kodu, hesabınızın erişebildiği her dosyayı okuyabilir ve değiştirebilir.",
@@ -8485,9 +8485,9 @@ export const tr = {
     removeAudio: "Sesi kaldır",
     quotes: {
       toolbar: "Seçili metin işlemleri",
-      addToChat: "Sohbete ekle",
+      addToChat: "Alıntıla",
       askInSideChat: "Yan sohbette sor",
-      commentPlaceholder: "İsteğe bağlı bir yorum ekleyin…",
+      commentPlaceholder: "Buna yanıt ver…",
       remove: "Alıntıyı kaldır",
       removeAll: "Tümünü kaldır",
       viewAll: "Tümünü gör",
@@ -8692,8 +8692,8 @@ export const tr = {
     triggerLabel: "Araç çağrıları için izin düzeyi",
     change: "İzinleri değiştir",
     descriptions: {
-      ask: "Araçları veya interneti kullanmadan önce sor",
-      auto: "Yalnızca riskli görünen işlemler için sor",
+      ask: "Her düzenleme ve komuttan önce sor",
+      auto: "Düzenlemeler uygulanır, riskli komutlar sorar",
       plan: "Oku ve planla, hiçbir şeyi değiştirme",
       off: "Hiç sorma. MCP korumalı alanın dışında çalışır",
       full: "Bilgisayarınıza tam erişim",

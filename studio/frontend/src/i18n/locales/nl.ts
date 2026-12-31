@@ -923,9 +923,9 @@ export const nl = {
       "Tekst- en afbeeldingschat op NVIDIA-GPU's. Het eerste laden kan langer duren.",
   },
   sandboxSetup: {
-    levelTitle: "OS-sandbox is niet beschikbaar",
+    levelTitle: "Sandbox instellen",
     levelDescription:
-      "Installeer deze om Hoog te gebruiken, of houd Laag (softwaresandbox).",
+      "Opdrachten worden alleen binnen je map uitgevoerd en blijven uit tot de installatie klaar is. Op Windows wordt daarbij 43 MB van Microsoft gedownload.",
     useLow: "Sandbox Laag gebruiken",
     checking: "Sandbox op deze computer controleren…",
     install: "Sandbox installeren",
@@ -939,7 +939,7 @@ export const nl = {
       "Alleen de eigenaar kan deze installeren, vanaf de computer waarop Unsloth draait.",
     running:
       "Bezig met instellen. Sta het verzoek om je wachtwoord of beheerdersrechten toe op de computer waarop Unsloth draait…",
-    succeeded: "De OS-sandbox is klaar. Sandbox Hoog is ingeschakeld.",
+    succeeded: "De sandbox is klaar. Opdrachten kunnen nu in je map worden uitgevoerd.",
     stillUnavailable:
       "Instellen is voltooid, maar de OS-sandbox doorstaat de controle nog steeds niet.",
     declined: "Het verzoek om je wachtwoord of beheerdersrechten is geweigerd.",
@@ -957,7 +957,7 @@ export const nl = {
     stepAdmin: "Open Terminal met beheerdersrechten",
     stepPaste:
       "Kopieer de onderstaande opdracht, plak deze in het geopende Terminal-venster en voer de opdracht uit.",
-    stepReturn: "Ga terug naar dit scherm en kies Hoog",
+    stepReturn: "Kom hier terug",
   },
   composerSettings: {
     shareDraft: "Concepten delen tussen chats",
@@ -1005,7 +1005,7 @@ export const nl = {
     clearAll: "Alles wissen",
     clearConfirm: "Alle prompts in de wachtrij wissen?",
     paused: "Gepauzeerd",
-    steer: "Bijsturen",
+    steer: "Nu versturen",
     steerTooltip:
       "Het antwoord onderbreken en deze prompt als volgende versturen",
     steerLabel: "Bijsturen met prompt {position} in wachtrij",
@@ -1034,15 +1034,15 @@ export const nl = {
       "Deze prompt kan niet meer worden bewerkt omdat de wachtrij is gewijzigd.",
     announceRemoved: "Prompt uit wachtrij verwijderd.",
     announceSentNow: "Prompt verzonden.",
-    announceSteered: "Deze prompt stuurt het antwoord als volgende bij.",
+    announceSteered: "Het model beantwoordt dit bericht hierna.",
     announceSteerFailed:
-      "Deze prompt kan het antwoord niet bijsturen. Controleer de wachtrij en probeer het opnieuw.",
+      "Dit bericht kon niet direct worden verstuurd. Controleer de wachtrij en probeer het opnieuw.",
     announceCopied: "Prompt gekopieerd.",
     announceCopyFailed: "Kan deze prompt niet kopiëren. Probeer het opnieuw.",
     announceQueueingOn:
       "Nieuwe vervolgberichten komen in de wachtrij na het huidige antwoord.",
     announceQueueingOff:
-      "Nieuwe vervolgberichten sturen het huidige antwoord bij.",
+      "Nieuwe berichten worden nu direct verstuurd.",
     announceMoved: "Prompt verplaatst naar positie {position} van {total}.",
     announceMoveFailed:
       "De wachtrij is gewijzigd voordat deze prompt kon worden verplaatst. Probeer het opnieuw.",
@@ -1050,7 +1050,7 @@ export const nl = {
       "De wachtrij is gewijzigd. Sleep opnieuw om de volgorde van de overige prompts te wijzigen.",
     editingHint: "Bericht bewerken",
     queueingOffHint:
-      "Nieuwe berichten onderbreken en worden als volgende uitgevoerd.",
+      "Nieuwe berichten onderbreken het antwoord en gaan voor.",
     queueingOnHint: "Nieuwe berichten wachten op hun beurt.",
     queueingHintShared: "De wachtrij blijft behouden.",
   },
@@ -3248,15 +3248,15 @@ export const nl = {
       permissions: {
         sectionTitle: "Toestemmingen",
         names: {
-          ask: "Om goedkeuring vragen",
-          auto: "Voor mij goedkeuren",
+          ask: "Elke keer vragen",
+          auto: "Bestandswijzigingen toestaan",
           plan: "Alleen plannen",
           off: "Automatisch uitvoeren",
           full: "Volledige toegang",
         },
         details: {
           ask: "Vraagt vóór elke toolaanroep, inclusief terminal- en Python-code, zoekopdrachten op het web, bestandsbewerkingen en MCP-tools. Tools die door een externe provider worden uitgevoerd, worden niet gepauzeerd.",
-          auto: "Voert routinematige toolaanroepen zelf uit en vraagt alleen wanneer een actie riskant lijkt, zoals het lezen van inloggegevens, het verhogen van rechten of het uitvoeren van destructieve opdrachten.",
+          auto: "Bewerkt bestanden in de geopende map en voert gewone opdrachten automatisch uit. Vraagt het eerst bij riskante acties, zoals bestanden verwijderen of systeeminstellingen wijzigen.",
           plan: "Bekijkt de map en schrijft een plan. Kan geen bestanden bewerken of iets uitvoeren dat ze wijzigt.",
           off: "Ingeschakelde MCP-tools gebruiken de rechten van de server en kunnen zonder bevestiging worden uitgevoerd. Python en Terminal gebruiken het gekozen sandboxniveau. Riskante aanroepen van deze tools vragen nog steeds om toestemming als OS-isolatie ontbreekt of het sandboxniveau Laag is geselecteerd.",
           full: "Voert elke toolaanroep uit zonder te vragen en schakelt de codesandbox uit, zodat Python- en terminalcode elk bestand kunnen lezen en wijzigen waartoe je account toegang heeft.",
@@ -8547,9 +8547,9 @@ export const nl = {
     removeAudio: "Audio verwijderen",
     quotes: {
       toolbar: "Acties voor geselecteerde tekst",
-      addToChat: "Toevoegen aan chat",
+      addToChat: "Citeren",
       askInSideChat: "Vragen in zijchat",
-      commentPlaceholder: "Voeg een optionele opmerking toe…",
+      commentPlaceholder: "Hierop antwoorden…",
       remove: "Citaat verwijderen",
       removeAll: "Alles verwijderen",
       viewAll: "Alles bekijken",
@@ -8764,8 +8764,8 @@ export const nl = {
     triggerLabel: "Machtigingsniveau voor toolaanroepen",
     change: "Machtigingen wijzigen",
     descriptions: {
-      ask: "Vragen voordat tools of internet worden gebruikt",
-      auto: "Alleen vragen bij acties die riskant lijken",
+      ask: "Vragen voor elke wijziging en opdracht",
+      auto: "Wijzigingen gaan door; riskante opdrachten vragen het eerst",
       plan: "Lezen en plannen, niets wijzigen",
       off: "Nooit vragen. MCP draait buiten de sandbox",
       full: "Volledige toegang tot je computer",

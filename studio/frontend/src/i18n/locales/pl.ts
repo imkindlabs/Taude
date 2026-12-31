@@ -922,9 +922,9 @@ export const pl = {
       "Czat tekstowy i z obrazami na procesorach GPU NVIDIA. Pierwsze wczytanie może potrwać dłużej.",
   },
   sandboxSetup: {
-    levelTitle: "Piaskownica systemu operacyjnego jest niedostępna",
+    levelTitle: "Skonfiguruj piaskownicę",
     levelDescription:
-      "Zainstaluj ją, aby używać poziomu Wysoki, lub pozostań przy poziomie Niski (piaskownica programowa).",
+      "Polecenia działają tylko w Twoim folderze i pozostają wyłączone do zakończenia konfiguracji. W systemie Windows konfiguracja pobiera 43 MB od Microsoftu.",
     useLow: "Użyj piaskownicy Niski",
     checking: "Sprawdzanie piaskownicy na tym komputerze…",
     install: "Zainstaluj piaskownicę",
@@ -939,7 +939,7 @@ export const pl = {
     running:
       "Konfigurowanie. Zatwierdź prośbę o hasło lub uprawnienia administratora na komputerze, na którym działa Unsloth…",
     succeeded:
-      "Piaskownica systemu operacyjnego jest gotowa. Włączono piaskownicę Wysoki.",
+      "Piaskownica jest gotowa. Polecenia mogą teraz działać w Twoim folderze.",
     stillUnavailable:
       "Konfiguracja zakończona, ale piaskownica systemu operacyjnego nadal nie przechodzi kontroli.",
     declined: "Odrzucono prośbę o hasło lub uprawnienia administratora.",
@@ -958,7 +958,7 @@ export const pl = {
     stepAdmin: "Otwórz Terminal z uprawnieniami administratora",
     stepPaste:
       "Skopiuj poniższe polecenie, wklej je w otwartym oknie aplikacji Terminal i uruchom.",
-    stepReturn: "Wróć tutaj i wybierz poziom Wysoki",
+    stepReturn: "Wróć tutaj",
   },
   composerSettings: {
     shareDraft: "Udostępniaj szkice między czatami",
@@ -1003,7 +1003,7 @@ export const pl = {
     clearAll: "Wyczyść wszystko",
     clearConfirm: "Wyczyścić wszystkie prompty w kolejce?",
     paused: "Wstrzymano",
-    steer: "Przekieruj",
+    steer: "Wyślij teraz",
     steerTooltip: "Przerwij odpowiedź i wyślij ten prompt jako następny",
     steerLabel: "Przekieruj za pomocą promptu z kolejki {position}",
     sendNow: "Wyślij teraz",
@@ -1031,16 +1031,16 @@ export const pl = {
       "Tego promptu nie można już edytować, ponieważ kolejka się zmieniła.",
     announceRemoved: "Usunięto prompt z kolejki.",
     announceSentNow: "Prompt wysłany.",
-    announceSteered: "Ten prompt przekieruje odpowiedź jako następny.",
+    announceSteered: "Model odpowie teraz na tę wiadomość.",
     announceSteerFailed:
-      "Ten prompt nie mógł przekierować odpowiedzi. Sprawdź kolejkę i spróbuj ponownie.",
+      "Nie udało się wysłać tej wiadomości bezpośrednio. Sprawdź kolejkę i spróbuj ponownie.",
     announceCopied: "Skopiowano prompt.",
     announceCopyFailed:
       "Nie udało się skopiować tego promptu. Spróbuj ponownie.",
     announceQueueingOn:
       "Nowe wiadomości będą czekać w kolejce na zakończenie bieżącej odpowiedzi.",
     announceQueueingOff:
-      "Nowe wiadomości będą przekierowywać bieżącą odpowiedź.",
+      "Nowe wiadomości są teraz wysyłane bezpośrednio.",
     announceMoved: "Przeniesiono prompt na pozycję {position} z {total}.",
     announceMoveFailed:
       "Kolejka zmieniła się, zanim można było przenieść ten prompt. Spróbuj ponownie.",
@@ -1048,7 +1048,7 @@ export const pl = {
       "Kolejka się zmieniła. Przeciągnij ponownie, aby zmienić kolejność pozostałych promptów.",
     editingHint: "Edytowanie wiadomości",
     queueingOffHint:
-      "Nowe wiadomości przerywają odpowiedź i są wykonywane jako następne.",
+      "Nowe wiadomości przerywają odpowiedź i idą jako pierwsze.",
     queueingOnHint: "Nowe wiadomości czekają na swoją kolej.",
     queueingHintShared: "Kolejka zostaje zachowana.",
   },
@@ -3240,15 +3240,15 @@ export const pl = {
       permissions: {
         sectionTitle: "Uprawnienia",
         names: {
-          ask: "Pytaj o zatwierdzenie",
-          auto: "Zatwierdzaj za mnie",
+          ask: "Pytaj za każdym razem",
+          auto: "Zezwalaj na edycję plików",
           plan: "Tylko plan",
           off: "Uruchamiaj automatycznie",
           full: "Pełny dostęp",
         },
         details: {
           ask: "Pyta przed każdym wywołaniem narzędzia, w tym kodu w terminalu i Pythonie, wyszukiwań w sieci, edycji plików i narzędzi MCP. Narzędzia uruchamiane przez zewnętrznego dostawcę nie są wstrzymywane.",
-          auto: "Samodzielnie wykonuje rutynowe wywołania narzędzi i pyta tylko wtedy, gdy działanie wygląda na ryzykowne, np. odczyt poświadczeń, podnoszenie uprawnień lub uruchamianie destrukcyjnych poleceń.",
+          auto: "Edytuje pliki w otwartym folderze i automatycznie uruchamia zwykłe polecenia. Pyta przed ryzykownymi działaniami, takimi jak usuwanie plików lub zmiana ustawień systemu.",
           plan: "Przegląda folder i pisze plan. Nie może edytować plików ani uruchamiać niczego, co je zmienia.",
           off: "Włączone narzędzia MCP używają uprawnień serwera i mogą działać bez pytania o zgodę. Python i Terminal korzystają z wybranego poziomu piaskownicy. Ryzykowne wywołania tych narzędzi nadal wymagają zgody, gdy izolacja systemowa jest niedostępna lub wybrano niski poziom piaskownicy.",
           full: "Wykonuje każde wywołanie narzędzia bez pytania i wyłącza piaskownicę kodu, więc kod w Pythonie i terminalu może odczytywać i zmieniać każdy plik dostępny dla Twojego konta.",
@@ -8543,9 +8543,9 @@ export const pl = {
     removeAudio: "Usuń audio",
     quotes: {
       toolbar: "Działania na zaznaczonym tekście",
-      addToChat: "Dodaj do czatu",
+      addToChat: "Cytuj",
       askInSideChat: "Zapytaj w czacie bocznym",
-      commentPlaceholder: "Dodaj opcjonalny komentarz…",
+      commentPlaceholder: "Odpowiedz na to…",
       remove: "Usuń cytat",
       removeAll: "Usuń wszystkie",
       viewAll: "Pokaż wszystkie",
@@ -8750,8 +8750,8 @@ export const pl = {
     triggerLabel: "Poziom uprawnień dla wywołań narzędzi",
     change: "Zmień uprawnienia",
     descriptions: {
-      ask: "Pytaj przed użyciem narzędzi lub internetu",
-      auto: "Pytaj tylko o działania, które wyglądają na ryzykowne",
+      ask: "Pytaj przed każdą edycją i poleceniem",
+      auto: "Edycje przechodzą, ryzykowne polecenia wymagają zgody",
       plan: "Czytaj i planuj, niczego nie zmieniaj",
       off: "Nigdy nie pytaj. MCP działa poza piaskownicą",
       full: "Pełny dostęp do Twojego komputera",

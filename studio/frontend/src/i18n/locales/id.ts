@@ -916,9 +916,9 @@ export const id = {
       "Chat teks dan gambar di GPU NVIDIA. Pemuatan pertama mungkin memakan waktu lebih lama.",
   },
   sandboxSetup: {
-    levelTitle: "Sandbox OS tidak tersedia",
+    levelTitle: "Siapkan sandbox",
     levelDescription:
-      "Instal untuk menggunakan Tinggi, atau tetap gunakan Rendah (sandbox perangkat lunak).",
+      "Perintah hanya berjalan di dalam folder Anda dan tetap nonaktif sampai penyiapan selesai. Di Windows, penyiapan mengunduh 43 MB dari Microsoft.",
     useLow: "Gunakan sandbox Rendah",
     checking: "Memeriksa sandbox di komputer ini…",
     install: "Instal sandbox",
@@ -932,7 +932,7 @@ export const id = {
       "Hanya pemilik yang dapat menginstalnya, dari komputer yang menjalankan Unsloth.",
     running:
       "Menyiapkan. Setujui permintaan kata sandi atau izin administrator di komputer yang menjalankan Unsloth…",
-    succeeded: "Sandbox OS siap. Sandbox Tinggi aktif.",
+    succeeded: "Sandbox siap. Perintah kini dapat berjalan di folder Anda.",
     stillUnavailable:
       "Penyiapan selesai, tetapi sandbox OS masih belum lolos pemeriksaan.",
     declined: "Permintaan kata sandi atau izin administrator ditolak.",
@@ -951,7 +951,7 @@ export const id = {
     stepAdmin: "Buka Terminal dengan hak administrator",
     stepPaste:
       "Salin perintah di bawah ini, lalu tempelkan di jendela Terminal yang baru dibuka dan jalankan.",
-    stepReturn: "Kembali ke sini dan beralih ke Tinggi",
+    stepReturn: "Kembali ke sini",
   },
   composerSettings: {
     shareDraft: "Bagikan draf antarobrolan",
@@ -997,7 +997,7 @@ export const id = {
     clearAll: "Hapus semua",
     clearConfirm: "Hapus semua prompt dalam antrean?",
     paused: "Dijeda",
-    steer: "Arahkan",
+    steer: "Kirim sekarang",
     steerTooltip: "Interupsi respons dan kirim prompt ini berikutnya",
     steerLabel: "Arahkan dengan prompt dalam antrean {position}",
     sendNow: "Kirim sekarang",
@@ -1025,22 +1025,22 @@ export const id = {
       "Prompt ini tidak dapat diedit lagi karena antrean berubah.",
     announceRemoved: "Prompt dihapus dari antrean.",
     announceSentNow: "Prompt terkirim.",
-    announceSteered: "Prompt ini akan mengarahkan respons berikutnya.",
+    announceSteered: "Model akan menjawab pesan ini berikutnya.",
     announceSteerFailed:
-      "Prompt ini tidak dapat mengarahkan respons. Periksa antrean dan coba lagi.",
+      "Pesan ini tidak dapat dikirim langsung. Periksa antrean dan coba lagi.",
     announceCopied: "Prompt disalin.",
     announceCopyFailed: "Tidak dapat menyalin prompt ini. Coba lagi.",
     announceQueueingOn:
       "Pesan lanjutan baru akan diantrekan setelah respons saat ini.",
     announceQueueingOff:
-      "Pesan lanjutan baru akan mengarahkan respons saat ini.",
+      "Pesan baru kini dikirim langsung.",
     announceMoved: "Prompt dipindahkan ke posisi {position} dari {total}.",
     announceMoveFailed:
       "Antrean berubah sebelum prompt ini dapat dipindahkan. Coba lagi.",
     announceDragReset:
       "Antrean berubah. Seret lagi untuk mengubah urutan prompt yang tersisa.",
     editingHint: "Mengedit pesan",
-    queueingOffHint: "Pesan baru menginterupsi dan dijalankan berikutnya.",
+    queueingOffHint: "Pesan baru menghentikan jawaban dan didahulukan.",
     queueingOnHint: "Pesan baru menunggu gilirannya.",
     queueingHintShared: "Antrean dipertahankan.",
   },
@@ -3211,15 +3211,15 @@ export const id = {
       permissions: {
         sectionTitle: "Izin",
         names: {
-          ask: "Minta persetujuan",
-          auto: "Setujui untuk saya",
+          ask: "Tanya setiap kali",
+          auto: "Izinkan edit file",
           plan: "Hanya rencana",
           off: "Jalankan otomatis",
           full: "Akses penuh",
         },
         details: {
           ask: "Meminta izin sebelum setiap panggilan alat, termasuk kode terminal dan Python, pencarian web, pengeditan file, dan alat MCP. Alat yang dijalankan oleh penyedia eksternal tidak dijeda.",
-          auto: "Menjalankan panggilan alat rutin secara mandiri dan hanya meminta izin saat suatu tindakan terlihat berisiko, seperti membaca kredensial, menaikkan hak akses, atau menjalankan perintah yang merusak.",
+          auto: "Mengedit file di folder yang terbuka dan menjalankan perintah rutin secara otomatis. Bertanya sebelum tindakan berisiko, seperti menghapus file atau mengubah pengaturan sistem.",
           plan: "Melihat isi folder dan menulis rencana. Tidak bisa mengedit file atau menjalankan apa pun yang mengubahnya.",
           off: "Alat MCP yang diaktifkan menggunakan izin server dan dapat berjalan tanpa meminta persetujuan. Python dan Terminal menggunakan tingkat sandbox yang dipilih. Panggilan berisiko ke alat tersebut tetap meminta persetujuan jika isolasi OS tidak tersedia atau tingkat sandbox Rendah dipilih.",
           full: "Menjalankan setiap panggilan alat tanpa meminta izin dan menonaktifkan sandbox kode, sehingga kode Python dan terminal dapat membaca dan mengubah file apa pun yang dapat diakses akun Anda.",
@@ -8489,9 +8489,9 @@ export const id = {
     removeAudio: "Hapus audio",
     quotes: {
       toolbar: "Tindakan teks terpilih",
-      addToChat: "Tambahkan ke chat",
+      addToChat: "Kutip",
       askInSideChat: "Tanyakan di chat samping",
-      commentPlaceholder: "Tambahkan komentar opsional…",
+      commentPlaceholder: "Balas ini…",
       remove: "Hapus kutipan",
       removeAll: "Hapus semua",
       viewAll: "Lihat semua",
@@ -8697,8 +8697,8 @@ export const id = {
     triggerLabel: "Tingkat izin untuk panggilan alat",
     change: "Ubah izin",
     descriptions: {
-      ask: "Tanya sebelum menggunakan alat atau internet",
-      auto: "Hanya tanya untuk tindakan yang tampak berisiko",
+      ask: "Tanya sebelum setiap edit dan perintah",
+      auto: "Edit langsung berjalan; perintah berisiko tetap bertanya",
       plan: "Baca dan rencanakan, tanpa mengubah apa pun",
       off: "Tidak pernah tanya. MCP berjalan di luar sandbox",
       full: "Akses penuh ke komputer Anda",

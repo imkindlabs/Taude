@@ -474,11 +474,11 @@ test("a setting added to a page is added to the search as well", () => {
 test("a word that only stands in the description finds its row, and shows where", () => {
   const rows = settingsSearchRows(SETTINGS_SEARCH_INDEX.code, "code", (key) => english(key) ?? key, english);
   const copies = rows.find((row) => row.label === english("settings.code.copies"));
-  const tokens = searchTokens("second folder");
+  const tokens = searchTokens("working copy");
   assert.ok(copies?.about);
   assert.equal(searchRowMatches(copies, "code", tokens), false);
   assert.equal(searchAboutMatches(copies, "code", tokens), true);
-  assert.equal(aboutSnippet("Where the second folder goes", tokens), "Where the second folder goes");
+  assert.equal(aboutSnippet("Location of the working copy", tokens), "Location of the working copy");
   assert.equal(
     aboutSnippet("Put in front of the branches a model makes, as in one second", searchTokens("second")),
     "…as in one second",

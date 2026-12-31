@@ -917,9 +917,9 @@ export const cs = {
       "Textový a obrázkový chat na GPU NVIDIA. První načtení může trvat déle.",
   },
   sandboxSetup: {
-    levelTitle: "Sandbox operačního systému není k dispozici",
+    levelTitle: "Nastavit sandbox",
     levelDescription:
-      "Pokud chcete použít úroveň Vysoká, nainstalujte ho, nebo ponechte úroveň Nízká (softwarový sandbox).",
+      "Příkazy běží jen ve vaší složce a zůstávají vypnuté, dokud není nastavení dokončeno. Ve Windows se při nastavení stáhne 43 MB od Microsoftu.",
     useLow: "Použít sandbox Nízká",
     checking: "Kontrola sandboxu v tomto počítači…",
     install: "Nainstalovat sandbox",
@@ -934,7 +934,7 @@ export const cs = {
     running:
       "Probíhá nastavení. Na počítači, na kterém běží Unsloth, potvrďte výzvu k zadání hesla nebo k udělení oprávnění správce…",
     succeeded:
-      "Sandbox operačního systému je připraven. Sandbox Vysoká je zapnutý.",
+      "Sandbox je připravený. Příkazy teď mohou běžet ve vaší složce.",
     stillUnavailable:
       "Nastavení skončilo, ale sandbox operačního systému stále neprošel kontrolou.",
     declined:
@@ -953,7 +953,7 @@ export const cs = {
     stepAdmin: "Otevřete Terminal s oprávněními správce",
     stepPaste:
       "Zkopírujte příkaz níže, vložte ho do otevřeného okna aplikace Terminal a spusťte ho.",
-    stepReturn: "Vraťte se sem a přepněte na úroveň Vysoká",
+    stepReturn: "Vraťte se sem",
   },
   composerSettings: {
     shareDraft: "Sdílet koncepty mezi chaty",
@@ -998,7 +998,7 @@ export const cs = {
     clearAll: "Vymazat vše",
     clearConfirm: "Vymazat všechny prompty ve frontě?",
     paused: "Pozastaveno",
-    steer: "Usměrnit",
+    steer: "Odeslat hned",
     steerTooltip: "Přerušit odpověď a jako další odeslat tento prompt",
     steerLabel: "Usměrnit promptem ve frontě {position}",
     sendNow: "Odeslat hned",
@@ -1026,22 +1026,22 @@ export const cs = {
       "Tento prompt už nelze upravit, protože se fronta změnila.",
     announceRemoved: "Prompt byl odebrán z fronty.",
     announceSentNow: "Prompt odeslán.",
-    announceSteered: "Tento prompt jako další usměrní odpověď.",
+    announceSteered: "Model odpoví na tuto zprávu jako další.",
     announceSteerFailed:
-      "Tímto promptem se nepodařilo usměrnit odpověď. Zkontrolujte frontu a zkuste to znovu.",
+      "Tuto zprávu se nepodařilo odeslat přímo. Zkontrolujte frontu a zkuste to znovu.",
     announceCopied: "Prompt byl zkopírován.",
     announceCopyFailed:
       "Tento prompt se nepodařilo zkopírovat. Zkuste to znovu.",
     announceQueueingOn:
       "Nové navazující zprávy se zařadí do fronty za aktuální odpověď.",
-    announceQueueingOff: "Nové navazující zprávy usměrní aktuální odpověď.",
+    announceQueueingOff: "Nové zprávy se teď odesílají přímo.",
     announceMoved: "Prompt byl přesunut na pozici {position} z {total}.",
     announceMoveFailed:
       "Fronta se změnila dříve, než bylo možné prompt přesunout. Zkuste to znovu.",
     announceDragReset:
       "Fronta se změnila. Pořadí zbývajících promptů změníte dalším přetažením.",
     editingHint: "Úprava zprávy",
-    queueingOffHint: "Nové zprávy přeruší odpověď a spustí se jako další.",
+    queueingOffHint: "Nové zprávy přeruší odpověď a jdou první.",
     queueingOnHint: "Nové zprávy čekají, až na ně přijde řada.",
     queueingHintShared: "Fronta zůstane zachována.",
   },
@@ -3227,15 +3227,15 @@ export const cs = {
       permissions: {
         sectionTitle: "Oprávnění",
         names: {
-          ask: "Žádat o schválení",
-          auto: "Schvalovat za mě",
+          ask: "Ptát se pokaždé",
+          auto: "Povolit úpravy souborů",
           plan: "Jen plán",
           off: "Spouštět automaticky",
           full: "Úplný přístup",
         },
         details: {
           ask: "Ptá se před každým voláním nástroje, včetně kódu v terminálu a Pythonu, vyhledávání na webu, úprav souborů a nástrojů MCP. Nástroje spouštěné externím poskytovatelem se nepozastavují.",
-          auto: "Běžná volání nástrojů provádí samo a ptá se jen tehdy, když akce vypadá riskantně, například čtení přihlašovacích údajů, zvyšování oprávnění nebo spouštění destruktivních příkazů.",
+          auto: "Upravuje soubory v otevřené složce a běžné příkazy spouští automaticky. Před rizikovými akcemi, například mazáním souborů nebo změnou nastavení systému, se zeptá.",
           plan: "Projde složku a napíše plán. Nemůže upravovat soubory ani spustit nic, co by je změnilo.",
           off: "Povolené nástroje MCP používají oprávnění serveru a mohou se spustit bez potvrzení. Python a terminál používají zvolenou úroveň sandboxu. Riziková volání těchto nástrojů stále vyžadují potvrzení, pokud izolace na úrovni operačního systému není dostupná nebo je úroveň sandboxu nízká.",
           full: "Provádí každé volání nástroje bez ptaní a vypne sandbox pro kód, takže kód v Pythonu a terminálu může číst a měnit jakýkoli soubor, ke kterému má váš účet přístup.",
@@ -8509,9 +8509,9 @@ export const cs = {
     removeAudio: "Odebrat zvuk",
     quotes: {
       toolbar: "Akce s vybraným textem",
-      addToChat: "Přidat do chatu",
+      addToChat: "Citovat",
       askInSideChat: "Zeptat se ve vedlejším chatu",
-      commentPlaceholder: "Přidejte volitelný komentář…",
+      commentPlaceholder: "Odpovědět na toto…",
       remove: "Odebrat citaci",
       removeAll: "Odebrat vše",
       viewAll: "Zobrazit vše",
@@ -8715,8 +8715,8 @@ export const cs = {
     triggerLabel: "Úroveň oprávnění pro volání nástrojů",
     change: "Změnit oprávnění",
     descriptions: {
-      ask: "Ptát se před použitím nástrojů nebo internetu",
-      auto: "Ptát se jen u akcí, které vypadají rizikově",
+      ask: "Ptát se před každou úpravou a příkazem",
+      auto: "Úpravy projdou, na rizikové příkazy se zeptá",
       plan: "Číst a plánovat, nic neměnit",
       off: "Nikdy se neptat. MCP běží mimo sandbox",
       full: "Úplný přístup k vašemu počítači",

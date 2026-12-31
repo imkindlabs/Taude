@@ -918,9 +918,9 @@ export const vi = {
       "Trò chuyện bằng văn bản và hình ảnh trên GPU NVIDIA. Lần nạp đầu tiên có thể lâu hơn.",
   },
   sandboxSetup: {
-    levelTitle: "Không có sandbox của hệ điều hành",
+    levelTitle: "Thiết lập sandbox",
     levelDescription:
-      "Hãy cài đặt để dùng mức Cao, hoặc giữ mức Thấp (sandbox phần mềm).",
+      "Lệnh chỉ chạy trong thư mục của bạn và bị tắt cho đến khi thiết lập xong. Trên Windows, quá trình này tải 43 MB từ Microsoft.",
     useLow: "Dùng sandbox mức Thấp",
     checking: "Đang kiểm tra sandbox trên máy tính này…",
     install: "Cài đặt sandbox",
@@ -934,7 +934,7 @@ export const vi = {
       "Chỉ chủ sở hữu mới có thể cài đặt, từ máy tính đang chạy Unsloth.",
     running:
       "Đang thiết lập. Hãy chấp thuận yêu cầu nhập mật khẩu hoặc cấp quyền quản trị viên trên máy tính đang chạy Unsloth…",
-    succeeded: "Sandbox của hệ điều hành đã sẵn sàng. Sandbox mức Cao đã bật.",
+    succeeded: "Sandbox đã sẵn sàng. Giờ có thể chạy lệnh trong thư mục của bạn.",
     stillUnavailable:
       "Đã thiết lập xong, nhưng sandbox của hệ điều hành vẫn không vượt qua bước kiểm tra.",
     declined:
@@ -952,7 +952,7 @@ export const vi = {
     manualToggle: "Chạy thủ công",
     stepAdmin: "Mở Terminal với quyền quản trị viên",
     stepPaste: "Sao chép lệnh bên dưới, dán vào cửa sổ Terminal vừa mở rồi chạy lệnh.",
-    stepReturn: "Quay lại đây và chuyển sang mức Cao",
+    stepReturn: "Quay lại đây",
   },
   composerSettings: {
     shareDraft: "Chia sẻ bản nháp giữa các cuộc trò chuyện",
@@ -997,7 +997,7 @@ export const vi = {
     clearAll: "Xóa tất cả",
     clearConfirm: "Xóa tất cả lời nhắc trong hàng đợi?",
     paused: "Đã tạm dừng",
-    steer: "Điều hướng",
+    steer: "Gửi ngay",
     steerTooltip: "Ngắt phản hồi và gửi lời nhắc này tiếp theo",
     steerLabel: "Điều hướng bằng lời nhắc trong hàng đợi {position}",
     sendNow: "Gửi ngay",
@@ -1025,22 +1025,22 @@ export const vi = {
       "Không thể chỉnh sửa lời nhắc này nữa vì hàng đợi đã thay đổi.",
     announceRemoved: "Đã xóa lời nhắc khỏi hàng đợi.",
     announceSentNow: "Đã gửi lời nhắc.",
-    announceSteered: "Lời nhắc này sẽ điều hướng phản hồi tiếp theo.",
+    announceSteered: "Mô hình sẽ trả lời tin nhắn này tiếp theo.",
     announceSteerFailed:
-      "Lời nhắc này không thể điều hướng phản hồi. Hãy kiểm tra hàng đợi và thử lại.",
+      "Không thể gửi trực tiếp tin nhắn này. Kiểm tra hàng đợi rồi thử lại.",
     announceCopied: "Đã sao chép lời nhắc.",
     announceCopyFailed: "Không thể sao chép lời nhắc này. Hãy thử lại.",
     announceQueueingOn:
       "Các tin nhắn tiếp theo mới sẽ xếp hàng sau phản hồi hiện tại.",
     announceQueueingOff:
-      "Các tin nhắn tiếp theo mới sẽ điều hướng phản hồi hiện tại.",
+      "Tin nhắn mới giờ được gửi trực tiếp.",
     announceMoved: "Đã chuyển lời nhắc đến vị trí {position} trên {total}.",
     announceMoveFailed:
       "Hàng đợi đã thay đổi trước khi có thể chuyển lời nhắc này. Hãy thử lại.",
     announceDragReset:
       "Hàng đợi đã thay đổi. Hãy kéo lại để sắp xếp các lời nhắc còn lại.",
     editingHint: "Đang chỉnh sửa tin nhắn",
-    queueingOffHint: "Tin nhắn mới sẽ ngắt và chạy tiếp theo.",
+    queueingOffHint: "Tin nhắn mới ngắt câu trả lời và được xử lý trước.",
     queueingOnHint: "Tin nhắn mới sẽ chờ đến lượt.",
     queueingHintShared: "Hàng đợi được giữ lại.",
   },
@@ -3217,15 +3217,15 @@ export const vi = {
       permissions: {
         sectionTitle: "Quyền",
         names: {
-          ask: "Yêu cầu phê duyệt",
-          auto: "Tự phê duyệt giúp tôi",
+          ask: "Luôn hỏi",
+          auto: "Cho phép sửa tệp",
           plan: "Chỉ lập kế hoạch",
           off: "Chạy tự động",
           full: "Toàn quyền truy cập",
         },
         details: {
           ask: "Hỏi trước mỗi lệnh gọi công cụ, bao gồm mã terminal và Python, tìm kiếm web, chỉnh sửa tệp và công cụ MCP. Các công cụ do nhà cung cấp bên ngoài chạy sẽ không bị tạm dừng.",
-          auto: "Tự chạy các lệnh gọi công cụ thông thường và chỉ hỏi khi một thao tác có vẻ rủi ro, chẳng hạn đọc thông tin xác thực, nâng quyền hoặc chạy lệnh có tính phá hủy.",
+          auto: "Sửa tệp trong thư mục đang mở và tự động chạy các lệnh thông thường. Hỏi trước các thao tác rủi ro, như xóa tệp hoặc thay đổi cài đặt hệ thống.",
           plan: "Xem qua thư mục và viết kế hoạch. Không thể sửa tệp hay chạy bất cứ thứ gì làm thay đổi chúng.",
           off: "Các công cụ MCP đang bật dùng quyền của máy chủ và có thể chạy mà không cần hỏi. Python và Terminal dùng mức sandbox đã chọn. Các lệnh gọi có rủi ro đến hai công cụ này vẫn cần được phê duyệt khi hệ điều hành không có tính năng cô lập hoặc khi chọn mức sandbox Thấp.",
           full: "Chạy mọi lệnh gọi công cụ mà không hỏi và tắt sandbox mã, nên mã Python và terminal có thể đọc và thay đổi bất kỳ tệp nào mà tài khoản của bạn có quyền truy cập.",
@@ -8486,9 +8486,9 @@ export const vi = {
     removeAudio: "Xóa âm thanh",
     quotes: {
       toolbar: "Thao tác với văn bản đã chọn",
-      addToChat: "Thêm vào cuộc trò chuyện",
+      addToChat: "Trích dẫn",
       askInSideChat: "Hỏi trong trò chuyện phụ",
-      commentPlaceholder: "Thêm bình luận (không bắt buộc)…",
+      commentPlaceholder: "Trả lời nội dung này…",
       remove: "Xóa trích dẫn",
       removeAll: "Xóa tất cả",
       viewAll: "Xem tất cả",
@@ -8694,8 +8694,8 @@ export const vi = {
     triggerLabel: "Mức quyền cho lệnh gọi công cụ",
     change: "Thay đổi quyền",
     descriptions: {
-      ask: "Hỏi trước khi dùng công cụ hoặc internet",
-      auto: "Chỉ hỏi với những thao tác có vẻ rủi ro",
+      ask: "Hỏi trước mỗi lần sửa và chạy lệnh",
+      auto: "Sửa tệp được thực hiện ngay; lệnh rủi ro vẫn hỏi",
       plan: "Đọc và lập kế hoạch, không thay đổi gì",
       off: "Không bao giờ hỏi. MCP chạy ngoài sandbox",
       full: "Toàn quyền truy cập máy tính của bạn",
