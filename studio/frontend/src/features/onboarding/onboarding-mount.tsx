@@ -10,11 +10,7 @@ import { loadOnboarding, saveOnboarding } from "./api";
 import { ONBOARDING_PAGES, decideOnboarding, isAutomated } from "./lib/pages";
 import { useOnboardingStore } from "./store";
 
-const OnboardingDialog = lazy(() =>
-  import("./components/onboarding-dialog").then((m) => ({
-    default: m.OnboardingDialog,
-  })),
-);
+const Welcome = lazy(() => import("./components/welcome").then((m) => ({ default: m.Welcome })));
 
 export function OnboardingMount() {
   useRouterState({ select: (s) => s.location.pathname });
@@ -48,7 +44,7 @@ export function OnboardingMount() {
   if (!pages) return null;
   return (
     <Suspense fallback={null}>
-      <OnboardingDialog key={pages.join()} pages={pages} />
+      <Welcome key={pages.join()} pages={pages} />
     </Suspense>
   );
 }

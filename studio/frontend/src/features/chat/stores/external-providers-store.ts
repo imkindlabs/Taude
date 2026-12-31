@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { create } from "zustand";
+import type { ModelSelectorChangeMeta } from "@/features/model-picker";
 import {
   CONNECTIONS_ENABLED_KEY,
   DISABLED_EXTERNAL_PROVIDERS_KEY,
@@ -18,7 +19,8 @@ interface ExternalProvidersState {
   /** Switched off in Settings > Model providers: listed there, offered nowhere else. Every sync refills it; persisted so the rows' browser-only options outlive a reload. */
   disabledProviders: ExternalProviderConfig[];
   connectionsEnabled: boolean;
-  chatModelRequest: { checkpoint: string; newChat: string } | null;
+  /** A model another page chose for a new chat. Without `meta` it is one of a connection's. */
+  chatModelRequest: { checkpoint: string; newChat: string; meta?: ModelSelectorChangeMeta } | null;
   setChatModelRequest: (request: ExternalProvidersState["chatModelRequest"]) => void;
   setProviders: (providers: ExternalProviderConfig[]) => void;
   setDisabledProviders: (providers: ExternalProviderConfig[]) => void;

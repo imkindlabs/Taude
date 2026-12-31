@@ -2,16 +2,13 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  CHAT_TOUR,
   ONBOARDING_PAGES,
   decideOnboarding,
   greetingName,
   isAutomated,
-  stepIndex,
-  videoAvailable,
+  shortCardName,
 } from "../src/features/onboarding/lib/pages.ts";
 
 const record = (
@@ -77,30 +74,20 @@ test("greetings use the first word of the name", () => {
   assert.equal(greetingName("   "), "");
 });
 
-test("the finish tour is a registered tour route", () => {
-  const routes = readFileSync(
-    new URL("../src/features/tour/lib/tour-routes.ts", import.meta.url),
-    "utf8",
-  );
-  assert.match(routes, new RegExp(`id: "${CHAT_TOUR}"`));
-});
-
 test("page ids fit the backend's pattern", () => {
   for (const id of ONBOARDING_PAGES) assert.match(id, /^[a-z0-9-]{1,40}$/);
 });
 
-test("video follows its own verdict, on a chat-only host too", () => {
-  assert.equal(videoAvailable(true, true), true);
-  assert.equal(videoAvailable(true, false), false);
-  assert.equal(videoAvailable(true, null), false);
-  assert.equal(videoAvailable(false, null), true);
-  assert.equal(videoAvailable(false, false), false);
-});
-
-test("a step move never leaves the pages", () => {
-  assert.equal(stepIndex(3, 3), 2);
-  assert.equal(stepIndex(-1, 3), 0);
-  assert.equal(stepIndex(1, 3), 1);
+test("graphics cards go by the name on the box", () => {
+  for (const [full, short] of [
+    ["NVIDIA GeForce RTX 5060 Laptop GPU", "RTX 5060"],
+    ["AMD Radeon RX 7800 XT", "RX 7800 XT"],
+    ["AMD Radeon 780M Graphics", "Radeon 780M"],
+    ["Intel(R) Arc(TM) A770 Graphics", "Arc A770"],
+    ["GPU", "GPU"],
+  ]) {
+    assert.equal(shortCardName(full), short);
+  }
 });
 
 test("browser automation never gets the first-run modal", () => {

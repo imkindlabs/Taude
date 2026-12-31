@@ -5017,7 +5017,7 @@ export function ChatPage({
     const store = useExternalProvidersStore.getState();
     if (store.chatModelRequest !== chatModelRequest) return;
     store.setChatModelRequest(null);
-    handleCheckpointChange(chatModelRequest.checkpoint, { source: "external" });
+    handleCheckpointChange(chatModelRequest.checkpoint, chatModelRequest.meta ?? { source: "external" });
   }, [active, chatModelRequest, handleCheckpointChange, search.new, settingsHydrated]);
 
   const handleReloadActiveModel = useCallback(

@@ -43,30 +43,11 @@ export function isAutomated(nav: { webdriver?: boolean } | undefined): boolean {
   return nav?.webdriver === true;
 }
 
-export const CHAT_TOUR = "chat";
-
 export function greetingName(displayName: string): string {
   return displayName.trim().split(/\s+/)[0] ?? "";
 }
 
-/** Video is gated on its own verdict, which a CPU host can pass (experimental CPU video) while chat-only. */
-export function videoAvailable(
-  chatOnly: boolean,
-  videoSupported: boolean | null,
-): boolean {
-  return chatOnly ? videoSupported === true : videoSupported !== false;
-}
-
-export function stepIndex(target: number, total: number): number {
-  return Math.min(Math.max(target, 0), Math.max(total - 1, 0));
-}
-
-export const OUTSIDE_DISMISS_WINDOW_MS = 3000;
-
-export function outsideClickCloses(
-  armedAt: number | null,
-  now: number,
-  windowMs = OUTSIDE_DISMISS_WINDOW_MS,
-): boolean {
-  return armedAt !== null && now - armedAt <= windowMs;
+/** "NVIDIA GeForce RTX 5060 Laptop GPU" is "RTX 5060" to the one who bought it. */
+export function shortCardName(name: string): string {
+  return name.replace(/\((?:R|TM)\)|\b(?:NVIDIA|GeForce|AMD|Radeon(?= RX)|Intel|Laptop|Mobile|GPU|Graphics)\b/gi, "").replace(/\s+/g, " ").trim() || name;
 }

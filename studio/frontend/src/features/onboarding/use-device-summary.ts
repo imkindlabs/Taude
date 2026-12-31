@@ -10,7 +10,6 @@ import {
 } from "@/hooks/use-hardware-info";
 import { useEffect, useState } from "react";
 import { onboardingAccelerator } from "./lib/accelerator";
-import { videoAvailable } from "./lib/pages";
 
 export type DeviceSummary =
   | { status: "checking" }
@@ -23,9 +22,6 @@ export type DeviceSummary =
       unifiedMemory: boolean;
       appleSilicon: boolean;
       ramGb: number | null;
-      train: boolean;
-      image: boolean;
-      video: boolean;
     };
 
 async function readRamGb(): Promise<number | null> {
@@ -49,8 +45,6 @@ export function useDeviceSummary(): DeviceSummary {
   const inference = useInferenceGpuInfo();
   const unknown = usePlatformStore((s) => s.capabilitiesUnknown());
   const appleSilicon = usePlatformStore((s) => s.appleSilicon);
-  const chatOnly = usePlatformStore((s) => s.isChatOnly());
-  const trainUnavailable = usePlatformStore((s) => s.isTrainUnavailable());
   const [ramGb, setRamGb] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -89,8 +83,5 @@ export function useDeviceSummary(): DeviceSummary {
     ...onboardingAccelerator(hardware, inference, appleSilicon),
     appleSilicon,
     ramGb,
-    train: !trainUnavailable,
-    image: !chatOnly,
-    video: videoAvailable(chatOnly, hardware.videoSupported),
   };
 }
