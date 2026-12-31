@@ -205,11 +205,10 @@ export function ProfilePersonalizationPanel() {
   }, [avatarDataUrl, pendingAvatar]);
 
   const readyMade = [
-    ...FACES.map((face) => ({ url: publicAssetUrl(facePath(face)), name: t(`settings.profile.faces.${face}`), framed: true })),
+    ...FACES.map((face) => ({ url: publicAssetUrl(facePath(face)), name: t(`settings.profile.faces.${face}`) })),
     ...SLOTH_AVATARS.map((path, index) => ({
       url: publicAssetUrl(path),
       name: t("settings.profile.mascotPicture", { number: index + 1 }),
-      framed: false,
     })),
   ];
   const uploaded = shownAvatar !== null && !readyMade.some(({ url }) => url === shownAvatar) ? shownAvatar : null;
@@ -385,7 +384,7 @@ export function ProfilePersonalizationPanel() {
                     <img src={uploaded} alt="" className="size-[78%] rounded-[18%] object-cover" />
                   </button>
                 ) : null}
-                {readyMade.map(({ url, name, framed }) => (
+                {readyMade.map(({ url, name }) => (
                   <button
                     key={url}
                     type="button"
@@ -399,7 +398,7 @@ export function ProfilePersonalizationPanel() {
                       src={url}
                       alt=""
                       loading="lazy"
-                      className={framed ? "size-[78%] rounded-[18%]" : "size-[82%] object-contain"}
+                      className="size-[78%] rounded-[18%]"
                     />
                   </button>
                 ))}
