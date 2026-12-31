@@ -73,3 +73,130 @@ test("the welcome arms it, and each answer goes where it says", async () => {
   assert.match(welcome, /if \(ending\.kind === "models"\) whenReady\(\(\) => triggerShortcut\("openModelPicker"\)\);/);
   assert.match(welcome, /openConnectionSettings\(newConnectionRequest\(ending\.type\)\)/);
 });
+
+test("opening the + menu finishes the hint", async () => {
+  const source = await readSrcAsync("components/assistant-ui/thread.tsx");
+  const setter = source.slice(
+    source.indexOf("const setPlusMenuOpen"),
+    source.indexOf("const hintState"),
+  );
+  assert.ok(setter.includes("finishPlusMenuHint()"));
+});
+
+test("the hint lists only what the + menu holds, not the composer's own pills", async () => {
+  const source = await readSrcAsync(
+    "components/assistant-ui/plus-menu-hint.tsx",
+  );
+  const list = source.slice(
+    source.indexOf("const FEATURES"),
+    source.indexOf("] as const;"),
+  );
+  const labels = [...list.matchAll(/labelKey: "([^"]+)"/g)].map((m) =>
+    enText(m[1]),
+  );
+  assert.deepEqual(labels, [
+    "Add files",
+    "Chat with files",
+    "Skills",
+    "Deep research",
+    "Browser use",
+    "Computer use",
+  ]);
+  assert.match(list, /icon: \w+Icon/);
+});
+
+function fakeStore(initial: PlusMenuHintState = null) {
+  let value = initial;
+  const writes: string[] = [];
+  return {
+    writes,
+    read: () => value,
+    write: (next: "pending" | "done") => {
+      value = next;
+      writes.push(next);
+    },
+  };
+}
+
+test("once drawn, the hint is stored as done but stays up until it leaves the screen", () => {
+  const store = fakeStore();
+  const hint = createPlusMenuHintLifecycle(store);
+  hint.arm();
+  assert.equal(hint.state(), "pending");
+  hint.shown();
+  assert.equal(store.read(), "done");
+  assert.equal(hint.state(), "pending");
+  hint.finish();
+  assert.equal(hint.state(), "done");
+});
+
+test("a reload after the hint was drawn never shows it again", () => {
+  const store = fakeStore();
+  createPlusMenuHintLifecycle(store).arm();
+  createPlusMenuHintLifecycle(store).shown();
+  assert.equal(createPlusMenuHintLifecycle(store).state(), "done");
+});
+
+test("hidden for any reason, the hint does not come back in the same tab", () => {
+  const hint = createPlusMenuHintLifecycle(fakeStore("pending"));
+  hint.shown();
+  hint.finish();
+  hint.shown();
+  assert.equal(hint.state(), "done");
+});
+
+test("onboarding never re-arms a hint that was shown or dismissed", () => {
+  const store = fakeStore("done");
+  const hint = createPlusMenuHintLifecycle(store);
+  hint.arm();
+  assert.equal(hint.state(), "done");
+  assert.deepEqual(store.writes, []);
+});
+
+test("an account switch drops this tab's latch without touching the next account", () => {
+  const store = fakeStore("pending");
+  const hint = createPlusMenuHintLifecycle(store);
+  hint.shown();
+  hint.reset();
+  assert.equal(hint.state(), "done");
+  assert.deepEqual(store.writes, ["done"]);
+});
+
+test("the composer marks the hint shown and ends it when it hides", async () => {
+  const source = await readSrcAsync("components/assistant-ui/thread.tsx");
+  assert.ok(source.includes("usePlusMenuHintOnce(hintShown)"));
+});
+
+test("blocked storage reads as done even when it fails before the read", () => {
+  const blocked = () => {
+    throw new DOMException("denied", "SecurityError");
+  };
+  assert.equal(
+    readPlusMenuHintFrom(blocked, () => "k"),
+    "done",
+  );
+  assert.equal(
+    readPlusMenuHintFrom(() => ({ getItem: () => "pending" }), blocked),
+    "done",
+  );
+  assert.equal(
+    readPlusMenuHintFrom(
+      () => ({ getItem: () => "pending" }),
+      () => "k",
+    ),
+    "pending",
+  );
+});
+
+test("the hint anchors to the + button by ref, leaving its dropdown-menu-trigger slot intact", async () => {
+  const thread = await readSrcAsync("components/assistant-ui/thread.tsx");
+  assert.ok(
+    thread.includes(
+      "<PlusMenuHint open={hintShown} side={side} anchorRef={plusRef} />",
+    ),
+  );
+  assert.ok(!thread.includes("</PlusMenuHint>"));
+  const hint = await readSrcAsync("components/assistant-ui/plus-menu-hint.tsx");
+  assert.ok(hint.includes("<PopoverAnchor virtualRef="));
+  assert.ok(!hint.includes("<PopoverAnchor asChild"));
+});
