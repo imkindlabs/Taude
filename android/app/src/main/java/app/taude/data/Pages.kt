@@ -92,7 +92,7 @@ data class GitState(
     fun aside(path: String): String? = when (path) {
         in secret -> "May hold a password or a key"
         in large -> "Very large"
-        in made -> "Made by a tool"
+        in made -> "Created by a tool"
         else -> null
     }
 }

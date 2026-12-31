@@ -249,7 +249,7 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
 }
 
 val STEP_NAMES = listOf(
-    "send" to "Sending Taude from this phone", "tools" to "Git and the folder lock", "python" to "Python", "taude" to "Taude", "parts" to "The parts it is made of",
+    "send" to "Uploading Taude from this phone", "tools" to "Git and the folder lock", "python" to "Python", "taude" to "Taude", "parts" to "Components",
     "engine" to "The engine for models", "start" to "Starting",
 )
 

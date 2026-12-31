@@ -164,7 +164,7 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         // What a command left behind says more than that one ran.
         val (making, running) = tools.filter { it.name == "terminal" || it.name == "python" }.partition { it.files.isNotEmpty() || it.pictures.isNotEmpty() }
         val made = making.flatMap { part -> part.files.map { it.title } + part.pictures.map { it.title } }.distinct()
-        if (made.isNotEmpty()) add("made ${made.singleOrNull()?.ifBlank { "a file" } ?: "${made.size} files"}")
+        if (made.isNotEmpty()) add("created ${made.singleOrNull()?.ifBlank { "a file" } ?: "${made.size} files"}")
         val ran = running.size
         if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
         val changed = tools.filter { it.name == "edit_file" && it.state != "failed" && it.state != "stopped" }.mapNotNull { it.arg("path") }.distinct().size
@@ -217,7 +217,7 @@ fun stepTitle(part: Part): String {
     }
     return when (part.name) {
         "terminal" -> say("Running a command", "Ran a command", "Run a command")
-        "python" -> say("Running Python", "Ran some Python", "Run some Python")
+        "python" -> say("Running Python", "Ran Python", "Run Python")
         "edit_file" -> say("Changing $file", "Changed $file", "Change $file")
         "view_image" -> say("Looking at $file", "Looked at $file", "Look at $file")
         "web_search" -> say("Searching the web", "Searched the web", "Search the web")
@@ -225,10 +225,10 @@ fun stepTitle(part: Part): String {
         "search_knowledge_base" -> say("Looking in your documents", "Looked in your documents", "Look in your documents")
         "search_conversation" -> say("Looking back in the chat", "Looked back in the chat", "Look back in the chat")
         "read_skill" -> say("Opening a skill", "Opened a skill", "Open a skill")
-        "render_html" -> say("Making a page", "Made a page", "Make a page")
+        "render_html" -> say("Creating a page", "Created a page", "Create a page")
         "update_todos" -> say("Planning", "Planned", "Plan")
         "read_terminal" -> say("Reading the terminal", "Read the terminal", "Read the terminal")
-        "generate_image" -> say("Creating an image", "Made a picture", "Make a picture")
+        "generate_image" -> say("Creating an image", "Created an image", "Create an image")
         // One that failed changed nothing, so it is not told as done.
         "github" -> deedOf(part.args)?.let { if (part.state == "failed") it.plain else say(it.going, it.over, it.plain) } ?: say("Using GitHub", "Used GitHub", "Use GitHub")
         else -> if (part.name.startsWith("mcp__")) appName(part.name).let { say("Using $it", "Used $it", "Use $it") } else part.name.replace('_', ' ').replaceFirstChar { it.uppercase() }

@@ -172,7 +172,7 @@ fun stepDoing(tool: String): String = when (tool) {
     "search_knowledge_base" -> "Looking in your documents for"
     "search_conversation" -> "Looking back for"
     "read_skill" -> "Opening the skill"
-    "render_html" -> "Making a page"
+    "render_html" -> "Creating a page"
     "update_todos" -> "Planning"
     "read_terminal" -> "Reading the terminal"
     "generate_image" -> "Creating an image"

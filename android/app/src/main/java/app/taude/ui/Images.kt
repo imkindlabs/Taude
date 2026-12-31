@@ -777,7 +777,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                             remote?.mayAll != true -> app.stage.say("This phone isn't allowed to start models. You can change this on your computer.")
                             else -> { layer.close(); app.stage.open { StartPainter(app, it, model) } }
                         }
-                    }, detail = listOfNotNull(if (model.loaded) "Running" else if (starts) "Starting" else "Needs starting", model.quant).joinToString(" · "), chosen = model.loaded && by?.far == true, start = { Logo(makerOf(model.name), modelName(model.name)) },
+                    }, detail = listOfNotNull(if (model.loaded) "Running" else if (starts) "Starting" else "Not loaded", model.quant).joinToString(" · "), chosen = model.loaded && by?.far == true, start = { Logo(makerOf(model.name), modelName(model.name)) },
                         end = if (model.loaded && remote?.mayAll == true) ({ Tap("Stop") { app.act { remote?.stopImages(); remote?.imageModels()?.let { Painting.models = it }; Painting.asked++ } } }) else null)
                 }
             }

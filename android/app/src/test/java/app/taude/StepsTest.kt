@@ -29,8 +29,8 @@ class StepsTest {
     fun `what a command left behind is said by its name`() {
         val word = step("python").copy(files = listOf(Left("/a/trip-plan.docx", "trip-plan.docx")))
         val chart = step("python").copy(pictures = listOf(Picture("/a/orders.png", "orders.png")))
-        assertEquals("Made trip-plan.docx", stepWords(listOf(word), null).text)
-        assertEquals("Made 2 files, ran a command", stepWords(listOf(word, chart, word, step("terminal")), null).text)
+        assertEquals("Created trip-plan.docx", stepWords(listOf(word), null).text)
+        assertEquals("Created 2 files, ran a command", stepWords(listOf(word, chart, word, step("terminal")), null).text)
     }
 
     @Test

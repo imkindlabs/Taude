@@ -105,7 +105,9 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
 
             // The stream: how hot it is now, and since when it pours.
             var heat by remember { mutableFloatStateOf(if (top) 1f else 0f) }
-            var since by remember { mutableLongStateOf(0L) }
+            // Opened at the top it pours already. Only moving the knob there lets it burst out.
+            var full by remember { mutableStateOf(top) }
+            var since by remember { mutableLongStateOf(if (top) -IGNITE_MS.toLong() else 0L) }
             var now by remember { mutableLongStateOf(0L) }
             LaunchedEffect(top, calm) {
                 if (calm) {
@@ -113,7 +115,8 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                     return@LaunchedEffect
                 }
                 var last = withFrameMillis { it }
-                if (top) since = last
+                if (top) since = if (full) last - IGNITE_MS.toLong() else last
+                full = false
                 while (top || heat > 0f) {
                     val time = withFrameMillis { it }
                     if (time - last < 30) continue

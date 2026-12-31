@@ -849,12 +849,12 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
         val connected = models.filter { it.from != null && !it.near }
         Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
             // A connection can lead to a program of one's own, here or on another machine in the house.
-            if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Your own" else "On ${app.worker()}")
+            if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Local models" else "On ${app.worker()}")
             here.forEach { model ->
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
                     if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone isn't allowed to start models. You can change this on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
-                }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
+                }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Not loaded", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
             if (connected.isNotEmpty()) WindowTitle(if (phone) "With a key on ${app.worker()}" else "With an API key")
             connected.forEach { model -> Keyed(model) }

@@ -356,7 +356,7 @@ private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boole
                 val tab = app.places.value.now.tab
                 WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
             }
-            loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "${app.worker(true)} no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
+            loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "${app.worker(true)} is no longer linked to this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
             loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "${app.worker(true)} rejected this phone", troubleNow().ifBlank { "Updating Taude there often helps." }) { WideButton("Try again", { app.nudge() }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Taude shows it as soon as ${app.worker()} can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
