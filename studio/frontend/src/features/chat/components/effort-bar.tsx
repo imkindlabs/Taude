@@ -59,7 +59,8 @@ export function EffortBar({
   const span = Math.max(0, width - KNOB);
   const index = held === null ? selected : nearestStop(held, span, count);
   const left = held ?? barPosition(index, span, count);
-  const top = count > 1 && index === count - 1;
+  // Two stops are a plain on and off, with no highest level to celebrate.
+  const top = count > 2 && index === count - 1;
   const usualIndex = usual ? levels.findIndex((level) => level.value === usual) : -1;
 
   useEffect(() => {

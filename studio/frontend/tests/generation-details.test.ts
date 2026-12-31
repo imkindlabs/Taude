@@ -546,10 +546,12 @@ test("a lookup table read from disk is not counted as memory", () => {
   assert.equal(describePlacement(placement, t, "unified").memory, "22 GiB in unified memory · 11 GiB on disk (lookup table)");
 });
 
-test("the prefill label gives way once decoding started, not at 100%", () => {
+test("the prefill label gives way once decoding started or something was written, not at 100%", () => {
   const line = readSrc("components/assistant-ui/working-line.tsx");
   const status = line.slice(line.indexOf("const GeneratingStatus"), line.indexOf("/** A list folded"));
-  assert.match(status, /!labelShown \|\| percent === null \|\| decoding\)/);
+  assert.match(status, /!labelShown \|\| percent === null \|\| decoding \|\| !waits\)/);
+  // A connected server reports no decoding, so the newest part of the answer decides.
+  assert.match(line, /waits=\{doing === "wait"\}/);
 });
 
 test("a followed run (reload, second tab) shows live figures and clears them on exit", () => {

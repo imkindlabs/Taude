@@ -83,7 +83,7 @@ const HowLong: FC = () => {
 };
 
 /** What the model does, as exactly as it is known: the engine's own state, the step of its list, or a word. */
-const GeneratingStatus: FC<{ step: string | null }> = ({ step }) => {
+const GeneratingStatus: FC<{ step: string | null; waits: boolean }> = ({ step, waits }) => {
   // Keyed like DiffusionCanvas: a first turn reads "__default" until the thread persists.
   const threadKey =
     useAuiState(({ threadListItem }) => threadListItem.remoteId) ?? "__default";
@@ -114,7 +114,8 @@ const GeneratingStatus: FC<{ step: string | null }> = ({ step }) => {
   }
   const percent = prefill ? prefillPercent(prefill) : null;
   // Held at 100% until the first token: going back to Working... for that moment would flash too.
-  if (prefill === null || !labelShown || percent === null || decoding) {
+  // A connected server never says that it writes now, so what it wrote says it.
+  if (prefill === null || !labelShown || percent === null || decoding || !waits) {
     return step ? <Label slot="working-step" key={step}>{step}</Label> : <WorkingWords />;
   }
   const timeLeft = formatPrefillTimeLeft(prefill, t);
@@ -164,7 +165,10 @@ const Working: FC<{ steps: TaskItem[] | null }> = ({ steps }) => {
       {waits ? (
         <span className="min-w-0 truncate">{t("shell.navigation.chatAwaitingApproval")}</span>
       ) : (
-        <GeneratingStatus step={steps ? (taskProgress(steps).current?.step ?? null) : null} />
+        <GeneratingStatus
+          step={steps ? (taskProgress(steps).current?.step ?? null) : null}
+          waits={doing === "wait"}
+        />
       )}
       <HowLong />
       <LiveGenerationLine />

@@ -52,9 +52,11 @@ test("the stream is hottest at the knob, thins out behind it, and has poured onl
   }
 });
 
-test("only the highest stop burns, and nothing is drawn while it doesn't", () => {
+test("only the highest of three or more stops burns, and nothing is drawn while it doesn't", () => {
   const bar = readSrc("features/chat/components/effort-bar.tsx");
-  assert.match(bar, /const top = count > 1 && index === count - 1;/);
+  assert.match(bar, /const top = count > 2 && index === count - 1;/);
+  // The word beside the model follows the same rule.
+  assert.match(readSrc("features/chat/components/composer-footer.tsx"), /const top = levels\.length > 2 && at === levels\.length - 1;/);
   const stream = readSrc("features/chat/components/effort-stream.ts");
   assert.match(stream, /frame = on \|\| heat > 0 \? requestAnimationFrame\(tick\) : 0;/);
   assert.match(bar, /prefers-reduced-motion: reduce/);

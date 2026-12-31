@@ -46,8 +46,12 @@ export function EffortButton(): ReactElement | null {
   if (levels.length < 2) return null;
   const value = reasoning.isEffort ? reasoning.value : reasoning.enabled ? "on" : "off";
   const at = Math.max(0, levels.findIndex((level) => level.value === value));
-  const label = levels[at]?.label ?? value;
-  const top = at === levels.length - 1;
+  // Beside the model's name a bare "On" would not say what is on.
+  const label = switchOnly
+    ? t(reasoning.enabled ? "composerModelPicker.chip.thinking" : "thinkingLevels.off")
+    : (levels[at]?.label ?? value);
+  const title = t(switchOnly ? "composerModelPicker.chip.thinking" : "composerModelPicker.foot.effort");
+  const top = levels.length > 2 && at === levels.length - 1;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -55,7 +59,7 @@ export function EffortButton(): ReactElement | null {
         <button
           type="button"
           data-effort-button=""
-          title={t("composerModelPicker.foot.effort")}
+          title={title}
           className={cn(
             "inline-flex h-[calc(24px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center rounded-[7px] px-2 text-ui-13 transition-colors hover:bg-wash-8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent",
             open && "bg-wash-8 text-foreground",
@@ -77,7 +81,7 @@ export function EffortButton(): ReactElement | null {
         }}
       >
         <EffortBar
-          title={t("composerModelPicker.foot.effort")}
+          title={title}
           levels={levels}
           value={value}
           usual={reasoning.usual}

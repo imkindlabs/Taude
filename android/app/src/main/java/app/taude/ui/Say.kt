@@ -100,10 +100,13 @@ fun modelName(raw: String): String {
     return name.ifEmpty { "Model" }
 }
 
+private val SWITCH = listOf("off", "high")
+
 fun effortName(level: String?, levels: List<String> = emptyList()): String = when (level) {
     null, "" -> ""
-    "off", "none" -> "Off"
-    "high" -> if (levels == listOf("off", "high")) "On" else "High"
+    // A model that only switches: beside its name a bare "On" would not say what is on.
+    "off", "none" -> if (levels == SWITCH) "No thinking" else "Off"
+    "high" -> if (levels == SWITCH) "Thinking" else "High"
     "xhigh" -> "xhigh"
     else -> level.replaceFirstChar { it.uppercase() }
 }
