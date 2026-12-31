@@ -63,7 +63,7 @@ class StepsTest {
     @Test
     fun `thinking is only told when nothing else was tried`() {
         val thought = Part(t = Part.THINK, x = "hm")
-        assertEquals("Thought about it", stepWords(listOf(thought), null).text)
+        assertEquals("Thought briefly", stepWords(listOf(thought), null).text)
         assertEquals("", stepWords(listOf(thought, step("terminal", "denied")), null).text)
     }
 }

@@ -172,9 +172,9 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         val searched = tools.count { it.name == "web_search" }
         if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
         val seen = tools.count { it.name == "view_image" && it.state != "failed" }
-        if (seen > 0) add("looked at ${some(seen, "a picture", "pictures")}")
+        if (seen > 0) add("looked at ${some(seen, "an image", "images")}")
         val looked = tools.count { it.name in setOf("search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
-        if (looked > 0) add("looked up ${some(looked, "one thing", "things")}")
+        if (looked > 0) add("looked up ${some(looked, "a source", "sources")}")
         tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, uses) -> add("used $name${if (uses.size > 1) " ${uses.size} times" else ""}") }
         val hub = tools.filter { it.name == "github" && it.state != "failed" && it.state != "stopped" }
         if (hub.isNotEmpty()) add(hub.singleOrNull()?.let { deedOf(it.args) }?.over?.replaceFirstChar { it.lowercase() } ?: "used GitHub${if (hub.size > 1) " ${hub.size} times" else ""}")
@@ -182,7 +182,7 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         if (rest > 0) add("took ${some(rest, "one more step", "more steps")}")
         if (all.any { it.state == "skipped" }) add("skipped ${stepNoun(all, "skipped")}")
         if (tools.any { it.name == "edit_file" && it.state == "stopped" }) add("stopped a change")
-        if (isEmpty() && all.isEmpty() && parts.any { it.t == Part.THINK }) add(if (thought != null && thought >= 1) "thought for ${lasted((thought * 1000).toLong())}" else "thought about it")
+        if (isEmpty() && all.isEmpty() && parts.any { it.t == Part.THINK }) add(if (thought != null && thought >= 1) "thought for ${lasted((thought * 1000).toLong())}" else "thought briefly")
     }
     return StepWords(said.joinToString(", ").replaceFirstChar { it.uppercase() }, tools.count { it.state == "failed" }, all.count { it.state == "denied" })
 }

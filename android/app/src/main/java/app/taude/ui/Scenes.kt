@@ -135,7 +135,7 @@ fun NeedsComputer(app: Hub, tab: String) {
             "Connect a computer", connect, "Use a cloud machine" to { app.stage.open { CloudSheet(app, it) } },
         ) { CodeScene() }
         Tabs.IMAGES -> Explained(
-            "Say what you want to see", "Create images privately with a model on your computer, or use a provider with an API key.",
+            "Create an image", "Create images privately with a model on your computer, or use a provider with an API key.",
             "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },
         ) { PictureScene() }
         Tabs.TASKS -> Explained("Scheduled tasks", "Run tasks daily, weekly or once at a set time. Your computer does the work and this phone shows the result.", "Connect a computer", connect) { DayScene() }

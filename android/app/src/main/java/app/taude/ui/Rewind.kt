@@ -109,7 +109,7 @@ private fun RewindSheet(layer: Layer, since: LookedBack, onPick: (kept: Boolean)
         }
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             Line("Undo the file changes", detail = "Restores their state from before this message", icon = Icons.Rewind, value = "", onClick = { pick(kept = false) })
-            Line("Keep the file changes", detail = "Rewinds the chat only and tells the model", icon = Icons.Files, value = "", onClick = { pick(kept = true) })
+            Line("Keep the file changes", detail = "Rewinds the chat only and informs the model", icon = Icons.Files, value = "", onClick = { pick(kept = true) })
         }
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(SmallBox).toggleable(always, role = Role.Checkbox) { always = it }

@@ -146,7 +146,7 @@ class Shell private constructor(private val session: Session, val spot: Spot) {
         val into = "mkdir -p \"\$(dirname ${quoted(target)})\" && cat ${if (from > 0) ">>" else ">"} ${quoted(part)}"
         val ran = run("exec sh -c " + quoted("$into && [ \"\$(wc -c < ${quoted(part)})\" -eq $size ] && mv ${quoted(part)} ${quoted(target)}"), { to ->
             var sent = data.skip(from)
-            if (sent != from) throw IOException("The file is not whole.")
+            if (sent != from) throw IOException("The file is incomplete.")
             val buffer = ByteArray(32 * 1024)
             while (true) {
                 val read = data.read(buffer)

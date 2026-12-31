@@ -457,7 +457,7 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
         ) {
             if (away) Box(Modifier.padding(bottom = 20.dp)) { AwayNote(app) }
             SceneWith(
-                { PictureScene() }, "Say what you want to see",
+                { PictureScene() }, "Create an image",
                 when {
                     by == null -> if (Painting.models?.isEmpty() == true) (if (app.remote.value?.way != null) "Created by a provider with your API key. Images are stored on this phone." else "Your computer has no image model yet. Download one there or use an API key.") else "Choose a model on ${app.worker()} or a provider with an API key."
                     by.far -> "${app.worker(true)} creates the image privately."
@@ -638,7 +638,7 @@ fun ImageBox(app: Hub) {
         Painting.count = 1
         Painting.style = null
     }
-    val hint = if (!may) "View-only access" else if (from != null) "What should change?" else "Describe a picture"
+    val hint = if (!may) "View-only access" else if (from != null) "What should change?" else "Describe an image"
     Column {
         AnimatedVisibility(wide && may && by != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
@@ -664,7 +664,7 @@ fun ImageBox(app: Hub) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 decorator = TextFieldDecorator { inner -> Box { if (text.text.isEmpty()) Words(hint, color = colors.soft, lines = 1); inner() } },
             )
-            IconButton(Icons.Plus, "Start from a picture", { app.stage.open { FromWindow(app, it, box) } }, fill = colors.raised, enabled = may, iconSize = 22.dp)
+            IconButton(Icons.Plus, "Use a reference image", { app.stage.open { FromWindow(app, it, box) } }, fill = colors.raised, enabled = may, iconSize = 22.dp)
             Row(
                 Modifier.height(40.dp).clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Choose a model") { focusing.clearFocus(); app.stage.open { PainterWindow(app, it, box) } }.padding(horizontal = 6.dp + 7.dp * grown),
                 verticalAlignment = Alignment.CenterVertically,
@@ -740,8 +740,8 @@ private fun FromWindow(app: Hub, layer: Layer, box: Anchor) {
         layer.close()
         if (uri != null) app.act { take(app.takePicture(uri)) }
     }
-    Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Start from a picture") {
-        WindowTitle("Start from a picture")
+    Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Use a reference image") {
+        WindowTitle("Use a reference image")
         WindowRow("Camera", camera, Icons.Camera)
         WindowRow("Photos", { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Icons.Images)
     }

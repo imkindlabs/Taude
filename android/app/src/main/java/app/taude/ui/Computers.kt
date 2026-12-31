@@ -175,7 +175,7 @@ fun ComputerPage(app: Hub) {
                     val context = (running?.context ?: own?.context?.takeIf { reach == Reach.HERE && own.state == "on" })?.takeIf { load == null }
                     val detail = when {
                         load != null -> "This can take a minute"
-                        context != null -> "Holds ${thousands(context)} tokens of a chat"
+                        context != null -> "${thousands(context)} tokens context"
                         running?.id != null -> "Ready"
                         reach != Reach.HERE -> null
                         own != null -> if (own.state == "starting") "This can take a minute" else "Ready"
@@ -197,18 +197,18 @@ fun ComputerPage(app: Hub) {
             sites.forEach { SiteRow(app, it, home) }
         }
         machine?.takeIf { reach == Reach.HERE || reach == Reach.LOOKING }?.let { now ->
-            Group(Modifier.dim(fresh, 0.5f), title = "How it is doing") {
+            Group(Modifier.dim(fresh, 0.5f), title = "Status") {
                 now.cards.forEach { card ->
                     Gauge(card.name.removePrefix("NVIDIA "), card.used ?: 0.0, card.total, listOfNotNull(card.busy?.let { "${it.roundToInt()} % busy" }, card.heat?.let { "${it.roundToInt()} °C" }).joinToString(" · ").ifBlank { null })
                 }
-                Gauge("Memory", now.memory.used, now.memory.total, now.app?.let { "Taude itself takes %.1f GB".format(it) })
+                Gauge("Memory", now.memory.used, now.memory.total, now.app?.let { "Taude uses %.1f GB".format(it) })
                 now.disk?.let { Gauge("Disk", it.total - it.free, it.total, "%.0f GB free".format(it.free)) }
             }
         }
         // What ran there when it was last seen says nothing about now.
         val known = Modifier.dim(reach == Reach.HERE, 0.5f)
         val here = models.models.filter { it.from == null }
-        if (here.isNotEmpty()) Group(known, title = "Models on it", note = if (source.mayAll) null else "This phone isn't allowed to start models. You can change this on the computer in Settings > Linked devices.") {
+        if (here.isNotEmpty()) Group(known, title = "Models", note = if (source.mayAll) null else "This phone isn't allowed to start models. You can change this on the computer in Settings > Linked devices.") {
             here.forEach { model ->
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,

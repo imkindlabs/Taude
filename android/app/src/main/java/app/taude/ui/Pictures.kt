@@ -117,7 +117,7 @@ object Seen {
     suspend fun bytes(app: Hub, src: String): ByteArray = withContext(Dispatchers.IO) {
         if (Here.has(src)) return@withContext app.here.picture(src)
         if (Album.has(src)) return@withContext app.album.read(src)
-        val remote = app.remote.value ?: throw java.io.IOException("This picture is on your computer.")
+        val remote = app.remote.value ?: throw java.io.IOException("This image is on your computer.")
         val name = MessageDigest.getInstance("SHA-256").digest("${remote.id}$src".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
         // Of a private chat nothing is kept, not even for a moment.
         if ("/threads/${Place.PRIVATE}-" in src) return@withContext remote.picture(src)

@@ -145,7 +145,7 @@ object Whens {
         "no_model" -> "No model was running. Choose one below to start it for this task."
         "model_not_loaded" -> "Its model wasn't running. Start it there, or run the task from here."
         "model_load_failed" -> "Its model didn't start."
-        "model_busy" -> "The model was busy with something else the whole time."
+        "model_busy" -> "The model was busy the whole time."
         "connection_unavailable" -> "The model's provider couldn't be reached, or its API key is no longer valid."
         "timeout" -> "The model took too long to answer."
         "time_limit" -> "The task exceeded its time limit."

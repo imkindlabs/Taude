@@ -446,7 +446,7 @@ private fun GiveSheet(app: Hub, layer: Layer, source: Remote, access: Access) {
             items(some, { it.id }) { one ->
                 val on = one.id in chosen
                 val name = modelName(one.name.ifBlank { one.id })
-                WindowRow(name, { if (on) chosen.remove(one.id) else chosen.add(one.id) }, chosen = on, enabled = !busy, detail = one.context?.let { "Holds ${count(it)} tokens" }, start = { Logo(makerOf(one.id), name) })
+                WindowRow(name, { if (on) chosen.remove(one.id) else chosen.add(one.id) }, chosen = on, enabled = !busy, detail = one.context?.let { "${count(it)} context" }, start = { Logo(makerOf(one.id), name) })
             }
             if (some.isEmpty()) item { Words("No results.", Modifier.padding(20.dp), Type.small, look.soft) }
         }

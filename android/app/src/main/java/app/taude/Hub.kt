@@ -434,7 +434,7 @@ class Hub(val app: Application) {
                 }
             }
         }
-        if (!out) withContext(Dispatchers.Main) { stage.say("${remote.computer.value.name} didn't answer. This phone's key is still on it.") }
+        if (!out) withContext(Dispatchers.Main) { stage.say("${remote.computer.value.name} isn't responding. This phone's key is still on it.") }
     }
 
     val nearby by lazy { Nearby(app) }

@@ -785,7 +785,7 @@ fun KeyedSheet(app: Hub, layer: Layer, place: Place, only: String? = null) {
                 items(models, { it.id }, { "model" }) { model ->
                     WindowRow(
                         modelName(model.name), { take(model) }, chosen = model.id == chosen, start = { Logo(makerOf(model), modelName(model.name)) },
-                        detail = listOfNotNull(model.context?.let { "Holds ${count(it)} tokens" }, "sees pictures".takeIf { model.sees }, "can think".takeIf { model.efforts.isNotEmpty() }).joinToString(" · ").ifEmpty { null },
+                        detail = listOfNotNull(model.context?.let { "${count(it)} context" }, "sees pictures".takeIf { model.sees }, "can think".takeIf { model.efforts.isNotEmpty() }).joinToString(" · ").ifEmpty { null },
                     )
                 }
             }
