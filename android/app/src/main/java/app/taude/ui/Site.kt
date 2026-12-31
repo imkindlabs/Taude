@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -249,7 +250,7 @@ private fun SitePage(app: Hub, layer: Layer, remote: Remote, chat: Place?, first
     Column(
         Modifier.fillMaxSize().graphicsLayer { translationY = (1f - shown.value) * size.height * 0.12f; alpha = (shown.value * 1.5f).coerceIn(0f, 1f) }
             .background(look.ground).pointerInput(Unit) { detectTapGestures { } }.semantics { paneTitle = "Website" }
-            .windowInsetsPadding(WindowInsets.statusBars),
+            .windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Horizontal)),
     ) {
         SiteHeader(app, layer, site, web, page, known.orEmpty(), onOpen = { page = it }, onAgain = ::again)
         Box(Modifier.weight(1f).fillMaxWidth().clip((if (site.wide) 8.dp else 28.dp).let { RoundedCornerShape(topStart = it, topEnd = it) }).background(look.page)) {

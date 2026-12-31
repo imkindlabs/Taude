@@ -456,22 +456,21 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
             if (away) Box(Modifier.padding(bottom = 20.dp)) { AwayNote(app) }
-            PictureScene()
-            Words("Say what you want to see", Modifier.padding(top = 26.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-            Words(
+            SceneWith(
+                { PictureScene() }, "Say what you want to see",
                 when {
                     by == null -> if (Painting.models?.isEmpty() == true) (if (app.remote.value?.way != null) "A company paints it, with your API key. The pictures are kept on this phone." else "Your computer has no image model yet. Download one in Taude there, or use an API key.") else "Choose who paints it: a model on ${app.worker()}, or a company with an API key."
                     by.far -> "${app.worker(true)} paints it, and nobody else sees it."
                     else -> "${by.access?.name} paints it. The pictures are kept on this phone."
                 },
-                Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center,
-            )
-            if (by == null) {
-                WideButton("Choose a model", { app.stage.open { PainterWindow(app, it, at) } }, Modifier.padding(top = 22.dp).anchor(at), Look3.MAIN)
-                // Without anything on the computer the key is the quick way, and nobody should have to look for it.
-                WideButton("Use an API key", { app.stage.open { AddKeySheet(app, it, pictures = true) } }, Modifier.padding(top = 8.dp))
+            ) {
+                if (by == null) {
+                    WideButton("Choose a model", { app.stage.open { PainterWindow(app, it, at) } }, Modifier.padding(top = 22.dp).anchor(at), Look3.MAIN)
+                    // Without anything on the computer the key is the quick way, and nobody should have to look for it.
+                    WideButton("Use an API key", { app.stage.open { AddKeySheet(app, it, pictures = true) } }, Modifier.padding(top = 8.dp))
+                }
             }
-            else Column(Modifier.padding(top = 22.dp).widthIn(max = 420.dp).fillMaxWidth().clip(Box14), Arrangement.spacedBy(2.dp)) {
+            if (by != null) Column(Modifier.padding(top = 22.dp).widthIn(max = 420.dp).fillMaxWidth().clip(Box14), Arrangement.spacedBy(2.dp)) {
                 IDEAS.forEach { idea -> Line(idea, value = "", onClick = { app.draft(Tabs.IMAGES) { it.copy(text = idea) }; frame.write() }) }
             }
         }

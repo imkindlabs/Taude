@@ -91,6 +91,27 @@ fun Explained(title: String, note: String, button: String, onClick: () -> Unit, 
     if (other != null) WideButton(other.first, other.second, Modifier.padding(top = 8.dp))
 }
 
+/** The words of an empty page under its [scene], or beside it on a phone held sideways, where the height is missing. */
+@Composable
+fun SceneWith(scene: @Composable () -> Unit, title: String, note: String, foot: @Composable () -> Unit) {
+    val rail = hasRail
+    val words: @Composable (Modifier) -> Unit = { modifier ->
+        val align = if (rail) TextAlign.Start else TextAlign.Center
+        Column(modifier, horizontalAlignment = if (rail) Alignment.Start else Alignment.CenterHorizontally) {
+            Words(title, Modifier.semantics { heading() }, Type.head, align = align)
+            Words(note, Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = align)
+            foot()
+        }
+    }
+    if (rail) Row(Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(28.dp), Alignment.CenterVertically) {
+        Box(Modifier.weight(1f), Alignment.Center) { scene() }
+        words(Modifier.weight(1f))
+    } else {
+        scene()
+        words(Modifier.padding(top = 26.dp))
+    }
+}
+
 @Composable
 fun Explained(title: String, note: String, scene: @Composable () -> Unit, foot: @Composable () -> Unit) {
     val under = with(LocalDensity.current) { LocalFrame.current.covered.toDp() }
@@ -99,10 +120,7 @@ fun Explained(title: String, note: String, scene: @Composable () -> Unit, foot: 
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(start = 28.dp, end = 28.dp, top = 20.dp, bottom = under + 20.dp),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
-            scene()
-            Words(title, Modifier.padding(top = 26.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-            Words(note, Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
-            foot()
+            SceneWith(scene, title, note, foot)
         }
     }
 }

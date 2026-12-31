@@ -53,6 +53,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,12 +63,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -119,6 +124,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -294,7 +300,8 @@ fun TaudeScreen(app: Hub) {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(look.ground)) {
         val wide = maxWidth >= 720.dp
-        val menuWidth = if (wide) 340.dp else minOf(340.dp, maxWidth - 48.dp)
+        val camera = with(LocalDensity.current) { besides(WindowInsetsSides.Left).getLeft(this, LayoutDirection.Ltr).toDp() }
+        val menuWidth = (if (wide) 340.dp else minOf(340.dp, maxWidth - 48.dp)) + camera
         val menuPx = with(LocalDensity.current) { menuWidth.toPx() }
         // Asked for only once when it begins and once when it is over. Where the menu is in between is a matter of drawing.
         val inSight by remember { derivedStateOf { frame.menu.at.value > 0f } }
@@ -341,13 +348,15 @@ fun TaudeScreen(app: Hub) {
             val density = LocalDensity.current
             val typing = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
             val head = animateFloatAsState(if (isFlat && typing) 0f else 1f, spring(1f, 700f), label = "head")
-            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+            val rail = hasRail
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Left)).padding(start = if (rail) RAIL else 0.dp)) {
                 Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head) }
                 val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
                 val headed by remember { derivedStateOf { head.value > 0f } }
                 if (headed) Box(Modifier.graphicsLayer { alpha = head.value; translationY = (head.value - 1f) * size.height }) { Header(app, places, tabs, home, large, onMenu = toggle) }
                 Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
             }
+            if (rail) Rail(app, tabs, places.now)
             if (inSight) Box(
                 Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.55f * frame.menu.at.value) }
                     .pointerInput(Unit) { detectTapGestures { shut() } }
@@ -454,7 +463,7 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
             Box { if (source != null) PullScene(pull, source.computer.collectAsStateWithLifecycle().value.name) }
             // A page with too little on it to scroll can still be pulled.
             val moves = if (name != null) Modifier.nestedScroll(shrinking(title, tall, pull, source)).scrollable(rememberScrollableState { 0f }, Orientation.Vertical) else Modifier
-            Box(moves.clip(PAGE).background(look.page), propagateMinConstraints = true) { PageBody(app, place, home) }
+            Box(moves.clip(PAGE).background(look.page).windowInsetsPadding(besides(WindowInsetsSides.Right)), propagateMinConstraints = true) { PageBody(app, place, home) }
             last?.let { LargeName(it, title, there, chosen, header, tall, inHeader = nameGoesUp(app, place)) }
         },
         Modifier.fillMaxSize().background(look.ground),
@@ -652,7 +661,7 @@ private fun Header(app: Hub, places: Places, tabs: List<String>, home: Home, lar
         again = null
     }
     if (chosenChats.isNotEmpty()) return@Box ChoosingHeader(app, home)
-    Row(Modifier.fillMaxSize().anchor(here).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxSize().anchor(here).windowInsetsPadding(besides(WindowInsetsSides.Right)).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         // A main page has the menu, and what is opened out of one has the way back. A chat has both:
         // the menu is where the other chats are, as the list is for a session.
         val inside = places.now.kind != Place.START || places.now.tab !in tabs
@@ -870,9 +879,10 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
     val ime = WindowInsets.ime.getBottom(density)
     val typing = ime > nav
     val flat = isFlat
+    val rail = hasRail
     val call = Call.now?.takeIf { it.place.sameAs(place) }
     val light = callLight(call)
-    val barWanted = place.kind != Place.SETTINGS && call == null && !typing && !(frame.reading && place.kind == Place.CHAT) &&
+    val barWanted = !rail && place.kind != Place.SETTINGS && call == null && !typing && !(frame.reading && place.kind == Place.CHAT) &&
         // Held sideways a phone has little height, and all of it is for reading.
         !((settings.roomyChats || flat) && place.kind == Place.CHAT)
     val bar = animateFloatAsState(if (barWanted) 1f else 0f, spring(1f, 700f), label = "bar")
@@ -887,43 +897,60 @@ private fun Bottom(app: Hub, place: Place, tabs: List<String>, home: Home, modif
                 if (light > 0.005f) drawRect(Brush.verticalGradient(0f to glow.copy(alpha = 0f), 0.45f to glow.copy(alpha = 0.22f * light), 1f to glow.copy(alpha = 0.75f * light)))
                 drawContent()
             }
-            .padding(bottom = with(density) { maxOf(nav, ime).toDp() }),
+            .windowInsetsPadding(besides(WindowInsetsSides.Right)).padding(bottom = with(density) { maxOf(nav, ime).toDp() }),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(24.dp))
         val chats = place.kind == Place.CHAT || (place.kind == Place.START && (place.tab == Tabs.CHAT || place.tab == Tabs.CODE)) || place.kind == Place.PROJECT
         val images = place.kind == Place.START && place.tab == Tabs.IMAGES && paints(app)
         val box = if (place.kind == Place.START && place.tab == Tabs.CHAT) chats && !nothingYet() else chats && sourceNow(place) != null
-        if (flat) {
-            // Held sideways there is width to spare and no height: the tabs stand beside the box.
-            Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), Arrangement.Center, Alignment.Bottom) {
-                val room = 68.dp * tabs.size
-                if (barThere) TabBar(app, tabs, place, Modifier.padding(bottom = 5.dp).width(room * bar.value).graphicsLayer { alpha = bar.value })
-                if (box || images) Column(Modifier.padding(start = 12.dp * bar.value).weight(1f, fill = false).widthIn(max = 720.dp)) {
-                    NeedsYou(app, place, home)
-                    if (box) ChatBox(app, place, home) else ImageBox(app)
-                }
-            }
-        } else Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 12.dp)) {
+        Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 12.dp)) {
             NeedsYou(app, place, home)
             when {
                 box -> ChatBox(app, place, home)
                 images -> ImageBox(app)
             }
         }
-        if (!flat) Box(
+        Box(
             Modifier.fillMaxWidth().layout { item, room ->
                 val row = item.measure(room.copy(minHeight = 0))
                 layout(row.width, (10.dp.toPx() + 56.dp.toPx() * bar.value).roundToInt()) {
                     row.placeWithLayer(0, 0) { alpha = bar.value; translationY = (1f - bar.value) * 24.dp.toPx() }
                 }
             },
-        ) { if (barThere) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).padding(start = 28.dp, end = 28.dp, top = 14.dp)) }
+        ) { if (barThere) TabBar(app, tabs, place, Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).padding(start = 28.dp, end = 28.dp, top = 14.dp).fillMaxWidth().height(46.dp)) }
     }
 }
 
 /** A phone held sideways: wide, and hardly any height. */
 val isFlat: Boolean @Composable get() = LocalConfiguration.current.screenHeightDp < 480
+
+/** Then the tabs stand on the left, where there is room to spare. Half a screen that is as narrow as it is low has none. */
+val hasRail: Boolean @Composable get() = isFlat && LocalConfiguration.current.screenWidthDp >= 560
+
+private val RAIL = 76.dp
+
+/** What the camera or the phone's own buttons take away on one side when it is held sideways. */
+@Composable
+fun besides(side: WindowInsetsSides) = WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(side)
+
+/** The left edge of a phone held sideways: something new on top, the tabs, and the settings under them. */
+@Composable
+private fun Rail(app: Hub, tabs: List<String>, place: Place) = Column(
+    Modifier.windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Left)).windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+        .width(RAIL).fillMaxHeight().padding(bottom = 10.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    val frame = LocalFrame.current
+    val code = place.tab == Tabs.CODE
+    val fresh = Place(if (code) Tabs.CODE else Tabs.CHAT)
+    Box(Modifier.height(headerHeight()), Alignment.Center) {
+        IconButton(Icons.NewChat, if (code) "New session" else "New chat", { if (place.sameAs(fresh)) frame.write() else app.go(fresh) }, color = look.inkOnInk, fill = look.ink, size = KEY, wide = 56.dp, iconSize = 21.dp, shape = Box14)
+    }
+    Box(Modifier.weight(1f).padding(vertical = 4.dp)) { TabBar(app, tabs, place, Modifier.width(56.dp).height(52.dp * tabs.size), down = true) }
+    val set = place.kind == Place.SETTINGS
+    IconButton(Icons.Settings, "Settings", { if (!set) app.go(Place(place.tab, Place.SETTINGS)) }, color = if (set) look.ink else look.soft, fill = if (set) look.raised else Color.Transparent, size = KEY, wide = 56.dp, iconSize = 23.dp, shape = Box14)
+}
 
 /** One quiet line when something waits for the person, the same on every tab. */
 @Composable
@@ -954,18 +981,21 @@ private fun NeedsYou(app: Hub, place: Place, home: Home) {
 }
 
 /**
- * The bar at the bottom. A finger can slide along it: the box follows, the name lifts above it, and the
- * tab under the finger opens on letting go. Lifting far above the bar changes nothing.
+ * The bar at the bottom, or [down] the left edge. A finger can slide along it: the box follows, the name comes
+ * out beside it, and the tab under the finger opens on letting go. Moving far off the bar changes nothing.
  */
 @Composable
-private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth().height(46.dp)) {
+private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifier, down: Boolean = false) = BoxWithConstraints(modifier) {
     val feel = touch
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val frame = LocalFrame.current
-    val slot = constraints.maxWidth.toFloat() / tabs.size
+    val slot = (if (down) constraints.maxHeight else constraints.maxWidth).toFloat() / tabs.size
+    val across = if (down) maxWidth else maxHeight
+    val long = with(density) { minOf(slot.toDp(), if (down) 46.dp else 68.dp) }
+    fun along(by: Float) = if (down) IntOffset(0, by.roundToInt()) else IntOffset(by.roundToInt(), 0)
     // A page that is not in the bar lights nothing up in it.
-    val there = place.tab in tabs
+    val there = place.tab in tabs && place.kind != Place.SETTINGS
     val chosen = tabs.indexOf(place.tab).coerceAtLeast(0)
     val box = remember { Animatable(chosen.toFloat()) }
     var held by remember { mutableStateOf(false) }
@@ -979,38 +1009,39 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
         if (tab == place.tab && place.kind == Place.START) frame.write() else app.openTab(tab)
     }
     Box(
-        Modifier.offset { IntOffset((box.value * slot + (slot - 68.dp.toPx()) / 2).roundToInt(), 0) }
-            .graphicsLayer { alpha = lit.value }.size(68.dp, 46.dp).clip(Box14).background(look.raised),
+        Modifier.offset { along(box.value * slot + (slot - long.toPx()) / 2) }
+            .graphicsLayer { alpha = lit.value }.size(if (down) across else long, if (down) long else across).clip(Box14).background(look.raised),
     )
-    Row(
+    Box(
         Modifier.fillMaxSize().pointerInput(tabs, slot) {
             awaitEachGesture {
-                val down = awaitFirstDown()
-                down.consume()
-                var x = down.position.x
-                var y = down.position.y
+                val first = awaitFirstDown()
+                first.consume()
+                // How far along the bar the finger is, and how far off it.
+                fun Offset.along() = if (down) y else x
+                fun Offset.across() = if (down) x else y
+                var at = first.position
                 var sliding = false
-                var under = (x / slot).toInt().coerceIn(tabs.indices)
+                var under = (at.along() / slot).toInt().coerceIn(tabs.indices)
                 while (true) {
                     val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    x += change.positionChange().x
-                    y += change.positionChange().y
-                    if (!sliding && abs(x - down.position.x) > viewConfiguration.touchSlop) {
+                    val change = event.changes.firstOrNull { it.id == first.id } ?: break
+                    at += change.positionChange()
+                    if (!sliding && abs((at - first.position).along()) > viewConfiguration.touchSlop) {
                         sliding = true
                         held = true
                     }
                     change.consume()
-                    val now = (x / slot).toInt().coerceIn(tabs.indices)
+                    val now = (at.along() / slot).toInt().coerceIn(tabs.indices)
                     if (now != under) {
                         under = now
                         if (sliding) feel.tick()
                     }
-                    if (sliding) scope.launch { box.snapTo((x / slot - 0.5f).coerceIn(0f, tabs.lastIndex.toFloat())) }
+                    if (sliding) scope.launch { box.snapTo((at.along() / slot - 0.5f).coerceIn(0f, tabs.lastIndex.toFloat())) }
                     if (!change.pressed) break
                 }
                 held = false
-                val kept = y > -56.dp.toPx() && y < size.height + 56.dp.toPx()
+                val kept = at.across() > -56.dp.toPx() && at.across() < (if (down) size.width else size.height) + 56.dp.toPx()
                 if (kept) {
                     if (!sliding) feel.tick()
                     choose(under)
@@ -1021,7 +1052,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
         tabs.forEachIndexed { i, tab ->
             val name = tabName(tab)
             Box(
-                Modifier.weight(1f).fillMaxHeight().semantics {
+                Modifier.offset { along(i * slot) }.size(if (down) across else with(density) { slot.toDp() }, if (down) with(density) { slot.toDp() } else across).semantics {
                     role = Role.Tab
                     selected = there && i == chosen
                     contentDescription = name
@@ -1029,14 +1060,15 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                 },
                 Alignment.Center,
             ) {
-                // The sign fills as the box arrives. While a finger slides along the bar, the name stands above it.
+                // The sign fills as the box arrives. While a finger slides along the bar, the name stands beside it.
                 TabSign(tab) { (1f - abs(box.value - i)).coerceIn(0f, 1f) * lit.value }
                 if (i == near && lifted) Words(
-                    name, Modifier.graphicsLayer {
-                        translationX = (box.value - i) * slot
-                        translationY = -lift.value * with(density) { 50.dp.toPx() }
+                    name, Modifier.wrapContentWidth(if (down) Alignment.Start else Alignment.CenterHorizontally, unbounded = true).graphicsLayer {
+                        val gone = (box.value - i) * slot
+                        translationX = if (down) lift.value * (across + 6.dp).toPx() else gone
+                        translationY = if (down) gone else -lift.value * 50.dp.toPx()
                         alpha = lift.value.coerceIn(0f, 1f)
-                    }, Type.tab,
+                    }.then(if (down) Modifier.boxed(look.window, look.line, SmallBox).padding(horizontal = 12.dp, vertical = 8.dp) else Modifier), Type.tab, lines = 1,
                 )
             }
         }
