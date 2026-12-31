@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import app.taude.R
 import java.io.DataInputStream
 import java.io.InputStream
+import java.time.LocalTime
 import java.util.zip.Inflater
 import java.util.zip.InflaterInputStream
 import kotlin.math.floor
@@ -58,8 +59,11 @@ class MascotFrames private constructor(
 
     fun act(name: String) = acts[name] ?: acts.getValue("idle")
 
-    /** Draws one frame with [block] pixels to a block. His square stands on the edge of the box, his wings may reach out of it. */
-    fun DrawScope.draw(name: String, frame: Int, evil: Boolean, block: Float, onDark: Boolean) {
+    /** How long an act is, in frames. */
+    fun length(name: String) = act(name).good.size
+
+    /** Draws one frame with [block] pixels to a block. His square stands on the edge of the box, his wings may reach out of it. The line he hangs from is [line] blocks long. */
+    fun DrawScope.draw(name: String, frame: Int, evil: Boolean, block: Float, onDark: Boolean, line: Int = width) {
         val act = act(name)
         val parts = (if (evil) act.evil else act.good).let { it[frame.mod(it.size)] }
         val colors = if (onDark) dark else light
@@ -68,11 +72,16 @@ class MascotFrames private constructor(
         val count = parts.size / 5
         for (i in 0 until count) {
             fun part(kind: Int) = parts[kind * count + i].toInt()
-            drawRect(colors[part(0)], Offset(left + part(1) * block, top + part(2) * block), Size(part(3) * block, part(4) * block))
+            val from = if (part(0) % 16 == LINE) maxOf(part(1), (width - line) / 2) else part(1)
+            val to = if (part(0) % 16 == LINE) minOf(part(1) + part(3), (width + line) / 2) else part(1) + part(3)
+            if (to > from) drawRect(colors[part(0)], Offset(left + from * block, top + part(2) * block), Size((to - from) * block, part(4) * block))
         }
     }
 
     companion object {
+        /** The colour of the line he hangs from. */
+        private const val LINE = 9
+
         @Volatile
         private var kept: MascotFrames? = null
 
@@ -104,6 +113,9 @@ class MascotFrames private constructor(
     }
 }
 
+/** The hours in which he shows his evil side, as on the desktop. */
+fun lateNight(hour: Int = LocalTime.now().hour) = hour >= 23 || hour < 4
+
 /** Beside text he gets a box this much wider than tall, for his laptop and his wings. */
 private const val WIDE = 44f / 34f
 
@@ -116,7 +128,7 @@ fun Mascot(
     state: String,
     size: Dp,
     modifier: Modifier = Modifier,
-    evil: Boolean = false,
+    evil: Boolean = lateNight(),
     moving: Boolean = true,
     perSecond: Int = 24,
     restAfterMs: Long = Long.MAX_VALUE,

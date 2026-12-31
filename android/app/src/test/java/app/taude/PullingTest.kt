@@ -31,4 +31,11 @@ class PullingTest {
         assertEquals(0f, pull.by)
         assertEquals(0f, pull.drag(-5f, 200f) {}, 0f)
     }
+
+    @Test fun anAnswerShowsWhenACallHasReachedTheComputer() {
+        assertEquals(1_000L, Pull.shownAt(30))
+        assertEquals(1_000L, Pull.shownAt(1_000))
+        assertEquals(2_250L, Pull.shownAt(1_001))
+        for (took in 0L..9_000L step 7) assertTrue(Pull.shownAt(took) - took in 0..1_250)
+    }
 }

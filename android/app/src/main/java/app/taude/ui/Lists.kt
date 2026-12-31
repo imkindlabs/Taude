@@ -495,7 +495,7 @@ fun AwayNote(app: Hub) {
     val computer = remote?.computer?.collectAsStateWithLifecycle()?.value ?: return
     val reach = reachNow()
     if (reach == Reach.UNLINKED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {
-        Words("${computer.name} no longer knows this phone", style = Type.label, color = look.warn)
+        Words("${computer.name} is no longer linked to this phone", style = Type.label, color = look.warn)
         Words("The link was removed there. Copies on this phone remain readable.", Modifier.padding(top = 4.dp), Type.small)
         WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
     }

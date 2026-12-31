@@ -476,7 +476,8 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
         val words = parts.getOrNull(2)?.measure(room.copy(minWidth = 0, minHeight = 0))
         layout(room.maxWidth, room.maxHeight) {
             val edge = top + (tall.toPx() * there.value * (1f - title.shrunk) + pull.by).roundToInt()
-            scene.placeWithLayer(0, edge - scene.height)
+            // It hangs under the header while the page uncovers it.
+            scene.placeWithLayer(0, edge - pull.by.roundToInt())
             page.placeWithLayer(0, edge)
             words?.place(0, top)
         }
@@ -599,9 +600,9 @@ private suspend fun askAgain(app: Hub, computer: Remote): String? {
         runCatching { computer.refreshModels() }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
         null
     } catch (_: NotReached) {
-        "$name doesn't answer"
+        "$name isn't responding"
     } catch (_: NotLinked) {
-        "$name no longer knows this phone"
+        "This phone is no longer linked to $name"
     } catch (_: IOException) {
         "$name rejected this phone"
     }

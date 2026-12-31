@@ -28,7 +28,7 @@ test("both sides of the bat stay on the stage and have a colour for every block"
 });
 
 test("an act starts again where it ended", () => {
-  for (const act of ACTS.filter((one: BatAct) => one !== "flip" && one !== "nap"))
+  for (const act of ACTS.filter((one: BatAct) => !["flip", "nap", "wake", "heard", "lost"].includes(one)))
     for (const evil of [false, true]) {
       const at = (shot: number) => paint(blocks(act, shot / STAGE.fps, evil));
       const last = Math.round(lengthOf(act) * STAGE.fps) - 1;
@@ -36,6 +36,15 @@ test("an act starts again where it ended", () => {
       for (let shot = 1; shot <= last; shot++) most = Math.max(most, different(at(shot - 1), at(shot)));
       assert.ok(different(at(last), at(0)) <= most, act);
     }
+});
+
+test("woken by a pull he calls, and hears or waits from the same place", () => {
+  for (const evil of [false, true]) {
+    const at = (act: BatAct, shot: number) => paint(blocks(act, shot / STAGE.fps, evil));
+    const last = (act: BatAct) => at(act, Math.round(lengthOf(act) * STAGE.fps) - 1);
+    // A wing that moves by one step changes about this much.
+    for (const [from, to] of [["wake", "call"], ["call", "heard"], ["call", "lost"]] as const) assert.ok(different(last(from), at(to, 0)) < 170, `${from} to ${to}`);
+  }
 });
 
 test("after his nap he stands as he does when nothing is going on", () => {

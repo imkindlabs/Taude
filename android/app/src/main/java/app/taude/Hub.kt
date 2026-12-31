@@ -716,7 +716,7 @@ class Hub(val app: Application) {
             } catch (_: NotReached) {
                 change(id) { it.copy(waiting = true) }
             } catch (_: NotLinked) {
-                change(id) { it.copy(problem = "This computer no longer knows this phone. Link it again.") }
+                change(id) { it.copy(problem = "This computer is no longer linked to this phone. Link it again.") }
             } catch (no: Refused) {
                 change(id) { it.copy(problem = no.message) }
             } catch (no: IOException) {

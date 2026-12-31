@@ -14,7 +14,7 @@ class MascotTest {
 
     @Test
     fun `both sides know every act the app asks for`() {
-        for (name in listOf("idle", "work", "think", "done", "oops", "sleep", "nap", "fly", "flip")) {
+        for (name in listOf("idle", "work", "think", "done", "oops", "sleep", "nap", "fly", "flip", "wake", "call", "heard", "lost")) {
             val act = frames.act(name)
             if (name != "idle") assertTrue(name, act !== frames.act("idle"))
             assertEquals(name, act.good.size, act.evil.size)

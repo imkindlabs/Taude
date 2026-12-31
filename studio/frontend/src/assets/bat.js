@@ -809,6 +809,106 @@ const SCENES = {
   ],
 };
 
+/** Hanging by his feet, awake, wings out to the sides. The next three acts begin from here. */
+const READY = [26, 0.75, 0.62, 14];
+Object.assign(SCENES, {
+  // The phone's pull to refresh. The finger plays it: asleep, stirring, one eye, both, and his wings come out.
+  wake: [
+    2,
+    (t, e) => {
+      const p = REST(),
+        out = keys(t, [1.42, 0], [1.78, 1, "b"], [2, 1]);
+      p.way = "hang";
+      p.hide = 1;
+      p.sq = t < 0.8 ? 1.2 * wave(t, 0.8) : keys(t, [0.8, 0], [1.3, -1], [1.42, -2], [1.64, 3, "o"], [1.9, 0]);
+      p.swing = keys(t, [0.55, 0], [0.72, 5, "o"], [0.9, -4], [1.06, 2], [1.2, 0]);
+      p.eye = both("shut");
+      p.mouth = t < 0.6 && wave(t, 0.8) > 0 ? "o" : "none";
+      p.foot = [0, during(t, 0.6, 1.1) ? 3 : 0];
+      if (t > 0.92) p.eye = [e ? "mad" : "open", "shut"];
+      if (t > 1.18) p.eye = lids(t, e ? "mad" : "open", 1.26, 1.34);
+      if (t > 1.42) p.eye = both(e ? "mad" : "wide");
+      p.turn = p.lookX = keys(t, [1.05, 0], [1.2, 2, "o"], [2, 2]);
+      p.lookY = during(t, 0.92, 1.42) ? 1 : 0;
+      p.ear = both([0, keys(t, [0, 0.45], [0.92, 0.45], [1.1, 0, "b"])]);
+      p.cloak = out > 0.35 ? 0 : keys(t, [1.1, 13], [1.3, 11], [1.42, 14]);
+      if (out > 0.2) p.wing = both(held(keys(t, [1.42, -50], [1.7, READY[0] + 16, "o"], [2, READY[0]]), READY[1], clamp(out * READY[2], 0, 1), READY[3]));
+      if (t < 0.8) p.fx.push(["zz", 0, 0, t * 1.6]);
+      return p;
+    },
+  ],
+  // One call: a breath in, the shout, and he listens. The waves are drawn by whoever plays it, from 0.4 s on.
+  call: [
+    1.25,
+    (t, e) => {
+      const p = REST(),
+        loud = during(t, 0.4, 0.82);
+      p.way = "hang";
+      p.hide = 1;
+      p.turn = p.lookX = 2;
+      p.sq = keys(t, [0, 0], [0.3, 3, "o"], [0.42, -4, "i"], [0.6, -2], [0.85, -2], [1.05, 1], [1.25, 0]);
+      p.hx = keys(t, [0, 0], [0.32, -2, "o"], [0.44, 3, "i"], [0.85, 2], [1.1, 0], [1.25, 0]);
+      p.swing = keys(t, [0, 0], [0.32, -3, "o"], [0.46, 5, "i"], [0.85, 3], [1.15, 0], [1.25, 0]);
+      const shake = loud ? 7 * wave(t, 0.125) : 0;
+      p.wing = both(
+        held(
+          keys(t, [0, READY[0]], [0.3, 58, "o"], [0.44, 14, "i"], [0.85, 16], [1.15, READY[0]], [1.25, READY[0]]) + shake,
+          keys(t, [0, READY[1]], [0.3, 0.55], [0.44, 1, "i"], [0.9, 1], [1.2, READY[1]]),
+          keys(t, [0, READY[2]], [0.3, 0.7], [0.44, 0.95, "i"], [0.85, 0.95], [1.2, READY[2]]),
+          READY[3],
+          keys(t, [0.3, 0], [0.44, 10, "i"], [0.7, 0]),
+        ),
+      );
+      p.eye = both(loud ? (e ? "slit" : "tight") : during(t, 0.12, 0.4) ? "shut" : e ? "mad" : "open");
+      p.mouth = loud ? "yawn" : during(t, 0.1, 0.4) ? "o" : "none";
+      p.ear = during(t, 0.9, 1.25) ? [[0, 0], [2, 0]] : both([0, loud ? 0.35 : 0]);
+      return p;
+    },
+  ],
+  // Somebody answered: he hears it, beams and flaps upside down. Held at its end.
+  heard: [
+    1.5,
+    (t, e) => {
+      const p = REST();
+      p.way = "hang";
+      p.hide = 1;
+      p.turn = p.lookX = keys(t, [0, 2], [0.75, 2], [0.95, 0, "o"]);
+      p.sq = keys(t, [0, 0], [0.12, 3, "o"], [0.3, -3], [0.45, 3], [0.6, -3], [0.75, 2], [0.95, 0]);
+      p.swing = keys(t, [0.2, 0], [0.4, 5, "o"], [0.7, -4], [1, 2], [1.25, 0]);
+      if (t < 0.12) p.wing = both(held(mix(READY[0], 62, t / 0.12), mix(READY[1], 1, t / 0.12), READY[2] + t * 2.7, READY[3]));
+      else if (t < 1) p.wing = both(beat((t - 0.12) / 0.22, 62, 6, 0.95));
+      else p.wing = both(held(keys(t, [1, 62], [1.2, READY[0], "o"]), keys(t, [1, 1], [1.2, READY[1]]), keys(t, [1, 0.95], [1.2, READY[2]]), READY[3]));
+      p.eye = both(t < 0.12 ? (e ? "mad" : "wide") : e ? "mad" : "happy");
+      p.mouth = e ? "grin" : t < 1 ? "open" : "smile";
+      p.blush = !e;
+      p.ear = both([0, 0]);
+      return p;
+    },
+  ],
+  // Nobody did: he waits, his ears sink and he wraps himself up. Held at its end.
+  lost: [
+    1.5,
+    (t, e) => {
+      const p = REST(),
+        shut = keys(t, [0.5, 0], [0.8, 1, "i"]);
+      p.way = "hang";
+      p.hide = 1;
+      p.turn = p.lookX = keys(t, [0, 2], [0.3, 2], [0.5, 0], [1.05, 0]);
+      p.sq = keys(t, [0, 0], [0.35, 1], [0.8, -3, "i"], [1, -1], [1.3, -2]);
+      if (shut < 0.7) p.wing = both(held(mix(READY[0], -40, shut), READY[1], READY[2] * (1 - shut * 0.7), READY[3]));
+      else p.cloak = keys(t, [0.7, 14], [0.85, 9, "o"], [1.5, 9]);
+      p.eye = lids(t, t < 0.45 ? "open" : "sad", 0.4, 0.5, 1.1, 1.22);
+      p.mouth = t < 0.45 ? "none" : "pout";
+      p.ear = both([0, keys(t, [0.3, 0], [0.8, 1, "o"])]);
+      p.haloTilt = keys(t, [0.5, 0], [0.9, 2.4, "o"]);
+      if (during(t, 0.95, 1.4)) p.fx.push(["puff", 4, 24, (t - 0.95) / 0.45]);
+      return p;
+    },
+  ],
+});
+/** Played once and in order, so what follows his moves starts at rest. */
+const ONCE = new Set(["flip", "wake", "heard", "lost"]);
+
 // ---- followers. Run once through the scene and record the second time, so a loop has no seam.
 const cache = {};
 function play(scene, e) {
@@ -817,7 +917,7 @@ function play(scene, e) {
   const [len, pose] = SCENES[scene],
     n = round(len * FPS),
     out = [],
-    once = scene === "flip";
+    once = ONCE.has(scene);
   let q = null;
   const ear = [
       [0, 0],
@@ -876,7 +976,7 @@ function play(scene, e) {
 function frame(scene, t, e) {
   t = max(0, t);
   const list = play(scene, e),
-    p = list[min(list.length - 1, floor((t * FPS + 1e-6) % (scene === "flip" ? 1e9 : list.length)))],
+    p = list[min(list.length - 1, floor((t * FPS + 1e-6) % (ONCE.has(scene) ? 1e9 : list.length)))],
     side = p.side ?? e,
     C = new Picture(W, H, W / 2, FLOOR),
     c = side ? EVIL : 0;
@@ -1015,12 +1115,12 @@ export const palette = (dark) => {
 };
 
 export const STAGE = { width: W, height: H, floor: FLOOR, fps: FPS };
-/** How long an act takes, in seconds. "flip" and "nap" play once and end standing, the others start again without a seam. */
+/** How long an act takes, in seconds. "flip" and "nap" play once and end standing; "wake", "heard" and "lost" stay as they end; the others start again without a seam. */
 export const lengthOf = (act) => SCENES[act][0];
 export const ACTS = Object.keys(SCENES);
 /** Standing he is this many blocks tall, and he needs as much when he hangs. */
 export const TALL = 34;
 /** Where his square starts above the floor: some acts happen up in the air. */
-export const baseOf = (act) => ({ think: 13, sleep: 13, fly: 9 })[act] ?? 0;
+export const baseOf = (act) => ({ think: 13, sleep: 13, wake: 13, call: 13, heard: 13, lost: 13, fly: 9 })[act] ?? 0;
 /** The moment that shows best what he does, for when nothing may move. */
-export const stillOf = (act) => ({ done: 3.3, oops: 2.3, nap: 6.5 })[act] ?? 0;
+export const stillOf = (act) => ({ done: 3.3, oops: 2.3, nap: 6.5, wake: 1.9, call: 0.55, heard: 1.3, lost: 1.3 })[act] ?? 0;
