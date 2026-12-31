@@ -22,6 +22,7 @@ import {
   ImageIcon,
   Upload01Icon,
 } from "@hugeicons/core-free-icons";
+import { Bat } from "@/components/bat";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
 import { type ReactNode, useRef, useState } from "react";
@@ -29,21 +30,21 @@ import { greetingName } from "../lib/pages";
 import type { DeviceSummary } from "../use-device-summary";
 import { ConnectAccounts } from "./connect-accounts";
 import { OwnServer } from "./own-server";
-import { Mascot, Row, Tile } from "./onboarding-ui";
+import { Row, Tile } from "./onboarding-ui";
 
 const AVATARS = [
-  "bleep/idle.webp",
-  "bleep/talk.webp",
-  "bleep/rude.webp",
-  "bleep/think.webp",
-  "bleep/work.webp",
-  "bleep/search.webp",
-  "bleep/done.webp",
-  "bleep/approve.webp",
-  "bleep/munch.webp",
-  "bleep/poke.webp",
-  "bleep/yell.webp",
-  "bleep/sleep.webp",
+  "bat/hello.webp",
+  "bat/smile.webp",
+  "bat/look.webp",
+  "bat/yawn.webp",
+  "bat/peek.webp",
+  "bat/asleep.webp",
+  "bat/evil-hello.webp",
+  "bat/evil-smile.webp",
+  "bat/evil-look.webp",
+  "bat/evil-yawn.webp",
+  "bat/evil-peek.webp",
+  "bat/evil-startled.webp",
 ];
 
 function AvatarChoice({
@@ -109,10 +110,7 @@ export function WelcomeStep({ onSubmit }: { onSubmit: () => void }) {
           transition={{ type: "spring", stiffness: 380, damping: 22 }}
         >
           {avatar === null && !displayName.trim() ? (
-            <Mascot
-              src="bleep/idle.webp"
-              className="size-24"
-            />
+            <Bat className="size-[calc(102px*var(--ui-space-scale,1))]" />
           ) : (
             <UserAvatar
               name={displayName.trim() || "?"}

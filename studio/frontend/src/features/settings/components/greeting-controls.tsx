@@ -52,7 +52,7 @@ const MODE_PATCH = {
   image: { showGreetingSloth: true, greetingStyle: "image" },
   off: { showGreetingSloth: false },
 } as const;
-const SLOTH_PREVIEW = "bleep/idle.webp";
+const SLOTH_PREVIEW = "bat/hello.webp";
 const SAMPLE_TEXT = "Aa";
 
 function persistedValue(field: UploadField): unknown {
@@ -254,7 +254,7 @@ function GreetingTiles({ mode }: { mode: GreetingMode }) {
   const art: Record<GreetingMode, ReactNode> = {
     default: (
       <span className="flex items-center gap-1.5 text-sm font-medium">
-        <MascotImg src={SLOTH_PREVIEW} className="size-5" />
+        <MascotImg src={SLOTH_PREVIEW} className="size-5 rounded-sm" />
         {SAMPLE_TEXT}
       </span>
     ),

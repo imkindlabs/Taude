@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { MascotImg } from "@/components/mascot-img";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 export function StepHeader({ title, body }: { title: string; body: string }) {
@@ -17,23 +15,6 @@ export function StepHeader({ title, body }: { title: string; body: string }) {
         {body}
       </p>
     </div>
-  );
-}
-
-export function Mascot({
-  src,
-  className,
-}: { src: string; className?: string }) {
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, delay: 0.05 }}
-      className={cn("mx-auto", className)}
-    >
-      <MascotImg src={src} className="size-full object-contain" />
-    </motion.div>
   );
 }
 

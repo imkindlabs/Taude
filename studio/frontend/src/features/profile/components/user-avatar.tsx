@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { cn } from "@/lib/utils";
+import { currentAvatar } from "../sloth-avatars";
 import { avatarBgStyle, initialsFromName } from "../utils/avatar-initials";
 import {
   useUserProfileStore,
@@ -52,7 +53,7 @@ export function UserAvatar({
         )}
       >
         <img
-          src={imageUrl}
+          src={currentAvatar(imageUrl)}
           alt=""
           className={cn("size-full", resolved === "none" ? "object-contain" : "object-cover")}
         />

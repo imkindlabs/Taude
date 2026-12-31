@@ -5,7 +5,7 @@ import "@/i18n/en/surfaces";
 import { FolderSearchIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement } from "react";
-import { BleepMascot } from "@/components/bleep-mascot";
+import { Bat } from "@/components/bat";
 import { Button } from "@/components/ui/button";
 import { CloneRepository } from "@/features/github/clone-repository";
 import { useT } from "@/i18n";
@@ -35,7 +35,7 @@ export function CodeStart(): ReactElement {
       data-code-start=""
       className="mx-auto flex w-full max-w-[calc(440px*var(--ui-space-scale,1))] flex-col items-center px-4 text-center"
     >
-      <BleepMascot state="work" className="size-[calc(104px*var(--ui-space-scale,1))]" />
+      <Bat act="work" className="size-[calc(102px*var(--ui-space-scale,1))]" />
       <h1 className="mt-3 font-heading font-medium text-2xl tracking-[-0.02em]">
         {t("chatComposer.codeStart.title")}
       </h1>

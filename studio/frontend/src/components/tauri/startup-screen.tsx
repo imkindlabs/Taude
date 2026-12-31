@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { BleepMascot } from "@/components/bleep-mascot";
+import { Bat } from "@/components/bat";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { DiagnosticsCopyActions } from "@/components/tauri/diagnostics-copy-actions";
 import InstallLocation from "@/components/tauri/install-location";
@@ -53,12 +53,8 @@ const EASE_OUT_QUART: [number, number, number, number] = [0.165, 0.84, 0.44, 1];
 // ---------------------------------------------------------------------------
 function Logo() {
   return (
-    <div className="flex items-center justify-center gap-3">
-      <BleepMascot
-        state="work"
-        loop
-        className="size-[calc(84px*var(--ui-space-scale,1))]"
-      />
+    <div className="flex flex-col items-center justify-center gap-5">
+      <Bat act="fly" loop className="size-[calc(102px*var(--ui-space-scale,1))]" />
       <span
         className="text-ui-50 font-semibold leading-none tracking-[-0.02em] text-foreground"
         style={{ fontFamily: '"Space Grotesk Variable", sans-serif' }}

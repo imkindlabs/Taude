@@ -7,6 +7,7 @@ import { formatMessageDate } from "@/lib/format-message-date";
 import { messageTimestamp, replyFinishedTimestamp } from "@/lib/message-timestamp";
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
+import { currentAvatar } from "@/features/profile/sloth-avatars";
 import { useUserProfileStore } from "@/features/profile";
 import { useAui, useAuiState } from "@assistant-ui/react";
 import { createContext, useContext, type ReactNode } from "react";
@@ -266,7 +267,7 @@ export function PersonaMessageFrame({ children }: { children: ReactNode }) {
         <Portrait
           kind="persona"
           subject={persona}
-          imageUrl={persona.id ? undefined : profileAvatar}
+          imageUrl={persona.id || !profileAvatar ? undefined : currentAvatar(profileAvatar)}
           label={persona.name}
           className={portraitClass}
         />

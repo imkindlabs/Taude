@@ -42,8 +42,8 @@ import type { HolidayPhase } from "./season";
 import type { SnowGlobe } from "./snow-globe";
 
 const GLOBE_SCENE: Record<HolidayPhase, string> = {
-  christmas: publicAssetUrl("bleep/dance.webp"),
-  winter: publicAssetUrl("bleep/munch.webp"),
+  christmas: publicAssetUrl("bat/fly.webp"),
+  winter: publicAssetUrl("bat/warm.webp"),
 };
 
 type Icon = typeof GiftIcon;

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export { HolidayComposerFrost, HolidayHolly } from "./holiday-frost";
-export { buildHolidayWelcome, pickHolidaySloth } from "./holiday-greetings";
+export { buildHolidayWelcome } from "./holiday-greetings";
 export { HolidayFireside } from "./holiday-fireside";
 export { HolidayLights } from "./holiday-lights";
 export {

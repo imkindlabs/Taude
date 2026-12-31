@@ -94,7 +94,7 @@ def test_desktop_artwork_is_taudes_own() -> None:
 
     for component in ("startup-screen.tsx", "update-screen.tsx"):
         source = read(FRONTEND / "src/components/tauri" / component)
-        assert "<BleepMascot" in source
+        assert "<Bat" in source
         # Hellix is licensed to Unsloth and their stickers are their artwork.
         assert "Hellix" not in source
         assert "/sticker.png" not in source

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-import { BleepMascot } from "@/components/bleep-mascot";
+import { Bat } from "@/components/bat";
 import { isLoopbackUrl, isPrivateLanUrl } from "@/features/browser/address";
 import { useT } from "@/i18n";
 import "@/i18n/en/surfaces";
@@ -19,13 +19,13 @@ function useOutsideReader(): string | null {
   return provider.name;
 }
 
-/** The start of a temporary chat: it is off the record, and his lips are sealed. */
+/** The start of a temporary chat: the evil side sleeps, and will not remember a thing. */
 export function TemporaryChatWelcome(): ReactElement {
   const t = useT();
   const reader = useOutsideReader();
   return (
     <div className="flex flex-col items-center text-center">
-      <BleepMascot state="hush" className="size-[calc(85px*var(--ui-space-scale,1))]" />
+      <Bat act="nap" evil className="size-[calc(102px*var(--ui-space-scale,1))]" />
       <h1 className="unsloth-welcome-title relative mt-3 text-3xl tracking-[-0.02em]">
         {t("welcome.temporaryChat")}
         <span aria-hidden={true} className="censor-lift" />

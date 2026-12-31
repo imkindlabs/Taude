@@ -146,11 +146,7 @@ function mountForm(
     },
     "../login-client": client,
     "@/components/ui/button": { Button: "Button" },
-    "@/components/mascot-img": { MascotImg: "MascotImg" },
-    "@/features/holiday": {
-      useHolidayGreetings: () => null,
-      pickHolidaySloth: () => null,
-    },
+    "@/components/bat": { Bat: "Bat" },
     "@/components/ui/input": { Input: "Input" },
     "@/i18n": { useT: () => translate },
     "@/components/ui/label": { Label: "Label" },

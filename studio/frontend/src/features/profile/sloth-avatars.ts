@@ -1,24 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-// Square, low-whitespace emojis fill the round frame; publicAssetUrl for spaces and subpaths.
-export const SLOTH_AVATARS: readonly string[] = [
-  "bleep/idle.webp",
-  "bleep/talk.webp",
-  "bleep/rude.webp",
-  "bleep/think.webp",
-  "bleep/work.webp",
-  "bleep/search.webp",
-  "bleep/done.webp",
-  "bleep/dance.webp",
-  "bleep/approve.webp",
-  "bleep/munch.webp",
-  "bleep/poke.webp",
-  "bleep/yell.webp",
-  "bleep/sleep.webp",
-  "bleep/uncensor.webp",
-  "bleep/remember.webp",
-  "bleep/push.webp",
-  "bleep/fuse.webp",
-  "bleep/snip.webp",
-];
+// The bat's good and evil side, drawn by brand/make.py; publicAssetUrl for subpaths.
+const LOOKS = ["hello", "smile", "look", "yawn", "typing", "peek", "sorry", "startled", "asleep"];
+
+export const SLOTH_AVATARS: readonly string[] = ["", "evil-"].flatMap((side) =>
+  LOOKS.map((look) => `bat/${side}${look}.webp`),
+);
+
+/** People may still have chosen a picture of the mascot that was here before the bat. */
+const FORMER: Record<string, string> = {
+  work: "typing", push: "typing", think: "look", search: "look", remember: "look", sleep: "asleep", poke: "startled", munch: "yawn",
+  talk: "smile", done: "smile", dance: "smile", approve: "smile", rude: "evil-smile", yell: "evil-yawn", uncensor: "evil-hello", fuse: "evil-look", snip: "evil-peek",
+};
+
+export const currentAvatar = (url: string): string =>
+  url.replace(/(^|\/)bleep\/(\w+)\.webp$/, (_, before: string, pose: string) => `${before}bat/${FORMER[pose] ?? "hello"}.webp`);

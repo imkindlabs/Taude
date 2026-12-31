@@ -5,7 +5,8 @@ import { CodeStart } from "@/features/chat/components/code-start";
 import { TemporaryChatWelcome } from "@/features/chat/components/temporary-chat-welcome";
 import { useWorkspaceModeStore } from "@/features/chat/stores/workspace-mode-store";
 import { ComposerFooter } from "@/features/chat/components/composer-footer";
-import { BleepMascot } from "@/components/bleep-mascot";
+import type { BatAct } from "@/assets/bat";
+import { Bat } from "@/components/bat";
 import "@/i18n/en/surfaces";
 import { GitHubToolUI } from "./tool-ui-github";
 import { MemoryToolUI } from "./tool-ui-memory";
@@ -3382,54 +3383,54 @@ const ThreadComposerDock: FC<{
 const pickRandom = <T,>(arr: T[]): T =>
   arr[Math.floor(Math.random() * arr.length)];
 
-// Each greeting carries its matching sloth picture so a line always shows the
-// same mascot. Greeting varies by local time; name-bearing lines drop the
+// Each greeting carries what the bat does beside it. Late at night his evil side is up. Greeting varies by local time; name-bearing lines drop the
 // name when none is set. Text is a message key, translated at render so a
 // language switch updates the open greeting.
 type Welcome = {
   key: TranslationKey;
   name?: string;
-  sloth: string;
-  enlarge?: boolean;
+  act: BatAct;
+  evil?: boolean;
   holly?: boolean;
 };
 const DEFAULT_WELCOME: Welcome = {
   key: "welcome.onYourMind",
-  sloth: "search",
+  act: "idle",
 };
 
 function buildWelcome(hour: number, name: string): Welcome {
-  const g = (key: TranslationKey, sloth: string): Welcome => ({ key, sloth });
+  const evil = hour >= 23 || hour < 4;
+  const g = (key: TranslationKey, act: BatAct): Welcome => ({ key, act, evil });
   const named = (
     key: TranslationKey,
     namedKey: TranslationKey,
-    sloth: string,
-  ): Welcome => (name ? { key: namedKey, name, sloth } : { key, sloth });
+    act: BatAct,
+  ): Welcome => (name ? { key: namedKey, name, act, evil } : { key, act, evil });
   // Use the name on ~a third of lines (only direct salutations where it reads
   // naturally); the rest stay name-free so greetings don't feel repetitive.
   const base: Welcome[] = [
     named("welcome.goodToSeeYou", "welcome.goodToSeeYouName", "idle"),
-    g("welcome.readyWhenYouAre", "approve"),
+    g("welcome.readyWhenYouAre", "done"),
     DEFAULT_WELCOME,
-    g("welcome.howCanIHelp", "approve"),
+    g("welcome.howCanIHelp", "idle"),
   ];
   if (hour >= 4 && hour < 9) {
-    const morning = named("welcome.goodMorning", "welcome.goodMorningName", "munch");
+    const morning = named("welcome.goodMorning", "welcome.goodMorningName", "idle");
     return pickRandom([...base, morning]);
   }
   if (hour >= 17 && hour < 23) {
     const evening: Welcome[] = [
-      named("welcome.goodEvening", "welcome.goodEveningName", "poke"),
-      g("welcome.tonight", "talk"),
+      named("welcome.goodEvening", "welcome.goodEveningName", "idle"),
+      g("welcome.tonight", "done"),
     ];
     return pickRandom(Math.random() < 0.75 ? evening : base);
   }
-  if (hour >= 23 || hour < 4) {
+  if (evil) {
     return pickRandom([
-      g("welcome.nightOwl", "talk"),
-      g("welcome.lateNightIdeas", "dance"),
-      g("welcome.upLate", "done"),
-      named("welcome.nightShift", "welcome.nightShiftName", "munch"),
+      g("welcome.nightOwl", "idle"),
+      g("welcome.lateNightIdeas", "done"),
+      g("welcome.upLate", "idle"),
+      named("welcome.nightShift", "welcome.nightShiftName", "work"),
     ]);
   }
   return pickRandom(base);
@@ -3502,18 +3503,17 @@ const ThreadWelcome: FC<{
       {greeting.kind === "text" && (
         <div
           className={cn(
-            "unsloth-welcome-greeting flex flex-row items-center justify-center gap-[calc(15px*var(--ui-space-scale,1))]",
+            "unsloth-welcome-greeting flex items-center justify-center gap-[calc(15px*var(--ui-space-scale,1))]",
+            greeting.icon.kind === "sloth" && "flex-col",
             greeting.icon.kind === "none" &&
               "min-h-[calc(44px*var(--ui-space-scale,1))]",
           )}
         >
           {greeting.icon.kind === "sloth" && (
-            <BleepMascot
-              state={welcome.sloth}
-              className={cn(
-                "unsloth-welcome-sloth size-[calc(56px*var(--ui-space-scale,1))] -translate-y-[calc(4px*var(--ui-space-scale,1))]",
-                welcome.enlarge && "scale-[1.15]",
-              )}
+            <Bat
+              act={welcome.act}
+              evil={welcome.evil}
+              className="unsloth-welcome-sloth size-[calc(68px*var(--ui-space-scale,1))]"
             />
           )}
           {greeting.icon.kind === "custom" && (

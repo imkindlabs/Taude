@@ -4,7 +4,7 @@
 import { TRAINING_ENABLED } from "@/config/features";
 import { Link, createBrowserHistory, createRouter, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { MascotImg } from "@/components/mascot-img";
+import { Bat } from "@/components/bat";
 import { useT } from "@/i18n";
 import { trackPlaces } from "./places";
 import { parseSearch, stringifySearch } from "./router-search";
@@ -70,7 +70,7 @@ function DefaultNotFound() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <MascotImg src="bleep/poke.webp" className="size-24" />
+      <Bat act="oops" className="size-[calc(102px*var(--ui-space-scale,1))]" />
       <div className="flex flex-col items-center gap-1">
         <h1 className="font-heading font-semibold text-2xl tracking-tight">
           {t("shell.notFound.title")}
