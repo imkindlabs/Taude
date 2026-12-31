@@ -67,8 +67,8 @@ fun CodeStart(app: Hub, place: Place, project: Project) {
     val may = remote?.mayWrite == true
     Explained(
         if (may) "What should I work on?" else "Nothing here yet",
-        if (may) "The work happens on ${workerOf(remote)}, in ${project.name}. It goes on when you put the phone away."
-        else "What is worked on shows up here. This phone may look but not start anything. You can change that on your computer.",
+        if (may) "The work happens on ${workerOf(remote)}, in ${project.name}. It continues while your phone is locked."
+        else "Sessions appear here. This phone has view-only access. You can change this on your computer.",
         { CodeScene() },
     ) {
         // The place for them is kept while the folder is being looked at, so nothing jumps.
@@ -92,14 +92,14 @@ fun FirstProject(app: Hub) {
     val copy = { if (source != null) app.stage.open { RepositorySheet(app, it, source) }; Unit }
     // Nothing of the person's is on a rented machine, so there it begins with what they have on GitHub.
     if (source?.mayAll == true && source.way != null) Explained(
-        "Start a project", "Take one of your repositories on GitHub, or begin with an empty folder. The work happens on ${workerOf(source)}, also while this phone is off.",
+        "Start a project", "Clone one of your GitHub repositories or start with an empty folder. The work happens on ${workerOf(source)}, also while this phone is off.",
         "From GitHub", copy, "Empty project" to fresh,
     ) { CodeScene() }
     else if (source?.mayAll == true) Explained(
-        "Start a project", "Your computer makes a new folder for it and keeps its history. To work in a folder you have already, open it in Taude over there.",
+        "Start a project", "Creates a new folder with git history on your computer. To use an existing folder, open it in Taude there.",
         "New project", fresh, "From GitHub" to copy,
     ) { CodeScene() }
-    else Explained("No project yet", "Open a folder in Taude on your computer. Then you can start work in it from here.", { CodeScene() }) {}
+    else Explained("No project yet", "Open a folder in Taude on your computer to start working in it from here.", { CodeScene() }) {}
 }
 
 /** The name is all the phone says. Where the folder goes is the computer's choice. */
@@ -121,7 +121,7 @@ fun NewProjectSheet(app: Hub, layer: Layer) {
             // The box only takes a project it can see.
             withTimeoutOrNull(6_000) { source.home.first { home -> home.projects.any { it.id == made.id } } }
             app.set { it.copy(project = made.id) }
-            app.stage.say("It is in ${made.folder}")
+            app.stage.say("Created in ${made.folder}")
             layer.close()
             if (app.places.value.now == Place(Tabs.CODE)) frame.write()
         }, { problem = it }) { busy = false }
@@ -129,12 +129,12 @@ fun NewProjectSheet(app: Hub, layer: Layer) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Sheet(layer, "New project") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
-            Field(name, "Name, like Flower shop", Modifier.fillMaxWidth().focusRequester(focus), options = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), onDone = { make() }, fill = look.card)
-            Words("${app.worker(true)} makes a new, empty folder with this name.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
+            Field(name, "Name, for example Flower shop", Modifier.fillMaxWidth().focusRequester(focus), options = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), onDone = { make() }, fill = look.card)
+            Words("${app.worker(true)} creates an empty folder with this name.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
             WideButton(if (busy) "Making it" else "Make it", { make() }, Modifier.fillMaxWidth(), Look3.MAIN, name.text.isNotBlank() && !busy)
             remote?.let { source ->
-                Group(Modifier.padding(top = 6.dp)) { Line("Take one from GitHub instead", detail = "A copy of one of your repositories", icon = Icons.GitHub, enabled = !busy, onClick = { layer.close(); app.stage.open { RepositorySheet(app, it, source) } }) }
+                Group(Modifier.padding(top = 6.dp)) { Line("Clone from GitHub instead", detail = "A copy of one of your repositories", icon = Icons.GitHub, enabled = !busy, onClick = { layer.close(); app.stage.open { RepositorySheet(app, it, source) } }) }
             }
         }
         SheetEnd()

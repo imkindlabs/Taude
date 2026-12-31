@@ -46,7 +46,7 @@ fun rewind(app: Hub, place: Place, message: Message, parent: String) {
             since.files.isEmpty() || usual == "keep" -> goBack(app, source, place, message, parent, since, kept = true)
             !since.mayUndo -> {
                 goBack(app, source, place, message, parent, since, kept = true)
-                app.stage.say("The files stay as they are. This phone may not change them.")
+                app.stage.say("Files are left unchanged. This phone isn't allowed to change them.")
             }
             usual == "undo" -> goBack(app, source, place, message, parent, since, kept = false)
             else -> app.stage.open { RewindSheet(it, since) { kept -> app.act { goBack(app, source, place, message, parent, since, kept) } } }
@@ -69,7 +69,7 @@ private suspend fun goBack(app: Hub, source: Source, place: Place, message: Mess
             null
         }
     }
-    if (pictures.size < message.parts.count { it.t == Part.IMAGE }) app.stage.say("Its picture could not be brought back into the box.")
+    if (pictures.size < message.parts.count { it.t == Part.IMAGE }) app.stage.say("Its picture couldn't be restored to the message box.")
     val before = app.draft(place.id)
     val put = Draft(message.text, pictures, emptyList(), quotesOf(message))
     val along = message.parts.filter { it.t == Part.FILE }.map { it.name.ifBlank { "File" } }
@@ -82,7 +82,7 @@ fun undoRewind(app: Hub, thread: String) = app.act {
     val was = app.rewound.value[thread] ?: return@act
     val turn = was.undoTurn
     if (turn != null && app.sourceOf(thread)?.rewindFiles(thread, undoTurn = turn)?.files.isNullOrEmpty()) {
-        throw IOException("The files were changed again since then, so they stay as they are now.")
+        throw IOException("The files have been modified since and are left unchanged.")
     }
     app.rewound.update { it - thread }
     app.draft(thread) { now -> if (now == was.put) was.before else now }
@@ -98,18 +98,18 @@ private fun RewindSheet(layer: Layer, since: LookedBack, onPick: (kept: Boolean)
         onPick(kept)
     }
     Sheet(layer, "Rewind to here") {
-        Words("This message comes back into the box, and what came after it goes.", Modifier.padding(horizontal = 20.dp), Type.small, look.soft)
+        Words("Returns this message to the message box and removes everything after it.", Modifier.padding(horizontal = 20.dp), Type.small, look.soft)
         Column(Modifier.padding(20.dp, 14.dp), Arrangement.spacedBy(4.dp)) {
             Words(if (since.files.size == 1) "One file was changed since then" else "${since.files.size} files were changed since then", style = Type.label)
             Names(since.files)
             if (since.stuck.isNotEmpty()) {
-                Words("Changed outside this chat too, so they stay as they are", Modifier.padding(top = 8.dp), Type.label)
+                Words("Also changed outside this chat, left unchanged", Modifier.padding(top = 8.dp), Type.label)
                 Names(since.stuck)
             }
         }
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
-            Line("Undo the file changes", detail = "They go back to how they were then", icon = Icons.Rewind, value = "", onClick = { pick(kept = false) })
-            Line("Keep the file changes", detail = "Only the chat goes back, and the model is told", icon = Icons.Files, value = "", onClick = { pick(kept = true) })
+            Line("Undo the file changes", detail = "Restores their state from before this message", icon = Icons.Rewind, value = "", onClick = { pick(kept = false) })
+            Line("Keep the file changes", detail = "Rewinds the chat only and tells the model", icon = Icons.Files, value = "", onClick = { pick(kept = true) })
         }
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(SmallBox).toggleable(always, role = Role.Checkbox) { always = it }
@@ -117,7 +117,7 @@ private fun RewindSheet(layer: Layer, since: LookedBack, onPick: (kept: Boolean)
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ChosenBox(always)
-            Words("Don't ask me again", Modifier.padding(start = 12.dp), Type.small)
+            Words("Don't ask again", Modifier.padding(start = 12.dp), Type.small)
         }
         SheetEnd()
     }
@@ -142,7 +142,7 @@ fun RewoundLine(app: Hub, thread: String, rewound: Rewound) = Row(Modifier.fillM
     }
     Column(Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 4.dp)) {
         Words("Rewound here$files", style = Type.small, color = look.soft)
-        if (rewound.along.isNotEmpty()) Words("${rewound.along.joinToString(", ")} goes along again", style = Type.note, color = look.soft, lines = 1)
+        if (rewound.along.isNotEmpty()) Words("${rewound.along.joinToString(", ")} attached again", style = Type.note, color = look.soft, lines = 1)
     }
     Tap("Undo rewind") { undoRewind(app, thread) }
 }

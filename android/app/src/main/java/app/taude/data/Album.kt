@@ -62,7 +62,7 @@ class Album(
         val job = scope.launch {
             try {
                 val raw = paint(one.access, Wish(one.model, one.words, one.shape, one.from))
-                val (wide, tall) = withContext(Dispatchers.Default) { measure(raw) } ?: throw IOException("${one.by} answered with something that is no picture.")
+                val (wide, tall) = withContext(Dispatchers.Default) { measure(raw) } ?: throw IOException("${one.by} didn't return an image.")
                 val shot = Shot(one.id, one.words, one.name, one.by, wide, tall, System.currentTimeMillis())
                 withContext(Dispatchers.IO) {
                     folder.mkdirs()
@@ -75,7 +75,7 @@ class Album(
                 under.update { all -> all.filter { it.id != one.id } }
                 throw gone
             } catch (no: IOException) {
-                under.update { all -> all.map { if (it.id == one.id) it.copy(problem = no.message ?: "That didn't work.") else it } }
+                under.update { all -> all.map { if (it.id == one.id) it.copy(problem = no.message ?: "Something went wrong.") else it } }
             }
         }
         jobs[one.id] = job
@@ -98,7 +98,7 @@ class Album(
 
     fun read(src: String): ByteArray {
         val id = src.removePrefix(MARK)
-        if (shown.value.none { it.id == id }) throw IOException("This picture is no longer there.")
+        if (shown.value.none { it.id == id }) throw IOException("This image no longer exists.")
         return File(folder, id).readBytes()
     }
 

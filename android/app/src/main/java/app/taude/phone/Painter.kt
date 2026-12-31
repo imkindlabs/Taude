@@ -105,9 +105,9 @@ class Painter(net: OkHttpClient, private val access: Access) {
     private suspend fun fetch(address: String): ByteArray {
         val url = address.toHttpUrlOrNull()
         val own = url?.host == access.base.toHttpUrlOrNull()?.host
-        if (url == null || !url.isHttps && !own) throw Told("${access.name} answered without a picture.")
+        if (url == null || !url.isHttps && !own) throw Told("${access.name} didn't return an image.")
         return net.open(Request.Builder().url(url).header("User-Agent", Hugging.AGENT).build()) {
-            if (!it.isSuccessful) throw Told("The picture could not be fetched from ${access.name}.")
+            if (!it.isSuccessful) throw Told("The image couldn't be downloaded from ${access.name}.")
             val from = it.body.source()
             if (from.request(MOST_BYTES + 1)) throw Told("This picture is too large.")
             from.readByteArray()
@@ -197,7 +197,7 @@ class Painter(net: OkHttpClient, private val access: Access) {
 
         /** Finds the picture in an answer, or says in the company's own words why there is none. */
         internal fun read(text: String, who: String): Made {
-            val whole = try { Line.json.parseToJsonElement(text) } catch (_: SerializationException) { throw Told("$who answered without a picture.") }
+            val whole = try { Line.json.parseToJsonElement(text) } catch (_: SerializationException) { throw Told("$who didn't return an image.") }
             (whole.at("data") as? JsonArray)?.forEach { one ->
                 one.at("b64_json").text()?.let { return bytes(it, who) }
                 one.at("url").text()?.let { return if (it.startsWith("data:")) bytes(it, who) else Made.There(it) }
@@ -210,9 +210,9 @@ class Painter(net: OkHttpClient, private val access: Access) {
             val stopped = whole.at("promptFeedback", "blockReason").text() ?: answer.at("finishReason").text()?.takeIf { it != "STOP" }
             throw Told(
                 when {
-                    said.isNotEmpty() -> "$who answered with words: ${said.take(300)}"
-                    stopped != null && ("SAFETY" in stopped || "PROHIBITED" in stopped || "BLOCK" in stopped) -> "$who does not want to make this picture."
-                    else -> "$who answered without a picture."
+                    said.isNotEmpty() -> "$who returned text instead of an image: ${said.take(300)}"
+                    stopped != null && ("SAFETY" in stopped || "PROHIBITED" in stopped || "BLOCK" in stopped) -> "$who declined to create this image."
+                    else -> "$who didn't return an image."
                 },
             )
         }
@@ -220,7 +220,7 @@ class Painter(net: OkHttpClient, private val access: Access) {
         private fun bytes(text: String, who: String): Made = try {
             Made.Bytes(Base64.getMimeDecoder().decode(if (text.startsWith("data:")) text.substringAfter(',') else text))
         } catch (_: IllegalArgumentException) {
-            throw Told("$who answered with a broken picture.")
+            throw Told("$who returned a damaged image.")
         }
 
         /** Which of the models in a company's list make pictures. Null is what the company does not say. */

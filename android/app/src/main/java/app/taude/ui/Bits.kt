@@ -137,7 +137,7 @@ class Bits {
                 val going = message.parts.lastOrNull()
                 if (message.parts.none { it.state == "ask" }) out += Bit.Now(message, message.parts.lastOrNull { it.t == Part.TOOL && it.state == "run" } ?: going?.takeIf { it.t == Part.THINK }, going?.t == Part.TEXT)
             }
-            message.failed || message.info?.error != null -> out += Bit.Wrong(message, question, message.info?.error ?: "The answer stopped with a problem.", last)
+            message.failed || message.info?.error != null -> out += Bit.Wrong(message, question, message.info?.error ?: "The answer stopped with an error.", last)
             else -> out += Bit.End(message, question, last, sources)
         }
     }
@@ -217,7 +217,7 @@ fun stepTitle(part: Part): String {
     }
     return when (part.name) {
         "terminal" -> say("Running a command", "Ran a command", "Run a command")
-        "python" -> say("Running some Python", "Ran some Python", "Run some Python")
+        "python" -> say("Running Python", "Ran some Python", "Run some Python")
         "edit_file" -> say("Changing $file", "Changed $file", "Change $file")
         "view_image" -> say("Looking at $file", "Looked at $file", "Look at $file")
         "web_search" -> say("Searching the web", "Searched the web", "Search the web")
@@ -228,7 +228,7 @@ fun stepTitle(part: Part): String {
         "render_html" -> say("Making a page", "Made a page", "Make a page")
         "update_todos" -> say("Planning", "Planned", "Plan")
         "read_terminal" -> say("Reading the terminal", "Read the terminal", "Read the terminal")
-        "generate_image" -> say("Making a picture", "Made a picture", "Make a picture")
+        "generate_image" -> say("Creating an image", "Made a picture", "Make a picture")
         // One that failed changed nothing, so it is not told as done.
         "github" -> deedOf(part.args)?.let { if (part.state == "failed") it.plain else say(it.going, it.over, it.plain) } ?: say("Using GitHub", "Used GitHub", "Use GitHub")
         else -> if (part.name.startsWith("mcp__")) appName(part.name).let { say("Using $it", "Used $it", "Use $it") } else part.name.replace('_', ' ').replaceFirstChar { it.uppercase() }

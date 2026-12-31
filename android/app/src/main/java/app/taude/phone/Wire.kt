@@ -102,7 +102,7 @@ class ChatWire(private val net: OkHttpClient, private val base: String, private 
                             if (end.reason != null) ended = true
                         }
                         split.rest().forEach { send(it) }
-                        if (!ended && !whole) throw IOException("$who stopped in the middle of the answer.")
+                        if (!ended && !whole) throw IOException("$who stopped responding before the answer was finished.")
                         send(end)
                         break
                     } catch (no: Refused) {
@@ -151,7 +151,7 @@ class ChatWire(private val net: OkHttpClient, private val base: String, private 
     }
 
     private suspend fun read(data: JsonObject, before: Said.End, split: ThinkSplit, say: suspend (Said) -> Unit): Said.End {
-        (data["error"] as? JsonObject)?.let { throw Refused(0, it.word("code").orEmpty(), it.word("message") ?: "$who had a problem.") }
+        (data["error"] as? JsonObject)?.let { throw Refused(0, it.word("code").orEmpty(), it.word("message") ?: "$who reported an error.") }
         var end = before
         (data["prompt_progress"] as? JsonObject)?.let { far ->
             val total = far.number("total") ?: 0
@@ -202,10 +202,10 @@ class MessagesWire(private val net: OkHttpClient, private val base: String, priv
                             }
                         }
                         "message_stop" -> ended = true
-                        "error" -> (data["error"] as? JsonObject).let { throw Refused(0, it?.word("type").orEmpty(), it?.word("message") ?: "$who had a problem.") }
+                        "error" -> (data["error"] as? JsonObject).let { throw Refused(0, it?.word("type").orEmpty(), it?.word("message") ?: "$who reported an error.") }
                     }
                 }
-                if (!ended && end.reason == null) throw IOException("$who stopped in the middle of the answer.")
+                if (!ended && end.reason == null) throw IOException("$who stopped responding before the answer was finished.")
                 send(end)
                 close()
             } catch (gone: CancellationException) {
@@ -389,15 +389,15 @@ internal fun refusal(status: Int, body: String, who: String): Refused {
     val message = (inner?.word("message") ?: (error as? JsonPrimitive)?.contentOrNull ?: told?.word("message") ?: told?.word("detail"))?.trim()?.take(400)
     val code = inner?.word("type") ?: inner?.word("code") ?: ""
     val plain = when (status) {
-        401 -> "$who does not accept this key."
-        402 -> "The credit at $who is used up."
-        403 -> "$who does not allow this with this key."
-        404 -> "$who does not have this model."
-        413 -> "This is too much at once for $who."
-        429 -> "$who wants a break: too many requests, or the limit of this key is reached."
-        in 500..599 -> "$who has a problem right now."
+        401 -> "$who rejected this key."
+        402 -> "Your $who credit is used up."
+        403 -> "This key doesn't have permission for this at $who."
+        404 -> "$who doesn't offer this model."
+        413 -> "This message is too long for $who."
+        429 -> "$who is limiting requests: too many at once, or this key's limit is reached."
+        in 500..599 -> "$who is having problems right now."
         else -> null
     }
     val words = listOfNotNull(plain, message?.takeIf { it.isNotEmpty() }?.let { if (plain == null) "$who says: $it" else "It says: $it" })
-    return Refused(status, code, words.joinToString(" ").ifEmpty { "$who answered with error $status." })
+    return Refused(status, code, words.joinToString(" ").ifEmpty { "$who returned error $status." })
 }

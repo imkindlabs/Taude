@@ -130,7 +130,7 @@ class KeysTest {
         val address = "127.0.0.1:${server.port}"
         server.enqueue(MockResponse(401, body = """{"error":{"message":"bad key"}}"""))
         val no = assertThrows(Refused::class.java) { runBlocking { keys.add(House.OWN, "wrong", address) } }
-        assertTrue(no.message!!.contains("does not accept this key"))
+        assertTrue(no.message!!.contains("rejected this key"))
         assertTrue(keys.all.value.isEmpty())
         server.enqueue(MockResponse(200, body = """{"data":[{"id":"one"}]}"""))
         val access = keys.add(House.OWN, " secret ", address, "Home")

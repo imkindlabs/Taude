@@ -179,7 +179,7 @@ fun ColumnScope.DiffList(app: Hub, files: List<Change>, list: LazyListState, loa
                                 when {
                                     got == null -> OpenFile(emptyList(), "Not loaded")
                                     got.binary -> OpenFile(emptyList(), "This is not a text file.")
-                                    else -> painted(diffPieces(got.diff), change.path, colors).let { if (it.pieces.isEmpty()) OpenFile(emptyList(), "Only its name or its rights changed.") else it }
+                                    else -> painted(diffPieces(got.diff), change.path, colors).let { if (it.pieces.isEmpty()) OpenFile(emptyList(), "Only the name or permissions changed.") else it }
                                 }
                             }
                         } catch (gone: CancellationException) { throw gone } catch (no: IOException) { OpenFile(emptyList(), no.message ?: "Not loaded") }
@@ -323,7 +323,7 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
         when {
             problem -> Empty(Icons.Alert, "Not loaded", "${app.worker(true)} can't be reached.", Modifier.weight(1f)) { WideButton("Try again", { tries++ }) }
             changes == null -> Box(Modifier.weight(1f).padding(20.dp)) { Words("Looking", style = Type.small, color = look.soft) }
-            files.isEmpty() -> Empty(Icons.Tick, "Nothing changed", if (all) "This branch is the same as ${changes.base}." else "Everything is saved.", Modifier.weight(1f))
+            files.isEmpty() -> Empty(Icons.Tick, "Nothing changed", if (all) "This branch is the same as ${changes.base}." else "No uncommitted changes.", Modifier.weight(1f))
             else -> DiffList(app, files, list, { path -> remote?.diff(project, path, branch = all) }, { path -> remote?.fileText(project, path)?.text.orEmpty() }, state)
         }
     }

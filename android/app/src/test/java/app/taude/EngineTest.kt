@@ -173,7 +173,7 @@ class EngineTest {
             launcher.code = code
             return assertThrows(Broken::class.java) { runBlocking { engine().say(load()) } }
         }
-        assertTrue(why("error loading model architecture: unknown model architecture: 'dory2'\n", 1).message!!.contains("newer kind (dory2)"))
+        assertTrue(why("error loading model architecture: unknown model architecture: 'dory2'\n", 1).message!!.contains("architecture (dory2)"))
         why("loading\n", 137).let { assertTrue(it.memory); assertTrue(it.message!!.contains("memory")) }
         assertTrue(why("ggml_aligned_malloc: failed to allocate 9000 MB\n", 1).memory)
         assertTrue(why("tensor 'blk.0' data is not within the file bounds, model is corrupted\n", 1).message!!.contains("damaged"))

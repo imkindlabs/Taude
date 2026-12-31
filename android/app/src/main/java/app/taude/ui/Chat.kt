@@ -307,7 +307,7 @@ fun ChatPage(app: Hub, place: Place) {
                     runCatching { source?.older(thread) }
                     loading = false
                 }
-                Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading what was before" else "There is more before this", style = Type.note, color = look.soft) }
+                Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { Words(if (loading) "Loading earlier messages" else "Earlier messages available", style = Type.note, color = look.soft) }
             }
             items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit ->
                 val glow by animateColorAsState(if (bit.key == lit) look.blueWash else look.blueWash.copy(alpha = 0f), tween(500), label = "found")
@@ -352,12 +352,12 @@ private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boole
     val reach = reachOf(thread)
     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), Alignment.Center) {
         when {
-            deleted -> Empty(Icons.Bin, "This chat is gone", if (Place.isHere(thread)) "It was deleted." else "It was deleted on ${app.worker()} or on another device.") {
+            deleted -> Empty(Icons.Bin, "This chat was deleted", if (Place.isHere(thread)) "It was deleted." else "It was deleted on ${app.worker()} or on another device.") {
                 val tab = app.places.value.now.tab
                 WideButton(if (tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(tab)) })
             }
             loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "${app.worker(true)} no longer knows this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
-            loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "${app.worker(true)} doesn't let this phone in", troubleNow().ifBlank { "Updating Taude there often helps." }) { WideButton("Try again", { app.nudge() }) }
+            loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "${app.worker(true)} rejected this phone", troubleNow().ifBlank { "Updating Taude there often helps." }) { WideButton("Try again", { app.nudge() }) }
             loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Taude shows it as soon as ${app.worker()} can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
         }
@@ -372,7 +372,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
         val feel = touch
         BlockView(
             bit.block,
-            Modifier.fillMaxWidth().combinedClickable(interactionSource = null, indication = null, onLongClickLabel = "What to do with it", onLongClick = { feel.hold(); app.stage.open { MessageSheet(app, it, place, bit.message) } }) {}
+            Modifier.fillMaxWidth().combinedClickable(interactionSource = null, indication = null, onLongClickLabel = "Actions", onLongClick = { feel.hold(); app.stage.open { MessageSheet(app, it, place, bit.message) } }) {}
                 .padding(vertical = 6.dp),
             bit.growing,
         )
@@ -490,11 +490,11 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
                 Tap("Try again") { app.sendAgain(out.turn.messageId) }
             }
             out.waiting -> {
-                Words("Goes when ${app.worker()} is back", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
+                Words("Sends when ${app.worker()} is back online", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
                 Tap("Take back") { app.takeBack(out.turn.messageId) }
             }
             // A private chat has nowhere on the computer to wait, so it waits here.
-            Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Goes when the answer is done", style = Type.note, color = look.soft)
+            Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Sends when the answer is done", style = Type.note, color = look.soft)
             else -> Words("Sending", style = Type.note, color = look.soft)
         }
     }
@@ -531,7 +531,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
     Sheet(layer, "Change and send again") {
         Field(text, "Your message", Modifier.weight(1f, fill = false).focusRequester(focus).fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
         val along = bit.message.quotes.isNotEmpty() || bit.message.parts.any { it.t == Part.IMAGE || it.t == Part.FILE }
-        Words((if (along) "What was attached to it goes along. " else "") + if (Place.isHere(place.id)) "The chat goes on from here, without what came after it." else "The chat goes on from here. The old version stays on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
+        Words((if (along) "Attachments are included. " else "") + if (Place.isHere(place.id)) "The chat continues from here and later messages are removed." else "The chat continues from here. The previous version is kept on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
         WideButton("Send", {
             layer.close()
             app.halfChanged -= id
@@ -574,10 +574,10 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         step?.t == Part.TOOL -> stepTitle(step)
         step?.t == Part.THINK -> "Thinking"
         bit.writing -> "Writing"
-        doing?.what == "sum" -> "Summing up older messages"
+        doing?.what == "sum" -> "Summarizing older messages"
         doing?.what == "read" || doing?.what == "look" -> when {
             bit.message.parts.lastOrNull()?.name == "web_search" -> "Reading what it found"
-            doing.what == "look" -> "Looking at the picture"
+            doing.what == "look" -> "Reading the image"
             else -> "Reading the chat"
         }
         doing?.what == "start" -> "Starting the model"
@@ -673,10 +673,10 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
 }
 
 fun incomplete(why: String) = when (why) {
-    "length", "max_tokens" -> "It stopped because the answer got too long."
-    "stopped", "cancelled", "user" -> "You stopped it here."
-    "interrupted" -> "It was cut off here."
-    else -> "It is not complete."
+    "length", "max_tokens" -> "Stopped: the answer reached its length limit."
+    "stopped", "cancelled", "user" -> "You stopped this answer."
+    "interrupted" -> "The answer was cut off."
+    else -> "The answer is incomplete."
 }
 
 fun again(app: Hub, place: Place, question: String) = app.act {
@@ -693,7 +693,7 @@ fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(w
 @Composable
 private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Box(Modifier.weight(1f).height(1.dp).background(look.line))
-    Words("The model no longer sees what is above", style = Type.note, color = look.soft)
+    Words("The model no longer sees the messages above", style = Type.note, color = look.soft)
     Box(Modifier.weight(1f).height(1.dp).background(look.line))
 }
 
@@ -701,7 +701,7 @@ private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom
 @Composable
 private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
     Mascot("sleep", 28.dp, Modifier.padding(end = 10.dp), perSecond = 12, restAfterMs = 60_000)
-    Words("No connection. The rest shows up once it's back.", style = Type.small, color = look.soft)
+    Words("No connection. The rest appears once you're back online.", style = Type.small, color = look.soft)
 }
 
 /** Comes a moment late: between a message and its answer the chat looks like this too. */
@@ -852,7 +852,7 @@ private fun SourcesSheet(layer: Layer, sources: List<Part>) {
 @Composable
 fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
     val at = rememberAnchor()
-    if (place.private) return TwoLines("Private chat", trouble ?: "Not kept anywhere", onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
+    if (place.private) return TwoLines("Private chat", trouble ?: "Not saved", onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
     val head = talkOf(app, place.id).head
     val row = rowOf(home, place.id)
     val title = head?.title ?: row?.title ?: place.title
@@ -903,7 +903,7 @@ fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing of it is left${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To have it later, keep it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
+    Question(layer, "End this private chat?", "Nothing is kept${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To keep it, save it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
@@ -915,7 +915,7 @@ fun ContextSheet(layer: Layer, used: Long, size: Long, here: Boolean) = Sheet(la
             Words("${used * 100 / size} %", style = Type.head, color = look.soft)
         }
         Meter(used / size.toFloat(), color = if (used * 10 >= size * 9) look.warn else look.blueFill)
-        Words("This is how much of the chat the model holds at once, counted in tokens, which are pieces of words. " + if (here) "When it gets full, the model no longer sees the oldest messages, and the chat goes on. You can still read them." else "When it gets full, Taude shortens the oldest part by itself and the chat goes on.", Modifier.padding(top = 14.dp), Type.small, look.soft)
+        Words("How much of the chat the model can see at once, measured in tokens (word pieces). " + if (here) "When it's full, the model no longer sees the oldest messages. You can still read them." else "When it's full, Taude summarizes the oldest part automatically.", Modifier.padding(top = 14.dp), Type.small, look.soft)
     }
     SheetEnd()
 }

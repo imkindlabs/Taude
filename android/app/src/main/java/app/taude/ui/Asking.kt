@@ -62,7 +62,7 @@ fun wishOf(tool: String, args: JsonObject, paths: JsonObject?): Wish {
     val dangers = buildList {
         if (tool == "terminal" || tool == "python") {
             if (DELETES.containsMatchIn(text)) add("Deletes files")
-            if (THROWS_AWAY.containsMatchIn(text)) add("Throws away changes")
+            if (THROWS_AWAY.containsMatchIn(text)) add("Discards changes")
         }
         if (tool == "github") addAll(githubDangers(args))
         if (outside.isNotEmpty()) add("Outside the project: ${outside.joinToString(", ")}")
@@ -109,7 +109,7 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
     }
     if (ask.cut) LaunchedEffect(ask.id, reach) {
         if (args == null && reach == Reach.HERE) runCatching { remote?.whole(thread, ask.message, ask.step)?.args }
-            .onSuccess { args = it }.onFailure { problem = "The whole command could not be shown, so it can't be allowed here." }
+            .onSuccess { args = it }.onFailure { problem = "The full command couldn't be shown, so it can't be approved here." }
     }
     val wish = remember(ask.id, args) { wishOf(ask.tool, args ?: ask.args, ask.paths) }
     val scroll = rememberScrollState()
@@ -159,10 +159,10 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
         val mayWrite = remote?.mayWrite == true
         val needsAll = ask.paths != null && remote?.mayAll != true
         when {
-            !mayWrite -> Words("This phone may only look. Answer on your computer.", Modifier.padding(top = 12.dp), Type.note, colors.soft)
+            !mayWrite -> Words("This phone has view-only access. Answer on your computer.", Modifier.padding(top = 12.dp), Type.note, colors.soft)
             else -> {
-                if (needsAll) Words("This phone may not allow steps outside the project. Allow it on your computer, or deny it here.", Modifier.padding(top = 6.dp), Type.note, colors.soft)
-                else if (args != null && !read) Words("Read it to the end to allow it.", Modifier.padding(top = 6.dp), Type.note, colors.soft)
+                if (needsAll) Words("This phone can't approve steps outside the project. Approve it on your computer, or deny it here.", Modifier.padding(top = 6.dp), Type.note, colors.soft)
+                else if (args != null && !read) Words("Scroll to the end to approve.", Modifier.padding(top = 6.dp), Type.note, colors.soft)
                 val ready = awake && sent == null && reach == Reach.HERE
                 Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
                     WideButton(if (sent == false) "Denied" else "Deny", { answer(false) }, Modifier.weight(1f), enabled = ready)

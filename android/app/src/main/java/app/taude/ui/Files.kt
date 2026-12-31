@@ -118,7 +118,7 @@ fun FilesPage(app: Hub) {
     val drawers = remember(all) { Drawer.entries.filter { one -> all.orEmpty().any { one.has(it.kind) } } }
     val shown = remember(all, asked, drawer) { all.orEmpty().filter { (drawer == null || drawer!!.has(it.kind)) && it.answers(asked) } }
     if (all?.isEmpty() == true && home.projects.none { it.code } && reach == Reach.HERE) return Explained(
-        "Everything in one place", "Files you send, and everything your models make for you, can be found here.", { FilesScene() },
+        "Everything in one place", "Files you send and files your models create appear here.", { FilesScene() },
     ) {}
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val across = (maxWidth / 104.dp).toInt().coerceIn(3, 8)
@@ -148,13 +148,13 @@ fun FilesPage(app: Hub) {
                     }
                 }
                 all != null && shown.isEmpty() && (asked.isNotEmpty() && folders.isEmpty() || drawer != null) -> item("none") {
-                    Words(if (asked.isEmpty()) "Nothing here." else "No file is called that.", Modifier.padding(start = 16.dp, top = 28.dp), Type.small, look.soft)
+                    Words(if (asked.isEmpty()) "Nothing here." else "No matching files.", Modifier.padding(start = 16.dp, top = 28.dp), Type.small, look.soft)
                 }
                 all?.isEmpty() == true -> item("nothing") {
                     Column(Modifier.fillMaxWidth().padding(top = 44.dp, start = 16.dp, end = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         FilesScene()
                         Words("Nothing from your chats yet", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-                        Words("Files you send, and everything your models make for you, show up here.", Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
+                        Words("Files you send and files your models create appear here.", Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
                     }
                 }
                 else -> byDay(app, shown, across, whole = drawer != null || asked.isNotEmpty()) { drawer = Drawer.PICTURES }
@@ -315,7 +315,7 @@ fun ProjectFilesSheet(app: Hub, layer: Layer, project: String, name: String) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
             val shown = hits ?: entries?.sortedWith(compareBy({ it.kind != "dir" }, { it.name.lowercase() }))
             if (shown == null) item { Words("Looking", Modifier.padding(12.dp), Type.small, look.soft) }
-            else if (shown.isEmpty()) item { Words(problem ?: if (hits != null) "No file is called that." else "This folder is empty.", Modifier.padding(12.dp), Type.small, look.soft) }
+            else if (shown.isEmpty()) item { Words(problem ?: if (hits != null) "No matching files." else "This folder is empty.", Modifier.padding(12.dp), Type.small, look.soft) }
             else items(shown) { entry ->
                 val folder = entry.kind == "dir"
                 EntryRow(entry) {

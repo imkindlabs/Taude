@@ -45,7 +45,7 @@ fun YouPage(app: Hub) {
 private fun ToPhone(app: Hub) {
     val words = remember { TextFieldState(app.settings.value.told) }
     LaunchedEffect(Unit) { snapshotFlow { words.text.toString() }.collect { text -> if (text != app.settings.value.told) app.set { it.copy(told = text) } } }
-    Group(title = "Instructions on this phone", note = "Every chat with a model on this phone, or behind one of its keys, begins with this.") {
+    Group(title = "Instructions on this phone", note = "Added to every chat with models on this phone or with its API keys.") {
         Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
 }
@@ -92,10 +92,10 @@ private fun ToComputer(app: Hub, source: Remote) {
         return
     }
     val changed = words.text.toString().trim() != kept
-    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Every chat on ${app.worker()} and your phones begins with this.") {
+    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Every chat on ${app.worker()} and your phones starts with this.") {
         Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
-    Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "Nothing yet. It notes things as you talk, and you can take each one away here." else null) {
+    Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "Nothing yet. Details the model remembers appear here and can be removed individually." else null) {
         SwitchLine("Remember things about me", now.memory.on, { on ->
             told = now.copy(memory = now.memory.copy(on = on))
             app.act {
@@ -106,7 +106,7 @@ private fun ToComputer(app: Hub, source: Remote) {
                     throw no
                 }
             }
-        }, "Lets the model note what you tell it, for later chats", Icons.Brain)
+        }, "Lets the model remember details for future chats", Icons.Brain)
         now.memory.facts.forEach { fact ->
             Line(fact.text, end = {
                 IconButton(Icons.Cross, "Forget: ${fact.text}", { app.act { told = source.forget(fact.key, now.memory.revision) } }, color = look.soft, size = 36.dp)
@@ -114,7 +114,7 @@ private fun ToComputer(app: Hub, source: Remote) {
         }
         if (now.memory.facts.size > 1) Line("Forget everything", icon = Icons.Bin, color = look.warn, onClick = {
             app.stage.open { ask ->
-                Question(ask, "Forget everything?", "${now.memory.facts.size} things about you are deleted. Your chats stay.", "Forget", { app.act { told = source.forget("*", now.memory.revision) } }, warn = true)
+                Question(ask, "Forget everything?", "${now.memory.facts.size} memories are deleted. Your chats are kept.", "Forget", { app.act { told = source.forget("*", now.memory.revision) } }, warn = true)
             }
         })
     }

@@ -192,7 +192,7 @@ class ShelfTest {
         assertTrue(problem(shelf()).contains("Hugging Face account"))
         // A file that never stops must not fill the phone.
         tricks += { file, _ -> MockResponse.Builder().code(200).body(Buffer().write(file).write(ByteArray(50_000))).build() }
-        assertEquals("The file is larger than it said.", problem(shelf()))
+        assertEquals("The file is larger than expected.", problem(shelf()))
     }
 
     @Test fun `the looking part can come later, and everything goes when the model does`() {

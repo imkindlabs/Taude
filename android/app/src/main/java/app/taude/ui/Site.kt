@@ -126,7 +126,7 @@ fun follow(app: Hub, context: Context, link: String) = LocalPage.of(link)?.let {
 fun openSite(app: Hub, page: LocalPage) {
     val remote = app.remote.value ?: return app.stage.say("This website is on your computer. Link it first.")
     // Whoever may look at it can use everything on it, so it takes the highest right.
-    if (!remote.mayAll) return app.stage.say("This phone may not open websites of your computer.")
+    if (!remote.mayAll) return app.stage.say("This phone isn't allowed to open websites from your computer.")
     val chat = app.places.value.now.takeIf { it.kind == Place.CHAT && !it.private }
     app.stage.open { SitePage(app, it, remote, chat, page) }
 }
@@ -169,7 +169,7 @@ fun SitesSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Websites"
     val all = sitesNow(app, everyMs = 3_000)
     when {
         all == null -> Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) { Mascot("fly", 40.dp) }
-        all.isEmpty() -> Empty(Icons.Globe, "No website is running", "When a chat starts one on ${app.worker()}, or you do in a project's folder, you can open it here and try it out.", Modifier.padding(vertical = 40.dp))
+        all.isEmpty() -> Empty(Icons.Globe, "No website is running", "Websites started by a chat or in a project folder on ${app.worker()} can be opened and tested here.", Modifier.padding(vertical = 40.dp))
         else -> LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Those of this chat first.
             val sorted = all.sortedBy { it.thread != thread }
@@ -291,7 +291,7 @@ private fun SiteHeader(app: Hub, layer: Layer, site: Site, web: WebView, page: L
                     Window(window, at.bounds, 264.dp, "Website") {
                         if (site.back) WindowRow("Page before", { window.close(); web.goBack() }, Icons.ArrowLeft)
                         if (site.ahead) WindowRow("Next page", { window.close(); web.goForward() }, Icons.ArrowRight)
-                        WindowRow("As on a computer", { window.close(); site.wide = !site.wide; web.widen(site.wide) }, Icons.Computer, "Shows it as wide as a big screen", chosen = site.wide)
+                        WindowRow("Desktop view", { window.close(); site.wide = !site.wide; web.widen(site.wide) }, Icons.Computer, "Uses a desktop-width layout", chosen = site.wide)
                         WindowRow("Copy the address", { window.close(); copyText(context, "http://localhost:${page.port}${site.path}"); app.stage.say("Copied") }, Icons.Copy)
                         val others = known.filter { it.page && it.port != page.port }
                         if (others.isNotEmpty()) {
@@ -312,8 +312,8 @@ private fun SiteGone(app: Hub, chat: Place?, page: LocalPage, known: List<Websit
     val runs = known?.any { it.port == page.port } == true
     Empty(
         Icons.Globe, if (away) "${app.worker(true)} can't be reached" else if (runs) "It did not answer" else "The website is not running",
-        if (away) "The website is on it. It comes back when the computer does." else if (runs) "The website is there, but this page did not come through."
-        else "Nothing Taude knows of is on localhost:${page.port}. A chat can start it, or you can, in the project's folder.",
+        if (away) "The website runs on it and returns once it's back online." else if (runs) "The website is running, but this page didn't load."
+        else "Nothing is running on localhost:${page.port}. Start it from a chat or in the project's folder.",
     ) {
         Row(Modifier.padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Try again", onAgain, icon = Icons.Again)

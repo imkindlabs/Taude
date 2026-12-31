@@ -120,11 +120,11 @@ class PainterTest {
 
     @Test fun `without a picture the reason is said`() {
         fun why(text: String) = assertThrows(IOException::class.java) { Painter.read(text, "Google") }.message
-        assertEquals("Google answered with words: I can't draw that.", why("""{"candidates":[{"content":{"parts":[{"text":"I can't draw that."}]},"finishReason":"STOP"}]}"""))
-        assertEquals("Google does not want to make this picture.", why("""{"candidates":[{"finishReason":"IMAGE_SAFETY"}]}"""))
-        assertEquals("Google does not want to make this picture.", why("""{"promptFeedback":{"blockReason":"PROHIBITED_CONTENT"}}"""))
-        assertEquals("Google answered without a picture.", why("<html>"))
-        assertEquals("Google answered with a broken picture.", why("""{"data":[{"b64_json":"a"}]}"""))
+        assertEquals("Google returned text instead of an image: I can't draw that.", why("""{"candidates":[{"content":{"parts":[{"text":"I can't draw that."}]},"finishReason":"STOP"}]}"""))
+        assertEquals("Google declined to create this image.", why("""{"candidates":[{"finishReason":"IMAGE_SAFETY"}]}"""))
+        assertEquals("Google declined to create this image.", why("""{"promptFeedback":{"blockReason":"PROHIBITED_CONTENT"}}"""))
+        assertEquals("Google didn't return an image.", why("<html>"))
+        assertEquals("Google returned a damaged image.", why("""{"data":[{"b64_json":"a"}]}"""))
     }
 
     @Test fun `which models make pictures`() {
@@ -166,7 +166,7 @@ class PainterTest {
         server.start()
         server.enqueue(MockResponse(body = """{"data":[{"url":"http://elsewhere.invalid/made.png"}]}"""))
         val no = runCatching { Painter(freshNet(), access(House.OWN, server.url("/v1").toString())).paint(wish) }.exceptionOrNull()
-        assertEquals("Your own server answered without a picture.", no?.message)
+        assertEquals("Your own server didn't return an image.", no?.message)
     }
 
     @Test fun `a key brings its picture models, also when it has nothing to chat with`() = runBlocking<Unit> {
@@ -209,7 +209,7 @@ class PainterTest {
     @Test fun `something that is no picture is not kept`() = runBlocking<Unit> {
         val album = album(Memory()) { ByteArray(0) }
         album.make("a", "Them", "m", "Model", "a fox", Shape.WIDE)
-        assertEquals("Them answered with something that is no picture.", withTimeout(5000) { album.making.first { all -> all.any { it.problem != null } } }.single().problem)
+        assertEquals("Them didn't return an image.", withTimeout(5000) { album.making.first { all -> all.any { it.problem != null } } }.single().problem)
         assertTrue(album.all.value.isEmpty())
     }
 

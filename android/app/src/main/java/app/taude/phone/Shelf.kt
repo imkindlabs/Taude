@@ -219,7 +219,7 @@ class Shelf(
                 throw gone
             } catch (no: Exception) {
                 currentCoroutineContext().ensureActive()
-                change(fetch.id) { it.copy(problem = no.message?.takeIf { _ -> no is IOException } ?: "This did not work.") }
+                change(fetch.id) { it.copy(problem = no.message?.takeIf { _ -> no is IOException } ?: "Something went wrong.") }
             }
         }.also { it.invokeOnCompletion { scope.launch { next() } } }
     }
@@ -310,11 +310,11 @@ class Shelf(
                     val got = input.read(bytes)
                     if (got < 0) break
                     currentCoroutineContext().ensureActive()
-                    if (done + got > piece.size) throw Stopped("The file is larger than it said.")
+                    if (done + got > piece.size) throw Stopped("The file is larger than expected.")
                     try {
                         out.write(bytes, 0, got)
                     } catch (_: IOException) {
-                        throw Stopped("The phone has no more space.")
+                        throw Stopped("The phone is out of storage.")
                     }
                     done += got
                     val took = System.nanoTime() - seen
@@ -392,8 +392,8 @@ class Shelf(
     }
 
     private fun refuse(head: Gguf) {
-        if (head.type == "mmproj" || head.eyes) throw NotAModel("This is only the part that looks at pictures. It needs its model.")
-        if (head.type != "model" || head.arch.isEmpty()) throw NotAModel("This file belongs to a model but is none by itself.")
+        if (head.type == "mmproj" || head.eyes) throw NotAModel("This is only the vision part of a model. It needs the model itself.")
+        if (head.type != "model" || head.arch.isEmpty()) throw NotAModel("This file is part of a model and can't run alone.")
     }
 
     private fun place(own: Own) {

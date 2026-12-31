@@ -95,16 +95,16 @@ fun openChanges(app: Hub, place: app.taude.nav.Place) {
 }
 
 fun refusal(no: Refused, at: String = YOURS): String = when (no.code) {
-    "replying" -> "Wait until the model is done in this project."
+    "replying" -> "Wait until the model finishes in this project."
     "busy" -> "Something else is using this folder. Try again in a moment."
-    "changed" -> "The files changed meanwhile. Look at them again first."
+    "changed" -> "The files have changed in the meantime. Review them first."
     "github" -> no.message ?: "GitHub said no."
-    "identity" -> "Git needs a name and a real e-mail address."
-    "auth" -> "GitHub didn't accept the sign-in on $at."
+    "identity" -> "Git requires a name and a valid email address."
+    "auth" -> "GitHub rejected the sign-in on $at."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
-    "conflicts" -> "Both sides changed the same lines. Ask for it in a chat of this project, or solve it on $at."
+    "conflicts" -> "Both sides changed the same lines. Ask the model to resolve it in this project, or resolve it on $at."
     "no_model", "not_loaded" -> "No model is running on $at."
-    else -> no.message ?: "That didn't work."
+    else -> no.message ?: "Something went wrong."
 }
 
 private sealed interface Look2 {
@@ -166,13 +166,13 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
                 when {
                     problem != null -> item { Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) } }
                     changes == null -> item { Words("Looking", Modifier.padding(12.dp), Type.small, look.soft) }
-                    !changes.repo -> item { Empty(Icons.Branch, "No history here", "This folder is not kept with git yet. In Taude on your computer one tap turns it on.", Modifier.padding(top = 60.dp)) }
+                    !changes.repo -> item { Empty(Icons.Branch, "No history here", "This folder doesn't use git yet. You can turn it on in Taude on your computer.", Modifier.padding(top = 60.dp)) }
                     past -> {
                         val commits = log?.commits ?: emptyList()
-                        if (commits.isEmpty()) item { Words("Nothing was saved yet.", Modifier.padding(12.dp), Type.small, look.soft) }
+                        if (commits.isEmpty()) item { Words("No commits yet.", Modifier.padding(12.dp), Type.small, look.soft) }
                         items(commits, { it.sha }) { commit -> CommitRow(commit) { open(Look2.One(commit)) } }
                     }
-                    changes.changes.isEmpty() -> item { Empty(Icons.Tick, "Everything is saved", "New changes show up here as soon as files change.", Modifier.padding(top = 60.dp)) }
+                    changes.changes.isEmpty() -> item { Empty(Icons.Tick, "No uncommitted changes", "File changes appear here as they happen.", Modifier.padding(top = 60.dp)) }
                     else -> items(changes.changes, { it.path }) { change ->
                         ChangeRow(change, if (state?.writable == true && remote?.mayAll == true) taken(change) else null, state?.aside(change.path), { if (change.path in turned) turned -= change.path else turned += change.path }) { open(Look2.File(change, null)) }
                     }
@@ -196,7 +196,7 @@ fun signOf(change: Change): Pair<String, (Colors) -> Color> = when (change.statu
 private fun ChangeRow(change: Change, taken: Boolean?, aside: String?, onTake: () -> Unit, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth().clip(SmallBox).clickable(onClick = onClick).heightIn(min = 52.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (taken != null) Box(Modifier.size(44.dp).clickable(role = Role.Checkbox, onClick = onTake).semantics { contentDescription = "Save ${change.path} too"; toggleableState = androidx.compose.ui.state.ToggleableState(taken) }, Alignment.Center) {
+    if (taken != null) Box(Modifier.size(44.dp).clickable(role = Role.Checkbox, onClick = onTake).semantics { contentDescription = "Include ${change.path}"; toggleableState = androidx.compose.ui.state.ToggleableState(taken) }, Alignment.Center) {
         Box(Modifier.size(20.dp).boxed(if (taken) look.blueFill else look.raised, if (taken) look.blueFill else look.faint, androidx.compose.foundation.shape.RoundedCornerShape(5.dp)), Alignment.Center) { if (taken) Sign(Icons.Tick, color = Color.White, size = 14.dp) }
     } else Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
@@ -240,33 +240,33 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
     val sending = state.remote != null && state.remoteUrl != null && state.branch != null && state.head != null && state.ahead > 0
     val getting = state.remote != null && state.incoming > 0
     val note = when {
-        state.replying.isNotEmpty() -> "The model is working in this project. You can save when it is done."
+        state.replying.isNotEmpty() -> "The model is working in this project. You can commit when it finishes."
         chosen.isNotEmpty() || sending || getting -> null
-        state.changed > 0 -> "Tick what should be saved."
-        state.remote == null -> "Nothing to save. This project has no GitHub address."
-        else -> "Nothing to save or send."
+        state.changed > 0 -> "Select what to commit."
+        state.remote == null -> "Nothing to commit. This project isn't linked to GitHub."
+        else -> "Nothing to commit or push."
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).boxed(look.card, look.line)) {
         if (note != null) Words(note, Modifier.padding(horizontal = 16.dp, vertical = 14.dp), Type.note, look.soft)
         if (chosen.isNotEmpty() || sending || getting) Column(Modifier.padding(start = 10.dp, end = 10.dp, top = if (note == null) 10.dp else 0.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) {
             if (chosen.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-                Field(words, "What changed, in a few words", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
+                Field(words, "Commit message", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
                 var thinking by remember { mutableStateOf(false) }
-                IconButton(Icons.Spark, if (thinking) "The model is thinking of words" else "Suggest words", {
+                IconButton(Icons.Spark, if (thinking) "Writing a message" else "Suggest words", {
                     thinking = true
                     app.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
                 }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
             }
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                if (chosen.isNotEmpty()) WideButton(if (busy) "Saving" else if (chosen.size == 1) "Save 1 file" else "Save ${chosen.size} files", {
-                    fun save() = run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Saved") }
+                if (chosen.isNotEmpty()) WideButton(if (busy) "Committing" else if (chosen.size == 1) "Commit 1 file" else "Commit ${chosen.size} files", {
+                    fun save() = run { remote?.gitDo(project, "commit", body { put("message", words.text.toString().trim()); put("paths", paths); state.head?.let { put("head", it) } }); words.setTextAndPlaceCursorAtEnd(""); app.stage.say("Committed") }
                     if (state.identity) save() else app.stage.open { NameSheet(app, it, project) { save() } }
                 }, Modifier.weight(1f), Look3.MAIN, !busy && words.text.isNotBlank() && state.replying.isEmpty(), height = 44.dp)
-                if (getting) WideButton("Get ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
-                if (sending) WideButton(if (chosen.isEmpty()) "Send ${state.ahead} to GitHub" else "Send ${state.ahead}", {
+                if (getting) WideButton("Pull ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
+                if (sending) WideButton(if (chosen.isEmpty()) "Push ${state.ahead} to GitHub" else "Push ${state.ahead}", {
                     app.stage.open {
-                        Question(it, "Send to GitHub?", "${if (state.ahead == 1) "1 saved step goes" else "${state.ahead} saved steps go"} from ${state.branch} to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Send", {
-                            run { remote?.gitDo(project, "push", body { put("branch", state.branch); put("head", state.head); put("url", state.remoteUrl) }); app.stage.say("Sent to GitHub") }
+                        Question(it, "Push to GitHub?", "${if (state.ahead == 1) "1 commit goes" else "${state.ahead} commits go"} from ${state.branch} to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Push", {
+                            run { remote?.gitDo(project, "push", body { put("branch", state.branch); put("head", state.head); put("url", state.remoteUrl) }); app.stage.say("Pushed to GitHub") }
                         })
                     }
                 }, Modifier.weight(1f), enabled = !busy, icon = Icons.ArrowUp, height = 44.dp)
@@ -277,10 +277,10 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
             val sends = home.projects.firstOrNull { it.id == project }?.sends == true
             var turned by remember(sends) { mutableStateOf(sends) }
             Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-            SwitchLine("Send after every answer", turned, { on ->
+            SwitchLine("Push after every answer", turned, { on ->
                 turned = on
                 app.launchSafely({ source.sendsWork(project, on) }, { app.stage.say(it); turned = sends }) {}
-            }, if (turned) "Saved and sent by itself, never to the main branch" else null)
+            }, if (turned) "Commits and pushes automatically, never to the main branch" else null)
         }
     }
 }
@@ -306,12 +306,12 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
     }
     Sheet(layer, "Your name on this work") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
-            Words("Every saved step says who made it. ${app.worker(true)}'s git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
+            Words("Every commit includes its author. ${app.worker(true)}'s git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             Field(name, "Name", Modifier.fillMaxWidth(), options = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next), fill = look.card)
             Field(mail, "E-mail", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), onDone = { keep() }, fill = look.card)
-            Words("Both can be seen by everyone who can see the project on GitHub. This is only for this project.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
+            Words("Visible to everyone with access to the project on GitHub. Applies to this project only.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
-            WideButton(if (busy) "Saving" else "Keep it and save", { keep() }, Modifier.fillMaxWidth(), Look3.MAIN, ready() && !busy)
+            WideButton(if (busy) "Saving" else "Save and commit", { keep() }, Modifier.fillMaxWidth(), Look3.MAIN, ready() && !busy)
         }
         SheetEnd()
     }

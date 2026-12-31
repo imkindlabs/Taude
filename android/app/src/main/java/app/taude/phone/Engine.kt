@@ -179,7 +179,7 @@ class Engine(
                     false
                 }
                 if (ok) return engine
-                if (System.nanoTime() > until) throw Broken("The model takes too long to start. A smaller one will be quicker.")
+                if (System.nanoTime() > until) throw Broken("The model is taking too long to start. Try a smaller one.")
                 delay(120)
             }
         } catch (no: Throwable) {
@@ -220,13 +220,13 @@ class Engine(
         val code = runCatching { engine.process.exitValue() }.getOrNull()
         val design = Regex("unknown model architecture: '([^']*)'").find(log)?.groupValues?.get(1)
         return when {
-            design != null -> Broken("This model is of a newer kind ($design) than this Taude knows. A newer Taude may run it.")
+            design != null -> Broken("This model's architecture ($design) isn't supported yet. Updating Taude may help.")
             // Android ends whoever takes too much without a word: 128 and the number of the signal.
             code == 137 || code == 9 || Regex("failed to allocate|unable to allocate|out of memory|bad_alloc|Cannot allocate", RegexOption.IGNORE_CASE).containsMatchIn(log) ->
-                Broken("The phone ran out of memory for this model. Close other apps, or take a smaller size or a shorter chat.", memory = true)
+                Broken("The phone ran out of memory for this model. Close other apps, or use a smaller size or a shorter chat.", memory = true)
             Regex("not within the file bounds|invalid magic|corrupted|failed to read|unexpectedly reached end of file", RegexOption.IGNORE_CASE).containsMatchIn(log) ->
-                Broken("The file of this model is damaged. Delete it and download it again.")
-            began -> Broken("The model stopped by itself. Send the message again to start it anew.")
+                Broken("The model file is damaged. Delete it and download it again.")
+            began -> Broken("The model stopped unexpectedly. Send the message again to restart it.")
             else -> Broken(listOfNotNull("The model could not be started.", log.lines().lastOrNull { "error" in it.lowercase() }?.trim()?.take(200)?.let { "It says: $it" }).joinToString(" "))
         }
     }

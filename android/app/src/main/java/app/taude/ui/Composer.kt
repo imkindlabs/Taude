@@ -175,7 +175,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     // Nothing can be said in a chat that is gone.
     if (talk.deleted) {
         if (talk.messages.isNotEmpty()) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words(if (place.private) "This private chat is over." else if (source === app.here) "This chat was deleted." else "This chat was deleted on ${app.worker()} or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            Words(if (place.private) "This private chat has ended." else if (source === app.here) "This chat was deleted." else "This chat was deleted on ${app.worker()} or on another device.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton(if (place.tab == Tabs.CODE) "New session" else "New chat", { app.go(Place(place.tab)) }, height = 40.dp)
         }
         return
@@ -388,7 +388,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             choice.id != null -> call()
             starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
             stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
-            remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone may not start one.")
+            remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone isn't allowed to start one.")
             else -> app.stage.open { layer -> StartModel(app, layer, stopped) { if (app.places.value.now == place) call() } }
         }
     }
@@ -410,7 +410,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             when {
                 starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
                 stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
-                remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone may not start one.")
+                remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone isn't allowed to start one.")
                 else -> app.stage.open { layer ->
                     StartModel(app, layer, stopped, sends = true) {
                         // Whoever went on to something else in the meantime is not pulled back.
@@ -437,8 +437,8 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         ears.stop(keep = true) { words -> app.draft(key) { it.copy(text = listOf(it.text.trimEnd(), words).filter(String::isNotBlank).joinToString(" ")) } }
     }
     val hint = when {
-        !mayWrite -> "This phone may only look"
-        ears.on -> if (ears.warming) "Listening. The first words take a moment" else "Listening"
+        !mayWrite -> "View-only access"
+        ears.on -> if (ears.warming) "Listening. Text appears after a moment" else "Listening"
         ask != null -> "Or say what to do instead"
         working -> if (settings.sendAtOnce) "Send directly" else "Queue a message"
         open -> "Reply"
@@ -454,7 +454,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             Column {
                 Attachments(app, key, draft)
                 if (choice.connection.not() && !choice.sees && draft.pictures.isNotEmpty()) {
-                    Words("${choice.name} can't see pictures. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
+                    Words("${choice.name} doesn't support images. Choose a model that does.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
                 }
             }
             Unlearned(place.private) { BasicTextField(
@@ -478,7 +478,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                             Box(
                                 Modifier.padding(start = 10.dp).size(44.dp, 28.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp))
                                     .clickable(onClickLabel = "Write this", role = Role.Button) { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }
-                                    .semantics { contentDescription = "Take the suggestion" },
+                                    .semantics { contentDescription = "Use suggestion" },
                                 Alignment.Center,
                             ) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
                         }
@@ -649,7 +649,7 @@ fun Attachments(app: Hub, key: String, draft: Draft) {
                         Words(file.name, style = Type.small, lines = 1)
                         Words(bytes(file.text.length.toLong()), style = Type.tiny, color = look.soft)
                     }
-                    IconButton(Icons.Cross, "Take away ${file.name}", { app.takeAway(key, file.name) { d -> d.copy(files = d.files.filter { it.id != file.id }) } }, color = look.soft, iconSize = 16.dp)
+                    IconButton(Icons.Cross, "Remove ${file.name}", { app.takeAway(key, file.name) { d -> d.copy(files = d.files.filter { it.id != file.id }) } }, color = look.soft, iconSize = 16.dp)
                 }
             }
         }
@@ -668,7 +668,7 @@ private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modi
     Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
     Box(
         Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.takeAway(key, "Picture") { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) } }
-            .semantics { contentDescription = "Take the picture away" },
+            .semantics { contentDescription = "Remove picture" },
         Alignment.Center,
     ) { Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
 }
@@ -683,7 +683,7 @@ private fun QuoteChip(app: Hub, key: String, at: Int, quote: Quoted) = Row(
         Words(remember(quote.text) { Markdown.plain(quote.text) }, style = Type.note, color = look.soft, lines = 1)
         Words(quote.note.ifBlank { "Add a note" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
     }
-    IconButton(Icons.Cross, "Take the quote away", { app.takeAway(key, "Quote") { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
+    IconButton(Icons.Cross, "Remove quote", { app.takeAway(key, "Quote") { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
 }
 
 @Composable
@@ -755,7 +755,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             val all = apps?.connectors
             when {
                 all == null -> Words("${app.worker(true)} didn't say.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
-                all.isEmpty() -> Words(if (remote?.way != null) "No apps are connected on ${app.worker()}. They can't be added from the phone yet." else "No apps are connected. Connect one on your computer, under Settings and Connectors, and it shows up here.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                all.isEmpty() -> Words(if (remote?.way != null) "No apps are connected on ${app.worker()}. They can't be added from the phone yet." else "No apps are connected. Connect one on your computer in Settings > Connectors.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
                 else -> all.sortedByDescending { it.on }.forEach { one ->
                     val on = one.id in used
                     // Switching off is always fine; switching on is for a phone that may do everything.
@@ -819,7 +819,7 @@ private enum class PlusPage { MAIN, MODES, APPS }
 val MODES = listOf(
     Triple("ask", "Ask", "Asks before every change and command"),
     Triple("auto", "Auto", "Asks only when a step is risky"),
-    Triple("plan", "Plan", "Only looks around and makes a plan"),
+    Triple("plan", "Plan", "Read-only. Writes a plan"),
 )
 
 // --- Model and effort --------------------------------------------------------------------------------
@@ -852,7 +852,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
             if (here.isNotEmpty()) WindowTitle(if (!phone && here.any { it.near }) "Your own" else "On ${app.worker()}")
             here.forEach { model ->
                 WindowRow(modelName(model.name.ifBlank { model.id }), {
-                    if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone may not start models. Allow it on your computer.")
+                    if (model.loaded) pick(model) else if (remote?.mayAll != true) app.stage.say("This phone isn't allowed to start models. You can change this on your computer.")
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
                 }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Needs starting", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
@@ -864,7 +864,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 val (keyed, mine) = own.partition { it.from != null }
                 WindowTitle("On this phone")
                 mine.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = ownDetail(app, model), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }
-                WindowRow(if (mine.isEmpty()) "Get a model" else "Get another", { layer.close(); app.go(Place(Tabs.MODELS)) }, Icons.Download, if (mine.isEmpty()) "It then works without internet" else null)
+                WindowRow(if (mine.isEmpty()) "Get a model" else "Get another", { layer.close(); app.go(Place(Tabs.MODELS)) }, Icons.Download, if (mine.isEmpty()) "Works offline" else null)
                 if (keyed.isNotEmpty()) {
                     WindowTitle(if (connected.isNotEmpty()) "With a key on this phone" else "With an API key")
                     val settings by app.settings.collectAsStateWithLifecycle()
@@ -883,7 +883,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 if (open) app.act { app.sourceOf(place.id)?.change(place.id, buildJsonObject { put("effort", level) }) }
             }, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp))
             if (choice.id?.startsWith(Here.PHONE) == true) Words(
-                choice.effort?.takeIf { it != "off" }?.let { "Thinks for about ${Engine.seconds(it)} seconds at most, which costs battery" } ?: "Answers right away, which saves battery",
+                choice.effort?.takeIf { it != "off" }?.let { "Thinks for about ${Engine.seconds(it)} seconds at most, which costs battery" } ?: "Answers right away and saves battery",
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), Type.note, look.soft,
             )
         }
@@ -911,7 +911,7 @@ fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, the
     val now = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     Question(
         layer, "Start ${modelName(model.name.ifBlank { model.id })}?",
-        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on ${app.worker()}." else if (sends) "Your message goes to it as soon as it runs. That can take a minute." else "It loads on ${app.worker()}. That can take a minute.",
+        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on ${app.worker()}." else if (sends) "Your message is sent once it's running. This can take a minute." else "It loads on ${app.worker()}. This can take a minute.",
         "Start", { app.startModel(model, then) },
     )
 }

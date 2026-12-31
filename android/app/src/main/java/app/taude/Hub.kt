@@ -759,7 +759,7 @@ class Hub(val app: Application) {
     fun keepPrivate(id: String) = act {
         val made = sourceOf(id)?.keep(id) ?: return@act
         walked.update { all -> all.copy(list = all.list.map { if (it.id == id) Place(it.tab, Place.CHAT, made.threadId, made.title) else it }) }
-        stage.say("Kept. It is in your chats now")
+        stage.say("Saved to your chats")
     }
 
     /** The picked model when it can still answer, and the running one when it can't. */
@@ -847,7 +847,7 @@ class Hub(val app: Application) {
         val after = change(before)
         draft(key) { after }
         // Only what was attached comes back; what was typed since then stays.
-        stage.say("$name taken away", "Undo") { draft(key) { it.copy(pictures = before.pictures, files = before.files, quotes = before.quotes) } }
+        stage.say("$name removed", "Undo") { draft(key) { it.copy(pictures = before.pictures, files = before.files, quotes = before.quotes) } }
         val gone = before.pictures.filter { old -> after.pictures.none { it.id == old.id } }
         if (gone.isNotEmpty()) scope.launch(Dispatchers.IO) {
             delay(12_000)
@@ -912,9 +912,9 @@ class Hub(val app: Application) {
         } catch (gone: CancellationException) {
             throw gone
         } catch (gone: NotReached) {
-            stage.say(if (gone.there) "That was cut off on its way." else "Your computer can't be reached.", "Try again") { act(work) }
+            stage.say(if (gone.there) "The connection was interrupted." else "Your computer can't be reached.", "Try again") { act(work) }
         } catch (no: IOException) {
-            stage.say(no.message ?: "That didn't work.")
+            stage.say(no.message ?: "Something went wrong.")
         }
     }
 

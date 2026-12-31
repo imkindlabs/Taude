@@ -239,7 +239,7 @@ class Mouth(private val context: Context, private val scope: CoroutineScope, pri
             return try {
                 AudioTrack.Builder().setAudioAttributes(HOW).setAudioFormat(form).setBufferSizeInBytes(size).build().also { track = it }
             } catch (no: RuntimeException) {
-                throw IOException("This phone can't play it", no)
+                throw IOException("This phone can't play this audio", no)
             }
         }
 
@@ -333,7 +333,7 @@ object Speaker {
                 if (!mouth.can(text)) app.stage.say("This phone has no voice installed.") else {
                     ReadingAloud.begin(home)
                     Sentences().next(text, done = true).forEach(mouth::say)
-                    if (mouth.busy) app.stage.say("Something else is using the sound right now.")
+                    if (mouth.busy) app.stage.say("Another app is using the audio.")
                     mouth.quiet()
                 }
             } finally {

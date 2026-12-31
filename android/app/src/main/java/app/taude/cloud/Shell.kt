@@ -30,10 +30,10 @@ import kotlinx.coroutines.withContext
 class Stranger(val mark: String) : IOException("This machine is new here")
 
 /** The machine shows another key than the first time. */
-class Changed(val mark: String) : IOException("This machine shows another key than before")
+class Changed(val mark: String) : IOException("This machine's key has changed")
 
 /** It did not let us in. [password] is whether it would take one, [step] whether it asks for more than that, such as a code. */
-class Denied(val password: Boolean, val step: Boolean = false) : IOException("The machine turned the sign-in down")
+class Denied(val password: Boolean, val step: Boolean = false) : IOException("The machine rejected the sign-in")
 
 /** Nobody there, or the way was cut. */
 class Cut(cause: Throwable? = null) : IOException("The machine can't be reached", cause)

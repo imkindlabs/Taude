@@ -142,18 +142,18 @@ object Whens {
 
     /** Why it came to nothing, and what helps, when something does. */
     fun why(run: TaskRun): String = when (run.errorCode) {
-        "no_model" -> "No model was running. Choose one below and it is started for the task."
+        "no_model" -> "No model was running. Choose one below to start it for this task."
         "model_not_loaded" -> "Its model wasn't running. Start it there, or run the task from here."
         "model_load_failed" -> "Its model didn't start."
         "model_busy" -> "The model was busy with something else the whole time."
-        "connection_unavailable" -> "The company of this model couldn't be reached, or its key is no longer good."
+        "connection_unavailable" -> "The model's provider couldn't be reached, or its API key is no longer valid."
         "timeout" -> "The model took too long to answer."
-        "time_limit" -> "It took longer than the task may."
+        "time_limit" -> "The task exceeded its time limit."
         "cancelled" -> "It was stopped."
-        "interrupted" -> "Taude was closed there while it ran."
-        "empty" -> "The model gave no answer."
+        "interrupted" -> "Taude was closed on the computer while the task was running."
+        "empty" -> "The model didn't answer."
         "tools_disabled" -> "This model can't use the tools the task needs."
-        "computer_busy" -> "Something else was using the computer."
+        "computer_busy" -> "The computer was busy with something else."
         else -> run.error?.trim()?.ifEmpty { null } ?: "It stopped with an error."
     }
 

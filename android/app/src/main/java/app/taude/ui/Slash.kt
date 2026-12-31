@@ -97,9 +97,9 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
         if (open) has("new", if (place.tab == Tabs.CODE) "Start a new session" else "Start a new chat") { app.go(Place(place.tab)) }
         has("model", "Choose the model and how hard it thinks") { app.stage.open { ModelWindow(app, it, box, place) } }
         if (may && tools && place.tab == Tabs.CODE) {
-            has("plan", if (planning) "Plan is on. Go back to working" else "Only look around and make a plan") {
+            has("plan", if (planning) "Plan is on. Go back to working" else "Read-only: write a plan first") {
                 change("mode", if (planning) "auto" else "plan")
-                app.stage.say(if (planning) "It works again" else "It only plans now")
+                app.stage.say(if (planning) "It works again" else "Plan mode is on")
             }
         }
         if (may) has("search", if (searching) "Stop searching the web" else "Search the web") {
@@ -124,8 +124,8 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
             if (full != null) has("context", "See how full this chat is") { app.stage.open { ContextSheet(it, full.first, full.second, !tools) } }
             if (!place.private) {
                 val title = head?.title ?: place.title
-                if (may && head != null) has("rename", "Give it another name") { app.stage.open { RenameChat(app, it, place.id, title) } }
-                if (talk.messages.isNotEmpty()) has("share", "Hand it on as text") { shareText(context, asText(title, talk.messages)) }
+                if (may && head != null) has("rename", "Rename") { app.stage.open { RenameChat(app, it, place.id, title) } }
+                if (talk.messages.isNotEmpty()) has("share", "Share as text") { shareText(context, asText(title, talk.messages)) }
             }
         }
         if (may && tools) has("skills", "See all skills") {

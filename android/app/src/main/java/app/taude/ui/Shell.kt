@@ -285,7 +285,7 @@ fun TaudeScreen(app: Hub) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         val fall = app.fallen.last ?: return@LaunchedEffect
-        app.stage.say("Taude closed by itself. Sorry.", "Copy why") { copyText(context, Fallen.report(fall)) }
+        app.stage.say("Taude closed unexpectedly.", "Copy why") { copyText(context, Fallen.report(fall)) }
         delay(Fallen.SOON_MS)
         app.fallen.forget()
     }
@@ -527,9 +527,9 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
     ) {
         if (room > 300.dp) Mascot("nap", 85.dp, Modifier.padding(bottom = 22.dp), evil = true, restAfterMs = 20_000, after = "idle", turns = true)
         Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("Nothing of it is written down${if (linked) ", on this phone or on ${app.worker()}" else ""}. It is gone when you close it, or after half an hour away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("Nothing is saved${if (linked) ", on this phone or on ${app.worker()}" else ""}. Deleted when you close it or after 30 minutes away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.
-        if (choice.away) Words("${choice.name} runs on a company's computers. They still get what you write.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
+        if (choice.away) Words("${choice.name} runs on the provider's servers, which still receive your messages.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
     }
 }
 
@@ -603,7 +603,7 @@ private suspend fun askAgain(app: Hub, computer: Remote): String? {
     } catch (_: NotLinked) {
         "$name no longer knows this phone"
     } catch (_: IOException) {
-        "$name doesn't let this phone in"
+        "$name rejected this phone"
     }
 }
 
@@ -822,7 +822,7 @@ fun reachWords(reach: Reach) = when (reach) {
     Reach.LOOKING -> "Connecting"
     Reach.HERE -> "Connected"
     Reach.AWAY -> "Can't be reached"
-    Reach.REFUSED -> "Doesn't let this phone in"
+    Reach.REFUSED -> "Rejected this phone"
     Reach.UNLINKED -> "No longer linked"
 }
 

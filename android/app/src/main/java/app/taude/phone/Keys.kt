@@ -132,7 +132,7 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         val title = name.trim().ifEmpty { before?.name ?: if (house == House.OWN) base.toHttpUrlOrNull()!!.host else house.title }
         val access = Access(before?.id ?: UUID.randomUUID().toString().take(8), house.kind, title, base, key.trim(), anthropic)
         val asked = ask(access)
-        if (asked.models.isEmpty() && asked.painters.isEmpty()) throw IOException("$title works, but it offers no model to chat with.")
+        if (asked.models.isEmpty() && asked.painters.isEmpty()) throw IOException("$title is connected, but has no chat models.")
         shown.update { all -> if (before == null) all + asked else all.map { if (it.id == asked.id) asked else it } }
         keep()
         return asked
@@ -179,13 +179,13 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
             }
         } catch (no: IOException) {
             currentCoroutineContext().ensureActive()
-            throw if (no is Refused) no else IOException("${access.name} can't be reached. Is the address right, and is it running?", no)
+            throw if (no is Refused) no else IOException("${access.name} can't be reached. Check the address and that the server is running.", no)
         }
         // OpenRouter shows its list to everybody; only this tells whether the key is good.
         if (access.house == House.OPENROUTER) quick.open(Request.Builder().url("${access.base}/key").headers(access.key, emptyMap()).build()) {
             if (it.code == 401 || it.code == 403) throw refusal(401, "", access.name)
         }
-        val models = read(text, access.house, access.anthropic) ?: throw IOException("${access.name} answered, but not like a server with models. Is the address right?")
+        val models = read(text, access.house, access.anthropic) ?: throw IOException("${access.name} responded, but doesn't look like a model server. Check the address.")
         val painters = painters(access, text)
         // Where a list only names its models, one that paints does not chat too.
         val chat = if (access.house == House.OPENROUTER) models else models.filter { one -> painters.none { it.id == one.id } }
@@ -214,13 +214,13 @@ class Keys(private val store: Store, private val net: OkHttpClient, private val 
         /** An address as somebody types it, made into one that works. */
         fun place(typed: String): String {
             var text = typed.trim().trimEnd('/').removeSuffix("/chat/completions").removeSuffix("/messages").removeSuffix("/models")
-            if (text.isEmpty() || text.matches(Regex("""https?:""", RegexOption.IGNORE_CASE))) throw IOException("Type the address of your server.")
+            if (text.isEmpty() || text.matches(Regex("""https?:""", RegexOption.IGNORE_CASE))) throw IOException("Enter the address of your server.")
             if ("://" !in text) {
                 val host = text.substringBefore('/').substringBefore(':')
                 // Servers at home have no certificate.
                 text = (if (home(host)) "http://" else "https://") + text
             }
-            val url = text.toHttpUrlOrNull() ?: throw IOException("This address is not complete.")
+            val url = text.toHttpUrlOrNull() ?: throw IOException("This address is incomplete.")
             return if (url.encodedPath == "/") text.trimEnd('/') + "/v1" else text
         }
 

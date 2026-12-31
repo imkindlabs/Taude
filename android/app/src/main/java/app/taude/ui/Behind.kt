@@ -70,7 +70,7 @@ fun BehindSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Backgrou
     val (all, problem) = behindOf(app, thread)
     when {
         all == null -> if (problem != null) Empty(Icons.Alert, "Not loaded", problem, Modifier.padding(vertical = 40.dp))
-        all.isEmpty() -> Empty(Icons.Terminal, "Nothing runs in the background", "When a command takes long, the answer can go on without it. It then shows up here.", Modifier.padding(vertical = 40.dp))
+        all.isEmpty() -> Empty(Icons.Terminal, "Nothing runs in the background", "Long-running commands can continue in the background and appear here.", Modifier.padding(vertical = 40.dp))
         else -> LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val (now, over) = all.partition { it.running }
             listOf("Running" to now, "Finished ${over.size}" to over).filter { it.second.isNotEmpty() }.forEach { (name, tasks) ->
@@ -110,7 +110,7 @@ private fun OneBehind(app: Hub, layer: Layer, thread: String, first: Behind, nam
             CodeBox(task.command, if (task.kind == "python") "python" else "bash")
             val tail = task.tail
             if (!tail.isNullOrBlank()) {
-                Words(if (task.lines > tail.count { it == '\n' } + 1) "The end of what it wrote" else "What it wrote", Modifier.padding(top = 6.dp), Type.section, look.soft)
+                Words(if (task.lines > tail.count { it == '\n' } + 1) "End of the output" else "What it wrote", Modifier.padding(top = 6.dp), Type.section, look.soft)
                 CodeBox(tail, "")
             }
         }

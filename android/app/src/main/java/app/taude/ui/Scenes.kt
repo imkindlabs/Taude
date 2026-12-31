@@ -131,15 +131,15 @@ fun NeedsComputer(app: Hub, tab: String) {
     val connect: () -> Unit = { app.stage.open { LinkSheet(app, it) } }
     when (tab) {
         Tabs.CODE -> Explained(
-            "Code from anywhere", "Your computer does the work in your own projects, or a rented one does. From here you say what to do, watch it happen and answer its questions.",
+            "Code from anywhere", "Work on projects on your computer or a rented machine. Give instructions, follow progress and answer questions from here.",
             "Connect a computer", connect, "Use a cloud machine" to { app.stage.open { CloudSheet(app, it) } },
         ) { CodeScene() }
         Tabs.IMAGES -> Explained(
-            "Say what you want to see", "Your computer paints it with a model of your own, so nobody else sees what you asked for. A company does it with an API key.",
+            "Say what you want to see", "Create images privately with a model on your computer, or use a provider with an API key.",
             "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },
         ) { PictureScene() }
-        Tabs.TASKS -> Explained("Work that starts by itself", "Every morning, every Monday, or once at a time you choose. Your computer does it, and this phone tells you how it went.", "Connect a computer", connect) { DayScene() }
-        else -> Explained("The files of your projects", "Look at what is in them, find a line, or show a file to somebody. They stay on your computer.", "Connect a computer", connect) { FilesScene() }
+        Tabs.TASKS -> Explained("Scheduled tasks", "Run tasks daily, weekly or once at a set time. Your computer does the work and this phone shows the result.", "Connect a computer", connect) { DayScene() }
+        else -> Explained("The files of your projects", "Browse, search and share project files. They stay on your computer.", "Connect a computer", connect) { FilesScene() }
     }
 }
 

@@ -44,10 +44,10 @@ import okhttp3.Response
 /** Who looks for pages. The same ones as on the computer; only the free one needs neither key nor address. */
 enum class Finder(val title: String, val about: String, val keys: String = "") {
     FREE("Free search", "DuckDuckGo, or Wikipedia when it is busy"),
-    TAVILY("Tavily", "Made for AI. Needs a key", "https://app.tavily.com"),
-    EXA("Exa", "Finds by meaning. Needs a key", "https://dashboard.exa.ai/api-keys"),
-    BRAVE("Brave Search", "A search engine of its own. Needs a key", "https://api-dashboard.search.brave.com/app/keys"),
-    SEARXNG("SearXNG", "Your own server for searching"),
+    TAVILY("Tavily", "Built for AI. Requires a key", "https://app.tavily.com"),
+    EXA("Exa", "Semantic search. Requires a key", "https://dashboard.exa.ai/api-keys"),
+    BRAVE("Brave Search", "Independent search index. Requires a key", "https://api-dashboard.search.brave.com/app/keys"),
+    SEARXNG("SearXNG", "Your own search server"),
     ;
 
     val keyed get() = keys.isNotEmpty()
@@ -96,7 +96,7 @@ class Web(private val store: Store, net: OkHttpClient, private val places: Place
         // A page can lead anywhere, also to a machine in this house. Where it really leads is only known here.
         val route = chain.connection()?.route()
         val at = route?.socketAddress?.address
-        if (!places.home && route?.proxy?.address() == null && at != null && inside(at)) throw IOException("Not a page on the web")
+        if (!places.home && route?.proxy?.address() == null && at != null && inside(at)) throw IOException("Not a web page")
         chain.proceed(chain.request())
     }.build()
 
@@ -167,7 +167,7 @@ class Web(private val store: Store, net: OkHttpClient, private val places: Place
         return asking.open(request) {
             val page = text(it)
             // It asks visitors now and then to show that they are people. That is not for an app to answer.
-            if (it.code != 200 || "anomaly-modal" in page) throw IOException("DuckDuckGo wants a break.")
+            if (it.code != 200 || "anomaly-modal" in page) throw IOException("DuckDuckGo is limiting requests.")
             results(page).take(MOST)
         }
     }
@@ -194,7 +194,7 @@ class Web(private val store: Store, net: OkHttpClient, private val places: Place
     private suspend fun ask(finding: Finding, words: String, count: Int): List<Hit> {
         val finder = finding.finder
         val key = finding.keys[finder].orEmpty()
-        if (!finding.ready(finder)) throw IOException(if (finder.keyed) "${finder.title} needs a key. Add it in Settings, under Web search." else "SearXNG needs its address. Add it in Settings, under Web search.")
+        if (!finding.ready(finder)) throw IOException(if (finder.keyed) "${finder.title} requires a key. Add it in Settings > Web search." else "SearXNG requires an address. Add it in Settings > Web search.")
         val request = Request.Builder()
         when (finder) {
             Finder.FREE -> return duck(words)
@@ -232,13 +232,13 @@ class Web(private val store: Store, net: OkHttpClient, private val places: Place
 
     private fun refusal(who: String, finder: Finder?, code: Int): String = when {
         // It answers 403, or with a page for people, as long as JSON is not among its formats, which is how it comes.
-        finder == Finder.SEARXNG && (code == 200 || code == 403) -> "Your SearXNG is not set up to answer apps. In its settings.yml, under search and formats, add json, then start it again."
-        finder == Finder.SEARXNG && code == 429 -> "Your SearXNG limits how often it can be asked. Turn its limiter off, or wait a moment."
-        finder == Finder.SEARXNG -> "Your SearXNG answered with error $code. Is the address right?"
+        finder == Finder.SEARXNG && (code == 200 || code == 403) -> "Your SearXNG server doesn't allow API access. In settings.yml, add json under search > formats, then restart it."
+        finder == Finder.SEARXNG && code == 429 -> "Your SearXNG server is limiting requests. Turn off its limiter or wait a moment."
+        finder == Finder.SEARXNG -> "Your SearXNG server returned error $code. Check the address."
         // Brave says 422 for a key it does not know.
-        code == 401 || code == 403 || code == 422 && finder == Finder.BRAVE -> "$who does not accept the key."
-        code == 402 || code == 429 || code == 432 || code == 433 -> "$who says its limit is reached."
-        else -> "$who answered with error $code."
+        code == 401 || code == 403 || code == 422 && finder == Finder.BRAVE -> "$who rejected the key."
+        code == 402 || code == 429 || code == 432 || code == 433 -> "$who's usage limit is reached."
+        else -> "$who returned error $code."
     }
 
     private fun text(from: Response): String = from.body.source().run {

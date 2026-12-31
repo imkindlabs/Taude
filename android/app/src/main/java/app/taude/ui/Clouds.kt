@@ -101,7 +101,7 @@ fun CloudSheet(app: Hub, layer: Layer, /** One that has Taude already, and shoul
             Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (val at = now) {
                     is Join.Where -> WherePage(app, at)
-                    is Join.Knocking -> Says("think", "Looking at ${at.spot.host}", "This takes a few seconds.")
+                    is Join.Knocking -> Says("think", "Checking ${at.spot.host}", "This takes a few seconds.")
                     is Join.Who -> WhoPage(app, at)
                     is Join.Ready -> ReadyPage(app, at)
                     is Join.Working -> WorkingPage(at)
@@ -137,20 +137,20 @@ private fun Trouble(words: String?) {
 private fun WherePage(app: Hub, at: Join.Where) {
     val place = remember(at.text) { TextFieldState(at.text) }
     RackScene(Modifier.padding(top = 10.dp))
-    Top("Code without a computer", "Rent a Linux machine at any company and Taude works there: in your projects, on GitHub, also while this phone is in your pocket.")
+    Top("Code without a computer", "Run Taude on a rented Linux machine from any provider. It works on your projects and with GitHub, even while your phone is locked.")
     fun go() { if (place.text.isNotBlank()) app.joining.where(place.text.toString()) }
     Field(place, "Its address, such as root@203.0.113.9", Modifier.fillMaxWidth(), options = PLAIN, onDone = { go() })
     Trouble(
         when (at.problem) {
-            "address" -> "That is not an address. It looks like 203.0.113.9 or name@machine.example.com."
-            "nobody" -> "Nobody answers at ${at.text}. Is the machine switched on, and is that its address? A new one can take a minute to start."
+            "address" -> "Enter an address such as 203.0.113.9 or name@machine.example.com."
+            "nobody" -> "${at.text} isn't responding. Check the address and that the machine is running. A new one can take a minute to start."
             else -> null
         },
     )
     WideButton("Next", { go() }, Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, place.text.isNotBlank())
     Group(Modifier.padding(top = 26.dp), title = "When you order one") {
-        Fact(Icons.Box, "Ubuntu or Debian", "2 GB of memory is good, 1 GB is enough. 4 GB of free disk")
-        KeyLine(app, "Give the company this phone's key", "Then there is no password to type. Tap to copy it.")
+        Fact(Icons.Box, "Ubuntu or Debian", "2 GB of memory recommended, 1 GB minimum. 4 GB of free disk space")
+        KeyLine(app, "Add this phone's SSH key", "Signs in without a password. Tap to copy.")
     }
 }
 
@@ -162,7 +162,7 @@ private fun Fact(icon: androidx.compose.ui.graphics.vector.ImageVector, title: S
 private fun KeyLine(app: Hub, title: String, note: String) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
-    Line(title, detail = if (copied) "Copied. It begins with ecdsa-sha2 and may be seen by anybody." else note, icon = Icons.Key, onClick = {
+    Line(title, detail = if (copied) "Copied. This is the public key (ecdsa-sha2) and safe to share." else note, icon = Icons.Key, onClick = {
         app.scope.launch {
             // Made the first time somebody asks for it, which takes a moment.
             val line = withContext(Dispatchers.Default) { app.signer.line }
@@ -189,29 +189,29 @@ private fun WhoPage(app: Hub, at: Join.Who) {
         if (!ready) return
         if (key != null) app.joining.file(KeyFile(key, word.text.toString())) else app.joining.password(word.text.toString())
     }
-    Top("Sign in to ${at.spot.host}", if (key != null) "With the key file, as ${at.spot.user}." else "With the password of ${at.spot.user}, as the company told you.")
-    Field(word, if (key != null) "Passphrase of the key, if it has one" else "Password", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, options = KeyboardOptions(imeAction = ImeAction.Go), onDone = { go() })
+    Top("Sign in to ${at.spot.host}", if (key != null) "With the key file, as ${at.spot.user}." else "With the password of ${at.spot.user}, as given by your provider.")
+    Field(word, if (key != null) "Key passphrase, if set" else "Password", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, options = KeyboardOptions(imeAction = ImeAction.Go), onDone = { go() })
     Trouble(
         when (at.problem) {
-            "denied" -> if (key != null) "The machine doesn't know that key." else if (at.spot.user == "root") "That didn't work for root. Is the password right? Many companies give another name for the first sign-in, such as ubuntu or debian. Then go back and write it before the address, like ubuntu@${at.spot.host}."
-            else "That is not the right password for ${at.spot.user}."
-            "keys_only" -> "This machine takes no passwords. Use a key: copy the one of this phone below and add it there, or open the key file you got."
-            "second_step" -> "This machine asks for a second step that this phone can't answer. Add this phone's key there, then try again."
-            "key_file" -> "That file is not a key, or its passphrase is another one."
+            "denied" -> if (key != null) "The machine rejected that key." else if (at.spot.user == "root") "Sign-in as root failed. Check the password. Many providers use a different username, such as ubuntu or debian. If so, go back and add it to the address, like ubuntu@${at.spot.host}."
+            else "Incorrect password for ${at.spot.user}."
+            "keys_only" -> "This machine doesn't accept passwords. Copy this phone's key below and add it there, or open a key file."
+            "second_step" -> "This machine requires two-step sign-in, which isn't supported here. Add this phone's key there, then try again."
+            "key_file" -> "That file isn't a valid key, or the passphrase is wrong."
             else -> null
         },
     )
     WideButton(if (at.busy) "Signing in" else "Sign in", { go() }, Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, ready)
-    Words("It is used once and not kept. After that this phone gets in with a key of its own.", Modifier.padding(top = 10.dp).fillMaxWidth(), Type.note, look.soft)
+    Words("Used once and never saved. Afterwards this phone signs in with its own key.", Modifier.padding(top = 10.dp).fillMaxWidth(), Type.note, look.soft)
     Group(Modifier.padding(top = 24.dp), title = "Other ways") {
-        if (key == null) Line("Open a key file", detail = "One you got from the company", icon = Icons.File, enabled = !at.busy, onClick = { open.launch(arrayOf("*/*")) })
+        if (key == null) Line("Open a key file", detail = "From your provider", icon = Icons.File, enabled = !at.busy, onClick = { open.launch(arrayOf("*/*")) })
         else Line("Use the password instead", icon = Icons.Key, enabled = !at.busy, onClick = { file = null })
-        KeyLine(app, "Copy this phone's key", "Add it on the company's page, or to authorized_keys")
+        KeyLine(app, "Copy this phone's key", "Add it on your provider's website or to authorized_keys")
         Line("I added the key", detail = "Sign in with it", icon = Icons.Phone, enabled = !at.busy, onClick = { app.joining.again() })
     }
     if (at.first) Column(Modifier.padding(top = 22.dp).fillMaxWidth()) {
         Words("New to this phone", Modifier.padding(start = 12.dp, bottom = 6.dp), Type.section, look.soft)
-        Words("The machine shows this fingerprint. If the company's page has one, they should be the same. From now on the phone goes only to a machine that shows it.", Modifier.padding(horizontal = 12.dp), Type.note, look.soft)
+        Words("Compare this fingerprint with the one on your provider's website, if available. This phone will only connect to a machine with this fingerprint.", Modifier.padding(horizontal = 12.dp), Type.note, look.soft)
         SelectionContainer { Words(Spot.print(at.spot.mark), Modifier.padding(horizontal = 12.dp, vertical = 8.dp), Type.note.copy(fontFamily = Mono)) }
     }
 }
@@ -230,19 +230,19 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
     val there = at.there
     val older = there.python.isNotEmpty()
     RackScene(Modifier.padding(top = 10.dp))
-    Top(if (older) "Taude there is older" else "${at.spot.host} is ready for Taude", if (older) (if (there.phones) "Chats and projects stay. What it is working on right now stops." else "It has to be updated once before this phone can use it. Chats and projects stay.") else "It takes a few minutes. You can close this or put the phone away meanwhile, it goes on by itself.")
+    Top(if (older) "Taude needs an update there" else "${at.spot.host} is ready for Taude", if (older) (if (there.phones) "Chats and projects are kept. Work in progress is interrupted." else "It must be updated before this phone can use it. Chats and projects are kept.") else "Takes a few minutes. You can close this screen or lock your phone; setup continues.")
     Group(title = "The machine") {
         Fact(Icons.Server, there.label.ifBlank { "Linux" }, listOfNotNull(
             there.memoryKb.takeIf { it > 0 }?.let { "${sold(gigabytes(it))} GB memory" }, there.freeKb.takeIf { it > 0 }?.let { "%.0f GB free".format(gigabytes(it)) }, there.gpu.ifBlank { null },
         ).joinToString(" · "))
-        if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "That is little memory", "Taude may be slow or stop there. 2 GB are better.", look.warn)
+        if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "Low memory", "Taude may run slowly or stop. 2 GB recommended.", look.warn)
     }
-    Group(Modifier.padding(top = 20.dp), title = "What is put there", note = "Everything of Taude goes into one folder of ${at.spot.user}, and it starts with the machine. Deleting that folder removes it.") {
-        Fact(Icons.Download, if (older) "Taude ${BuildConfig.VERSION_NAME}, over the old one" else "Taude and its own Python", if (older) "Only what is new is fetched" else "About 1 GB of its disk")
+    Group(Modifier.padding(top = 20.dp), title = "What gets installed", note = "Taude installs into a single folder of ${at.spot.user} and starts with the machine. Delete the folder to remove it.") {
+        Fact(Icons.Download, if (older) "Taude ${BuildConfig.VERSION_NAME}, over the old one" else "Taude and its own Python", if (older) "Only new components are downloaded" else "About 1 GB of disk space")
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
-            if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For changes and GitHub" else "It keeps the model inside your project's folder")
-            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} may not install them. Taude works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until somebody does.", look.warn)
+            if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For changes and GitHub" else "Restricts the model to your project's folder")
+            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} isn't allowed to install them. Taude works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until they are installed.", look.warn)
         }
     }
     WideButton(if (older) "Update it" else "Set it up", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
@@ -266,7 +266,7 @@ private fun WorkingPage(at: Join.Working) {
     Mascot(if (at.waiting) "sleep" else "work", 85.dp, Modifier.padding(top = 26.dp))
     Words(if (at.waiting) "Waiting for the connection" else (if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host, Modifier.padding(top = 20.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
     Words(
-        if (!away) "Keep this open for a moment. When it is over there, the machine goes on by itself." else "The machine goes on by itself. You can close this or put the phone away. Taude tells you when it is ready.",
+        if (!away) "Keep this open for a moment. Once the upload finishes, setup continues on the machine." else "Setup continues on the machine. You can close this screen; Taude notifies you when it's ready.",
         Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center,
     )
     Column(Modifier.padding(top = 22.dp).fillMaxWidth().clip(Box14).background(look.card).padding(vertical = 8.dp)) {
@@ -287,19 +287,19 @@ private fun WorkingPage(at: Join.Working) {
 }
 
 fun because(why: String, there: Found?): Pair<String, String> = when (why) {
-    "no_shell" -> "It doesn't take commands" to "The sign-in worked, but the machine didn't answer as a Linux machine does. Some want a new password first: sign in once with another app."
-    "other_system" -> "That is not a machine for Taude" to "It has ${there?.label?.ifBlank { null } ?: "another system"}. Taude needs Linux with glibc on x86 or ARM, such as Ubuntu or Debian."
-    "old_system" -> "Its system is too old" to "${there?.label?.ifBlank { null } ?: "It"} is older than Taude's parts. Take a newer one, such as Ubuntu 22.04 or later."
-    "no_room" -> "There is too little room" to "Taude needs about 3 GB of free disk there while it is set up."
-    "no_internet" -> "The machine has no internet" to "It could not fetch what Taude is made of. Look at its firewall or its DNS, then try again."
-    "no_curl" -> "It can't download anything" to "The machine has none of curl, wget and Python, and this sign-in may not install them."
-    "damaged" -> "Something arrived broken" to "What came over is not what was sent. Try again."
-    "stopped" -> "It stopped in the middle" to "The machine was switched off, or it ran out of memory. Trying again goes on where it was."
-    "no_key" -> "It keeps no keys" to "The machine doesn't let this phone leave its key, so it could not come back without the password."
-    "no_pack" -> "This app can't do that" to "This build of Taude came without the part for cloud machines."
-    "other_machine" -> "This is another machine" to "It shows another key than the last time. If you set it up anew, remove it from your computers and add it again. If not, don't go on."
-    "nobody" -> "It stopped answering" to "The connection broke. Try again."
-    "not_started" -> "Taude did not start there" to "It is on the machine, but it said this:"
+    "no_shell" -> "Commands aren't accepted" to "The sign-in worked, but the machine didn't respond like a Linux system. Some require a password change first: sign in once with another SSH app."
+    "other_system" -> "This machine isn't supported" to "It has ${there?.label?.ifBlank { null } ?: "another system"}. Taude needs Linux with glibc on x86 or ARM, such as Ubuntu or Debian."
+    "old_system" -> "The operating system is too old" to "${there?.label?.ifBlank { null } ?: "It"} isn't supported. Use Ubuntu 22.04 or later, or a similar system."
+    "no_room" -> "Not enough disk space" to "Setup requires about 3 GB of free disk space."
+    "no_internet" -> "The machine has no internet" to "Taude's components couldn't be downloaded. Check the firewall and DNS, then try again."
+    "no_curl" -> "Downloads aren't possible" to "curl, wget and Python are missing, and this user isn't allowed to install them."
+    "damaged" -> "The upload was corrupted" to "The uploaded files didn't match. Try again."
+    "stopped" -> "Setup was interrupted" to "The machine was turned off or ran out of memory. Try again to resume."
+    "no_key" -> "The key couldn't be saved" to "The machine doesn't allow adding this phone's key, which is needed to sign in without the password."
+    "no_pack" -> "Not available in this build" to "This build of Taude doesn't include cloud machine support."
+    "other_machine" -> "The machine's identity changed" to "Its key differs from last time. If you reinstalled it, remove it from your computers and add it again. Otherwise, don't continue."
+    "nobody" -> "The machine stopped responding" to "The connection was lost. Try again."
+    "not_started" -> "Taude did not start there" to "Taude is installed, but reported:"
     else -> "That didn't work" to "The machine said this:"
 }
 
@@ -320,13 +320,13 @@ private fun BrokenPage(app: Hub, at: Join.Broken) {
 
 @Composable
 private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
-    if (at.renewed) Says("done", "${at.computer.name} is up to date", "It runs the Taude that came with this app now.")
-    else Says("done", "${at.computer.name} is linked", if (at.made) "Taude runs there now. Your chats and projects on it go on when this phone is off." else "Taude was there already. Your chats are on their way.")
+    if (at.renewed) Says("done", "${at.computer.name} is up to date", "It now runs the version included with this app.")
+    else Says("done", "${at.computer.name} is linked", if (at.made) "Taude is running. Chats and projects on it continue while this phone is off." else "Taude was already installed. Loading your chats.")
     val notes = at.notes.mapNotNull {
         when (it) {
-            "no_git" -> "Git is missing there" to "Without it there is no history of changes, and no GitHub."
-            "no_lock" -> "Commands don't run there yet" to "They only run behind the folder lock, which needs bubblewrap. Models can still edit files. Ask one to run something, and it tells you what has to be installed."
-            "no_engine" -> "The engine for models is missing" to "Models with an API key work. Taude offers to fetch it again."
+            "no_git" -> "Git is missing there" to "Change history and GitHub are unavailable without it."
+            "no_lock" -> "Commands don't run there yet" to "Commands require the folder lock, which depends on bubblewrap. Models can still edit files. Ask one to run a command to see what needs to be installed."
+            "no_engine" -> "The engine for models is missing" to "Models with an API key still work. Taude will offer to download it again."
             else -> null
         }
     }
@@ -356,7 +356,7 @@ private fun KeyLines(app: Hub, source: Remote, enabled: Boolean = true) {
     val keys = usable(app)
     fun give(access: Access) = app.stage.open { GiveSheet(app, it, source, access) }
     keys.forEach { access -> Line(access.name, detail = "Use this phone's key there", start = { KeyLogo(access) }, enabled = enabled, onClick = { give(access) }) }
-    Line("Add an API key", detail = if (keys.isEmpty()) "Of OpenRouter, Anthropic, OpenAI, Google and others" else null, icon = Icons.Plus, value = "", enabled = enabled, onClick = { app.stage.open { AddKeySheet(app, it, then = ::give) } })
+    Line("Add an API key", detail = if (keys.isEmpty()) "OpenRouter, Anthropic, OpenAI, Google and others" else null, icon = Icons.Plus, value = "", enabled = enabled, onClick = { app.stage.open { AddKeySheet(app, it, then = ::give) } })
 }
 
 /** The same where a model is picked and there is none yet. */
@@ -366,7 +366,7 @@ fun KeyRows(app: Hub, layer: Layer, source: Remote) {
     fun give(access: Access) = app.stage.open { GiveSheet(app, it, source, access) }
     WindowTitle("${source.computer.collectAsStateWithLifecycle().value.name} has no model yet")
     keys.forEach { access -> WindowRow(access.name, { layer.close(); give(access) }, detail = "Use this phone's key there", start = { KeyLogo(access) }) }
-    WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it, then = ::give) } }, Icons.Plus, if (keys.isEmpty()) "Of OpenRouter, Anthropic, OpenAI, Google and others" else null)
+    WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it, then = ::give) } }, Icons.Plus, if (keys.isEmpty()) "OpenRouter, Anthropic, OpenAI, Google and others" else null)
 }
 
 /** What a cloud machine's models come from, on its page. */
@@ -378,7 +378,7 @@ fun CloudKeys(app: Hub, source: Remote, models: List<Model>, enabled: Boolean) {
             Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }, enabled = enabled, onClick = { app.stage.open { CloudKeySheet(app, it, source, id, name, all) } })
         }
     }
-    Group(title = if (models.isEmpty()) "Give it a model" else "Another key", note = if (models.isEmpty()) "A machine like this has no graphics card for models of its own. It uses those of a company, with your key." else null) { KeyLines(app, source, enabled) }
+    Group(title = if (models.isEmpty()) "Give it a model" else "Another key", note = if (models.isEmpty()) "This machine has no graphics card for local models. It uses a provider's models with your API key." else null) { KeyLines(app, source, enabled) }
 }
 
 /** Whose key it is and what a model is called there, as in "external::openrouter-1::qwen%2Fqwen4". */
@@ -393,7 +393,7 @@ private fun CloudKeySheet(app: Hub, layer: Layer, source: Remote, id: String, na
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             if (mine != null) Line("Choose its models", detail = if (models.size == 1) modelName(models[0].name) else "${models.size} are chosen", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { GiveSheet(app, it, source, mine) } })
             Line("Delete the key on $machine", icon = Icons.Bin, color = look.warn, onClick = {
-                app.stage.open { Question(it, "Delete the key on $machine?", "Chats there can't go on with $name then. To be sure that nobody can use the key any more, delete it on the company's page as well.", "Delete", { layer.close(); app.act { app.takeKey(source, id) } }, warn = true) }
+                app.stage.open { Question(it, "Delete the key on $machine?", "Chats there can no longer use $name. To revoke the key completely, delete it on the provider's website as well.", "Delete", { layer.close(); app.act { app.takeKey(source, id) } }, warn = true) }
             })
         }
         SheetEnd()
@@ -433,7 +433,7 @@ private fun GiveSheet(app: Hub, layer: Layer, source: Remote, access: Access) {
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {
-                problem = (no as? Snag)?.said?.ifBlank { null } ?: no.message ?: "That didn't work."
+                problem = (no as? Snag)?.said?.ifBlank { null } ?: no.message ?: "Something went wrong."
             } finally {
                 busy = false
             }
@@ -448,13 +448,13 @@ private fun GiveSheet(app: Hub, layer: Layer, source: Remote, access: Access) {
                 val name = modelName(one.name.ifBlank { one.id })
                 WindowRow(name, { if (on) chosen.remove(one.id) else chosen.add(one.id) }, chosen = on, enabled = !busy, detail = one.context?.let { "Holds ${count(it)} tokens" }, start = { Logo(makerOf(one.id), name) })
             }
-            if (some.isEmpty()) item { Words("Nothing goes by that name.", Modifier.padding(20.dp), Type.small, look.soft) }
+            if (some.isEmpty()) item { Words("No results.", Modifier.padding(20.dp), Type.small, look.soft) }
         }
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 10.dp)) {
-            Words("Your key goes to $machine over the encrypted connection and stays there, so work goes on without this phone. Whoever can get into that machine could read it. A key made only for it is safest.", style = Type.note, color = look.soft)
+            Words("Your key is sent to $machine over an encrypted connection and stored there, so work continues without this phone. Anyone with access to that machine could read it. A separate key is safest.", style = Type.note, color = look.soft)
             Trouble(problem)
             WideButton(
-                if (busy) "Handing it over" else if (chosen.size > 1) "Use these ${chosen.size} there" else "Use it there", { give() },
+                if (busy) "Handing it over" else if (chosen.size > 1) "Use ${chosen.size} models" else "Use it there", { give() },
                 Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, !busy && chosen.isNotEmpty(),
             )
         }

@@ -145,7 +145,7 @@ object Fetched {
         try {
             remote.fetch(one.path, half, onSize)
             file.delete()
-            if (!half.renameTo(file)) throw IOException("The file could not be stored on this phone.")
+            if (!half.renameTo(file)) throw IOException("The file couldn't be saved on this phone.")
         } finally {
             half.delete()
         }
@@ -224,7 +224,7 @@ fun FileFoot(app: Hub, layer: Layer, one: Wanted, text: String? = null, fetch: s
         if (one.note.isNotBlank()) Words(one.note, Modifier.padding(top = 2.dp), Type.note, look.soft, 1)
         Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(6.dp)) {
             Act(Icons.Expand, "Open with", true, Modifier.weight(1f)) {
-                app.act { if (!openElsewhere(context, fetch(), one.mime)) app.stage.say("No app on this phone opens this kind of file.") }
+                app.act { if (!openElsewhere(context, fetch(), one.mime)) app.stage.say("No app on this phone can open this file type.") }
             }
             // A picture has its own button for that, and goes to the photos.
             if (mayKeep && !picture) Act(Icons.Download, "Save", true, Modifier.weight(1f)) {
@@ -295,7 +295,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
     val text = written?.text?.takeIf { it.isNotEmpty() }
     val both = one.kind == FileKind.WEB || one.ending == "md" || one.ending == "markdown"
     Sheet(layer, one.name, full = true, onBack = onBack, actions = {
-        if (both && text != null) IconButton(Icons.Code, if (plain) "Show it laid out" else "Show the plain text", { plain = !plain }, color = if (plain) look.blue else look.ink)
+        if (both && text != null) IconButton(Icons.Code, if (plain) "Show formatted" else "Show plain text", { plain = !plain }, color = if (plain) look.blue else look.ink)
         if (text != null) IconButton(Icons.Copy, "Copy all of it", { copyText(context, text); app.stage.say("Copied") })
         file?.let { IconButton(Icons.Share, "Share", { shareFile(context, it, one.mime) }) }
     }) {
@@ -309,7 +309,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
                 !go && fetching -> Coming(one, got)
                 // Nothing would come of fetching it only to say so.
                 !go && one.kind == FileKind.OTHER -> Closed(one, UNKNOWN) {}
-                !go -> Closed(one, "This file is large, so it is only fetched when you say so.") { WideButton("Fetch ${bytes(one.size ?: 0)}", { go = true }, kind = Look3.MAIN) }
+                !go -> Closed(one, "Large file. Not downloaded automatically.") { WideButton("Download ${bytes(one.size ?: 0)}", { go = true }, kind = Look3.MAIN) }
                 ready == null -> Coming(one, got)
                 one.kind == FileKind.PICTURE -> Drawn(ready, one)
                 one.kind == FileKind.PDF -> PdfView(app, ready, one)
@@ -334,7 +334,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
 /** A drawing alone on a page sits in the middle of it. */
 private fun middle(svg: String) = "<!doctype html><meta name=viewport content='width=device-width'><style>body{margin:0;height:100vh;display:grid;place-items:center}svg{max-width:86vw;max-height:86vh;width:86vw}</style>$svg"
 
-private const val UNKNOWN = "Taude can't show this kind of file. Another app on this phone may."
+private const val UNKNOWN = "Taude can't display this file type. Try another app."
 
 private val READ = setOf(FileKind.TABLE, FileKind.WRITING, FileKind.WEB, FileKind.CODE, FileKind.OTHER)
 
@@ -377,7 +377,7 @@ private fun Drawn(file: File, one: Wanted) {
     }
     val drawn = picture?.getOrNull()
     if (drawn != null) Zoomed { Image(drawn.asImageBitmap(), one.name, Modifier.fillMaxSize()) }
-    else if (picture != null) Closed(one, "Taude can't show this picture. Another app on this phone may.") {}
+    else if (picture != null) Closed(one, "Taude can't display this picture. Try another app.") {}
 }
 
 // --- Text ------------------------------------------------------------------------------------------------
@@ -463,7 +463,7 @@ private fun PdfView(app: Hub, file: File, one: Wanted) {
     val now = opened
     val leaves = now?.getOrNull()
     if (leaves != null) PdfPages(app, leaves)
-    else if (now != null) Closed(one, if (now.exceptionOrNull() is SecurityException) "This PDF has a password. Another app can open it." else "Taude can't show this PDF. Another app on this phone may.") {}
+    else if (now != null) Closed(one, if (now.exceptionOrNull() is SecurityException) "This PDF is password-protected. Open it with another app." else "Taude can't display this PDF. Try another app.") {}
 }
 
 @Composable
@@ -535,7 +535,7 @@ private fun Playing(file: File, one: Wanted) {
         }
         runs = !runs
     }
-    if (broken) Closed(one, "Taude can't play this. Another app on this phone may.") {}
+    if (broken) Closed(one, "Taude can't play this file. Try another app.") {}
     else Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         if (video) Box(Modifier.weight(1f, fill = false).aspectRatio(ratio).clip(SmallBox).background(Color.Black).clickable(onClickLabel = if (runs) "Pause" else "Play") { turn() }, Alignment.Center) {
             AndroidView({ TextureView(it).apply { surfaceTextureListener = Screen(player) } }, Modifier.fillMaxSize())

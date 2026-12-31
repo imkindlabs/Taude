@@ -139,10 +139,10 @@ fun TasksPage(app: Hub) {
         if (Planned.problem != null) Empty(Icons.Alert, "Not loaded", Planned.problem.orEmpty()) { WideButton("Try again", { Planned.asked++ }) }
     }
     if (all.isEmpty()) return if (may) Explained(
-        "Work that starts by itself", "The news every morning, or a look at your code every Monday. ${app.worker(true)} does it at the hour you choose.",
+        "Scheduled tasks", "For example, a news summary every morning or a code review every Monday. Runs on ${app.worker()} at the time you choose.",
         "Schedule a task", { app.stage.open { TaskSheet(app, it, null) } },
     ) { DayScene() }
-    else Explained("Nothing is scheduled", "This phone may look at tasks but not make them. You can change that on your computer.", { DayScene() }) {}
+    else Explained("Nothing is scheduled", "This phone can view tasks but not create them. You can change this on your computer.", { DayScene() }) {}
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item("away") { AwayNote(app) }
         itemsIndexed(all, { _, task -> task.id }) { i, task ->
@@ -173,9 +173,9 @@ private fun TaskRow(app: Hub, source: Remote, task: Task, may: Boolean, modifier
                 when {
                     task.running -> {
                         StateSquare(look.ink, breathing = true)
-                        Words("Working on it now", Modifier.padding(start = 8.dp), Type.note, look.ink)
+                        Words("Running now", Modifier.padding(start = 8.dp), Type.note, look.ink)
                     }
-                    task.lastRun?.failed == true -> Words("Last time it didn't work", style = Type.note, color = look.warn)
+                    task.lastRun?.failed == true -> Words("Last run failed", style = Type.note, color = look.warn)
                     task.status == "completed" -> Words("Done", style = Type.note, color = look.soft)
                     on && next != null -> Words("Next ${Whens.until(next, now)}", style = Type.note, color = look.blue)
                 }
@@ -193,7 +193,7 @@ private fun TaskRow(app: Hub, source: Remote, task: Task, may: Boolean, modifier
                         throw no
                     }
                 }
-            }.semantics { contentDescription = "${task.title} runs by itself" }.padding(horizontal = 16.dp, vertical = 22.dp),
+            }.semantics { contentDescription = "${task.title} is scheduled" }.padding(horizontal = 16.dp, vertical = 22.dp),
         ) { Switch(on, enabled = may) }
     }
 }
@@ -300,7 +300,7 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
     Sheet(layer, if (first == null) "New task" else "Task", full = true, actions = {
         if (first != null && may) IconButton(Icons.Bin, "Delete this task", {
             app.stage.open { ask ->
-                Question(ask, "Delete this task?", "It won't run again. The chats it made stay.", "Delete", {
+                Question(ask, "Delete this task?", "It won't run again. Its chats are kept.", "Delete", {
                     app.act {
                         source.dropTask(first.id)
                         Planned.tasks = Planned.tasks?.filter { it.id != first.id }
@@ -320,10 +320,10 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
             Group(title = "How") {
                 val at = rememberAnchor()
                 val chosen = models.firstOrNull { it.id == model }
-                Line("Model", Modifier.anchor(at), icon = Icons.Brain, value = if (model == null) "The one that runs" else modelName(chosen?.name?.ifBlank { null } ?: model.orEmpty()), enabled = may, onClick = {
+                Line("Model", Modifier.anchor(at), icon = Icons.Brain, value = if (model == null) "Currently loaded model" else modelName(chosen?.name?.ifBlank { null } ?: model.orEmpty()), enabled = may, onClick = {
                     app.stage.open { small ->
                         Window(small, at.bounds, 300.dp, "Model") {
-                            WindowRow("The one that runs", { model = null; small.close() }, Icons.Brain, "Whatever is loaded then", chosen = model == null)
+                            WindowRow("Currently loaded model", { model = null; small.close() }, Icons.Brain, "Whichever is loaded at the time", chosen = model == null)
                             models.forEach { one -> WindowRow(modelName(one.name.ifBlank { one.id }), { model = one.id; small.close() }, detail = one.from, chosen = one.id == model, start = { Logo(makerOf(one), modelName(one.name.ifBlank { one.id })) }) }
                         }
                     }
@@ -342,7 +342,7 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
             Box(Modifier)
         }
         if (may) WideButton(
-            if (late && rule != first?.schedule) "This time has passed" else if (first == null) "Schedule it" else "Save", { save() },
+            if (late && rule != first?.schedule) "This time is in the past" else if (first == null) "Schedule it" else "Save", { save() },
             Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth(), Look3.MAIN, ready,
         )
         SheetEnd()
@@ -357,8 +357,8 @@ private fun LastRun(app: Hub, layer: Layer, source: Remote, task: Task, may: Boo
         val thread = run.threadId
         Line(
             when {
-                task.running -> "Working on it now"
-                run.failed -> "Last time it didn't work"
+                task.running -> "Running now"
+                run.failed -> "Last run failed"
                 else -> "Last run"
             },
             detail = when {

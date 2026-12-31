@@ -213,7 +213,7 @@ class Here(
         val talk = chat.talk.value
         if (talk.run != null) throw Refused(409, "busy", "Wait for the answer first, or stop it.")
         val at = talk.messages.indexOfFirst { it.id == question }
-        if (at < 0) throw Refused(404, "gone", "This message is gone.")
+        if (at < 0) throw Refused(404, "gone", "This message no longer exists.")
         chat.from = chat.from.takeIf { from -> talk.messages.take(at + 1).any { it.id == from } }
         chat.talk.value = talk.copy(head = talk.head?.let { it.copy(model = model ?: it.model, effort = effort ?: it.effort) }, messages = talk.messages.take(at + 1), edge = chat.from)
         answer(chat, run, talk.messages[at].spoken)
@@ -236,9 +236,9 @@ class Here(
             } catch (_: CancellationException) {
                 incomplete = chat.halt ?: "interrupted"
             } catch (no: IOException) {
-                problem = no.message ?: "This did not work."
+                problem = no.message ?: "Something went wrong."
             } catch (no: RuntimeException) {
-                problem = "Something in Taude went wrong while the answer came in."
+                problem = "Something went wrong while receiving the answer."
                 if (app.taude.BuildConfig.DEBUG) no.printStackTrace()
             }
             withContext(NonCancellable) {
@@ -303,7 +303,7 @@ class Here(
 
     override suspend fun takeBack(thread: String, item: String): Turn = withContext(one) {
         val chat = chat(thread)
-        val turn = chat.queue.firstOrNull { it.messageId == item } ?: throw Refused(404, "gone", "It is on its way already.")
+        val turn = chat.queue.firstOrNull { it.messageId == item } ?: throw Refused(404, "gone", "This message is already being sent.")
         queue(chat, chat.queue - turn)
         turn
     }
@@ -373,7 +373,7 @@ class Here(
                 found(words, looked)
             } catch (no: IOException) {
                 currentCoroutineContext().ensureActive()
-                step = step.copy(state = "failed", out = no.message ?: "This did not work.")
+                step = step.copy(state = "failed", out = no.message ?: "Something went wrong.")
                 "[Taude tried to search the web for this and could not: ${step.out} Answer from what you know, and say that it may be out of date.]"
             }
             done[done.lastIndex] = step
@@ -606,13 +606,13 @@ class Here(
     override suspend fun fork(thread: String, message: String): Forked = withContext(one) {
         val talk = chat(thread).talk.value
         val at = talk.messages.indexOfFirst { it.id == message }
-        if (at < 0 || talk.head == null) throw Refused(404, "gone", "This message is gone.")
+        if (at < 0 || talk.head == null) throw Refused(404, "gone", "This message no longer exists.")
         copy(talk, talk.messages.take(at + 1))
     }
 
     override suspend fun keep(thread: String): Forked = withContext(one) {
         val talk = chat(thread).talk.value
-        if (talk.head == null) throw Refused(404, "gone", "This chat is over.")
+        if (talk.head == null) throw Refused(404, "gone", "This chat has ended.")
         if (talk.run != null) throw Refused(409, "busy", "Wait for the answer first, or stop it.")
         copy(talk, talk.messages).also { delete(thread) }
     }

@@ -441,7 +441,7 @@ class Remote(
     }
 
     companion object {
-        const val ODD = "It answered something this app doesn't know. Is one of the two older?"
+        const val ODD = "Unexpected response. One of the two versions may be outdated."
         private const val FIRST_WAIT_MS = 700L
         private const val LONGEST_WAIT_MS = 20_000L
         private const val LONGEST_WAIT_IN_FRONT_MS = 1_500L

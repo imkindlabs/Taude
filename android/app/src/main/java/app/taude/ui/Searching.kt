@@ -39,12 +39,12 @@ fun SearchingPage(app: Hub, settings: Settings) {
     val now by web.finding.collectAsStateWithLifecycle()
     val linked = app.remote.collectAsStateWithLifecycle().value != null
     Group {
-        SwitchLine("Search in new chats", settings.search, { on -> app.set { it.copy(search = on) } }, "Change it in any chat, behind the plus", Icons.Globe)
+        SwitchLine("Search in new chats", settings.search, { on -> app.set { it.copy(search = on) } }, "You can change this per chat in the + menu", Icons.Globe)
     }
     Group(
-        title = if (linked) "Who searches for chats on this phone" else "Who searches",
-        note = "Before a model answers, Taude searches, opens the first pages and hands it what they say. What it searches for goes to the one you choose here, and the pages it opens see a visit from your phone." +
-            if (linked) " Chats with your computer search the way it is set up there." else "",
+        title = if (linked) "Search service for chats on this phone" else "Who searches",
+        note = "Before a model answers, Taude searches the web and gives it the top results. Search terms go to the service you choose here, and opened pages see your phone's visit." +
+            if (linked) " Chats with your computer use its own search settings." else "",
     ) {
         Finder.entries.forEach { finder ->
             val ready = now.ready(finder)
@@ -77,11 +77,11 @@ private fun FinderSheet(app: Hub, layer: Layer, finder: Finder) {
             try {
                 web.use(finder, text.text.toString(), text.text.toString())
                 layer.close()
-                app.stage.say("${finder.title} searches from now on")
+                app.stage.say("${finder.title} is now your search service")
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {
-                problem = no.message ?: "That didn't work."
+                problem = no.message ?: "Something went wrong."
             } finally {
                 busy = false
             }
@@ -96,8 +96,8 @@ private fun FinderSheet(app: Hub, layer: Layer, finder: Finder) {
             )
             problem?.let { Words(it, style = Type.small, color = look.warn) }
             Words(
-                if (finder.keyed) "The key is kept in this phone's own safe and goes only to ${finder.title}, which may charge you for searches. It is tried with one search first."
-                else "Your phone asks it directly. In its settings.yml, json has to be among the formats under search.",
+                if (finder.keyed) "The key is stored encrypted on this phone and sent only to ${finder.title}, which may charge for searches. One test search is made first."
+                else "Your phone connects directly. json must be listed under search > formats in settings.yml.",
                 style = Type.note, color = look.soft,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -149,7 +149,7 @@ fun seenWhole(ask: Ask, wish: Wish): Boolean {
 
 fun askTitle(tool: String): String = when {
     tool == "terminal" -> "Wants to run a command"
-    tool == "python" -> "Wants to run some Python"
+    tool == "python" -> "Wants to run Python"
     tool == "edit_file" -> "Wants to change a file"
     tool == "web_search" -> "Wants to search the web"
     tool == "github" -> "Wants to use GitHub"
@@ -175,6 +175,6 @@ fun stepDoing(tool: String): String = when (tool) {
     "render_html" -> "Making a page"
     "update_todos" -> "Planning"
     "read_terminal" -> "Reading the terminal"
-    "generate_image" -> "Making a picture"
+    "generate_image" -> "Creating an image"
     else -> if (tool.startsWith("mcp__")) "Using ${appName(tool)}" else tool.replace('_', ' ').replaceFirstChar { it.uppercase() }
 }

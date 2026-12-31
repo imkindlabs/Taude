@@ -77,14 +77,14 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
         when {
             problem != null -> Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) }
             listed == null -> {}
-            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "A skill is a set of instructions the model follows when you call it. " + (if (app.remote.value?.way != null) "A project brings its own in the folder .agents/skills." else "Add one on your computer, under Settings and Skills."), Modifier.padding(top = 60.dp))
+            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "A skill is a set of instructions the model follows when you call it. " + (if (app.remote.value?.way != null) "A project brings its own in the folder .agents/skills." else "Add skills on your computer in Settings > Skills."), Modifier.padding(top = 60.dp))
             else -> LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
                 val shown = listed.filter { asked in it.name || asked in it.about.lowercase() }
                 val (on, off) = shown.partition { it.on }
                 items(on, { it.name }) { SkillRow(it, { pick(it) }) { app.stage.open { small -> SkillSheet(app, small, it, project) { tries++ } } } }
                 if (off.isNotEmpty()) item { Words("Off", Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), Type.section, look.soft) }
                 items(off, { it.name }) { SkillRow(it, { pick(it) }) { app.stage.open { small -> SkillSheet(app, small, it, project) { tries++ } } } }
-                if (shown.isEmpty()) item { Words("Nothing is called that.", Modifier.padding(20.dp), Type.small, look.soft) }
+                if (shown.isEmpty()) item { Words("No results.", Modifier.padding(20.dp), Type.small, look.soft) }
                 item { SheetEnd() }
             }
         }
@@ -120,7 +120,7 @@ private fun SkillSheet(app: Hub, layer: Layer, skill: Skill, project: String?, o
             Words(skill.about, Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             // A project's own skills are switched in the project, on the computer.
             if (remote?.mayAll == true && skill.source != "project") Group {
-                SwitchLine("The model may use it", on, { next ->
+                SwitchLine("Available to the model", on, { next ->
                     on = next
                     app.act {
                         try {

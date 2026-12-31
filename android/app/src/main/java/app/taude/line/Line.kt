@@ -47,7 +47,7 @@ class Refused(val status: Int, val code: String, message: String) : IOException(
  * and only this one question was cut off on its way.
  */
 class NotReached(cause: Throwable? = null, val there: Boolean = false) :
-    IOException(if (there) "That was cut off on its way. Try again." else "The computer can't be reached", cause)
+    IOException(if (there) "The connection was interrupted. Try again." else "The computer can't be reached", cause)
 
 /** The computer answered, but does not know this phone: it was removed there. */
 class NotLinked : IOException("This phone is no longer linked")
@@ -324,7 +324,7 @@ class Line(
         val inner = (detail as? JsonObject) ?: told
         fun word(name: String) = runCatching { inner?.get(name)?.jsonPrimitive?.contentOrNull }.getOrNull()
         val said = word("message") ?: runCatching { detail?.jsonPrimitive?.contentOrNull }.getOrNull()
-        return Refused(status, word("code") ?: "failed", said ?: "The computer could not do that ($status).")
+        return Refused(status, word("code") ?: "failed", said ?: "The computer couldn't complete the request ($status).")
     }
 
     @Serializable

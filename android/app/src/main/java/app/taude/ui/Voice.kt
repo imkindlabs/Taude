@@ -84,7 +84,7 @@ class Ears(private val app: Hub, private val context: Context) {
 
     fun start() {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return askFor()
-        if (!byPhone && app.remote.value == null) return app.stage.say("This phone can't write down speech by itself.")
+        if (!byPhone && app.remote.value == null) return app.stage.say("Speech recognition isn't available on this phone.")
         heard = ""
         earlier = ""
         loud.clear()
@@ -118,12 +118,12 @@ class Ears(private val app: Hub, private val context: Context) {
 
     /** What was said is kept until it is written down, so nobody has to say it twice. */
     private fun writeDown(live: LiveWords, said: ByteArray, then: (String) -> Unit) {
-        val slow = app.scope.launch { delay(900); app.stage.say("Writing down what you said") }
+        val slow = app.scope.launch { delay(900); app.stage.say("Transcribing") }
         app.act {
             try {
                 val words = live.finish(said)
                 if (slow.isCompleted) app.stage.hush()
-                if (words.isEmpty()) app.stage.say("Nothing was heard.") else then(words)
+                if (words.isEmpty()) app.stage.say("No speech detected.") else then(words)
                 heard = ""
             } catch (no: Refused) {
                 app.stage.say(no.message.orEmpty(), "Try again") { writeDown(live, said, then) }
@@ -211,7 +211,7 @@ class Ears(private val app: Hub, private val context: Context) {
                 else {
                     if (on) {
                         on = false
-                        app.stage.say("This phone could not listen. In Settings your computer can do it.")
+                        app.stage.say("Speech recognition failed. You can use your computer for it in Settings.")
                     }
                     done()
                 }
@@ -313,7 +313,7 @@ fun rememberEars(app: Hub): Ears {
     val context = LocalContext.current
     val ears = remember { Ears(app, context.applicationContext) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) ears.start() else app.stage.say("Taude may not use the microphone. You can change that in your phone's settings.")
+        if (it) ears.start() else app.stage.say("Taude doesn't have microphone access. You can allow it in your phone's settings.")
     }
     ears.askFor = { ask.launch(Manifest.permission.RECORD_AUDIO) }
     DisposableEffect(ears) { onDispose { ears.close() } }

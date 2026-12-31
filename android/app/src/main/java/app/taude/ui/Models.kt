@@ -280,7 +280,7 @@ fun ModelsPage(app: Hub) {
 
     LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp)) {
         item("own") {
-            Group(title = "On this phone", note = if (!phone.engine.able) "This phone can't run models itself: that needs a processor of 64 bits. With an API key or a computer it works all the same." else if (own.isEmpty() && fetches.isEmpty()) "Nothing yet. Pick one below: it is downloaded once and then works without internet, and nothing you write leaves the phone." else null) {
+            Group(title = "On this phone", note = if (!phone.engine.able) "This phone can't run models locally, which requires a 64-bit processor. You can still use an API key or a computer." else if (own.isEmpty() && fetches.isEmpty()) "No models yet. Pick one below. After downloading, it works offline and your messages stay on this phone." else null) {
                 own.forEach { model -> OwnRow(app, model, running = now?.id == model.id) }
                 fetches.forEach { FetchRow(app, it) }
                 Taking.name?.let { name -> TakingRow(name) }
@@ -311,7 +311,7 @@ fun ModelsPage(app: Hub) {
                 Column(Modifier.padding(top = 24.dp, bottom = 10.dp), Arrangement.spacedBy(10.dp)) {
                     Words("Find models", Modifier.padding(start = 12.dp), Type.section, look.soft)
                     // The keyboard leaves little room, so what is found moves up to be seen.
-                    SearchField(Finding.words, "Name, maker or a link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(if (remote != null) 3 else 2) } }, look.card)
+                    SearchField(Finding.words, "Name, publisher or link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(if (remote != null) 3 else 2) } }, look.card)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most used").forEach { (order, name) ->
                             Pick(name, Finding.order == order) { Finding.order = order }
@@ -329,7 +329,7 @@ fun ModelsPage(app: Hub) {
                     }
                 }
                 found == null -> item("wait") { Words("Asking Hugging Face", Modifier.padding(12.dp), Type.small, look.soft) }
-                found.isEmpty() -> item("none") { Words(if (Finding.fitting) "Nothing that runs on this phone goes by that name." else "Nothing goes by that name.", Modifier.padding(12.dp), Type.small, look.soft) }
+                found.isEmpty() -> item("none") { Words(if (Finding.fitting) "No matching models that run on this phone." else "No results.", Modifier.padding(12.dp), Type.small, look.soft) }
                 else -> itemsIndexed(found, { _, one -> one.repo }, { _, _ -> "online" }) { i, one ->
                     OnlineRow(app, one, own.any { it.repo == one.repo }, Modifier.padding(bottom = if (i == found.lastIndex) 0.dp else 2.dp).clip(joinedDown(i == 0, i == found.lastIndex)))
                 }
@@ -381,10 +381,10 @@ fun loadingWords(fetch: Fetch, pace: Pace?): String {
     return when {
         fetch.problem != null -> fetch.problem
         fetch.paused -> "Paused at ${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}"
-        pace?.what == Pace.WIFI -> "Waits for Wi-Fi, ${Shelf.gigabytes(fetch.size - done)} to go"
-        pace?.what == Pace.OFFLINE -> "No internet. It goes on by itself"
+        pace?.what == Pace.WIFI -> "Waiting for Wi-Fi, ${Shelf.gigabytes(fetch.size - done)} to go"
+        pace?.what == Pace.OFFLINE -> "No internet. Resumes automatically"
         pace?.what == Pace.CHECKING -> "Checking the file"
-        pace == null || pace.what == Pace.QUEUED -> if (done > 0) "Waits its turn, ${Shelf.gigabytes(fetch.size - done)} to go" else "Waits its turn, ${Shelf.gigabytes(fetch.size)}"
+        pace == null || pace.what == Pace.QUEUED -> if (done > 0) "Queued, ${Shelf.gigabytes(fetch.size - done)} to go" else "Queued, ${Shelf.gigabytes(fetch.size)}"
         pace.speed == 0L -> if (done > 0) "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}" else "Starting, ${Shelf.gigabytes(fetch.size)}"
         else -> "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)} · ${lasting((fetch.size - done) / pace.speed)}"
     }
@@ -406,7 +406,7 @@ private fun FetchRow(app: Hub, fetch: Fetch) {
             }
             IconButton(if (stands) Icons.Play else Icons.Pause, if (stands) "Go on" else "Pause", { if (stands) shelf.resume(fetch.id) else shelf.pause(fetch.id) }, color = look.soft, iconSize = 18.dp)
             IconButton(Icons.Cross, "Give it up", {
-                app.stage.open { Question(it, "Stop this download?", if (done > 0) "What is here of it is deleted." else null, "Stop it", { shelf.drop(fetch.id) }, warn = true, no = "Go on") }
+                app.stage.open { Question(it, "Stop this download?", if (done > 0) "The partial download is deleted." else null, "Stop it", { shelf.drop(fetch.id) }, warn = true, no = "Go on") }
             }, color = look.soft, iconSize = 18.dp)
         }
         val share by animateFloatAsState(if (fetch.size > 0) done / fetch.size.toFloat() else 0f, tween(400), label = "loaded")
@@ -449,7 +449,7 @@ private fun AddWindow(app: Hub, layer: Layer, at: Anchor) {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { from -> layer.close(); if (from != null) Taking.begin(app, from) }
     Window(layer, at.bounds, 280.dp, "Add a model") {
         WindowRow("Open a file", { open.launch(arrayOf("*/*")) }, Icons.FolderOpen, "A GGUF model from this phone", enabled = app.phone.engine.able)
-        WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it) } }, Icons.Key, "Models of a company or your own server")
+        WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it) } }, Icons.Key, "Models from a provider or your own server")
     }
 }
 
@@ -479,7 +479,7 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
     val known = one.arch == null || phone.engine.knows(one.arch)
     val quick = own.filter { it.tps != null }.maxByOrNull { it.at }
     fun about(size: Size, fit: Fit) = listOfNotNull(
-        Shelf.gigabytes(size.bytes), if (!size.whole) "Not all of it is there" else if (size.label == best?.label) "Best for this phone" else null,
+        Shelf.gigabytes(size.bytes), if (!size.whole) "Incomplete download" else if (size.label == best?.label) "Best for this phone" else null,
         // Measured with another model on this very phone.
         quick?.takeIf { fit != Fit.TOO_BIG }?.let { "about ${Fits.speed(size.bytes, it.size, it.tps!!).coerceAtLeast(1.0).roundToInt()} tok/s" },
     ).joinToString(" · ")
@@ -495,8 +495,8 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) tell.launch(Manifest.permission.POST_NOTIFICATIONS)
         else layer.close()
         phone.shelf.get(one, chosen, withEyes)
-        if (phone.network.value == Net.COSTLY) app.stage.say("It waits for Wi-Fi", "Use mobile data") { phone.shelf.fetches.value.firstOrNull { it.repo == one.repo && it.label == chosen.label }?.let { phone.shelf.resume(it.id, anyNet = true) } }
-        else app.stage.say("${modelName(one.name)} is on its way")
+        if (phone.network.value == Net.COSTLY) app.stage.say("Waiting for Wi-Fi", "Use mobile data") { phone.shelf.fetches.value.firstOrNull { it.repo == one.repo && it.label == chosen.label }?.let { phone.shelf.resume(it.id, anyNet = true) } }
+        else app.stage.say("${modelName(one.name)} is downloading")
     }
     Sheet(layer, modelName(one.name), actions = { IconButton(Icons.Globe, "Its page on Hugging Face", { openLink(context, phone.hugging.page(one.repo)) }, size = 44.dp, iconSize = 21.dp) }) {
         LazyColumn(Modifier.weight(1f, fill = false), list, contentPadding = PaddingValues(horizontal = 12.dp)) {
@@ -512,9 +512,9 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
                     }
                 }
             }
-            if (!known) item { Note("This is a newer kind of model (${one.arch}) than the engine in this Taude knows. A newer Taude may run it.") }
+            if (!known) item { Note("This model's architecture (${one.arch}) isn't supported yet. Updating Taude may help.") }
             if (one.gated) item {
-                Note("Its makers want to know who downloads it. Agree to their terms on its page, then add your Hugging Face key here.") {
+                Note("Access is restricted. Accept the terms on its page, then add your Hugging Face key here.") {
                     Tap("Open its page") { openLink(context, phone.hugging.page(one.repo)) }
                     if (phone.keys.all.collectAsStateWithLifecycle().value.none { it.house == House.HUGGINGFACE }) Tap("Add the key") { app.stage.open { AddKeySheet(app, it, House.HUGGINGFACE) } }
                 }
@@ -522,9 +522,9 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
             val sizes = offer?.sizes.orEmpty()
             when {
                 problem != null -> item { Note(problem!!) { Tap("Try again") { tries++ } } }
-                offer == null -> item { Words("Looking what sizes there are", Modifier.padding(12.dp, 16.dp), Type.small, look.soft) }
-                sizes.isEmpty() -> item { Note("There is no file in it that this app could run.") }
-                size == null -> item { Note("Its files are not complete yet. Try again later.") }
+                offer == null -> item { Words("Loading available sizes", Modifier.padding(12.dp, 16.dp), Type.small, look.soft) }
+                sizes.isEmpty() -> item { Note("It contains no files this app can run.") }
+                size == null -> item { Note("Its files are incomplete. Try again later.") }
             }
             // The size that is right for this phone and the button stand first; whoever knows better opens the rest.
             if (size != null) {
@@ -532,22 +532,22 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
                 item("chosen") {
                     Column(Modifier.clip(Box14), Arrangement.spacedBy(2.dp)) {
                         Line(size.label, detail = about(size, fit), start = { Sign(Icons.Box, color = look.soft) }, end = { Words(fitWords(fit), style = Type.note, color = fitColor(fit)) })
-                        if (eyes != null) SwitchLine("Let it look at pictures", withEyes != null, { looks = it }, "Takes ${Shelf.gigabytes(eyes.bytes)} more", Icons.Images)
+                        if (eyes != null) SwitchLine("Image support", withEyes != null, { looks = it }, "Takes ${Shelf.gigabytes(eyes.bytes)} more", Icons.Images)
                     }
                 }
                 item("get") {
                     Column(Modifier.padding(top = 12.dp)) {
                         if (fit != Fit.WELL) Words(
-                            if (fit == Fit.TIGHT) "It will need most of the memory, so the phone may close other apps while it runs." else "It needs more memory than this phone has to give. It will most likely be stopped while it starts.",
+                            if (fit == Fit.TIGHT) "Uses most of the memory. The phone may close other apps while it runs." else "Needs more memory than this phone can provide. It will probably fail to start.",
                             Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp), Type.note, fitColor(fit),
                         )
                         val here = own.any { it.repo == one.repo && it.label == size.label }
                         val coming = fetches.any { it.repo == one.repo && it.label == size.label && it.into == null }
                         WideButton(
-                            if (here) "It is on this phone" else if (coming) "It is on its way" else "Download ${Shelf.gigabytes(size.bytes + (withEyes?.bytes ?: 0))}",
+                            if (here) "On this phone" else if (coming) "Downloading" else "Download ${Shelf.gigabytes(size.bytes + (withEyes?.bytes ?: 0))}",
                             {
                                 if (fit != Fit.TOO_BIG) bring()
-                                else app.stage.open { Question(it, "Download it anyway?", "Most likely it can't run on this phone.", "Download", { bring() }) }
+                                else app.stage.open { Question(it, "Download it anyway?", "It probably won't run on this phone.", "Download", { bring() }) }
                             },
                             Modifier.fillMaxWidth(), Look3.MAIN, known && !here && !coming, Icons.Download.takeIf { !here && !coming }, 52.dp,
                         )
@@ -613,25 +613,25 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
     Sheet(layer, modelName(own.name)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).animateContentSize(), Arrangement.spacedBy(16.dp)) {
             Words(listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s last time" }).joinToString(" · "), Modifier.fillMaxWidth(), Type.small, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
-            if (!phone.engine.knows(own.head.arch)) Note("This is a newer kind of model (${own.head.arch}) than the engine in this Taude knows. A newer Taude may run it.")
+            if (!phone.engine.knows(own.head.arch)) Note("This model's architecture (${own.head.arch}) isn't supported yet. Updating Taude may help.")
             WideButton("Chat with it", { layer.close(); chatWith(app, own) }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Chat, height = 52.dp)
             val usual = own.copy(context = null).let(phone::contextOf)
             val params = own.head.params.takeIf { it > 0 }
             // Those that would hardly start are left out.
             val able = Fits.STEPS.filter { (own.head.context == null || it <= own.head.context) && phone.fits.of(own.size + own.eyesSize, params, own.head.perToken, it) != Fit.TOO_BIG }.takeLast(4)
             if (able.size > 1) Group {
-                Several("How much of a chat it holds", able.map { it to count(it.toLong()) }, own.context ?: usual, "Counted in tokens, which are pieces of words. More takes more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
+                Several("Context length", able.map { it to count(it.toLong()) }, own.context ?: usual, "How much of a chat it can see, in tokens (word pieces). Longer uses more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
             }
             Group {
-                if (own.eyes != null) Several("How it looks at pictures", listOf(Sight.QUICK to "Quickly", Sight.CLOSE to "Closely"), own.detail ?: Sight.QUICK, "Closely is for small print, and takes several times as long and more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
+                if (own.eyes != null) Several("Image detail", listOf(Sight.QUICK to "Quickly", Sight.CLOSE to "Closely"), own.detail ?: Sight.QUICK, "High detail helps with small print, but takes several times longer and uses more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
                 else eyes?.let { part ->
                     val coming = fetches.any { it.into == own.id }
-                    Line("Let it look at pictures", icon = Icons.Images, detail = if (coming) "On its way" else "Downloads ${Shelf.gigabytes(part.bytes)} more", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })
+                    Line("Image support", icon = Icons.Images, detail = if (coming) "On its way" else "Downloads ${Shelf.gigabytes(part.bytes)} more", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })
                 }
                 if (own.repo != null) Line("Its page on Hugging Face", icon = Icons.Globe, onClick = { openLink(context, phone.hugging.page(own.repo)) })
-                if (now?.id == own.id) Line("Let go of its memory", detail = "It starts again with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("It is answering right now.") else phone.ease() })
+                if (now?.id == own.id) Line("Unload from memory", detail = "Reloads with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("It is answering right now.") else phone.ease() })
                 Line("Delete it", icon = Icons.Bin, color = look.warn, onClick = {
-                    app.stage.open { Question(it, "Delete ${modelName(own.name)}?", "It frees ${Shelf.gigabytes(own.size + own.eyesSize)}. Your chats with it stay.", "Delete", { if (now?.id == own.id) phone.ease(); phone.shelf.remove(own) }, warn = true) }
+                    app.stage.open { Question(it, "Delete ${modelName(own.name)}?", "It frees ${Shelf.gigabytes(own.size + own.eyesSize)}. Your chats are kept.", "Delete", { if (now?.id == own.id) phone.ease(); phone.shelf.remove(own) }, warn = true) }
                 })
             }
         }
@@ -652,8 +652,8 @@ fun AddKeySheet(app: Hub, layer: Layer, first: House? = null, pictures: Boolean 
         LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(horizontal = 12.dp)) {
             itemsIndexed(houses, { _, it -> it.name }) { i, it ->
                 Line(it.title, Modifier.padding(bottom = 2.dp).clip(joinedDown(i == 0, i == houses.lastIndex)), detail = when (it) {
-                    House.OPENROUTER -> "Models of nearly every company with one key"
-                    House.OWN -> if (pictures) "One that makes pictures the way OpenAI's does" else "llama.cpp, Ollama, LM Studio, vLLM and others"
+                    House.OPENROUTER -> "Models from most providers with one key"
+                    House.OWN -> if (pictures) "Any OpenAI-compatible image server" else "llama.cpp, Ollama, LM Studio, vLLM and others"
                     else -> null
                 }, start = { if (it == House.OWN) Box(Modifier.size(30.dp), Alignment.Center) { Sign(Icons.Computer, color = look.soft) } else Logo(connectionMaker(it.kind), it.title, size = 30.dp) }, onClick = { house = it })
             }
@@ -682,11 +682,11 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
                 layer.close()
                 if (then != null) then(access)
                 else if (pictures) when (access.painters.size) {
-                    0 -> app.stage.say("${access.name} is connected, but it has no model that makes pictures.")
+                    0 -> app.stage.say("${access.name} is connected, but has no image models.")
                     1 -> { app.set { it.copy(painter = painterId(access, access.painters[0])) }; app.stage.say("${access.name} is connected") }
                     else -> app.stage.open { PaintersSheet(app, it, access.id) }
                 }
-                else if (access.models.isEmpty()) app.stage.say("${access.name} is connected. Its models make pictures.", "Images") { app.go(Place(Tabs.IMAGES)) }
+                else if (access.models.isEmpty()) app.stage.say("${access.name} is connected. Image models available.", "Images") { app.go(Place(Tabs.IMAGES)) }
                 else if (access.models.size == 1) {
                     val model = app.here.models.value.models.firstOrNull { it.id.startsWith("${Here.BEHIND}${access.id}::") }
                     if (model != null) pickModel(app, Place(Tabs.CHAT), model)
@@ -695,7 +695,7 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {
-                problem = no.message ?: "That didn't work."
+                problem = no.message ?: "Something went wrong."
             } finally {
                 busy = false
             }
@@ -705,14 +705,14 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
             if (mine) Field(address, if (then == null) "Address, such as 192.168.1.20:8080" else "Address, such as https://models.example.com", Modifier.fillMaxWidth(), options = plain, onDone = { connect() })
-            Field(key, if (mine) "Key, if it wants one" else "Paste your key", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, onDone = { connect() })
-            if (mine && !pictures) Column(Modifier.clip(Box14)) { SwitchLine("It speaks Anthropic's form", anthropic, { anthropic = it }, "Most servers speak OpenAI's") }
+            Field(key, if (mine) "API key, if required" else "Paste your key", Modifier.fillMaxWidth(), icon = Icons.Key, secret = true, onDone = { connect() })
+            if (mine && !pictures) Column(Modifier.clip(Box14)) { SwitchLine("Anthropic format", anthropic, { anthropic = it }, "Most servers use the OpenAI format") }
             problem?.let { Words(it, style = Type.small, color = look.warn) }
             Words(when {
-                then != null && mine -> "The machine has to reach it too, so an address at home does not work. The key is kept in this phone's own safe and on the machine."
-                then != null -> "The key is kept in this phone's own safe and on the machine. What you write goes from there to ${house.title}, which may charge you for it."
-                mine -> "Your phone talks to it directly. The key is kept in this phone's own safe."
-                else -> "The key is kept in this phone's own safe. What you write goes straight from here to ${house.title}, which may charge you for it."
+                then != null && mine -> "The machine must be able to reach it, so home network addresses won't work. The key is stored encrypted on this phone and on the machine."
+                then != null -> "The key is stored encrypted on this phone and on the machine. Your messages go from there to ${house.title}, which may charge you."
+                mine -> "Your phone connects directly. The key is stored encrypted on this phone."
+                else -> "The key is stored encrypted on this phone. Your messages go directly to ${house.title}, which may charge you."
             }, style = Type.note, color = look.soft)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (house.keys.isNotEmpty()) WideButton("Get a key", { openLink(context, house.keys) }, Modifier.weight(1f), icon = Icons.Globe)
@@ -747,13 +747,13 @@ private fun AccessSheet(app: Hub, layer: Layer, id: String) {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             if (access.models.isNotEmpty()) Line("Choose a model", detail = if (access.models.size == 1) "There is one" else "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
             if (access.painters.isNotEmpty()) Line("Make images", detail = if (access.painters.size == 1) modelName(access.painters[0].name.ifBlank { access.painters[0].id }) else "${access.painters.size} models for that", icon = Icons.Images, onClick = { layer.close(); app.go(Place(Tabs.IMAGES)) })
-            Line("Look for new models", detail = if (asking) "Asking ${access.name}" else "Last asked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
+            Line("Check for new models", detail = if (asking) "Asking ${access.name}" else "Last checked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
                 asking = true
                 app.act { try { app.phone.keys.refresh(id) } finally { asking = false } }
             })
             Line("Rename", icon = Icons.Pencil, value = "", onClick = { app.stage.open { RenameKey(app, it, access) } })
             Line(if (access.house == House.OWN) "Remove this server" else "Remove this key", icon = Icons.Bin, color = look.warn, onClick = {
-                app.stage.open { Question(it, if (access.house == House.OWN) "Remove the server?" else "Remove the key?", "Chats with its models stay, but can't go on without another model.", "Remove", { app.phone.keys.remove(id) }, warn = true) }
+                app.stage.open { Question(it, if (access.house == House.OWN) "Remove the server?" else "Remove the key?", "Existing chats are kept, but need another model to continue.", "Remove", { app.phone.keys.remove(id) }, warn = true) }
             })
         }
         SheetEnd()
@@ -789,7 +789,7 @@ fun KeyedSheet(app: Hub, layer: Layer, place: Place, only: String? = null) {
                     )
                 }
             }
-            if (some.isEmpty()) item { Words("Nothing goes by that name.", Modifier.padding(20.dp), Type.small, look.soft) }
+            if (some.isEmpty()) item { Words("No results.", Modifier.padding(20.dp), Type.small, look.soft) }
         }
         SheetEnd()
     }
@@ -808,11 +808,11 @@ fun FirstPage(app: Hub) {
     ) {
         Mascot("idle", 85.dp, restAfterMs = 20_000)
         Words("Where should the model run?", Modifier.padding(top = 28.dp), Type.big, align = androidx.compose.ui.text.style.TextAlign.Center)
-        Words("You can use all three, and switch any time.", Modifier.padding(top = 10.dp), Type.body, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
+        Words("You can use all three and switch at any time.", Modifier.padding(top = 10.dp), Type.body, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
         Column(Modifier.padding(top = 28.dp).widthIn(max = 460.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            Way(Icons.Phone, "On this phone", if (able) "Download a model once. It works without internet, and nothing you write leaves the phone." else "This phone's processor is too old for that.", able) { app.go(Place(Tabs.MODELS)) }
-            Way(Icons.Computer, "On your computer", "Link Taude there, and use its models, your projects and its tools from here.") { app.go(Place(Tabs.COMPUTER)) }
-            Way(Icons.Key, "With an API key", "Models of OpenRouter, Anthropic, OpenAI and others, straight from this phone.") { app.stage.open { AddKeySheet(app, it) } }
+            Way(Icons.Phone, "On this phone", if (able) "Download a model and use it offline. Your messages stay on this phone." else "This phone's processor isn't supported.", able) { app.go(Place(Tabs.MODELS)) }
+            Way(Icons.Computer, "On your computer", "Link your computer to use its models, projects and tools from here.") { app.go(Place(Tabs.COMPUTER)) }
+            Way(Icons.Key, "With an API key", "Use OpenRouter, Anthropic, OpenAI and others directly from this phone.") { app.stage.open { AddKeySheet(app, it) } }
         }
     }
 }

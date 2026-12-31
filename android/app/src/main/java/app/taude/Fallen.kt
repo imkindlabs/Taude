@@ -41,6 +41,6 @@ class Fallen(private val store: Store, private val began: Long = System.currentT
         const val SOON_MS = 20_000L
         const val LATELY_MS = 10 * 60_000L
 
-        fun report(fall: Fall) = "Taude ${fall.version} on ${fall.phone}\nclosed by itself ${fall.after / 1000} s after it was opened\n\n${fall.why}"
+        fun report(fall: Fall) = "Taude ${fall.version} on ${fall.phone}\ncrashed ${fall.after / 1000} s after it was opened\n\n${fall.why}"
     }
 }

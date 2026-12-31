@@ -161,14 +161,14 @@ private fun NewPullSheet(app: Hub, layer: Layer, thread: String, project: Thread
     Sheet(layer, "New pull request") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             FromTo(work.branch.orEmpty(), work.base.orEmpty(), work.repository)
-            Field(title, "What it is called", Modifier.fillMaxWidth(), single = false, maxLines = 3, fill = look.card)
-            Field(text, "What it does and why (you can leave this out)", Modifier.fillMaxWidth(), Type.small, single = false, minLines = 3, maxLines = 10, fill = look.card)
+            Field(title, "Title", Modifier.fillMaxWidth(), single = false, maxLines = 3, fill = look.card)
+            Field(text, "What it does and why (optional)", Modifier.fillMaxWidth(), Type.small, single = false, minLines = 3, maxLines = 10, fill = look.card)
             Group {
-                SwitchLine("Draft", draft, { draft = it }, "It says that the work is not finished yet")
+                SwitchLine("Draft", draft, { draft = it }, "Marks the work as unfinished")
                 Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
             }
             if (work.changed > 0) Row(verticalAlignment = Alignment.CenterVertically) {
-                Words(if (work.changed == 1) "1 file is not saved yet and stays on ${app.worker()}." else "${work.changed} files are not saved yet and stay on ${app.worker()}.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
+                Words(if (work.changed == 1) "1 file is uncommitted and stays on ${app.worker()}." else "${work.changed} files are uncommitted and stay on ${app.worker()}.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
                 Tap("Save") { layer.close(); app.stage.open { ChangesSheet(app, it, project.id, project.name) } }
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
@@ -182,7 +182,7 @@ private fun NewPullSheet(app: Hub, layer: Layer, thread: String, project: Thread
                     if (made != null) app.stage.say("Pull request #${made.number} is open")
                 }, { problem = it }) { busy = false }
             }, Modifier.fillMaxWidth(), Look3.MAIN, !busy && title.text.isNotBlank())
-            if (ready.sends) Words("Your saved steps on ${work.branch} go to GitHub first.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
+            if (ready.sends) Words("Your commits on ${work.branch} are pushed to GitHub first.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
         }
         SheetEnd()
     }
@@ -213,7 +213,7 @@ private fun PullSheet(app: Hub, layer: Layer, thread: String, project: ThreadPro
             FromTo(pull.head.orEmpty(), pull.base.orEmpty(), pull.repository)
             Group {
                 if (pull.state != Pull.MERGED) Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
-                Line("Open on GitHub", detail = "Checks and comments are there", icon = Icons.Globe, onClick = { openLink(context, pull.url) })
+                Line("Open on GitHub", detail = "View checks and comments", icon = Icons.Globe, onClick = { openLink(context, pull.url) })
                 Line("Share the link", icon = Icons.Share, value = "", onClick = { shareText(context, pull.url) })
             }
             if (pull.state == Pull.OPEN && pull.sha != null && !pull.conflicts && remote?.mayAll == true) WideButton("Merge", { app.stage.open { MergeQuestion(app, it, project, pull) { done -> pull = done } } }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Merge)
@@ -256,7 +256,7 @@ private fun MergeQuestion(app: Hub, layer: Layer, project: ThreadProject, pull: 
     val remote by app.remote.collectAsStateWithLifecycle()
     var how by remember { mutableStateOf("merge") }
     Question(
-        layer, "Merge #${pull.number} into ${pull.base}?", "It goes into ${pull.repository} on GitHub, for everyone who uses it.", "Merge", {
+        layer, "Merge #${pull.number} into ${pull.base}?", "Merges into ${pull.repository} on GitHub for everyone who uses it.", "Merge", {
             app.launchSafely({
                 remote?.mergePull(project.id, pull, how)?.let(onDone)
                 lookAtWorkAgain()

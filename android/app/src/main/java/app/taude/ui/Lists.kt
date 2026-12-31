@@ -106,14 +106,14 @@ fun archive(app: Hub, chats: List<Chat>) {
 /** A chat that works goes on working when it is out of sight, so that is asked first. */
 fun archiveAsking(app: Hub, chat: Chat) {
     if (chat.run == null) archive(app, listOf(chat)) else app.stage.open {
-        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer goes on" else "The work goes on, on ${app.worker()}"}. You find the chat again under archived.", "Archive", { archive(app, listOf(chat)) })
+        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer continues" else "The work continues on ${app.worker()}"}. You can find the chat under Archived.", "Archive", { archive(app, listOf(chat)) })
     }
 }
 
 fun askDelete(app: Hub, chats: List<Pair<String, String>>, then: () -> Unit = {}) = app.stage.open {
     Question(
         it, if (chats.size == 1) "Delete this chat?" else "Delete ${chats.size} chats?",
-        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "They are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
+        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "This deletes them") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
         "Delete", {
             then()
             app.act { chats.forEach { (id, _) -> app.sourceOf(id)?.delete(id); app.forgetPlace(id) } }
@@ -147,7 +147,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
             WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "It moves to your chats" else "It moves to your chats, on ${app.worker()}", enabled = talk.run == null && talk.messages.isNotEmpty())
-            WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing of it is left", warn = true)
+            WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing is kept", warn = true)
         } else {
             talk.head?.project?.let { project ->
                 WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
@@ -276,7 +276,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
             Modifier.offset { IntOffset(pulled.value.roundToInt(), 0) }.fillMaxWidth().clip(SmallBox).background(look.page)
                 .then(if (swipes) Modifier.sideways(pull) else Modifier)
                 .combinedClickable(
-                    onLongClickLabel = "What to do with it", onLongClick = { if (may) { feel.hold(); if (chosenChats.isEmpty()) app.stage.open { RowMenu(app, it, chat) } else chosenChats += chat.id } },
+                    onLongClickLabel = "Actions", onLongClick = { if (may) { feel.hold(); if (chosenChats.isEmpty()) app.stage.open { RowMenu(app, it, chat) } else chosenChats += chat.id } },
                 ) {
                     when {
                         chosenChats.isNotEmpty() -> if (chosen) chosenChats -= chat.id else chosenChats += chat.id
@@ -382,7 +382,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val reach = reachNow()
     val away = reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty()
     if (all.isEmpty() && archivedShown) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        Empty(Icons.Archive, "Nothing is archived", "Chats you put away show up here.") { WideButton("Back to all", { archivedShown = false }) }
+        Empty(Icons.Archive, "Nothing is archived", "Archived chats appear here.") { WideButton("Back to all", { archivedShown = false }) }
     }
     if (all.isEmpty()) return Column(Modifier.fillMaxSize()) {
         if (!inside) Box(Modifier.padding(8.dp)) { Devices(app) }
@@ -459,7 +459,7 @@ private fun Devices(app: Hub) {
 @Composable
 private fun ArchivedRow(app: Hub, chat: Chat) = Row(Modifier.fillMaxWidth().clip(SmallBox).clickable { app.openChat(chat) }.heightIn(min = 60.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
     Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
-    Tap("Bring back") { app.edit(chat.id, "archived", false); app.stage.say("It is back in the list") }
+    Tap("Bring back") { app.edit(chat.id, "archived", false); app.stage.say("Restored to the list") }
 }
 
 /** The header while chats are being chosen. */
@@ -496,14 +496,14 @@ fun AwayNote(app: Hub) {
     val reach = reachNow()
     if (reach == Reach.UNLINKED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.warnWash, look.warnWash).padding(14.dp)) {
         Words("${computer.name} no longer knows this phone", style = Type.label, color = look.warn)
-        Words("The link was removed there. What this phone has kept can still be read.", Modifier.padding(top = 4.dp), Type.small)
+        Words("The link was removed there. Copies on this phone remain readable.", Modifier.padding(top = 4.dp), Type.small)
         WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
     }
     if (reach == Reach.REFUSED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(14.dp)) {
-        Words("${computer.name} answers, but doesn't let this phone in", style = Type.label)
+        Words("${computer.name} answers, but rejected this phone", style = Type.label)
         val said = troubleNow()
         // At a cloud machine it is this app that noticed, and it says what to do.
-        val why = if (computer.berth != null && said.isNotBlank()) said else (if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Taude there often helps. Until then this phone asks again by itself."
+        val why = if (computer.berth != null && said.isNotBlank()) said else (if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Taude there often helps. This phone retries automatically."
         Words(why, Modifier.padding(top = 4.dp), Type.small, look.soft)
         Row(Modifier.padding(top = 8.dp)) {
             Tap("Try again") { app.nudge() }
@@ -516,7 +516,7 @@ fun AwayNote(app: Hub) {
         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
             Words("${computer.name} can't be reached", style = Type.small)
             // On a rented machine Taude is started from here.
-            val check = if (computer.berth != null) "Is it switched on?" else "Is it on, with Taude open?"
+            val check = if (computer.berth != null) "Make sure it's on." else "Make sure it's on and Taude is open."
             Words(if (computer.seenAt > 0) "Last seen ${ago(computer.seenAt)}. $check" else check, style = Type.note, color = look.soft)
         }
         Tap("Try again") { app.nudge() }
@@ -579,7 +579,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
     }
     Sheet(layer, "Search", full = true) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            SearchField(words, "Titles and everything written", Modifier.weight(1f).focusRequester(focus))
+            SearchField(words, "Titles and messages", Modifier.weight(1f).focusRequester(focus))
             IconButton(Icons.Filter, "Show only some", {
                 app.stage.open { small ->
                     Window(small, filterAt.bounds, 230.dp, "Show only") {

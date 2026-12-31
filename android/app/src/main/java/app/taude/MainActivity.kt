@@ -110,7 +110,7 @@ class MainActivity : FragmentActivity() {
             // Taking the phone's own lock away already asked for its code; now there is none left to ask for.
             hub.set { it.copy(lock = false) }
             open()
-            hub.stage.say("Your phone has no screen lock any more, so Taude's lock is off")
+            hub.stage.say("Your phone no longer has a screen lock, so Taude's app lock is off")
             return
         }
         val ask = BiometricPrompt(this, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {

@@ -397,7 +397,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
                 val density = androidx.compose.ui.platform.LocalDensity.current
                 Canvas(
                     with(density) { Modifier.size((whole.width * fit).toDp(), (whole.height * fit).toDp()) }.clip(SmallBox)
-                        .semantics { contentDescription = "Your picture. Draw with a finger." }
+                        .semantics { contentDescription = "Your picture. Draw with your finger." }
                         .pointerInput(whole, mark, ink) {
                             awaitEachGesture {
                                 val down = awaitFirstDown()
@@ -438,7 +438,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
                     Box(Modifier.size(24.dp).boxed(Color(one), look.line, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)))
                 }
             }
-        } else Words("What is under it can't be brought back.", Modifier.padding(16.dp), Type.note, look.soft)
+        } else Words("Covered content can't be recovered.", Modifier.padding(16.dp), Type.note, look.soft)
         SheetEnd()
     }
 }

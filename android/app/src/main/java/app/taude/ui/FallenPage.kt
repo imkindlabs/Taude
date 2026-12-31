@@ -38,16 +38,16 @@ fun FallenPage(app: Hub) {
     Box(Modifier.fillMaxSize().background(look.page).safeDrawingPadding(), Alignment.Center) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp).widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Mascot("sleep", 85.dp)
-            Words("Taude closed by itself twice", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
-            Words("That is a mistake in the app. Your chats are still here." + if (linked.isEmpty()) "" else " If it began after linking a computer, open it without that link.", Modifier.padding(top = 8.dp), Type.body, look.soft, align = TextAlign.Center)
+            Words("Taude crashed twice", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
+            Words("This is a bug in the app. Your chats are safe." + if (linked.isEmpty()) "" else " If it started after linking a computer, try removing the link.", Modifier.padding(top = 8.dp), Type.body, look.soft, align = TextAlign.Center)
             Column(Modifier.padding(top = 28.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                 WideButton("Open it again", ::on, Modifier.fillMaxWidth(), Look3.MAIN, height = 52.dp)
                 if (linked.isNotEmpty()) WideButton(if (linked.size == 1) "Remove the link to ${linked[0].name}" else "Remove all links", {
                     app.scope.launch { linked.forEach { app.forget(it, tellIt = false) }; on() }
                 }, Modifier.fillMaxWidth(), height = 52.dp)
-                app.fallen.last?.let { fall -> WideButton(if (copied) "Copied" else "Copy what happened", { copyText(context, Fallen.report(fall)); copied = true }, Modifier.fillMaxWidth(), height = 52.dp) }
+                app.fallen.last?.let { fall -> WideButton(if (copied) "Copied" else "Copy crash details", { copyText(context, Fallen.report(fall)); copied = true }, Modifier.fillMaxWidth(), height = 52.dp) }
             }
-            Words("What is copied says where in the app it happened, and nothing out of your chats.", Modifier.padding(top = 12.dp), Type.note, look.soft, align = TextAlign.Center)
+            Words("The details show where the app crashed and contain nothing from your chats.", Modifier.padding(top = 12.dp), Type.note, look.soft, align = TextAlign.Center)
         }
     }
 }

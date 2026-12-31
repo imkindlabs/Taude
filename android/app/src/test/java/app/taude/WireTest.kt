@@ -100,8 +100,8 @@ class WireTest {
             server.enqueue(MockResponse(status, body = body))
             return assertThrows(Refused::class.java) { runBlocking { ChatWire(freshNet(), base, "k", "OpenAI").ask(hello, How("m")).toList() } }
         }
-        assertEquals("OpenAI does not accept this key.", asked(401, "").message)
-        assertEquals("OpenAI does not have this model. It says: No model m", asked(404, """{"error":{"message":"No model m"}}""").message)
+        assertEquals("OpenAI rejected this key.", asked(401, "").message)
+        assertEquals("OpenAI doesn't offer this model. It says: No model m", asked(404, """{"error":{"message":"No model m"}}""").message)
         assertEquals("OpenAI says: the request exceeds the available context size", asked(400, """{"error":{"code":400,"message":"the request exceeds the available context size","type":"exceed_context_size_error"}}""").message)
         says("""{"error":{"message":"overloaded","code":"529"}}""")
         assertEquals("overloaded", assertThrows(Refused::class.java) { runBlocking { ChatWire(freshNet(), base, "k", "X").ask(hello, How("m")).toList() } }.message)

@@ -71,11 +71,11 @@ class Way(
         return try {
             Shell.open(berth.spot, signer).also { shell = it }
         } catch (no: Denied) {
-            throw Refused(401, "key_gone", "${berth.spot.host} no longer lets this phone in. Add the machine again.")
+            throw Refused(401, "key_gone", "${berth.spot.host} no longer accepts this phone. Add the machine again.")
         } catch (other: Changed) {
             throw Refused(
                 409, "other_machine",
-                "${berth.spot.host} shows another key than before. If you set the machine up anew, remove it here and add it again. If not, somebody may be in between.",
+                "${berth.spot.host} has a different key than before. If you reinstalled the machine, remove it here and add it again. Otherwise, the connection may be intercepted.",
             )
         } catch (gone: Cut) {
             throw app.taude.line.NotReached(gone)

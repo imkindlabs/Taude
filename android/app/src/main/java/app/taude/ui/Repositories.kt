@@ -68,11 +68,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 // this phone only asks, and brings a cloud machine its sign-in.
 
 fun troubleWith(no: IOException, source: Remote): String = when {
-    no is Refused && no.code == "not_allowed" -> "The Taude on ${source.computer.value.name} is older and can't do this yet. Update it there first."
+    no is Refused && no.code == "not_allowed" -> "Taude on ${source.computer.value.name} is too old for this. Update it there first."
     no is Refused -> refusal(no, workerOf(source))
-    no is Snag -> no.said.ifBlank { no.message ?: "That didn't work." }
+    no is Snag -> no.said.ifBlank { no.message ?: "Something went wrong." }
     no is NotReached -> "${source.computer.value.name} can't be reached."
-    else -> no.message ?: "That didn't work."
+    else -> no.message ?: "Something went wrong."
 }
 
 // --- Signing in ----------------------------------------------------------------------------------------
@@ -117,10 +117,10 @@ fun GitHubSheet(app: Hub, layer: Layer, source: Remote, now: GitHubNow, then: (S
                 val code = asked
                 when {
                     code != null -> CodePage(source, code, { asked = null; problem = it }, ::done)
-                    !cloud && !now.code -> Head("Connect it on your computer", "In Taude there, open + in the message box and choose GitHub. Your repositories are here after that.")
+                    !cloud && !now.code -> Head("Connect it on your computer", "In Taude on your computer, open + in the message box and choose GitHub. Your repositories then appear here.")
                     token -> TokenPage(now, busy, problem) { typed -> attempt { done(app.handGitHub(source, typed) ?: "you") } }
                     else -> {
-                        Head("Connect GitHub", "GitHub asks you in the browser whether Taude may work with your repositories. The sign-in stays on ${source.computer.value.name}.")
+                        Head("Connect GitHub", "Approve access to your repositories in the browser. The sign-in stays on ${source.computer.value.name}.")
                         Trouble(problem)
                         WideButton(if (busy) "One moment" else "Connect", { attempt { asked = source.githubCode() } }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN, !busy)
                         if (cloud) WideButton("Use a token instead", { problem = null; token = true }, Modifier.padding(top = 8.dp).fillMaxWidth(), enabled = !busy)
@@ -184,7 +184,7 @@ private fun CodePage(source: Remote, code: CodeAsked, onEnd: (String) -> Unit, o
     }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN)
     Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Working(name = "")
-        Words("Waiting for your yes on GitHub", Modifier.padding(start = 10.dp), Type.note, look.soft)
+        Words("Waiting for approval on GitHub", Modifier.padding(start = 10.dp), Type.note, look.soft)
     }
 }
 
@@ -193,8 +193,8 @@ private fun TokenPage(now: GitHubNow, busy: Boolean, problem: String?, onToken: 
     val context = LocalContext.current
     val typed = remember { TextFieldState() }
     val ready = typed.text.isNotBlank() && !busy
-    Head("Connect GitHub with a token", "GitHub makes it on its own page. What Taude needs is filled in there already: choose which repositories it may use, and copy the token.")
-    WideButton("Make one on GitHub", { openLink(context, now.tokenUrl) }, Modifier.padding(top = 20.dp).fillMaxWidth(), if (typed.text.isBlank()) Look3.MAIN else Look3.PLAIN)
+    Head("Connect GitHub with a token", "Opens GitHub with the required permissions preselected. Choose which repositories Taude can access and copy the token.")
+    WideButton("Create a token on GitHub", { openLink(context, now.tokenUrl) }, Modifier.padding(top = 20.dp).fillMaxWidth(), if (typed.text.isBlank()) Look3.MAIN else Look3.PLAIN)
     Field(typed, "Paste the token here", Modifier.padding(top = 12.dp).fillMaxWidth(), icon = Icons.Key, secret = true, options = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go), onDone = { if (ready) onToken(typed.text.toString().trim()) })
     Trouble(problem)
     WideButton(if (busy) "Connecting" else "Connect", { onToken(typed.text.toString().trim()) }, Modifier.padding(top = 12.dp).fillMaxWidth(), if (typed.text.isBlank()) Look3.PLAIN else Look3.MAIN, ready)
@@ -218,7 +218,7 @@ fun GitHubLine(app: Hub, source: Remote, enabled: Boolean) {
     val found = now
     val login = found?.login
     Line(
-        if (login == null) "Connect GitHub" else "GitHub", detail = if (login == null) "To copy your repositories there and send the work back" else "Connected as $login", icon = Icons.GitHub,
+        if (login == null) "Connect GitHub" else "GitHub", detail = if (login == null) "Clone your repositories there and push your work" else "Connected as $login", icon = Icons.GitHub,
         enabled = enabled && found != null, onClick = {
             if (found == null) Unit
             else if (login == null) app.stage.open { GitHubSheet(app, it, source, found) { tries++ } }
@@ -260,7 +260,7 @@ fun RepositorySheet(app: Hub, layer: Layer, source: Remote) {
                     WindowRow("Sign out of GitHub", {
                         small.close()
                         app.stage.open {
-                            Question(it, "Sign ${source.computer.value.name} out of GitHub?", "The projects there stay. New work can't be sent until you connect it again.", "Sign out", { app.act { app.handGitHub(source, ""); layer.close() } }, warn = true)
+                            Question(it, "Sign ${source.computer.value.name} out of GitHub?", "Projects there are kept. New work can't be pushed until you reconnect.", "Sign out", { app.act { app.handGitHub(source, ""); layer.close() } }, warn = true)
                         }
                     }, warn = true)
                 }
@@ -273,7 +273,7 @@ fun RepositorySheet(app: Hub, layer: Layer, source: Remote) {
             problem != null -> Middle { Empty(Icons.Alert, "Not loaded", problem.orEmpty()) { WideButton("Try again", { tries++ }, Modifier.padding(top = 16.dp)) } }
             now == null || now.login != null && found == null -> Middle { Working() }
             now.login == null -> Middle {
-                Head("Your repositories, on ${source.computer.value.name}", "Connect GitHub once. Then pick a repository here, and the work on it goes back there.")
+                Head("Your repositories, on ${source.computer.value.name}", "Connect GitHub, then pick a repository to work on. Changes are pushed back to it.")
                 WideButton("Connect GitHub", { app.stage.open { GitHubSheet(app, it, source, now) { tries++ } } }, Modifier.padding(top = 22.dp), Look3.MAIN)
             }
             else -> {
@@ -281,7 +281,7 @@ fun RepositorySheet(app: Hub, layer: Layer, source: Remote) {
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                     items(found.orEmpty(), { it.name }) { one -> RepositoryRow(one) { app.stage.open { CopySheet(app, it, source, one) } } }
                     if (found.orEmpty().isEmpty()) item {
-                        Words(if (typed.isEmpty()) "This sign-in sees no repositories. If you connected with a token, it may only see those you chose for it." else "None of your repositories goes by that name.", Modifier.padding(16.dp), Type.small, look.soft)
+                        Words(if (typed.isEmpty()) "No repositories available. If you connected with a token, it only has access to the ones you selected." else "No matching repositories.", Modifier.padding(16.dp), Type.small, look.soft)
                     }
                 }
             }
@@ -327,7 +327,7 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {
-                problem = if (no is NotReached) "The connection broke, but the copying goes on there. The project is in your list when it is done." else troubleWith(no, source)
+                problem = if (no is NotReached) "The connection was lost, but cloning continues there. The project appears in your list when it's done." else troubleWith(no, source)
             } finally {
                 busy = false
             }
@@ -335,12 +335,12 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
     }
     Sheet(layer, short) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) {
-            Words("A full copy goes into a new folder on $name.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
-            Group(note = "It goes to a branch named after the chat. ${one.branch} is never changed by itself.") {
-                SwitchLine("Send the work to GitHub", sends, { sends = it }, "After every answer, so nothing is only on $name", Icons.ArrowUp, !busy)
+            Words("Cloned into a new folder on $name.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
+            Group(note = "Pushed to a branch named after the chat. ${one.branch} is never changed automatically.") {
+                SwitchLine("Push work to GitHub", sends, { sends = it }, "After every answer, as a backup of the work on $name", Icons.ArrowUp, !busy)
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
-            WideButton(if (busy) "Copying. A big one takes minutes." else "Copy it", { copy() }, Modifier.fillMaxWidth(), Look3.MAIN, !busy)
+            WideButton(if (busy) "Cloning. Large repositories can take minutes." else "Copy it", { copy() }, Modifier.fillMaxWidth(), Look3.MAIN, !busy)
         }
         SheetEnd()
     }

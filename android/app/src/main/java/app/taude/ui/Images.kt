@@ -312,7 +312,7 @@ private suspend fun look(app: Hub, source: Remote, done: Set<String>?): Set<Stri
             val models = source.imageModels().also { Painting.models = it }
             if (models.any { it.id == starting.id && it.loaded }) {
                 Painting.starting = null
-                app.stage.say("${modelName(starting.name)} is ready to paint")
+                app.stage.say("${modelName(starting.name)} is ready")
             }
         }
     }
@@ -385,7 +385,7 @@ fun ImagesPage(app: Hub) {
                 item("bad-${job.id}") {
                     // The words are kept there, and a picture it began with is not.
                     val again: (() -> Unit)? = if (by?.far == true && job.workflow == null) ({ Painting.gone += job.id; paint(app, by, job.prompt, job.width, job.height, Shape.SQUARE, null) }) else null
-                    WentWrong(job.prompt, job.error ?: "${app.worker(true)} could not make it.", Modifier.animateItem(), again) { Painting.gone += job.id }
+                    WentWrong(job.prompt, job.error ?: "${app.worker(true)} couldn't create the image.", Modifier.animateItem(), again) { Painting.gone += job.id }
                 }
             }
             rows.forEach { (day, all) ->
@@ -459,9 +459,9 @@ private fun PaintStart(app: Hub, by: PaintBy?, away: Boolean) {
             SceneWith(
                 { PictureScene() }, "Say what you want to see",
                 when {
-                    by == null -> if (Painting.models?.isEmpty() == true) (if (app.remote.value?.way != null) "A company paints it, with your API key. The pictures are kept on this phone." else "Your computer has no image model yet. Download one in Taude there, or use an API key.") else "Choose who paints it: a model on ${app.worker()}, or a company with an API key."
-                    by.far -> "${app.worker(true)} paints it, and nobody else sees it."
-                    else -> "${by.access?.name} paints it. The pictures are kept on this phone."
+                    by == null -> if (Painting.models?.isEmpty() == true) (if (app.remote.value?.way != null) "Created by a provider with your API key. Images are stored on this phone." else "Your computer has no image model yet. Download one there or use an API key.") else "Choose a model on ${app.worker()} or a provider with an API key."
+                    by.far -> "${app.worker(true)} creates the image privately."
+                    else -> "${by.access?.name} creates the image. Images are stored on this phone."
                 },
             ) {
                 if (by == null) {
@@ -577,7 +577,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                 }
                 Act(Icons.Bin, "Delete", !one.far || remote?.mayAll == true, Modifier.weight(1f)) {
                     app.stage.open { ask ->
-                        Question(ask, "Delete this picture?", if (one.far) "It is deleted on ${app.worker()} too." else "This phone is the only place that has it.", "Delete", {
+                        Question(ask, "Delete this picture?", if (one.far) "Also deletes it on ${app.worker()}." else "It is stored only on this phone.", "Delete", {
                             layer.close()
                             if (!one.far) app.album.delete(one.id)
                             else app.act { remote?.deleteImage(one.id); Painting.pictures = Painting.pictures.filter { it.id != one.id } }
@@ -638,7 +638,7 @@ fun ImageBox(app: Hub) {
         Painting.count = 1
         Painting.style = null
     }
-    val hint = if (!may) "This phone may only look" else if (from != null) "What should change?" else "Describe a picture"
+    val hint = if (!may) "View-only access" else if (from != null) "What should change?" else "Describe a picture"
     Column {
         AnimatedVisibility(wide && may && by != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
@@ -656,7 +656,7 @@ fun ImageBox(app: Hub) {
         ) {
             Column {
                 Attachments(app, key, draft)
-                if (!can) Words("${by.name} can't start from a picture. Choose a model that can.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
+                if (!can) Words("${by.name} doesn't support reference images. Choose a model that does.", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), Type.note, colors.warn)
             }
             BasicTextField(
                 text, Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
@@ -766,7 +766,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                 val models = Painting.models
                 when {
                     models == null -> Words("Looking", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
-                    models.isEmpty() -> Words("There is no image model on it yet. Download one in Taude there, under Images.", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
+                    models.isEmpty() -> Words("No image model yet. Download one in Taude on your computer, under Images.", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
                 }
                 models?.sortedByDescending { it.loaded }?.forEach { model ->
                     val starts = Painting.starting?.id == model.id
@@ -774,7 +774,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                         when {
                             model.loaded -> { app.set { it.copy(painter = null) }; layer.close() }
                             starts -> layer.close()
-                            remote?.mayAll != true -> app.stage.say("This phone may not start models. Allow it on your computer.")
+                            remote?.mayAll != true -> app.stage.say("This phone isn't allowed to start models. You can change this on your computer.")
                             else -> { layer.close(); app.stage.open { StartPainter(app, it, model) } }
                         }
                     }, detail = listOfNotNull(if (model.loaded) "Running" else if (starts) "Starting" else "Needs starting", model.quant).joinToString(" · "), chosen = model.loaded && by?.far == true, start = { Logo(makerOf(model.name), modelName(model.name)) },
@@ -789,7 +789,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                 if (near.size < access.painters.size) WindowRow("All ${access.painters.size} models", { layer.close(); app.stage.open { PaintersSheet(app, it, access.id) } }, Icons.Search)
             }
             if (remote != null || able.isNotEmpty()) WindowLine()
-            WindowRow(if (able.isEmpty()) "Use an API key" else "Add another key", { layer.close(); app.stage.open { AddKeySheet(app, it, pictures = true) } }, Icons.Key, if (able.isEmpty()) "Of OpenAI, Google, OpenRouter and others" else null)
+            WindowRow(if (able.isEmpty()) "Use an API key" else "Add another key", { layer.close(); app.stage.open { AddKeySheet(app, it, pictures = true) } }, Icons.Key, if (able.isEmpty()) "OpenAI, Google, OpenRouter and others" else null)
         }
     }
 }
@@ -797,7 +797,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
 @Composable
 private fun PainterRow(app: Hub, access: Access, model: Known, chosen: Boolean, then: () -> Unit) {
     val name = modelName(model.name.ifBlank { model.id })
-    WindowRow(name, { app.set { it.copy(painter = painterId(access, model)) }; then() }, chosen = chosen, detail = if (model.sees == true) "Can start from a picture" else null, start = { Logo(makerOf(model.id) ?: connectionMaker(access.kind.takeIf { access.house != House.OPENROUTER }), name) })
+    WindowRow(name, { app.set { it.copy(painter = painterId(access, model)) }; then() }, chosen = chosen, detail = if (model.sees == true) "Supports reference images" else null, start = { Logo(makerOf(model.id) ?: connectionMaker(access.kind.takeIf { access.house != House.OPENROUTER }), name) })
 }
 
 /** All image models behind one key. */
@@ -809,11 +809,11 @@ fun PaintersSheet(app: Hub, layer: Layer, id: String) {
     val typed = words.text.toString().trim().lowercase().split(' ').filter { it.isNotEmpty() }
     val some = access.painters.filter { model -> typed.all { it in model.name.lowercase() || it in model.id.lowercase() } }
     val many = access.painters.size > 8
-    Sheet(layer, "Who should paint?", full = many) {
+    Sheet(layer, "Choose an image model", full = many) {
         if (many) SearchField(words, "Search ${access.painters.size} models", Modifier.padding(horizontal = 16.dp))
         LazyColumn(Modifier.weight(1f, fill = many), contentPadding = PaddingValues(vertical = 8.dp)) {
             items(some, { it.id }) { PainterRow(app, access, it, painterId(access, it) == wanted) { layer.close() } }
-            if (some.isEmpty()) item { Words("Nothing goes by that name.", Modifier.padding(20.dp), Type.small, look.soft) }
+            if (some.isEmpty()) item { Words("No results.", Modifier.padding(20.dp), Type.small, look.soft) }
         }
         SheetEnd()
     }
@@ -828,9 +828,9 @@ private fun StartPainter(app: Hub, layer: Layer, model: ImageModel) {
     Question(
         layer, "Start $name?",
         when {
-            chat != null -> "${app.worker(true)} needs the room for it, so $stops stops first, also for chats there."
+            chat != null -> "${app.worker(true)} needs the memory, so $stops stops first, including for chats there."
             stops != null -> "$stops stops first."
-            else -> "It loads on ${app.worker()}. That can take a minute."
+            else -> "It loads on ${app.worker()}. This can take a minute."
         },
         "Start", {
             Painting.starting = model

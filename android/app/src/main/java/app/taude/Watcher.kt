@@ -61,7 +61,7 @@ class Notes(private val hub: Hub) {
     init {
         manager.createNotificationChannel(NotificationChannel(WORK, "Work going on", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         manager.createNotificationChannel(NotificationChannel(ASK, "Needs you", NotificationManager.IMPORTANCE_HIGH))
-        manager.createNotificationChannel(NotificationChannel(DONE, "Answers that are done", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(DONE, "Finished answers", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     /** Called with every change of the list, and when the app is opened or left. */
@@ -177,7 +177,7 @@ class Notes(private val hub: Hub) {
     /** A model that came in while the app was out of sight. */
     fun ready(own: Own) {
         val note = NotificationCompat.Builder(app, DONE).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo)).setAutoCancel(true)
-            .setContentTitle("${modelName(own.name)} is ready").setContentText("It is on this phone now").setContentIntent(page(Tabs.MODELS, 2))
+            .setContentTitle("${modelName(own.name)} is ready").setContentText("Downloaded to this phone").setContentIntent(page(Tabs.MODELS, 2))
         runCatching { manager.notify(own.id, DONE_ID, note.build()) }
     }
 
@@ -189,7 +189,7 @@ class Notes(private val hub: Hub) {
     /** How setting up a cloud machine ended, while the app was out of sight. */
     fun joined(at: Join) {
         val (title, text) = when (at) {
-            is Join.Done -> "${at.computer.name} is ready" to if (at.renewed) "It is up to date and goes on where it was" else "You can start coding on it"
+            is Join.Done -> "${at.computer.name} is ready" to if (at.renewed) "Updated and running again" else "You can start coding on it"
             is Join.Broken -> because(at.why, at.there).first to "Tap to see what ${at.spot.host} said"
             else -> return
         }
@@ -206,7 +206,7 @@ class Notes(private val hub: Hub) {
         if (first == null) {
             // A private chat is in no list, and its line says no more than that.
             if (hub.here.running.value.isNotEmpty()) return builder.setContentTitle("Taude is writing an answer").setContentIntent(page(null, 1)).setProgress(0, 0, true).build()
-            if (hub.album.busy) return builder.setContentTitle("Taude has a picture made").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
+            if (hub.album.busy) return builder.setContentTitle("Taude is creating an image").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
             (hub.joining.now.value as? Join.Working)?.let { at ->
                 val step = STEP_NAMES.firstOrNull { it.first == at.now.step }?.second
                 return builder.setContentTitle((if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host).setContentText(if (at.waiting) "Waiting for the connection" else step)
@@ -215,8 +215,8 @@ class Notes(private val hub: Hub) {
             if (Build.VERSION.SDK_INT < 34 && hub.phone.loads()) return loading(hub.phone.shelf.fetches.value, hub.phone.shelf.paces.value)
             return builder.setContentTitle(if (hub.remote.value == null) "Taude is done" else if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(page(null, 1)).build()
         }
-        if (shut) builder.setContentTitle(if (rows.all { it.ask != null }) "Taude waits for you" else "Taude is working")
-        else builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waits for your answer" else doing(first))
+        if (shut) builder.setContentTitle(if (rows.all { it.ask != null }) "Taude is waiting for you" else "Taude is working")
+        else builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waiting for your answer" else doing(first))
         builder.setContentIntent(open(first))
         // Nothing moves while everything waits for the person.
         if (rows.any { it.ask == null }) builder.setProgress(0, 0, true)

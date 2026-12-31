@@ -102,9 +102,9 @@ import kotlinx.coroutines.launch
 
 /** What a phone may do on a computer, in words. */
 fun levelWords(level: String) = when (level) {
-    "watch" -> "May look at your chats"
-    "full" -> "May chat, start models and change projects"
-    else -> "May chat and answer questions"
+    "watch" -> "Can view your chats"
+    "full" -> "Can chat, start models and change projects"
+    else -> "Can chat and answer questions"
 }
 
 // --- The Computer page ---------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ fun ComputerPage(app: Hub) {
                             load != null -> "Starting ${modelName(load.name.ifBlank { load.id })}"
                             running?.id != null -> modelName(running.name ?: running.id)
                             reach == Reach.LOOKING -> "Connecting"
-                            reach == Reach.REFUSED -> "Doesn't let this phone in"
+                            reach == Reach.REFUSED -> "Rejected this phone"
                             reach != Reach.HERE -> "Can't be reached"
                             own != null -> (if (own.state == "starting") "Starting " else "") + modelName(own.name)
                             else -> "No model is running"
@@ -180,14 +180,14 @@ fun ComputerPage(app: Hub) {
                         reach != Reach.HERE -> null
                         own != null -> if (own.state == "starting") "This can take a minute" else "Ready"
                         models.models.any { it.from == null } -> if (source.mayAll) "Start one below" else "Start one on your computer"
-                        source.way != null -> if (models.models.isEmpty()) "Give it one with an API key, below" else "It uses models with an API key"
-                        listed -> "Download one on your computer to start it from here"
+                        source.way != null -> if (models.models.isEmpty()) "Add a model with an API key below" else "It uses models with an API key"
+                        listed -> "Download a model on your computer to start it from here"
                         else -> null
                     }
                     if (detail != null) Words(detail, style = Type.note, color = look.soft)
                 }
                 if (running?.id != null && source.mayAll && load == null) WideButton("Stop", {
-                    app.stage.open { Question(it, "Stop the model?", "It frees the computer's memory. Chats that are going on stop too.", "Stop", { app.act { source.unload() } }) }
+                    app.stage.open { Question(it, "Stop the model?", "Frees the computer's memory. Answers in progress are stopped.", "Stop", { app.act { source.unload() } }) }
                 }, height = 40.dp, enabled = reach == Reach.HERE)
             }
         }
@@ -208,7 +208,7 @@ fun ComputerPage(app: Hub) {
         // What ran there when it was last seen says nothing about now.
         val known = Modifier.dim(reach == Reach.HERE, 0.5f)
         val here = models.models.filter { it.from == null }
-        if (here.isNotEmpty()) Group(known, title = "Models on it", note = if (source.mayAll) null else "This phone may not start models. You can allow it on the computer, in Settings, Linked devices.") {
+        if (here.isNotEmpty()) Group(known, title = "Models on it", note = if (source.mayAll) null else "This phone isn't allowed to start models. You can change this on the computer in Settings > Linked devices.") {
             here.forEach { model ->
                 Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
@@ -237,8 +237,8 @@ private fun AgeNote(computer: String, age: Age, update: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Sign(Icons.Again, color = look.soft, size = 18.dp)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Words(if (age == Age.OLDER) "$computer has an older Taude" else "This app is older than the Taude on $computer", style = Type.small)
-            Words(if (age == Age.OLDER) (if (update != null) "Some things here may not work until it is updated." else "Some things here may not work until you update it there.") else "Some things may not work until you update the app.", style = Type.note, color = look.soft)
+            Words(if (age == Age.OLDER) "$computer runs an older version of Taude" else "This app is older than Taude on $computer", style = Type.small)
+            Words(if (age == Age.OLDER) (if (update != null) "Some features may not work until it is updated." else "Some features may not work until you update it there.") else "Some features may not work until you update the app.", style = Type.note, color = look.soft)
         }
         if (age == Age.OLDER && update != null) Tap("Update", onClick = update)
     }
@@ -263,7 +263,7 @@ private fun ConnectionList(title: String, models: List<Model>, modifier: Modifie
 fun askUnlink(app: Hub, source: Remote) = app.stage.open {
     Question(
         it, "Remove the link to ${source.computer.value.name}?",
-        if (source.way != null) "This phone's key is taken off the machine. Taude, your chats and your projects stay there until you delete the machine, and so do the API keys you gave it." else "Your chats stay on the computer. What this phone kept of them is deleted here.",
+        if (source.way != null) "Removes this phone's key from the machine. Taude, your chats, projects and API keys stay there until you delete the machine." else "Your chats stay on the computer. Copies on this phone are deleted.",
         "Remove",
         { app.act { app.forget(source.computer.value, tellIt = true) } }, warn = true,
     )
@@ -272,7 +272,7 @@ fun askUnlink(app: Hub, source: Remote) = app.stage.open {
 @Composable
 private fun RenamePhone(layer: Layer, source: Remote, now: String, app: Hub) {
     val name = remember { TextFieldState(now) }
-    Question(layer, "Name of this phone", "Your computer shows it in the list of linked devices.", "Keep", {
+    Question(layer, "Name of this phone", "Shown in your computer's list of linked devices.", "Keep", {
         app.act {
             source.call("PUT", "/api/linked/me", body { put("name", name.text.toString().trim()) })
             source.refreshMe()
@@ -345,7 +345,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
     Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
     Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Words("Connect your computer", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("In Taude there, open Settings, then Linked devices, and let devices connect.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("In Taude on your computer, open Settings > Linked devices and turn on Let devices connect.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
         val found = around?.computers.orEmpty()
         Column(Modifier.padding(top = if (found.isEmpty()) 14.dp else 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
             found.forEach { one ->
@@ -356,7 +356,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
             }
             if (found.isEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) {
                 if (around?.network == false) Sign(Icons.WifiOff, color = look.soft, size = 16.dp) else Working(name = "")
-                Words(if (around?.network == false) "This phone is on no Wi-Fi. It has to be in the same one." else "Looking on this Wi-Fi", Modifier.padding(start = 10.dp), Type.note, look.soft)
+                Words(if (around?.network == false) "Connect this phone to the same Wi-Fi as your computer." else "Looking on this Wi-Fi", Modifier.padding(start = 10.dp), Type.note, look.soft)
             }
         }
         Row(Modifier.padding(top = if (found.isEmpty()) 16.dp else 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
@@ -365,7 +365,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
         }
         // In sight without pulling the sheet up: who is far from their computer needs exactly this.
         Column(Modifier.padding(top = 8.dp).clip(Box14)) {
-            Line("Use a cloud machine", detail = "No computer around? Rent one and work on it from here", icon = Icons.Server, onClick = { app.stage.open { CloudSheet(app, it) } })
+            Line("Use a cloud machine", detail = "Rent a machine and work on it from here", icon = Icons.Server, onClick = { app.stage.open { CloudSheet(app, it) } })
         }
     }
 }
@@ -385,13 +385,13 @@ private fun whyNot(problem: Throwable, name: String = ""): String = when (proble
     is NotLinkedNear -> when (problem.why) {
         "refused" -> "$name said no."
         "busy" -> "$name is linking with another device right now. Try again in a moment."
-        "wrong" -> "The two didn't agree on a key. Try again."
-        else -> "$name stopped answering. Is Linked devices still open there?"
+        "wrong" -> "The devices couldn't agree on a key. Try again."
+        else -> "$name stopped responding. Make sure Linked devices is still open there."
     }
-    is NotReached -> "Your computer can't be reached. Is this phone on the same Wi-Fi, and is linking switched on there?"
-    is NotLinked -> "That is not the code on the screen, or it has run out. Show a new one on your computer."
-    is Refused -> problem.message ?: "Your computer turned it down."
-    else -> problem.message ?: "That didn't work."
+    is NotReached -> "Your computer can't be reached. Make sure both are on the same Wi-Fi and linking is turned on there."
+    is NotLinked -> "The code is incorrect or has expired. Show a new one on your computer."
+    is Refused -> problem.message ?: "Your computer declined the request."
+    else -> problem.message ?: "Something went wrong."
 }
 
 @Composable
@@ -454,15 +454,15 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
             }
         } else Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             when (val now = state) {
-                is Linking.Going -> Told("fly", now.words, "Your computer and this phone agree on a key only they know.")
+                is Linking.Going -> Told("fly", now.words, "Your computer and this phone share an encryption key only they know.")
                 is Linking.Numbers -> Numbers(now, { state = now.copy(same = true); same.complete(Unit) }, ::stop)
-                is Linking.Done -> Told("done", "Linked with ${now.name}", "Your chats are on their way.")
+                is Linking.Done -> Told("done", "Linked with ${now.name}", "Loading your chats.")
                 is Linking.Failed -> {
                     Told("oops", "Not linked", now.words)
                     WideButton("Try again", { state = Linking.No }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN)
                 }
                 is Linking.Sure -> {
-                    Told("idle", "Link with ${now.code.computer.ifBlank { "this computer" }}?", "Only go on if this is your own computer. What you write here is sent to it.")
+                    Told("idle", "Link with ${now.code.computer.ifBlank { "this computer" }}?", "Continue only if this is your own computer. Your messages are sent to it.")
                     WideButton("Link", { link(now.code) }, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN)
                     WideButton("Cancel", { layer.close() }, Modifier.padding(top = 8.dp).fillMaxWidth())
                 }
@@ -493,8 +493,8 @@ private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit
         Words(
             when {
                 now.same -> "Now press Allow on ${now.name}."
-                now.allowed -> "${now.name} said yes. If the numbers are the same, go on."
-                else -> "If it doesn't, somebody else may be in between. Then press Cancel."
+                now.allowed -> "${now.name} allowed it. Continue if the numbers match."
+                else -> "If it doesn't, press Cancel. The connection may be intercepted."
             },
             Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center,
         )
@@ -523,7 +523,7 @@ private fun ByHand(onCode: (LinkCode) -> Unit) {
         val clean = clean()
         if (clean.length == LinkCode.CODE_LENGTH) onCode(LinkCode(clean, listOfNotNull(LinkCode.address(place.text.toString())), "")) else asked = true
     }
-    Words("The 16 letters and numbers under the square on your computer.", Modifier.padding(vertical = 14.dp), Type.small, look.soft)
+    Words("The 16 characters below the QR code on your computer.", Modifier.padding(vertical = 14.dp), Type.small, look.soft)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Field(
@@ -531,8 +531,8 @@ private fun ByHand(onCode: (LinkCode) -> Unit) {
         options = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
         change = InputTransformation.allCaps(Locale.current), onDone = { go() },
     )
-    if (asked && !ready) Words("That is ${clean().length} of 16.", Modifier.padding(top = 8.dp), Type.note, look.warn)
-    Words("Taude looks for the computer on this Wi-Fi by itself. If it is somewhere else, write its address too.", Modifier.padding(top = 18.dp, bottom = 8.dp), Type.small, look.soft)
+    if (asked && !ready) Words("${clean().length} of 16 characters", Modifier.padding(top = 8.dp), Type.note, look.warn)
+    Words("Taude finds the computer automatically on this Wi-Fi. On another network, enter its address as well.", Modifier.padding(top = 18.dp, bottom = 8.dp), Type.small, look.soft)
     Field(place, "Address, only if needed", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), onDone = { go() })
     WideButton("Link", { go() }, Modifier.padding(top = 18.dp).fillMaxWidth(), Look3.MAIN, ready)
 }
@@ -586,10 +586,10 @@ private fun Scanner(onCode: (LinkCode) -> Unit) {
             Corners(Modifier.fillMaxSize().padding(44.dp))
         } else Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Sign(Icons.Camera, color = look.soft, size = 28.dp)
-            Words(if (refused) "Taude may not use the camera. You can type the code instead." else "The camera is only used to read the code.", Modifier.padding(top = 12.dp), Type.small, look.soft, align = TextAlign.Center)
+            Words(if (refused) "Taude doesn't have camera access. You can enter the code instead." else "The camera is only used to scan the code.", Modifier.padding(top = 12.dp), Type.small, look.soft, align = TextAlign.Center)
         }
     }
-    Words(if (wrong) "That is a different kind of code. Use the one in Taude on your computer." else "On your computer: Settings, then Linked devices, then Show a code.", Modifier.padding(vertical = 14.dp), Type.small, if (wrong) look.warn else look.soft, align = TextAlign.Center)
+    Words(if (wrong) "This isn't a Taude code. Use the one shown in Taude on your computer." else "On your computer: Settings > Linked devices > Show a code.", Modifier.padding(vertical = 14.dp), Type.small, if (wrong) look.warn else look.soft, align = TextAlign.Center)
 }
 
 /** Four corners to aim with. */

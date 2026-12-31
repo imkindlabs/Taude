@@ -127,7 +127,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
             }
             if (!mouth.can()) {
                 silent = true
-                app.stage.say("This phone has no voice installed, so answers stay on the screen.")
+                app.stage.say("No voice is installed on this phone, so answers aren't read aloud.")
             }
             while (isActive) {
                 if (muted || away) {
@@ -245,7 +245,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
             val done = reply != null && !reply.running && talk.run == null
             if (reply != null) sentences.next(reply.text, done).forEach(::say)
             val ask = talk.asking()
-            if (ask != null && !asked) say("I need your answer to something. It's on your phone.")
+            if (ask != null && !asked) say("I need your input. The question is on your phone.")
             asked = ask != null
             done || talk.deleted
         }
@@ -311,7 +311,7 @@ fun rememberCalling(app: Hub, place: Place): () -> Unit {
         Call.now = Call(app, context.applicationContext, place).also { it.begin() }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) begin() else app.stage.say("Taude may not use the microphone. You can change that in your phone's settings.")
+        if (it) begin() else app.stage.say("Taude doesn't have microphone access. You can allow it in your phone's settings.")
     }
     return {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) begin() else ask.launch(Manifest.permission.RECORD_AUDIO)
@@ -380,7 +380,7 @@ fun CallBox(app: Hub, call: Call, key: String, draft: Draft, choice: Choice, onA
                 verticalAlignment = Alignment.CenterVertically,
             ) { Words(choice.name, style = Type.small, lines = 1) }
             Spacer(Modifier.weight(1f))
-            IconButton(if (call.silent) Icons.SpeakerOff else Icons.Speaker, if (call.silent) "Read answers out" else "Don't read answers out", { feel.tick(); call.hush(!call.silent) }, color = if (call.silent) colors.warn else colors.ink, fill = colors.knob, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
+            IconButton(if (call.silent) Icons.SpeakerOff else Icons.Speaker, if (call.silent) "Read answers aloud" else "Don't read answers aloud", { feel.tick(); call.hush(!call.silent) }, color = if (call.silent) colors.warn else colors.ink, fill = colors.knob, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
             IconButton(Icons.Cross, "End the call", { feel.catch(); call.finish() }, color = colors.inkOnInk, fill = colors.ink, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
         }
     }

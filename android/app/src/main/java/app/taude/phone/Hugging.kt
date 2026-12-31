@@ -237,7 +237,7 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
         private fun problem(code: Int): IOException = when (code) {
             401, 403 -> Gated()
             404 -> NoSuchModel()
-            429 -> IOException("Hugging Face wants a short break. Try again in a few minutes.")
+            429 -> IOException("Hugging Face is limiting requests. Try again in a few minutes.")
             else -> IOException("Hugging Face has a problem right now (error $code).")
         }
     }
@@ -245,4 +245,4 @@ class Hugging(net: OkHttpClient, private val base: String = "https://huggingface
 
 class NoNet(cause: Throwable? = null) : IOException("No internet right now", cause)
 class NoSuchModel : IOException("Hugging Face has no model of this name.")
-class Gated : IOException("The makers of this model want to know who downloads it. That needs a Hugging Face account.")
+class Gated : IOException("Access to this model is restricted. It requires a Hugging Face account.")

@@ -47,13 +47,13 @@ private class Reader(private val from: InputStream) {
     fun read(): Gguf = try {
         whole()
     } catch (_: EOFException) {
-        throw NotAModel("This file is cut off.")
+        throw NotAModel("This file is incomplete.")
     }
 
     private fun whole(): Gguf {
         if (bytes(4).decodeToString() != "GGUF") throw NotAModel("This is not a GGUF model file.")
         val version = int()
-        if (version !in 2..3) throw NotAModel("This GGUF file is of a kind this app doesn't know (version $version).")
+        if (version !in 2..3) throw NotAModel("This GGUF version isn't supported (version $version).")
         val tensors = long()
         val pairs = long()
         if (tensors !in 0..MOST || pairs !in 0..MOST) throw NotAModel("This file is damaged.")

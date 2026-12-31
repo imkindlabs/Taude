@@ -91,7 +91,7 @@ class WebTest {
     @Test fun `a key is tried first, kept in the safe and sent to nobody else`() = runBlocking {
         val web = web()
         says = { r -> if (r.url.encodedPath == "/tavily") MockResponse(401) else null }
-        assertEquals("Tavily does not accept the key.", assertThrows(IOException::class.java) { runBlocking { web.use(Finder.TAVILY, "bad") } }.message)
+        assertEquals("Tavily rejected the key.", assertThrows(IOException::class.java) { runBlocking { web.use(Finder.TAVILY, "bad") } }.message)
         assertEquals(Finder.FREE, web.finding.value.finder)
         says = { r ->
             when (r.url.encodedPath) {
