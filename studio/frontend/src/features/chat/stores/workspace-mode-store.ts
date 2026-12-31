@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
+import { useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ProjectRecord } from "../types";
 
-/** Chat talks, searches and reads attached files. Code works inside one folder and may run commands there. */
+/** Chat talks, searches, and reads and makes files. Code works on the project in one folder, with a terminal and git. */
 export type WorkspaceMode = "chat" | "code";
 
 type Place = Record<string, unknown>;
@@ -36,11 +37,14 @@ export const useWorkspaceModeStore = create<WorkspaceModeState>()(
   ),
 );
 
-/** A project with a folder of the user's own is a coding project. Others only group chats and files. */
-export function isCodeProject(
-  project: Pick<ProjectRecord, "workingFolder"> | null | undefined,
-): boolean {
-  return Boolean(project?.workingFolder);
+export function isCodeProject(project: Pick<ProjectRecord, "side"> | null | undefined): boolean {
+  return project?.side === "code";
+}
+
+/** The projects of the side that is open: a list that mixed them would carry somebody over to the other. */
+export function useOwnSide(projects: readonly ProjectRecord[]): ProjectRecord[] {
+  const code = useWorkspaceModeStore((state) => state.mode === "code");
+  return useMemo(() => projects.filter((project) => isCodeProject(project) === code), [projects, code]);
 }
 
 /** The side a chat address belongs to, or null for a blank chat, which fits either. The switch can

@@ -22,8 +22,8 @@ import { useT } from "@/i18n";
 import {
   Attachment01Icon,
   Cancel01Icon,
-  CodeIcon,
   DragDropVerticalIcon,
+  FilePlusIcon,
   InternetIcon,
   LibrariesIcon,
   PlusSignIcon,
@@ -267,7 +267,7 @@ export function ChatMenuOrderList({
       label: t("settings.chat.menu.webSearch"),
       icon: fixedIcon(InternetIcon),
     },
-    tools: { label: t("settings.chat.menu.tools"), icon: fixedIcon(CodeIcon) },
+    tools: { label: t("settings.chat.menu.tools"), icon: fixedIcon(FilePlusIcon) },
     ...items,
   };
   return (

@@ -17,8 +17,8 @@ import { PlusMinusSquare01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { rewindChatThread } from "../api/rewind-api";
-import { SandboxHtmlOpens } from "../artifacts/sandbox-html-card";
-import { useOwnFolder } from "../chat-project-scope";
+import { SandboxHtmlOpens } from "../artifacts/sandbox-page";
+import { useInCode } from "../chat-project-scope";
 import { type EditedFile, editsByFile, foundEdits } from "../lib/chat-edits";
 import { useEditsStore } from "../stores/chat-edits-store";
 import { useUndoneAnswers } from "../stores/undone-answers-store";
@@ -26,17 +26,25 @@ import { isThreadIncognito } from "../utils/chat-history-storage";
 import { rewindChangedCount } from "../utils/rewind";
 import { REWIND_NOTE, undoneNote } from "../utils/rewind-note";
 import { openEditedFile, rereadProject, useFilesProjectId } from "./chat-files-menu";
+import { MadeFiles } from "./made-files";
 import { openChanges } from "./git-common";
 
 /** This many files are named at once; one more is shown rather than a line that says so. */
 const NAMED = 3;
 
-/** Under a finished answer in Code: the files it changed, how much, and the way back. */
+/** Under a finished answer: in Chat the files it made, in Code what it changed. */
 export function AnswerFiles() {
-  return useOwnFolder() ? <Files /> : null;
+  const inCode = useInCode();
+  return (
+    <>
+      <MadeFiles onlyPictures={inCode} />
+      {inCode ? <ChangedFiles /> : null}
+    </>
+  );
 }
 
-function Files() {
+/** The files it changed, how much, and the way back. */
+function ChangedFiles() {
   const found = useMessageMemo(
     (message) => foundEdits([message], message),
     [],

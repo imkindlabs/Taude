@@ -1356,7 +1356,7 @@ export const nl = {
     editSidebar: "Zijbalk bewerken",
     workspaceSwitch: {
       label: "Chat of Code",
-      chatHint: "Praten, op het web zoeken en bestanden lezen",
+      chatHint: "Praten, op het web zoeken en bestanden maken",
       codeHint: "Aan code werken in één map",
     },
     helpMenu: {
@@ -4538,7 +4538,7 @@ export const nl = {
         reset: "Standaardwaarden herstellen",
         addFiles: "Foto's en bestanden toevoegen",
         webSearch: "Zoeken op het web",
-        tools: "Tools",
+        tools: "Bestanden maken",
         more: "Meer",
       },
       pastedTextThreshold: "Lange geplakte tekst inkorten",

@@ -17,8 +17,7 @@ import { isToolCallRunning, toolArgText } from "./tool-arg-text";
 import { CopyBtn, ToolCodeCell } from "./tool-code-cell";
 import { ToolLiveOutput } from "./tool-live-output";
 import { ToolResultOutput } from "./tool-result-output";
-import { SandboxFiles } from "./sandbox-files-view";
-import { isSandboxToolResult, type SandboxFile } from "./sandbox-files";
+import { isSandboxToolResult } from "./sandbox-files";
 import { BackgroundTaskPanel } from "./background-task-panel";
 
 import {
@@ -44,14 +43,9 @@ const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
   const { propStatus } = useToolArgsStatus();
   const isWritingCommand = isRunning && propStatus.command === "streaming";
   // Same test the adapter applies; a foreign result with only text would otherwise render alone.
-  const structured = isSandboxToolResult(result)
-    ? (result as unknown as { text: string; sessionId?: string; files?: SandboxFile[] })
-    : null;
-  const files = structured?.files ?? [];
-  const sessionId = structured?.sessionId ?? "";
   const output =
-    structured !== null
-      ? toolResultText(structured.text)
+    isSandboxToolResult(result)
+      ? toolResultText(result.text)
       : result == null
         ? ""
         : toolResultText(result);
@@ -126,7 +120,6 @@ const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
         </div>
       </ToolFallbackContent>
       {/* Files stay outside even when the card is collapsed (#10425) */}
-      <SandboxFiles className="ml-5" sessionId={sessionId} files={files} />
     </ToolFallbackRoot>
   );
 };

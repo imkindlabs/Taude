@@ -53,7 +53,6 @@ import {
   reasoningRoundKey,
 } from "@/components/assistant-ui/thinking-fold";
 import { toolRunIsExempt } from "@/components/assistant-ui/tool-fold-exemptions";
-import { useOwnFolder } from "@/features/chat/chat-project-scope";
 import { useDetachThreadFromBottom } from "@/components/assistant-ui/use-intent-aware-autoscroll";
 import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
 import { formatWorkedFor } from "@/lib/format-worked-for";
@@ -835,15 +834,14 @@ const ReasoningGroupBlock = ({
   // its header. A layout effect, so the folded parts settle before the frame the user sees.
   const roundKey = reasoningRoundKey(messageId, endIndex);
   const toolConfirmations = useChatRuntimeStore((s) => s.toolConfirmations);
-  const ownFolder = useOwnFolder();
   const foldedToolCount = useMessageMemo(
     (message) =>
       foldLead
         ? countFoldedToolParts(message.parts, endIndex, (start, end) =>
-            toolRunIsExempt(message.parts, start, end, toolConfirmations, ownFolder),
+            toolRunIsExempt(message.parts, start, end, toolConfirmations),
           )
         : 0,
-    [foldLead, endIndex, toolConfirmations, ownFolder],
+    [foldLead, endIndex, toolConfirmations],
   );
   // Copy reaches the rounds folded in here too: they have no Copy of their own.
   const copyEndIndex = useMessageMemo(

@@ -173,13 +173,10 @@ test("calls whose output lives only in their card stay visible", () => {
   assert.equal(holdsOwnOutput(call("image_generation")), true);
   assert.equal(holdsOwnOutput(call("render_html")), true);
   const ran = (images: string[], files: object[] = []) => ({ text: "", images, sessionId: "s", files });
-  assert.equal(holdsOwnOutput(call("python", ran(["chart.png"]))), true);
+  // Drawn charts and made files stand under the answer, so their cards fold like the others.
+  assert.equal(holdsOwnOutput(call("python", ran(["chart.png"]))), false);
   assert.equal(holdsOwnOutput(call("python", "42")), false);
-  const wrote = call("terminal", ran([], [{ name: "a.txt", size: 3 }]));
-  assert.equal(holdsOwnOutput(wrote), true);
-  // In a folder of the user's own the file is where it belongs, and the card says nothing of it.
-  assert.equal(holdsOwnOutput(wrote, true), false);
-  assert.equal(holdsOwnOutput(call("python", ran(["chart.png"])), true), true);
+  assert.equal(holdsOwnOutput(call("terminal", ran([], [{ name: "a.txt", size: 3 }]))), false);
   const mcpImages = {
     text: "two charts",
     images: [{ data: "iVBORw0KGgo=", mimeType: "image/png" }],
@@ -217,12 +214,12 @@ test("the tool group and the header share one exemption rule", () => {
   assert.match(rules, /export function awaitsConfirmation/);
   assert.match(rules, /export function toolRunIsExempt/);
   const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
-  assert.match(toolGroup, /\.some\(\(part\) => holdsOwnOutput\(part, ownFolder\)\)/);
+  assert.match(toolGroup, /\.some\(\(part\) => holdsOwnOutput\(part\)\)/);
   assert.match(toolGroup, /awaitsConfirmation\(part, toolConfirmations\)/);
   const reasoning = readSrc("components/assistant-ui/reasoning.tsx");
   assert.match(
     reasoning,
-    /countFoldedToolParts\(message\.parts, endIndex, \(start, end\) =>\n\s*toolRunIsExempt\(message\.parts, start, end, toolConfirmations, ownFolder\),/,
+    /countFoldedToolParts\(message\.parts, endIndex, \(start, end\) =>\n\s*toolRunIsExempt\(message\.parts, start, end, toolConfirmations\),/,
   );
 });
 

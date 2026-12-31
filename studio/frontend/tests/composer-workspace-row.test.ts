@@ -12,7 +12,7 @@ const UNUSED = `@/components/ui/button @/i18n @/i18n/en/surfaces @/lib/folder-ic
   ../stores/active-chat-menu-store ../stores/chat-runtime-store ./chat-summary ./working-folder-picker
   ../utils/draft-project-pick react/jsx-runtime`.split(/\s+/);
 
-async function pick(selection: object, workingFolder?: string, refuse = false, workingFolderStatus = "ok") {
+async function pick(selection: object, workingFolder?: string, refuse = false, workingFolderStatus = "ok", mode = "code") {
   const calls: string[] = [];
   const log = (id: string, ...parts: unknown[]) => (calls.push(parts.join(" ")), { id });
   const { projectForFolder } = loadWithStubs<{ projectForFolder: (selection: object) => Promise<{ id: string }> }>(
@@ -21,8 +21,12 @@ async function pick(selection: object, workingFolder?: string, refuse = false, w
       ...Object.fromEntries(UNUSED.map((name) => [name, {}])),
       "../lib/folder-path": { sameFolder },
       "../utils/composer-draft": { isQueryDraftId },
+      "../stores/workspace-mode-store": {
+        useWorkspaceModeStore: { getState: () => ({ mode }) },
+        isCodeProject: ({ side }: { side: string }) => side === "code",
+      },
       "../api/chat-api": {
-        listChatProjects: async () => (workingFolder ? [{ id: "p1", workingFolder, workingFolderStatus }] : []),
+        listChatProjects: async () => (workingFolder ? [{ id: "p1", side: "code", workingFolder, workingFolderStatus }] : []),
         setChatProjectWorkingFolderPath: async (id: string, path: string) => {
           log(id, "folder", id, path);
           if (refuse) throw new Error("not writable");
@@ -49,6 +53,13 @@ test("picking a folder reuses its project, and a refused server folder leaves no
   ]);
 });
 
+test("a folder picked in Chat gets a project of its own there, and does not open the one in Code", async () => {
+  assert.deepEqual(await pick({ serverPath: "/srv/repo", displayName: "repo" }, "/srv/repo", false, "ok", "chat"), [
+    "new1",
+    ["create repo - new", "folder new1 /srv/repo"],
+  ]);
+});
+
 test("folders match by their own system's rules", () => {
   for (const [a, b, same] of [
     ["/srv/Repo", "/srv/repo", false],
@@ -67,6 +78,7 @@ test("picking a project keeps a link's unsent prompt, and only that", async () =
     {
       ...Object.fromEntries(UNUSED.map((name) => [name, {}])),
       "../lib/folder-path": {},
+      "../stores/workspace-mode-store": {},
       "../api/chat-api": {},
       "../hooks/use-chat-projects": {},
       "../utils/composer-draft": { isQueryDraftId },

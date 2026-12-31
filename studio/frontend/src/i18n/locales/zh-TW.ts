@@ -1290,7 +1290,7 @@ export const zhTW = {
     editSidebar: "編輯側邊欄",
     workspaceSwitch: {
       label: "聊天或程式碼",
-      chatHint: "聊天、搜尋網頁和讀取檔案",
+      chatHint: "聊天、搜尋網頁和建立檔案",
       codeHint: "在一個資料夾內撰寫程式碼",
     },
     helpMenu: {
@@ -4331,7 +4331,7 @@ export const zhTW = {
         reset: "重設為預設值",
         addFiles: "加入相片與檔案",
         webSearch: "網頁搜尋",
-        tools: "工具",
+        tools: "建立檔案",
         more: "更多",
       },
       pastedTextThreshold: "壓縮長篇貼上內容",

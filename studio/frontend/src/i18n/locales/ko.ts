@@ -1246,7 +1246,7 @@ export const ko = {
     editSidebar: "사이드바 편집",
     workspaceSwitch: {
       label: "채팅 또는 코드",
-      chatHint: "대화하고, 웹을 검색하고, 파일을 읽습니다",
+      chatHint: "대화하고, 웹을 검색하고, 파일을 만듭니다",
       codeHint: "한 폴더 안에서 코드를 작업합니다",
     },
     helpMenu: {
@@ -4233,7 +4233,7 @@ export const ko = {
         reset: "기본값으로 재설정",
         addFiles: "사진 및 파일 추가",
         webSearch: "웹 검색",
-        tools: "도구",
+        tools: "파일 만들기",
         more: "더보기",
       },
       pastedTextThreshold: "긴 붙여넣기 압축",

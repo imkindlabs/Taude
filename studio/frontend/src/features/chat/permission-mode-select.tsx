@@ -96,7 +96,7 @@ function offeredModes(fullAccessAllowed: boolean, locked: boolean, code: boolean
     ({ value }) =>
       (value !== "full" || fullAccessAllowed) &&
       (value !== "off" || !locked) &&
-      // A plan is for a folder; a plain chat has nothing to change.
+      // A plan is for a coding project.
       (value !== "plan" || code),
   );
 }
@@ -348,11 +348,13 @@ function useAccountPermissionMode() {
   // A level that is no longer offered falls back to the everyday one, not to a looser one.
   const refused =
     (!fullAccessAllowed && permissionMode === "full") || (locked && permissionMode === "off");
+  // Kept in the store, where Code still finds it; the send path reads it the same way.
+  const planInChat = permissionMode === "plan" && !code;
   useEffect(() => {
     if (refused) setPermissionMode("auto");
   }, [refused, setPermissionMode]);
   return {
-    permissionMode: refused ? ("auto" as const) : permissionMode,
+    permissionMode: refused || planInChat ? ("auto" as const) : permissionMode,
     fullAccessAllowed,
     locked,
     options,

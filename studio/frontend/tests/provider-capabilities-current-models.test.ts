@@ -18,7 +18,6 @@ const {
   getExternalReasoningCapabilities,
   getProviderCapabilities,
   kimiSearchExcludesThinking,
-  providerHostsCodeExecution,
   providerModelReplaysReasoning,
   providerSupportsBuiltinCodeExecution,
   providerSupportsBuiltinImageGeneration,
@@ -119,7 +118,7 @@ const {
   setProviderModelCapabilities,
 } = await import("../src/features/chat/external-providers.ts");
 
-const { codeToolCanRun, selectCodeToolNames } = await import(
+const { selectCodeToolNames } = await import(
   "../src/features/chat/api/code-tool-placement.ts"
 );
 
@@ -423,8 +422,9 @@ test("GPT-6 Sol and Luna subscription models use local Tools", () => {
     assert.equal(providerModelSupportsVision("openai_codex", model), true);
     assert.deepEqual(selectCodeToolNames({
       codeToolsEnabled: true,
+      codeWorkspace: true,
+      supportsStudioTools: true,
       hostedCodeExecutionForThisTurn: providerSupportsBuiltinCodeExecution("openai_codex", model),
-      providerHostsCodeExecution: providerHostsCodeExecution("openai_codex"),
     }), { local: ["python", "terminal", "edit_file", "view_image"], hosted: [] });
   }
 });
@@ -448,23 +448,14 @@ test("ChatGPT subscription models expose Unsloth-owned search and local code too
       "openai_codex",
       model,
     );
-    const sandbox = providerHostsCodeExecution("openai_codex");
     assert.deepEqual(
       selectCodeToolNames({
         codeToolsEnabled: true,
+        codeWorkspace: true,
+        supportsStudioTools: providerModelSupportsStudioTools("openai_codex", model) === true,
         hostedCodeExecutionForThisTurn,
-        providerHostsCodeExecution: sandbox,
       }),
       { local: ["python", "terminal", "edit_file", "view_image"], hosted: [] },
-      model,
-    );
-    assert.equal(
-      codeToolCanRun({
-        hostedCodeExecutionForThisTurn,
-        providerHostsCodeExecution: sandbox,
-        supportsStudioTools: providerModelSupportsStudioTools("openai_codex", model) === true,
-      }),
-      true,
       model,
     );
   }
@@ -643,11 +634,6 @@ test("hosted Code is only claimed where the backend registry hosts code_executio
     setProviderModelCapabilities(
       providerType,
       Object.fromEntries(models.map((m) => [m, { studio_tools: true }])),
-    );
-    assert.equal(
-      providerHostsCodeExecution(providerType),
-      backendSandboxes.has(providerType),
-      providerType,
     );
     for (const model of models) {
       if (providerSupportsBuiltinCodeExecution(providerType, model)) {

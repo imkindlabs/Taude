@@ -10,7 +10,6 @@ registerBundlerResolver();
 const {
   getExternalReasoningCapabilities,
   getProviderCapabilities,
-  providerHostsCodeExecution,
   providerSupportsBuiltinCodeExecution,
 } = await import("../src/features/chat/provider-capabilities.ts");
 
@@ -38,7 +37,6 @@ test("Anthropic's own code sandbox is not offered on somebody's own server", () 
   for (const model of ["claude-opus-4-8", "qwen4-35b"]) {
     assert.equal(providerSupportsBuiltinCodeExecution("custom", model, "http://localhost:8080/v1", "messages"), false);
   }
-  assert.equal(providerHostsCodeExecution("custom", "http://localhost:8080/v1", "messages"), false);
 });
 
 test("the format can be picked, and a saved connection keeps it", () => {

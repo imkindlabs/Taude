@@ -1248,7 +1248,7 @@ export const ja = {
     editSidebar: "サイドバーを編集",
     workspaceSwitch: {
       label: "チャットまたはコード",
-      chatHint: "会話、ウェブ検索、ファイルの読み取り",
+      chatHint: "会話、ウェブ検索、ファイルの作成",
       codeHint: "1つのフォルダーの中でコードに取り組む",
     },
     helpMenu: {
@@ -4225,7 +4225,7 @@ export const ja = {
         reset: "デフォルトに戻す",
         addFiles: "写真とファイルを追加",
         webSearch: "ウェブ検索",
-        tools: "ツール",
+        tools: "ファイルを作成",
         more: "その他",
       },
       pastedTextThreshold: "長い貼り付けを圧縮",

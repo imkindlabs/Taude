@@ -305,6 +305,7 @@ import {
   sortProjectsByActivity,
   useChatProjects,
 } from "@/features/chat/hooks/use-chat-projects";
+import { useAsksFirst } from "@/features/chat/hooks/use-asks-first";
 import { NewProjectDialog } from "@/features/chat/components/lazy-project-dialogs";
 import { ResearchMessage } from "@/features/chat/components/research-message";
 import {
@@ -585,11 +586,11 @@ import { flushResourcesSync } from "@assistant-ui/tap";
 import {
   ArrowTurnBackwardIcon,
   Attachment01Icon,
-  CodeIcon,
   ComputerTerminal01Icon,
   Cursor02Icon,
   Download01Icon,
   Edit03Icon,
+  FilePlusIcon,
   FlimSlateIcon,
   ImageIcon,
   InternetIcon,
@@ -616,6 +617,7 @@ import {
   runAfterPlusPanelCloses,
   PLUS_ITEM_DESCRIPTIONS,
   PlusItemText,
+  FILES_OFF_TEXT,
   plusOffText,
   PlusSubContent,
   PlusMenuGroup,
@@ -6627,12 +6629,12 @@ const Composer: FC<{
     ),
     [effectiveMenuSide, researchOff, audioUpload.busy],
   );
-  const codeWorkspace = useChatRuntimeStore((s) => s.codeWorkspace);
+  const asksFirst = useAsksFirst();
   // Search, tools, connectors and skills live in the + menu only. What stays here changes where a message goes.
   const pills = useMemo(
     () => (
       <>
-        {detached && (codeWorkspace || mcpEnabledForChat) ? (
+        {detached && asksFirst ? (
           <PermissionModeComposerPill side={effectiveMenuSide} />
         ) : null}
         {effectiveDeepResearchEnabled ? (
@@ -6646,7 +6648,7 @@ const Composer: FC<{
         <KnowledgeBaseComposerButton side={effectiveMenuSide} />
       </>
     ),
-    [effectiveMenuSide, effectiveDeepResearchEnabled, codeWorkspace, mcpEnabledForChat, detached],
+    [effectiveMenuSide, effectiveDeepResearchEnabled, asksFirst, detached],
   );
   const attachments = useMemo(
     () => (
@@ -7226,9 +7228,9 @@ const PillGlyph: FC<{ children: ReactNode }> = ({ children }) => (
   </span>
 );
 
-/** Chat never runs commands and Code always may, so the button is only for a provider that bills for it. */
+/** Code always works on its files; in Chat somebody may want an answer and nothing else. */
 const codeToolsAreAChoice = (state: ReturnType<typeof useChatRuntimeStore.getState>): boolean =>
-  state.codeWorkspace && Boolean(state.params.checkpoint) && !codeToolsAlwaysOn(state);
+  !codeToolsAlwaysOn(state);
 
 const TOOL_STATUS_GLYPHS = {
   approval: ShieldAlertIcon,
@@ -7961,19 +7963,14 @@ const ComposerToolsMenu: FC<{
           }
           onSelect={() => setCodeToolsEnabled(searchOn(codeToolsEnabled))}
         >
-          {/* Scale, not width: an oversized box pushed the label out of line. */}
-          <HugeiconsIcon
-            icon={CodeIcon}
-            strokeWidth={2}
-            className="scale-[1.12]"
-          />
+          <HugeiconsIcon icon={FilePlusIcon} strokeWidth={2} />
           <PlusItemText
             label={t("settings.chat.menu.tools")}
             description={
               codeDisabled
                 ? NEEDS_TOOL_MODEL
                 : codeToolsEnabled
-                  ? plusOffText("Tools")
+                  ? FILES_OFF_TEXT
                   : PLUS_ITEM_DESCRIPTIONS.tools
             }
           />

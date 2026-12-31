@@ -1247,7 +1247,7 @@ export const ar = {
     editSidebar: "تعديل الشريط الجانبي",
     workspaceSwitch: {
       label: "محادثة أو برمجة",
-      chatHint: "التحدث والبحث في الويب وقراءة الملفات",
+      chatHint: "التحدث والبحث في الويب وإنشاء الملفات",
       codeHint: "العمل على البرمجة داخل مجلد واحد",
     },
     helpMenu: {
@@ -4255,7 +4255,7 @@ export const ar = {
         reset: "إعادة التعيين إلى الافتراضي",
         addFiles: "إضافة صور وملفات",
         webSearch: "بحث الويب",
-        tools: "الأدوات",
+        tools: "إنشاء ملفات",
         more: "المزيد",
       },
       pastedTextThreshold: "ضغط النصوص الملصقة الطويلة",

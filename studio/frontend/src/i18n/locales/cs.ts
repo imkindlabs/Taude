@@ -1345,7 +1345,7 @@ export const cs = {
     editSidebar: "Upravit postranní panel",
     workspaceSwitch: {
       label: "Chat nebo Kód",
-      chatHint: "Povídat si, hledat na webu a číst soubory",
+      chatHint: "Povídat si, hledat na webu a vytvářet soubory",
       codeHint: "Pracovat na kódu v jedné složce",
     },
     helpMenu: {
@@ -4513,7 +4513,7 @@ export const cs = {
         reset: "Obnovit výchozí",
         addFiles: "Přidat fotky a soubory",
         webSearch: "Vyhledávání na webu",
-        tools: "Nástroje",
+        tools: "Vytvářet soubory",
         more: "Další",
       },
       pastedTextThreshold: "Zhustit dlouhý vložený text",

@@ -43,6 +43,7 @@ import {
   runAfterPlusPanelCloses,
   PLUS_ITEM_DESCRIPTIONS,
   PlusItemText,
+  FILES_OFF_TEXT,
   plusOffText,
   PlusSubContent,
   PlusMenuQueryContext,
@@ -159,8 +160,8 @@ import {
 } from "lucide-react";
 import {
   Attachment01Icon,
-  CodeIcon,
   Download01Icon,
+  FilePlusIcon,
   LayoutTwoColumnIcon,
   McpServerIcon,
   Scroll01Icon,
@@ -220,6 +221,7 @@ import {
 import { KnowledgeBaseComposerButton } from "@/features/rag/components/knowledge-base-composer-button";
 import { NewProjectDialog } from "./components/lazy-project-dialogs";
 import { ChatAudioUploadMount } from "./components/chat-audio-upload-mount";
+import { useAsksFirst } from "./hooks/use-asks-first";
 import { useChatProjects } from "./hooks/use-chat-projects";
 import { useChatAudioUpload } from "./hooks/use-chat-audio-upload";
 import { currentDictationEntryMode } from "./utils/dictation-entry";
@@ -305,12 +307,10 @@ import {
 } from "./stores/chat-runtime-store";
 import {
   kimiSearchExcludesThinking,
-  providerHostsCodeExecution,
   providerSupportsBuiltinCodeExecution,
   providerSupportsBuiltinImageGeneration,
   providerSupportsBuiltinWebFetch,
 } from "./provider-capabilities";
-import { codeToolCanRun } from "./api/code-tool-placement";
 import { modelCatalogVersion, subscribeModelCatalog } from "./model-catalog";
 import {
   type CompositionEvent,
@@ -994,7 +994,6 @@ export function SharedComposer({
       }
     }
   };
-  // Code never falls back to local execution when a hosted model lacks code support.
   const supportsBuiltinCodeExecution = providerSupportsBuiltinCodeExecution(
     selectedExternalProvider?.providerType,
     effectiveExternalModelId,
@@ -1034,15 +1033,7 @@ export function SharedComposer({
       externalSelection?.modelId,
     ) === true;
   const canRunCode = isExternalModel
-    ? codeToolCanRun({
-        hostedCodeExecutionForThisTurn: supportsBuiltinCodeExecution,
-        providerHostsCodeExecution: providerHostsCodeExecution(
-          selectedExternalProvider?.providerType,
-          selectedExternalProvider?.baseUrl,
-          selectedExternalProvider?.apiType,
-        ),
-        supportsStudioTools: externalUsesStudioTools,
-      })
+    ? externalUsesStudioTools || supportsBuiltinCodeExecution
     : supportsTools;
   const codeDisabled =
     (modelLoaded && (isGeminiImageTier || !canRunCode)) ||
@@ -1064,7 +1055,7 @@ export function SharedComposer({
     isMobile || pillCount > 2,
   );
   const toolsDisabled = codeDisabled;
-  const asksFirst = useChatRuntimeStore((s) => s.codeWorkspace || s.mcpEnabledForChat);
+  const asksFirst = useAsksFirst();
   const setPendingAudioStore = useChatRuntimeStore((s) => s.setPendingAudio);
   const clearPendingAudioStore = useChatRuntimeStore(
     (s) => s.clearPendingAudio,
@@ -2815,19 +2806,14 @@ export function SharedComposer({
                   }
                   onSelect={() => setCodeToolsEnabled(searchOn(codeToolsEnabled))}
                 >
-                  {/* Scale, not width: an oversized box pushed the label out of line. */}
-                  <HugeiconsIcon
-                    icon={CodeIcon}
-                    strokeWidth={2}
-                    className="scale-[1.12]"
-                  />
+                  <HugeiconsIcon icon={FilePlusIcon} strokeWidth={2} />
                   <PlusItemText
                     label={t("settings.chat.menu.tools")}
                     description={
                       codeDisabled
                         ? NEEDS_TOOL_MODEL
                         : codeToolsEnabled
-                          ? plusOffText("Tools")
+                          ? FILES_OFF_TEXT
                           : PLUS_ITEM_DESCRIPTIONS.tools
                     }
                   />

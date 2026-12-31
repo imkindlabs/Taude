@@ -648,20 +648,6 @@ export function providerSupportsBuiltinCodeExecution(
   return false;
 }
 
-const PROVIDER_TYPES_WITH_CODE_SANDBOX = new Set(["openai", "anthropic", "gemini"]);
-
-export function providerHostsCodeExecution(
-  providerType: string | null | undefined,
-  baseUrl?: string | null,
-  apiType?: "chat_completions" | "responses" | "messages",
-): boolean {
-  return (
-    PROVIDER_TYPES_WITH_CODE_SANDBOX.has(providerType ?? "") ||
-    (providerType === "custom" &&
-      usesOpenAIHostedResponses(providerType, baseUrl, apiType))
-  );
-}
-
 const OPENAI_IMAGE_GENERATION_MODEL_PREFIXES = [
   "gpt-5.5-pro",
   "gpt-5.5",

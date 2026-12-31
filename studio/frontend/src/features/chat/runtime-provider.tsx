@@ -72,10 +72,7 @@ import {
 } from "./api/chat-api";
 import { forgetThreadReads } from "./api/thread-read-cache";
 import { compactionDividerCount } from "@/components/assistant-ui/message-derived";
-import {
-  selectCodeToolNames,
-  selectedToolsRunInStudio as selectToolsRunInStudio,
-} from "./api/code-tool-placement";
+import { selectedToolsRunInStudio as selectToolsRunInStudio } from "./api/code-tool-placement";
 import {
   cancelResearchRun,
   createResearchRun,
@@ -160,10 +157,6 @@ import {
   TOOL_ONLY_ATTACHMENT_EXTENSIONS,
   isToolOnlyAttachmentName,
 } from "./open-document-accept";
-import {
-  providerHostsCodeExecution,
-  providerSupportsBuiltinCodeExecution,
-} from "./provider-capabilities";
 import { readRtfAttachmentContent } from "./rtf";
 import {
   awaitThreadScopedSettingsWrite,
@@ -187,7 +180,7 @@ import { usePromptQueueUI } from "./stores/prompt-queue-ui-store";
 import { useGlobalSystemPromptStore } from "./stores/global-system-prompt-store";
 import { SIDE_CHAT_TOOL_SCOPE, ToolPaneScopeContext, toolPaneScope } from "./tool-output-scope";
 import { ChatProjectScopeContext } from "./chat-project-scope";
-import { OwnFolderProvider } from "./own-folder";
+import { InCodeProvider } from "./in-code";
 import { temporaryCharacterChatRecord } from "@/features/characters/chat-runtime";
 import { useCharactersStore } from "@/features/characters/store";
 import { takeTemporaryCharacterChat } from "@/features/characters/temporary-chat";
@@ -1125,7 +1118,7 @@ const MAX_TOOL_ONLY_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
 /** Whether this turn's python tool runs in Studio's sandbox; chat-adapter.ts decides it the same way. */
 export function pythonToolRunsInStudio(
-  state: Parameters<typeof codeToolsOn>[0] = useChatRuntimeStore.getState(),
+  state: Parameters<typeof codeToolsOn>[0] & { params: { checkpoint: string } } = useChatRuntimeStore.getState(),
 ): boolean {
   // The effective Code state, as the send path computes it: Full access turns it on locally.
   const codeToolsEnabled = codeToolsOn(state);
@@ -1134,29 +1127,10 @@ export function pythonToolRunsInStudio(
   const provider = (
     loadConnectionsEnabled() ? loadExternalProviders() : []
   ).find((p) => p.id === external.providerId);
-  if (
-    !provider ||
-    providerModelSupportsStudioTools(
-      provider.providerType,
-      external.modelId,
-    ) !== true
-  ) {
-    return false;
-  }
-  return selectCodeToolNames({
-    codeToolsEnabled,
-    hostedCodeExecutionForThisTurn: providerSupportsBuiltinCodeExecution(
-      provider.providerType,
-      external.modelId,
-      provider.baseUrl,
-      provider.apiType,
-    ),
-    providerHostsCodeExecution: providerHostsCodeExecution(
-      provider.providerType,
-      provider.baseUrl,
-      provider.apiType,
-    ),
-  }).local.includes("python");
+  return (
+    codeToolsEnabled &&
+    providerModelSupportsStudioTools(provider?.providerType, external.modelId) === true
+  );
 }
 
 export function selectedToolsRunInStudio(
@@ -1164,7 +1138,7 @@ export function selectedToolsRunInStudio(
     Pick<
       ReturnType<typeof useChatRuntimeStore.getState>,
       "toolsEnabled" | "deepResearchEnabled" | "mcpEnabledForChat"
-    > & { enabledMcpServers: number },
+    > & { params: { checkpoint: string }; enabledMcpServers: number },
 ): boolean {
   const external = parseExternalModelId(state.params.checkpoint);
   const provider = external
@@ -1186,24 +1160,6 @@ export function selectedToolsRunInStudio(
           provider.providerType,
           external.modelId,
         ) === true,
-    ),
-    hostedCodeExecutionForThisTurn: Boolean(
-      external &&
-        provider &&
-        providerSupportsBuiltinCodeExecution(
-          provider.providerType,
-          external.modelId,
-          provider.baseUrl,
-          provider.apiType,
-        ),
-    ),
-    providerHostsCodeExecution: Boolean(
-      provider &&
-        providerHostsCodeExecution(
-          provider.providerType,
-          provider.baseUrl,
-          provider.apiType,
-        ),
     ),
   });
 }
@@ -4960,7 +4916,7 @@ export function ChatRuntimeProvider({
         {/* The view stays mounted (only CSS-hidden) while off-route so the run stays attached and the
             stream alive; unmounting aborts generation. */}
         <NewChatNonceContext.Provider value={initialThreadId ? null : newThreadNonce ?? null}>
-          <OwnFolderProvider projectId={projectId}>{children}</OwnFolderProvider>
+          <InCodeProvider projectId={projectId}>{children}</InCodeProvider>
         </NewChatNonceContext.Provider>
         </DetachedChatContext.Provider>
         </ComparePaneContext.Provider>

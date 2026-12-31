@@ -590,6 +590,7 @@ async function recoverRun(
     generationRecoveries,
     useChatRuntimeStore: { getState: () => runtime },
     cancelChatGenerationRun: async () => {},
+    followPermission: () => () => {},
     budgetImpliesTruncation: () => false,
     saveStoredChatMessage: async (message: (typeof snapshots)[number]) => {
       snapshots.push(structuredClone(message));

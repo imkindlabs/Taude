@@ -6,13 +6,13 @@ import test from "node:test";
 
 import { readSrc } from "./helpers/kit.ts";
 
-test("a created file opens in the Unsloth Browser on click and saves only from its download icon", () => {
-  const view = readSrc("components/assistant-ui/sandbox-files-view.tsx");
+test("a made file opens beside the chat on click and saves only from its own button", () => {
+  const view = readSrc("features/chat/components/made-files.tsx");
   assert.match(view, /filesOpenInBrowser\(\)/);
   assert.match(view, /openFileInBrowser\(\{/);
-  assert.match(view, /\.html\?\$\/i\.test\(file\.name\)\) \{\s*openHtmlInBrowser\(\{/);
-  assert.match(view, /onClick=\{\(\) => void open\(\)\}[\s\S]*title=\{`Open \$\{file\.name\}`\}/);
-  assert.match(view, /onClick=\{\(\) => void save\(\)\}[\s\S]*aria-label=\{`Save \$\{file\.name\}`\}/);
+  assert.match(view, /openSandboxPage\(sessionId, path/);
+  assert.match(view, /onClick=\{\(\) => void open\(\)\}/);
+  assert.match(view, /label=\{t\("common\.save"\)\}[^>]*onClick=\{\(\) => void save\(\)\}/);
   assert.match(view, /open: \(\) => void open\(\)/);
 });
 

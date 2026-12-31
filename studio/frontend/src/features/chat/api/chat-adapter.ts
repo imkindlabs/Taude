@@ -17,7 +17,7 @@ import type { ModelStamp } from "../model-switch";
 import { estimateTokenCount } from "@/lib/estimate-tokens";
 import { ASK_USER_TOOL_NAME, askUserSkipped } from "../utils/ask-user";
 import { useChatPreferencesStore } from "../stores/chat-preferences-store";
-import { hasChatFullAccess, withChatFullAccess } from "../utils/chat-full-access";
+import { hasChatFullAccess, permissionHere, withChatFullAccess } from "../utils/chat-full-access";
 import { notifyChatImageToolSettled } from "./chat-image-tool-events";
 
 import { attachedMediaUnavailableReason } from "../lib/attached-media-gate";
@@ -336,14 +336,13 @@ import {
   providerModelReplaysReasoning,
   providerSupportsPreserveThinking,
   getProviderCapabilities,
-  providerHostsCodeExecution,
   providerSupportsBuiltinCodeExecution,
   providerSupportsBuiltinImageGeneration,
   providerSupportsBuiltinWebFetch,
   providerSupportsBuiltinWebSearch,
   providerSupportsFastMode,
 } from "../provider-capabilities";
-import { selectCodeToolNames } from "./code-tool-placement";
+import { localCodeTools, selectCodeToolNames } from "./code-tool-placement";
 import { githubTool } from "@/features/github/github-store";
 import { connectAppTool } from "../utils/connect-app";
 import { skillToolNames } from "./skill-tools";
@@ -420,7 +419,7 @@ import {
   toolPaneScope,
   toolThreadScope,
 } from "../tool-output-scope";
-import type { ModelType, ThreadRecord } from "../types";
+import type { ModelType, ProjectRecord, ThreadRecord } from "../types";
 import { isMultimodalResponse } from "../types/api";
 import type {
   CpuFallbackReason,
@@ -2640,7 +2639,6 @@ export async function buildLocalTokenCountExtras(
     autoHealToolCalls,
     bypassPermissions,
     deepResearchEnabled,
-    permissionMode,
     sandboxLevel,
     ragAutoInject,
     ragAutoInjectMinScore,
@@ -2663,8 +2661,12 @@ export async function buildLocalTokenCountExtras(
   }
 
   const ragProjectId = await resolveProjectId(threadId);
-  const codeWorkspace = await projectRunsCommands(ragProjectId);
-  const codeToolsEnabled = codeToolsOn({ ...state, codeWorkspace });
+  const project = await projectOf(ragProjectId);
+  const codeWorkspace = isCodeProject(project);
+  const allowed = withPermissionHere(state, project);
+  const { permissionMode } = allowed;
+  const codeToolsEnabled = codeToolsOn({ ...allowed, codeWorkspace });
+  const inCode = codeWorkspace && codeToolsEnabled;
   const projectRagEnabled = ragProjectId
     ? await projectHasSources(ragProjectId)
     : false;
@@ -2699,7 +2701,7 @@ export async function buildLocalTokenCountExtras(
     // Explicit false since the server defaults tools on; --enable-tools still outranks it.
     return {
       enable_tools: false,
-      bypass_permissions: bypassPermissions,
+      bypass_permissions: allowed.bypassPermissions,
       sandbox_level: sandboxLevel,
       ...threadField,
     };
@@ -2716,19 +2718,19 @@ export async function buildLocalTokenCountExtras(
     max_tool_calls_per_message: toolCallLimit(state, codeWorkspace),
     background_tool_calls: offersBackgroundTasks(threadId),
     // Full access changes tool descriptions and adds a nudge, so the count needs the flag.
-    bypass_permissions: bypassPermissions,
+    bypass_permissions: allowed.bypassPermissions,
     enabled_tools: [
       ...(ragOn ? ["search_knowledge_base"] : []),
       ...(toolsEnabled ? ["web_search"] : []),
-      ...(codeToolsEnabled ? ["python", "terminal", "edit_file", "view_image"] : []),
+      ...(codeToolsEnabled ? localCodeTools(codeWorkspace) : []),
       // match the request gate so token pricing includes only sent skill tools.
       ...skillTools,
       ...browserTools,
       ...computerTools,
       ...localMediaTools,
-      ...taskListTools(codeToolsEnabled || browserTools.length > 0),
+      ...taskListTools(inCode || browserTools.length > 0),
       ...askUserTool(rawMessages),
-      ...githubTool(codeToolsEnabled),
+      ...githubTool(inCode),
       ...connectAppTool(codeToolsEnabled || toolsEnabled || mcpEnabledForChat, mcpEnabledForChat, userTexts(messages)),
     ],
     mcp_enabled: mcpEnabledForChat,
@@ -2937,14 +2939,22 @@ function rememberComposerProjectForRun(
   }
 }
 
-/** Commands and file edits need a folder of the user's own to stay inside. */
-async function projectRunsCommands(projectId: string | null): Promise<boolean> {
-  if (!projectId) return false;
+/** Its side says whether the chat has a terminal, git and a task list on top of the files every chat can make. */
+async function projectOf(projectId: string | null): Promise<ProjectRecord | undefined> {
+  if (!projectId) return undefined;
   try {
-    return isCodeProject((await listChatProjects()).find((project) => project.id === projectId));
+    return (await listChatProjects()).find((project) => project.id === projectId);
   } catch {
-    return false;
+    return undefined;
   }
+}
+
+function withPermissionHere<T extends Parameters<typeof permissionHere>[0] & { mcpEnabledForChat: boolean }>(
+  state: T,
+  project: ProjectRecord | undefined,
+): T {
+  const code = isCodeProject(project);
+  return permissionHere(state, code, code || state.mcpEnabledForChat || Boolean(project?.workingFolder));
 }
 
 export async function resolveProjectId(
@@ -5744,9 +5754,6 @@ export function createOpenAIStreamAdapter(
         supportsTools,
         toolsEnabled,
         mcpEnabledForChat: mcpPillOn,
-        confirmToolCalls,
-        bypassPermissions,
-        permissionMode,
         webFetchToolsEnabled,
         ragEnabled,
         ragSource,
@@ -5772,8 +5779,11 @@ export function createOpenAIStreamAdapter(
         resolvedThreadId,
         readThreadRecord,
       );
-      const codeWorkspace = await projectRunsCommands(ragProjectId);
-      const codeToolsEnabled = codeToolsOn({ ...runtime, codeWorkspace });
+      const project = await projectOf(ragProjectId);
+      const codeWorkspace = isCodeProject(project);
+      const allowed = withPermissionHere(runtime, project);
+      const { permissionMode, confirmToolCalls, bypassPermissions } = allowed;
+      const codeToolsEnabled = codeToolsOn({ ...allowed, codeWorkspace });
       const projectRagEnabled = ragProjectId
         ? await projectHasSources(ragProjectId)
         : false;
@@ -5930,20 +5940,17 @@ export function createOpenAIStreamAdapter(
         externalProvider &&
           providerSupportsBuiltinWebFetch(externalProvider.providerType),
       );
-      // Hosted `code_execution` and local `python`/`terminal` are two trust boundaries, not two
-      // spellings of one feature. See code-tool-placement.ts.
       const {
         local: studioLocalCodeTools,
         hosted: hostedCodeToolsForThisTurn,
       } = selectCodeToolNames({
-        codeToolsEnabled,
+        // Gemini refuses other tools beside pictures.
+        codeToolsEnabled: codeToolsEnabled && !geminiImageModeForThisTurn,
+        codeWorkspace,
+        supportsStudioTools: supportsStudioToolsForThisTurn,
         hostedCodeExecutionForThisTurn: codeExecEnabledForThisTurn,
-        providerHostsCodeExecution: providerHostsCodeExecution(
-          externalProvider?.providerType,
-          externalProvider?.baseUrl,
-          externalProvider?.apiType,
-        ),
       });
+      const inCode = codeWorkspace && studioLocalCodeTools.length > 0;
 
       if (selectedImageEditReference && !imageGenerationEnabledForThisTurn) {
         clearSelectedImageEditReference();
@@ -7682,8 +7689,8 @@ export function createOpenAIStreamAdapter(
                       ...browserTools,
                       ...computerTools,
                       ...localMediaTools,
-                      ...taskListTools(studioLocalCodeTools.length > 0 || browserTools.length > 0),
-                      ...(options.pairId ? [] : terminalTool(studioLocalCodeTools.length > 0)),
+                      ...taskListTools(inCode || browserTools.length > 0),
+                      ...(options.pairId ? [] : terminalTool(inCode)),
                       // Hosted tools with no local stand-in; their pills stay lit regardless, so listing only local
                       // names dropped Images/Fetch whenever another tool selected this branch. Search is excluded
                       // (Unsloth runs it above); Code rides along only when it resolved to the provider's sandbox.
@@ -7693,7 +7700,7 @@ export function createOpenAIStreamAdapter(
                       ...(webFetchEnabledForThisTurn ? ["web_fetch"] : []),
                       ...hostedCodeToolsForThisTurn,
                       ...askUserTool(messages, !options.pairId && !queuedRunSettings),
-                      ...(options.pairId ? [] : githubTool(studioLocalCodeTools.length > 0)),
+                      ...(options.pairId ? [] : githubTool(inCode)),
                       ...(options.pairId ? [] : connectAppTool(studioLocalCodeTools.length > 0 || toolsEnabled || mcpEnabledForChat, mcpEnabledForChat, userTexts(outboundMessages))),
                     ],
                     mcp_enabled: mcpEnabledForChat,
@@ -7929,16 +7936,14 @@ export function createOpenAIStreamAdapter(
                       : []),
                     ...(toolsEnabled ? ["web_search"] : []),
                     ...skillTools,
-                    ...(codeToolsEnabled
-                      ? ["python", "terminal", "edit_file", "view_image"]
-                      : []),
+                    ...(codeToolsEnabled ? localCodeTools(codeWorkspace) : []),
                     ...browserTools,
                     ...computerTools,
                     ...localMediaTools,
-                    ...taskListTools(codeToolsEnabled || browserTools.length > 0),
-                    ...(options.pairId ? [] : terminalTool(codeToolsEnabled)),
+                    ...taskListTools(inCode || browserTools.length > 0),
+                    ...(options.pairId ? [] : terminalTool(inCode)),
                     ...askUserTool(messages, !options.pairId && !queuedRunSettings),
-                    ...(options.pairId ? [] : githubTool(codeToolsEnabled)),
+                    ...(options.pairId ? [] : githubTool(inCode)),
                     ...(options.pairId ? [] : connectAppTool(codeToolsEnabled || toolsEnabled || mcpEnabledForChat, mcpEnabledForChat, userTexts(outboundMessages))),
                   ],
                   mcp_enabled: mcpEnabledForChat,

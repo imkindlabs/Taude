@@ -1280,7 +1280,7 @@ export const he = {
     editSidebar: "עריכת סרגל הצד",
     workspaceSwitch: {
       label: "צ'אט או קוד",
-      chatHint: "שיחה, חיפוש ברשת וקריאת קבצים",
+      chatHint: "שיחה, חיפוש ברשת ויצירת קבצים",
       codeHint: "עבודה על קוד בתוך תיקייה אחת",
     },
     helpMenu: {
@@ -4326,7 +4326,7 @@ export const he = {
         reset: "איפוס לברירת המחדל",
         addFiles: "הוספת תמונות וקבצים",
         webSearch: "חיפוש באינטרנט",
-        tools: "כלים",
+        tools: "יצירת קבצים",
         more: "עוד",
       },
       pastedTextThreshold: "כווץ טקסט מודבק ארוך",

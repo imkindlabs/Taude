@@ -1337,7 +1337,7 @@ export const fa = {
     editSidebar: "ویرایش نوار کناری",
     workspaceSwitch: {
       label: "گفتگو یا کد",
-      chatHint: "گفتگو، جستجو در وب و خواندن فایل‌ها",
+      chatHint: "گفتگو، جستجو در وب و ساختن فایل‌ها",
       codeHint: "کار روی کد داخل یک پوشه",
     },
     helpMenu: {
@@ -4481,7 +4481,7 @@ export const fa = {
         reset: "بازنشانی به پیش‌فرض",
         addFiles: "افزودن عکس و فایل",
         webSearch: "جستجوی وب",
-        tools: "ابزارها",
+        tools: "ساختن فایل",
         more: "بیشتر",
       },
       pastedTextThreshold: "فشرده کردن متن‌های طولانی جای‌گذاری‌شده",

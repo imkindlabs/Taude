@@ -993,6 +993,7 @@ export async function getStoredChatProject(
 
 export type CreateChatProjectOptions = SaveChatProjectOptions & {
   memoryMode?: ProjectMemoryMode;
+  side?: ProjectRecord["side"];
 };
 
 export async function createStoredChatProject(
@@ -1010,6 +1011,7 @@ export async function createStoredChatProject(
     id,
     name: trimmed,
     instructions: "",
+    ...(options.side ? { side: options.side } : {}),
     ...(options.memoryMode ? { memoryMode: options.memoryMode } : {}),
     archived: false,
     createdAt: now,

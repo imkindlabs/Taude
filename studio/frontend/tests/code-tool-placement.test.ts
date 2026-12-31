@@ -1,111 +1,89 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-// Where the Tools pill runs code.
-//
-// Before Unsloth's tool loop reached the general external providers, only
-// openai_codex carried studio_tools, so `codeToolsEnabled` on an OpenAI,
-// Anthropic or Gemini connection fell through to the hosted branch and sent
-// `code_execution` -- the model's code ran in the PROVIDER's sandbox. Now that
-// those providers take the Unsloth branch, the same stored pill would send
-// ["python", "terminal"] and run the model's code on the USER's machine. The
-// toggle is persisted (unsloth_chat_code_tools_enabled), so nobody re-consents:
-// the trust boundary moves during an update, with nothing in the composer or
-// the stream saying so.
-//
-// The rule this file pins: a connection that has its own sandbox keeps it.
-// Unsloth's local python/terminal are for connections that have none.
+// Where a model makes its files. An OpenAI, Anthropic or Google connection used to work in that company's own
+// sandbox: in Code it never saw the folder that was open, and in Chat nothing it made could be opened. The rule
+// now: on this computer, inside the chat's folder, for every model that can use this computer's tools.
 
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  codeToolCanRun,
   selectCodeToolNames,
   selectedToolsRunInStudio,
 } from "../src/features/chat/api/code-tool-placement.ts";
-import { readSrc, registerBundlerResolver } from "./helpers/kit.ts";
-
-registerBundlerResolver();
-const {
-  providerHostsCodeExecution,
-  providerSupportsBuiltinCodeExecution,
-} = await import("../src/features/chat/provider-capabilities.ts");
+import { permissionHere } from "../src/features/chat/utils/chat-full-access.ts";
+import { readSrc } from "./helpers/kit.ts";
 
 const SOURCE = readSrc("features/chat/api/chat-adapter.ts");
 const COMPOSER_SOURCE = readSrc("features/chat/shared-composer.tsx");
-const CHAT_PAGE_SOURCE = readSrc("features/chat/chat-page.tsx");
 
-test("a provider with its own sandbox keeps running the code there", () => {
-  assert.deepEqual(
-    selectCodeToolNames({
-      codeToolsEnabled: true,
-      hostedCodeExecutionForThisTurn: true,
-      providerHostsCodeExecution: true,
-    }),
-    { local: [], hosted: ["code_execution"] },
-  );
+const turn = {
+  codeToolsEnabled: true,
+  codeWorkspace: false,
+  supportsStudioTools: true,
+  hostedCodeExecutionForThisTurn: false,
+};
+
+test("Chat makes and reads files, and only Code has a terminal", () => {
+  assert.deepEqual(selectCodeToolNames(turn), { local: ["python", "edit_file", "view_image"], hosted: [] });
+  assert.deepEqual(selectCodeToolNames({ ...turn, codeWorkspace: true }), {
+    local: ["python", "terminal", "edit_file", "view_image"],
+    hosted: [],
+  });
 });
 
-test("a provider with a sandbox its MODEL cannot use runs nothing, not local code", () => {
-  assert.deepEqual(
-    selectCodeToolNames({
-      codeToolsEnabled: true,
-      hostedCodeExecutionForThisTurn: false,
-      providerHostsCodeExecution: true,
-    }),
-    { local: [], hosted: [] },
-  );
-});
-
-test("unsupported models on managed custom Responses never fall back to local code", () => {
-  const baseUrl = "https://api.openai.com/v1";
-  const hosted = providerSupportsBuiltinCodeExecution("custom", "gpt-4.1", baseUrl, "responses");
-  const providerHosted = providerHostsCodeExecution("custom", baseUrl, "responses");
-  assert.equal(codeToolCanRun({ hostedCodeExecutionForThisTurn: hosted,
-    providerHostsCodeExecution: providerHosted, supportsStudioTools: true }), false);
-  assert.deepEqual(selectCodeToolNames({ codeToolsEnabled: true,
-    hostedCodeExecutionForThisTurn: hosted, providerHostsCodeExecution: providerHosted }),
-  { local: [], hosted: [] });
-  assert.match(COMPOSER_SOURCE, /providerHostsCodeExecution\(\s*selectedExternalProvider\?\.providerType,\s*selectedExternalProvider\?\.baseUrl,\s*selectedExternalProvider\?\.apiType,/);
-  assert.match(CHAT_PAGE_SOURCE, /providerHostsCodeExecution\(\s*provider\?\.providerType,\s*provider\?\.baseUrl,\s*provider\?\.apiType,/);
-});
-
-test("a provider with no sandbox uses Unsloth's own tools", () => {
-  assert.deepEqual(
-    selectCodeToolNames({
-      codeToolsEnabled: true,
-      hostedCodeExecutionForThisTurn: false,
-      providerHostsCodeExecution: false,
-    }),
-    { local: ["python", "terminal", "edit_file", "view_image"], hosted: [] },
-  );
-});
-
-test("edit_file is local-only, never a stand-in for a hosted sandbox", () => {
-  // edit_file must not creep into the hosted branch just because the Tools pill turns it on.
-  for (const hosted of [true, false]) {
-    const names = selectCodeToolNames({
-      codeToolsEnabled: true,
-      hostedCodeExecutionForThisTurn: hosted,
-      providerHostsCodeExecution: true,
-    });
-    assert.ok(!names.local.includes("edit_file"));
-    assert.ok(!names.hosted.includes("edit_file"));
+test("a provider's own sandbox never takes the work away from the folder", () => {
+  for (const codeWorkspace of [true, false]) {
+    const both = selectCodeToolNames({ ...turn, codeWorkspace, hostedCodeExecutionForThisTurn: true });
+    assert.deepEqual(both.hosted, []);
+    assert.ok(both.local.includes("edit_file"));
   }
 });
 
-test("the pill being off asks for nothing on either side", () => {
-  for (const providerHostsCodeExecution of [true, false]) {
-    assert.deepEqual(
-      selectCodeToolNames({
-        codeToolsEnabled: false,
-        hostedCodeExecutionForThisTurn: providerHostsCodeExecution,
-        providerHostsCodeExecution,
-      }),
-      { local: [], hosted: [] },
-    );
+test("a model that cannot use this computer's tools works in its provider's sandbox, or nowhere", () => {
+  const far = { ...turn, supportsStudioTools: false };
+  assert.deepEqual(selectCodeToolNames(far), { local: [], hosted: [] });
+  assert.deepEqual(selectCodeToolNames({ ...far, hostedCodeExecutionForThisTurn: true }), {
+    local: [],
+    hosted: ["code_execution"],
+  });
+});
+
+test("switched off it asks for nothing on either side", () => {
+  for (const supportsStudioTools of [true, false]) {
+    const off = { ...turn, codeToolsEnabled: false, supportsStudioTools, hostedCodeExecutionForThisTurn: true };
+    assert.deepEqual(selectCodeToolNames(off), { local: [], hosted: [] });
   }
+});
+
+test("the terminal, the task list and GitHub are asked for in Code only", () => {
+  for (const tool of ["taskListTools", "terminalTool", "githubTool"]) {
+    const asked = [...SOURCE.matchAll(new RegExp(`\\.\\.\\.(?:\\(options\\.pairId \\? \\[\\] : )?${tool}\\((\\w+)`, "g"))];
+    assert.ok(asked.length >= 2, `${tool} moved`);
+    for (const [, when] of asked) assert.equal(when, "inCode", tool);
+  }
+});
+
+test("a choice made in Code counts in Chat only where the model reaches something of one's own", () => {
+  const picked = (permissionMode: "ask" | "plan" | "full", chatFullAccessPreviousMode: "auto" | null = null) => ({
+    permissionMode,
+    bypassPermissions: permissionMode === "full",
+    confirmToolCalls: permissionMode === "ask",
+    deepResearchEnabled: false,
+    chatFullAccessPreviousMode,
+  });
+  for (const mode of ["ask", "plan", "full"] as const) {
+    const here = permissionHere(picked(mode), false, false);
+    assert.deepEqual([here.permissionMode, here.bypassPermissions], ["auto", false], mode);
+    assert.equal(permissionHere(picked(mode), true, true).permissionMode, mode);
+  }
+  assert.equal(permissionHere(picked("ask"), false, true).permissionMode, "ask");
+  // A plan ends in a change to a project, which Chat has none of.
+  assert.equal(permissionHere(picked("plan"), false, true).permissionMode, "auto");
+  // Given to this very chat, on a card that asked for it.
+  assert.equal(permissionHere(picked("full", "auto"), false, false).permissionMode, "full");
+  assert.equal(SOURCE.match(/ withPermissionHere\((?:state|runtime), project\)/g)?.length, 2);
 });
 
 function studioToolsBranch(): string {
@@ -154,76 +132,6 @@ test("response details record Code from the placement, local or hosted", () => {
   );
 });
 
-// ── Whether the pill is offered at all ─────────────────────────────
-
-// The Unsloth-tools flag offered it even where nothing runs, sending enable_tools: false.
-
-test("a model with its provider's sandbox can run code", () => {
-  assert.equal(
-    codeToolCanRun({
-      hostedCodeExecutionForThisTurn: true,
-      providerHostsCodeExecution: true,
-      supportsStudioTools: true,
-    }),
-    true,
-  );
-});
-
-test("a model that cannot use its provider's sandbox offers nothing", () => {
-  assert.equal(
-    codeToolCanRun({
-      hostedCodeExecutionForThisTurn: false,
-      providerHostsCodeExecution: true,
-      supportsStudioTools: true,
-    }),
-    false,
-  );
-});
-
-test("a connection with no sandbox of its own runs Unsloth's tools", () => {
-  assert.equal(
-    codeToolCanRun({
-      hostedCodeExecutionForThisTurn: false,
-      providerHostsCodeExecution: false,
-      supportsStudioTools: true,
-    }),
-    true,
-  );
-});
-
-test("and not when the loop cannot run them either", () => {
-  assert.equal(
-    codeToolCanRun({
-      hostedCodeExecutionForThisTurn: false,
-      providerHostsCodeExecution: false,
-      supportsStudioTools: false,
-    }),
-    false,
-  );
-});
-
-test("the pill is offered exactly when the placement sends something", () => {
-  for (const hostedCodeExecutionForThisTurn of [true, false]) {
-    for (const providerHostsCodeExecution of [true, false]) {
-      const names = selectCodeToolNames({
-        codeToolsEnabled: true,
-        hostedCodeExecutionForThisTurn,
-        providerHostsCodeExecution,
-      });
-      const sendsSomething = names.hosted.length > 0 || names.local.length > 0;
-      assert.equal(
-        codeToolCanRun({
-          hostedCodeExecutionForThisTurn,
-          providerHostsCodeExecution,
-          supportsStudioTools: true,
-        }),
-        sendsSomething,
-        `hosted=${hostedCodeExecutionForThisTurn} sandbox=${providerHostsCodeExecution}`,
-      );
-    }
-  }
-});
-
 test("the tool-calls-paused notice counts only tools Unsloth runs, not the provider's hosted ones", () => {
   const off = {
     toolsEnabled: false,
@@ -233,19 +141,8 @@ test("the tool-calls-paused notice counts only tools Unsloth runs, not the provi
     deepResearchEnabled: false,
     external: true,
     supportsStudioTools: true,
-    hostedCodeExecutionForThisTurn: false,
-    providerHostsCodeExecution: false,
   };
   assert.equal(selectedToolsRunInStudio({ ...off, external: false, codeToolsEnabled: true }), true);
-  assert.equal(
-    selectedToolsRunInStudio({
-      ...off,
-      codeToolsEnabled: true,
-      hostedCodeExecutionForThisTurn: true,
-      providerHostsCodeExecution: true,
-    }),
-    false,
-  );
   assert.equal(selectedToolsRunInStudio({ ...off, codeToolsEnabled: true }), true);
   assert.equal(selectedToolsRunInStudio({ ...off, toolsEnabled: true }), true);
   assert.equal(

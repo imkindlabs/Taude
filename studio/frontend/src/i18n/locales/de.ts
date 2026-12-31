@@ -1253,7 +1253,7 @@ export const de = {
     editSidebar: "Seitenleiste bearbeiten",
     workspaceSwitch: {
       label: "Chat oder Code",
-      chatHint: "Reden, im Web suchen und Dateien lesen",
+      chatHint: "Reden, im Web suchen und Dateien erstellen",
       codeHint: "In einem Ordner an Code arbeiten",
     },
     helpMenu: {
@@ -4304,7 +4304,7 @@ export const de = {
         reset: "Auf Standard zurücksetzen",
         addFiles: "Fotos & Dateien hinzufügen",
         webSearch: "Websuche",
-        tools: "Werkzeuge",
+        tools: "Dateien erstellen",
         more: "Mehr",
       },
       pastedTextThreshold: "Lange Einfügungen verdichten",

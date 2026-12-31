@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carryOver } from "../src/lib/former-name.ts";
+import { carryOver, forgetOldSwitch } from "../src/lib/former-name.ts";
 
 class Kept extends Map<string, string> {
   getItem = (key: string) => this.get(key) ?? null;
@@ -40,4 +40,20 @@ test("what was kept under the former name goes on under the new one", () => {
     unsloth_locale: "de",
     bleeper: "x",
   });
+});
+
+test("the old switch for files is forgotten once, and a choice made afterwards stays", () => {
+  const kept = new Kept();
+  kept.setItem("unsloth_chat_code_tools_enabled", "false");
+  kept.setItem("unsloth_chat_tools_enabled", "false");
+  kept.setItem("unsloth_chat_pills_by_model", JSON.stringify({ qwen: { codeToolsEnabled: false, toolsEnabled: true } }));
+  forgetOldSwitch(kept as unknown as Storage);
+  assert.deepEqual(Object.fromEntries(kept), {
+    unsloth_chat_tools_enabled: "false",
+    unsloth_chat_pills_by_model: JSON.stringify({ qwen: { toolsEnabled: true } }),
+    taude_chat_makes_files: "1",
+  });
+  kept.setItem("unsloth_chat_code_tools_enabled", "false");
+  forgetOldSwitch(kept as unknown as Storage);
+  assert.equal(kept.get("unsloth_chat_code_tools_enabled"), "false");
 });

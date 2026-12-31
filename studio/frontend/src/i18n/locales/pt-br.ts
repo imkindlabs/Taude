@@ -1251,7 +1251,7 @@ export const ptBR = {
     editSidebar: "Editar barra lateral",
     workspaceSwitch: {
       label: "Chat ou Código",
-      chatHint: "Conversar, pesquisar na web e ler arquivos",
+      chatHint: "Conversar, pesquisar na web e criar arquivos",
       codeHint: "Trabalhar em código dentro de uma pasta",
     },
     helpMenu: {
@@ -4274,7 +4274,7 @@ export const ptBR = {
         reset: "Restaurar padrão",
         addFiles: "Adicionar fotos e arquivos",
         webSearch: "Pesquisa na web",
-        tools: "Ferramentas",
+        tools: "Criar arquivos",
         more: "Mais",
       },
       pastedTextThreshold: "Condensar colagens longas",

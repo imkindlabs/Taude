@@ -1299,7 +1299,7 @@ export const sv = {
     editSidebar: "Redigera sidofältet",
     workspaceSwitch: {
       label: "Chatt eller Kod",
-      chatHint: "Prata, söka på webben och läsa filer",
+      chatHint: "Prata, söka på webben och skapa filer",
       codeHint: "Arbeta med kod i en mapp",
     },
     helpMenu: {
@@ -4415,7 +4415,7 @@ export const sv = {
         reset: "Återställ standard",
         addFiles: "Lägg till foton och filer",
         webSearch: "Webbsökning",
-        tools: "Verktyg",
+        tools: "Skapa filer",
         more: "Mer",
       },
       pastedTextThreshold: "Kondensera långa inklistringar",

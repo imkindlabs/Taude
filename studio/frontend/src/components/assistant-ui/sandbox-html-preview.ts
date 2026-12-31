@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-// Which tool-written files get an HTML preview card, and when one opens on its own.
-
-import type { SandboxFile } from "./sandbox-files.ts";
-
-export const MAX_HTML_PREVIEW_CARDS = 3;
+// Which files a tool wrote are pages, and when one opens on its own.
 
 /** Mirrors `_ARTIFACT_PAGE_MAX_BYTES` in `backend/routes/inference.py`: the default-browser page limit. */
 export const EXTERNAL_PAGE_MAX_BYTES = 8 * 1024 * 1024;
@@ -21,16 +17,7 @@ export function isPreviewableHtml(name: string): boolean {
   return HTML_FILE.test(name);
 }
 
-export function previewableHtmlFiles(files: readonly SandboxFile[]): SandboxFile[] {
-  const seen = new Set<string>();
-  return files.filter((file) => {
-    if (!isPreviewableHtml(file.name) || seen.has(file.name)) return false;
-    seen.add(file.name);
-    return true;
-  });
-}
-
-/** The key the file chip opens the page under, so the chip and the card share one tab. */
+/** The key a page opens under, so it has one tab wherever it is opened from. */
 export function sandboxHtmlOpenKey(sessionId: string, file: string): string {
   return `sandbox:${sessionId}:${file}`;
 }

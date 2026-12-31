@@ -14,6 +14,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NewProjectDialog, useChatProjects } from "@/features/chat";
+import { useOwnSide } from "@/features/chat/stores/workspace-mode-store";
 import { type TranslationKey, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 
@@ -42,7 +43,7 @@ export function useProjectSubmenu({
 }) {
   const t = useT();
   const [creatingProject, setCreatingProject] = useState(false);
-  const { projects } = useChatProjects();
+  const projects = useOwnSide(useChatProjects().projects);
 
   async function addToProject(projectId: string, projectName: string) {
     if (!onAddToProject) return;

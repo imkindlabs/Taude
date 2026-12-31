@@ -28,7 +28,7 @@ test("Settings, chat and update screens size files with the shared formatter", (
     "features/chat/components/project-files-panel.tsx",
     "features/settings/components/uploaded-files-dialog.tsx",
     "features/rag/components/project-source-dropzone.tsx",
-    "components/assistant-ui/sandbox-files-view.tsx",
+    "features/chat/components/made-files.tsx",
     "components/llama-update-banner.tsx",
     "features/model-picker/components/model-config-page.tsx",
     "features/model-picker/components/model-selector/pickers.tsx",

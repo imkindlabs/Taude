@@ -284,6 +284,33 @@ test("suppressed Research remains scoped to its chat", async (t) => {
   assert.equal(store.getState().deepResearchEnabled, false);
 });
 
+const PAUSED = ["toolsEnabled", "codeToolsEnabled", "webFetchToolsEnabled", "mcpEnabledForChat"] as const;
+
+for (const end of ["off", "used up", "search instead", "full access"] as const) {
+  test(`what Research put away comes back: ${end}`, async (t) => {
+    const runtime = await boot(t);
+    const store = runtime.useChatRuntimeStore;
+    store.getState().setToolsEnabled(end !== "search instead");
+    store.getState().setCodeToolsEnabled(true);
+    store.getState().setWebFetchToolsEnabled(false);
+    store.getState().setMcpEnabledForChat(true);
+    const before = Object.fromEntries(PAUSED.map((key) => [key, store.getState()[key]]));
+    store.getState().setDeepResearchEnabled(true);
+    // Switched on twice, as a menu and a load can: the second time must not forget the first.
+    store.getState().setDeepResearchEnabled(true);
+    assert.deepEqual(PAUSED.map((key) => store.getState()[key]), [false, false, false, false]);
+    if (end === "off") store.getState().setDeepResearchEnabled(false);
+    if (end === "used up") store.getState().setDeepResearchEnabled(false, { remember: false });
+    if (end === "search instead") store.getState().setToolsEnabled(true);
+    if (end === "full access") store.getState().setPermissionMode("full");
+    assert.equal(store.getState().deepResearchEnabled, false);
+    for (const key of PAUSED) assert.equal(store.getState()[key], key === "toolsEnabled" || before[key], key);
+    // A new chat starts from what is saved.
+    assert.equal(storage.get("unsloth_chat_code_tools_enabled"), "true");
+    assert.equal(storage.get("unsloth_chat_mcp_enabled"), "true");
+  });
+}
+
 const CLAMPED_TOOLS = [
   ["toolsEnabled", "setToolsEnabled"],
   ["codeToolsEnabled", "setCodeToolsEnabled"],

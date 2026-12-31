@@ -214,7 +214,6 @@ import {
   subscribeChatHistoryUpdated,
 } from "./api/chat-api";
 import { subscribeChatImageToolSettled } from "./api/chat-image-tool-events";
-import { codeToolCanRun } from "./api/code-tool-placement";
 import {
   clearAutoOpenedArtifacts,
   useChatArtifactsStore,
@@ -302,7 +301,6 @@ import {
   getProviderCapabilities,
   kimiSearchExcludesThinking,
   modelCatalogVersion,
-  providerHostsCodeExecution,
   providerSupportsBuiltinCodeExecution,
   providerSupportsBuiltinImageGeneration,
   providerSupportsBuiltinWebFetch,
@@ -3724,15 +3722,7 @@ export function ChatPage({
         selection.modelId,
       ) === true;
     const canSearch = supportsBuiltinWebSearch || supportsStudioToolsHere;
-    const canRunCode = codeToolCanRun({
-      hostedCodeExecutionForThisTurn: supportsBuiltinCodeExecution,
-      providerHostsCodeExecution: providerHostsCodeExecution(
-        provider?.providerType,
-        provider?.baseUrl,
-        provider?.apiType,
-      ),
-      supportsStudioTools: supportsStudioToolsHere,
-    });
+    const canRunCode = supportsStudioToolsHere || supportsBuiltinCodeExecution;
     const nextToolsEnabled = canSearch
       ? isKimi
         ? false
@@ -3765,7 +3755,8 @@ export function ChatPage({
       supportsBuiltinImageGeneration,
       supportsBuiltinWebFetch,
       toolsEnabled: nextToolsEnabled,
-      codeToolsEnabled: canRunCode ? (storedCodeToolsEnabled ?? false) : false,
+      // On where this computer does the work; a provider's own sandbox is billed.
+      codeToolsEnabled: canRunCode && (storedCodeToolsEnabled ?? supportsStudioToolsHere),
       // Default Fetch off (Anthropic bills per fetch); deliberate opt-in.
       webFetchToolsEnabled: supportsBuiltinWebFetch
         ? (storedWebFetchToolsEnabled ?? false)
@@ -4820,15 +4811,7 @@ export function ChatPage({
             selectedExternal?.modelId,
           ) === true;
         const canSearch = supportsBuiltinWebSearch || supportsStudioToolsHere;
-        const canRunCode = codeToolCanRun({
-          hostedCodeExecutionForThisTurn: supportsBuiltinCodeExecution,
-          providerHostsCodeExecution: providerHostsCodeExecution(
-            selectedProvider?.providerType,
-            selectedProvider?.baseUrl,
-            selectedProvider?.apiType,
-          ),
-          supportsStudioTools: supportsStudioToolsHere,
-        });
+        const canRunCode = supportsStudioToolsHere || supportsBuiltinCodeExecution;
         const nextToolsEnabled = canSearch
           ? isKimi
             ? false
@@ -4866,9 +4849,7 @@ export function ChatPage({
           supportsBuiltinImageGeneration,
           supportsBuiltinWebFetch,
           toolsEnabled: nextToolsEnabled,
-          codeToolsEnabled: canRunCode
-            ? (storedCodeToolsEnabled ?? false)
-            : false,
+          codeToolsEnabled: canRunCode && (storedCodeToolsEnabled ?? supportsStudioToolsHere),
           webFetchToolsEnabled: supportsBuiltinWebFetch
             ? (storedWebFetchToolsEnabled ?? false)
             : false,

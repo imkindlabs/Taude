@@ -1344,7 +1344,7 @@ export const vi = {
     editSidebar: "Chỉnh sửa thanh bên",
     workspaceSwitch: {
       label: "Trò chuyện hoặc Mã",
-      chatHint: "Trò chuyện, tìm trên web và đọc tệp",
+      chatHint: "Trò chuyện, tìm trên web và tạo tệp",
       codeHint: "Làm việc với mã trong một thư mục",
     },
     helpMenu: {
@@ -4495,7 +4495,7 @@ export const vi = {
         reset: "Đặt lại về mặc định",
         addFiles: "Thêm ảnh và tệp",
         webSearch: "Tìm kiếm trên web",
-        tools: "Công cụ",
+        tools: "Tạo tệp",
         more: "Thêm",
       },
       pastedTextThreshold: "Thu gọn nội dung dán dài",

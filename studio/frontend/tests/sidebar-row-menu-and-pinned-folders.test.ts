@@ -357,6 +357,6 @@ test("Move to lists all eligible sections and up to 12 projects in activity orde
   assert.match(sections, /touch\(sectionId, projectActivityAt\.get\(projectId\) \?\? 0\)/);
   assert.match(
     APP_SIDEBAR,
-    /const moveProjects = recentProjects\n\s*\.filter\(\(project\) => project\.id !== item\.projectId\)\n\s*\.slice\(0, MOVE_TO_PROJECT_MAX\);/,
+    /const moveProjects = recentProjects\n\s*\.filter\(\(\{ id \}\) => id !== item\.projectId && codeProjectIds\.has\(id\) === \(workspaceMode === "code"\)\)\n\s*\.slice\(0, MOVE_TO_PROJECT_MAX\);/,
   );
 });

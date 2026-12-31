@@ -44,7 +44,6 @@ import {
   isSandboxToolResult,
   sandboxSessionIdFor,
 } from "@/components/assistant-ui/sandbox-files";
-import { SandboxFiles } from "@/components/assistant-ui/sandbox-files-view";
 import { ToolChange, ToolDraft, prepareToolChange } from "@/components/assistant-ui/tool-change";
 import { ToolPictures } from "@/components/assistant-ui/tool-pictures";
 import { LineCounts } from "@/components/line-counts";
@@ -736,14 +735,6 @@ const ToolFallbackImpl: ToolCallMessagePartComponent = ({
         )}
       </ToolFallbackContent>
       {picture && <ToolPictures className="ml-5 mt-2" pictures={picture.images} />}
-      {/* Files stay outside even when the card is collapsed (#10425) */}
-      {created && (
-        <SandboxFiles
-          className="ml-5"
-          sessionId={created.sessionId}
-          files={created.files ?? []}
-        />
-      )}
     </ToolFallbackRoot>
   );
 };

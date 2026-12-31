@@ -52,7 +52,7 @@ import { useStudioDevice } from "../hooks/use-studio-device";
 import { useInDetachedChat } from "../runtime-provider";
 import { useActiveChatMenuStore } from "../stores/active-chat-menu-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
-import { useWorkspaceModeStore } from "../stores/workspace-mode-store";
+import { useOwnSide, useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import type { ProjectRecord } from "../types";
 import { BranchMenu } from "./branch-menu";
 import { openChatOwnFiles, openProjectFolderFiles } from "./chat-files-menu";
@@ -286,7 +286,8 @@ export function ComposerWorkspaceRow() {
   const isNew = useIsNewChat();
   const detached = useInDetachedChat();
   const incognito = useChatRuntimeStore((state) => state.incognito);
-  const { projects } = useChatProjects();
+  const { projects: all } = useChatProjects();
+  const projects = useOwnSide(all);
   const canChoose = useCanChooseFolder();
   const isOwner = useIsAccountOwner();
   const device = useStudioDevice();
@@ -298,7 +299,7 @@ export function ComposerWorkspaceRow() {
   });
   const projectTrigger = useRef<HTMLButtonElement | null>(null);
   const project = projectId
-    ? projects.find((entry) => entry.id === projectId)
+    ? all.find((entry) => entry.id === projectId)
     : undefined;
   const managed = t("projectDialog.workingFolder.managedFolder");
 

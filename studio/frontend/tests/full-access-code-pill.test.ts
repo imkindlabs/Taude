@@ -29,7 +29,6 @@ const STORE_URL = new URL(
 ).href;
 const CODE_KEY = "unsloth_chat_code_tools_enabled";
 const LOCAL = "unsloth/Qwen3-1.7B-GGUF";
-const EXTERNAL = "external::anthropic::claude-opus-5";
 
 type Store = Record<string, (...args: never[]) => unknown> & {
   params: { checkpoint: string };
@@ -63,8 +62,8 @@ async function freshStore(codeOn: boolean, checkpoint = LOCAL) {
   store.setState({
     params: { ...store.getState().params, checkpoint },
     supportsTools: true,
-    // Neither side: Chat never runs code and Code always can, so this toggle is for the rest.
-    codeWorkspace: undefined,
+    // Code always has them; the switch is Chat's.
+    codeWorkspace: false,
   });
   const on = () => mod.codeToolsOn(store.getState());
   return { mod, store, on, state: () => store.getState() };
@@ -133,30 +132,16 @@ function connect(
   id: string,
   providerType: string,
   baseUrl: string,
-  apiType?: "chat_completions" | "responses",
 ) {
   useExternalProvidersStore.setState({
     providers: [
-      { id, providerType, name: id, baseUrl, apiType, models: [], createdAt: 0, updatedAt: 0 },
+      { id, providerType, name: id, baseUrl, models: [], createdAt: 0, updatedAt: 0 },
     ],
   });
 }
 
-test("Full access does not turn on an external provider's code sandbox", async () => {
-  for (const [type, baseUrl, apiType] of [
-    ["anthropic", "https://api.anthropic.com"],
-    ["openai", "https://api.openai.com/v1"],
-    ["custom", "https://api.openai.com/v1", "responses"],
-  ] as const) {
-    connect("anthropic", type, baseUrl, apiType);
-    const { on, state } = await freshStore(false, EXTERNAL);
-    pick(state(), "full");
-    assert.equal(on(), false, type);
-  }
-});
-
-test("Full access turns Code on for a self-hosted endpoint, which has no sandbox of its own", async () => {
-  for (const type of ["custom", "vllm", "ollama", "llama_cpp"]) {
+test("Full access turns it on whoever the model comes from, since the work is done on this computer", async () => {
+  for (const type of ["custom", "vllm", "ollama", "llama_cpp", "anthropic", "openai"]) {
     connect("basalt", type, "http://127.0.0.1:8080/v1");
     const { on, state } = await freshStore(false, "external::basalt::Qwen4-35B-A3B");
     pick(state(), "full");
@@ -164,13 +149,6 @@ test("Full access turns Code on for a self-hosted endpoint, which has no sandbox
     pick(state(), "auto");
     assert.equal(on(), false, type);
   }
-});
-
-test("Full access grants nothing to a connection that is not loaded yet", async () => {
-  useExternalProvidersStore.setState({ providers: [] });
-  const { on, state } = await freshStore(false, "external::basalt::Qwen4-35B-A3B");
-  pick(state(), "full");
-  assert.equal(on(), false);
 });
 
 test("the turn-on reaches neither the installation nor the open chat's snapshot", async (t) => {

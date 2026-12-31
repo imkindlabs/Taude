@@ -1294,7 +1294,7 @@ export const th = {
     editSidebar: "แก้ไขแถบด้านข้าง",
     workspaceSwitch: {
       label: "แชทหรือโค้ด",
-      chatHint: "พูดคุย ค้นหาเว็บ และอ่านไฟล์",
+      chatHint: "พูดคุย ค้นหาเว็บ และสร้างไฟล์",
       codeHint: "ทำงานกับโค้ดภายในโฟลเดอร์เดียว",
     },
     helpMenu: {
@@ -4361,7 +4361,7 @@ export const th = {
         reset: "รีเซ็ตเป็นค่าเริ่มต้น",
         addFiles: "เพิ่มรูปภาพและไฟล์",
         webSearch: "ค้นหาเว็บ",
-        tools: "เครื่องมือ",
+        tools: "สร้างไฟล์",
         more: "เพิ่มเติม",
       },
       pastedTextThreshold: "ย่อข้อความยาวที่วาง",

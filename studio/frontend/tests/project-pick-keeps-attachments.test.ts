@@ -84,7 +84,7 @@ function chat(search: Search) {
   }>(new URL("../src/features/chat/components/folder-chooser.tsx", import.meta.url), {
     ...Object.fromEntries(
       `@/components/ui/button @/i18n @/i18n/en/surfaces @/lib/folder-icons @/lib/navigation-nonce @hugeicons/react
-      ../api/chat-api ../hooks/use-chat-projects ../lib/folder-path ../stores/active-chat-menu-store
+      ../api/chat-api ../hooks/use-chat-projects ../lib/folder-path ../stores/workspace-mode-store ../stores/active-chat-menu-store
       ./working-folder-picker react/jsx-runtime`.split(/\s+/).map((name) => [name, {}]),
     ),
     "./chat-summary": { chatHasMessages: () => hasMessages },

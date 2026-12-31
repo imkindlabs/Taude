@@ -1339,7 +1339,7 @@ export const tr = {
     editSidebar: "Kenar çubuğunu düzenle",
     workspaceSwitch: {
       label: "Sohbet veya Kod",
-      chatHint: "Konuşun, web'de arayın ve dosya okuyun",
+      chatHint: "Konuşun, web'de arayın ve dosya oluşturun",
       codeHint: "Tek bir klasörde kod üzerinde çalışın",
     },
     helpMenu: {
@@ -4495,7 +4495,7 @@ export const tr = {
         reset: "Varsayılana sıfırla",
         addFiles: "Fotoğraf ve dosya ekle",
         webSearch: "Web araması",
-        tools: "Araçlar",
+        tools: "Dosya oluştur",
         more: "Diğer",
       },
       pastedTextThreshold: "Uzun yapıştırmaları sıkıştır",

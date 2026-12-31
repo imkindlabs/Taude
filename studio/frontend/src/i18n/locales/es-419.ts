@@ -1351,7 +1351,7 @@ export const es419 = {
     editSidebar: "Editar barra lateral",
     workspaceSwitch: {
       label: "Chat o Código",
-      chatHint: "Hablar, buscar en la web y leer archivos",
+      chatHint: "Hablar, buscar en la web y crear archivos",
       codeHint: "Trabajar con código dentro de una carpeta",
     },
     helpMenu: {
@@ -4543,7 +4543,7 @@ export const es419 = {
         reset: "Restablecer valores predeterminados",
         addFiles: "Agregar fotos y archivos",
         webSearch: "Búsqueda web",
-        tools: "Herramientas",
+        tools: "Crear archivos",
         more: "Más",
       },
       pastedTextThreshold: "Condensar textos pegados largos",

@@ -66,6 +66,15 @@ export function withChatFullAccess<T extends PermissionState>(
   return state;
 }
 
+/** The permission that counts in a chat. Where the model reaches nothing of the person's own (`own`: a coding
+ *  project, a folder they picked, their apps) there is no choice under the message box, so one made elsewhere is not
+ *  used unseen: risky steps ask and the rest runs. A plan is for coding projects only. */
+export function permissionHere<T extends PermissionState>(state: T, code: boolean, own: boolean): T {
+  if (state.permissionMode === "full" && state.chatFullAccessPreviousMode !== null) return state;
+  if (own && (code || state.permissionMode !== "plan")) return state;
+  return { ...state, permissionMode: "auto", bypassPermissions: false, confirmToolCalls: true };
+}
+
 export function revokeChatFullAccess(
   grants: ChatFullAccessGrants,
   threadId: string | null,

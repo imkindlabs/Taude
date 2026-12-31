@@ -20,6 +20,7 @@ import {
 import { sameFolder } from "../lib/folder-path";
 import { useActiveChatMenuStore } from "../stores/active-chat-menu-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
+import { isCodeProject, useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import type { ProjectRecord } from "../types";
 import { isQueryDraftId } from "../utils/composer-draft";
 import { carryDraftToProject } from "../utils/draft-project-pick";
@@ -41,9 +42,12 @@ export async function projectForFolder(
       { reuseExisting: true },
     );
   }
+  // The other side may have a project in the same folder, which is not the one that is meant here.
+  const code = useWorkspaceModeStore.getState().mode === "code";
   const existing = (await listChatProjects()).find(
     (project) =>
       project.workingFolder &&
+      isCodeProject(project) === code &&
       sameFolder(project.workingFolder, selection.serverPath),
   );
   if (existing) {

@@ -61,6 +61,7 @@ import { formatRelativeTime, useLocale, useT, type Locale, type TranslationKey }
 import { GuidedTour, useGuidedTourController } from "@/features/tour";
 import { buildProjectsTourSteps } from "./tour";
 import { openProjectSettings } from "./stores/project-settings-dialog-store";
+import { useOwnSide } from "./stores/workspace-mode-store";
 import { NewProjectDialog } from "./components/new-project-dialog";
 import { PinSolidIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import {
@@ -221,7 +222,10 @@ export function ProjectsPage({
   const locale = useLocale();
   const signalReady = useAppShellReadySignal();
   const navigate = useNavigate();
-  const { projects, hasLoaded, loadFailed, isLoading, retryProjects } = useChatProjects();
+  const { projects: all, hasLoaded, loadFailed, isLoading, retryProjects } = useChatProjects();
+  const own = useOwnSide(all);
+  // The Library keeps both sides; opened from the sidebar, the page holds what the sidebar lists.
+  const projects = ordered ? all : own;
 
   const [query, setQuery] = useState("");
   const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");

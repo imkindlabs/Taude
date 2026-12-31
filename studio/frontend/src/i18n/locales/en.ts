@@ -1251,7 +1251,7 @@ export const en = {
     editSidebar: "Edit sidebar",
     workspaceSwitch: {
       label: "Chat or Code",
-      chatHint: "Talk, search the web and read files",
+      chatHint: "Talk, search the web and create files",
       codeHint: "Work on code inside one folder",
     },
     helpMenu: {
@@ -4256,7 +4256,7 @@ export const en = {
         addFiles: "Add photos & files",
         library: "Add Library files",
         webSearch: "Web search",
-        tools: "Tools",
+        tools: "Create files",
         more: "More",
         keys: {
           title: "Keyboard shortcuts",

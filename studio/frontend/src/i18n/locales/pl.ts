@@ -1352,7 +1352,7 @@ export const pl = {
     editSidebar: "Edytuj pasek boczny",
     workspaceSwitch: {
       label: "Czat lub Kod",
-      chatHint: "Rozmawiaj, szukaj w sieci i czytaj pliki",
+      chatHint: "Rozmawiaj, szukaj w sieci i twórz pliki",
       codeHint: "Pracuj nad kodem w jednym folderze",
     },
     helpMenu: {
@@ -4535,7 +4535,7 @@ export const pl = {
         reset: "Przywróć domyślne",
         addFiles: "Dodaj zdjęcia i pliki",
         webSearch: "Wyszukiwanie w sieci",
-        tools: "Narzędzia",
+        tools: "Tworzenie plików",
         more: "Więcej",
       },
       pastedTextThreshold: "Zwijaj długie wklejenia",

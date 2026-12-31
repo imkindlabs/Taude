@@ -7,8 +7,7 @@ import { CodeIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Spinner } from "@/components/ui/spinner";
 
-import { SandboxFiles } from "./sandbox-files-view";
-import { isSandboxFileList, type SandboxFile } from "./sandbox-files";
+import { isSandboxFileList } from "./sandbox-files";
 import {
   BACKGROUND_TAIL_LINES,
   backgroundLookupSummary,
@@ -40,7 +39,6 @@ interface StructuredResult {
   text: string;
   images: string[];
   sessionId: string;
-  files?: SandboxFile[];
 }
 
 
@@ -54,7 +52,7 @@ function isStructuredResult(val: unknown): val is StructuredResult {
     "text" in val &&
     "images" in val &&
     "sessionId" in val &&
-    // Persisted content can carry anything, and the card reads name off each entry.
+    // Persisted content can carry anything.
     isSandboxFileList(v.files)
   );
 }
@@ -97,13 +95,11 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
 
   let output: string;
   let images: string[] = [];
-  let files: SandboxFile[] = [];
   let sessionId = "";
 
   if (isStructuredResult(result)) {
     output = result.text;
     images = result.images;
-    files = result.files ?? [];
     sessionId = result.sessionId;
   } else if (result != null) {
     output = toolResultText(result);
@@ -141,7 +137,7 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
 
   return (
     // The script renders outside ToolFallbackContent so it stays visible on reopen, except with
-    // tool calls set to collapsed; awaiting approval always shows it. Created files stay outside.
+    // tool calls set to collapsed; awaiting approval always shows it.
     <ToolFallbackRoot
       data-chat-tool-call={toolCallId}
       defaultOpen={isRunning}
@@ -205,7 +201,6 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
           )}
         </div>
       </ToolFallbackContent>
-      <SandboxFiles className="ml-5" sessionId={sessionId} files={files} />
     </ToolFallbackRoot>
   );
 };

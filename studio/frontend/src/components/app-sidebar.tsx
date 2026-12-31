@@ -5869,7 +5869,7 @@ export function AppSidebar() {
     const pull = pullOf(item);
     const isPinned = pinnedIdSet.has(item.id);
     const moveProjects = recentProjects
-      .filter((project) => project.id !== item.projectId)
+      .filter(({ id }) => id !== item.projectId && codeProjectIds.has(id) === (workspaceMode === "code"))
       .slice(0, MOVE_TO_PROJECT_MAX);
     // A compare row outside a project spans two sandboxes: no single folder to offer.
     const sandboxSessionId =

@@ -13,6 +13,7 @@ const { placeSide } = loadWithStubs<{
     projectOf: (id: string) => string | null | undefined,
   ) => "chat" | "code" | null;
 }>(new URL("../src/features/chat/stores/workspace-mode-store.ts", import.meta.url), {
+  react: {},
   zustand: { create: () => () => () => {} },
   "zustand/middleware": { persist: () => () => {} },
 });

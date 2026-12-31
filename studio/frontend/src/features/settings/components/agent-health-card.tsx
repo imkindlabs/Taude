@@ -84,7 +84,7 @@ export function AgentHealthCard({
                 {status.context_length?.toLocaleString() ?? unknown}
               </span>
               <span>
-                {t("settings.chat.menu.tools")}{" "}
+                {t("settings.apiKeys.usageTools")}{" "}
                 {status.supports_tools == null
                   ? unknown
                   : status.supports_tools

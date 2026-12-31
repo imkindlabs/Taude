@@ -35,6 +35,8 @@ export interface ProjectRecord {
   sandboxWorkingFolder?: boolean;
   /** Each finished answer is saved and sent to GitHub, on a branch of its own. */
   sendsWork?: boolean;
+  /** Where it was made. A folder picked in Chat stays in Chat. */
+  side?: "chat" | "code" | null;
   memoryMode?: ProjectMemoryMode;
   archived: boolean;
   createdAt: number;

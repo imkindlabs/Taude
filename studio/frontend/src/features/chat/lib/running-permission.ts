@@ -7,14 +7,22 @@ import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 /** The answers that run from here, by the id each was asked with, and the chat each belongs to. */
 const running = new Map<string, () => string>();
 
+let listening = false;
+
 /** Keeps the answer's permission in step with the one shown under its chat; call what it returns when it ends. */
 export function followPermission(cancelId: string, chat: () => string): () => void {
+  if (!listening) {
+    listening = true;
+    useChatRuntimeStore.subscribe(passOn);
+  }
   running.set(cancelId, chat);
   return () => running.delete(cancelId);
 }
 
+type Shown = ReturnType<typeof useChatRuntimeStore.getState>;
+
 // A choice somebody made: opening another chat brings its own permission without one.
-useChatRuntimeStore.subscribe((state, before) => {
+function passOn(state: Shown, before: Shown): void {
   if (
     state.chatPermissionChoiceVersion === before.chatPermissionChoiceVersion ||
     state.permissionMode === before.permissionMode
@@ -33,4 +41,4 @@ useChatRuntimeStore.subscribe((state, before) => {
       .then((answer) => answer.text())
       .catch(() => {});
   }
-});
+}

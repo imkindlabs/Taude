@@ -9,9 +9,9 @@ import { fileURLToPath } from "node:url";
 const read = (path: string) =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 
-const card = read("../src/features/chat/artifacts/sandbox-html-card.tsx");
+const card = read("../src/features/chat/artifacts/sandbox-page.tsx");
 
-test("the card opens the file through the authenticated fetch and the browser panel, never a URL", () => {
+test("a made page opens the file through the authenticated fetch and the browser panel, never a URL", () => {
   assert.match(card, /createSandboxHtmlOpener\(\{\s+load: loadSandboxFile,\s+openPage: \(\{ sandbox, \.\.\.page \}\) => \{/);
   assert.match(card, /openHtmlInBrowser\(\{ sandbox, \.\.\.page \}\);/);
   // The sandbox route serves HTML as a download; a frame or tab pointed at it, with or without a
@@ -34,6 +34,6 @@ test("every way of opening a sandbox file in the browser records which sandbox f
   assert.equal(index.match(/if \(sandbox\) sandboxHtmlOrigins\.set\(/g)?.length, 2);
   assert.match(read("../src/components/assistant-ui/markdown-text.tsx"), /key: `sandbox:\$\{sessionId\}:\$\{file\}`, sandbox: \{ sessionId, file \} \}/);
   assert.match(read("../src/components/assistant-ui/link-menu-content.tsx"), /sandbox: file\.sandbox,/);
-  assert.match(read("../src/components/assistant-ui/sandbox-files-view.tsx"), /sandbox: \{ sessionId, file: file\.name \}/);
+  assert.match(read("../src/features/chat/components/made-files.tsx"), /sandbox: \{ sessionId, file: path \}/);
   assert.match(read("../src/features/chat/components/chat-files-menu.tsx"), /sandbox: file\.sandbox && \{ sessionId: file\.sandbox\.sessionId, file: file\.sandbox\.name \}/);
 });

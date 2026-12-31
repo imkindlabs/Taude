@@ -156,7 +156,7 @@ export const PLUS_ITEM_LABELS: Record<PlusMenuItemId, string> = {
   addFiles: "Add photos & files",
   library: "Add Library files",
   webSearch: "Web search",
-  tools: "Tools",
+  tools: "Create files",
   createImage: "Create image",
   deepResearch: "Deep research",
   chatWithFiles: "Chat with files",
@@ -180,7 +180,7 @@ export const PLUS_ITEM_DESCRIPTIONS = {
   uploadAudio: "Transcribe or ask about a clip",
   library: "Browse and search your files",
   webSearch: "Search the live web",
-  tools: "Run code and call tools",
+  tools: "Word, Excel, PDF, web pages and more",
   createImage: "Visualize anything",
   deepResearch: "Get a detailed, cited report",
   chatWithFiles: "Ask questions about your docs",
@@ -198,6 +198,8 @@ export const PLUS_ITEM_DESCRIPTIONS = {
   assistants: "Chat with a task helper",
   permissions: "Sandbox and approval mode",
 } as const;
+
+export const FILES_OFF_TEXT = "Turn creating files off";
 
 export function plusOffText(label: string): string {
   return `Turn ${/^[A-Z]{2,}/.test(label) ? label : label.toLowerCase()} off`;
@@ -219,7 +221,7 @@ const SEARCH_KEYWORDS: Record<string, string> = {
   uploadAudio: "voice sound mp3 wav transcribe",
   library: "attach saved generated",
   webSearch: "internet browse google online",
-  tools: "code python terminal run execute",
+  tools: "tools code python run document word excel powerpoint pdf chart",
   createImage: "picture image generate draw art visualize mcp",
   deepResearch: "research report sources",
   chatWithFiles: "rag documents pdf knowledge",

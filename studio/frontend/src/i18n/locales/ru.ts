@@ -1251,7 +1251,7 @@ export const ru = {
     editSidebar: "Изменить боковую панель",
     workspaceSwitch: {
       label: "Чат или Код",
-      chatHint: "Общаться, искать в интернете и читать файлы",
+      chatHint: "Общаться, искать в интернете и создавать файлы",
       codeHint: "Работать с кодом в одной папке",
     },
     helpMenu: {
@@ -4271,7 +4271,7 @@ export const ru = {
         reset: "Сбросить по умолчанию",
         addFiles: "Добавить фото и файлы",
         webSearch: "Веб-поиск",
-        tools: "Инструменты",
+        tools: "Создание файлов",
         more: "Ещё",
       },
       pastedTextThreshold: "Сворачивать длинные вставки",

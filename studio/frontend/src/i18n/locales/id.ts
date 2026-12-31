@@ -1345,7 +1345,7 @@ export const id = {
     editSidebar: "Edit bilah sisi",
     workspaceSwitch: {
       label: "Chat atau Kode",
-      chatHint: "Mengobrol, mencari di web, dan membaca berkas",
+      chatHint: "Mengobrol, mencari di web, dan membuat berkas",
       codeHint: "Mengerjakan kode di dalam satu folder",
     },
     helpMenu: {
@@ -4496,7 +4496,7 @@ export const id = {
         reset: "Atur ulang ke default",
         addFiles: "Tambah foto & file",
         webSearch: "Pencarian web",
-        tools: "Alat",
+        tools: "Buat file",
         more: "Lainnya",
       },
       pastedTextThreshold: "Ringkas tempelan panjang",

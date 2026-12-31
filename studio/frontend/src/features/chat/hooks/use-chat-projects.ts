@@ -18,6 +18,7 @@ import {
   updateStoredChatProject,
 } from "../utils/chat-history-storage";
 import { useBookmarkedTurnsStore } from "../stores/bookmarked-turns-store";
+import { useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import { offerToDeleteKeptSandboxes } from "../utils/offer-kept-sandbox-files";
 import type { SidebarItem } from "./use-chat-sidebar-items";
 import { readFullListProjectActivity } from "./use-sidebar-row-pages";
@@ -181,13 +182,14 @@ export function sortProjectsByActivity(projects: readonly ProjectRecord[]): Proj
   return [...projects].sort((a, b) => projectActivityAt(b) - projectActivityAt(a));
 }
 
+/** A project belongs to the side it was made on. */
 export async function createChatProject(
   name: string,
   nativePathLease?: string,
   id?: string,
   options?: CreateChatProjectOptions,
 ): Promise<ProjectRecord> {
-  return createStoredChatProject(name, nativePathLease, id, options);
+  return createStoredChatProject(name, nativePathLease, id, { side: useWorkspaceModeStore.getState().mode, ...options });
 }
 
 export async function deleteChatProject(

@@ -9,10 +9,8 @@ import { fileURLToPath } from "node:url";
 import {
   AUTO_OPEN_MAX_BYTES,
   EXTERNAL_PAGE_MAX_BYTES,
-  MAX_HTML_PREVIEW_CARDS,
   type SandboxHtmlAutoOpenFacts,
   isPreviewableHtml,
-  previewableHtmlFiles,
   sandboxHtmlAutoOpen,
   sandboxHtmlLabels,
   sandboxHtmlOpenKey,
@@ -29,21 +27,6 @@ test("only a tool-written .html or .htm file is previewable", () => {
   for (const name of ["app.py", "page.html.txt", "html", ".html", "site/.html", "page.xhtml", "icon.svg", "notes.htmlx"]) {
     assert.equal(isPreviewableHtml(name), false, name);
   }
-});
-
-test("a result's HTML files keep their order and appear once", () => {
-  const files = [
-    { name: "data.csv", size: 10 },
-    { name: "b.html", size: 2 },
-    { name: "a.html", size: null },
-    { name: "b.html", size: 3 },
-  ];
-  assert.deepEqual(previewableHtmlFiles(files), [
-    { name: "b.html", size: 2 },
-    { name: "a.html", size: null },
-  ]);
-  assert.deepEqual(previewableHtmlFiles([{ name: "plot.png", size: 1 }]), []);
-  assert.ok(MAX_HTML_PREVIEW_CARDS >= 1);
 });
 
 test("a page opens under the file chip's key, titled by its name and folder", () => {

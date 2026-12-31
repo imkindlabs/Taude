@@ -12,9 +12,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { useAsksFirst } from "../hooks/use-asks-first";
 import { PermissionModeComposerPill } from "../permission-mode-select";
 import { useInDetachedChat } from "../runtime-provider";
-import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { ComposerWorkspaceRow, useIsNewChat } from "./composer-workspace-row";
 import { EffortBar } from "./effort-bar";
 
@@ -110,7 +110,7 @@ export function EffortButton(): ReactElement | null {
 export function ComposerFooter({ side }: { side: "top" | "bottom" }): ReactElement {
   const detached = useInDetachedChat();
   const isNew = useIsNewChat();
-  const asksFirst = useChatRuntimeStore((s) => s.codeWorkspace || s.mcpEnabledForChat);
+  const asksFirst = useAsksFirst();
   // The folder row's own margins, so both halves sit on one line.
   const line = isNew
     ? "mt-[calc(12px*var(--ui-space-scale,1))]"

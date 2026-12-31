@@ -99,7 +99,6 @@ import {
   externalServedWindowPending,
   getExternalMaxOutputTokens,
   kimiSearchExcludesThinking,
-  providerHostsCodeExecution,
   resolveExternalReasoningEffort,
 } from "../provider-capabilities";
 import {
@@ -1447,7 +1446,7 @@ function pendingSnapshotReadsLive(key: ClampedPillKey): boolean {
   );
 }
 
-// Connections keep their own defaults in chat-page: hosted search and code execution are billed.
+// Connections keep their own defaults in chat-page: a provider's own search and sandbox are billed.
 function pillDefault(key: ClampedPillKey): boolean {
   return key === "toolsEnabled" || key === "codeToolsEnabled";
 }
@@ -2664,6 +2663,31 @@ function saveSideEffectBool(key: string, value: boolean): void {
   }
 }
 
+const CHAT_PAUSED_BY_RESEARCH_KEY = "taude_chat_paused_by_research";
+const PAUSED_BY_RESEARCH = ["toolsEnabled", "codeToolsEnabled", "webFetchToolsEnabled", "mcpEnabledForChat"] as const;
+
+/** Deep research works alone. What was on is kept, so that it comes back when research ends. */
+function pauseForResearch(state: ChatRuntimeStore): void {
+  if (!state.deepResearchEnabled) {
+    writeStorageValue(CHAT_PAUSED_BY_RESEARCH_KEY, PAUSED_BY_RESEARCH.filter((key) => state[key]).join(" "));
+  }
+  for (const key of PAUSED_BY_RESEARCH) saveBool(MIRRORED_SETTINGS[key].storageKey, false);
+}
+
+function resumeAfterResearch(state: ChatRuntimeStore): ModelPills {
+  if (!state.deepResearchEnabled) return {};
+  const paused = loadString(CHAT_PAUSED_BY_RESEARCH_KEY, "").split(" ");
+  const back: ModelPills = {};
+  for (const key of PAUSED_BY_RESEARCH) {
+    if (!paused.includes(key)) continue;
+    // Kimi either searches or thinks.
+    if (key === "toolsEnabled" && state.reasoningEnabled && isKimiCheckpoint(state.params.checkpoint)) continue;
+    saveBool(MIRRORED_SETTINGS[key].storageKey, true);
+    if (key === "mcpEnabledForChat" || !isPillClampedOff(state, key)) back[key] = true;
+  }
+  return back;
+}
+
 let storedPreserveThinking: boolean | null = null;
 
 function notePreserveThinkingPreference(value: boolean): void {
@@ -2796,45 +2820,22 @@ export function codeToolsOn(
     | "codeToolsDeclinedUnderFullAccess"
     | "permissionMode"
     | "supportsTools"
-  > & { params: { checkpoint: string }; codeWorkspace?: boolean },
+  > & { codeWorkspace?: boolean },
 ): boolean {
-  if (state.codeWorkspace === false) return false;
   if (codeToolsAlwaysOn(state)) return true;
   return (
     state.codeToolsEnabled ||
     (!state.codeToolsDeclinedUnderFullAccess &&
       state.permissionMode === "full" &&
-      state.supportsTools &&
-      !connectionOwnsCodeSandbox(state.params.checkpoint))
+      state.supportsTools)
   );
 }
 
-/** A coding session works on its folder, so the tools for that are not something to remember to switch
- * on. The exception is a provider that would run them in its own billed sandbox: that stays a choice. */
+/** A coding session works on its folder, so the tools for that are not something to remember to switch on. */
 export function codeToolsAlwaysOn(
-  state: Pick<ChatRuntimeStore, "supportsTools"> & {
-    params: { checkpoint: string };
-    codeWorkspace?: boolean;
-  },
+  state: Pick<ChatRuntimeStore, "supportsTools"> & { codeWorkspace?: boolean },
 ): boolean {
-  return (
-    state.codeWorkspace === true &&
-    state.supportsTools &&
-    !connectionOwnsCodeSandbox(state.params.checkpoint)
-  );
-}
-
-/** Full access must not switch on a provider-hosted, billed sandbox; other connections get the local tools. */
-function connectionOwnsCodeSandbox(checkpoint: string): boolean {
-  const parsed = parseExternalModelId(checkpoint);
-  if (!parsed) return false;
-  const provider = useExternalProvidersStore
-    .getState()
-    .providers.find((candidate) => candidate.id === parsed.providerId);
-  return (
-    !provider ||
-    providerHostsCodeExecution(provider.providerType, provider.baseUrl, provider.apiType)
-  );
+  return state.codeWorkspace === true && state.supportsTools;
 }
 
 function chatFullAccessPermissionPatch(
@@ -7034,8 +7035,9 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
       } else {
         noteConstraintSuppressedThreadField("toolsEnabled");
       }
+      const back = toolsEnabled ? resumeAfterResearch(state) : {};
       if (toolsEnabled) saveBool(CHAT_DEEP_RESEARCH_ENABLED_KEY, false);
-      return pillChange(state, "toolsEnabled", toolsEnabled);
+      return { ...back, ...pillChange(state, "toolsEnabled", toolsEnabled) };
     }),
   setKeepModelsLoaded: (keepModelsLoaded) => set({ keepModelsLoaded }),
   setLocalMediaModelsReady: ({ image, video }) =>
@@ -7047,8 +7049,9 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   setCodeToolsEnabled: (codeToolsEnabled) =>
     set((state) => {
       saveBool(CHAT_CODE_TOOLS_ENABLED_KEY, codeToolsEnabled);
+      const back = codeToolsEnabled ? resumeAfterResearch(state) : {};
       if (codeToolsEnabled) saveBool(CHAT_DEEP_RESEARCH_ENABLED_KEY, false);
-      return pillChange(state, "codeToolsEnabled", codeToolsEnabled);
+      return { ...back, ...pillChange(state, "codeToolsEnabled", codeToolsEnabled) };
     }),
   setDeepResearchEnabled: (deepResearchEnabled, options) =>
     set((state) => {
@@ -7062,13 +7065,9 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
         CHAT_DEEP_RESEARCH_ENABLED_KEY,
         deepResearchEnabled,
       );
-      if (deepResearchEnabled) {
-        saveBool(CHAT_TOOLS_ENABLED_KEY, false);
-        saveBool(CHAT_CODE_TOOLS_ENABLED_KEY, false);
-        saveBool(CHAT_MCP_ENABLED_KEY, false);
-        saveBool(CHAT_WEB_FETCH_TOOLS_ENABLED_KEY, false);
-      }
-      return pillChange(state, "deepResearchEnabled", deepResearchEnabled);
+      if (deepResearchEnabled) pauseForResearch(state);
+      const back = deepResearchEnabled ? {} : resumeAfterResearch(state);
+      return { ...back, ...pillChange(state, "deepResearchEnabled", deepResearchEnabled) };
     }),
   setResearchWebsitePolicy: (researchWebsitePolicy) =>
     set((state) => {
@@ -7152,11 +7151,12 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   setMcpEnabledForChat: (mcpEnabledForChat) =>
     set((state) => {
       saveBool(CHAT_MCP_ENABLED_KEY, mcpEnabledForChat);
+      const back = mcpEnabledForChat ? resumeAfterResearch(state) : {};
       if (mcpEnabledForChat) saveBool(CHAT_DEEP_RESEARCH_ENABLED_KEY, false);
       if (mcpEnabledForChat && !state.mcpEnabledForChat) {
         saveCapPickedWithMcp(false);
       }
-      return pillChange(state, "mcpEnabledForChat", mcpEnabledForChat);
+      return { ...back, ...pillChange(state, "mcpEnabledForChat", mcpEnabledForChat) };
     }),
   setConfirmToolCalls: (confirmToolCalls) =>
     set((state) => {
@@ -7191,8 +7191,10 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
       savePermissionMode(permissionMode);
       if (permissionMode === "full") {
         // Full access sends confirm_tool_calls=false; keep the store flag in sync.
+        const back = resumeAfterResearch(state);
         saveSideEffectBool(CHAT_DEEP_RESEARCH_ENABLED_KEY, false);
         return {
+          ...back,
           permissionMode,
           chatFullAccessPreviousMode: null,
           bypassPermissions: true,
@@ -7248,8 +7250,10 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
     set((state) => {
       rememberFullAccess(bypassPermissions);
       if (bypassPermissions) {
+        const back = resumeAfterResearch(state);
         saveSideEffectBool(CHAT_DEEP_RESEARCH_ENABLED_KEY, false);
         return {
+          ...back,
           bypassPermissions,
           permissionMode: "full" as PermissionMode,
           chatFullAccessPreviousMode: null,

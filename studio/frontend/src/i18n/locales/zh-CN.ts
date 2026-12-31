@@ -1244,7 +1244,7 @@ export const zhCN = {
     editSidebar: "编辑侧边栏",
     workspaceSwitch: {
       label: "聊天或代码",
-      chatHint: "聊天、搜索网页和读取文件",
+      chatHint: "聊天、搜索网页和创建文件",
       codeHint: "在一个文件夹内编写代码",
     },
     helpMenu: {
@@ -4198,7 +4198,7 @@ export const zhCN = {
         reset: "恢复默认",
         addFiles: "添加照片和文件",
         webSearch: "网页搜索",
-        tools: "工具",
+        tools: "创建文件",
         more: "更多",
       },
       pastedTextThreshold: "压缩长粘贴内容",

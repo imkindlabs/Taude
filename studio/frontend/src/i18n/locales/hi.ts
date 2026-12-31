@@ -1251,7 +1251,7 @@ export const hi = {
     editSidebar: "साइडबार बदलें",
     workspaceSwitch: {
       label: "चैट या कोड",
-      chatHint: "बातचीत, वेब खोज और फ़ाइलें पढ़ना",
+      chatHint: "बातचीत, वेब खोज और फ़ाइलें बनाना",
       codeHint: "एक फ़ोल्डर के अंदर कोड पर काम",
     },
     helpMenu: {
@@ -4266,7 +4266,7 @@ export const hi = {
         reset: "डिफ़ॉल्ट पर रीसेट करें",
         addFiles: "फ़ोटो और फ़ाइलें जोड़ें",
         webSearch: "वेब सर्च",
-        tools: "टूल्स",
+        tools: "फ़ाइलें बनाएँ",
         more: "और",
       },
       pastedTextThreshold: "लंबे पेस्ट को संक्षिप्त करें",
