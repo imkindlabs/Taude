@@ -10733,7 +10733,7 @@ export const cs = {
       text: "Používejte Taude z telefonu: chatujte, sledujte, jak vzniká kód, a odpovídejte na otázky modelu. Vše odeslané je zašifrované klíčem, který má jen váš telefon a tento počítač.",
       connection: "Připojení",
       letConnect: "Nechat zařízení připojit",
-      letConnectDescription: "Ve stejné Wi-Fi. Windows se může jednou zeptat, zda smí Taude používat síť: zvolte „Povolit“.",
+      letConnectDescription: "Ve stejné Wi-Fi. Počítač se může jednou zeptat, zda smí Taude používat síť: zvolte „Povolit“.",
       openHere: "Otevřeno v této Wi-Fi",
       away: "Mimo domov",
       awayDescription: "Dostanete se k tomuto počítači odkudkoli. Jde to přes tunel Cloudflare, který odeslaný obsah nemůže číst.",

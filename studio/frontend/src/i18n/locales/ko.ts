@@ -10258,7 +10258,7 @@ export const ko = {
       text: "휴대폰에서 Taude를 사용하세요. 채팅하고, 코드가 작성되는 모습을 보고, 모델의 질문에 답할 수 있습니다. 보내는 모든 내용은 휴대폰과 이 컴퓨터에만 있는 키로 암호화됩니다.",
       connection: "연결",
       letConnect: "기기 연결 허용",
-      letConnectDescription: "같은 Wi-Fi에서 사용할 수 있습니다. Taude의 네트워크 사용 여부를 Windows에서 한 번 물을 수 있습니다. “허용”을 선택하세요.",
+      letConnectDescription: "같은 Wi-Fi에서 사용할 수 있습니다. Taude의 네트워크 사용 여부를 컴퓨터에서 한 번 물을 수 있습니다. “허용”을 선택하세요.",
       openHere: "이 Wi-Fi에서 열림",
       away: "집 밖에서",
       awayDescription: "어디서든 이 컴퓨터에 연결하세요. Cloudflare 터널을 거치며, 보낸 내용을 읽을 수 없습니다.",

@@ -10788,7 +10788,7 @@ export const nl = {
       text: "Gebruik Taude vanaf je telefoon: chat, kijk mee terwijl er code wordt geschreven en beantwoord vragen van het model. Alles wat wordt verstuurd is versleuteld met een sleutel die alleen je telefoon en deze computer hebben.",
       connection: "Verbinding",
       letConnect: "Apparaten laten verbinden",
-      letConnectDescription: "Op dezelfde wifi. Windows vraagt misschien één keer of Taude het netwerk mag gebruiken: kies ‘Toestaan’.",
+      letConnectDescription: "Op dezelfde wifi. Je computer vraagt misschien één keer of Taude het netwerk mag gebruiken: kies ‘Toestaan’.",
       openHere: "Open op deze wifi",
       away: "Van huis weg",
       awayDescription: "Bereik deze computer overal vandaan. Het loopt via een Cloudflare-tunnel, die niet kan lezen wat wordt verstuurd.",

@@ -10357,7 +10357,7 @@ export const ptBR = {
       text: "Use o Taude pelo celular: converse, veja o código sendo escrito e responda às perguntas do modelo. Tudo o que é enviado é criptografado com uma chave que só o seu celular e este computador têm.",
       connection: "Conexão",
       letConnect: "Permitir que dispositivos se conectem",
-      letConnectDescription: "Na mesma rede Wi-Fi. O Windows pode perguntar uma vez se o Taude pode usar a rede: escolha “Permitir”.",
+      letConnectDescription: "Na mesma rede Wi-Fi. O computador pode perguntar uma vez se o Taude pode usar a rede: escolha “Permitir”.",
       openHere: "Aberto neste Wi-Fi",
       away: "Fora de casa",
       awayDescription: "Acesse este computador de qualquer lugar. Passa por um túnel da Cloudflare, que não consegue ler o que é enviado.",

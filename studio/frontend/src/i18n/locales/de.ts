@@ -10418,7 +10418,7 @@ export const de = {
       text: "Nutze Taude vom Handy aus: chatten, beim Programmieren zusehen und Fragen des Modells beantworten. Alles Gesendete ist mit einem Schlüssel verschlüsselt, den nur dein Handy und dieser Computer haben.",
       connection: "Verbindung",
       letConnect: "Geräte verbinden lassen",
-      letConnectDescription: "Im selben WLAN. Windows fragt vielleicht einmal, ob Taude das Netz nutzen darf: wähle „Zulassen“.",
+      letConnectDescription: "Im selben WLAN. Dein Computer fragt vielleicht einmal, ob Taude das Netz nutzen darf: wähle „Zulassen“.",
       openHere: "Offen in diesem WLAN",
       away: "Von unterwegs",
       awayDescription: "Erreiche diesen Computer von überall. Es läuft über einen Cloudflare-Tunnel, der das Gesendete nicht lesen kann.",

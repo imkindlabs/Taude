@@ -10715,7 +10715,7 @@ export const vi = {
       text: "Dùng Taude từ điện thoại: trò chuyện, xem mã đang được viết và trả lời câu hỏi của mô hình. Mọi thứ gửi đi đều được mã hóa bằng khóa mà chỉ điện thoại của bạn và máy tính này có.",
       connection: "Kết nối",
       letConnect: "Cho thiết bị kết nối",
-      letConnectDescription: "Trên cùng Wi-Fi. Windows có thể hỏi một lần xem Taude có được dùng mạng không: hãy chọn “Cho phép”.",
+      letConnectDescription: "Trên cùng Wi-Fi. Máy tính có thể hỏi một lần xem Taude có được dùng mạng không: hãy chọn “Cho phép”.",
       openHere: "Đang mở trên Wi-Fi này",
       away: "Khi ra ngoài",
       awayDescription: "Truy cập máy tính này từ bất cứ đâu. Kết nối đi qua đường hầm Cloudflare, nơi không thể đọc nội dung được gửi.",

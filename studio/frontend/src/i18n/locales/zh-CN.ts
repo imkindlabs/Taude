@@ -10156,7 +10156,7 @@ export const zhCN = {
       text: "用手机使用 Taude：聊天、观看代码编写过程、回答模型的问题。发送的一切都用只有你的手机和这台电脑拥有的密钥加密。",
       connection: "连接",
       letConnect: "允许设备连接",
-      letConnectDescription: "需在同一 Wi-Fi 下。Windows 可能会询问一次 Taude 是否可以使用网络：请选择“允许”。",
+      letConnectDescription: "需在同一 Wi-Fi 下。电脑可能会询问一次 Taude 是否可以使用网络：请选择“允许”。",
       openHere: "已在此 Wi-Fi 上打开",
       away: "在外使用",
       awayDescription: "随时随地访问这台电脑。它通过 Cloudflare 隧道传输，隧道无法读取发送的内容。",

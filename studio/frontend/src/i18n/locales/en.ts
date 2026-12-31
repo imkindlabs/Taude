@@ -8294,7 +8294,7 @@ export const en = {
       text: "Use Taude from your phone: chat, watch code being written and answer the model's questions. Everything sent is encrypted with a key that only your phone and this computer have.",
       connection: "Connection",
       letConnect: "Let devices connect",
-      letConnectDescription: "On the same Wi-Fi. Windows may ask once whether Taude may use the network: choose Allow.",
+      letConnectDescription: "On the same Wi-Fi. Your computer may ask once whether Taude may use the network: choose Allow.",
       openHere: "Open on this Wi-Fi",
       away: "Away from home",
       awayDescription: "Reach this computer from anywhere. It goes through a Cloudflare tunnel, which can't read what is sent.",

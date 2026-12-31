@@ -10219,7 +10219,7 @@ export const ja = {
       text: "スマホからTaudeを使えます。チャットしたり、コードが書かれる様子を見たり、モデルの質問に答えたりできます。送信内容はすべて、あなたのスマホとこのコンピューターだけが持つ鍵で暗号化されます。",
       connection: "接続",
       letConnect: "デバイスの接続を許可",
-      letConnectDescription: "同じWi-Fi内で使えます。Taudeがネットワークを使ってよいか、Windowsが一度確認することがあります。「許可」を選んでください。",
+      letConnectDescription: "同じWi-Fi内で使えます。Taudeがネットワークを使ってよいか、パソコンが一度確認することがあります。「許可」を選んでください。",
       openHere: "このWi-Fiで受付中",
       away: "外出先から",
       awayDescription: "どこからでもこのコンピューターに接続できます。Cloudflareのトンネルを通りますが、送信内容を読み取ることはできません。",

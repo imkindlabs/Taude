@@ -10773,7 +10773,7 @@ export const pl = {
       text: "Używaj Taude z telefonu: czatuj, patrz, jak powstaje kod, i odpowiadaj na pytania modelu. Wszystko, co jest wysyłane, jest szyfrowane kluczem, który mają tylko twój telefon i ten komputer.",
       connection: "Połączenie",
       letConnect: "Pozwól urządzeniom się łączyć",
-      letConnectDescription: "W tej samej sieci Wi-Fi. Windows może raz zapytać, czy Taude może używać sieci: wybierz „Zezwól”.",
+      letConnectDescription: "W tej samej sieci Wi-Fi. Komputer może raz zapytać, czy Taude może używać sieci: wybierz „Zezwól”.",
       openHere: "Otwarte w tej sieci Wi-Fi",
       away: "Poza domem",
       awayDescription: "Łącz się z tym komputerem z dowolnego miejsca. Ruch przechodzi przez tunel Cloudflare, który nie może odczytać tego, co jest wysyłane.",

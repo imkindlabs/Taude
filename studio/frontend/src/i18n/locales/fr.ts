@@ -10427,7 +10427,7 @@ export const fr = {
       text: "Utilisez Taude depuis votre téléphone : discutez, regardez le code s'écrire et répondez aux questions du modèle. Tout ce qui est envoyé est chiffré avec une clé que seuls votre téléphone et cet ordinateur possèdent.",
       connection: "Connexion",
       letConnect: "Laisser les appareils se connecter",
-      letConnectDescription: "Sur le même Wi-Fi. Windows peut demander une fois si Taude peut utiliser le réseau : choisissez « Autoriser ».",
+      letConnectDescription: "Sur le même Wi-Fi. Votre ordinateur peut demander une fois si Taude peut utiliser le réseau : choisissez « Autoriser ».",
       openHere: "Ouvert sur ce Wi-Fi",
       away: "Hors de la maison",
       awayDescription: "Accédez à cet ordinateur de partout. Cela passe par un tunnel Cloudflare, qui ne peut pas lire ce qui est envoyé.",

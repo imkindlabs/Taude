@@ -10403,7 +10403,7 @@ export const it = {
       text: "Usa Taude dal telefono: chatta, guarda il codice mentre viene scritto e rispondi alle domande del modello. Tutto ciò che viene inviato è cifrato con una chiave che hanno solo il telefono e questo computer.",
       connection: "Connessione",
       letConnect: "Consenti ai dispositivi di collegarsi",
-      letConnectDescription: "Sulla stessa rete Wi-Fi. Windows può chiedere una volta se Taude può usare la rete: scegli «Consenti».",
+      letConnectDescription: "Sulla stessa rete Wi-Fi. Il computer può chiedere una volta se Taude può usare la rete: scegli «Consenti».",
       openHere: "Aperto su questo Wi-Fi",
       away: "Fuori casa",
       awayDescription: "Raggiungi questo computer da ovunque. Passa da un tunnel Cloudflare, che non può leggere ciò che viene inviato.",

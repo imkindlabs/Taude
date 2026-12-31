@@ -10710,7 +10710,7 @@ export const tr = {
       text: "Taude'u telefonunuzdan kullanın: sohbet edin, kod yazılırken izleyin ve modelin sorularını yanıtlayın. Gönderilen her şey, yalnızca telefonunuzda ve bu bilgisayarda bulunan bir anahtarla şifrelenir.",
       connection: "Bağlantı",
       letConnect: "Cihazların bağlanmasına izin ver",
-      letConnectDescription: "Aynı Wi-Fi ağında. Windows bir kez Taude'un ağı kullanıp kullanamayacağını sorabilir: “İzin ver”i seçin.",
+      letConnectDescription: "Aynı Wi-Fi ağında. Bilgisayarın bir kez Taude'un ağı kullanıp kullanamayacağını sorabilir: “İzin ver”i seçin.",
       openHere: "Bu Wi-Fi ağında açık",
       away: "Ev dışında",
       awayDescription: "Bu bilgisayara her yerden ulaşın. Gönderileni okuyamayan bir Cloudflare tünelinden geçer.",

@@ -10719,7 +10719,7 @@ export const id = {
       text: "Pakai Taude dari ponsel: mengobrol, melihat kode ditulis, dan menjawab pertanyaan model. Semua yang dikirim dienkripsi dengan kunci yang hanya dimiliki ponsel Anda dan komputer ini.",
       connection: "Koneksi",
       letConnect: "Izinkan perangkat terhubung",
-      letConnectDescription: "Di Wi-Fi yang sama. Windows mungkin bertanya sekali apakah Taude boleh memakai jaringan: pilih “Izinkan”.",
+      letConnectDescription: "Di Wi-Fi yang sama. Komputer mungkin bertanya sekali apakah Taude boleh memakai jaringan: pilih “Izinkan”.",
       openHere: "Terbuka di Wi-Fi ini",
       away: "Saat di luar rumah",
       awayDescription: "Jangkau komputer ini dari mana saja. Jalurnya lewat terowongan Cloudflare, yang tidak bisa membaca apa yang dikirim.",

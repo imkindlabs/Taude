@@ -10327,7 +10327,7 @@ export const zhTW = {
       text: "用手機使用 Taude：聊天、觀看程式碼撰寫過程、回答模型的問題。傳送的一切都用只有你的手機和這台電腦擁有的金鑰加密。",
       connection: "連線",
       letConnect: "允許裝置連線",
-      letConnectDescription: "需在同一 Wi-Fi 下。Windows 可能會詢問一次 Taude 是否可以使用網路：請選擇「允許」。",
+      letConnectDescription: "需在同一 Wi-Fi 下。電腦可能會詢問一次 Taude 是否可以使用網路：請選擇「允許」。",
       openHere: "已在此 Wi-Fi 上開啟",
       away: "在外使用",
       awayDescription: "隨時隨地連到這台電腦。它透過 Cloudflare 通道傳輸，通道無法讀取傳送的內容。",

@@ -10562,7 +10562,7 @@ export const sv = {
       text: "Använd Taude från telefonen: chatta, se kod skrivas och svara på modellens frågor. Allt som skickas är krypterat med en nyckel som bara din telefon och den här datorn har.",
       connection: "Anslutning",
       letConnect: "Låt enheter ansluta",
-      letConnectDescription: "På samma wifi. Windows kan fråga en gång om Taude får använda nätverket: välj ”Tillåt”.",
+      letConnectDescription: "På samma wifi. Datorn kan fråga en gång om Taude får använda nätverket: välj ”Tillåt”.",
       openHere: "Öppet på det här wifit",
       away: "Utanför hemmet",
       awayDescription: "Nå den här datorn var du än är. Det går genom en Cloudflare-tunnel, som inte kan läsa det som skickas.",
