@@ -63,7 +63,7 @@ import app.taude.data.Tabs
 import app.taude.nav.Place
 import java.io.IOException
 
-private val PAGES = mapOf("look" to "Look and feel", "tabs" to "Tabs", "chats" to "Writing and reading", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "about" to "About Taude")
+private val PAGES = mapOf("look" to "Appearance", "tabs" to "Tabs", "chats" to "Messages and voice", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "about" to "About Taude")
 
 /** What a page is called. The memory is the computer's, so without one there are only instructions. */
 fun settingsTitle(app: Hub, page: String): String? = if (page == "you" && app.remote.value?.computer?.value?.level != "full") "Instructions" else PAGES[page]
@@ -216,13 +216,13 @@ private fun ChatsPage(app: Hub, settings: Settings) {
         ) { value -> app.set { it.copy(sendAtOnce = value) } }
     }
     if (linked) Group(title = "Rewind") {
-        Several("Files changed since", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind is available below your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
+        Several("File changes", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind is available below your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
     }
     Group(title = "After an answer") {
         SwitchLine("Suggest replies", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "Shows a one-tap reply when an answer ends with an offer", Icons.Spark)
     }
     if (linked) Group(title = "Reading aloud") {
-        Several("Who reads", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
+        Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
         if (settings.mouth == "computer") Line("Voice", detail = "Preview and choose a voice", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
@@ -339,7 +339,7 @@ private fun AboutPage(app: Hub) {
         Words("Version ${BuildConfig.VERSION_NAME}", style = Type.small, color = look.soft)
     }
     Group {
-        Line("Free and open", detail = "Open source under the AGPL-3.0 licence.", icon = Icons.Code)
+        Line("Open source", detail = "Released under the AGPL-3.0 licence.", icon = Icons.Code)
         Line("Built on Unsloth", detail = "The desktop app is based on Unsloth Desktop by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
     }
     fun licence(vararg names: String): () -> Unit = {
@@ -351,11 +351,11 @@ private fun AboutPage(app: Hub) {
             }
         }
     }
-    Group(title = "Also in here") {
+    Group(title = "Third-party software") {
         app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = licence("llama")) }
-        Line("Letters", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
-        Line("Signs", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
+        Line("Fonts", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
+        Line("Icons", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
         Line("Cloud machine connection", detail = "JSch, under a BSD licence, and Bouncy Castle, under the MIT licence", icon = Icons.Server, onClick = licence("ssh"))
-        Line("Building blocks", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box, onClick = licence("apache"))
+        Line("Libraries", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box, onClick = licence("apache"))
     }
 }

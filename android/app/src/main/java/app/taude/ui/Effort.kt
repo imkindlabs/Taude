@@ -115,6 +115,7 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                     return@LaunchedEffect
                 }
                 var last = withFrameMillis { it }
+                now = last
                 if (top) since = if (full) last - IGNITE_MS.toLong() else last
                 full = false
                 while (top || heat > 0f) {
