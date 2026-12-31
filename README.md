@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="studio/frontend/src/assets/bleep-logo.svg" width="112" alt="Taude logo">
+<img src="brand/logo.svg" width="112" alt="Taude logo">
 
 # Taude
 
