@@ -608,6 +608,7 @@ def value_of(text: str) -> "tuple[object, str]":
 
 
 def _sheets(text: str) -> "list[tuple[str, list[list[str]]]]":
+    """Each sheet's name and rows. Rows stay where they were written, because formulas count them."""
     blocks = read(text) if re.search(r"(?m)^\s*\|?\s*:?-{3,}:?\s*(\||$)", text) else []
     sheets, called = [], ""
     for block in blocks:
@@ -619,10 +620,15 @@ def _sheets(text: str) -> "list[tuple[str, list[list[str]]]]":
     if sheets:
         return sheets
     lines = re.sub(r"\A\s*```\w*\n|\n```\s*\Z", "", text).strip("\n")
-    head = lines.split("\n", 1)[0]
-    mark = max("\t;,", key = head.count) if any(sign in head for sign in "\t;,") else ","
-    rows = [row for row in csv.reader(io.StringIO(lines), delimiter = mark, skipinitialspace = True) if any(row)]
-    return [("", rows)]
+    # The sign most lines have. Of two in as many lines the first: "1,5;2,5" holds two numbers.
+    mark = max("\t;,", key = lambda sign: sum(sign in line for line in lines.split("\n")))
+    rows = list(csv.reader(io.StringIO(lines), delimiter = mark, skipinitialspace = mark != "\t"))
+    return [(rows[0][0] if rows and _head_row(rows) else "", rows)]
+
+
+def _head_row(rows: "list[list[str]]") -> int:
+    """Where the columns are named: under a title, if the table has one."""
+    return next((at for at, row in enumerate(rows) if sum(map(bool, row)) > 1), 0)
 
 
 def xlsx(text: str, name: str, folder: str) -> bytes:
@@ -638,12 +644,13 @@ def xlsx(text: str, name: str, folder: str) -> bytes:
         title = title if title.lower() not in used else f"{title[:25]} {index}"
         used.add(title.lower())
         sheet = book.create_sheet(title)
+        head = _head_row(rows) + 1
         longest: dict = {}
         numbers: dict = {}
         for down, row in enumerate(rows, 1):
             for across, said in enumerate(row, 1):
-                formula = down > 1 and is_formula(said.strip())
-                value, show = (said.strip(), "General") if down == 1 or formula else value_of(said)
+                formula = down > head and is_formula(said.strip())
+                value, show = (said.strip(), "General") if down <= head or formula else value_of(said)
                 cell = sheet.cell(down, across)
                 cell.value = value
                 if formula and not re.search(r"(?i)/|count", value):
@@ -654,19 +661,22 @@ def xlsx(text: str, name: str, folder: str) -> bytes:
                     # A text that only looks like a formula is none.
                     cell.data_type = "s"
                 cell.number_format = show
+                if down < head:
+                    cell.font = Font(bold = True, size = 14)
+                    continue
                 cell.alignment = Alignment(vertical = "top", wrap_text = len(said) > 50 or "\n" in said)
                 longest[across] = max(longest.get(across, 0), 10 if formula else max(map(len, said.split("\n"))))
-                if down > 1 and said.strip():
+                if down > head and said.strip():
                     numbers.setdefault(across, []).append(formula or not isinstance(value, str))
-        for cell in sheet[1] if rows else ():
+        for cell in sheet[head] if rows else ():
             cell.font, cell.fill = Font(bold = True), PatternFill("solid", start_color = SHADE)
             cell.border = Border(bottom = Side("thin", color = RULE))
             if all(numbers.get(cell.column, [False])):
                 cell.alignment = Alignment(horizontal = "right", vertical = "top")
         for across, length in longest.items():
             sheet.column_dimensions[get_column_letter(across)].width = max(9, min(52, length + 3))
-        if len(rows) > 1:
-            sheet.freeze_panes = "A2"
+        if len(rows) > head:
+            sheet.freeze_panes = f"A{head + 1}"
         sheet.sheet_view.rightToLeft = right_to_left("".join(rows[0]) if rows else "")
     book.properties.creator, book.properties.lastModifiedBy = "", name
     out = io.BytesIO()
@@ -679,19 +689,36 @@ def xlsx(text: str, name: str, folder: str) -> bytes:
 _LINES_A_SLIDE = 13
 
 
+# "Slide 2: Costs" says where it stands, which the slide itself shows.
+_LABEL = re.compile(r"(?i)^\W*(slide|folie|dia|diapositiv[ae]|slajd|\u0441\u043b\u0430\u0439\u0434|\u30b9\u30e9\u30a4\u30c9|\uc2ac\ub77c\uc774\ub4dc|\u5e7b\u706f\u7247)\s*\d+\W*")
+
+
 def _slides(blocks: "list[Block]") -> list:
-    """One slide per heading of the first two levels: its title and what stands under it."""
+    """Each slide's title and what stands under it. A heading of the first two levels starts one, and so does a line."""
     slides: list = []
+    fresh, level, labelled = True, 0, False
     for block in blocks:
         if block.kind == "rule":
+            fresh = True
             continue
-        if block.kind == "heading" and block.level <= 2:
-            slides.append((block.spans, []))
-        elif not slides:
-            slides.append(([], [block]))
-        else:
+        if block.kind != "heading" or block.level > 2:
+            if fresh or not slides:
+                slides.append(([], []))
             slides[-1][1].append(block)
-    return slides
+        else:
+            label = _LABEL.match(block.text)
+            title = [Span(block.text[label.end():])] if label else block.spans
+            # "Slide 2: Costs" and "What it costs" right under it are one slide, and so are two headings alike.
+            if not fresh and slides and not slides[-1][1] and (labelled or block.level <= level):
+                if plain(slides[-1][0]).strip():
+                    slides[-1][1].append(Block("heading", title, 3))
+                else:
+                    slides[-1] = (title, [])
+            else:
+                slides.append((title, []))
+            level, labelled = block.level, bool(label)
+        fresh = False
+    return [slide for slide in slides if slide[1] or plain(slide[0]).strip()]
 
 
 def _pages(body: "list[Block]") -> list:
@@ -749,13 +776,16 @@ def pptx(text: str, name: str, folder: str) -> bytes:
 
     slides = _slides(blocks)
     for at, (title, body) in enumerate(slides):
-        # The first heading with nothing or one line under it opens the talk.
-        if at == 0 and title and len(slides) > 1 and len(body) <= 1 and all(b.kind in ("text", "heading", "quote") for b in body):
+        # A heading with nothing under it opens the talk or a part of it, and so does the first with a line or two.
+        few = len(body) <= 2 and all(block.kind in ("text", "heading", "quote") for block in body)
+        if title and (not body or (at == 0 and len(slides) > 1 and few)):
             slide = show.slides.add_slide(show.slide_layouts[0])
             write(put(slide.shapes.title, 2.2, 1.8, MSO_ANCHOR.BOTTOM).paragraphs[0], title, 48, True)
             under = slide.placeholders[1]
             if body:
-                write(put(under, 4.15, 1.4, MSO_ANCHOR.TOP).paragraphs[0], body[0].spans, 24, color = soft)
+                frame = put(under, 4.15, 1.8, MSO_ANCHOR.TOP)
+                for index, block in enumerate(body):
+                    write(frame.paragraphs[0] if index == 0 else frame.add_paragraph(), block.spans, 24, color = soft)
             else:
                 under._element.getparent().remove(under._element)
         else:
@@ -817,6 +847,8 @@ def make(kind: str, text: str, name: str, folder: str = ".") -> bytes:
         raise CannotMake(f"Write the text as Markdown, not as HTML, or save it as .html instead of .{kind}.")
     # Signs that none of these formats may hold.
     text = re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", text.replace("\r\n", "\n"))
+    # Settings for some other program, as slides written in Markdown often start with.
+    text = re.sub(r"\A\s*---\n(?:[\w-]+:.*\n)+---\n", "", text)
     made = MAKERS[kind](text, name, folder)
     if kind == "pdf":
         return made

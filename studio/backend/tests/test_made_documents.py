@@ -143,6 +143,14 @@ def test_excel_makes_a_sheet_of_every_markdown_table():
     assert [[cell.value for cell in row] for row in book["Budget"].rows] == [["What", "Cost"], ["Rent", 900]]
 
 
+def test_excel_keeps_a_title_above_the_columns_and_rows_where_formulas_look_for_them():
+    book = _book("Monthly Budget\n\nItem\tAmount\nRent\t900\nFood\t350\nTotal\t=SUM(B4:B5)\n")
+    sheet = book.active
+    assert (sheet.title, sheet["A1"].value, sheet["A3"].value, sheet["B4"].value) == ("Monthly Budget", "Monthly Budget", "Item", 900)
+    assert sheet["B6"].value == "=SUM(B4:B5)" and sheet.freeze_panes == "A4"
+    assert sheet["A3"].fill.fill_type == "solid" and sheet["A1"].fill.fill_type is None
+
+
 def test_excel_reads_other_separators_and_a_fence_around_it():
     assert [cell.value for cell in _book("```csv\na;b\n1;2\n```").active[2]] == [1, 2]
     assert [cell.value for cell in _book("a\tb\n1\t2").active[2]] == [1, 2]
@@ -161,6 +169,16 @@ def test_powerpoint_has_a_slide_for_every_heading():
     assert [(one.text, one.level) for one in slides[1].placeholders[1].text_frame.paragraphs] == [("Three of four crops", 0), ("in cities too", 1)]
     table = next(shape for shape in slides[2].shapes if shape.has_table).table
     assert [cell.text for row in table.rows for cell in row.cells] == ["What", "Price", "Seeds", "$20"]
+
+
+def test_slides_are_told_apart_however_a_model_writes_them():
+    slides = _slides(
+        "---\nmarp: true\ntheme: x\n---\n# Bees\n\n## Slide 1: Start\n\n# Why they matter\n\n> Quoted\n\n---\n\n"
+        "## Slide 2\n\n# Food\n\n- One\n\n---\n\n# Thank you!\n\n# Together\n\n**Contact:** us\n\n---\n\n# End\n"
+    )
+    assert [slide.shapes.title.text for slide in slides] == ["Bees", "Start", "Food", "Thank you!", "End"]
+    under = [[one.text for one in slide.placeholders[1].text_frame.paragraphs] for slide in slides[1:4]]
+    assert under == [["Why they matter", "Quoted"], ["One"], ["Together", "Contact: us"]]
 
 
 def test_powerpoint_carries_on_when_a_slide_is_full():

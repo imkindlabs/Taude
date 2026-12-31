@@ -6604,12 +6604,12 @@ _PROJECT_WORK_COMPACT_TIP = (
 _MADE_FILES_TIP = (
     "When the user asks for something to keep, send or open elsewhere, such as a document, a "
     "spreadsheet, slides, a PDF, a picture, a web page, a program or a data file, make it as a real file "
-    "in the working directory and do not paste it into your answer. Use edit_file for text, HTML, code "
-    "and documents. For a Word (.docx) or PDF file create it with Markdown: the app makes the real file "
-    "of it, with headings, lists, tables and pictures such as ![Sales](chart.png). For slides (.pptx) "
-    "start each slide with a ## heading. For Excel (.xlsx) write CSV, with formulas such as =SUM(B2:B9). "
-    "Use python for charts (matplotlib) and pictures (Pillow), and for a document only when Markdown "
-    "can't say what is asked for. Put a web page into one .html file that needs no other file. Choose a "
+    "in the working directory and do not paste it into your answer. Use edit_file for text, HTML and code, "
+    "and for every document: do not write Python code to make one. Create a Word (.docx) or PDF file with "
+    "Markdown as its text, and the app turns it into the real, finished file, with headings, lists, "
+    "tables and pictures such as ![Sales](chart.png). Slides (.pptx) are Markdown too, each slide "
+    "starting with a ## heading that is its title. For Excel (.xlsx) write CSV, the column names first, "
+    "with formulas such as =SUM(B2:B9). Use python for charts (matplotlib) and pictures (Pillow). Put a web page into one .html file that needs no other file. Choose a "
     "short file name that says what is in it, and make the file look finished: a title, headings, "
     "sensible widths. The app shows the file below your answer, ready to open and save, so do not repeat "
     "what is in it and do not write its path or a link to it. Say in a sentence or two what you made and "
@@ -6620,8 +6620,9 @@ _MADE_FILES_TIP = (
 _MADE_FILES_COMPACT_TIP = (
     "When the user asks for a document, spreadsheet, slides, PDF, picture, web page or program, make a "
     "real file in the working directory and do not paste it. Use edit_file for text, HTML, code and "
-    "documents: create .docx, .pdf and .pptx (one ## heading per slide) with Markdown and .xlsx with CSV, "
-    "and they become real files. Use python for charts (matplotlib). The app shows the file below your "
+    "every document, never Python code: create .docx, .pdf and .pptx (one ## heading per slide) with "
+    "Markdown and .xlsx with CSV, and the app turns them into real files. Use python for charts "
+    "(matplotlib). The app shows the file below your "
     "answer, so just say in one sentence what you made. Answer questions in the chat, without a file."
 )
 
