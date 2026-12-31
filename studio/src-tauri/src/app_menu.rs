@@ -31,6 +31,10 @@ const FILE_ROWS: &[Row] = &[
 #[cfg(target_os = "macos")]
 const VIEW_ROWS: &[Row] = &[
     Row::Action("toggle-sidebar", "Toggle Sidebar", "CmdOrCtrl+B"),
+    Row::Action("side-panel", "Toggle Side Panel", "Ctrl+Alt+B"),
+    Row::Action("panel-changes", "Changes", "Ctrl+Alt+C"),
+    Row::Action("panel-files", "Files", "Ctrl+Alt+F"),
+    Row::Action("panel-terminal", "Terminal", "Ctrl+`"),
     Row::Separator,
     Row::Action("find", "Find", "CmdOrCtrl+F"),
     Row::Separator,
@@ -51,12 +55,9 @@ const GO_ROWS: &[Row] = &[
     Row::Action("go-projects", "Projects", "Ctrl+2"),
     Row::Action("go-library", "Library", ""),
     Row::Action("go-hub", "Model Hub", "Ctrl+3"),
-    Row::Action("go-train", "Train", "Ctrl+4"),
-    Row::Action("go-recipes", "Recipes", "Ctrl+5"),
     Row::Action("go-images", "Images", "Ctrl+6"),
     Row::Action("go-video", "Video", "Ctrl+7"),
     Row::Action("go-audio", "Audio", "Ctrl+8"),
-    Row::Action("go-export", "Export", "Ctrl+9"),
     Row::Separator,
     Row::Submenu("Settings", SETTINGS_ROWS),
 ];

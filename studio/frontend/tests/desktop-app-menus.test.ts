@@ -44,6 +44,10 @@ test("the menus and the renderer name the same actions", () => {
   assert.deepEqual(fileActions, ["new-chat", "new-temporary-chat", "open-folder"]);
   assert.deepEqual(viewActions, [
     "toggle-sidebar",
+    "side-panel",
+    "panel-changes",
+    "panel-files",
+    "panel-terminal",
     "find",
     "previous-chat",
     "next-chat",
@@ -70,12 +74,9 @@ test("the menus and the renderer name the same actions", () => {
     "go-projects",
     "go-library",
     "go-hub",
-    "go-train",
-    "go-recipes",
     "go-images",
     "go-video",
     "go-audio",
-    "go-export",
   ]);
   assert.match(APP_MENU, /Row::Submenu\("Settings", SETTINGS_ROWS\)/);
   assert.deepEqual([...hookActions].sort(), [...rustActions].sort());
@@ -125,6 +126,10 @@ test("View items for web shortcuts show the chord the web shortcut uses", () => 
   const shortcuts = readSrc("features/settings/lib/keyboard-shortcuts.ts");
   const pairs: [string, string, string, string][] = [
     ["toggle-sidebar", "CmdOrCtrl+B", "toggleSidebar", "Mod+KeyB"],
+    ["side-panel", "Ctrl+Alt+B", "toggleSidePanel", "Ctrl+Alt+KeyB"],
+    ["panel-changes", "Ctrl+Alt+C", "openSidePanelChanges", "Ctrl+Alt+KeyC"],
+    ["panel-files", "Ctrl+Alt+F", "openSidePanelFiles", "Ctrl+Alt+KeyF"],
+    ["panel-terminal", "Ctrl+`", "openSidePanelTerminal", "Ctrl+Backquote"],
     ["find", "CmdOrCtrl+F", "findInPage", "Mod+KeyF"],
     ["previous-chat", "CmdOrCtrl+Shift+[", "previousChat", "Mod+Shift+BracketLeft"],
     ["next-chat", "CmdOrCtrl+Shift+]", "nextChat", "Mod+Shift+BracketRight"],
@@ -247,7 +252,8 @@ test("menu chords follow the user's bindings and never steal a web shortcut's ch
       .replace("+]", "+BracketRight")
       .replace("+=", "+Equal")
       .replace(/\+-$/, "+Minus")
-      .replace("+/", "+Slash");
+      .replace("+/", "+Slash")
+      .replace("+`", "+Backquote");
   for (const action of rustActions) {
     const accel = rustAccel(action);
     assert.equal(defaults[action as keyof typeof defaults], accel ? native(accel) : null, action);
@@ -289,7 +295,7 @@ test("menu items for web shortcuts follow a mounted handler, and honour claims",
   assert.match(hook, /\(triggers\.get\(id\) \?\? \[\]\)\.some\(\(t\) => t\.claims\(\)\)/);
   assert.match(hook, /attributeFilter: \["aria-hidden", "inert"\]/);
   assert.match(hook, /modalObserver\.observe\(document\.body, \{ childList: true \}\)/);
-  for (const id of ["toggleSidebar", "findInPage", "previousChat", "nextChat"]) {
+  for (const id of ["toggleSidebar", "toggleSidePanel", "openSidePanelTerminal", "findInPage", "previousChat", "nextChat"]) {
     assert.ok(ROOT.includes(`useShortcutAvailable("${id}", hasAppMenus)`), `${id} enables its item`);
   }
 });

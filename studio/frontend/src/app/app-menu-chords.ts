@@ -24,6 +24,10 @@ export type AppMenuAction =
   | "new-temporary-chat"
   | "open-folder"
   | "toggle-sidebar"
+  | "side-panel"
+  | "panel-changes"
+  | "panel-files"
+  | "panel-terminal"
   | "find"
   | "previous-chat"
   | "next-chat"
@@ -36,12 +40,9 @@ export type AppMenuAction =
   | "go-projects"
   | "go-library"
   | "go-hub"
-  | "go-train"
-  | "go-recipes"
   | "go-images"
   | "go-video"
-  | "go-audio"
-  | "go-export";
+  | "go-audio";
 
 /** The chord each item shows (as in src-tauri/src/app_menu.rs). An item for a web shortcut follows
  *  that shortcut's binding; the others keep theirs unless a web shortcut has taken it. An item
@@ -53,6 +54,10 @@ export const MENU_CHORDS: Partial<
   "new-temporary-chat": { shortcut: "newTemporaryChat", chord: "Mod+Shift+KeyN" },
   "open-folder": { chord: "Mod+KeyO" },
   "toggle-sidebar": { shortcut: "toggleSidebar", chord: "Mod+KeyB" },
+  "side-panel": { shortcut: "toggleSidePanel", chord: "Ctrl+Alt+KeyB" },
+  "panel-changes": { shortcut: "openSidePanelChanges", chord: "Ctrl+Alt+KeyC" },
+  "panel-files": { shortcut: "openSidePanelFiles", chord: "Ctrl+Alt+KeyF" },
+  "panel-terminal": { shortcut: "openSidePanelTerminal", chord: "Ctrl+Backquote" },
   "find": { shortcut: "findInPage", chord: "Mod+KeyF" },
   "previous-chat": { shortcut: "previousChat", chord: "Mod+Shift+BracketLeft" },
   "next-chat": { shortcut: "nextChat", chord: "Mod+Shift+BracketRight" },
@@ -65,12 +70,9 @@ export const MENU_CHORDS: Partial<
   "go-projects": { shortcut: "switchToProjects", chord: "Ctrl+Digit2" },
   "go-library": {},
   "go-hub": { shortcut: "switchToHub", chord: "Ctrl+Digit3" },
-  "go-train": { shortcut: "switchToTrain", chord: "Ctrl+Digit4" },
-  "go-recipes": { shortcut: "switchToRecipes", chord: "Ctrl+Digit5" },
   "go-images": { shortcut: "switchToImages", chord: "Ctrl+Digit6" },
   "go-video": { shortcut: "switchToVideo", chord: "Ctrl+Digit7" },
   "go-audio": { shortcut: "switchToAudio", chord: "Ctrl+Digit8" },
-  "go-export": { shortcut: "switchToExport", chord: "Ctrl+Digit9" },
   "help-documentation": {},
   "help-keyboard-shortcuts": { shortcut: "openKeyboardShortcuts", chord: "Mod+Slash" },
   "help-whats-new": {},

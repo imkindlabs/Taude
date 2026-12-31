@@ -730,6 +730,10 @@ function RootLayout() {
   const pathLeasesSupported = useNativePathLeasesSupported();
   const openingFolder = useOpeningFolder();
   const sidebarMounted = useShortcutAvailable("toggleSidebar", hasAppMenus);
+  const sidePanelMounted = useShortcutAvailable("toggleSidePanel", hasAppMenus);
+  const changesMounted = useShortcutAvailable("openSidePanelChanges", hasAppMenus);
+  const filesMounted = useShortcutAvailable("openSidePanelFiles", hasAppMenus);
+  const terminalMounted = useShortcutAvailable("openSidePanelTerminal", hasAppMenus);
   const findMounted = useShortcutAvailable("findInPage", hasAppMenus);
   const previousChatMounted = useShortcutAvailable("previousChat", hasAppMenus);
   const nextChatMounted = useShortcutAvailable("nextChat", hasAppMenus);
@@ -765,6 +769,10 @@ function RootLayout() {
             })
         : null,
     "toggle-sidebar": viaShortcut("toggleSidebar", sidebarMounted),
+    "side-panel": viaShortcut("toggleSidePanel", sidePanelMounted),
+    "panel-changes": viaShortcut("openSidePanelChanges", changesMounted),
+    "panel-files": viaShortcut("openSidePanelFiles", filesMounted),
+    "panel-terminal": viaShortcut("openSidePanelTerminal", terminalMounted),
     "find": viaShortcut("findInPage", findMounted),
     "previous-chat": viaShortcut("previousChat", previousChatMounted),
     "next-chat": viaShortcut("nextChat", nextChatMounted),
@@ -786,12 +794,9 @@ function RootLayout() {
     "go-projects": goAction(routeShortcutEnabled, goTo("/projects")),
     "go-library": goAction(routeShortcutEnabled, goTo("/library")),
     "go-hub": goAction(routeShortcutEnabled, goTo("/hub")),
-    "go-train": goAction(TRAINING_ENABLED && routeShortcutEnabled && !trainBlocked, goTo("/studio")),
-    "go-recipes": goAction(TRAINING_ENABLED && routeShortcutEnabled, goTo("/data-recipes")),
     "go-images": goAction(routeShortcutEnabled, goTo("/images")),
     "go-video": goAction(routeShortcutEnabled && !videoDisabled, goTo("/video")),
     "go-audio": goAction(routeShortcutEnabled, goTo("/audio")),
-    "go-export": goAction(TRAINING_ENABLED && routeShortcutEnabled, goTo("/export")),
     ...settingsActions,
   }, desktopShellReady);
 

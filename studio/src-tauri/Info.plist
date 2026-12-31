@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Taude connects to private network sites you approve in the browser panel.</string>
+    <string>Taude finds your phone and your other computers on this network, and opens network sites you approve in its browser.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Taude uses the microphone you select for local voice dictation and audio recording.</string>
 </dict>
