@@ -4,6 +4,7 @@
 """The server's messages get this app's name when its package is built, and nothing else in them changes."""
 
 import importlib.util
+import os
 import re
 import sys
 from pathlib import Path
@@ -82,6 +83,25 @@ def test_an_older_build_leaves_nothing_behind(tmp_path):
     assert [path.name for path in (built / "studio/dist").iterdir()] == ["same.js"]
     assert len(list((source / "studio/dist").iterdir())) == 2
     assert rename.drop_leftovers(tmp_path / "never built", source) == 0
+
+
+def test_a_file_from_an_earlier_build_does_not_keep_its_earlier_name(tmp_path, monkeypatch):
+    pytest.importorskip("setuptools")
+    from setuptools import Distribution
+
+    source, built = tmp_path / "source", tmp_path / "built"
+    for root, says in ((source, "Unsloth Studio is shutting down."), (built, "Formername is shutting down.")):
+        (root / "studio").mkdir(parents = True)
+        (root / "studio/__init__.py").write_text(f'SAYS = "{says}"\n')
+    # The source is older than what was built from it, as it is for every file nobody touched since.
+    os.utime(source / "studio/__init__.py", (1, 1))
+    monkeypatch.chdir(source)
+    monkeypatch.setattr(rename, "drop_leftovers", lambda built: 0)
+    build = rename.BuildPy(Distribution({"packages": ["studio"], "script_name": "setup.py"}))
+    build.build_lib = str(built)
+    build.ensure_finalized()
+    build.run()
+    assert (built / "studio/__init__.py").read_text() == f'SAYS = "{rename.brand_name()} is shutting down."\n'
 
 
 def test_the_server_and_the_interface_share_one_name():

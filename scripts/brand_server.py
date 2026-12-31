@@ -131,6 +131,8 @@ class BuildPy(build_py):
             super().run()
             return
         drop_leftovers(Path(self.build_lib).resolve())
+        # All of it again, not only what changed: a file left from an earlier build may carry an earlier name.
+        self.force = True
         super().run()
         name = brand_name()
         changed = sum(rename_file(path, name) for path in server_files(Path(self.build_lib).resolve()))
