@@ -103,7 +103,7 @@ test("a look survives export, parse and apply, except personal fields", () => {
   assert.deepEqual(plan.customization, {
     ...FULL.customization,
     pointerCursors: false,
-    reduceMotion: "on",
+    reduceMotion: "system",
   });
   const text = JSON.stringify(
     captureTheme(FULL, { name: "x", includeLayout: true, includeAssets: true }),

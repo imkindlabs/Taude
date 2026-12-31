@@ -89,7 +89,7 @@ def test_customization_defaults():
     assert c.contrast == 50
     assert c.composerOutline is None
     assert c.elementOutline is None
-    assert c.reduceMotion == "on"
+    assert c.reduceMotion == "system"
     assert c.fontSmoothing is True
     assert c.pointerCursors is False
     assert c.codeLineNumbers is False
@@ -442,9 +442,9 @@ def test_uncropped_avatar_shape():
 
 def test_bundled_avatar_url_allowed():
     p = PersonalizationPayload.model_validate(
-        {"profile": {"avatarDataUrl": "/bleep/dance.webp"}}
+        {"profile": {"avatarDataUrl": "/bat/smile.webp"}}
     )
-    assert p.profile.avatarDataUrl == "/bleep/dance.webp"
+    assert p.profile.avatarDataUrl == "/bat/smile.webp"
 
 
 def test_bundled_avatar_subpath_allowed():
@@ -508,7 +508,7 @@ def test_personalization_route_roundtrip_real_shape(monkeypatch):
         "profile": {
             "displayName": "Mike",
             "nickname": "M",
-            "avatarDataUrl": "/bleep/dance.webp",
+            "avatarDataUrl": "/bat/smile.webp",
             "avatarShape": "rounded",
             "showGreetingSloth": False,
             "greetingStyle": "image",

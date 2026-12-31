@@ -5,6 +5,7 @@ import {
   type AppearanceCustomization,
   isDefaultCustomization,
   migrateAppearanceMenuDefault,
+  migrateMotionDefault,
   migrateShippedSidebarNavDefault,
   sanitizeCustomization,
   useAppearanceCustomStore,
@@ -57,7 +58,7 @@ const PUSH_DEBOUNCE_MS = 800;
 // serialized the resolved locale, so its "en" is usually the old default rather than an explicit
 // pick. Version 3 migrates untouched sidebar layouts to keep Video under More. Version 4 pins Video
 // Version 6 shows Appearance in the account menu once.
-const PERSONALIZATION_VERSION = 7;
+const PERSONALIZATION_VERSION = 8;
 
 type ProfileSnapshot = GreetingSettings & {
   displayName: string;
@@ -481,14 +482,18 @@ export function usePersonalizationSync(enabled: boolean): void {
           const storedRemoteCustomization = sanitizeCustomization(
             remote.appearance.customization,
           );
-          const remoteCustomization = migrateAppearanceMenuDefault(
-            migrateShippedSidebarNavDefault(
-              storedRemoteCustomization,
+          const remoteCustomization = migrateMotionDefault(
+            migrateAppearanceMenuDefault(
+              migrateShippedSidebarNavDefault(
+                storedRemoteCustomization,
+                remote.version,
+                7,
+              ),
               remote.version,
-              7,
+              6,
             ),
             remote.version,
-            6,
+            8,
           );
           const localCustomization =
             useAppearanceCustomStore.getState().customization;

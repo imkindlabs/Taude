@@ -5407,11 +5407,11 @@ def _is_bundled_avatar_url(value: str) -> bool:
     path = unquote(parsed.path).lstrip("/")
     if ".." in path.split("/"):
         return False
-    # The mascot's poses and the pixel faces: an app under a sub-path has them there too.
+    # The bat, the pixel faces, and the mascot before him (still saved for some): an app under a sub-path has them there too.
     folder, _, name = path.rpartition("/")
     return any(
         (folder == home or folder.endswith("/" + home)) and name.lower().endswith(ending)
-        for home, ending in (("bleep", ".webp"), ("faces", ".svg"))
+        for home, ending in (("bat", ".webp"), ("faces", ".svg"), ("bleep", ".webp"))
     )
 
 
@@ -5645,7 +5645,7 @@ class PersonalizationCustomization(BaseModel):
     composerOutline: Optional[int] = Field(None, ge = 0, le = 100)
     elementOutline: Optional[int] = Field(None, ge = 0, le = 100)
     pointerCursors: bool = False
-    reduceMotion: Literal["system", "on", "off"] = "on"
+    reduceMotion: Literal["system", "on", "off"] = "system"
     fontSmoothing: bool = True
     codeLineNumbers: bool = False
     codeWordWrap: bool = False

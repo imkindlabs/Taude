@@ -23,7 +23,7 @@ function appearanceValue(): string {
         contrast: 40,
       },
     },
-    version: 7,
+    version: 8,
   });
 }
 
@@ -83,7 +83,7 @@ test("an account switch drops the previous account's uploaded font bytes", async
 test("appearance chrome that carries no fonts is left byte-identical", async () => {
   const plain = JSON.stringify({
     state: { customization: { contrast: 40, uiFont: null } },
-    version: 7,
+    version: 8,
   });
   const b = browserWith({
     [BROWSER_ACCOUNT_KEY]: "alice",

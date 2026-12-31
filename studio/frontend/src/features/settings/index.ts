@@ -61,6 +61,7 @@ export {
   applyCustomizationToDocument,
   isDefaultCustomization,
   migrateAppearanceMenuDefault,
+  migrateMotionDefault,
   migrateShippedSidebarNavDefault,
   prefersReducedMotion,
   sanitizeCustomization,

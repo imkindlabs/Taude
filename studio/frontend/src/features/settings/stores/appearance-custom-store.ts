@@ -294,7 +294,7 @@ export const DEFAULT_CUSTOMIZATION: AppearanceCustomization = {
   composerOutline: null,
   elementOutline: null,
   pointerCursors: false,
-  reduceMotion: "on",
+  reduceMotion: "system",
   fontSmoothing: true,
   codeLineNumbers: false,
   codeWordWrap: false,
@@ -505,9 +505,9 @@ export function sanitizeCustomization(value: unknown): AppearanceCustomization {
     elementOutline: sanitizePercent(source.elementOutline),
     pointerCursors: source.pointerCursors === true,
     reduceMotion:
-      source.reduceMotion === "off" || source.reduceMotion === "system"
+      source.reduceMotion === "off" || source.reduceMotion === "on"
         ? source.reduceMotion
-        : "on",
+        : "system",
     fontSmoothing: source.fontSmoothing !== false,
     codeLineNumbers: source.codeLineNumbers === true,
     codeWordWrap: source.codeWordWrap === true,
@@ -556,6 +556,16 @@ export function migrateAppearanceMenuDefault(
       item.id === "appearance" ? { ...item, visible: true } : item,
     ),
   };
+}
+
+/** Nothing moved in older versions unless somebody asked for it. Now the computer's own setting decides. */
+export function migrateMotionDefault(
+  customization: AppearanceCustomization,
+  storedVersion: number,
+  migrationVersion: number,
+): AppearanceCustomization {
+  if (storedVersion >= migrationVersion || customization.reduceMotion !== "on") return customization;
+  return { ...customization, reduceMotion: "system" };
 }
 
 export function isDefaultCustomization(c: AppearanceCustomization): boolean {
@@ -635,19 +645,23 @@ export const useAppearanceCustomStore = create<AppearanceCustomState>()(
     }),
     {
       name: "unsloth_appearance_customization",
-      version: 10,
+      version: 11,
       storage: createJSONStorage(() => guardedLocalStorage),
       partialize: (state) => ({ customization: state.customization }),
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<AppearanceCustomState>;
-        const customization = migrateAppearanceMenuDefault(
-          migrateShippedSidebarNavDefault(
-            sanitizeCustomization(state.customization),
+        const customization = migrateMotionDefault(
+          migrateAppearanceMenuDefault(
+            migrateShippedSidebarNavDefault(
+              sanitizeCustomization(state.customization),
+              version,
+              10,
+            ),
             version,
-            10,
+            9,
           ),
           version,
-          9,
+          11,
         );
         return { customization } as AppearanceCustomState;
       },

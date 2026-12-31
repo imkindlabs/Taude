@@ -7,6 +7,7 @@ import {
   DEFAULT_CUSTOMIZATION,
   type SidebarNavItemPref,
   migrateAppearanceMenuDefault,
+  migrateMotionDefault,
   migrateShippedSidebarNavDefault,
   sanitizeCustomization,
 } from "../src/features/settings/stores/appearance-custom-store.ts";
@@ -212,4 +213,15 @@ test("an arranged sidebar keeps every row it had", () => {
   const migrated = migrateShippedSidebarNavDefault(stored, 9, 10);
   assert.deepEqual(migrated.sidebarNav, arranged);
   assert.deepEqual(migrated.sidebarNavAuto, ["projects"]);
+});
+
+test("older records stop holding everything still once, later choices stay", async () => {
+  const motion = (reduceMotion: string, from: number, to: number) =>
+    migrateMotionDefault(sanitizeCustomization({ reduceMotion }), from, to).reduceMotion;
+  assert.equal(DEFAULT_CUSTOMIZATION.reduceMotion, "system");
+  assert.equal(motion("on", 10, 11), "system");
+  assert.equal(motion("off", 10, 11), "off");
+  assert.equal(motion("on", 11, 11), "on");
+  const version = await personalizationVersion();
+  assert.equal(motion("on", version - 1, version), "system");
 });
