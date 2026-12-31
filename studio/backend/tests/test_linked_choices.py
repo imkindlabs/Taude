@@ -92,7 +92,7 @@ def test_who_may_switch_on_an_app(wanted, settings, level, allowed):
 
 
 def test_a_project_limits_the_apps():
-    project = {"id": "p1", "mcpServerIds": ["wiki"]}
+    project = {"id": "p1", "side": "chat", "mcpServerIds": ["wiki"]}
     on = {"mcpEnabledForChat": True}
     assert tools(project = project, **on)["mcp_server_ids"] == ["wiki"]
     assert tools(project = project, mcpChatServerIds = ["mail", "wiki"], **on)["mcp_server_ids"] == ["wiki"]
@@ -106,10 +106,11 @@ def test_a_skill_called_by_its_name_works_with_everything_else_off(monkeypatch):
         turns, "usable_skills",
         lambda _project: [{"name": "tidy-up"}, {"name": "inner", "user_invocable": False}],
     )
-    assert "read_skill" in tools(words = ["@tidy-up please"])["enabled_tools"]
-    assert "read_skill" in tools(words = ["use @tidy-up."])["enabled_tools"]
+    off = {"codeToolsEnabled": False}
+    assert "read_skill" in tools(words = ["@tidy-up please"], **off)["enabled_tools"]
+    assert "read_skill" in tools(words = ["use @tidy-up."], **off)["enabled_tools"]
     for words in ("tidy-up", "me@tidy-up", "@tidy-up/x", "@inner", "@other"):
-        assert tools(words = [words])["enable_tools"] is False, words
+        assert tools(words = [words], **off)["enable_tools"] is False, words
 
 
 def test_the_list_of_skills_and_one_switched_on():

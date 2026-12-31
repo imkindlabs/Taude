@@ -123,6 +123,11 @@ pymupdf==1.28.2; sys_platform == "win32" and platform_machine == "ARM64"
 # lockstep 1.27.x line makes it a hard dep we do not need for to_markdown().
 pymupdf4llm==0.3.4
 python-docx==1.2.0
+# What a model in Chat makes Excel, PowerPoint and PDF files with. reportlab 5.2 needs a newer Pillow than Macs get.
+openpyxl==3.1.5
+python-pptx==1.0.2
+reportlab==4.5.1
+pypdf==7.4.2
 
 # 6.0.2 has a known security bug, fixed in 6.1.0. Pinning the file made the
 # advisory visible to the nightly pip-audit in security-audit.yml, where a bare

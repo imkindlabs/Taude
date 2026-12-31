@@ -6600,6 +6600,42 @@ _PROJECT_WORK_COMPACT_TIP = (
 )
 
 
+# Chat, which has edit_file and python and no terminal: people ask it for things they want to keep.
+_MADE_FILES_TIP = (
+    "When the user asks for something to keep, send or open elsewhere, such as a document, a "
+    "spreadsheet, slides, a PDF, a picture, a web page, a program or a data file, make it as a real file "
+    "in the working directory and do not paste it into your answer. Use edit_file for text, Markdown, "
+    "HTML, CSV and code, and python for the rest: python-docx for Word, openpyxl for Excel, "
+    "python-pptx for PowerPoint, reportlab for PDF, matplotlib for charts and Pillow for pictures. Put a "
+    "web page into one .html file that needs no other file. Choose a short file name that says what is "
+    "in it, and make the file look finished: a title, headings, sensible widths. The app shows the file "
+    "below your answer, ready to open and save, so do not repeat what is in it and do not write its path "
+    "or a link to it. Say in a sentence or two what you made and what the user may want to change. "
+    "To change a file you made, edit that file. Questions, explanations and short snippets are "
+    "answered in the chat, without a file."
+)
+_MADE_FILES_COMPACT_TIP = (
+    "When the user asks for a document, spreadsheet, slides, PDF, picture, web page or program, make a "
+    "real file in the working directory and do not paste it. Use edit_file for text, HTML and code. Use "
+    "python for Word (python-docx), Excel (openpyxl), PowerPoint (python-pptx), PDF (reportlab) and "
+    "charts (matplotlib). The app shows the file below your answer, so just say in one sentence what "
+    "you made. Answer questions in the chat, without a file."
+)
+
+
+def _made_files_tip(tool_names, compact: bool = False) -> str:
+    if "terminal" in tool_names or not {"edit_file", "python"} <= tool_names:
+        return ""
+    return _MADE_FILES_COMPACT_TIP if compact else _MADE_FILES_TIP
+
+
+# The same folder picked in Chat holds somebody's papers and pictures more often than a program.
+_CHAT_FOLDER_TIP = (
+    "Change, move or delete only what the user asked for. Before you overwrite, delete or move many of "
+    "their files, say which ones and wait for a yes."
+)
+
+
 def _project_folder_tip(tool_names, plan_only: bool = False, compact: bool = False) -> str:
     """The tool schemas say "sandbox" outside Full access, so models deny a chosen folder they can reach."""
     readers = [name for name in ("terminal", "python") if name in tool_names]
@@ -6623,6 +6659,8 @@ def _project_folder_tip(tool_names, plan_only: bool = False, compact: bool = Fal
             " Plan only is on: read whatever you need, but change nothing and run nothing that could. "
             "Finish with a short plan of the exact changes you would make, for the user to approve."
             if plan_only
+            else " " + _CHAT_FOLDER_TIP
+            if "terminal" not in tool_names
             else " " + (_PROJECT_WORK_COMPACT_TIP if compact else _PROJECT_WORK_TIP)
         )
     )
@@ -6835,12 +6873,14 @@ def _build_tool_action_nudge(
     if skill_sections is not None and has_skills and skill_tip:
         skill_sections.append(skill_tip)
     folder_tip = _project_folder_tip(tool_names, user_folder == "plan", compact) if user_folder else ""
+    files_tip = "" if user_folder == "plan" else _made_files_tip(tool_names, compact)
     if full_access_only:
         tips = [memory_tip]
         if full_access and has_code:
             tips.append(_full_access_tip(code_tools))
         if folder_tip:
             tips.append(folder_tip)
+        tips.append(files_tip)
         if has_skills:
             tips.append(skill_tip)
         tips.append(app_notes)
@@ -6866,6 +6906,8 @@ def _build_tool_action_nudge(
             tool_tip_parts.append(_full_access_tip(code_tools))
         if folder_tip:
             tool_tip_parts.append(folder_tip)
+        if files_tip:
+            tool_tip_parts.append(files_tip)
     if has_artifact:
         tool_tip_parts.append(_TOOL_ARTIFACT_TIP)
     if has_research:

@@ -631,7 +631,7 @@ def test_a_phone_cannot_ask_for_full_access():
 
 
 def test_tools_keep_the_folder_lock():
-    project = {"id": "p1", "workingFolder": "C:/x"}
+    project = {"id": "p1", "side": "code", "workingFolder": "C:/x"}
     fields = turns.tool_fields(
         _turn(), {"id": "t1"}, project, {}, supports_tools = True, full_access = False
     )
@@ -642,12 +642,34 @@ def test_tools_keep_the_folder_lock():
         _turn(mode = "ask"), {"id": "t1"}, project, {}, supports_tools = True, full_access = False
     )
     assert ask["confirm_tool_calls"] is True
-    plain = turns.tool_fields(_turn(), {"id": "t1"}, None, {}, supports_tools = True, full_access = False)
-    assert plain["enable_tools"] is False
+
+
+def test_a_chat_from_the_phone_makes_files_and_has_no_terminal():
+    def fields(project = None, settings = None, **turn):
+        return turns.tool_fields(
+            _turn(**turn), {"id": "t1"}, project, settings or {}, supports_tools = True, full_access = False
+        )
+
+    # A folder picked in Chat is one to read and write in, not a coding project.
+    folder = {"id": "p1", "side": "chat", "workingFolder": "C:/x"}
+    for project in (None, folder):
+        given = fields(project)["enabled_tools"]
+        assert {"python", "edit_file", "view_image"} <= set(given)
+        assert not {"terminal", "update_todos", "github"} & set(given)
+    assert fields(settings = {"codeToolsEnabled": False})["enable_tools"] is False
+    # "Plan only", kept from Code as the usual level, would refuse every file.
+    assert fields(settings = {"permissionMode": "plan"})["permission_mode"] == "auto"
+    assert fields({**folder, "side": "code"}, {"permissionMode": "plan"})["permission_mode"] == "plan"
+    # "Ask first" counts where there is something of one's own to be asked about, or when it was picked here.
+    asked = {"permissionMode": "ask"}
+    assert fields(settings = asked)["permission_mode"] == "auto"
+    assert fields(folder, asked)["permission_mode"] == "ask"
+    assert fields(settings = {**asked, "mcpEnabledForChat": True})["permission_mode"] == "ask"
+    assert fields(mode = "ask")["permission_mode"] == "ask"
 
 
 def test_a_coding_job_from_the_phone_runs_until_it_is_done():
-    folder = {"id": "p1", "workingFolder": "C:/x"}
+    folder = {"id": "p1", "side": "code", "workingFolder": "C:/x"}
 
     def limit(project, settings):
         return turns.tool_fields(
@@ -662,7 +684,7 @@ def test_a_coding_job_from_the_phone_runs_until_it_is_done():
     # "None" is a choice as well.
     assert limit(folder, {"maxToolCallsInCode": 0}) == 0
     assert turns._call_limit({}, None) == turns.DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE
-    assert turns._call_limit({"maxToolCallsPerMessage": 10, "maxToolCallsInCode": 80}, {"id": "p2"}) == 10
+    assert turns._call_limit({"maxToolCallsPerMessage": 10, "maxToolCallsInCode": 80}, {"id": "p2", "side": "chat"}) == 10
 
 
 def test_the_same_message_twice_is_saved_once():

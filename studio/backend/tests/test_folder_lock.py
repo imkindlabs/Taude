@@ -154,11 +154,13 @@ def _asks(mode, name, arguments, session_id):
     )
 
 
-def test_allow_file_edits_only_covers_the_open_folder(locked):
+def test_allow_file_edits_covers_the_open_folder_and_a_chats_own(locked):
     edit = {"path": "main.py", "edits": [{"old_string": "hi", "new_string": "yo"}]}
     assert _asks("ask", "edit_file", edit, locked.session)
     assert not _asks("auto", "edit_file", edit, locked.session)
-    assert _asks("auto", "edit_file", edit, "an-ordinary-chat")
+    assert not _asks("auto", "edit_file", edit, "an-ordinary-chat")
+    assert _asks("ask", "edit_file", edit, "an-ordinary-chat")
+    assert _asks("auto", "edit_file", edit, None)
     assert _asks("auto", "terminal", {"command": "rm -rf ."}, locked.session)
 
 

@@ -240,7 +240,7 @@ def home(watch: RunWatch, *, archived: bool = False) -> dict:
     threads = [t for t in studio_db.list_chat_threads() if bool(t.get("archived")) == archived]
     threads = threads[:HOME_ROWS]
     projects = studio_db.list_chat_projects()
-    code = {p["id"] for p in projects if p.get("workingFolder")}
+    code = {p["id"] for p in projects if p["side"] == "code"}
     pinned = set(studio_db.get_chat_pins() or [])
     running = {run["thread_id"]: run for run in active_runs()}
     words = _last_words([t["id"] for t in threads], {run["id"] for run in running.values()})
@@ -430,7 +430,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
         head["project"] = {
             "id": project["id"],
             "name": project["name"],
-            "code": bool(project.get("workingFolder")),
+            "code": project["side"] == "code",
             "branch": branch_of(project.get("workingFolder")),
         }
     return {key: value for key, value in head.items() if value is not None}

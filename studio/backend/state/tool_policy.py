@@ -153,7 +153,7 @@ def tool_call_may_prompt(
         return off_mode_still_gates(name, sandbox_level, session_id)
     if permission_mode == "auto":
         from core.inference.tools import is_always_safe_tool
-        return not (is_always_safe_tool(name) or _edits_locked_folder(name, session_id))
+        return not (is_always_safe_tool(name) or _edits_own_folder(name, session_id))
     return True
 
 
@@ -180,7 +180,7 @@ def needs_tool_confirmation(
     # Plan only never asks: utils.folder_lock.plan_only refuses whatever is not a plain read.
     if permission_mode == "plan":
         return False
-    if permission_mode == "auto" and _edits_locked_folder(name, session_id):
+    if permission_mode == "auto" and _edits_own_folder(name, session_id):
         return False
     if permission_mode in ("off", "auto") and _is_computer_tool(name):
         from core.inference.computer_use import policy as computer_policy
@@ -204,12 +204,9 @@ def needs_tool_confirmation(
     return True
 
 
-def _edits_locked_folder(name: str, session_id: Optional[str]) -> bool:
-    """"Allow file edits": edit_file only writes inside the open folder, whose changes the app shows and can undo."""
-    if name != "edit_file":
-        return False
-    from core.inference.tools import session_runs_in_user_folder
-    return session_runs_in_user_folder(session_id)
+def _edits_own_folder(name: str, session_id: Optional[str]) -> bool:
+    """"Allow file edits": edit_file only writes inside the folder that is open, or the chat's own when none is."""
+    return name == "edit_file" and bool(session_id)
 
 
 def _classify(

@@ -419,6 +419,8 @@ class ChatProject(BaseModel):
     memoryMode: ProjectMemoryMode = "default"
     # After every turn its work is saved and sent to GitHub, on a branch of its own.
     sendsWork: bool = False
+    # Where the project was made: a folder picked in Chat stays in Chat.
+    side: Optional[Literal["chat", "code"]] = None
     archived: bool = False
     createdAt: SqliteInt
     updatedAt: SqliteInt
@@ -1724,7 +1726,7 @@ def save_project(payload: ChatProjectCreate, current_subject: str = Depends(get_
             return _project_out(upsert_chat_project(project))
         working_folder = _resolve_project_working_folder(lease)
         if payload.reuseExisting:
-            existing = find_chat_project_by_working_folder(working_folder[0])
+            existing = find_chat_project_by_working_folder(working_folder[0], payload.side or "code")
             if existing is not None:
                 path, identity = working_folder
                 stable_identity = project_working_folder_stable_identity(path, identity)

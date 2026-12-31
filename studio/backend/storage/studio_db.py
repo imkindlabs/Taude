@@ -581,6 +581,11 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE chat_projects ADD COLUMN memory_mode TEXT NOT NULL DEFAULT 'default'"
         )
+    # Chat or Code. Before this was kept, a project with a folder was a coding one.
+    chat_makes_files_now = "side" not in chat_project_cols
+    if chat_makes_files_now:
+        conn.execute("ALTER TABLE chat_projects ADD COLUMN side TEXT NOT NULL DEFAULT 'chat'")
+        conn.execute("UPDATE chat_projects SET side = 'code' WHERE COALESCE(working_folder, '') != ''")
     if "sends_work" not in chat_project_cols:
         conn.execute("ALTER TABLE chat_projects ADD COLUMN sends_work INTEGER NOT NULL DEFAULT 0")
     conn.execute(
@@ -1492,6 +1497,16 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
         """
     )
     _ensure_character_schema(conn)
+    if chat_makes_files_now:
+        # What is now the switch for that was off without anybody having chosen it. In a role-play it stays off.
+        conn.execute("DELETE FROM chat_settings WHERE key = 'codeToolsEnabled'")
+        conn.execute(
+            """
+            UPDATE chat_threads SET settings_json = json_remove(settings_json, '$.codeToolsEnabled')
+            WHERE json_valid(settings_json) AND json_extract(settings_json, '$.codeToolsEnabled') = 0
+              AND id NOT IN (SELECT thread_id FROM chat_scene)
+            """
+        )
     inventory_state = conn.execute(
         """
         SELECT inventory_version, dirty
@@ -2674,6 +2689,7 @@ def _chat_project_from_row(row: sqlite3.Row) -> dict:
         "sandboxWorkingFolder": bool(data.get("sandbox_working_folder")),
         "memoryMode": data.get("memory_mode") or "default",
         "sendsWork": bool(data.get("sends_work")),
+        "side": data["side"],
         "archived": bool(data["archived"]),
         "createdAt": data["created_at"],
         "updatedAt": data["updated_at"],
@@ -4086,8 +4102,8 @@ def upsert_chat_project(
             """
             INSERT INTO chat_projects
                 (id, name, instructions, mcp_server_ids, skill_choices, root_path, memory_mode,
-                 archived, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 side, archived, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 instructions = excluded.instructions,
@@ -4105,6 +4121,7 @@ def upsert_chat_project(
                 root_path,
                 # Insert only: a resave or reimport without the field must not reset it.
                 project.get("memoryMode") or "default",
+                project.get("side") or ("chat" if working_folder is None else "code"),
                 1 if project.get("archived") else 0,
                 int(project["createdAt"]),
                 int(project["updatedAt"]),
@@ -4204,13 +4221,15 @@ def set_chat_project_working_folder(
         conn.close()
 
 
-def find_chat_project_by_working_folder(path: str) -> Optional[dict]:
+def find_chat_project_by_working_folder(path: str, side: str = "code") -> Optional[dict]:
+    """The same folder may have one project in Chat and one in Code."""
     want = os.path.normcase(path)
     conn = get_connection()
     try:
         rows = conn.execute(
             "SELECT * FROM chat_projects WHERE archived = 0 AND working_folder IS NOT NULL "
-            "ORDER BY updated_at DESC"
+            "AND side = ? ORDER BY updated_at DESC",
+            (side,),
         ).fetchall()
     finally:
         conn.close()

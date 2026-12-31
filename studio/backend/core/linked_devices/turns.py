@@ -27,6 +27,8 @@ PICTURE_BYTES = 20 * 1024 * 1024
 FILE_CHARS = 2_000_000
 _PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
 _CODE_TOOLS = ("python", "terminal", "edit_file", "view_image")
+# Chat makes and reads files, in the chat's own folder or the one picked for its project.
+_FILE_TOOLS = ("python", "edit_file", "view_image")
 _REPLAYED_PICTURE_TURNS = 4
 # As Chat reads a skill called by its name (skill-tools.ts).
 _SKILL_NAMED = re.compile(r"(?:^|\s)@([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)(?=$|\s|[.,;:!?)](?:$|\s))")
@@ -471,7 +473,7 @@ def _wants_skill_tools(
 
 def _call_limit(settings: dict, project: Optional[dict]) -> int:
     """As in the window (features/chat/utils/tool-call-limit.ts): a coding job goes on until it is done."""
-    in_code = bool(project and project.get("workingFolder"))
+    in_code = bool(project and project["side"] == "code")
     saved = settings.get("maxToolCallsInCode" if in_code else "maxToolCallsPerMessage")
     if isinstance(saved, int) and not isinstance(saved, bool):
         return saved
@@ -485,7 +487,13 @@ def tool_fields(
     from core.inference.tools import project_session_id
 
     session = project_session_id(project["id"]) if project else thread["id"]
+    code = bool(project and project["side"] == "code")
+    apps, servers = _connectors(turn, project, settings)
     mode = turn.mode or settings.get("permissionMode") or "auto"
+    own = turn.mode or apps or (project or {}).get("workingFolder")
+    if not code and (mode == "plan" or not own):
+        # A choice made in Code counts where the model reaches something of the person's own, as in the window.
+        mode = "auto"
     fields: dict[str, Any] = {
         "session_id": session,
         "sandbox_level": settings.get("sandboxLevel") or "high",
@@ -499,14 +507,13 @@ def tool_fields(
             fields["confirm_tool_calls"] = mode == "ask"
     if not supports_tools:
         return {**fields, "enable_tools": False}
-    code = bool(project and project.get("workingFolder")) or bool(settings.get("codeToolsEnabled"))
+    files = code or settings.get("codeToolsEnabled") is not False
     search = turn.search if turn.search is not None else bool(settings.get("toolsEnabled"))
-    apps, servers = _connectors(turn, project, settings)
-    skills = _wants_skill_tools(code, search or apps, project, words)
+    skills = _wants_skill_tools(files, search or apps, project, words)
     enabled = [
         *(["web_search"] if search else []),
         *skills,
-        *(_CODE_TOOLS if code else ()),
+        *(_CODE_TOOLS if code else _FILE_TOOLS if files else ()),
         *(["update_todos"] if code else []),
         *(["github"] if code and github else []),
         "ask_user",
