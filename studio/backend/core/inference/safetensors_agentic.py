@@ -13,6 +13,7 @@ dispatches via ``core.inference.tools``.
 
 from core.inference.tool_budget import DEFAULT_MAX_TOOL_CALLS_PER_MESSAGE
 import bisect
+import functools
 import inspect
 import json
 import re
@@ -697,12 +698,11 @@ def run_safetensors_tool_loop(
     permission_mode, bypass_permissions = normalize_tool_permissions(
         permission_mode, bypass_permissions
     )
-    if permission_mode == "plan":
-        from utils.folder_lock import plan_only
-        execute_tool = plan_only(execute_tool)
-    from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
+    from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade, let_by_mode
+    from utils.folder_lock import plan_only
 
     live_permissions = LiveToolPermissions(session_id, cancel_event)
+    execute_tool = plan_only(execute_tool, lambda: permission_mode == "plan")
     sandbox_level = normalize_sandbox_level(sandbox_level)
     stream_tool_execution = account_tool_stream(stream_tool_execution)
     from core.inference.skill_mentions import load_mentioned_skills
@@ -894,8 +894,12 @@ def run_safetensors_tool_loop(
         # Live-args offset for the provisional render_html card, streaming drained call text as tool_args.
         _live_args_streamed_upto = -1
         # Suppress the early render_html card when confirmation can prompt, since a provisional card would show it running before approval (auto mode keeps it).
+        permission_mode, bypass_permissions = live_permissions.apply(
+            permission_mode, bypass_permissions
+        )
+        confirm_tool_calls = live_permissions.confirms(confirm_tool_calls)
         _provisional_confirm_gated = tool_call_may_prompt(
-            confirm_tool_calls = bool(confirm_tool_calls),
+            confirm_tool_calls = confirm_tool_calls,
             bypass_permissions = bypass_permissions,
             permission_mode = permission_mode,
             name = "render_html",
@@ -1592,7 +1596,7 @@ def run_safetensors_tool_loop(
                 except Exception:
                     return
                 if needs_tool_confirmation(
-                    confirm_tool_calls = bool(confirm_tool_calls),
+                    confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                     bypass_permissions = _bypass,
                     permission_mode = _mode,
                     name = _spec.tool_name,
@@ -1601,7 +1605,7 @@ def run_safetensors_tool_loop(
                     session_id = session_id,
                     thread_id = thread_id,
                 ) or requires_os_isolation(
-                    confirm_tool_calls = bool(confirm_tool_calls),
+                    confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                     bypass_permissions = _bypass,
                     permission_mode = _mode,
                     name = _spec.tool_name,
@@ -1696,33 +1700,49 @@ def run_safetensors_tool_loop(
             permission_mode, bypass_permissions = live_permissions.apply(
                 permission_mode, bypass_permissions
             )
+            confirm_tool_calls = live_permissions.confirms(confirm_tool_calls)
             python_analyses = PythonCallAnalyses() if decision.tool_name == "python" else None
-            needs_confirm = needs_tool_confirmation(
-                confirm_tool_calls = bool(confirm_tool_calls),
-                bypass_permissions = bypass_permissions,
-                permission_mode = permission_mode,
-                name = decision.tool_name,
-                arguments = decision.arguments,
-                sandbox_level = sandbox_level,
-                session_id = session_id,
-                thread_id = thread_id,
-                python_analyses = python_analyses,
-            )
+
+            def _asks(
+                _mode,
+                _bypass,
+                _confirm = True,
+                _call = decision,
+                _analyses = python_analyses,
+            ):
+                return needs_tool_confirmation(
+                    confirm_tool_calls = _confirm,
+                    bypass_permissions = _bypass,
+                    permission_mode = _mode,
+                    name = _call.tool_name,
+                    arguments = _call.arguments,
+                    sandbox_level = sandbox_level,
+                    session_id = session_id,
+                    thread_id = thread_id,
+                    python_analyses = _analyses,
+                )
+
+            needs_confirm = _asks(permission_mode, bypass_permissions, confirm_tool_calls)
             # Sending the user's image always asks, whatever the permission mode.
             needs_confirm = needs_confirm or image_share is not None
-            strict_isolation = requires_os_isolation(
-                confirm_tool_calls = bool(confirm_tool_calls),
-                bypass_permissions = bypass_permissions,
-                permission_mode = permission_mode,
+            _isolation = functools.partial(
+                requires_os_isolation,
                 name = decision.tool_name,
                 arguments = decision.arguments,
-                prompted = needs_confirm,
                 sandbox_level = sandbox_level,
                 python_analyses = python_analyses,
+            )
+            strict_isolation = _isolation(
+                confirm_tool_calls = confirm_tool_calls,
+                bypass_permissions = bypass_permissions,
+                permission_mode = permission_mode,
+                prompted = needs_confirm,
             )
             approval_id = new_approval_id() if needs_confirm else ""
             decision_slot = begin_tool_decision(session_id, approval_id) if needs_confirm else None
-            bind_permission_upgrade(decision_slot, live_permissions, eligible = image_share is None)
+            bind_permission_upgrade(
+                decision_slot, live_permissions, eligible = image_share is None, asks = _asks
+            )
             if needs_confirm:
                 note_host_access(approval_id, decision.tool_name, decision.arguments)
             connection = bind_mcp_approval(decision_slot, decision.tool_name)
@@ -1766,8 +1786,16 @@ def run_safetensors_tool_loop(
                 permission_mode, bypass_permissions = live_permissions.apply(
                     permission_mode, bypass_permissions
                 )
+                _let_by = let_by_mode(decision_slot)
                 if bypass_permissions:
                     strict_isolation = False
+                elif _let_by is not None:
+                    strict_isolation = _isolation(
+                        confirm_tool_calls = True,
+                        bypass_permissions = False,
+                        permission_mode = _let_by,
+                        prompted = False,
+                    )
                 if _decision is not None and _decision != "deny":
                     yield decision.tool_approved_event(approval_id)
                     yield {"type": "status", "text": decision.status_text}
@@ -1794,7 +1822,7 @@ def run_safetensors_tool_loop(
 
             eff_timeout = None if tool_call_timeout >= 9999 else tool_call_timeout
             # Worker thread so stdout/heartbeats stream; host paths only for an answered call.
-            _host_access_approved = _decision not in (None, "deny")
+            _host_access_approved = _decision not in (None, "deny") and _let_by is None
             _started_spec, _, _started_read = _started_reads.pop(_call_index, (None, None, None))
             if (
                 _started_spec is None

@@ -253,7 +253,11 @@ def load_mentioned_skills(
                 slot = begin_tool_decision(session_id, approval_id)
                 from state.tool_approvals import bind_permission_upgrade
 
-                bind_permission_upgrade(slot, permission_upgrade)
+                bind_permission_upgrade(
+                    slot,
+                    permission_upgrade,
+                    asks = lambda mode, bypass: not bypass and mode not in ("auto", "off", "plan"),
+                )
                 try:
                     yield {**event, "status": "awaiting_approval", "approval_id": approval_id}
                     verdict = wait_tool_decision(slot, approval_id, cancel_event = cancel_event)

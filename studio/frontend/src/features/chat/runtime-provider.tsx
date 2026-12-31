@@ -146,6 +146,7 @@ import {
   readChatImageDataURL,
 } from "./image-normalize";
 import { chatModelLoaded } from "./lib/chat-model-loaded";
+import { followPermission } from "./lib/running-permission";
 import {
   MAX_OPEN_DOCUMENT_ARCHIVE_BYTES,
   type OpenDocumentAttachmentContent,
@@ -1554,7 +1555,12 @@ function scheduleGenerationRecovery(
     };
     const runtime = useChatRuntimeStore.getState();
     runtime.registerThreadServerCancel(threadId, serverCancel);
-    const unregisterStop = registerRecoveredRunStop(threadId, serverCancel);
+    const stopRecovered = registerRecoveredRunStop(threadId, serverCancel);
+    const stopFollowing = followPermission(runId, () => threadId);
+    const unregisterStop = () => {
+      stopRecovered();
+      stopFollowing();
+    };
     runtime.setThreadRunning(threadId, true, {
       local: true,
       owner: serverCancel,

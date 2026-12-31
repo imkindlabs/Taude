@@ -68051,13 +68051,16 @@ class LlamaCppBackend:
         permission_mode, bypass_permissions = normalize_tool_permissions(
             permission_mode, bypass_permissions
         )
-        if permission_mode == "plan":
-            from utils.folder_lock import plan_only
-            execute_tool = plan_only(execute_tool)
-        from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
+        from state.tool_approvals import (
+            LiveToolPermissions,
+            bind_permission_upgrade,
+            let_by_mode,
+        )
+        from utils.folder_lock import plan_only
 
         if live_permissions is None:
             live_permissions = LiveToolPermissions(session_id, cancel_event)
+        execute_tool = plan_only(execute_tool, lambda: permission_mode == "plan")
         sandbox_level = normalize_sandbox_level(sandbox_level)
         stream_tool_execution = account_tool_stream(stream_tool_execution)
 
@@ -69278,7 +69281,11 @@ class LlamaCppBackend:
                 _text_args_streamed_upto = -1
                 _text_args_id = ""
                 _text_args_name = ""
-                _confirm_gated_iteration = bool(confirm_tool_calls) and not bypass_permissions
+                permission_mode, bypass_permissions = live_permissions.apply(
+                    permission_mode, bypass_permissions
+                )
+                confirm_tool_calls = live_permissions.confirms(confirm_tool_calls)
+                _confirm_gated_iteration = confirm_tool_calls and not bypass_permissions
 
                 # Compact when the prompt eats the reply room, not only when it doesn't fit. Never refuses.
                 if self._effective_context_length and conversation:
@@ -70806,7 +70813,7 @@ class LlamaCppBackend:
                         except Exception:
                             return
                         if needs_tool_confirmation(
-                            confirm_tool_calls = bool(confirm_tool_calls),
+                            confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                             bypass_permissions = _bypass,
                             permission_mode = _mode,
                             name = _spec.tool_name,
@@ -70817,7 +70824,7 @@ class LlamaCppBackend:
                             session_id = session_id,
                             thread_id = thread_id,
                         ) or requires_os_isolation(
-                            confirm_tool_calls = bool(confirm_tool_calls),
+                            confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                             bypass_permissions = _bypass,
                             permission_mode = _mode,
                             name = _spec.tool_name,
@@ -70916,40 +70923,57 @@ class LlamaCppBackend:
                     permission_mode, bypass_permissions = live_permissions.apply(
                         permission_mode, bypass_permissions
                     )
+                    confirm_tool_calls = live_permissions.confirms(confirm_tool_calls)
                     python_analyses = (
                         PythonCallAnalyses() if decision.tool_name == "python" else None
                     )
-                    needs_confirm = needs_tool_confirmation(
-                        confirm_tool_calls = bool(confirm_tool_calls),
-                        bypass_permissions = bypass_permissions,
-                        permission_mode = permission_mode,
+
+                    def _asks(
+                        _mode,
+                        _bypass,
+                        _confirm = True,
+                        _call = decision,
+                        _analyses = python_analyses,
+                    ):
+                        return needs_tool_confirmation(
+                            confirm_tool_calls = _confirm,
+                            bypass_permissions = _bypass,
+                            permission_mode = _mode,
+                            name = _call.tool_name,
+                            arguments = _call.arguments,
+                            is_high_risk = is_high_risk_tool_call,
+                            never_needs = never_needs_approval,
+                            sandbox_level = sandbox_level,
+                            session_id = session_id,
+                            thread_id = thread_id,
+                            python_analyses = _analyses,
+                        )
+
+                    needs_confirm = _asks(permission_mode, bypass_permissions, confirm_tool_calls)
+                    needs_confirm = needs_confirm or image_share is not None
+                    _isolation = functools.partial(
+                        requires_os_isolation,
                         name = decision.tool_name,
                         arguments = decision.arguments,
                         is_high_risk = is_high_risk_tool_call,
-                        never_needs = never_needs_approval,
                         sandbox_level = sandbox_level,
-                        session_id = session_id,
-                        thread_id = thread_id,
                         python_analyses = python_analyses,
                     )
-                    needs_confirm = needs_confirm or image_share is not None
-                    strict_isolation = requires_os_isolation(
-                        confirm_tool_calls = bool(confirm_tool_calls),
+                    strict_isolation = _isolation(
+                        confirm_tool_calls = confirm_tool_calls,
                         bypass_permissions = bypass_permissions,
                         permission_mode = permission_mode,
-                        name = decision.tool_name,
-                        arguments = decision.arguments,
                         prompted = needs_confirm,
-                        is_high_risk = is_high_risk_tool_call,
-                        sandbox_level = sandbox_level,
-                        python_analyses = python_analyses,
                     )
                     approval_id = new_approval_id() if needs_confirm else ""
                     decision_slot = (
                         begin_tool_decision(session_id, approval_id) if needs_confirm else None
                     )
                     bind_permission_upgrade(
-                        decision_slot, live_permissions, eligible = image_share is None
+                        decision_slot,
+                        live_permissions,
+                        eligible = image_share is None,
+                        asks = _asks,
                     )
                     if needs_confirm:
                         note_host_access(approval_id, decision.tool_name, decision.arguments)
@@ -70998,8 +71022,16 @@ class LlamaCppBackend:
                         permission_mode, bypass_permissions = live_permissions.apply(
                             permission_mode, bypass_permissions
                         )
+                        _let_by = let_by_mode(decision_slot)
                         if bypass_permissions:
                             strict_isolation = False
+                        elif _let_by is not None:
+                            strict_isolation = _isolation(
+                                confirm_tool_calls = True,
+                                bypass_permissions = False,
+                                permission_mode = _let_by,
+                                prompted = False,
+                            )
                         if _decision is not None and _decision != "deny":
                             # tool_approved first: the route forwards it before retaking the model slot.
                             yield decision.tool_approved_event(approval_id)
@@ -71380,7 +71412,7 @@ class LlamaCppBackend:
                     _last_result_budget: list = ["<not passed>"]
 
                     # Only a call the user answered: the executor lets it reach the host paths it names.
-                    _host_access_approved = _decision not in (None, "deny")
+                    _host_access_approved = _decision not in (None, "deny") and _let_by is None
                     _started_spec, _, _started_read = _started_reads.pop(
                         _call_index, (None, None, None)
                     )

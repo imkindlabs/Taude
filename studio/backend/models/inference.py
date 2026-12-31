@@ -4232,6 +4232,13 @@ class ToolConfirmRequest(BaseModel):
         return self
 
 
+class ToolPermissionRequest(BaseModel):
+    """Another permission for an answer that is running, named by the cancel_id it was asked with."""
+
+    cancel_id: str = Field(min_length = 1, max_length = 64)
+    permission_mode: Literal["ask", "auto", "off", "plan", "full"]
+
+
 class BrowserActionResultRequest(BaseModel):
     """What the chat tab's browser did for one ``browser_action`` (``state.browser_actions``)."""
 

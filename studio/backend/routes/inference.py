@@ -4032,6 +4032,7 @@ from models.inference import (
     ChatCompletion,
     ToolApprovalStatusRequest,
     ToolConfirmRequest,
+    ToolPermissionRequest,
     BrowserActionResultRequest,
     ChatMessage,
     ChunkChoice,
@@ -4256,6 +4257,7 @@ def _request_used_api_key(request: Any) -> bool:
 
 from state.tool_approvals import (
     resolve_tool_decision,
+    switch_tool_permission,
     tool_decision_grants_host_access,
     tool_decision_is_pending,
 )
@@ -26451,6 +26453,24 @@ async def confirm_tool_call(
         raise HTTPException(status_code = 404, detail = "No pending tool call confirmation")
     # An older backend ignores the new request field; clients require this acknowledgement.
     return {"resolved": True, **({"full_access_granted": True} if full_access else {})}
+
+
+@studio_router.post("/tool-permission")
+async def change_tool_permission(
+    request: ToolPermissionRequest, current_subject: str = Depends(get_current_subject)
+):
+    """The permission picked while an answer runs counts at once, not only from the next message."""
+    return {
+        "changed": await asyncio.to_thread(
+            change_running_permission, request.cancel_id, request.permission_mode
+        )
+    }
+
+
+def change_running_permission(cancel_id: str, permission_mode: str) -> int:
+    with _CANCEL_LOCK:
+        events = frozenset(_CANCEL_REGISTRY.get(_account_cancel_key(cancel_id), ()))
+    return switch_tool_permission(events, permission_mode)
 
 
 @studio_router.post("/browser-action-result")

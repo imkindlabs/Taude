@@ -181,12 +181,14 @@ def test_full_access_request_requires_allow_and_the_exact_session():
             ToolConfirmRequest(permission_mode = "full", **patch)
 
 
-def _run_two_calls(loop, monkeypatch, execute, answer):
+def _run_two_calls(loop, monkeypatch, execute, answer, *, mode = "ask", cancel = None):
     from core.inference import llama_cpp, safetensors_agentic, studio_tool_loop
     from test_api_key_tool_confirm import _tool_call_markup
 
     session = "chat-a"
     tool = {"type": "function", "function": {"name": "python"}}
+    cancel = cancel or threading.Event()
+    asking = mode in ("ask", "auto")
     if loop == "safetensors":
         monkeypatch.setattr(safetensors_agentic, "wait_tool_decision", answer)
         turns = iter([_tool_call_markup("print(1)"), _tool_call_markup("print(2)"), "done"])
@@ -201,9 +203,10 @@ def _run_two_calls(loop, monkeypatch, execute, answer):
                 tools = [tool],
                 execute_tool = execute,
                 session_id = session,
-                confirm_tool_calls = True,
-                permission_mode = "ask",
+                confirm_tool_calls = asking,
+                permission_mode = mode,
                 max_tool_iterations = 3,
+                cancel_event = cancel,
             )
         )
         return
@@ -232,9 +235,10 @@ def _run_two_calls(loop, monkeypatch, execute, answer):
             [{"role": "user", "content": "hi"}],
             [tool],
             max_tool_iterations = 3,
-            confirm_tool_calls = True,
-            permission_mode = "ask",
+            confirm_tool_calls = asking,
+            permission_mode = mode,
             session_id = session,
+            cancel_event = cancel,
         )
         return
     from test_studio_tool_loop import FakeTransport, _sse, _DONE
@@ -262,12 +266,12 @@ def _run_two_calls(loop, monkeypatch, execute, answer):
                 tools = [tool],
                 max_calls = 3,
                 timeout = 300,
-                permission_mode = "ask",
-                confirm_calls = True,
+                permission_mode = mode,
+                confirm_calls = asking,
                 bypass_permissions = False,
                 rag_scope = None,
             ),
-            cancel_event = threading.Event(),
+            cancel_event = cancel,
         ):
             pass
 

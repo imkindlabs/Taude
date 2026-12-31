@@ -393,6 +393,7 @@ def test_levels(linked, level, method, path, allowed):
         ("PATCH", "/api/chat/threads/t1"),
         ("PUT", "/api/chat/settings"),
         ("POST", "/api/inference/tool-confirm"),
+        ("POST", "/api/inference/tool-permission"),
         ("POST", "/api/inference/chat-runs"),
         ("POST", "/v1/chat/completions"),
         ("GET", "/api/linked-devices"),

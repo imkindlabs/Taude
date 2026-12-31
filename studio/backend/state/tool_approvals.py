@@ -9,7 +9,8 @@ import os
 import secrets
 import sqlite3
 import threading
-from typing import Optional
+import weakref
+from typing import Callable, Optional
 
 from state import run_subscribers
 
@@ -100,8 +101,12 @@ _lock = threading.Lock()
 _pending: dict[str, dict] = {}
 
 
+# Tool loops that run right now; one leaves with its loop.
+_live: "weakref.WeakSet[LiveToolPermissions]" = weakref.WeakSet()
+
+
 class LiveToolPermissions:
-    """One live tool loop's upgrade, never a process/session-wide permission grant."""
+    """What one live tool loop was switched to since it began, never a process/session-wide permission grant."""
 
     def __init__(
         self,
@@ -114,12 +119,18 @@ class LiveToolPermissions:
         self.account = current_account()
         self.account_id = self.account.account_id
         self.cancel_event = cancel_event
-        self._full = threading.Event()
+        self.mode: Optional[str] = None
+        with _lock:
+            _live.add(self)
 
     def apply(self, permission_mode, bypass_permissions):
-        if self._full.is_set():
-            return "full", True
+        if self.mode is not None:
+            return self.mode, self.mode == "full"
         return permission_mode, bypass_permissions
+
+    def confirms(self, confirm_tool_calls) -> bool:
+        """Whoever switched can also answer, so a loop that began without asking may ask from then on."""
+        return bool(confirm_tool_calls) or self.mode is not None
 
 
 def bind_permission_upgrade(
@@ -127,13 +138,56 @@ def bind_permission_upgrade(
     permissions,
     *,
     eligible = True,
+    asks: Optional[Callable[[str, bool], bool]] = None,
 ):
-    """Bind before yielding the approval card; image disclosure alone never grants full access."""
+    """Bind before yielding the approval card; image disclosure alone never grants full access.
+
+    ``asks(permission_mode, bypass_permissions)``: whether this call would still ask after a switch.
+    """
     if not isinstance(slot, dict) or not eligible or permissions is None:
         return
     with _lock:
         if slot.get("session") == permissions.session_id and permissions.session_id:
             slot["permission_upgrade"] = permissions
+            slot["asks"] = asks
+
+
+def switch_tool_permission(cancel_events, permission_mode: str) -> int:
+    """The user picked ``permission_mode`` while these runs work: it counts from their next call on, and a
+    call that waits for an answer goes ahead if it would no longer ask. Returns how many loops follow."""
+    from state.tool_policy import normalize_tool_permissions, require_tool_access
+    from utils.account_context import current_account_id, run_as
+
+    mode, bypass = normalize_tool_permissions(permission_mode, False)
+    with _lock:
+        loops = [
+            loop
+            for loop in _live
+            if loop.cancel_event in cancel_events
+            and loop.account_id == current_account_id()
+            and not loop.cancel_event.is_set()
+        ]
+    if bypass:
+        for loop in loops:
+            run_as(loop.account, require_tool_access, "full")
+    with _lock:
+        for loop in loops:
+            loop.mode = mode
+        waiting = [slot for slot in _pending.values() if slot.get("permission_upgrade") in loops]
+    for slot in waiting:
+        if slot["asks"] is None or run_as(slot["permission_upgrade"].account, slot["asks"], mode, bypass):
+            continue
+        with _lock:
+            if not slot["event"].is_set() and slot["reason"] is None:
+                slot["decision"] = "allow"
+                slot["let_by"] = mode
+                slot["event"].set()
+    return len(loops)
+
+
+def let_by_mode(slot) -> Optional[str]:
+    """The permission that let a waiting call run. Nobody approved the call itself, so it gets no more than that."""
+    return slot.get("let_by") if isinstance(slot, dict) else None
 
 
 def new_approval_id() -> str:
@@ -411,7 +465,7 @@ def resolve_tool_decision(
             require_tool_access("full")
             # The tool worker keeps the run's API/UI identity: never acknowledge a grant it would refuse.
             run_as(permissions.account, require_tool_access, "full")
-            permissions._full.set()
+            permissions.mode = "full"
         slot["decision"] = decision
         slot["event"].set()
     return True

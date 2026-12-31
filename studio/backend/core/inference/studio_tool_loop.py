@@ -1605,7 +1605,7 @@ async def _stream_with_studio_tools(
     permission_mode, bypass_permissions = normalize_tool_permissions(
         policy.permission_mode, policy.bypass_permissions
     )
-    from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade
+    from state.tool_approvals import LiveToolPermissions, bind_permission_upgrade, let_by_mode
     from utils.folder_lock import plan_only
 
     live_permissions = LiveToolPermissions(session_id, cancel_event)
@@ -2207,38 +2207,55 @@ async def _stream_with_studio_tools(
             permission_mode, bypass_permissions = live_permissions.apply(
                 permission_mode, bypass_permissions
             )
+            confirm_tool_calls = live_permissions.confirms(confirm_tool_calls)
             python_analyses = PythonCallAnalyses() if name == "python" else None
-            needs_confirmation = needs_tool_confirmation(
-                confirm_tool_calls = confirm_tool_calls,
-                bypass_permissions = bypass_permissions,
-                permission_mode = permission_mode,
+
+            def _asks(
+                mode,
+                bypass,
+                confirm = True,
                 name = name,
                 arguments = arguments,
-                is_high_risk = is_high_risk_tool_call,
-                never_needs = never_needs_approval,
-                sandbox_level = sandbox_level,
-                session_id = session_id,
-                thread_id = thread_id,
                 python_analyses = python_analyses,
-            )
+            ):
+                return needs_tool_confirmation(
+                    confirm_tool_calls = confirm,
+                    bypass_permissions = bypass,
+                    permission_mode = mode,
+                    name = name,
+                    arguments = arguments,
+                    is_high_risk = is_high_risk_tool_call,
+                    never_needs = never_needs_approval,
+                    sandbox_level = sandbox_level,
+                    session_id = session_id,
+                    thread_id = thread_id,
+                    python_analyses = python_analyses,
+                )
+
+            needs_confirmation = _asks(permission_mode, bypass_permissions, confirm_tool_calls)
             # Sending the user's image always asks, whatever the permission mode.
             needs_confirmation = needs_confirmation or image_share is not None
-            strict_isolation = requires_os_isolation(
-                confirm_tool_calls = confirm_tool_calls,
-                bypass_permissions = bypass_permissions,
-                permission_mode = permission_mode,
+            isolation = partial(
+                requires_os_isolation,
                 name = name,
                 arguments = arguments,
-                prompted = needs_confirmation,
                 is_high_risk = is_high_risk_tool_call,
                 sandbox_level = sandbox_level,
                 python_analyses = python_analyses,
+            )
+            strict_isolation = isolation(
+                confirm_tool_calls = confirm_tool_calls,
+                bypass_permissions = bypass_permissions,
+                permission_mode = permission_mode,
+                prompted = needs_confirmation,
             )
             approval_id = new_approval_id() if needs_confirmation else ""
             decision_slot = (
                 begin_tool_decision(session_id, approval_id) if needs_confirmation else None
             )
-            bind_permission_upgrade(decision_slot, live_permissions, eligible = image_share is None)
+            bind_permission_upgrade(
+                decision_slot, live_permissions, eligible = image_share is None, asks = _asks
+            )
             if needs_confirmation:
                 note_host_access(approval_id, name, arguments)
 
@@ -2286,8 +2303,16 @@ async def _stream_with_studio_tools(
                 permission_mode, bypass_permissions = live_permissions.apply(
                     permission_mode, bypass_permissions
                 )
+                let_by = let_by_mode(decision_slot)
                 if bypass_permissions:
                     strict_isolation = False
+                elif let_by is not None:
+                    strict_isolation = isolation(
+                        confirm_tool_calls = True,
+                        bypass_permissions = False,
+                        permission_mode = let_by,
+                        prompted = False,
+                    )
                 if verdict == "deny":
                     # Read decision_slot before it is dropped: it tells a user's refusal from an unanswered approval.
                     denied_reason = decision_reason(decision_slot)
@@ -2318,7 +2343,7 @@ async def _stream_with_studio_tools(
                 continue
 
             # Only a call the user answered: the executor lets it reach the host paths it names.
-            host_access_approved = verdict not in (None, "deny")
+            host_access_approved = verdict not in (None, "deny") and let_by is None
 
             def _invoke(
                 output_callback: Any,
@@ -2447,7 +2472,7 @@ async def _stream_with_studio_tools(
                         permission_mode, bypass_permissions
                     )
                     if needs_tool_confirmation(
-                        confirm_tool_calls = confirm_tool_calls,
+                        confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                         bypass_permissions = follower_bypass,
                         permission_mode = follower_mode,
                         name = spec.tool_name,
@@ -2458,7 +2483,7 @@ async def _stream_with_studio_tools(
                         session_id = session_id,
                         thread_id = thread_id,
                     ) or requires_os_isolation(
-                        confirm_tool_calls = confirm_tool_calls,
+                        confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                         bypass_permissions = follower_bypass,
                         permission_mode = follower_mode,
                         name = spec.tool_name,

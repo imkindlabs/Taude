@@ -1063,6 +1063,12 @@ def _change_kept(thread_id: str, body: ThreadChange, level: str) -> dict:
     settings = turns.chosen_settings(body)
     if patch or settings:
         turns.keep_settings(thread_id, settings, patch)
+    if body.mode is not None:
+        from routes.inference import change_running_permission
+        from storage import chat_generation_runs_db as runs
+
+        for run in runs.list_active(thread_id):
+            change_running_permission(run["id"], body.mode)
     if body.pinned is not None:
         _pin(thread_id, body.pinned)
     changed = _thread(thread_id)

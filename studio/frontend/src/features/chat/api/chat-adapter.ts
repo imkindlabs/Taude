@@ -25,6 +25,7 @@ import { readGenerationProgress } from "../lib/generation-progress";
 import { connectionModelLabel } from "../claude-agent";
 import { externalModelLabel } from "../lib/external-model-label";
 import { minPSamplingPayload } from "../lib/min-p-policy";
+import { followPermission } from "../lib/running-permission";
 import {
   createMinPRecoveryGuard,
   invalidateMinPRecoveries,
@@ -246,7 +247,6 @@ import {
   supportsProviderPromptCaching,
   toExternalBackendProviderType,
   isGeminiApiProviderType,
-  REMOTE_UNSLOTH_PROVIDER_TYPE,
 } from "../external-providers";
 
 import {
@@ -7388,6 +7388,7 @@ export function createOpenAIStreamAdapter(
 
       // Reaches non-visible threads; for external providers the abort is the stop (no cancel_id).
       runtime.registerThreadServerCancel(threadKey, serverCancel);
+      const stopFollowing = options.pairId ? null : followPermission(cancelId, () => liveThreadKey(serverCancel));
       const recoveryState = useChatRuntimeStore.getState();
       const minPRecoveryGuard =
         externalProvider?.providerType === "vllm" &&
@@ -7622,9 +7623,8 @@ export function createOpenAIStreamAdapter(
               ...(providerSupportsPreserveThinking(externalProvider?.providerType)
                 ? { preserve_thinking: runtime.preserveThinking }
                 : {}),
-              ...(externalProvider?.providerType === REMOTE_UNSLOTH_PROVIDER_TYPE
-                ? { cancel_id: cancelId }
-                : {}),
+              // Not sent on: the name by which the server finds this answer while it runs.
+              cancel_id: cancelId,
               stream: true,
               stream_options: { include_usage: true },
               video_base64: findLatestUserVideoBase64(currentTurnMessages),
@@ -10212,6 +10212,7 @@ export function createOpenAIStreamAdapter(
         for (const review of googleReviews.values()) review.abort();
         if (!keepMinPRecovery) minPRecoveryGuard?.dispose();
         // Release both ids unconditionally; a run left claimed after its stream died is never recovered.
+        stopFollowing?.();
         releaseLiveGenerationRun(cancelId);
         if (generationRunId) releaseLiveGenerationRun(generationRunId);
         // Otherwise the thread reads as durable until a history load, capping the next legacy stream.

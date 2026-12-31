@@ -49,12 +49,14 @@ def _only_reads(arguments, session_id) -> bool:
         return False
 
 
-def plan_only(execute_tool):
-    """``execute_tool`` for Plan only: a call that could change anything is refused, not asked about."""
+def plan_only(execute_tool, is_on = lambda: True):
+    """``execute_tool`` for Plan only: while ``is_on``, a call that could change anything is refused, not asked about."""
     from functools import wraps
 
     @wraps(execute_tool)
     def guarded(name, arguments, *args, **kwargs):
+        if not is_on():
+            return execute_tool(name, arguments, *args, **kwargs)
         from core.inference.tools import is_high_risk_tool_call, is_potentially_unsafe_tool_call
         # Reading a web page changes nothing here, so it keeps the everyday check, not the read-only one.
         check = is_high_risk_tool_call if name == "web_search" else is_potentially_unsafe_tool_call
