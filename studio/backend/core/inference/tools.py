@@ -13784,6 +13784,31 @@ def _edit_file_parent(
     return file_history.open_dir_below(root, parts[:-1], create_dirs), parts[-1]
 
 
+# Formats no plain text can be, and the package that makes them. Small models write text under such a
+# name all the same, and the person gets a file that nothing opens.
+_NOT_PLAIN_TEXT = {
+    ".docx": "python-docx (import docx)",
+    ".xlsx": "openpyxl",
+    ".pptx": "python-pptx (import pptx)",
+    ".pdf": "reportlab",
+    **dict.fromkeys((".png", ".jpg", ".jpeg", ".gif", ".webp"), "matplotlib or Pillow"),
+}
+
+
+def _edit_file_wrong_format(name: str, text: str) -> str:
+    """Why this text can't become this kind of file, or an empty string."""
+    kind = os.path.splitext(name)[1].lower()
+    package = _NOT_PLAIN_TEXT.get(kind)
+    # A PDF can be written out by hand.
+    if package is None or not text or text.startswith("%PDF-"):
+        return ""
+    return (
+        f"Error: '{name}' was not created. A {kind} file is not plain text, so text saved under that "
+        f"name does not open. Make it with the python tool and {package}, with the same file name. "
+        "Without a python tool, create a .md or .html file instead."
+    )
+
+
 def _edit_file_create(
     target: str,
     new: str,
@@ -14068,6 +14093,9 @@ def _edit_file_apply(
                 f"combined with the other {len(edits) - 1} edit(s). Create the file "
                 "in one call, then edit it in the next."
             )
+        error = _edit_file_wrong_format(name, edits[0][1])
+        if error:
+            return error
         result = _edit_file_create(
             target,
             edits[0][1],
@@ -26629,6 +26657,26 @@ def _snapshot_differs(before: tuple, after: tuple) -> bool:
     return before[2] is not None and after[2] is not None and before[2] != after[2]
 
 
+def _files_nothing_opens(workdir: str, names: "list[str]") -> str:
+    """A line for the model about each file whose content can't be what its name says."""
+    lines = ""
+    for name in names:
+        kind = os.path.splitext(name)[1].lower()
+        if kind not in _NOT_PLAIN_TEXT:
+            continue
+        try:
+            with open(os.path.join(workdir, name), "rb") as fh:
+                head = fh.read(16)
+        except OSError:
+            continue
+        if head and not head.startswith((*_BINARY_MAGIC, b"RIFF")):
+            lines += (
+                f"\nNote: '{name}' is not a real {kind} file and will not open. "
+                f"Make it again with {_NOT_PLAIN_TEXT[kind]}."
+            )
+    return lines
+
+
 def _created_file_sentinels(
     workdir: str | None,
     before: "dict[str, tuple]",
@@ -26677,7 +26725,8 @@ def _created_file_sentinels(
         entries.append({"name": name, "size": size})
 
     # __IMAGES__ stays last: older clients slice from it to the end.
-    out = f"\n__FILES__:{_json.dumps(entries)}"
+    out = _files_nothing_opens(workdir, changed[:_MAX_REPORTED_FILES])
+    out += f"\n__FILES__:{_json.dumps(entries)}"
     if images:
         out += f"\n__IMAGES__:{_json.dumps(images)}"
     return out

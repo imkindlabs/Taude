@@ -1042,3 +1042,38 @@ class TestReplayedReceipt:
         assert result.startswith("Error:")
         assert "'code'" in result
         assert "nothing ran" in result
+
+
+class TestFormatsThatAreNotText:
+    """Plain text under a Word name is a file that nothing opens, so the model is told how to make a real one."""
+
+    @pytest.mark.parametrize(
+        ("name", "package"),
+        [("letter.docx", "python-docx"), ("costs.XLSX", "openpyxl"), ("talk.pptx", "python-pptx"),
+         ("invoice.pdf", "reportlab"), ("chart.png", "matplotlib")],
+    )
+    def test_text_is_refused_and_the_right_package_named(self, workdir, name, package):
+        result = _edit(path = name, old_string = "", new_string = "Dear landlord,\n")
+        assert result.startswith(f"Error: '{name}' was not created.")
+        assert package in result
+        assert not (workdir / name).exists()
+
+    @pytest.mark.parametrize("name", ["letter.md", "costs.csv", "page.html", "logo.svg", "notes"])
+    def test_text_formats_are_still_written(self, workdir, name):
+        assert _edit(path = name, old_string = "", new_string = "a,b\n").startswith("Created ")
+
+    def test_a_pdf_written_out_by_hand_and_an_empty_file_pass(self, workdir):
+        assert _edit(path = "raw.pdf", old_string = "", new_string = "%PDF-1.4\n").startswith("Created ")
+        assert _edit(path = "empty.docx", old_string = "", new_string = "").startswith("Created ")
+
+    def test_a_program_that_did_it_is_told(self, tmp_path):
+        import zipfile
+
+        (tmp_path / "fake.docx").write_text("Dear landlord,\n")
+        with zipfile.ZipFile(tmp_path / "real.docx", "w") as made:
+            made.writestr("word/document.xml", "<w/>")
+        (tmp_path / "notes.txt").write_text("hello\n")
+        result = tools._created_file_sentinels(str(tmp_path), {})
+        note, listed = result.split("\n__FILES__:")
+        assert note == "\nNote: 'fake.docx' is not a real .docx file and will not open. Make it again with python-docx (import docx)."
+        assert {entry["name"] for entry in json.loads(listed)} == {"fake.docx", "real.docx", "notes.txt"}
