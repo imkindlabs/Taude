@@ -189,7 +189,7 @@
 	}
 	/* The welcome has no pages to go to yet: only the window's own buttons stay. */
 	:root[data-welcome-open] [data-slot="window-titlebar"] {
-		background: var(--background);
+		--sidebar: var(--background);
 	}
 	:root[data-welcome-open] [data-slot="window-titlebar"] > [data-wallpaper-chrome-controls]:first-child > :not([data-window-chrome]) {
 		visibility: hidden;
