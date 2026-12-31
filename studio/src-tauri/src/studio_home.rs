@@ -174,10 +174,17 @@ pub(crate) fn validate_picked_folder(picked: &Path) -> Result<(), String> {
 /// A root that already holds files must be an Unsloth install: uninstall.ps1 removes an owned
 /// root whole, so installing into someone else's folder would take their files with it.
 pub(crate) fn validate_root(root: &Path) -> Result<(), String> {
-    let Ok(mut entries) = fs::read_dir(root) else {
+    let Ok(entries) = fs::read_dir(root) else {
         return Ok(());
     };
-    if entries.next().is_none()
+    // The window writes its own log there from its first start on, before anything is installed.
+    let own_log = |name: &str| name == "logs" || name == "tauri.log" || name == "tauri.log.1";
+    let mut others = entries.filter(|entry| {
+        !entry
+            .as_ref()
+            .is_ok_and(|entry| own_log(&entry.file_name().to_string_lossy()))
+    });
+    if others.next().is_none()
         || root.join(".unsloth-studio-owned").is_file()
         || root.join("share").join("studio.conf").is_file()
         || root.join("unsloth_studio").join(".unsloth-studio-owned").is_file()
@@ -466,6 +473,9 @@ mod tests {
         let root = home.join("Taude").join("studio");
         assert!(validate_root(&root).is_ok());
         fs::create_dir_all(&root).unwrap();
+        assert!(validate_root(&root).is_ok());
+        fs::write(root.join("tauri.log"), b"started").unwrap();
+        fs::create_dir(root.join("logs")).unwrap();
         assert!(validate_root(&root).is_ok());
         fs::write(root.join("notes.txt"), b"mine").unwrap();
         assert!(validate_root(&root).is_err());
