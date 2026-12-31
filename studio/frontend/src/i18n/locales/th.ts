@@ -8148,8 +8148,6 @@ export const th = {
       sendFirst: "{send} เพื่อส่งตอนนี้, {opposite} เพื่อเข้าคิว",
     },
     effort: {
-      fixed: "คงที่",
-      alwaysSame: "โมเดลนี้คิดเท่าเดิมเสมอ",
       whatItDoes: "ระดับความพยายามทำอะไร",
       help: "ระดับที่สูงขึ้นทำให้โมเดลคิดนานขึ้นก่อนตอบ ช่วยได้กับคำถามยากและโค้ด แต่ใช้เวลามากขึ้น",
       faster: "เร็วขึ้น",
@@ -9815,7 +9813,15 @@ export const th = {
       untracked: "ไม่ได้ติดตาม",
       conflicted: "มีข้อขัดแย้ง",
     },
+    reasoning: {
+      thinking: "กำลังคิด",
+      thought: "คิดเป็นเวลา {time}",
+      worked: "ทำงานเป็นเวลา {time}",
+      step: "1 ขั้นตอน",
+      steps: "{count} ขั้นตอน",
+    },
     activity: {
+      wants: { run: "รัน {subject} ไหม", edit: "แก้ไข {subject} ไหม", create: "สร้าง {subject} ไหม" },
       starting: {
         ask: "กำลังเขียนคำถาม…",
         search: "กำลังค้นหาเว็บ…",

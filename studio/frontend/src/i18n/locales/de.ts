@@ -8114,8 +8114,6 @@ export const de = {
       sendFirst: "{send} zum sofortigen Senden, {opposite} zum Einreihen",
     },
     effort: {
-      fixed: "Fest",
-      alwaysSame: "Dieses Modell denkt immer gleich viel nach",
       whatItDoes: "Was der Aufwand bewirkt",
       help: "Mit mehr Aufwand denkt das Modell länger nach, bevor es antwortet. Das hilft bei schweren Fragen und Code und dauert länger.",
       faster: "Schneller",
@@ -9812,7 +9810,15 @@ export const de = {
       untracked: "Nicht versioniert",
       conflicted: "Konflikt",
     },
+    reasoning: {
+      thinking: "Denkt nach",
+      thought: "{time} nachgedacht",
+      worked: "{time} gearbeitet",
+      step: "1 Schritt",
+      steps: "{count} Schritte",
+    },
     activity: {
+      wants: { run: "{subject} ausführen?", edit: "{subject} bearbeiten?", create: "{subject} erstellen?" },
       starting: {
         ask: "Schreibe eine Frage…",
         search: "Suche im Web…",

@@ -8271,8 +8271,6 @@ export const sv = {
       sendFirst: "{send} för att skicka nu, {opposite} för att köa",
     },
     effort: {
-      fixed: "Fast",
-      alwaysSame: "Den här modellen tänker alltid lika mycket",
       whatItDoes: "Vad ansträngning gör",
       help: "Med mer ansträngning tänker modellen längre innan den svarar. Det hjälper vid svåra frågor och kod, och tar mer tid.",
       faster: "Snabbare",
@@ -9956,7 +9954,15 @@ export const sv = {
       untracked: "Ospårad",
       conflicted: "I konflikt",
     },
+    reasoning: {
+      thinking: "Tänker",
+      thought: "Tänkte i {time}",
+      worked: "Arbetade i {time}",
+      step: "1 steg",
+      steps: "{count} steg",
+    },
     activity: {
+      wants: { run: "Köra {subject}?", edit: "Redigera {subject}?", create: "Skapa {subject}?" },
       starting: {
         ask: "Skriver en fråga…",
         search: "Söker på webben…",

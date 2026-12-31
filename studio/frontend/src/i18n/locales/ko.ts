@@ -8003,8 +8003,6 @@ export const ko = {
       sendFirst: "{send}: 지금 보내기, {opposite}: 대기열에 추가",
     },
     effort: {
-      fixed: "고정",
-      alwaysSame: "이 모델은 항상 같은 만큼 생각합니다",
       whatItDoes: "추론 강도의 역할",
       help: "강도를 높이면 모델이 답하기 전에 더 오래 생각합니다. 어려운 질문과 코드에 도움이 되지만 시간이 더 걸립니다.",
       faster: "빠르게",
@@ -9652,7 +9650,15 @@ export const ko = {
       untracked: "추적되지 않음",
       conflicted: "충돌",
     },
+    reasoning: {
+      thinking: "생각 중",
+      thought: "{time} 동안 생각함",
+      worked: "{time} 동안 작업함",
+      step: "1단계",
+      steps: "{count}단계",
+    },
     activity: {
+      wants: { run: "{subject} 실행을 허용할까요?", edit: "{subject} 편집을 허용할까요?", create: "{subject} 생성을 허용할까요?" },
       starting: {
         ask: "질문 작성 중…",
         search: "웹 검색 중…",

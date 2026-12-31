@@ -42,20 +42,20 @@ export function EffortButton(): ReactElement | null {
   // A model that only switches thinking on and off gets two stops; one that can't change gets none.
   const switchOnly = reasoning.supportsReasoning && !reasoning.isEffort && !reasoning.lockedOn;
   const levels = reasoning.isEffort ? reasoning.levels : switchOnly ? [{ value: "off", label: t("settings.general.notifications.frequency.off") }, { value: "on", label: t("settings.mcp.status.on") }] : [];
-  const fixed = levels.length < 2;
+  // Nothing to choose, nothing to show.
+  if (levels.length < 2) return null;
   const value = reasoning.isEffort ? reasoning.value : reasoning.enabled ? "on" : "off";
   const at = Math.max(0, levels.findIndex((level) => level.value === value));
-  const label = fixed ? t("chatComposer.effort.fixed") : (levels[at]?.label ?? value);
-  const top = !fixed && at === levels.length - 1;
+  const label = levels[at]?.label ?? value;
+  const top = at === levels.length - 1;
 
   return (
-    <Popover open={open && !fixed} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild={true}>
         <button
           type="button"
           data-effort-button=""
-          disabled={fixed}
-          title={t(fixed ? "chatComposer.effort.alwaysSame" : "composerModelPicker.foot.effort")}
+          title={t("composerModelPicker.foot.effort")}
           className={cn(
             "inline-flex h-[calc(24px*var(--ui-space-scale,1))] shrink-0 cursor-pointer items-center rounded-[7px] px-2 text-ui-13 transition-colors hover:bg-wash-8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent",
             open && "bg-wash-8 text-foreground",

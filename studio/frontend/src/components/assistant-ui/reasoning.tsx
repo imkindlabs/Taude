@@ -45,7 +45,6 @@ import {
   countFoldedToolParts,
   endsFoldedSpan,
   foldEnd,
-  foldedToolSummary,
   foldedTurnDuration,
   isBlankTextPart,
   isFoldedReasoningGroup,
@@ -58,6 +57,8 @@ import { useCollapseScrollLock } from "@/hooks/use-collapse-scroll-lock";
 import { formatWorkedFor } from "@/lib/format-worked-for";
 import { inputPointerHeld } from "@/lib/input-pointer-state";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
+import "@/i18n/en/surfaces";
 import {
   type ReasoningGroupComponent,
   type ReasoningMessagePartComponent,
@@ -194,7 +195,10 @@ function ReasoningTrigger({
   duration?: number;
   foldedToolCount?: number;
 }) {
-  const foldedSummary = foldedToolSummary(foldedToolCount);
+  const t = useT();
+  const time = formatWorkedFor(Math.max(1, duration ?? 0));
+  const done = foldedToolCount > 0 ? t("chatExtras.reasoning.worked", { time }) : t("chatExtras.reasoning.thought", { time });
+  const steps = foldedToolCount === 1 ? t("chatExtras.reasoning.step") : t("chatExtras.reasoning.steps", { count: foldedToolCount });
   const Trigger = GRID_COLLAPSE_REASONING_ENABLED
     ? UnmeasuredCollapsibleTrigger
     : CollapsibleTrigger;
@@ -214,25 +218,21 @@ function ReasoningTrigger({
         data-slot="reasoning-trigger-label"
         className="aui-reasoning-trigger-label-wrapper relative inline-block whitespace-nowrap leading-none"
       >
-        {active ? (
-          <span>Thinking</span>
-        ) : (
-          <span>Worked for {formatWorkedFor(duration ?? 0)}</span>
-        )}
+        <span>{active ? t("chatExtras.reasoning.thinking") : done}</span>
         {active && (
           <span
             aria-hidden={true}
             data-slot="reasoning-trigger-shimmer"
             className="aui-reasoning-trigger-shimmer shimmer pointer-events-none absolute inset-0 motion-reduce:animate-none"
           >
-            Thinking
+            {t("chatExtras.reasoning.thinking")}
           </span>
         )}
       </span>
-      {foldedSummary ? (
+      {foldedToolCount > 0 ? (
         <span className="whitespace-nowrap leading-none">
           {"\u00b7 "}
-          {foldedSummary}
+          {steps}
         </span>
       ) : null}
       <HugeiconsIcon

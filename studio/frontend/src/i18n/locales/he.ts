@@ -8117,8 +8117,6 @@ export const he = {
       sendFirst: "{send} לשליחה עכשיו, {opposite} להוספה לתור",
     },
     effort: {
-      fixed: "קבוע",
-      alwaysSame: "המודל הזה תמיד חושב באותה מידה",
       whatItDoes: "מה המאמץ עושה",
       help: "עם יותר מאמץ המודל חושב זמן רב יותר לפני שהוא עונה. זה עוזר בשאלות קשות ובקוד, ולוקח יותר זמן.",
       faster: "מהיר יותר",
@@ -9781,7 +9779,15 @@ export const he = {
       untracked: "לא במעקב",
       conflicted: "בהתנגשות",
     },
+    reasoning: {
+      thinking: "חושב",
+      thought: "חשב במשך {time}",
+      worked: "עבד במשך {time}",
+      step: "שלב אחד",
+      steps: "{count} שלבים",
+    },
     activity: {
+      wants: { run: "להריץ את {subject}?", edit: "לערוך את {subject}?", create: "ליצור את {subject}?" },
       starting: {
         ask: "כותב שאלה…",
         search: "מחפש באינטרנט…",

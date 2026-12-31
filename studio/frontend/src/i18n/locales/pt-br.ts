@@ -8066,8 +8066,6 @@ export const ptBR = {
       sendFirst: "{send} para enviar agora, {opposite} para pôr na fila",
     },
     effort: {
-      fixed: "Fixo",
-      alwaysSame: "Este modelo sempre pensa a mesma quantidade",
       whatItDoes: "O que o esforço faz",
       help: "Com mais esforço, o modelo pensa por mais tempo antes de responder. Isso ajuda em perguntas difíceis e código, e leva mais tempo.",
       faster: "Mais rápido",
@@ -9751,7 +9749,15 @@ export const ptBR = {
       untracked: "Não rastreado",
       conflicted: "Em conflito",
     },
+    reasoning: {
+      thinking: "Pensando",
+      thought: "Pensou por {time}",
+      worked: "Trabalhou por {time}",
+      step: "1 etapa",
+      steps: "{count} etapas",
+    },
     activity: {
+      wants: { run: "Executar {subject}?", edit: "Editar {subject}?", create: "Criar {subject}?" },
       starting: {
         ask: "Escrevendo uma pergunta…",
         search: "Pesquisando na web…",

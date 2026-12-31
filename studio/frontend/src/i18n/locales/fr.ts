@@ -8126,8 +8126,6 @@ export const fr = {
       sendFirst: "{send} pour envoyer tout de suite, {opposite} pour mettre en attente",
     },
     effort: {
-      fixed: "Fixe",
-      alwaysSame: "Ce modèle réfléchit toujours autant",
       whatItDoes: "À quoi sert l'effort",
       help: "Avec plus d'effort, le modèle réfléchit plus longtemps avant de répondre. C'est utile pour les questions difficiles et le code, mais prend plus de temps.",
       faster: "Plus rapide",
@@ -9821,7 +9819,15 @@ export const fr = {
       untracked: "Non suivi",
       conflicted: "En conflit",
     },
+    reasoning: {
+      thinking: "Réflexion",
+      thought: "A réfléchi pendant {time}",
+      worked: "A travaillé pendant {time}",
+      step: "1 étape",
+      steps: "{count} étapes",
+    },
     activity: {
+      wants: { run: "Exécuter {subject} ?", edit: "Modifier {subject} ?", create: "Créer {subject} ?" },
       starting: {
         ask: "Rédaction d'une question…",
         search: "Recherche sur le web…",

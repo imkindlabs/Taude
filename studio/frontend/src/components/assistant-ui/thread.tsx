@@ -252,6 +252,7 @@ import {
   useAdjustForContentInsertedAbove,
   useDetachThreadFromBottom,
   useIntentAwareAutoScroll,
+  useIsThreadAtBottom,
   useScrollThreadToBottom,
 } from "@/components/assistant-ui/use-intent-aware-autoscroll";
 import { Button } from "@/components/ui/button";
@@ -7258,6 +7259,7 @@ const ToolStatusDisplay: FC = () => {
     // Newest run for this key, so one finishing cannot blank a sibling still running a tool.
     return own?.[own.length - 1];
   });
+  const atEnd = useIsThreadAtBottom();
   const toolStatus = entry?.status ?? null;
   const startedAt = entry?.startedAt ?? null;
   const [now, setNow] = useState(() => Date.now());
@@ -7294,9 +7296,11 @@ const ToolStatusDisplay: FC = () => {
   if (!(toolStatus && startedAt && visible)) {
     return null;
   }
+  const kind = toolStatusKind(toolStatus);
+  // At the end of the chat the answer itself says it, right above.
+  if (atEnd && kind !== "queue" && kind !== "nudge") return null;
   // From the store's start time, so returning to the conversation resumes rather than restarting.
   const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
-  const kind = toolStatusKind(toolStatus);
   // What it is about stands with its buttons in the chat.
   const label = kind === "approval" ? t("shell.navigation.chatAwaitingApproval") : toolStatusInWords(toolStatus, (key, values) => t(`chatExtras.activity.${key}` as TranslationKey, values));
   return (

@@ -7913,8 +7913,6 @@ export const zhCN = {
       sendFirst: "{send} 立即发送，{opposite} 加入队列",
     },
     effort: {
-      fixed: "固定",
-      alwaysSame: "此模型的思考量始终相同",
       whatItDoes: "推理强度的作用",
       help: "强度越高，模型回答前思考得越久。这有助于解决难题和编写代码，但需要更多时间。",
       faster: "更快",
@@ -9550,7 +9548,15 @@ export const zhCN = {
       untracked: "未跟踪",
       conflicted: "有冲突",
     },
+    reasoning: {
+      thinking: "正在思考",
+      thought: "思考了 {time}",
+      worked: "工作了 {time}",
+      step: "1 个步骤",
+      steps: "{count} 个步骤",
+    },
     activity: {
+      wants: { run: "运行 {subject}？", edit: "编辑 {subject}？", create: "创建 {subject}？" },
       starting: {
         ask: "正在写问题…",
         search: "正在网上搜索…",

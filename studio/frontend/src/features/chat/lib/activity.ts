@@ -271,6 +271,14 @@ export function describeCall(
   return { kind: "tool", subject: humanToolName(tool) };
 }
 
+/** The question a step asks before it may run, or null where only its name can be told. */
+function wish({ kind, subject }: Described, tr: ActivityTranslate): string | null {
+  if (kind === "python") return tr("wants.run", { subject: "Python" });
+  if (!subject) return null;
+  if (kind === "terminal") return tr("wants.run", { subject });
+  return kind === "edit" || kind === "create" ? tr(`wants.${kind}`, { subject }) : null;
+}
+
 /** One call of the answer: what it is about, its line and the lines it changed, or null where only the name of its tool is known. */
 export function callInWords(
   tool: unknown,
@@ -278,7 +286,7 @@ export function callInWords(
   result: unknown,
   status: string | undefined,
   tr: ActivityTranslate,
-): { subject: string; line: string; failed?: true; delta?: [number, number] } | null {
+): { subject: string; line: string; wish: string | null; failed?: true; delta?: [number, number] } | null {
   // Anthropic's own code tool also edits files and runs commands, and its card says which.
   if (typeof tool !== "string" || tool === "code_execution") return null;
   const said = describeCall(tool, args, result);
@@ -293,6 +301,7 @@ export function callInWords(
           : "done";
   return {
     subject: said.kind === "console" ? tr("console.ask") : said.subject,
+    wish: wish(said, tr),
     line: describeActivity({ ...said, delta: undefined, tool, state }, tr),
     ...(state === "failed" ? { failed: true } : {}),
     ...(state === "done" ? { delta: said.delta } : {}),
@@ -473,6 +482,12 @@ export function describeActivity(item: Line, tr: ActivityTranslate): string {
   if (item.state === "stopped") return `${text} · ${tr("stopped")}`;
   if (item.state !== "done") return text;
   text += deltaText(item.delta);
+  // What a script left behind says more than that one ran.
+  if (item.kind === "python" && item.files?.length) {
+    return item.files.length > 2
+      ? tr("create.group", { count: item.files.length })
+      : tr("create.done", { subject: item.files.join(", ") });
+  }
   if (item.kind === "canvas" && item.subject) text += ` · ${item.subject}`;
   if (item.files?.length)
     text += ` · ${tr("made", { files: item.files.join(", ") })}`;

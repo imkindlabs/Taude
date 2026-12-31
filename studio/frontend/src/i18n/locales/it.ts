@@ -8106,8 +8106,6 @@ export const it = {
       sendFirst: "{send} per inviare subito, {opposite} per mettere in coda",
     },
     effort: {
-      fixed: "Fisso",
-      alwaysSame: "Questo modello ragiona sempre allo stesso modo",
       whatItDoes: "Cosa fa l'impegno",
       help: "Con più impegno il modello ragiona più a lungo prima di rispondere. Aiuta con domande difficili e codice, e richiede più tempo.",
       faster: "Più veloce",
@@ -9797,7 +9795,15 @@ export const it = {
       untracked: "Non tracciato",
       conflicted: "In conflitto",
     },
+    reasoning: {
+      thinking: "Sta pensando",
+      thought: "Ha pensato per {time}",
+      worked: "Ha lavorato per {time}",
+      step: "1 passaggio",
+      steps: "{count} passaggi",
+    },
     activity: {
+      wants: { run: "Eseguire {subject}?", edit: "Modificare {subject}?", create: "Creare {subject}?" },
       starting: {
         ask: "Scrittura di una domanda…",
         search: "Ricerca sul web…",

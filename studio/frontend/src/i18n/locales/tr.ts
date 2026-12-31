@@ -8426,8 +8426,6 @@ export const tr = {
       sendFirst: "Hemen göndermek için {send}, sıraya eklemek için {opposite}",
     },
     effort: {
-      fixed: "Sabit",
-      alwaysSame: "Bu model her zaman aynı ölçüde düşünür",
       whatItDoes: "Çaba ne işe yarar",
       help: "Daha fazla çabayla model yanıtlamadan önce daha uzun düşünür. Zor sorularda ve kodda yardımcı olur, ama daha uzun sürer.",
       faster: "Daha hızlı",
@@ -10104,7 +10102,15 @@ export const tr = {
       untracked: "İzlenmiyor",
       conflicted: "Çakışma var",
     },
+    reasoning: {
+      thinking: "Düşünüyor",
+      thought: "{time} düşündü",
+      worked: "{time} çalıştı",
+      step: "1 adım",
+      steps: "{count} adım",
+    },
     activity: {
+      wants: { run: "{subject} çalıştırılsın mı?", edit: "{subject} düzenlensin mi?", create: "{subject} oluşturulsun mu?" },
       starting: {
         ask: "Soru yazılıyor…",
         search: "Web'de aranıyor…",

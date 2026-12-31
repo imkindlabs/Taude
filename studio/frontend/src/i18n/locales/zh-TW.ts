@@ -8084,8 +8084,6 @@ export const zhTW = {
       sendFirst: "{send} 立即傳送，{opposite} 加入佇列",
     },
     effort: {
-      fixed: "固定",
-      alwaysSame: "此模型的思考量始終相同",
       whatItDoes: "推理強度的作用",
       help: "強度越高，模型回答前思考得越久。這有助於解決難題和撰寫程式碼，但需要更多時間。",
       faster: "更快",
@@ -9721,7 +9719,15 @@ export const zhTW = {
       untracked: "未追蹤",
       conflicted: "有衝突",
     },
+    reasoning: {
+      thinking: "正在思考",
+      thought: "思考了 {time}",
+      worked: "工作了 {time}",
+      step: "1 個步驟",
+      steps: "{count} 個步驟",
+    },
     activity: {
+      wants: { run: "執行 {subject}？", edit: "編輯 {subject}？", create: "建立 {subject}？" },
       starting: {
         ask: "正在寫問題…",
         search: "正在網路上搜尋…",

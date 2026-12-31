@@ -8063,8 +8063,6 @@ export const ru = {
       sendFirst: "{send}: отправить сейчас, {opposite}: в очередь",
     },
     effort: {
-      fixed: "Постоянно",
-      alwaysSame: "Эта модель всегда думает одинаково",
       whatItDoes: "Что даёт усилие",
       help: "Чем больше усилие, тем дольше модель думает перед ответом. Это помогает со сложными вопросами и кодом, но занимает больше времени.",
       faster: "Быстрее",
@@ -9746,7 +9744,15 @@ export const ru = {
       untracked: "Не отслеживается",
       conflicted: "Конфликт",
     },
+    reasoning: {
+      thinking: "Думает",
+      thought: "Думал {time}",
+      worked: "Работал {time}",
+      step: "1 шаг",
+      steps: "Шагов: {count}",
+    },
     activity: {
+      wants: { run: "Запустить {subject}?", edit: "Изменить {subject}?", create: "Создать {subject}?" },
       starting: {
         ask: "Пишу вопрос…",
         search: "Ищу в интернете…",

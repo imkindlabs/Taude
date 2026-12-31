@@ -140,10 +140,9 @@ test("a finished run says how long it worked, in units that read", () => {
   assert.equal(formatWorkedFor(-5), "0s");
 });
 
-test("the reasoning header says Worked for", async () => {
+test("the reasoning header says it worked only where it holds steps, in the app's language", async () => {
   const reasoning = await readSrcAsync("components/assistant-ui/reasoning.tsx");
-  assert.match(reasoning, /Worked for \{formatWorkedFor\(duration \?\? 0\)\}/);
-  assert.ok(!reasoning.includes("Thought for"), "the old label is still rendered");
+  assert.match(reasoning, /foldedToolCount > 0 \? t\("chatExtras\.reasoning\.worked", \{ time \}\) : t\("chatExtras\.reasoning\.thought", \{ time \}\)/);
 });
 
 test("a chat row carries its own actions, revealed by hovering it", async () => {

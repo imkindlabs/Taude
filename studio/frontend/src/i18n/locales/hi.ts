@@ -8045,8 +8045,6 @@ export const hi = {
       sendFirst: "अभी भेजने के लिए {send}, कतार के लिए {opposite}",
     },
     effort: {
-      fixed: "स्थिर",
-      alwaysSame: "यह मॉडल हमेशा उतना ही सोचता है",
       whatItDoes: "प्रयास क्या करता है",
       help: "ज़्यादा प्रयास में मॉडल जवाब देने से पहले ज़्यादा देर सोचता है। इससे कठिन सवालों और कोड में मदद मिलती है, पर समय ज़्यादा लगता है।",
       faster: "तेज़",
@@ -9721,7 +9719,15 @@ export const hi = {
       untracked: "ट्रैक नहीं की गई",
       conflicted: "टकराव",
     },
+    reasoning: {
+      thinking: "सोच रहा है",
+      thought: "{time} तक सोचा",
+      worked: "{time} तक काम किया",
+      step: "1 चरण",
+      steps: "{count} चरण",
+    },
     activity: {
+      wants: { run: "{subject} चलाएँ?", edit: "{subject} संपादित करें?", create: "{subject} बनाएँ?" },
       starting: {
         ask: "सवाल लिखा जा रहा है…",
         search: "वेब पर खोजा जा रहा है…",

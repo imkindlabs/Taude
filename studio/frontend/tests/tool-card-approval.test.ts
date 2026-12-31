@@ -100,7 +100,10 @@ test("a step says what it did to what, and while it waits for a yes only what it
   part = { type: "tool-call", toolCallId: "e", toolName: "edit_file", args: { path: "src/cart.py", edits } };
   assert.equal(header("edit_file", { status: { type: "running" } }), "Editing cart.py…".repeat(2));
   waiting = true;
-  assert.match(header("edit_file", { status: { type: "running" } }), /^Waiting for approval: cart\.py/);
+  assert.equal(header("edit_file", { status: { type: "running" } }), "Edit cart.py?".repeat(2));
+  part = { ...part, toolName: "python", args: { code: "from docx import Document" } };
+  assert.equal(header("Python: from docx", { status: { type: "running" } }), "Run Python?".repeat(2));
+  part = { ...part, toolName: "edit_file", args: { path: "src/cart.py", edits } };
   waiting = false;
   part = { ...part, result: "Edited" };
   assert.equal(header("edit_file"), "Edited cart.py (+1 −1)");

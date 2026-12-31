@@ -8484,8 +8484,6 @@ export const pl = {
       sendFirst: "{send}, aby wysłać teraz, {opposite}, aby dodać do kolejki",
     },
     effort: {
-      fixed: "Stały",
-      alwaysSame: "Ten model zawsze myśli tyle samo",
       whatItDoes: "Co daje wysiłek",
       help: "Przy większym wysiłku model dłużej myśli przed odpowiedzią. Pomaga to w trudnych pytaniach i kodzie, ale zajmuje więcej czasu.",
       faster: "Szybciej",
@@ -10167,7 +10165,15 @@ export const pl = {
       untracked: "Nieśledzony",
       conflicted: "Konflikt",
     },
+    reasoning: {
+      thinking: "Myśli",
+      thought: "Myślał przez {time}",
+      worked: "Pracował przez {time}",
+      step: "1 krok",
+      steps: "Kroki: {count}",
+    },
     activity: {
+      wants: { run: "Uruchomić {subject}?", edit: "Edytować {subject}?", create: "Utworzyć {subject}?" },
       starting: {
         ask: "Pisanie pytania…",
         search: "Wyszukiwanie w sieci…",

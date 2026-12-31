@@ -8450,8 +8450,6 @@ export const cs = {
       sendFirst: "{send} odešle hned, {opposite} zařadí do fronty",
     },
     effort: {
-      fixed: "Pevná",
-      alwaysSame: "Tento model přemýšlí vždy stejně",
       whatItDoes: "Co dělá úroveň uvažování",
       help: "S vyšší úrovní model před odpovědí přemýšlí déle. Pomáhá to u těžkých otázek a kódu a trvá to déle.",
       faster: "Rychlejší",
@@ -10127,7 +10125,15 @@ export const cs = {
       untracked: "Nesledováno",
       conflicted: "Konflikt",
     },
+    reasoning: {
+      thinking: "Přemýšlí",
+      thought: "Přemýšlel {time}",
+      worked: "Pracoval {time}",
+      step: "1 krok",
+      steps: "Kroků: {count}",
+    },
     activity: {
+      wants: { run: "Spustit {subject}?", edit: "Upravit {subject}?", create: "Vytvořit {subject}?" },
       starting: {
         ask: "Píšu otázku…",
         search: "Hledám na webu…",

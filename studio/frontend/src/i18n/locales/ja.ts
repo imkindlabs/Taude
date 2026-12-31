@@ -7965,8 +7965,6 @@ export const ja = {
       sendFirst: "{send}で今すぐ送信、{opposite}でキューに追加",
     },
     effort: {
-      fixed: "固定",
-      alwaysSame: "このモデルの思考量はいつも同じです",
       whatItDoes: "思考の深さとは",
       help: "深くすると、モデルは答える前により長く考えます。難しい質問やコードに役立ちますが、時間がかかります。",
       faster: "速い",
@@ -9613,7 +9611,15 @@ export const ja = {
       untracked: "未追跡",
       conflicted: "競合",
     },
+    reasoning: {
+      thinking: "考え中",
+      thought: "{time}考えました",
+      worked: "{time}作業しました",
+      step: "1ステップ",
+      steps: "{count}ステップ",
+    },
     activity: {
+      wants: { run: "{subject}を実行しますか？", edit: "{subject}を編集しますか？", create: "{subject}を作成しますか？" },
       starting: {
         ask: "質問を書いています…",
         search: "ウェブで検索中…",

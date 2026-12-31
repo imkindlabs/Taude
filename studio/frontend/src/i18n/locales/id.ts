@@ -8430,8 +8430,6 @@ export const id = {
       sendFirst: "{send} untuk kirim sekarang, {opposite} untuk mengantre",
     },
     effort: {
-      fixed: "Tetap",
-      alwaysSame: "Model ini selalu berpikir sama banyaknya",
       whatItDoes: "Apa fungsi upaya",
       help: "Dengan upaya lebih, model berpikir lebih lama sebelum menjawab. Ini membantu untuk pertanyaan sulit dan kode, dan butuh waktu lebih lama.",
       faster: "Lebih cepat",
@@ -10113,7 +10111,15 @@ export const id = {
       untracked: "Tidak dilacak",
       conflicted: "Konflik",
     },
+    reasoning: {
+      thinking: "Berpikir",
+      thought: "Berpikir selama {time}",
+      worked: "Bekerja selama {time}",
+      step: "1 langkah",
+      steps: "{count} langkah",
+    },
     activity: {
+      wants: { run: "Jalankan {subject}?", edit: "Edit {subject}?", create: "Buat {subject}?" },
       starting: {
         ask: "Sedang menulis pertanyaan…",
         search: "Mencari di web…",

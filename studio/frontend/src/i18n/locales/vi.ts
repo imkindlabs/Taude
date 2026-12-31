@@ -8427,8 +8427,6 @@ export const vi = {
       sendFirst: "{send} để gửi ngay, {opposite} để xếp hàng",
     },
     effort: {
-      fixed: "Cố định",
-      alwaysSame: "Mô hình này luôn suy nghĩ như nhau",
       whatItDoes: "Mức nỗ lực làm gì",
       help: "Nỗ lực cao hơn giúp mô hình suy nghĩ lâu hơn trước khi trả lời. Điều này có ích cho câu hỏi khó và mã, nhưng mất nhiều thời gian hơn.",
       faster: "Nhanh hơn",
@@ -10109,7 +10107,15 @@ export const vi = {
       untracked: "Chưa theo dõi",
       conflicted: "Xung đột",
     },
+    reasoning: {
+      thinking: "Đang suy nghĩ",
+      thought: "Đã suy nghĩ trong {time}",
+      worked: "Đã làm việc trong {time}",
+      step: "1 bước",
+      steps: "{count} bước",
+    },
     activity: {
+      wants: { run: "Chạy {subject}?", edit: "Sửa {subject}?", create: "Tạo {subject}?" },
       starting: {
         ask: "Đang viết câu hỏi…",
         search: "Đang tìm kiếm trên web…",

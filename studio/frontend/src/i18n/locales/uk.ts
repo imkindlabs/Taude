@@ -8474,8 +8474,6 @@ export const uk = {
       sendFirst: "{send}: надіслати зараз, {opposite}: до черги",
     },
     effort: {
-      fixed: "Сталий",
-      alwaysSame: "Ця модель завжди думає однаково",
       whatItDoes: "Що дає рівень міркування",
       help: "Що вищий рівень, то довше модель думає перед відповіддю. Це допомагає зі складними питаннями й кодом, але забирає більше часу.",
       faster: "Швидше",
@@ -10155,7 +10153,15 @@ export const uk = {
       untracked: "Не відстежується",
       conflicted: "Конфлікт",
     },
+    reasoning: {
+      thinking: "Думає",
+      thought: "Думав {time}",
+      worked: "Працював {time}",
+      step: "1 крок",
+      steps: "Кроків: {count}",
+    },
     activity: {
+      wants: { run: "Запустити {subject}?", edit: "Змінити {subject}?", create: "Створити {subject}?" },
       starting: {
         ask: "Написання запитання…",
         search: "Пошук в інтернеті…",

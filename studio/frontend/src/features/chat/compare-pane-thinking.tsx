@@ -48,7 +48,7 @@ export function ComparePaneThinking({
     className,
   );
   if (!effort && reasoning.lockedOn) {
-    return <span className={triggerClass}>Thinking</span>;
+    return <span className={triggerClass}>{t("chatExtras.reasoning.thinking")}</span>;
   }
   return (
     <NonModalDropdownMenu

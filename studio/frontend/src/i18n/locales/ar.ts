@@ -8032,8 +8032,6 @@ export const ar = {
       sendFirst: "{send} للإرسال الآن، {opposite} للإضافة إلى قائمة الانتظار",
     },
     effort: {
-      fixed: "ثابت",
-      alwaysSame: "يفكر هذا النموذج دائمًا بالقدر نفسه",
       whatItDoes: "ما الذي يفعله الجهد",
       help: "مع جهد أكبر يفكر النموذج مدة أطول قبل أن يجيب. يفيد ذلك في الأسئلة الصعبة والبرمجة، لكنه يستغرق وقتًا أطول.",
       faster: "أسرع",
@@ -9700,7 +9698,15 @@ export const ar = {
       untracked: "غير متتبَّع",
       conflicted: "متعارض",
     },
+    reasoning: {
+      thinking: "يفكّر",
+      thought: "فكّر لمدة {time}",
+      worked: "عمل لمدة {time}",
+      step: "خطوة واحدة",
+      steps: "عدد الخطوات: {count}",
+    },
     activity: {
+      wants: { run: "تشغيل {subject}؟", edit: "تعديل {subject}؟", create: "إنشاء {subject}؟" },
       starting: {
         ask: "جارٍ كتابة سؤال…",
         search: "جارٍ البحث في الويب…",

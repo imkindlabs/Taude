@@ -6,7 +6,6 @@
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { useAuiState, useToolArgsStatus } from "@assistant-ui/react";
 import { TerminalIcon } from "lucide-react";
-import { Spinner } from "@/components/ui/spinner";
 import { memo, useMemo } from "react";
 import {
   ToolFallbackContent,
@@ -89,19 +88,7 @@ const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
         )}
         <div className="border-l-2 border-muted-foreground/20 pl-2">
           {isRunning ? (
-            <>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner className="size-3.5" />
-                <span>
-                  {awaitingApproval
-                    ? "Waiting for approval…"
-                    : isWriting
-                      ? "Writing command…"
-                      : "Running…"}
-                </span>
-              </div>
-              <ToolLiveOutput toolCallId={toolCallId} />
-            </>
+            <ToolLiveOutput toolCallId={toolCallId} />
           ) : taskLabel ? (
             <BackgroundTaskPanel
               lookup={background.lookup}

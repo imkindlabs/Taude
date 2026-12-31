@@ -299,6 +299,7 @@ function ToolFallbackTrigger({
     (name === COMPUTER_USE_TOOL
       ? `Computer use${detail ? ` · ${detail}` : ""}`
       : (autoMatched ?? formatMcpToolName(name, mcpServer, mcpTool) ?? name));
+  const asks = awaitingApproval && !unapprovedName ? inWords.said?.wish : null;
   const label = notRun
     ? t(`chatExtras.toolOutcome.${notRun}`)
     : awaitingApproval
@@ -306,7 +307,7 @@ function ToolFallbackTrigger({
       : autoMatched
         ? t("chatExtras.foundTools")
         : null;
-  const line = label ? (
+  const line = asks && !notRun ? asks : label ? (
     <>
       {label}: <bdi className="font-medium">{displayName}</bdi>
     </>

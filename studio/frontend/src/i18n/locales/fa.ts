@@ -8400,8 +8400,6 @@ export const fa = {
       sendFirst: "{send} برای فرستادن فوری، {opposite} برای صف",
     },
     effort: {
-      fixed: "ثابت",
-      alwaysSame: "این مدل همیشه به یک اندازه فکر می‌کند",
       whatItDoes: "میزان تلاش چه می‌کند",
       help: "با تلاش بیشتر، مدل پیش از پاسخ بیشتر فکر می‌کند. برای پرسش‌های دشوار و کد کمک می‌کند، اما زمان بیشتری می‌برد.",
       faster: "سریع‌تر",
@@ -10076,7 +10074,15 @@ export const fa = {
       untracked: "ردیابی‌نشده",
       conflicted: "دارای تعارض",
     },
+    reasoning: {
+      thinking: "در حال فکر کردن",
+      thought: "{time} فکر کرد",
+      worked: "{time} کار کرد",
+      step: "۱ مرحله",
+      steps: "{count} مرحله",
+    },
     activity: {
+      wants: { run: "{subject} اجرا شود؟", edit: "{subject} ویرایش شود؟", create: "{subject} ساخته شود؟" },
       starting: {
         ask: "در حال نوشتن یک سؤال…",
         search: "در حال جستجو در وب…",

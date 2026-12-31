@@ -5,7 +5,6 @@
 
 import { CodeIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Spinner } from "@/components/ui/spinner";
 
 import { isSandboxFileList } from "./sandbox-files";
 import {
@@ -19,6 +18,7 @@ import {
   useToolAwaitingApproval,
   useToolOutput,
 } from "@/features/chat";
+import { useInCode } from "@/features/chat/chat-project-scope";
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { useAuiState, useToolArgsStatus } from "@assistant-ui/react";
 import { memo, useMemo } from "react";
@@ -123,6 +123,8 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
   const collapseByDefault = useChatPreferencesStore(
     (state) => state.toolVisibility === "collapsed",
   );
+  // In Chat the code is a means to a file or an answer. It is there for a click.
+  const inCode = useInCode();
   const scriptCell = code ? (
     <div className="mt-1 pl-5">
       <ToolCodeCell
@@ -140,7 +142,7 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
     // tool calls set to collapsed; awaiting approval always shows it.
     <ToolFallbackRoot
       data-chat-tool-call={toolCallId}
-      defaultOpen={isRunning}
+      defaultOpen={isRunning && inCode}
       awaitingApproval={awaitingApproval}
     >
       <ToolFallbackTrigger
@@ -154,20 +156,7 @@ const PythonToolUIImpl: ToolCallMessagePartComponent = ({
         {collapseByDefault && scriptCell}
         <div className="border-l-2 border-muted-foreground/20 pl-2">
           {isRunning ? (
-            <>
-              <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner className="size-3.5" />
-                <span>
-                  {awaitingApproval
-                    ? "Waiting for approval…"
-                    : isWriting
-                      ? "Writing code…"
-                      : "Running…"}
-                </span>
-              </div>
-              {/* Live stdout streamed via tool_output SSE events. */}
-              <ToolLiveOutput toolCallId={toolCallId} />
-            </>
+            <ToolLiveOutput toolCallId={toolCallId} />
           ) : taskLabel ? (
             <div className="border-t border-dashed">
               <BackgroundTaskPanel

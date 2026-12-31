@@ -9,7 +9,6 @@ import {
   countFoldedToolParts,
   endsFoldedSpan,
   foldEnd,
-  foldedToolSummary,
   foldedTurnDuration,
   foldRun,
   governingReasoningEnd,
@@ -296,12 +295,6 @@ test("the lead reports the turn's thinking time added up", () => {
   assert.equal(foldedTurnDuration(parts(["text"]), 0, resolve), undefined);
 });
 
-test("the header says how many calls it is holding", () => {
-  assert.equal(foldedToolSummary(0), null);
-  assert.equal(foldedToolSummary(1), "1 tool call");
-  assert.equal(foldedToolSummary(12), "12 tool calls");
-});
-
 test("two blocks in one message stay apart", () => {
   assert.notEqual(reasoningRoundKey("m1", 0), reasoningRoundKey("m1", 3));
   assert.notEqual(reasoningRoundKey("m1", 0), reasoningRoundKey("m2", 0));
@@ -348,7 +341,7 @@ test("later thinking rounds render inside the lead, with no header of their own"
     reasoning.indexOf("function ReasoningContent"),
   );
   assert.ok(
-    trigger.indexOf("{foldedSummary ? (") >
+    trigger.indexOf("{foldedToolCount > 0 ? (") >
       trigger.indexOf("</span>\n      {/*"),
     "the count is inside the label and lost while active",
   );

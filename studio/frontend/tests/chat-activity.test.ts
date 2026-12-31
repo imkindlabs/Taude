@@ -25,7 +25,7 @@ test("each call reads as a verb and an object, and a failure in plain words; boo
     ["update_todos", { todos: [] }, "Task list updated", null],
     ["edit_file", { path: "src/app.py", edits }, "Edited ./src/app.py (1 replacement)", "Edited app.py (+2 −1)"],
     ["edit_file", { path: "src/new.py", edits: [{ old_string: "", new_string: "a\nb\n" }] }, "Created", "Created new.py (+2)"],
-    ["python", {}, { text: "", files: [{ name: "chart.png" }] }, "Ran Python · made chart.png"],
+    ["python", {}, { text: "", files: [{ name: "chart.png" }] }, "Created chart.png"],
     ["python", {}, "Exit code 1:\nTraceback", "Python stopped with an error"],
     ["python", {}, "Error: 0.02\nBlocked: 0", "Ran Python"],
     ["python", {}, "Error: unsafe code detected (os.system). Rewrite it.", "Couldn't run Python"],

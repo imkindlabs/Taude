@@ -8488,8 +8488,6 @@ export const nl = {
       sendFirst: "{send} om nu te versturen, {opposite} voor de wachtrij",
     },
     effort: {
-      fixed: "Vast",
-      alwaysSame: "Dit model denkt altijd even veel na",
       whatItDoes: "Wat inspanning doet",
       help: "Met meer inspanning denkt het model langer na voordat het antwoordt. Dat helpt bij moeilijke vragen en code, en kost meer tijd.",
       faster: "Sneller",
@@ -10182,7 +10180,15 @@ export const nl = {
       untracked: "Niet gevolgd",
       conflicted: "Conflict",
     },
+    reasoning: {
+      thinking: "Denkt na",
+      thought: "{time} nagedacht",
+      worked: "{time} gewerkt",
+      step: "1 stap",
+      steps: "{count} stappen",
+    },
     activity: {
+      wants: { run: "{subject} uitvoeren?", edit: "{subject} bewerken?", create: "{subject} maken?" },
       starting: {
         ask: "Een vraag schrijven…",
         search: "Op het web zoeken…",

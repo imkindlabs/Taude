@@ -8524,8 +8524,6 @@ export const es419 = {
       sendFirst: "{send} para enviar ya, {opposite} para poner en cola",
     },
     effort: {
-      fixed: "Fijo",
-      alwaysSame: "Este modelo siempre piensa lo mismo",
       whatItDoes: "Qué hace el esfuerzo",
       help: "Con más esfuerzo, el modelo piensa más antes de responder. Ayuda con preguntas difíciles y código, y tarda más.",
       faster: "Más rápido",
@@ -10209,7 +10207,15 @@ export const es419 = {
       untracked: "Sin seguimiento",
       conflicted: "En conflicto",
     },
+    reasoning: {
+      thinking: "Pensando",
+      thought: "Pensó durante {time}",
+      worked: "Trabajó durante {time}",
+      step: "1 paso",
+      steps: "{count} pasos",
+    },
     activity: {
+      wants: { run: "¿Ejecutar {subject}?", edit: "¿Editar {subject}?", create: "¿Crear {subject}?" },
       starting: {
         ask: "Escribiendo una pregunta…",
         search: "Buscando en la web…",

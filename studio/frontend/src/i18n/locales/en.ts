@@ -8310,8 +8310,6 @@ export const en = {
       sendFirst: "{send} to send directly, {opposite} to queue",
     },
     effort: {
-      fixed: "Fixed",
-      alwaysSame: "This model always thinks the same amount",
       whatItDoes: "What effort does",
       help: "More effort lets the model think longer before it answers. That helps with hard questions and code, and takes more time.",
       faster: "Faster",
@@ -9576,7 +9574,15 @@ export const en = {
       untracked: "Untracked",
       conflicted: "Conflicted",
     },
+    reasoning: {
+      thinking: "Thinking",
+      thought: "Thought for {time}",
+      worked: "Worked for {time}",
+      step: "1 step",
+      steps: "{count} steps",
+    },
     activity: {
+      wants: { run: "Run {subject}?", edit: "Edit {subject}?", create: "Create {subject}?" },
       // While the model is still writing what the step is about.
       starting: {
         ask: "Writing a question…",

@@ -36,7 +36,7 @@ test("a line broken by the window's width is whole again and counts once", () =>
 
 test("reading the terminal has words of its own, also while it waits to be allowed", () => {
   const said = callInWords("read_terminal", {}, undefined, "running", (key) => key);
-  assert.deepEqual(said, { subject: "console.ask", line: "console.running" });
+  assert.deepEqual(said, { subject: "console.ask", wish: null, line: "console.running" });
   assert.equal(callInWords("read_terminal", {}, "Error: no terminal", "complete", (key) => key)?.line, "failed.console");
 });
 
