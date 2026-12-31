@@ -24,6 +24,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   use the same running model, and switching between them restarts nothing.
 - **Your model, your choice.** Connect a llama.cpp, Ollama, vLLM or SGLang server you already run, download a model from
   the built-in hub, or use an API key from OpenAI, Google, Mistral, DeepSeek, OpenRouter and others.
+- **Real files from a chat.** Ask for a Word document, a spreadsheet, slides, a PDF, a chart or a small web page, and it
+  appears under the answer, ready to open or save. Pick a folder and the model works with the files in it.
 - **A chat in its own window.** Put two chats side by side, or keep one beside your editor. A chat window has just the
   chat, and opens and closes on its own.
 - **"What went wrong in my terminal?"** In Code a terminal opens beside the chat. When you ask about it, the model can read
@@ -117,8 +119,8 @@ On its first start Taude asks whether to install PyTorch as well.
 llama-server -m your-model.gguf --port 8080
 ```
 
-On Taude's first start, choose **Use a model you already run** and enter its address, such as
-`http://127.0.0.1:8080/v1`. Taude reads the model's name and context size from the server.
+On Taude's first start, choose **On my own server** and enter its address, such as `http://127.0.0.1:8080/v1`. Taude
+reads the model's name and context size from the server.
 
 To stop starting it by hand, open **Settings**, then **Model providers**, edit the connection and choose its **start
 file**: the `.bat` or `.cmd` that starts your server. Taude only runs the exact file you picked. If its contents change, it
