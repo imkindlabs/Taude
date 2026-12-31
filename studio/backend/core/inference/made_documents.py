@@ -718,7 +718,16 @@ def _slides(blocks: "list[Block]") -> list:
                 slides.append((title, []))
             level, labelled = block.level, bool(label)
         fresh = False
-    return [slide for slide in slides if slide[1] or plain(slide[0]).strip()]
+    named: list = []
+    for title, body in slides:
+        if not plain(title).strip() and body and body[0].kind == "heading":
+            title, body = body[0].spans, body[1:]
+        # The talk's name alone, and then once more on its first slide.
+        if len(named) == 1 and not named[0][1] and plain(named[0][0]).strip() == plain(title).strip():
+            named.pop()
+        if body or plain(title).strip():
+            named.append((title, body))
+    return named
 
 
 def _pages(body: "list[Block]") -> list:

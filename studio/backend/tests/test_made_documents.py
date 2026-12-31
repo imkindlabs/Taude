@@ -179,6 +179,8 @@ def test_slides_are_told_apart_however_a_model_writes_them():
     assert [slide.shapes.title.text for slide in slides] == ["Bees", "Start", "Food", "Thank you!", "End"]
     under = [[one.text for one in slide.placeholders[1].text_frame.paragraphs] for slide in slides[1:4]]
     assert under == [["Why they matter", "Quoted"], ["One"], ["Together", "Contact: us"]]
+    slides = _slides("# Bees\n\n## Slide 1\n\n### Bees\n\n### Tiny workers\n\n## Slide 2\n\n### Food\n\n- One\n")
+    assert [[shape.text_frame.text for shape in slide.placeholders] for slide in slides] == [["Bees", "Tiny workers"], ["Food", "One"]]
 
 
 def test_powerpoint_carries_on_when_a_slide_is_full():
