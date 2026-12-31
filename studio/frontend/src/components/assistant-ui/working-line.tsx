@@ -150,6 +150,7 @@ const Working: FC<{ steps: TaskItem[] | null }> = ({ steps }) => {
   const t = useT();
   const doing = useMessageMemo((message) => replyActivity(message.content), []);
   const confirmations = useChatRuntimeStore((s) => s.toolConfirmations);
+  const first = useAuiState(({ message }) => message.content.length === 0);
   const waits = useMessageMemo(
     (message) => message.parts.some((part) => waitsForPerson(part, confirmations)),
     [confirmations],
@@ -174,6 +175,7 @@ const Working: FC<{ steps: TaskItem[] | null }> = ({ steps }) => {
       line={line}
       steps={steps}
       running={!waits}
+      first={first}
       open={!folded}
       onToggle={() => useFolded.setState({ folded: !folded })}
     />
@@ -199,15 +201,17 @@ const Progress: FC<{
   line: ReactNode;
   steps: TaskItem[] | null;
   running: boolean;
+  /** Nothing of the answer stands above it yet. */
+  first?: boolean;
   open: boolean;
   onToggle: () => void;
-}> = ({ line, steps, running, open, onToggle }) => {
+}> = ({ line, steps, running, first = false, open, onToggle }) => {
   const t = useT();
   const list = useId();
   const progress = steps && taskProgress(steps);
   const row = "flex min-h-6 w-full min-w-0 items-center gap-2.5 text-start text-sm text-muted-foreground";
   return (
-    <div data-slot="answer-progress" className="mt-4 flex min-w-0 flex-col gap-2 [.aui-assistant-message-content:not(:has(>:not(.h-0)))+&]:mt-0">
+    <div data-slot="answer-progress" className={cn("flex min-w-0 flex-col gap-2", !first && "mt-4")}>
       {steps && progress ? (
         <button
           type="button"

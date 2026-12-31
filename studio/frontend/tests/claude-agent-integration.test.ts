@@ -315,9 +315,8 @@ test("a Claude Agent reply says Starting Claude until its first chunk", () => {
   const adapter = readSrc("features/chat/api/chat-adapter.ts");
   assert.match(adapter, /runtime\.setLiveStarting\(liveThreadKey\(serverCancel\), true\)/);
   assert.match(adapter, /runtime\.setLiveStarting\(liveThreadKey\(serverCancel\), false\)/);
-  const thread = readSrc("components/assistant-ui/thread.tsx");
-  assert.match(thread, /data-slot="starting-claude"/);
-  assert.match(thread, /t\("generationStats\.startingClaude"\)/);
+  const line = readSrc("components/assistant-ui/working-line.tsx");
+  assert.match(line, /<Label slot="starting-claude">\{t\("generationStats\.startingClaude"\)\}<\/Label>/);
 });
 
 test("Developer mode reads the Claude Agent switch and its env override", async () => {

@@ -95,7 +95,7 @@ function Step({
           act={act}
           evil={evil}
           loop={act === "think"}
-          className="z-10 me-[calc(44px*var(--ui-space-scale,1))] mt-14 size-[calc(102px*var(--ui-space-scale,1))] max-sm:me-2 max-sm:size-[68px] [@media(max-height:36rem)]:mt-6 [@media(max-height:32rem)]:size-[68px]"
+          className="z-10 me-[calc(44px*var(--ui-space-scale,1))] mt-14 size-[calc(102px*var(--ui-space-scale,1))] max-sm:me-2 max-sm:size-[calc(68px*var(--ui-space-scale,1))] [@media(max-height:36rem)]:mt-6 [@media(max-height:32rem)]:size-[calc(68px*var(--ui-space-scale,1))]"
         />
       </div>
       <div

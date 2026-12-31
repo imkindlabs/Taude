@@ -381,7 +381,7 @@ test("pictures alone leave a run foldable, and stand under its line", () => {
   assert.equal(onlyPictures(call("python", { text: "", images: ["chart.png"], sessionId: "s" })), false);
   assert.equal(onlyPictures(call("view_image", "not found")), false);
   const toolGroup = readSrc("components/assistant-ui/tool-group.tsx");
-  assert.match(toolGroup, /toolCount <= 1 \|\| cannotFold \?/);
+  assert.match(toolGroup, /steps\.length <= 1 \|\| cannotFold \?/);
 });
 
 test("output and approvals are never folded away", () => {

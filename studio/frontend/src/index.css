@@ -2441,22 +2441,6 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
-	--animate-icon-pop: icon-pop 0.3s ease-out;
-
-	@keyframes icon-pop {
-		0% {
-			transform: scale(1);
-		}
-
-		45% {
-			transform: scale(1.08);
-		}
-
-		100% {
-			transform: scale(1);
-		}
-	}
-
 	--animate-shine: shine var(--duration) infinite linear;
 
 	@keyframes shine {
@@ -5282,7 +5266,8 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
-	/* The nine squares beside the working line. Only their opacity moves, so nothing is drawn again. */
+	/* The nine squares beside the working line. Only their opacity moves, all of them on the same beat of a
+	   few frames a second: a smooth fade would ask for a frame at every refresh of the screen for minutes. */
 	.work-sign {
 		--on: 1;
 		--off: 0.16;
@@ -5297,62 +5282,69 @@ html[data-chat-font] .aui-root {
 		border-radius: 1px;
 		background: currentColor;
 		opacity: var(--off);
-		animation: work-chase 1.12s linear infinite;
-		animation-delay: calc(var(--at, 0) * -0.14s);
+		animation: 1.12s infinite;
+		animation-name: work-chase;
+		animation-delay: calc(var(--ring) * 0.14s - 1.12s);
 	}
-	/* Waiting: a light runs round the ring. --at is how far a square is behind the first. */
-	.work-sign > span:nth-child(1) { --at: 0; --far: 2; --col: 0; }
-	.work-sign > span:nth-child(2) { --at: 7; --far: 1; --col: 1; }
-	.work-sign > span:nth-child(3) { --at: 6; --far: 2; --col: 2; }
-	.work-sign > span:nth-child(4) { --at: 1; --far: 1; --col: 0; }
-	.work-sign > span:nth-child(5) { --at: 0; --far: 0; --col: 1; }
-	.work-sign > span:nth-child(6) { --at: 5; --far: 1; --col: 2; }
-	.work-sign > span:nth-child(7) { --at: 2; --far: 2; --col: 0; }
-	.work-sign > span:nth-child(8) { --at: 3; --far: 1; --col: 1; }
-	.work-sign > span:nth-child(9) { --at: 4; --far: 2; --col: 2; }
-	.work-sign[data-work-sign="wait"] > span:nth-child(5) { animation: none; }
+	/* Each square's place: on the ring, in the text, from the middle, in its column and from the bottom. */
+	.work-sign > span:nth-child(1) { --ring: 0; --line: 0; --far: 2; --col: 0; --up: 2; }
+	.work-sign > span:nth-child(2) { --ring: 1; --line: 1; --far: 1; --col: 1; --up: 2; }
+	.work-sign > span:nth-child(3) { --ring: 2; --line: 2; --far: 2; --col: 2; --up: 2; }
+	.work-sign > span:nth-child(4) { --ring: 7; --line: 3; --far: 1; --col: 0; --up: 1; }
+	.work-sign > span:nth-child(5) { --ring: 0; --line: 4; --far: 0; --col: 1; --up: 1; }
+	.work-sign > span:nth-child(6) { --ring: 3; --line: 5; --far: 1; --col: 2; --up: 1; }
+	.work-sign > span:nth-child(7) { --ring: 6; --line: 6; --far: 2; --col: 0; --up: 0; }
+	.work-sign > span:nth-child(8) { --ring: 5; --line: 7; --far: 1; --col: 1; --up: 0; }
+	.work-sign > span:nth-child(9) { --ring: 4; --line: 8; --far: 2; --col: 2; --up: 0; }
+	/* Waiting: a light runs round the ring. */
+	.work-sign[data-work-sign="wait"] > span:nth-child(5) {
+		animation: none;
+	}
 	@keyframes work-chase {
-		0% { opacity: var(--on); }
-		62%, 100% { opacity: var(--off); }
+		0% { opacity: var(--on); animation-timing-function: steps(10); }
+		62.5%, 100% { opacity: var(--off); }
 	}
-	/* Thinking: it spreads from the middle and comes back. */
+	/* Thinking: it spreads from the middle and fades from there. */
 	.work-sign[data-work-sign="think"] > span {
-		animation: work-breathe 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-		animation-delay: calc(var(--far) * 0.2s - 1.7s);
+		animation-name: work-breathe;
+		animation-duration: 1.6s;
+		animation-delay: calc(var(--far) * 0.16s - 1.6s);
 	}
 	@keyframes work-breathe {
-		0%, 100% { opacity: var(--off); }
-		38% { opacity: var(--on); }
-		70% { opacity: var(--off); }
+		0% { opacity: var(--off); animation-timing-function: steps(8); }
+		40% { opacity: var(--on); animation-timing-function: steps(7); }
+		75%, 100% { opacity: var(--off); }
 	}
-	/* Writing: line by line, like text. */
+	/* Writing: square after square and line after line, like text. */
 	.work-sign[data-work-sign="write"] > span {
-		animation: work-write 1.6s linear infinite;
-		animation-delay: calc(var(--line) * 1s - 1.6s);
+		animation-name: work-write;
+		animation-duration: 1.76s;
+		animation-delay: calc(var(--line) * 0.11s - 1.76s);
 	}
-	.work-sign > span:nth-child(1) { --line: 0; --up: 2; }
-	.work-sign > span:nth-child(2) { --line: 0.12; --up: 2; }
-	.work-sign > span:nth-child(3) { --line: 0.24; --up: 2; }
-	.work-sign > span:nth-child(4) { --line: 0.36; --up: 1; }
-	.work-sign > span:nth-child(5) { --line: 0.48; --up: 1; }
-	.work-sign > span:nth-child(6) { --line: 0.6; --up: 1; }
-	.work-sign > span:nth-child(7) { --line: 0.72; --up: 0; }
-	.work-sign > span:nth-child(8) { --line: 0.84; --up: 0; }
-	.work-sign > span:nth-child(9) { --line: 0.96; --up: 0; }
 	@keyframes work-write {
-		0% { opacity: var(--off); }
-		6%, 34% { opacity: var(--on); }
-		56%, 100% { opacity: var(--off); }
+		0% { opacity: var(--off); animation-timing-function: steps(2); }
+		6.25% { opacity: var(--on); }
+		37.5% { opacity: var(--on); animation-timing-function: steps(4); }
+		62.5%, 100% { opacity: var(--off); }
 	}
 	/* A tool at work: three columns that rise one after another. */
 	.work-sign[data-work-sign="run"] > span {
-		animation: work-rise 1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-		animation-delay: calc(var(--col) * 0.16s + var(--up) * 0.09s - 1s);
+		animation-name: work-rise;
+		animation-duration: 0.96s;
+		animation-delay: calc(var(--col) * 0.16s + var(--up) * 0.08s - 0.96s);
 	}
 	@keyframes work-rise {
-		0%, 100% { opacity: var(--off); }
-		35% { opacity: var(--on); }
-		80% { opacity: var(--off); }
+		0% { opacity: var(--off); animation-timing-function: steps(4); }
+		33.333% { opacity: var(--on); animation-timing-function: steps(6); }
+		83.333%, 100% { opacity: var(--off); }
+	}
+
+	/* Sending: the arrow has left upwards, and the square to stop with comes up in its place. */
+	.aui-composer-cancel > svg {
+		animation: sign-rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+	}
+	@keyframes sign-rise {
+		from { opacity: 0; transform: translateY(9px) scale(0.5); }
 	}
 
 	/* The box before a step of a list. */
@@ -5372,7 +5364,7 @@ html[data-chat-font] .aui-root {
 	.step-sign > rect[data-light] {
 		stroke: var(--switched-on);
 		stroke-dasharray: 14 34;
-		animation: step-light 1.3s linear infinite;
+		animation: step-light 1.44s steps(24) infinite;
 	}
 	@keyframes step-light {
 		to { stroke-dashoffset: -48; }
