@@ -134,6 +134,17 @@ else
             ok "bootstrap: wheel is installed without dependencies" ;;
         *) bad "bootstrap: no-deps wheel command missing ($_bootstrap_cmd)" ;;
     esac
+    rm -rf "$_UV_OVERRIDE_TMPDIR"
+    _UV_OVERRIDE_TMPDIR=""
+    _OVERRIDES_FILE="$WORK4/missing-repository-override.txt"
+    unset UV_OVERRIDE
+    TAUDE_SERVER_PACKAGE="$WORK4/server.whl"
+    _bootstrap_packaged_mlx_override
+    unset TAUDE_SERVER_PACKAGE
+    case "$(cat "$CAPTURE")" in
+        *"-- $WORK4/server.whl") ok "bootstrap: the server that came with the app is used" ;;
+        *) bad "bootstrap: another server was fetched ($(cat "$CAPTURE"))" ;;
+    esac
     case "$UV_OVERRIDE" in
         *[[:space:]]*) bad "bootstrap: UV_OVERRIDE contains whitespace ($UV_OVERRIDE)" ;;
         *) ok "bootstrap: packaged override path is whitespace-safe" ;;

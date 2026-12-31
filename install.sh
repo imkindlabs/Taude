@@ -7938,7 +7938,7 @@ _bootstrap_packaged_mlx_override() {
     substep "preparing Apple Silicon model support..."
     run_install_cmd_retry "prepare Apple Silicon dependencies" \
         uv pip install --python "$_VENV_PY" --no-deps \
-        --upgrade-package "$PACKAGE_NAME" -- "$PACKAGE_NAME"
+        --upgrade-package "$PACKAGE_NAME" -- "${TAUDE_SERVER_PACKAGE:-$PACKAGE_NAME}"
 
     _PACKAGED_MLX_OVERRIDES=$("$_VENV_PY" -I -c "
 import importlib.resources
