@@ -641,7 +641,7 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
             Words(incomplete(message.info.incomplete), Modifier.weight(1f, fill = false), Type.note, look.soft)
             if (bit.last && may) Tap("Go on") { say(app, place, "Go on where you stopped.") }
         }
-        if (bit.last && mode == "plan" && may) Row(Modifier.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
+        if (bit.last && mode == "plan" && place.tab == Tabs.CODE && may) Row(Modifier.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Do this plan", {
                 app.act {
                     app.sourceOf(place.id)?.change(place.id, kotlinx.serialization.json.buildJsonObject { put("mode", "auto") })
@@ -857,7 +857,7 @@ fun ChatTitle(app: Hub, place: Place, home: Home, trouble: String?) {
     val row = rowOf(home, place.id)
     val title = head?.title ?: row?.title ?: place.title
     // The list hears of a new branch also between two answers.
-    val project = home.projects.firstOrNull { it.id == (head?.project?.id ?: row?.project) }?.let { ThreadProject(it.id, it.name, it.code, it.branch) } ?: head?.project
+    val project = home.projects.firstOrNull { it.id == (head?.project?.id ?: row?.project) }?.let { ThreadProject(it.id, it.name, it.code, branch = it.branch) } ?: head?.project
     val detail = trouble ?: project?.let { listOfNotNull(it.name, it.branch?.takeIf(String::isNotBlank)).joinToString(" · ") }
     TwoLines(title.ifBlank { "New chat" }, detail, onClick = { app.stage.open { ChatMenu(app, it, place, at) } }, modifier = Modifier.anchor(at))
 }

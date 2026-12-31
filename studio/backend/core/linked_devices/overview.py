@@ -416,6 +416,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
         "mode": settings.get("permissionMode"),
         "full": settings.get("fullAccess") is True,
         "search": settings.get("toolsEnabled"),
+        "files": settings.get("codeToolsEnabled"),
         # Which connected apps it uses; not said when the chat goes by what is usual on the computer.
         "connectors": (
             (settings.get("mcpChatServerIds") if settings["mcpEnabledForChat"] else [])
@@ -431,6 +432,7 @@ def thread_head(thread: dict, project: Optional[dict]) -> dict:
             "id": project["id"],
             "name": project["name"],
             "code": project["side"] == "code",
+            "folder": bool(project.get("workingFolder")),
             "branch": branch_of(project.get("workingFolder")),
         }
     return {key: value for key, value in head.items() if value is not None}

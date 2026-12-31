@@ -625,6 +625,8 @@ class Hub(val app: Application) {
                 projectId = if (fresh && place.tab == Tabs.CODE) set.project else null,
                 model = model, effort = if (own) model?.let { set.efforts[it] } else if (fresh) set.effort else null,
                 mode = if (fresh) set.mode else null, search = if (fresh) set.search else null, private = place.private,
+                // Making files is the usual thing, and a computer with an older version would not know the word.
+                files = false.takeIf { fresh && !own && place.tab == Tabs.CHAT && !set.files },
                 connectors = if (fresh) set.connectors else null,
             ),
         )

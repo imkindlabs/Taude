@@ -3,7 +3,9 @@
 
 package app.taude
 
+import app.taude.data.Left
 import app.taude.data.Part
+import app.taude.data.Picture
 import app.taude.ui.StepWords
 import app.taude.ui.stepNoun
 import app.taude.ui.stepWords
@@ -21,6 +23,14 @@ class StepsTest {
     fun `counts commands and changed files`() {
         val words = stepWords(listOf(step("terminal"), step("python"), step("edit_file", path = "a.py"), step("edit_file", path = "a.py")), null)
         assertEquals(StepWords("Ran 2 commands, changed a file", 0, 0), words)
+    }
+
+    @Test
+    fun `what a command left behind is said by its name`() {
+        val word = step("python").copy(files = listOf(Left("/a/trip-plan.docx", "trip-plan.docx")))
+        val chart = step("python").copy(pictures = listOf(Picture("/a/orders.png", "orders.png")))
+        assertEquals("Made trip-plan.docx", stepWords(listOf(word), null).text)
+        assertEquals("Made 2 files, ran a command", stepWords(listOf(word, chart, word, step("terminal")), null).text)
     }
 
     @Test

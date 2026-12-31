@@ -79,6 +79,8 @@ class Turn(_Body):
     effort: Optional[Effort] = None
     mode: Optional[Mode] = None
     search: Optional[bool] = None
+    # Whether the model may make files. Code always may.
+    files: Optional[bool] = None
     # The connected apps the model may use: just these, or none. Not said means as the chat has it.
     connectors: Optional[list[Annotated[str, Field(max_length = 256)]]] = Field(
         default = None, max_length = 200
@@ -120,6 +122,8 @@ def chosen_settings(choice: Any) -> dict[str, Any]:
         settings["fullAccess"] = False
     if choice.search is not None:
         settings["toolsEnabled"] = choice.search
+    if choice.files is not None:
+        settings["codeToolsEnabled"] = choice.files
     if choice.connectors is not None:
         settings["mcpEnabledForChat"] = bool(choice.connectors)
         settings["mcpChatServerIds"] = list(dict.fromkeys(choice.connectors))
@@ -490,9 +494,8 @@ def tool_fields(
     code = bool(project and project["side"] == "code")
     apps, servers = _connectors(turn, project, settings)
     mode = turn.mode or settings.get("permissionMode") or "auto"
-    own = turn.mode or apps or (project or {}).get("workingFolder")
-    if not code and (mode == "plan" or not own):
-        # A choice made in Code counts where the model reaches something of the person's own, as in the window.
+    if not code and (mode == "plan" or not (apps or (project or {}).get("workingFolder"))):
+        # A choice made for Code counts where the model reaches something of the person's own, as in the window.
         mode = "auto"
     fields: dict[str, Any] = {
         "session_id": session,
@@ -507,7 +510,7 @@ def tool_fields(
             fields["confirm_tool_calls"] = mode == "ask"
     if not supports_tools:
         return {**fields, "enable_tools": False}
-    files = code or settings.get("codeToolsEnabled") is not False
+    files = code or (turn.files if turn.files is not None else settings.get("codeToolsEnabled") is not False)
     search = turn.search if turn.search is not None else bool(settings.get("toolsEnabled"))
     skills = _wants_skill_tools(files, search or apps, project, words)
     enabled = [

@@ -96,7 +96,7 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
         if (open && run != null && may) has("stop", "Stop the answer") { app.act { app.sourceOf(place.id)?.stop(place.id, run) } }
         if (open) has("new", if (place.tab == Tabs.CODE) "Start a new session" else "Start a new chat") { app.go(Place(place.tab)) }
         has("model", "Choose the model and how hard it thinks") { app.stage.open { ModelWindow(app, it, box, place) } }
-        if (may && tools) {
+        if (may && tools && place.tab == Tabs.CODE) {
             has("plan", if (planning) "Plan is on. Go back to working" else "Only look around and make a plan") {
                 change("mode", if (planning) "auto" else "plan")
                 app.stage.say(if (planning) "It works again" else "It only plans now")

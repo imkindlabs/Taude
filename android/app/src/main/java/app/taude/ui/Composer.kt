@@ -737,6 +737,9 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     // What was tapped shows at once; the chat's own word on it follows.
     var tapped by remember { mutableStateOf<List<String>?>(null) }
     val used = (tapped ?: (if (open) head?.connectors else settings.connectors) ?: apps?.usual.orEmpty()).filter { id -> apps?.connectors.orEmpty().any { it.id == id && it.on } }
+    val code = if (open) head?.project?.code == true else place.tab == Tabs.CODE
+    val shown = if (mode == "plan" && !code) "auto" else mode
+    val makes = if (open) head?.files != false else settings.files
     fun add(uris: List<Uri>) {
         layer.close()
         if (uris.isNotEmpty()) app.act { app.takeAll(key, uris) }
@@ -767,11 +770,11 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
         } else if (page == PlusPage.MODES) {
             WindowRow("Permission", { page = PlusPage.MAIN }, Icons.ArrowLeft)
             WindowLine()
-            MODES.forEach { (value, name, note) ->
+            MODES.filter { code || it.first != "plan" }.forEach { (value, name, note) ->
                 WindowRow(name, {
                     if (open) change(buildJsonObject { put("mode", value) }) else app.set { it.copy(mode = value) }
                     layer.close()
-                }, detail = note, chosen = mode == value)
+                }, detail = note, chosen = shown == value)
             }
             if (head?.full == true) Words("This chat has full access, given on your computer.", Modifier.padding(16.dp, 8.dp), Type.note, look.warn)
         } else {
@@ -799,8 +802,12 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowRow("Search the web", {
                 if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
             }, Icons.Globe, end = { Switch(search) })
-            WindowRow("Permission", { page = PlusPage.MODES }, Icons.Shield, end = {
-                Words(MODES.firstOrNull { it.first == mode }?.second.orEmpty(), style = Type.small, color = look.soft)
+            if (!code) WindowRow("Create files", {
+                if (open) change(buildJsonObject { put("files", !makes) }) else app.set { it.copy(files = !makes) }
+            }, Icons.FilePlus, end = { Switch(makes) })
+            // Anywhere else the model reaches nothing of the person's own, and the computer goes by "Auto".
+            if (code || used.isNotEmpty() || open && head?.project?.folder == true) WindowRow("Permission", { page = PlusPage.MODES }, Icons.Shield, end = {
+                Words(MODES.firstOrNull { it.first == shown }?.second.orEmpty(), style = Type.small, color = look.soft)
                 Sign(Icons.ChevronRight, Modifier.padding(start = 4.dp), look.faint, 16.dp)
             })
         }

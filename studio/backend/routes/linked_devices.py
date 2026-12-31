@@ -1017,6 +1017,7 @@ class ThreadChange(_Body):
     effort: Optional[turns.Effort] = None
     mode: Optional[turns.Mode] = None
     search: Optional[StrictBool] = None
+    files: Optional[StrictBool] = None
     connectors: Optional[Annotated[list[Id], Field(max_length = 200)]] = None
 
 
@@ -1055,7 +1056,7 @@ def _change_kept(thread_id: str, body: ThreadChange, level: str) -> dict:
         if project is not None and project.get("workingFolder") and saved.get("projectId") != project["id"]:
             raise HTTPException(
                 status_code = 403,
-                detail = {"code": "not_allowed", "message": "Move chats into a code project on the computer."},
+                detail = {"code": "not_allowed", "message": "Move chats into a project with a folder on the computer."},
             )
         patch["projectId"] = body.projectId
     if body.connectors:

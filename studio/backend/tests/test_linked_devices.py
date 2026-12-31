@@ -660,12 +660,15 @@ def test_a_chat_from_the_phone_makes_files_and_has_no_terminal():
     # "Plan only", kept from Code as the usual level, would refuse every file.
     assert fields(settings = {"permissionMode": "plan"})["permission_mode"] == "auto"
     assert fields({**folder, "side": "code"}, {"permissionMode": "plan"})["permission_mode"] == "plan"
-    # "Ask first" counts where there is something of one's own to be asked about, or when it was picked here.
+    # "Ask first" counts where there is something of one's own to be asked about.
     asked = {"permissionMode": "ask"}
     assert fields(settings = asked)["permission_mode"] == "auto"
     assert fields(folder, asked)["permission_mode"] == "ask"
     assert fields(settings = {**asked, "mcpEnabledForChat": True})["permission_mode"] == "ask"
-    assert fields(mode = "ask")["permission_mode"] == "ask"
+    assert fields(mode = "ask")["permission_mode"] == "auto"
+    assert "python" not in fields(files = False).get("enabled_tools", [])
+    assert "python" in fields(settings = {"codeToolsEnabled": False}, files = True)["enabled_tools"]
+    assert "python" in fields({**folder, "side": "code"}, files = False)["enabled_tools"]
 
 
 def test_a_coding_job_from_the_phone_runs_until_it_is_done():

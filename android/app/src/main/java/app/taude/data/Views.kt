@@ -105,7 +105,7 @@ data class Home(val threads: List<Row> = emptyList(), val projects: List<Project
 
 @Immutable
 @Serializable
-data class ThreadProject(val id: String, val name: String = "", val code: Boolean = false, val branch: String? = null)
+data class ThreadProject(val id: String, val name: String = "", val code: Boolean = false, val folder: Boolean = false, val branch: String? = null)
 
 @Immutable
 @Serializable
@@ -120,6 +120,8 @@ data class ThreadHead(
     val mode: String? = null,
     val full: Boolean = false,
     val search: Boolean? = null,
+    /** Whether the model may make files. Null goes by what is usual on the computer. */
+    val files: Boolean? = null,
     val project: ThreadProject? = null,
     val private: Boolean = false,
     /** The connected apps it uses. Null goes by what is usual on the computer. */
@@ -356,6 +358,7 @@ data class Turn(
     val effort: String? = null,
     val mode: String? = null,
     val search: Boolean? = null,
+    val files: Boolean? = null,
     val parentId: String? = null,
     /** The message this is a changed version of. Its pictures, files and quotes go along. */
     val replaces: String? = null,

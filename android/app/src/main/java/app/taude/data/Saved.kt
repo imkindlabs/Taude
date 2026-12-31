@@ -47,6 +47,7 @@ data class Settings(
     val effort: String? = null,
     val mode: String = "auto",
     val search: Boolean = false,
+    val files: Boolean = true,
     /** The connected apps a new chat may use; null goes by the computer. */
     val connectors: List<String>? = null,
     val project: String? = null,

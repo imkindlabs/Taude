@@ -161,7 +161,11 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
     val tools = all.filter { it.state != "denied" && it.state != "ask" && it.state != "skipped" }
     fun some(n: Int, one: String, many: String) = if (n == 1) one else "$n $many"
     val said = buildList {
-        val ran = tools.count { it.name == "terminal" || it.name == "python" }
+        // What a command left behind says more than that one ran.
+        val (making, running) = tools.filter { it.name == "terminal" || it.name == "python" }.partition { it.files.isNotEmpty() || it.pictures.isNotEmpty() }
+        val made = making.flatMap { part -> part.files.map { it.title } + part.pictures.map { it.title } }.distinct()
+        if (made.isNotEmpty()) add("made ${made.singleOrNull()?.ifBlank { "a file" } ?: "${made.size} files"}")
+        val ran = running.size
         if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
         val changed = tools.filter { it.name == "edit_file" && it.state != "failed" && it.state != "stopped" }.mapNotNull { it.arg("path") }.distinct().size
         if (changed > 0) add("changed ${some(changed, "a file", "files")}")
