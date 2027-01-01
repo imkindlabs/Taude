@@ -7,7 +7,7 @@ import {
   BrowserIcon,
   CheckListIcon,
   FolderLibraryIcon,
-  GameController01Icon,
+  Gamepad01Icon,
   Image01Icon,
   NoteEditIcon,
   PlusMinusSquare01Icon,
@@ -112,7 +112,7 @@ const STARTERS = [
 /** An empty folder has nothing to explain or fix, only something to begin. */
 const FIRST_STEPS = [
   [BrowserIcon, "starterSite"],
-  [GameController01Icon, "starterGame"],
+  [Gamepad01Icon, "starterGame"],
   [Image01Icon, "starterPhotos"],
 ] as const;
 
