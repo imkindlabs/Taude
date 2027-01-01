@@ -977,7 +977,7 @@ export const pl = {
     sendMultilineDescription:
       "Enter wysyła prompt jednowierszowy. Gdy prompt ma więcej niż jeden wiersz, Enter dodaje nowy wiersz, a {mod} + Enter wysyła.",
     sendAlwaysDescription: "{mod} + Enter wysyła. Enter dodaje nowy wiersz.",
-    followUp: "Gdy model jeszcze odpowiada",
+    followUp: "Wiadomości wysyłane podczas odpowiedzi",
     followUpDescription: "Do kolejki: wiadomość czeka, aż odpowiedź się skończy. Wyślij od razu: odpowiedź się zatrzymuje, a twoja wiadomość idzie pierwsza. {shortcut} jednorazowo robi to drugie.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} w prompcie wielowierszowym)",
@@ -1049,7 +1049,7 @@ export const pl = {
     editingHint: "Edytowanie wiadomości",
     queueingOffHint:
       "Nowe wiadomości przerywają odpowiedź i idą jako pierwsze.",
-    queueingOnHint: "Nowe wiadomości czekają na swoją kolej.",
+    queueingOnHint: "Nowe wiadomości są dodawane do kolejki.",
     queueingHintShared: "Kolejka zostaje zachowana.",
   },
   rewind: {
@@ -1144,7 +1144,7 @@ export const pl = {
   temporaryChat: {
     leave: "Wyjdź",
     leaveHint: "Wyjdź i usuń ten czat",
-    stillReads: "{provider} nadal otrzymuje to, co piszesz.",
+    stillReads: "{provider} nadal otrzymuje Twoje wiadomości.",
     save: "Zapisz czat",
     saveTitle: "Zapisać ten czat?",
     saveDescription: "Przestanie być tymczasowy: wszystko, co dotąd napisano, trafi do historii, podobnie jak nowe wiadomości.",
@@ -8503,7 +8503,7 @@ export const pl = {
       setUp: "Skonfiguruj",
     },
     startingModel: {
-      starting: "Twój model się uruchamia. Możesz już pisać, odpowie, gdy będzie gotowy.",
+      starting: "Ładowanie modelu. Możesz już wysłać wiadomość; odpowiedź zacznie się, gdy model będzie gotowy.",
       failed: "Nie udało się uruchomić Twojego modelu.",
       again: "Spróbuj ponownie",
     },
@@ -8752,8 +8752,8 @@ export const pl = {
     change: "Zmień uprawnienia",
     descriptions: {
       ask: "Pytaj przed każdą edycją i poleceniem",
-      auto: "Edycje przechodzą, ryzykowne polecenia wymagają zgody",
-      plan: "Czytaj i planuj, niczego nie zmieniaj",
+      auto: "Edycje są dozwolone; ryzykowne polecenia wymagają zgody",
+      plan: "Tylko do odczytu. Tworzy plan bez wprowadzania zmian",
       off: "Nigdy nie pytaj. MCP działa poza piaskownicą",
       full: "Pełny dostęp do Twojego komputera",
     },
@@ -10234,7 +10234,7 @@ export const pl = {
         group: "Utworzono umiejętności: {count}",
       },
       remember: { done: "Zapamiętano: {subject}", running: "Zapisywanie w pamięci…", group: "Zapisano w pamięci: {count}" },
-      forget: { done: "Zapomniano {subject}", running: "Zapominanie {subject}…", group: "Zapomniano elementy: {count}" },
+      forget: { done: "Usunięto z pamięci: {subject}", running: "Zapominanie {subject}…", group: "Zapomniano elementy: {count}" },
       ask: { done: "Zapytano Cię: {subject}", running: "Oczekiwanie na Twoją odpowiedź…", group: "Zadano Ci pytania: {count}" },
       browser: {
         click: "Kliknięto na stronie",
@@ -10276,7 +10276,7 @@ export const pl = {
         memory: "Nie udało się zapisać w pamięci",
         background: "Nie udało się połączyć z zadaniem w tle",
         console: "Nie udało się odczytać Twojego terminala",
-        generic: "{subject} nie zadziałało",
+        generic: "{subject}: niepowodzenie",
       },
       made: "utworzono {files}",
       more: "{count} więcej",
@@ -10630,7 +10630,7 @@ export const pl = {
       allowedThere: "{name} się zgadza. Jeśli liczby były takie same, kontynuuj.",
       waiting: "Teraz naciśnij „Zezwól” na {name}.",
       same: "Jest taka sama",
-      asks: "{name} chce używać tego komputera",
+      asks: "{name} prosi o dostęp do tego komputera",
       asksText: "Zezwól tylko wtedy, gdy {name} pokazuje tę samą liczbę. Będzie mógł używać tu wszystkiego w Taude: czatów, plików, modeli i ustawień, także po ponownym uruchomieniu. Możesz to cofnąć w każdej chwili w Ustawieniach.",
       asksPhoneText: "Zezwól tylko wtedy, gdy {name} pokazuje tę samą liczbę. W każdej chwili możesz zmienić, co mu wolno, lub go usunąć.",
       allow: "Zezwól",
@@ -10723,7 +10723,7 @@ export const pl = {
       unreachable: "Nie można połączyć się z drugim komputerem. Sprawdź, czy Taude jest tam otwarty i czy oba są w tej samej sieci.",
       noNetwork: "Ten komputer nie jest w żadnej sieci. Najpierw go połącz.",
       busy: "Drugi komputer odpowiada teraz komuś innemu. Spróbuj za chwilę.",
-      refused: "Drugi komputer odmówił.",
+      refused: "Drugi komputer odrzucił prośbę.",
       gone: "Drugi komputer przestał odpowiadać. Spróbuj ponownie.",
       wrong: "Bezpieczne parowanie nie powiodło się. Spróbuj ponownie i porównaj liczby.",
       failed: "Nie udało się. Spróbuj ponownie.",

@@ -976,7 +976,7 @@ export const es419 = {
     sendMultilineDescription:
       "Enter envía un mensaje de una línea. Cuando tiene más de una línea, Enter agrega una línea nueva y {mod} + Enter envía.",
     sendAlwaysDescription: "{mod} + Enter envía. Enter agrega una línea nueva.",
-    followUp: "Cuando el modelo todavía responde",
+    followUp: "Mensajes enviados durante una respuesta",
     followUpDescription: "Poner en cola: tu mensaje espera a que termine la respuesta. Enviar directo: la respuesta se detiene y tu mensaje va primero. {shortcut} usa la otra opción una vez.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} en un mensaje de varias líneas)",
@@ -1048,7 +1048,7 @@ export const es419 = {
     editingHint: "Editando el mensaje",
     queueingOffHint:
       "Los mensajes nuevos interrumpen la respuesta y van primero.",
-    queueingOnHint: "Los mensajes nuevos esperan su turno.",
+    queueingOnHint: "Los mensajes nuevos se agregan a la cola.",
     queueingHintShared: "La cola se conserva.",
   },
   rewind: {
@@ -1143,7 +1143,7 @@ export const es419 = {
   temporaryChat: {
     leave: "Salir",
     leaveHint: "Salir y eliminar este chat",
-    stillReads: "{provider} sigue recibiendo lo que escribes.",
+    stillReads: "{provider} sigue recibiendo tus mensajes.",
     save: "Guardar chat",
     saveTitle: "¿Guardar este chat?",
     saveDescription: "Deja de ser temporal: todo lo dicho hasta ahora pasa a tu historial, y los mensajes nuevos también.",
@@ -8543,7 +8543,7 @@ export const es419 = {
       setUp: "Configurar",
     },
     startingModel: {
-      starting: "Tu modelo se está iniciando. Ya puedes escribir, responderá en cuanto esté listo.",
+      starting: "Cargando tu modelo. Ya puedes enviar un mensaje; la respuesta empezará cuando esté listo.",
       failed: "No se pudo iniciar tu modelo.",
       again: "Reintentar",
     },
@@ -8796,8 +8796,8 @@ export const es419 = {
     change: "Cambiar permisos",
     descriptions: {
       ask: "Preguntar antes de cada edición y comando",
-      auto: "Las ediciones se aplican; los comandos riesgosos preguntan",
-      plan: "Leer y planear, sin cambiar nada",
+      auto: "Se permiten las ediciones; los comandos riesgosos requieren aprobación",
+      plan: "Solo lectura. Crea un plan sin hacer cambios",
       off: "No pregunta nunca. MCP se ejecuta fuera del sandbox",
       full: "Acceso total a tu computadora",
     },
@@ -10276,7 +10276,7 @@ export const es419 = {
         group: "Creé {count} habilidades",
       },
       remember: { done: "Recordado: {subject}", running: "Guardando en memoria…", group: "Guardé {count} cosas en memoria" },
-      forget: { done: "Olvidé {subject}", running: "Olvidando {subject}…", group: "Olvidé {count} cosas" },
+      forget: { done: "Eliminado de la memoria: {subject}", running: "Olvidando {subject}…", group: "Olvidé {count} cosas" },
       ask: { done: "Te pregunté: {subject}", running: "Esperando tu respuesta…", group: "Te hice {count} preguntas" },
       browser: {
         click: "Hice clic en la página",
@@ -10318,7 +10318,7 @@ export const es419 = {
         memory: "No se pudo guardar en memoria",
         background: "No se pudo contactar una tarea en segundo plano",
         console: "No se pudo leer tu terminal",
-        generic: "{subject} no funcionó",
+        generic: "Error en {subject}",
       },
       made: "creé {files}",
       more: "{count} más",
@@ -10672,7 +10672,7 @@ export const es419 = {
       allowedThere: "{name} aceptó. Si los números eran iguales, continúa.",
       waiting: "Ahora presiona «Permitir» en {name}.",
       same: "Es el mismo",
-      asks: "{name} quiere usar esta computadora",
+      asks: "{name} solicita acceso a esta computadora",
       asksText: "Permítelo solo si {name} muestra el mismo número. Podrá usar todo Taude aquí: chats, archivos, modelos y configuración, también tras reiniciar. Puedes retirarlo cuando quieras en Configuración.",
       asksPhoneText: "Permítelo solo si {name} muestra el mismo número. Puedes cambiar lo que puede hacer, o quitarlo, cuando quieras.",
       allow: "Permitir",
@@ -10765,7 +10765,7 @@ export const es419 = {
       unreachable: "No se puede acceder a la otra computadora. Comprueba que Taude esté abierto allí y que ambos estén en la misma red.",
       noNetwork: "Esta computadora no está en ninguna red. Conéctala primero.",
       busy: "La otra computadora está respondiendo a otra persona. Inténtalo en un momento.",
-      refused: "La otra computadora dijo que no.",
+      refused: "La otra computadora rechazó la solicitud.",
       gone: "La otra computadora dejó de responder. Inténtalo de nuevo.",
       wrong: "Error en la vinculación segura. Inténtalo de nuevo y compara los números.",
       failed: "No funcionó. Inténtalo de nuevo.",

@@ -971,7 +971,7 @@ export const vi = {
     sendMultilineDescription:
       "Enter gửi lời nhắc một dòng. Khi lời nhắc có nhiều hơn một dòng, Enter sẽ xuống dòng và {mod} + Enter sẽ gửi.",
     sendAlwaysDescription: "{mod} + Enter để gửi. Enter để xuống dòng.",
-    followUp: "Khi mô hình vẫn đang trả lời",
+    followUp: "Tin nhắn gửi trong khi đang phản hồi",
     followUpDescription: "Xếp hàng: tin nhắn của bạn đợi đến khi câu trả lời xong. Gửi trực tiếp: câu trả lời dừng lại và tin nhắn của bạn đi trước. {shortcut} dùng cách còn lại một lần.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} trong lời nhắc nhiều dòng)",
@@ -1041,7 +1041,7 @@ export const vi = {
       "Hàng đợi đã thay đổi. Hãy kéo lại để sắp xếp các lời nhắc còn lại.",
     editingHint: "Đang chỉnh sửa tin nhắn",
     queueingOffHint: "Tin nhắn mới ngắt câu trả lời và được xử lý trước.",
-    queueingOnHint: "Tin nhắn mới sẽ chờ đến lượt.",
+    queueingOnHint: "Tin nhắn mới được thêm vào hàng đợi.",
     queueingHintShared: "Hàng đợi được giữ lại.",
   },
   rewind: {
@@ -1136,7 +1136,7 @@ export const vi = {
   temporaryChat: {
     leave: "Rời đi",
     leaveHint: "Rời đi và xóa cuộc trò chuyện này",
-    stillReads: "{provider} vẫn nhận được những gì bạn viết.",
+    stillReads: "{provider} vẫn nhận được tin nhắn của bạn.",
     save: "Lưu cuộc trò chuyện",
     saveTitle: "Lưu cuộc trò chuyện này?",
     saveDescription: "Nó sẽ không còn là tạm thời: mọi điều đã nói đến giờ sẽ vào lịch sử của bạn, tin nhắn mới cũng vậy.",
@@ -8446,7 +8446,7 @@ export const vi = {
       setUp: "Thiết lập",
     },
     startingModel: {
-      starting: "Mô hình của bạn đang khởi động. Bạn có thể viết ngay, nó sẽ trả lời khi sẵn sàng.",
+      starting: "Đang tải mô hình. Bạn có thể gửi tin nhắn ngay; phản hồi sẽ bắt đầu khi mô hình sẵn sàng.",
       failed: "Không khởi động được mô hình của bạn.",
       again: "Thử lại",
     },
@@ -8696,8 +8696,8 @@ export const vi = {
     change: "Thay đổi quyền",
     descriptions: {
       ask: "Hỏi trước mỗi lần sửa và chạy lệnh",
-      auto: "Sửa tệp được thực hiện ngay; lệnh rủi ro vẫn hỏi",
-      plan: "Đọc và lập kế hoạch, không thay đổi gì",
+      auto: "Cho phép chỉnh sửa; lệnh rủi ro cần được phê duyệt",
+      plan: "Chỉ đọc. Lập kế hoạch mà không thay đổi gì",
       off: "Không bao giờ hỏi. MCP chạy ngoài sandbox",
       full: "Toàn quyền truy cập máy tính của bạn",
     },
@@ -10176,7 +10176,7 @@ export const vi = {
         group: "Đã tạo {count} kỹ năng",
       },
       remember: { done: "Đã ghi nhớ: {subject}", running: "Đang lưu vào bộ nhớ…", group: "Đã lưu {count} mục vào bộ nhớ" },
-      forget: { done: "Đã quên {subject}", running: "Đang quên {subject}…", group: "Đã quên {count} mục" },
+      forget: { done: "Đã xóa khỏi bộ nhớ: {subject}", running: "Đang quên {subject}…", group: "Đã quên {count} mục" },
       ask: { done: "Đã hỏi bạn: {subject}", running: "Đang chờ câu trả lời của bạn…", group: "Đã hỏi bạn {count} câu" },
       browser: {
         click: "Đã nhấp trên trang",
@@ -10572,7 +10572,7 @@ export const vi = {
       allowedThere: "{name} đã đồng ý. Nếu hai số giống nhau, hãy tiếp tục.",
       waiting: "Bây giờ nhấn “Cho phép” trên {name}.",
       same: "Giống nhau",
-      asks: "{name} muốn dùng máy tính này",
+      asks: "{name} yêu cầu quyền truy cập máy tính này",
       asksText: "Chỉ cho phép nếu {name} hiện cùng con số. Sau đó máy đó dùng được mọi thứ trong Taude ở đây: trò chuyện, tệp, mô hình và cài đặt, cả sau khi khởi động lại. Bạn có thể thu hồi bất cứ lúc nào trong Cài đặt.",
       asksPhoneText: "Chỉ cho phép nếu {name} hiện cùng con số. Bạn có thể đổi quyền hoặc gỡ thiết bị bất cứ lúc nào.",
       allow: "Cho phép",
@@ -10665,7 +10665,7 @@ export const vi = {
       unreachable: "Không kết nối được với máy tính kia. Hãy kiểm tra Taude đang mở ở đó và cả hai cùng một mạng.",
       noNetwork: "Máy tính này không ở trong mạng nào. Hãy kết nối mạng trước.",
       busy: "Máy tính kia đang trả lời người khác. Hãy thử lại sau giây lát.",
-      refused: "Máy tính kia đã từ chối.",
+      refused: "Máy tính kia đã từ chối yêu cầu.",
       gone: "Máy tính kia ngừng trả lời. Hãy thử lại.",
       wrong: "Ghép nối bảo mật không thành công. Hãy thử lại và so sánh các số.",
       failed: "Không được. Hãy thử lại.",

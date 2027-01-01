@@ -969,7 +969,7 @@ export const tr = {
     sendMultilineDescription:
       "Enter tek satırlık istemi gönderir. İstem birden fazla satır olduğunda Enter yeni satır ekler, {mod} + Enter gönderir.",
     sendAlwaysDescription: "{mod} + Enter gönderir. Enter yeni satır ekler.",
-    followUp: "Model hâlâ yanıt verirken",
+    followUp: "Yanıt sırasında gönderilen mesajlar",
     followUpDescription: "Sıraya al: Mesajınız yanıt bitene kadar bekler. Doğrudan gönder: Yanıt durur ve mesajınız öne geçer. {shortcut} bir kez diğerini yapar.",
     followUpMultilineShortcut: "{shortcut} (çok satırlı istemde {multiline})",
     queue: "Sıraya al",
@@ -1035,7 +1035,7 @@ export const tr = {
       "Sıra değişti. Kalan istemleri yeniden sıralamak için tekrar sürükleyin.",
     editingHint: "Mesaj düzenleniyor",
     queueingOffHint: "Yeni mesajlar yanıtı keser ve önce gider.",
-    queueingOnHint: "Yeni mesajlar sırasını bekler.",
+    queueingOnHint: "Yeni mesajlar kuyruğa eklenir.",
     queueingHintShared: "Sıra korunur.",
   },
   rewind: {
@@ -1130,7 +1130,7 @@ export const tr = {
   temporaryChat: {
     leave: "Ayrıl",
     leaveHint: "Ayrıl ve bu sohbeti sil",
-    stillReads: "{provider} yazdıklarınızı yine de alır.",
+    stillReads: "{provider} mesajlarınızı almaya devam eder.",
     save: "Sohbeti kaydet",
     saveTitle: "Bu sohbet kaydedilsin mi?",
     saveDescription: "Artık geçici olmaz: şimdiye kadar yazılan her şey geçmişinize eklenir, yeni mesajlar da.",
@@ -8445,7 +8445,7 @@ export const tr = {
       setUp: "Kur",
     },
     startingModel: {
-      starting: "Modeliniz başlatılıyor. Şimdiden yazabilirsiniz, hazır olunca yanıt verir.",
+      starting: "Modeliniz yükleniyor. Şimdiden mesaj gönderebilirsiniz; model hazır olunca yanıt başlar.",
       failed: "Modeliniz başlatılamadı.",
       again: "Yeniden dene",
     },
@@ -8694,8 +8694,8 @@ export const tr = {
     change: "İzinleri değiştir",
     descriptions: {
       ask: "Her düzenleme ve komuttan önce sor",
-      auto: "Düzenlemeler uygulanır, riskli komutlar sorar",
-      plan: "Oku ve planla, hiçbir şeyi değiştirme",
+      auto: "Düzenlemelere izin verilir; riskli komutlar onay gerektirir",
+      plan: "Salt okunur. Değişiklik yapmadan plan oluşturur",
       off: "Hiç sorma. MCP korumalı alanın dışında çalışır",
       full: "Bilgisayarınıza tam erişim",
     },
@@ -10171,7 +10171,7 @@ export const tr = {
         group: "{count} beceri oluşturuldu",
       },
       remember: { done: "Hatırlandı: {subject}", running: "Belleğe kaydediliyor…", group: "Belleğe {count} öğe kaydedildi" },
-      forget: { done: "Unutuldu: {subject}", running: "Unutuluyor: {subject}…", group: "{count} öğe unutuldu" },
+      forget: { done: "Bellekten kaldırıldı: {subject}", running: "Unutuluyor: {subject}…", group: "{count} öğe unutuldu" },
       ask: { done: "Size soruldu: {subject}", running: "Yanıtınız bekleniyor…", group: "Size {count} soru soruldu" },
       browser: {
         click: "Sayfada tıklandı",
@@ -10567,7 +10567,7 @@ export const tr = {
       allowedThere: "{name} kabul etti. Sayılar aynıysa devam edin.",
       waiting: "Şimdi {name} üzerinde “İzin ver”e basın.",
       same: "Aynı",
-      asks: "{name} bu bilgisayarı kullanmak istiyor",
+      asks: "{name} bu bilgisayara erişim istiyor",
       asksText: "Yalnızca {name} aynı sayıyı gösteriyorsa izin verin. Bundan sonra Taude'da buradaki her şeyi kullanabilir: sohbetler, dosyalar, modeller ve ayarlar, yeniden başlatmadan sonra da. İstediğiniz zaman Ayarlar'dan geri alabilirsiniz.",
       asksPhoneText: "Yalnızca {name} aynı sayıyı gösteriyorsa izin verin. Neler yapabileceğini istediğiniz zaman değiştirebilir veya onu kaldırabilirsiniz.",
       allow: "İzin ver",
@@ -10660,7 +10660,7 @@ export const tr = {
       unreachable: "Öteki bilgisayara ulaşılamıyor. Orada Taude'un açık olduğunu ve ikisinin aynı ağda olduğunu denetleyin.",
       noNetwork: "Bu bilgisayar bir ağa bağlı değil. Önce bağlayın.",
       busy: "Öteki bilgisayar başkasına yanıt veriyor. Birazdan yeniden deneyin.",
-      refused: "Öteki bilgisayar reddetti.",
+      refused: "Diğer bilgisayar isteği reddetti.",
       gone: "Öteki bilgisayar yanıt vermeyi kesti. Yeniden deneyin.",
       wrong: "Güvenli eşleştirme başarısız oldu. Yeniden deneyin ve sayıları karşılaştırın.",
       failed: "Olmadı. Yeniden deneyin.",

@@ -932,7 +932,7 @@ export const sv = {
       "Enter skickar en uppmaning på en rad. När den har mer än en rad lägger Enter till en ny rad och {mod} + Enter skickar.",
     sendAlwaysDescription:
       "{mod} + Enter skickar. Enter lägger till en ny rad.",
-    followUp: "När modellen fortfarande svarar",
+    followUp: "Meddelanden som skickas under ett svar",
     followUpDescription: "Köa: ditt meddelande väntar tills svaret är klart. Skicka direkt: svaret stoppas och ditt meddelande går först. {shortcut} gör det andra en gång.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} i en uppmaning med flera rader)",
@@ -1001,7 +1001,7 @@ export const sv = {
       "Kön ändrades. Dra igen för att ändra ordning på återstående uppmaningar.",
     editingHint: "Redigerar meddelande",
     queueingOffHint: "Nya meddelanden avbryter svaret och går först.",
-    queueingOnHint: "Nya meddelanden väntar på sin tur.",
+    queueingOnHint: "Nya meddelanden läggs till i kön.",
     queueingHintShared: "Kön behålls.",
   },
   rewind: {
@@ -1095,7 +1095,7 @@ export const sv = {
   temporaryChat: {
     leave: "Lämna",
     leaveHint: "Lämna och ta bort den här chatten",
-    stillReads: "{provider} får fortfarande det du skriver.",
+    stillReads: "{provider} tar fortfarande emot dina meddelanden.",
     save: "Spara chatten",
     saveTitle: "Spara den här chatten?",
     saveDescription: "Den är inte längre tillfällig: allt som sagts hittills hamnar i din historik, och nya meddelanden också.",
@@ -8290,7 +8290,7 @@ export const sv = {
       setUp: "Ställ in",
     },
     startingModel: {
-      starting: "Din modell startar. Du kan redan skriva, den svarar så fort den är klar.",
+      starting: "Modellen läses in. Du kan redan skicka ett meddelande; svaret börjar när den är klar.",
       failed: "Din modell kunde inte startas.",
       again: "Försök igen",
     },
@@ -8543,8 +8543,8 @@ export const sv = {
     change: "Ändra behörigheter",
     descriptions: {
       ask: "Fråga före varje ändring och kommando",
-      auto: "Ändringar går igenom, riskabla kommandon frågar",
-      plan: "Läs och planera, ändra inget",
+      auto: "Redigeringar tillåts; riskabla kommandon kräver godkännande",
+      plan: "Skrivskyddat. Skapar en plan utan att ändra något",
       off: "Fråga aldrig. MCP körs utanför sandlådan",
       full: "Fullständig åtkomst till din dator",
     },
@@ -10023,7 +10023,7 @@ export const sv = {
         group: "Skapade {count} färdigheter",
       },
       remember: { done: "Kom ihåg: {subject}", running: "Sparar i minnet…", group: "Sparade {count} saker i minnet" },
-      forget: { done: "Glömde {subject}", running: "Glömmer {subject}…", group: "Glömde {count} saker" },
+      forget: { done: "Borttaget ur minnet: {subject}", running: "Glömmer {subject}…", group: "Glömde {count} saker" },
       ask: { done: "Frågade dig: {subject}", running: "Väntar på ditt svar…", group: "Ställde {count} frågor till dig" },
       browser: {
         click: "Klickade på sidan",
@@ -10065,7 +10065,7 @@ export const sv = {
         memory: "Kunde inte spara i minnet",
         background: "Kunde inte nå en bakgrundsuppgift",
         console: "Det gick inte att läsa din terminal",
-        generic: "{subject} fungerade inte",
+        generic: "{subject} misslyckades",
       },
       made: "skapade {files}",
       more: "{count} till",
@@ -10419,7 +10419,7 @@ export const sv = {
       allowedThere: "{name} sa ja. Om talen var lika, fortsätt.",
       waiting: "Tryck nu på ”Tillåt” på {name}.",
       same: "Det är samma",
-      asks: "{name} vill använda den här datorn",
+      asks: "{name} begär åtkomst till den här datorn",
       asksText: "Tillåt bara om {name} visar samma tal. Den kan då använda allt i Taude här: chattar, filer, modeller och inställningar, även efter en omstart. Du kan ta tillbaka det när som helst i Inställningar.",
       asksPhoneText: "Tillåt bara om {name} visar samma tal. Du kan när som helst ändra vad den får göra, eller ta bort den.",
       allow: "Tillåt",
@@ -10512,7 +10512,7 @@ export const sv = {
       unreachable: "Den andra datorn går inte att nå. Kontrollera att Taude är öppet där och att båda är på samma nätverk.",
       noNetwork: "Den här datorn är inte på något nätverk. Anslut den först.",
       busy: "Den andra datorn svarar någon annan just nu. Försök igen om en stund.",
-      refused: "Den andra datorn sa nej.",
+      refused: "Den andra datorn avböjde begäran.",
       gone: "Den andra datorn slutade svara. Försök igen.",
       wrong: "Säker parkoppling misslyckades. Försök igen och jämför numren.",
       failed: "Det fungerade inte. Försök igen.",

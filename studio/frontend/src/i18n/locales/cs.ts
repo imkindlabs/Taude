@@ -972,7 +972,7 @@ export const cs = {
     sendMultilineDescription:
       "Enter odešle jednořádkový prompt. Jakmile má prompt více řádků, Enter přidá nový řádek a {mod} + Enter odešle.",
     sendAlwaysDescription: "{mod} + Enter odešle. Enter přidá nový řádek.",
-    followUp: "Když model ještě odpovídá",
+    followUp: "Zprávy odeslané během odpovědi",
     followUpDescription: "Zařadit do fronty: zpráva počká, až bude odpověď hotová. Odeslat hned: odpověď se zastaví a vaše zpráva jde první. {shortcut} jednou použije druhou možnost.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} ve víceřádkovém promptu)",
@@ -1042,7 +1042,7 @@ export const cs = {
       "Fronta se změnila. Pořadí zbývajících promptů změníte dalším přetažením.",
     editingHint: "Úprava zprávy",
     queueingOffHint: "Nové zprávy přeruší odpověď a jdou první.",
-    queueingOnHint: "Nové zprávy čekají, až na ně přijde řada.",
+    queueingOnHint: "Nové zprávy se přidávají do fronty.",
     queueingHintShared: "Fronta zůstane zachována.",
   },
   rewind: {
@@ -1137,7 +1137,7 @@ export const cs = {
   temporaryChat: {
     leave: "Odejít",
     leaveHint: "Odejít a smazat tento chat",
-    stillReads: "{provider} i tak dostane, co napíšete.",
+    stillReads: "{provider} vaše zprávy stále dostává.",
     save: "Uložit chat",
     saveTitle: "Uložit tento chat?",
     saveDescription: "Přestane být dočasný: vše, co v něm dosud zaznělo, se uloží do historie, stejně jako nové zprávy.",
@@ -8469,7 +8469,7 @@ export const cs = {
       setUp: "Nastavit",
     },
     startingModel: {
-      starting: "Váš model se spouští. Můžete už psát, odpoví, jakmile bude připravený.",
+      starting: "Načítání modelu. Zprávu můžete odeslat už teď; odpověď začne, jakmile bude připraven.",
       failed: "Váš model se nepodařilo spustit.",
       again: "Zkusit znovu",
     },
@@ -8717,8 +8717,8 @@ export const cs = {
     change: "Změnit oprávnění",
     descriptions: {
       ask: "Ptát se před každou úpravou a příkazem",
-      auto: "Úpravy projdou, na rizikové příkazy se zeptá",
-      plan: "Číst a plánovat, nic neměnit",
+      auto: "Úpravy jsou povoleny; rizikové příkazy vyžadují schválení",
+      plan: "Jen pro čtení. Vytvoří plán bez provádění změn",
       off: "Nikdy se neptat. MCP běží mimo sandbox",
       full: "Úplný přístup k vašemu počítači",
     },
@@ -10194,7 +10194,7 @@ export const cs = {
         group: "Vytvořeno dovedností: {count}",
       },
       remember: { done: "Zapamatováno: {subject}", running: "Ukládám do paměti…", group: "Uloženo do paměti: {count}" },
-      forget: { done: "Zapomenuto: {subject}", running: "Zapomínám {subject}…", group: "Zapomenuto položek: {count}" },
+      forget: { done: "Odebráno z paměti: {subject}", running: "Zapomínám {subject}…", group: "Zapomenuto položek: {count}" },
       ask: { done: "Zeptal jsem se vás: {subject}", running: "Čekám na vaši odpověď…", group: "Položeno otázek: {count}" },
       browser: {
         click: "Kliknuto na stránce",
@@ -10236,7 +10236,7 @@ export const cs = {
         memory: "Nelze uložit do paměti",
         background: "Úloha na pozadí není dostupná",
         console: "Váš terminál se nepodařilo přečíst",
-        generic: "{subject} nefungovalo",
+        generic: "{subject}: selhalo",
       },
       made: "vytvořeno {files}",
       more: "{count} dalších",
@@ -10590,7 +10590,7 @@ export const cs = {
       allowedThere: "{name} souhlasí. Pokud byla čísla stejná, pokračujte.",
       waiting: "Nyní na {name} stiskněte „Povolit“.",
       same: "Je stejné",
-      asks: "{name} chce používat tento počítač",
+      asks: "{name} žádá o přístup k tomuto počítači",
       asksText: "Povolte to, jen pokud {name} ukazuje stejné číslo. Pak bude moci v Taude používat vše: chaty, soubory, modely i nastavení, a to i po restartu. Kdykoli to můžete vzít zpět v Nastavení.",
       asksPhoneText: "Povolte to, jen pokud {name} ukazuje stejné číslo. Kdykoli můžete změnit, co smí, nebo ho odebrat.",
       allow: "Povolit",
@@ -10683,7 +10683,7 @@ export const cs = {
       unreachable: "Druhý počítač není dostupný. Zkontrolujte, zda je tam Taude otevřený a zda jsou oba ve stejné síti.",
       noNetwork: "Tento počítač není v žádné síti. Nejdřív ho připojte.",
       busy: "Druhý počítač právě odpovídá někomu jinému. Zkuste to za chvíli.",
-      refused: "Druhý počítač odmítl.",
+      refused: "Druhý počítač žádost odmítl.",
       gone: "Druhý počítač přestal odpovídat. Zkuste to znovu.",
       wrong: "Bezpečné spárování se nezdařilo. Zkuste to znovu a porovnejte čísla.",
       failed: "To se nepovedlo. Zkuste to znovu.",

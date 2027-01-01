@@ -978,7 +978,7 @@ export const nl = {
       "Enter verstuurt een prompt van één regel. Zodra de prompt meer dan één regel heeft, voegt Enter een nieuwe regel toe en verstuurt {mod} + Enter.",
     sendAlwaysDescription:
       "{mod} + Enter verstuurt. Enter voegt een nieuwe regel toe.",
-    followUp: "Als het model nog antwoordt",
+    followUp: "Berichten tijdens een antwoord",
     followUpDescription: "In de wachtrij: je bericht wacht tot het antwoord klaar is. Direct versturen: het antwoord stopt en jouw bericht gaat voor. {shortcut} doet één keer het andere.",
     followUpMultilineShortcut:
       "{shortcut} ({multiline} in een prompt met meerdere regels)",
@@ -1051,7 +1051,7 @@ export const nl = {
     editingHint: "Bericht bewerken",
     queueingOffHint:
       "Nieuwe berichten onderbreken het antwoord en gaan voor.",
-    queueingOnHint: "Nieuwe berichten wachten op hun beurt.",
+    queueingOnHint: "Nieuwe berichten worden aan de wachtrij toegevoegd.",
     queueingHintShared: "De wachtrij blijft behouden.",
   },
   rewind: {
@@ -1146,7 +1146,7 @@ export const nl = {
   temporaryChat: {
     leave: "Verlaten",
     leaveHint: "Verlaten en deze chat verwijderen",
-    stillReads: "{provider} ontvangt nog steeds wat je schrijft.",
+    stillReads: "{provider} ontvangt je berichten nog steeds.",
     save: "Chat opslaan",
     saveTitle: "Deze chat opslaan?",
     saveDescription: "De chat is dan niet meer tijdelijk: alles wat tot nu toe is gezegd komt in je geschiedenis, en nieuwe berichten ook.",
@@ -8507,7 +8507,7 @@ export const nl = {
       setUp: "Instellen",
     },
     startingModel: {
-      starting: "Je model start. Je kunt alvast schrijven, het antwoordt zodra het klaar is.",
+      starting: "Je model wordt geladen. Je kunt al een bericht sturen; het antwoord begint zodra het model klaar is.",
       failed: "Je model kon niet worden gestart.",
       again: "Opnieuw proberen",
     },
@@ -8766,8 +8766,8 @@ export const nl = {
     change: "Machtigingen wijzigen",
     descriptions: {
       ask: "Vragen voor elke wijziging en opdracht",
-      auto: "Wijzigingen gaan door; riskante opdrachten vragen het eerst",
-      plan: "Lezen en plannen, niets wijzigen",
+      auto: "Wijzigingen zijn toegestaan; riskante opdrachten vereisen goedkeuring",
+      plan: "Alleen-lezen. Maakt een plan zonder iets te wijzigen",
       off: "Nooit vragen. MCP draait buiten de sandbox",
       full: "Volledige toegang tot je computer",
     },
@@ -10249,7 +10249,7 @@ export const nl = {
         group: "{count} vaardigheden gemaakt",
       },
       remember: { done: "Onthouden: {subject}", running: "Opslaan in geheugen…", group: "{count} dingen in het geheugen opgeslagen" },
-      forget: { done: "{subject} vergeten", running: "{subject} vergeten…", group: "{count} dingen vergeten" },
+      forget: { done: "Verwijderd uit geheugen: {subject}", running: "{subject} vergeten…", group: "{count} dingen vergeten" },
       ask: { done: "Aan je gevraagd: {subject}", running: "Wachten op je antwoord…", group: "{count} vragen aan je gesteld" },
       browser: {
         click: "Op de pagina geklikt",
@@ -10291,7 +10291,7 @@ export const nl = {
         memory: "Kon niet opslaan in het geheugen",
         background: "Kon een achtergrondtaak niet bereiken",
         console: "Je terminal kon niet worden gelezen",
-        generic: "{subject} werkte niet",
+        generic: "{subject} is mislukt",
       },
       made: "{files} gemaakt",
       more: "nog {count}",
@@ -10645,7 +10645,7 @@ export const nl = {
       allowedThere: "{name} zei ja. Waren de getallen gelijk, ga dan verder.",
       waiting: "Druk nu op ‘Toestaan’ op {name}.",
       same: "Het is hetzelfde",
-      asks: "{name} wil deze computer gebruiken",
+      asks: "{name} vraagt toegang tot deze computer",
       asksText: "Sta het alleen toe als {name} hetzelfde getal toont. Daarna kan die alles in Taude hier gebruiken: chats, bestanden, modellen en instellingen, ook na een herstart. Je kunt het altijd intrekken bij Instellingen.",
       asksPhoneText: "Sta het alleen toe als {name} hetzelfde getal toont. Je kunt altijd wijzigen wat die mag, of hem verwijderen.",
       allow: "Toestaan",
@@ -10738,7 +10738,7 @@ export const nl = {
       unreachable: "De andere computer is niet bereikbaar. Controleer of Taude daar open is en of beide op hetzelfde netwerk zitten.",
       noNetwork: "Deze computer zit op geen netwerk. Verbind hem eerst.",
       busy: "De andere computer antwoordt nu iemand anders. Probeer het zo opnieuw.",
-      refused: "De andere computer zei nee.",
+      refused: "De andere computer heeft het verzoek geweigerd.",
       gone: "De andere computer antwoordt niet meer. Probeer het opnieuw.",
       wrong: "Veilig koppelen is mislukt. Probeer het opnieuw en vergelijk de nummers.",
       failed: "Dat lukte niet. Probeer het opnieuw.",
