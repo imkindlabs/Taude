@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { isExternalModelId } from "../external-providers";
 import { tryAdoptServerActiveModel } from "../lib/apply-inference-status-to-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { type ModelThinking, modelThinking } from "../thinking-levels";
@@ -26,7 +27,8 @@ export function useLoadedThinking():
   }, [caps.model]);
   return useMemo(
     () =>
-      caps.model && !caps.loading
+      // A connection is picked, not loaded: what it can do says nothing about the next loaded model.
+      caps.model && !caps.loading && !isExternalModelId(caps.model)
         ? { model: caps.model, ...modelThinking(caps) }
         : null,
     [caps],

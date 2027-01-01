@@ -787,7 +787,7 @@ export function TaskDialog({
         {/* One child, so the scroll edges see every row that comes and goes. */}
         <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <div className={cn(CARD, "rounded-full")}>
+          <div className={CARD}>
             <Input
               id={`${ids}-name`}
               name="title"
@@ -896,7 +896,7 @@ export function TaskDialog({
             </Row>
           )}
           {menu && (
-            <>
+            <div>
               <Row id={`${ids}-effort`} label={t("scheduledTasks.form.reasoning")}>
                 <Select
                   value={effort ?? DEFAULT_EFFORT}
@@ -937,7 +937,7 @@ export function TaskDialog({
                 model={menu.model}
                 className="-mt-2 px-5 pb-3 text-ui-13 text-muted-foreground"
               />
-            </>
+            </div>
           )}
         </div>
         {modelMissing && (
