@@ -210,7 +210,8 @@ class ShellTest {
         val port = shell.lead(there.localPort)
         assertEquals("hi from there", Socket("127.0.0.1", port).use { it.getInputStream().readBytes().decodeToString() })
         shell.close()
-        try { Socket("127.0.0.1", port).close(); fail() } catch (_: java.io.IOException) {}
+        // Linux lets go of a port a moment after it was closed.
+        withTimeout(5_000) { while (runCatching { Socket("127.0.0.1", port).close() }.isSuccess) delay(20) }
     }
 
     @Test
