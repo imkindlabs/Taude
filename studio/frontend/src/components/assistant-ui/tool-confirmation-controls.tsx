@@ -281,7 +281,7 @@ export function ToolConfirmationControls({
   ) : null;
 
   return (
-    <div ref={cardRef} className="flex flex-wrap items-center gap-2 pt-1">
+    <div ref={cardRef} data-slot="tool-confirmation-actions" className="flex flex-wrap items-center gap-2 pt-1">
       {disclosure ? (
         <p className="w-full text-xs text-muted-foreground">
           Send your attached image ({formatBytes(disclosure.size_bytes)}) to{" "}

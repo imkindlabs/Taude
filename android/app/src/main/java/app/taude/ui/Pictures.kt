@@ -229,7 +229,7 @@ fun MadeCard(app: Hub, place: Place, bit: Bit.Made) {
     val file = if (page) null else Filed.of(place.id).firstOrNull { it.fileName == part.name || it.name == part.name }
     val note = if (page) "Page · tap to open" else listOfNotNull(part.kind.ifBlank { null }, part.size?.let(::bytes)).joinToString(" · ")
     Card(title, note, Modifier.padding(vertical = 8.dp), {
-        if (page) Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp)).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
+        if (page) Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
     }, when {
         page -> { { app.stage.open { WebSheet(app, it, place, bit.message, part, title) } } }
         file != null -> { { app.stage.open { FileView(app, it, remember { wanted(file) }) } } }

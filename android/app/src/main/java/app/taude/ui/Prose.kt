@@ -108,7 +108,7 @@ fun BlockView(block: Block, modifier: Modifier = Modifier, growing: Boolean = fa
             block.items.forEachIndexed { i, item -> ItemView(item, growing && i == block.items.lastIndex, style, color) }
         }
         is Block.Quote -> Row(modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(3.dp).fillMaxHeight().clip(Round).background(look.line))
+            Box(Modifier.width(3.dp).fillMaxHeight().clip(RoundedCornerShape(1.dp)).background(look.line))
             Column(Modifier.padding(start = 12.dp), Arrangement.spacedBy(8.dp)) {
                 block.blocks.forEachIndexed { i, inner -> BlockView(inner, growing = growing && i == block.blocks.lastIndex, style = style, color = look.soft) }
             }
@@ -122,8 +122,8 @@ fun BlockView(block: Block, modifier: Modifier = Modifier, growing: Boolean = fa
 private fun ItemView(item: Item, growing: Boolean, style: TextStyle, color: Color) = Row {
     when {
         item.done != null -> Box(
-            Modifier.padding(top = 4.dp).size(16.dp).clip(RoundedCornerShape(5.dp))
-                .background(if (item.done) look.blueFill else Color.Transparent).border(1.dp, if (item.done) look.blueFill else look.faint, RoundedCornerShape(5.dp)),
+            Modifier.padding(top = 4.dp).size(16.dp).clip(RoundedCornerShape(4.dp))
+                .background(if (item.done) look.blueFill else Color.Transparent).border(1.dp, if (item.done) look.blueFill else look.faint, RoundedCornerShape(4.dp)),
             Alignment.Center,
         ) { if (item.done) Sign(Icons.Tick, color = Color.White, size = 12.dp) }
         item.number != null -> Words("${item.number}.", Modifier.widthIn(min = 20.dp), style, look.soft)

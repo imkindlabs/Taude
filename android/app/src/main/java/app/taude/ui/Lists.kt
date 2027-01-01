@@ -334,7 +334,7 @@ fun ChosenBox(on: Boolean) = Box(
 
 @Composable
 private fun SwipeBox(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, fill: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) = Column(
-    modifier.width(72.dp).fillMaxHeight().clip(Round).background(fill).clickable(role = Role.Button, onClick = onClick),
+    modifier.width(72.dp).fillMaxHeight().clip(SmallBox).background(fill).clickable(role = Role.Button, onClick = onClick),
     Arrangement.Center, Alignment.CenterHorizontally,
 ) {
     Sign(icon, size = 18.dp)

@@ -250,7 +250,7 @@ fun FileCard(one: LibraryItem, shape: androidx.compose.ui.graphics.Shape = Box14
 
 /** The ending of a file as a stamp: it says more than twenty different little signs. */
 @Composable
-fun Stamp(name: String, kind: FileKind) = Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp)).background(look.raised).clearAndSetSemantics { }, Alignment.Center) {
+fun Stamp(name: String, kind: FileKind) = Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised).clearAndSetSemantics { }, Alignment.Center) {
     val ending = FileKind.ending(name)
     when {
         kind == FileKind.SOUND -> Sign(Icons.Speaker, color = look.soft, size = 19.dp)

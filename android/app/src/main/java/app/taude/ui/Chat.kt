@@ -318,7 +318,7 @@ fun ChatPage(app: Hub, place: Place) {
             items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit ->
                 val glow by animateColorAsState(if (bit.key == lit) look.blueWash else look.blueWash.copy(alpha = 0f), tween(500), label = "found")
                 Box(Modifier.fillMaxWidth().drawBehind {
-                    if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(20.dp.toPx()))
+                    if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(12.dp.toPx()))
                 }) { BitView(app, place, bit, talk.head?.mode, talk.head?.pins.orEmpty(), widest) }
             }
             if (back != null && mine.isEmpty()) item("rewound", "rewound") { RewoundLine(app, thread, back) }
@@ -407,7 +407,7 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
     Column(Modifier.widthIn(max = (wide - 40.dp) * 0.82f), Arrangement.spacedBy(6.dp), Alignment.End) {
         pictures()
         if (text.isNotBlank() || quotes.isNotEmpty()) Column(
-            Modifier.clip(RoundedCornerShape(22.dp)).background(look.bubble).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
+            Modifier.clip(RoundedCornerShape(18.dp)).background(look.bubble).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
                 .animateContentSize(spring(0.95f, 600f)).padding(horizontal = 16.dp, vertical = 11.dp),
         ) {
             quotes.forEach { quote ->

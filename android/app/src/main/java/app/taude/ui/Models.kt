@@ -727,7 +727,7 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
 @Composable
 fun KeyLogo(access: Access) {
     if (access.house != House.OWN) return Logo(connectionMaker(access.kind), access.name, size = 30.dp)
-    Box(Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
+    Box(Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
 }
 
 @Composable

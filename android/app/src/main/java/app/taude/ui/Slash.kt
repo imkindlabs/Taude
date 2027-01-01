@@ -177,7 +177,7 @@ fun SlashList(app: Hub, text: TextFieldState, on: Boolean, commands: List<Comman
     }
 }
 
-private val SlashBox = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+private val SlashBox = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
 
 @Composable
 private fun SlashRow(name: String, about: String, onClick: () -> Unit) = Column(

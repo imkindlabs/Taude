@@ -97,8 +97,8 @@ fun joined(first: Boolean, last: Boolean): RoundedCornerShape {
 
 /** The same for things that stand under each other. */
 fun joinedDown(first: Boolean, last: Boolean): RoundedCornerShape {
-    val a = if (first) 24.dp else 0.dp
-    val z = if (last) 24.dp else 0.dp
+    val a = if (first) 14.dp else 0.dp
+    val z = if (last) 14.dp else 0.dp
     return RoundedCornerShape(topStart = a, topEnd = a, bottomStart = z, bottomEnd = z)
 }
 
@@ -354,7 +354,7 @@ fun Field(
     val colors = look
     val frame = TextFieldDecorator { inner ->
         Row(
-            Modifier.clip(Box14).background(fill).defaultMinSize(minHeight = 48.dp).padding(horizontal = 18.dp, vertical = 12.dp),
+            Modifier.clip(SmallBox).background(fill).defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -444,7 +444,7 @@ fun Empty(icon: ImageVector?, title: String, note: String, modifier: Modifier = 
     modifier.fillMaxWidth().padding(horizontal = 40.dp), Arrangement.Center, Alignment.CenterHorizontally,
 ) {
     if (icon != null) {
-        Box(Modifier.size(56.dp).clip(SmallBox).background(look.card), Alignment.Center) { Sign(icon, color = look.soft, size = 24.dp) }
+        Box(Modifier.size(52.dp).clip(Box14).background(look.card), Alignment.Center) { Sign(icon, color = look.soft, size = 24.dp) }
         Spacer(Modifier.size(16.dp))
     }
     Words(title, style = Type.head, align = TextAlign.Center)

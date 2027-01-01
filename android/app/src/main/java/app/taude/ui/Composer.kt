@@ -563,7 +563,7 @@ fun WritingBox(grown: Float, modifier: Modifier, content: @Composable () -> Unit
         // At rest the name stands behind the words, in a chat with little room for it.
         val name = items[3].measure(Constraints(maxWidth = between(minOf(right - left, whole * 2 / 5).toFloat(), (right - left - 12.dp.roundToPx()).toFloat()).roundToInt().coerceAtLeast(0)))
         val nameAt = between((right - name.width - 4.dp.roundToPx()).toFloat(), (left + 6.dp.roundToPx()).toFloat())
-        val edge = 19.dp.roundToPx()
+        val edge = 17.dp.roundToPx()
         val restAt = left + 10.dp.roundToPx()
         val words = items[1].measure(
             between((nameAt - restAt - 6.dp.roundToPx()).coerceAtLeast(0f), (whole - 2 * edge).toFloat()).roundToInt().coerceAtLeast(0).let { Constraints(minWidth = it, maxWidth = it) },
@@ -581,8 +581,8 @@ fun WritingBox(grown: Float, modifier: Modifier, content: @Composable () -> Unit
     }
 }
 
-/** On one line a pill, and round its buttons as evenly when it grows. */
-val MessageBox = RoundedCornerShape(28.dp)
+/** Soft enough for the circles in it, and still a box you write in. */
+val MessageBox = RoundedCornerShape(24.dp)
 
 /** A broken line around what is not kept. */
 private fun Modifier.broken(color: Color, corner: Dp) = drawWithContent {

@@ -253,7 +253,7 @@ private fun SitePage(app: Hub, layer: Layer, remote: Remote, chat: Place?, first
             .windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Horizontal)),
     ) {
         SiteHeader(app, layer, site, web, page, known.orEmpty(), onOpen = { page = it }, onAgain = ::again)
-        Box(Modifier.weight(1f).fillMaxWidth().clip((if (site.wide) 14.dp else 32.dp).let { RoundedCornerShape(topStart = it, topEnd = it) }).background(look.page)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clip((if (site.wide) 8.dp else 28.dp).let { RoundedCornerShape(topStart = it, topEnd = it) }).background(look.page)) {
             // Out of the way until there is something to see: a white flash hurts in the dark.
             val there = site.seen && !site.gone
             AndroidView({ web }, Modifier.fillMaxSize().graphicsLayer { alpha = if (there) 1f else 0f }) {

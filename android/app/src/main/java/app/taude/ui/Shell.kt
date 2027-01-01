@@ -380,7 +380,7 @@ fun TaudeScreen(app: Hub) {
     }
 }
 
-private val MENU = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
+private val MENU = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
 
 // --- Pages -------------------------------------------------------------------------------------------
 
@@ -484,7 +484,7 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
     }
 }
 
-private val PAGE = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+private val PAGE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
 @Composable
 private fun PageBody(app: Hub, place: Place, home: Home) {
