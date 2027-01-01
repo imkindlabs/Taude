@@ -2186,7 +2186,7 @@ def test_unlimited_budget_runs_past_the_old_fixed_turn_cap(executed):
 
 
 def test_a_skipped_duplicate_closes_the_card_the_provider_already_painted(executed):
-    """A skipped duplicate must still emit its provider id, so the client can close its card."""
+    """A skipped duplicate must still be closed under the id its card was painted with."""
     repeat = [
         _sse({"tool_calls": [_call_delta(0, "call_a", "web_search", '{"query":"a"}')]}),
         _sse(finish = "tool_calls"),
@@ -2205,11 +2205,61 @@ def test_a_skipped_duplicate_closes_the_card_the_provider_already_painted(execut
     assert len(executed) == 1
     ends = _events(lines, "tool_end")
     assert len(ends) == 2
-    assert [end["tool_call_id"] for end in ends] == ["call_a", "call_a"]
+    painted = _painted_ids(lines)
+    assert len(set(painted)) == 2
+    assert [end["tool_call_id"] for end in ends] == painted
     assert ends[1]["result"].startswith("Unsloth did not run this call")
     # Announce the card first: a second tool_end on a retired id is dropped by the client.
     starts = _events(lines, "tool_start")
-    assert [start["tool_call_id"] for start in starts] == ["call_a", "call_a"]
+    assert [start["tool_call_id"] for start in starts] == painted
+
+
+def _painted_ids(lines) -> list[str]:
+    """The call ids as the client reads them from the relayed chunks, in order."""
+    ids: list[str] = []
+    for line in lines:
+        if not line.startswith("data: {"):
+            continue
+        for choice in json.loads(line[6:]).get("choices") or []:
+            for call in (choice.get("delta") or {}).get("tool_calls") or []:
+                if call.get("id") and call["id"] not in ids:
+                    ids.append(call["id"])
+    return ids
+
+
+def test_a_server_that_restarts_its_call_ids_still_gets_one_card_per_call(executed):
+    """Some servers begin every pass at call_0; the client would glue the second call onto the first card."""
+
+    def ask(words: str) -> list[str]:
+        return [
+            _sse({"tool_calls": [_call_delta(0, "call_0", "web_search", '{"query":')]}),
+            _sse(
+                {
+                    "tool_calls": [
+                        {"index": 0, "id": "call_0", "function": {"arguments": f'"{words}"}}'}}
+                    ]
+                }
+            ),
+            _sse(finish = "tool_calls"),
+            _DONE,
+        ]
+
+    transport = FakeTransport(
+        [
+            ask("one"),
+            ask("two"),
+            ask("three"),
+            [_sse({"content": "done"}), _sse(finish = "stop"), _DONE],
+        ],
+        heals = False,
+    )
+    lines = _run(transport)
+
+    assert [call["arguments"]["query"] for call in executed] == ["one", "two", "three"]
+    painted = _painted_ids(lines)
+    assert painted[0] == "call_0" and len(set(painted)) == 3
+    assert [start["tool_call_id"] for start in _events(lines, "tool_start")] == painted
+    assert [end["tool_call_id"] for end in _events(lines, "tool_end")] == painted
 
 
 def test_a_second_call_at_one_index_keeps_its_own_argument_fragments(executed):
