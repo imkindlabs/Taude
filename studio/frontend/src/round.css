@@ -4,24 +4,22 @@
 /* The rounder look, kept in this one file. It comes after index.css and lies in no layer, so it has
    the last word, and the other version of the app needs to know nothing of it.
 
-   It is a mix, and what a thing is for decides its corner:
-   - Round: the one thing you press to make something happen, a switch, a slider, a small tag.
-   - Soft: what you write in or read, like the message box, a message of yours, a card, a window.
-   - Straight, as in the other version: lists, menus, fields, toolbars, files, tables and code.
-     They stand close together, and round ends would only cost room and make them restless. */
+   It is a mix, and most of the app stays a box: the message box and its buttons, Chat and Code, the model
+   menu, the effort slider, lists, menus, fields, tabs, toolbars, files and code.
+   - Round: a button with words that makes something happen, a small tag, a to-do's sign.
+   - Soft: a message of yours, a card, a window. */
 
 :root {
 	--radius-2xl: 16px;
 	--radius-3xl: 18px;
 	--radius-4xl: 20px;
 	--pill: 9999px;
-	--box: calc(18px * var(--ui-space-scale, 1));
 }
 
 /* ---- Round ---- */
 
 /* The buttons with words that decide something. The small ones in lists and bars stay boxes. */
-button:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"], [data-variant="dark"], [data-variant="primary"], [data-variant="send"]):is([data-size="default"], [data-size="lg"], [data-size="hero"]),
+button:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"], [data-variant="dark"], [data-variant="primary"]):is([data-size="default"], [data-size="lg"], [data-size="hero"]),
 :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="tool-confirmation-actions"]) button[data-variant] {
 	border-radius: var(--pill);
 }
@@ -35,33 +33,10 @@ button[data-variant][data-size][class*="rounded-l-none"]:not([class*="rounded-no
 /* The notices' own styles are more exact than any class here. */
 [data-sonner-toast] [data-button] { border-radius: var(--pill) !important; }
 
-/* The buttons in the message box. */
-.unsloth-composer-surface :is(.rounded-\[7px\], .unsloth-composer-plus, .aui-button-icon, .unsloth-thinking-pill) { border-radius: var(--pill); }
-
-/* Chat or Code, and a row of filters. */
-[data-workspace-switch], [data-workspace-switch] > :is(span, button),
-:is(.hub-tab-toggle, .hub-tab-toggle-pill, .hub-tab-toggle > span, .hub-tab-toggle button),
-:is([data-slot="tabs-list"], [data-slot="tabs-trigger"]),
 [data-slot="badge"] { border-radius: var(--pill); }
-
-/* Sliders, knobs and marks. */
-.effort-bar,
-.effort-bar-knob,
-.effort-bar-stop,
-.work-sign > span,
-[data-slot="slider-thumb"],
-:is([data-slot="switch"], [data-slot="switch-thumb"]),
-.native-range::-webkit-slider-thumb { border-radius: var(--pill); }
-.native-range::-moz-range-thumb { border-radius: var(--pill); }
 .step-sign > rect { rx: 6.5px; ry: 6.5px; }
-
-/* The effort slider: the knob is a circle with an even gap around it, and what is filled ends round it.
-   The places come from effort-bar.tsx, which counts with a knob 24 wide. */
-.effort-bar { height: 24px; }
-.effort-bar-knob { inset-block: 2px; width: 20px; margin-inline-start: 2px; }
-.effort-bar-fill { box-sizing: content-box; padding-inline-end: 12px; border-radius: var(--pill); }
 
 /* ---- Soft ---- */
 
-.unsloth-composer-surface, .aui-user-message-content.rounded-xl { border-radius: var(--box); }
+.aui-user-message-content.rounded-xl { border-radius: calc(16px * var(--ui-space-scale, 1)); }
 .chat-artifact-pop-surface.chat-browser-floating { border-radius: var(--radius-3xl); }

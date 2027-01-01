@@ -611,9 +611,9 @@ private fun Unlearned(on: Boolean, content: @Composable () -> Unit) {
 /** The model that answers is always in sight; how hard it thinks joins it while something is written. */
 @Composable
 private fun ModelName(app: Hub, place: Place, choice: Choice, starting: String?, wide: Boolean, grown: Float, box: Anchor) = Row(
-    Modifier.height(40.dp).clip(Round).background(look.raised.copy(alpha = look.raised.alpha * grown)).clickable(role = Role.Button) {
+    Modifier.height(40.dp).clip(SmallBox).background(look.raised.copy(alpha = look.raised.alpha * grown)).clickable(role = Role.Button) {
         app.stage.open { ModelWindow(app, it, box, place) }
-    }.padding(horizontal = 6.dp + 9.dp * grown),
+    }.padding(horizontal = 6.dp + 7.dp * grown),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lerp(look.soft, look.ink, grown), 1)

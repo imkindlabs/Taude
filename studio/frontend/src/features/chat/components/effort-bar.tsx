@@ -74,8 +74,7 @@ export function EffortBar({
     };
   }, []);
   useEffect(() => {
-    // From under the middle of the round knob.
-    if (width > 0) streamRef.current?.set({ edge: left + KNOB / 2, on: top });
+    if (width > 0) streamRef.current?.set({ edge: left - 1, on: top });
   }, [left, top, width]);
 
   const commit = (next: number) => {
