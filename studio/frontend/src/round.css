@@ -26,10 +26,11 @@
 :is([data-slot="select-trigger"], [data-slot="toggle"], [data-slot="tabs-trigger"], [data-slot="badge"]),
 :is(.btn-fill, .field-trigger, .hub-menu-trigger, .hub-action-btn, .panel-field, .nav-icon-btn, .hub-tab-toggle, .hub-tab-toggle-pill, .hub-tab-toggle > span):not([class*="rounded-none"], [class*="rounded-l-none"], [class*="rounded-r-none"]),
 :is(.sidebar-nav-btn, .still-running-chip, .aui-button-icon, .unsloth-composer-plus, .unsloth-thinking-pill),
-.message-row-buttons > button.aui-button-icon,
-[data-sonner-toast] button {
+.message-row-buttons > button.aui-button-icon {
 	border-radius: var(--pill);
 }
+/* The notices' own styles are more exact than any class here. */
+[data-sonner-toast] [data-button] { border-radius: var(--pill) !important; }
 /* Two that are joined: round at the outer ends only. */
 [data-slot="button"][class*="rounded-r-none"] { border-radius: var(--pill) 0 0 var(--pill); }
 [data-slot="button"][class*="rounded-l-none"] { border-radius: 0 var(--pill) var(--pill) 0; }
