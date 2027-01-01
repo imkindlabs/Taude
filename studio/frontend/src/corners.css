@@ -73,8 +73,8 @@
 	.message-row-buttons > button.aui-button-icon {
 		border-radius: var(--line-pill);
 	}
-	/* The small buttons in the message box, and the ones in the browser's bar. */
-	.rounded-\[7px\] { border-radius: var(--line-pill); }
+	/* The small buttons in the message box, in the browser's bar and in the search of a chat. */
+	.rounded-\[7px\], button.rounded-\[5px\] { border-radius: var(--line-pill); }
 	.rounded-\[10px\] { border-radius: var(--radius-lg); }
 	.rounded-\[8px\], .rounded-\[9px\] { border-radius: var(--radius-md); }
 
@@ -123,6 +123,7 @@
 	[data-slot="slider-thumb"],
 	.native-range::-webkit-slider-thumb { border-radius: var(--pill); }
 	.native-range::-moz-range-thumb { border-radius: var(--pill); }
+	.approval-mark > rect { rx: 7px; ry: 7px; }
 	.queued-picture { border-radius: calc(8px * var(--ui-space-scale, 1)); }
 
 	/* The effort slider: the knob is a circle with an even gap around it, and what is filled ends round it.
