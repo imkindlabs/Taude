@@ -8,14 +8,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -59,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -80,9 +82,13 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -383,7 +389,7 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     is Bit.Files -> FilesMade(app, place, bit)
     is Bit.Made -> MadeCard(app, place, bit)
     is Bit.Choice -> ChoiceView(app, place, bit)
-    is Bit.Plan -> PlanCard(bit.items)
+    is Bit.Plan -> PlanCard(bit)
     is Bit.Now -> NowLine(bit, reachOf(place.id))
     is Bit.Edge -> EdgeLine()
     is Bit.End -> EndLine(app, place, bit, mode, bit.question in pins)
@@ -737,30 +743,73 @@ private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.
     }
 }
 
+/** What the model set out to do in its own words, then the steps as they get done. */
 @Composable
-private fun PlanCard(items: List<Todo>) {
-    val done = items.count { it.state == "completed" || it.state == "done" }
-    var open by rememberSaveable { mutableStateOf(items.size <= 6) }
+private fun PlanCard(bit: Bit.Plan) {
+    val done = bit.items.count { it.state == "completed" }
+    val finished = done == bit.items.size
+    // What was left undone is worth seeing; a list that is done has nothing more to say.
+    var open by rememberSaveable(bit.running, finished) { mutableStateOf(bit.running || !finished) }
+    val far = "$done of ${bit.items.size} done"
+    if (finished && !open) return Row(
+        Modifier.clip(SmallBox).clickable(onClickLabel = "Show steps") { open = true }.heightIn(min = 44.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StepSign("completed", false, look.page)
+        Words(far, Modifier.padding(start = 10.dp, end = 4.dp), Type.small, look.soft, 1)
+        Sign(Icons.ChevronRight, color = look.faint, size = 16.dp)
+    }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).boxed(look.card, look.line).animateContentSize(spring(0.95f, 600f))) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.height(44.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Sign(Icons.Checklist, color = look.soft, size = 18.dp)
-            val now = items.firstOrNull { it.state == "in_progress" }?.text
-            Words(if (open || now == null) "To do" else now, Modifier.weight(1f).padding(horizontal = 10.dp), Type.label, lines = 1)
-            Words("$done of ${items.size}", style = Type.note, color = look.soft)
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.heightIn(min = 48.dp).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
+        ) {
+            Words(bit.goal ?: "To-dos", Modifier.weight(1f).padding(end = 12.dp), Type.small, if (bit.goal == null) look.soft else look.ink, if (open) 6 else 1)
+            Words(far, style = Type.note.copy(fontFeatureSettings = "tnum"), color = look.soft, lines = 1)
+            Sign(if (open) Icons.ChevronDown else Icons.ChevronRight, Modifier.padding(start = 4.dp, top = 1.dp), look.faint, 16.dp)
         }
-        Box(Modifier.padding(horizontal = 14.dp)) { Meter(done / items.size.toFloat()) }
-        if (open) Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp), Arrangement.spacedBy(9.dp)) {
-            items.forEach { item ->
-                val finished = item.state == "completed" || item.state == "done"
-                val going = item.state == "in_progress"
+        if (open) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), Arrangement.spacedBy(12.dp)) {
+            bit.items.forEach { item ->
                 Row {
-                    Box(Modifier.padding(top = 2.dp).size(16.dp).boxed(if (finished) look.blueFill else look.raised, if (going) look.blue else look.line, RoundedCornerShape(4.dp)), Alignment.Center) {
-                        if (finished) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 12.dp)
-                    }
-                    Words(item.text, Modifier.padding(start = 10.dp), Type.small, if (finished) look.soft else look.ink)
+                    StepSign(item.state, bit.running, look.card, Modifier.padding(top = 1.dp))
+                    Words(item.text, Modifier.padding(start = 12.dp), Type.small, if (item.state == "in_progress") look.ink else look.soft)
                 }
             }
-        } else Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+/** A box to tick: dashed while it waits, a light running round it at work, quiet and filled once it is done. */
+@Composable
+private fun StepSign(state: String, running: Boolean, ground: Color, modifier: Modifier = Modifier) {
+    val (soft, blue) = look.soft to look.blue
+    val goes = state == "in_progress" && running && !still
+    val step by produceState(0, goes) {
+        while (goes) {
+            delay(60)
+            value = (value + 1) % 24
+        }
+    }
+    val full by animateFloatAsState(if (state == "completed") 1f else 0f, spring(0.55f, 700f), label = "done")
+    Canvas(modifier.size(18.dp).semantics { contentDescription = when (state) { "completed" -> "Done"; "in_progress" -> "In progress"; else -> "Not started" } }) {
+        val line = 1.6.dp.toPx()
+        val edge = size.width - 2 * line
+        val corner = CornerRadius(minOf(StepCorner.toPx(), edge / 2))
+        val around = 4 * (edge - 2 * corner.x) + 2 * Math.PI.toFloat() * corner.x
+        fun box(color: Color, dash: PathEffect? = null) = drawRoundRect(color, Offset(line, line), Size(edge, edge), corner, Stroke(line, cap = StrokeCap.Round, pathEffect = dash))
+        when (state) {
+            "completed" -> {
+                scale(0.6f + 0.4f * full) { drawRoundRect(soft, Offset(line / 2, line / 2), Size(edge + line, edge + line), corner) }
+                val tick = Path().apply { moveTo(size.width * 0.3f, size.height * 0.52f); lineTo(size.width * 0.44f, size.height * 0.66f); lineTo(size.width * 0.71f, size.height * 0.36f) }
+                drawPath(tick, ground, full.coerceIn(0f, 1f), Stroke(line * 1.15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            "in_progress" -> if (running) {
+                box(blue.copy(alpha = 0.28f))
+                box(blue, PathEffect.dashPathEffect(floatArrayOf(around * 0.28f, around * 0.72f), -around * step / 24))
+            } else {
+                box(soft)
+                for (x in listOf(0.4f, 0.6f)) drawLine(soft, Offset(size.width * x, size.height * 0.37f), Offset(size.width * x, size.height * 0.63f), line, StrokeCap.Round)
+            }
+            else -> box(soft.copy(alpha = 0.75f), PathEffect.dashPathEffect(floatArrayOf(around * 0.05f, around * 0.075f)))
+        }
     }
 }
 

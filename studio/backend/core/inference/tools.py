@@ -16792,7 +16792,8 @@ def execute_tool(
         return result
     if name == "update_todos":
         from .task_list import execute as update_todos
-        return update_todos(arguments)
+        # The conversation, not the session: chats of one project share that.
+        return update_todos(arguments, thread_id or session_id)
     if name == "read_terminal":
         from .terminal_view import execute as read_terminal
 

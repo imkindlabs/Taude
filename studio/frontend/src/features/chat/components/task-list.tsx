@@ -62,7 +62,7 @@ export function TaskListBridge() {
   return null;
 }
 
-/** A box to tick: dashed while it waits, a light running round it at work, filled once it is done. */
+/** A box to tick: dashed while it waits, a light running round it at work, quiet and filled once it is done. */
 export function StepSign({
   status,
   running,
@@ -105,7 +105,7 @@ export function TaskSteps({
         <button
           type="button"
           onClick={() => setAll(true)}
-          className="flex w-full cursor-pointer items-center py-1 ps-[calc(26px*var(--ui-space-scale,1))] text-start text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-full cursor-pointer items-center py-1 ps-[calc(28px*var(--ui-space-scale,1))] text-start text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
         >
           {t("browser.surfaces.planMore", { count })}
         </button>
@@ -119,9 +119,8 @@ export function TaskSteps({
           key={from + index}
           data-step-row={item.status}
           className={cn(
-            "flex min-w-0 items-start gap-2.5 py-1 text-ui-13p5 text-muted-foreground line-through decoration-transparent transition-colors duration-300",
-            item.status === "completed" && "decoration-muted-foreground/60",
-            item.status === "in_progress" && "font-medium text-foreground",
+            "flex min-w-0 items-start gap-3 py-1 text-ui-14 leading-5 text-muted-foreground transition-colors duration-300",
+            item.status === "in_progress" && "text-foreground",
           )}
         >
           <span className="flex h-5 items-center">

@@ -30,7 +30,8 @@ sealed interface Bit {
     data class Made(override val key: String, val message: String, val part: Part) : Bit
     /** Questions asked together are one card with one answer. */
     data class Choice(override val key: String, val questions: List<Asked>, val answer: String?) : Bit
-    data class Plan(override val key: String, val items: List<Todo>) : Bit
+    /** The to-do list of an answer, with what the model said it is about to do. [running]: somebody works on it at this moment. */
+    data class Plan(override val key: String, val goal: String?, val items: List<Todo>, val running: Boolean) : Bit
     /** The model's memory was full: it only sees what comes after this. */
     data class Edge(val message: String) : Bit { override val key get() = "edge-$message" }
     data class Now(val message: Message, val step: Part?, val writing: Boolean) : Bit { override val key get() = "now-${message.id}" }
@@ -51,6 +52,7 @@ data class Aim(val thread: String, val message: String, val words: List<String>)
     }
 }
 
+/** [state] is pending, in_progress or completed. */
 data class Todo(val text: String, val state: String)
 
 data class StepWords(val text: String, val failed: Int, val denied: Int)
@@ -123,15 +125,13 @@ class Bits {
                     val questions = message.parts.mapNotNull { if (it.name == "ask_user") Asked.of(it) else null }
                     if (questions.isNotEmpty()) out += Bit.Choice("${message.id}-$i", questions, next?.takeIf { it.mine }?.text)
                 }
-                part.name == "update_todos" -> if (plan && part.id == message.parts.last { it.name == "update_todos" }.id) {
-                    close()
-                    todos(part).takeIf { it.isNotEmpty() }?.let { out += Bit.Plan("${message.id}-plan", it) }
-                }
+                part.name == "update_todos" -> {}
                 part.name == "render_html" && part.state == "done" -> { close(); out += Bit.Made("${message.id}-$i", message.id, part) }
                 else -> steps += part
             }
         }
         close()
+        if (plan) planOf(message)?.let { out += it }
         when {
             message.running -> {
                 val going = message.parts.lastOrNull()
@@ -142,13 +142,27 @@ class Bits {
         }
     }
 
+    /** The computer puts the whole list into every call, also where the model only said "next" (view.py). */
+    private fun planOf(message: Message): Bit.Plan? {
+        val calls = message.parts.filter { it.name == "update_todos" && it.state != "failed" }.asReversed()
+        val items = calls.firstNotNullOfOrNull { todos(it).ifEmpty { null } } ?: return null
+        val goal = calls.firstNotNullOfOrNull { (it.args["goal"] as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null } }
+        // The step at work at the end of a whole answer was the last one: the model is not asked to tick it.
+        val last = message.parts.lastOrNull { it.t != Part.SOURCE }
+        val whole = !message.running && !message.failed && message.info?.error == null && message.info?.incomplete == null && last?.t == Part.TEXT && last.x.isNotBlank()
+        val ended = whole && items.filter { it.state != "completed" }.let { it.size == 1 && it[0].state == "in_progress" }
+        return Bit.Plan("${message.id}-plan", goal, if (ended) items.map { it.copy(state = "completed") } else items, message.running && message.parts.none { it.state == "ask" })
+    }
+
     private fun todos(part: Part): List<Todo> {
-        val list = (part.args["todos"] ?: part.args["items"]) as? JsonArray ?: return emptyList()
-        return list.mapNotNull {
+        val list = part.args["todos"] as? JsonArray ?: return emptyList()
+        val items = list.mapNotNull {
             val item = it as? JsonObject ?: return@mapNotNull (it as? JsonPrimitive)?.contentOrNull?.let { text -> Todo(text, "pending") }
-            fun word(vararg names: String) = names.firstNotNullOfOrNull { name -> (item[name] as? JsonPrimitive)?.contentOrNull }
-            word("content", "text", "title", "task")?.let { text -> Todo(text, word("status", "state") ?: "pending") }
+            fun word(name: String) = (item[name] as? JsonPrimitive)?.contentOrNull
+            word("step")?.takeIf(String::isNotBlank)?.let { text -> Todo(text, word("status") ?: "pending") }
         }
+        val first = if (items.none { it.state == "in_progress" }) items.indexOfFirst { it.state == "pending" } else -1
+        return items.mapIndexed { i, item -> if (i == first) item.copy(state = "in_progress") else item }
     }
 }
 

@@ -14,7 +14,7 @@ import {
 } from "@/features/chat";
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
 import { StepSign, TaskSteps } from "@/features/chat/components/task-list";
-import { type TaskItem, messageTaskList, taskProgress } from "@/features/chat/lib/task-list";
+import { type TaskItem, messageGoal, messageTaskList, taskProgress } from "@/features/chat/lib/task-list";
 import { useLocale, useT } from "@/i18n";
 import "@/i18n/en/surfaces";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -139,7 +139,7 @@ const sameSteps = (a: TaskItem[] | null, b: TaskItem[] | null): boolean =>
   (a !== null && b !== null && a.length === b.length &&
     a.every((item, at) => item.step === b[at]?.step && item.status === b[at]?.status));
 
-/** Under an answer: what is being done from the moment it was asked until the end, and how far its list is. */
+/** Under an answer: its list, and what is being done from the moment it was asked until the end. */
 export const AnswerProgress: FC = () => {
   const running = useAuiState(({ message }) => message.status?.type === "running");
   const steps = useMessageMemo((message) => messageTaskList(message), [], sameSteps);
@@ -157,32 +157,33 @@ const Working: FC<{ steps: TaskItem[] | null }> = ({ steps }) => {
     [confirmations],
   );
   const folded = useFolded((s) => s.folded);
-  const line = (
-    <>
-      <span className="flex size-4 shrink-0 items-center justify-center">
-        {waits ? <ApprovalMark className="size-3.5" /> : <WorkSign doing={doing} />}
-      </span>
-      {waits ? (
-        <span className="min-w-0 truncate">{t("shell.navigation.chatAwaitingApproval")}</span>
-      ) : (
-        <GeneratingStatus
-          step={steps ? (taskProgress(steps).current?.step ?? null) : null}
-          waits={doing === "wait"}
-        />
-      )}
-      <HowLong />
-      <LiveGenerationLine />
-    </>
-  );
   return (
-    <Progress
-      line={line}
-      steps={steps}
-      running={!waits}
-      first={first}
-      open={!folded}
-      onToggle={() => useFolded.setState({ folded: !folded })}
-    />
+    <div data-slot="answer-progress" className={cn("flex min-w-0 flex-col gap-3", !first && "mt-4")}>
+      {steps ? (
+        <TodoCard
+          steps={steps}
+          running={!waits}
+          open={!folded}
+          onToggle={() => useFolded.setState({ folded: !folded })}
+        />
+      ) : null}
+      <div className="flex min-h-6 w-full min-w-0 items-center gap-2.5 text-start text-sm text-muted-foreground">
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          {waits ? <ApprovalMark className="size-3.5" /> : <WorkSign doing={doing} />}
+        </span>
+        {waits ? (
+          <span className="min-w-0 truncate">{t("shell.navigation.chatAwaitingApproval")}</span>
+        ) : (
+          <GeneratingStatus
+            // The open list already has the step in bright letters.
+            step={steps && folded ? (taskProgress(steps).current?.step ?? null) : null}
+            waits={doing === "wait"}
+          />
+        )}
+        <HowLong />
+        <LiveGenerationLine />
+      </div>
+    </div>
   );
 };
 
@@ -191,60 +192,70 @@ const Finished: FC<{ steps: TaskItem[] }> = ({ steps }) => {
   // What was left undone is worth seeing; a list that is done has nothing more to say.
   const [open, setOpen] = useState(!finished);
   return (
-    <Progress
-      line={<StepSign status={finished ? "completed" : "in_progress"} running={false} />}
-      steps={steps}
-      running={false}
-      open={open}
-      onToggle={() => setOpen(!open)}
-    />
+    <div data-slot="answer-progress" className="mt-4 flex min-w-0 flex-col">
+      {open ? (
+        <TodoCard steps={steps} running={false} open={true} onToggle={() => setOpen(false)} />
+      ) : (
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          className="flex min-h-6 w-fit cursor-pointer items-center gap-2.5 rounded-md text-start text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <StepSign status={finished ? "completed" : "in_progress"} running={false} />
+          <HowFar steps={steps} open={false} />
+        </button>
+      )}
+    </div>
   );
 };
 
-const Progress: FC<{
-  line: ReactNode;
-  steps: TaskItem[] | null;
+const HowFar: FC<{ steps: TaskItem[]; open: boolean }> = ({ steps, open }) => {
+  const t = useT();
+  const { done, total } = taskProgress(steps);
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-ui-12 leading-5 text-muted-foreground tabular-nums">
+      {t("browser.surfaces.tasksProgress", { done, total })}
+      <HugeiconsIcon
+        icon={ChevronDownStandardIcon}
+        className={cn("size-3.5 transition-transform duration-200", !open && "-rotate-90 rtl:rotate-90")}
+      />
+    </span>
+  );
+};
+
+/** The plan of an answer: what the model set out to do in its own words, then the steps as they get done. */
+const TodoCard: FC<{
+  steps: TaskItem[];
   running: boolean;
-  /** Nothing of the answer stands above it yet. */
-  first?: boolean;
   open: boolean;
   onToggle: () => void;
-}> = ({ line, steps, running, first = false, open, onToggle }) => {
+}> = ({ steps, running, open, onToggle }) => {
   const t = useT();
   const list = useId();
-  const progress = steps && taskProgress(steps);
-  const row = "flex min-h-6 w-full min-w-0 items-center gap-2.5 text-start text-sm text-muted-foreground";
+  const goal = useMessageMemo((message) => messageGoal(message), []);
   return (
-    <div data-slot="answer-progress" className={cn("flex min-w-0 flex-col gap-2", !first && "mt-4")}>
-      {steps && progress ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={list}
-          onClick={onToggle}
-          className={cn(
-            row,
-            "cursor-pointer rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          )}
+    <div
+      data-slot="answer-steps"
+      className="min-w-0 rounded-xl border border-border/70 px-4 py-3 animate-in fade-in-0 duration-200"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={list}
+        onClick={onToggle}
+        className="flex w-full min-w-0 cursor-pointer items-start gap-4 rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span
+          dir="auto"
+          className={cn("min-w-0 flex-1 text-ui-14 leading-5 break-words", goal ? "text-foreground" : "text-muted-foreground", !open && "truncate")}
         >
-          {line}
-          <span className="flex shrink-0 items-center gap-1 text-ui-12 tabular-nums">
-            {t("browser.surfaces.tasksProgress", { done: progress.done, total: progress.total })}
-            <HugeiconsIcon
-              icon={ChevronDownStandardIcon}
-              className={cn("size-3.5 transition-transform duration-200", !open && "-rotate-90 rtl:rotate-90")}
-            />
-          </span>
-        </button>
-      ) : (
-        <div className={row}>{line}</div>
-      )}
-      {steps && open ? (
-        <div
-          id={list}
-          data-slot="answer-steps"
-          className="rounded-xl border border-border/70 px-3 py-1.5 animate-in fade-in-0 slide-in-from-top-1 duration-200"
-        >
+          {goal ?? t("browser.surfaces.plan")}
+        </span>
+        <HowFar steps={steps} open={open} />
+      </button>
+      {open ? (
+        <div id={list} className="mt-2.5">
           <TaskSteps items={steps} running={running} short={true} />
         </div>
       ) : null}

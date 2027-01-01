@@ -12,6 +12,7 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 from core.inference.model_ids import display_model_name
+from core.inference.task_list import TOOL_NAME as TODO_TOOL, read_result as read_todos
 from core.linked_devices.folding import RunFold, split_thinking
 
 RESULT_CHARS = 6_000
@@ -182,6 +183,9 @@ def _tool(part: dict, running: bool, message: dict) -> dict:
     args, cut_args = _args(part)
     result = _with_lists(str(part.get("toolName")), part.get("result"))
     text, pictures = _result(result)
+    if part.get("toolName") == TODO_TOOL and (todos := read_todos(text or "")):
+        # A step onwards is only "next" in the call; what the list is now stands in the result.
+        args = {**args, "todos": todos}
     drawn, files = _made(part, result, thread_id)
     pictures += [*drawn, *_seen_links(part, thread_id, message["id"])]
     provenance = part.get("provenance") if isinstance(part.get("provenance"), dict) else {}

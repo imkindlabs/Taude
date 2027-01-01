@@ -77,6 +77,8 @@ import kotlinx.coroutines.launch
 /** Corners: boxes, never pills. */
 val SmallBox = RoundedCornerShape(12.dp)
 val Box14 = RoundedCornerShape(16.dp)
+/** The corner of the small box in front of a step. */
+val StepCorner = 4.5.dp
 
 /** Buttons that belong together stand side by side as one box with thin gaps. */
 fun joined(first: Boolean, last: Boolean): RoundedCornerShape {
