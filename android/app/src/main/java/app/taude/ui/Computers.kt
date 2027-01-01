@@ -384,7 +384,7 @@ private sealed interface Linking {
 private fun whyNot(problem: Throwable, name: String = ""): String = when (problem) {
     is NotLinkedNear -> when (problem.why) {
         "refused" -> "$name declined the request."
-        "busy" -> "$name is linking with another device right now. Try again in a moment."
+        "busy" -> "$name is linking with another device. Try again in a moment."
         "wrong" -> "Secure pairing failed. Try again."
         else -> "$name stopped responding. Make sure Linked devices is still open there."
     }
