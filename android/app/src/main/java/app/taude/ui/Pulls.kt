@@ -128,7 +128,7 @@ fun WorkChip(app: Hub, thread: String, project: ThreadProject, work: Work) {
 
 @Composable
 private fun WorkBox(onClick: () -> Unit, added: Int?, removed: Int?, content: @Composable () -> Unit) = Row(
-    Modifier.height(42.dp).boxed(look.card, look.pressed, Round).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 13.dp),
+    Modifier.height(42.dp).boxed(look.card, look.pressed, Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 13.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     content()

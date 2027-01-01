@@ -325,6 +325,7 @@ fun rememberEars(app: Hub): Ears {
 fun Wave(ears: Ears, modifier: Modifier) {
     val color = look.ink
     val quiet = look.pressed
+    val corner = corners.orFull(1.dp)
     Canvas(modifier) {
         val wide = 3.dp.toPx()
         val step = wide + 2.dp.toPx()
@@ -332,7 +333,7 @@ fun Wave(ears: Ears, modifier: Modifier) {
         for (i in 0 until count) {
             val value = ears.loud.getOrNull(ears.loud.size - count + i) ?: 0f
             val tall = maxOf(wide, size.height * value)
-            drawRoundRect(if (value > 0.04f) color else quiet, Offset(i * step, (size.height - tall) / 2), Size(wide, tall), CornerRadius(wide / 2))
+            drawRoundRect(if (value > 0.04f) color else quiet, Offset(i * step, (size.height - tall) / 2), Size(wide, tall), CornerRadius(minOf(corner.toPx(), wide / 2)))
         }
     }
 }

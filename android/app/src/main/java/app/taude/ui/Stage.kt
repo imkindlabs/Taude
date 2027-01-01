@@ -170,13 +170,13 @@ private fun NoticeBox(on: Stage, modifier: Modifier) {
         modifier.windowInsetsPadding(WindowInsets.statusBars).padding(12.dp)
             .graphicsLayer { alpha = shown.coerceIn(0f, 1f); translationY = (shown - 1f) * 60.dp.toPx() }
             .widthIn(max = 480.dp).fillMaxWidth().boxed(look.raised, look.line)
-            .padding(start = 16.dp, end = 6.dp).heightIn(min = 52.dp),
+            .padding(start = 16.dp + corners.chipEnds, end = 6.dp + corners.chipEnds / 2).heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Words(notice.text, Modifier.weight(1f).padding(vertical = 10.dp), Type.small)
         if (notice.action != null) {
             Box(
-                Modifier.clip(SmallBox).clickable(role = Role.Button) { notice.onAction(); on.hush(notice) }.padding(12.dp, 10.dp),
+                Modifier.clip(Chip).clickable(role = Role.Button) { notice.onAction(); on.hush(notice) }.padding(12.dp, 10.dp),
             ) { Words(notice.action, style = Type.button, color = look.blue) }
         } else Spacer(Modifier.width(10.dp))
     }
@@ -192,7 +192,6 @@ class Anchor {
 fun rememberAnchor() = remember { Anchor() }
 fun Modifier.anchor(anchor: Anchor) = onGloballyPositioned { anchor.bounds = it.boundsInRoot() }
 
-private val WindowBox = RoundedCornerShape(20.dp)
 
 /** A small window that grows out of the button it belongs to. The page behind stays as it is. */
 @Composable
@@ -377,7 +376,7 @@ fun Sheet(
         Column(
             Modifier.align(Alignment.TopCenter).offset { IntOffset(0, (screen - shown.value).roundToInt()) }
                 .widthIn(max = 640.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(look.page)
+                .clip(topped(corners.sheet)).background(look.page)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }
                 .heightIn(max = with(density) { whole.toDp() })
@@ -386,7 +385,7 @@ fun Sheet(
                 .nestedScroll(nested)
                 .draggable(rememberDraggableState { drag(it) }, Orientation.Vertical, onDragStopped = { settle(it) }),
         ) {
-            Box(Modifier.fillMaxWidth().height(10.dp), Alignment.BottomCenter) { Box(Modifier.size(36.dp, 4.dp).clip(Round).background(look.pressed)) }
+            Box(Modifier.fillMaxWidth().height(10.dp), Alignment.BottomCenter) { Box(Modifier.size(36.dp, 4.dp).clip(orRound(2.dp)).background(look.pressed)) }
             // The name stands in the middle, whatever is beside it.
             Layout(
                 content = {
@@ -453,7 +452,7 @@ fun Question(
         Column(
             Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth()
                 .graphicsLayer { scaleX = 0.94f + 0.06f * shown.value; scaleY = scaleX }
-                .boxed(look.card, look.line, RoundedCornerShape(24.dp)).pointerInput(Unit) { detectTapGestures { } }
+                .boxed(look.card, look.line, MessageBox).pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }.padding(20.dp),
         ) {
             Words(title, Modifier.semantics { heading() }, Type.head)

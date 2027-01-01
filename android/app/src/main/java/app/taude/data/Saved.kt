@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 data class Settings(
     /** system, dark or light. */
     val look: String = "system",
+    /** boxy, mixed or round, see [app.taude.ui.Corners]. */
+    val corners: String = "boxy",
     val tabs: List<String> = Tabs.DEFAULT,
     val haptics: Boolean = true,
     /** Hides the bar in an open chat, for more room. */

@@ -72,7 +72,7 @@ fun makerOf(model: Model): Maker? = makerOf(model.name.ifBlank { model.id }) ?: 
 /** A maker's logo on a small tile, or the first letter where nobody is known. */
 @Composable
 fun Logo(maker: Maker?, name: String, modifier: Modifier = Modifier, size: Dp = 26.dp) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = corners.logo
     if (maker == null) {
         Box(modifier.size(size).clip(shape).background(look.pressed), Alignment.Center) { Words(name.trim().take(1).uppercase(), style = Type.note, color = look.soft) }
         return

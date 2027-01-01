@@ -215,7 +215,7 @@ fun Modifier.toTheEdges(by: Dp) = layout { one, room ->
 
 @Composable
 private fun Tag(text: String, on: Boolean, onClick: () -> Unit) = Box(
-    Modifier.heightIn(min = 34.dp).clip(Round).background(if (on) look.blueWash else look.card).clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 13.dp), Alignment.Center,
+    Modifier.heightIn(min = 34.dp).clip(Pill).background(if (on) look.blueWash else look.card).clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 13.dp), Alignment.Center,
 ) { Words(text, style = Type.note.copy(fontWeight = FontWeight.Medium), color = if (on) look.blue else look.soft, lines = 1) }
 
 @Composable
@@ -233,7 +233,7 @@ private fun Small(app: Hub, one: LibraryItem, modifier: Modifier, left: Int, onC
 ) {
     RemotePicture(app, one.small, one.name, Modifier.fillMaxSize(), longest = 360, crop = true)
     if (left > 0) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Words("+$left", style = Type.head, color = Color.White) }
-    else if (one.kind == FileKind.VIDEO) Box(Modifier.size(32.dp).clip(Round).background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Sign(Icons.Play, color = Color.White, size = 16.dp) }
+    else if (one.kind == FileKind.VIDEO) Box(Modifier.size(32.dp).clip(Pill).background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Sign(Icons.Play, color = Color.White, size = 16.dp) }
 }
 
 @Composable
