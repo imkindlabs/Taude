@@ -253,7 +253,10 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     Group(title = "After a response") {
         SwitchLine("Suggest replies", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "Shows a one-tap reply when a response ends with an offer", Icons.Spark)
     }
-    if (linked) Group(title = "Read aloud") {
+    Group(title = "Read aloud") {
+        SwitchLine("Read responses aloud", settings.aloud, { on -> readAlways(app, on) }, "New responses are read as they're written", Icons.Speaker)
+    }
+    if (linked) Group(title = "Voice") {
         Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
         if (settings.mouth == "computer") Line("Voice", detail = "Preview and choose a voice", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
     }

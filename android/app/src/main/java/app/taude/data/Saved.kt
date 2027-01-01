@@ -41,6 +41,10 @@ data class Settings(
     val mouth: String = "computer",
     /** The computer's voice this phone likes best; null is the one downloaded last. */
     val voice: String? = null,
+    /** New responses are read aloud by themselves. */
+    val aloud: Boolean = false,
+    /** How fast is read, 1 is normal. */
+    val pace: Float = 1f,
     /** Stay connected in the background even when nothing runs. */
     val stayConnected: Boolean = false,
     // What a new chat starts with.

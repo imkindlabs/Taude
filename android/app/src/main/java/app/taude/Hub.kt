@@ -69,7 +69,10 @@ import app.taude.phone.Own
 import app.taude.phone.Phone
 import app.taude.phone.freshNet
 import app.taude.ui.Aim
-import app.taude.ui.Reader
+import app.taude.text.Reader
+import app.taude.ui.Call
+import app.taude.ui.OwnVoice
+import app.taude.ui.Speaker
 import app.taude.ui.Stage
 import app.taude.ui.chatWith
 import app.taude.ui.modelName
@@ -107,6 +110,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -685,6 +690,7 @@ class Hub(val app: Application) {
             onward(Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread], private = Place.isPrivate(thread))),
             thread, draft, System.currentTimeMillis(),
         )
+        Speaker.stop()
         sending.update { it + out }
         scope.launch { deliver(out) }
     }
@@ -736,6 +742,7 @@ class Hub(val app: Application) {
                 }
                 val began = sendIn(source, out, out.turn.copy(attachments = attached, model = modelFor(out, source)))
                 change(id) { it.copy(sent = true) }
+                readAloud(out.thread, id)
                 if (began.waiting && out.atOnce) source.sendNow(out.thread, listOf(id))
                 out.turn.model?.let { model -> picks.update { all -> if (all[out.thread] == model) all - out.thread else all } }
                 // The chat itself shows it from here on.
@@ -759,6 +766,16 @@ class Hub(val app: Application) {
         }
         delivering[id] = job
     }
+
+    /** The next response in [thread] is the one to message [question], and is read aloud when that is switched on. */
+    fun readAloud(thread: String, question: String, not: Set<String> = emptySet()) {
+        if (settings.value.aloud && Call.now == null) Speaker.follow(this, app, thread, question, not)
+    }
+
+    private val watches = HashMap<String, Mutex>()
+
+    /** Follows a chat. Several may wish to, its page and whoever reads it aloud; only one does at a time. */
+    suspend fun watch(source: Source, thread: String) = synchronized(watches) { watches.getOrPut(thread) { Mutex() } }.withLock { source.watchTalk(thread) }
 
     /** The model a new chat would get, by its name; null is the one that runs on the computer. */
     fun modelForNew(source: Source): String? =
@@ -930,8 +947,10 @@ class Hub(val app: Application) {
         stage.say("Deleted")
     }
 
-    /** The computer's natural voice, or null when the phone has to read by itself. [voice] is one to listen to. */
-    suspend fun reader(voice: String? = null): Reader? {
+    /** Who can read aloud, the best one first: the computer's natural voice, then the phone's [own]. [voice] is one of the computer's to listen to. */
+    suspend fun readers(own: OwnVoice, voice: String? = null): List<Reader> = listOfNotNull(computerReader(voice), if (own.can()) own::read else null)
+
+    private suspend fun computerReader(voice: String?): Reader? {
         val source = remote.value?.takeIf { it.mayWrite && it.reach.value == Reach.HERE && (voice != null || settings.value.mouth == "computer") } ?: return null
         val there = withTimeoutOrNull(2_000) { try { source.voices() } catch (_: IOException) { null } }
         return if (there.isNullOrEmpty()) null else { text, language -> source.read(text, voice ?: settings.value.voice, language) }

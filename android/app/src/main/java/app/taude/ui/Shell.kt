@@ -352,10 +352,24 @@ fun TaudeScreen(app: Hub) {
             val head = animateFloatAsState(if (isFlat && typing) 0f else 1f, spring(1f, 700f), label = "head")
             val rail = hasRail
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Left)).padding(start = if (rail) RAIL else 0.dp)) {
-                Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head) }
+                val reading = Speaker.reading
+                val reads = reading?.view?.collectAsStateWithLifecycle()?.value?.pieces?.isNotEmpty() == true
+                var last by remember { mutableStateOf(reading) }
+                if (reads) last = reading
+                val bar = animateFloatAsState(if (reads) 1f else 0f, spring(1f, 700f), label = "reading")
+                Pages(app, places, tabs, enabled = !app.stage.covered && !inSight) { place -> PageFrame(app, place, home, head, bar) }
                 val large = largeName(app, places.now, home, linked, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
                 val headed by remember { derivedStateOf { head.value > 0f } }
                 if (headed) Box(Modifier.graphicsLayer { alpha = head.value; translationY = (head.value - 1f) * size.height }) { Header(app, places, tabs, home, large, onMenu = toggle) }
+                // Between the header and the page, on the same ground. It goes along to every page.
+                val barred by remember { derivedStateOf { bar.value > 0f } }
+                if (barred) last?.let { one ->
+                    val above = headerHeight()
+                    ReadingBar(app, one, Modifier.graphicsLayer {
+                        translationY = above.toPx() * head.value - READING.toPx() * (1f - bar.value) * 0.4f
+                        alpha = bar.value
+                    })
+                }
                 Bottom(app, places.now, tabs, home, Modifier.align(Alignment.BottomCenter))
             }
             if (rail) Rail(app, tabs, places.now)
@@ -443,7 +457,7 @@ private fun AnimatedContentTransitionScope<Shown>.move(calm: Boolean, tabs: List
  * high as it will ever be from the start: it is only put elsewhere, never measured again on the way.
  */
 @Composable
-private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home, head: State<Float>) {
+private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home, head: State<Float>, bar: State<Float>) {
     val frame = LocalFrame.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val name = largeName(app, place, home, remote != null, remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()).takeIf { !isFlat }
@@ -466,11 +480,11 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
             // A page with too little on it to scroll can still be pulled.
             val moves = if (name != null) Modifier.nestedScroll(shrinking(title, tall, pull, source)).scrollable(rememberScrollableState { 0f }, Orientation.Vertical) else Modifier
             Box(moves.clip(topped(corners.page)).background(look.page).windowInsetsPadding(besides(WindowInsetsSides.Right)), propagateMinConstraints = true) { PageBody(app, place, home) }
-            last?.let { LargeName(it, title, there, chosen, header, tall, inHeader = nameGoesUp(app, place)) }
+            last?.let { LargeName(it, title, there, chosen, header, bar, tall, inHeader = nameGoesUp(app, place)) }
         },
         Modifier.fillMaxSize().background(look.ground),
     ) { parts, room ->
-        val top = (header.toPx() * head.value).roundToInt()
+        val top = (header.toPx() * head.value + READING.toPx() * bar.value).roundToInt()
         val scene = parts[0].measure(Constraints(maxWidth = room.maxWidth))
         val page = parts[1].measure(Constraints.fixed(room.maxWidth, (room.maxHeight - top).coerceAtLeast(0)))
         val words = parts.getOrNull(2)?.measure(room.copy(minWidth = 0, minHeight = 0))
@@ -557,7 +571,7 @@ private fun nameGoesUp(app: Hub, place: Place) =
  * beside the buttons. Letters that are set for moving keep their shape and distance at every size in between.
  */
 @Composable
-private fun LargeName(name: String, title: Title, there: State<Float>, chosen: Boolean, header: Dp, tall: Dp, inHeader: Boolean) {
+private fun LargeName(name: String, title: Title, there: State<Float>, chosen: Boolean, header: Dp, bar: State<Float>, tall: Dp, inHeader: Boolean) {
     val frame = LocalFrame.current
     val small = Type.title.fontSize.value / Type.big.fontSize.value
     // In the header there is only one name at a time, also while pages change.
@@ -582,7 +596,7 @@ private fun LargeName(name: String, title: Title, there: State<Float>, chosen: B
             }
             // Its middle goes from the middle of its own line to that of the header.
             val low = tall.toPx() - 10.dp.toPx() - Type.big.lineHeight.toPx() / 2
-            translationY = low + (-header.toPx() / 2 - low) * up - this.size.height / 2
+            translationY = low + (-header.toPx() / 2 - READING.toPx() * bar.value - low) * up - this.size.height / 2
         }.padding(end = 40.dp).widthIn(max = room),
         Type.big.copy(textMotion = TextMotion.Animated), lines = 1,
     )

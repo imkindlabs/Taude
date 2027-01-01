@@ -120,6 +120,7 @@ import app.taude.data.ThreadProject
 import app.taude.line.NotReached
 import app.taude.nav.Place
 import app.taude.text.Markdown
+import app.taude.text.ReadOut
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -167,7 +168,7 @@ fun ChatPage(app: Hub, place: Place) {
     val made = mine.none { it.turn.threadId == null && !it.sent }
     val life = LocalLifecycleOwner.current
     LaunchedEffect(source, thread, made) {
-        if (made && source != null) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { source.watchTalk(thread) } }
+        if (made && source != null) life.repeatOnLifecycle(Lifecycle.State.STARTED) { runCatching { app.watch(source, thread) } }
     }
     LaunchedEffect(talk.head?.title) { talk.head?.title?.let { if (it.isNotBlank()) app.rename(thread, it) } }
     // What it was given and has made is known before its menu opens or a file in it is tapped.
@@ -377,12 +378,14 @@ private fun BitView(app: Hub, place: Place, bit: Bit, mode: String?, pins: List<
     is Bit.Going -> GoingView(app, bit, wide)
     is Bit.Prose -> {
         val feel = touch
-        BlockView(
-            bit.block,
-            Modifier.fillMaxWidth().combinedClickable(interactionSource = null, indication = null, onLongClickLabel = "Actions", onLongClick = { feel.hold(); app.stage.open { MessageSheet(app, it, place, bit.message) } }) {}
-                .padding(vertical = 6.dp),
-            bit.growing,
-        )
+        androidx.compose.runtime.CompositionLocalProvider(LocalSaying provides sayingOf(bit.message)) {
+            BlockView(
+                bit.block,
+                Modifier.fillMaxWidth().combinedClickable(interactionSource = null, indication = null, onLongClickLabel = "Actions", onLongClick = { feel.hold(); app.stage.open { MessageSheet(app, it, place, bit.message) } }) {}
+                    .padding(vertical = 6.dp),
+                bit.growing,
+            )
+        }
     }
     is Bit.Steps -> StepsLine(app, place, bit)
     is Bit.Pictures -> PictureRow(app, bit.parts)
@@ -666,7 +669,8 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
                     Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin response" else "Pin response", if (pinned) look.blue else look.soft) { app.act { app.sourceOf(place.id)?.pin(place.id, bit.question, !pinned) } }
                 }
                 val speaking = Speaker.now == message.id
-                Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.said) }
+                val paused = speaking && Speaker.reading?.view?.collectAsStateWithLifecycle()?.value?.phase == ReadOut.Phase.PAUSED
+                Small(if (paused) Icons.Play else if (speaking) Icons.Pause else Icons.Speaker, if (paused) "Resume reading" else if (speaking) "Pause reading" else "Read aloud", if (speaking) look.ink else look.soft) { Speaker.toggle(app, context, message.id, message.said) }
                 if (may && bit.question != null) Small(Icons.Again, "Try again") { again(app, place, bit.question) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -688,7 +692,10 @@ fun incomplete(why: String) = when (why) {
 
 fun again(app: Hub, place: Place, question: String) = app.act {
     val pick = app.picks.value[place.id]
+    Speaker.stop()
+    val before = app.sourceOf(place.id)?.talk(place.id)?.value?.messages.orEmpty().map { it.id }.toSet()
     app.sourceOf(place.id)?.retry(place.id, question, Hub.freshId(), pick, null)
+    app.readAloud(place.id, question, before)
     // The chat goes on from this answer now, so there is nothing left to go back to.
     app.rewound.update { it - place.id }
 }

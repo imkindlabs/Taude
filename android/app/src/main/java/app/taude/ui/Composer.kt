@@ -747,7 +747,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10), ::add)
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::add)
     fun change(what: JsonObject) = app.act { app.sourceOf(place.id)?.change(place.id, what) }
-    Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 280.dp, "Add") {
+    Window(layer, box.bounds.copy(right = box.bounds.left + 1f), 300.dp, "Add") {
         if (page == PlusPage.APPS) {
             WindowRow("Connectors", { page = PlusPage.MAIN }, Icons.ArrowLeft)
             WindowLine()
@@ -785,6 +785,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                 WindowRow("Search the web", {
                     if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
                 }, Icons.Globe, end = { Switch(search) })
+                WindowRow("Read responses aloud", { readAlways(app, !settings.aloud, place.id.takeIf { open }) }, Icons.Speaker, end = { Switch(settings.aloud) })
                 return@Window
             }
             WindowRow("Connectors", { page = PlusPage.APPS }, Icons.Plug, end = {
@@ -801,6 +802,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowRow("Search the web", {
                 if (open) change(buildJsonObject { put("search", !search) }) else app.set { it.copy(search = !search) }
             }, Icons.Globe, end = { Switch(search) })
+            WindowRow("Read responses aloud", { readAlways(app, !settings.aloud, place.id.takeIf { open }) }, Icons.Speaker, end = { Switch(settings.aloud) })
             if (!code) WindowRow("Create files", {
                 if (open) change(buildJsonObject { put("files", !makes) }) else app.set { it.copy(files = !makes) }
             }, Icons.FilePlus, end = { Switch(makes) })

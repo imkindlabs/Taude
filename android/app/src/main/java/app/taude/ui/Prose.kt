@@ -78,6 +78,7 @@ import app.taude.text.Item
 import app.taude.text.Kind
 import app.taude.text.Mark
 import app.taude.text.Rich
+import app.taude.text.placeOf
 import app.taude.text.Side
 import app.taude.text.TintKind
 import app.taude.text.Tints
@@ -193,17 +194,34 @@ fun RichText(rich: Rich, modifier: Modifier = Modifier, style: TextStyle = Type.
         }
     }
     val codes = remember(rich) { rich.marks.filter { it.kind == Kind.CODE && it.end > it.start } }
-    if (codes.isEmpty()) return BasicText(text, modifier, style.copy(color = color), inlineContent = pictures)
+    val saying = LocalSaying.current
+    val said = remember(rich, saying) { saying?.let { placeOf(rich.text, it) } }
+    if (codes.isEmpty() && said == null) return BasicText(text, modifier, style.copy(color = color), inlineContent = pictures)
     var placed by remember { mutableStateOf<TextLayoutResult?>(null) }
     BasicText(
         text,
         modifier.drawBehind {
             val now = placed ?: return@drawBehind
+            if (said != null && said.first < seen) lineBoxes(now, said.first, minOf(said.last + 1, seen.toInt().coerceAtMost(length)), colors.ink.copy(alpha = 0.11f))
             // What is behind code must not show before the code itself.
             for (mark in codes) if (mark.start < seen) codeBoxes(now, mark.start, minOf(mark.end, seen.toInt().coerceAtMost(length)), colors)
         },
         style.copy(color = color), inlineContent = pictures, onTextLayout = { placed = it },
     )
+}
+
+/** A wash behind some of the words, one on every line they run over. */
+private fun DrawScope.lineBoxes(text: TextLayoutResult, start: Int, end: Int, color: Color) {
+    if (start >= end || end > text.layoutInput.text.length) return
+    for (line in text.getLineForOffset(start)..text.getLineForOffset(end - 1)) {
+        val from = maxOf(start, text.getLineStart(line))
+        val to = minOf(end, text.getLineEnd(line, visibleEnd = true))
+        if (from >= to) continue
+        val a = text.getBoundingBox(from)
+        val z = text.getBoundingBox(to - 1)
+        val left = minOf(a.left, z.left) - 2.dp.toPx()
+        drawRoundRect(color, Offset(left, text.getLineTop(line) + 1.dp.toPx()), Size(maxOf(a.right, z.right) + 2.dp.toPx() - left, text.getLineBottom(line) - text.getLineTop(line) - 2.dp.toPx()), CornerRadius(3.dp.toPx()))
+    }
 }
 
 /** A small box around code between other words, one on every line it runs over. */

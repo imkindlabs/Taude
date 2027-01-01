@@ -274,7 +274,7 @@ fun WindowRow(
             Sign(icon, color = color, size = 20.dp)
             Spacer(Modifier.width(13.dp))
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = if (end != null) 10.dp else 0.dp)) {
             Words(text, style = Type.row, color = color)
             if (detail != null) Words(detail, style = Type.note, color = look.soft, lines = detailLines)
         }

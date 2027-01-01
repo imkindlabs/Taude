@@ -106,7 +106,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
         private set
 
     private val began = System.currentTimeMillis()
-    private val mouth = Mouth(context, app.scope) { app.reader() }
+    private val mouth = Mouth(context, app.scope) { app.readers(it) }
     private var whole: Job? = null
     private var step: Job? = null
     private var away = false
