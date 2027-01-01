@@ -48,8 +48,8 @@ private val EMPTY = listOf(
 
 private val FULL = listOf(
     Starter(Icons.Book, "Explain how this project works"),
-    Starter(Icons.Search, "Look for bugs and fix them"),
-    Starter(Icons.Checklist, "Write tests for what changed last"),
+    Starter(Icons.Search, "Find and fix bugs"),
+    Starter(Icons.Checklist, "Write tests for the latest changes"),
 )
 
 /** Whether there is nothing of somebody's own in a folder. Hidden files are the tools' business. */
@@ -67,7 +67,7 @@ fun CodeStart(app: Hub, place: Place, project: Project) {
     val may = remote?.mayWrite == true
     Explained(
         if (may) "What would you like to work on?" else "No sessions yet",
-        if (may) "The work happens on ${workerOf(remote)}, in ${project.name}. It continues while your phone is locked."
+        if (may) "Runs in ${project.name} on ${workerOf(remote)} and continues while your phone is locked."
         else "Sessions appear here. This phone has view-only access. You can change this on your computer.",
         { CodeScene() },
     ) {
@@ -92,7 +92,7 @@ fun FirstProject(app: Hub) {
     val copy = { if (source != null) app.stage.open { RepositorySheet(app, it, source) }; Unit }
     // Nothing of the person's is on a rented machine, so there it begins with what they have on GitHub.
     if (source?.mayAll == true && source.way != null) Explained(
-        "Start a project", "Clone one of your GitHub repositories or start with an empty folder. The work happens on ${workerOf(source)}, also while this phone is off.",
+        "Start a project", "Clone one of your GitHub repositories or start with an empty folder. It runs on ${workerOf(source)}, even while this phone is off.",
         "From GitHub", copy, "Empty project" to fresh,
     ) { CodeScene() }
     else if (source?.mayAll == true) Explained(

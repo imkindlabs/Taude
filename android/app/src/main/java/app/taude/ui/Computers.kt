@@ -102,9 +102,9 @@ import kotlinx.coroutines.launch
 
 /** What a phone may do on a computer, in words. */
 fun levelWords(level: String) = when (level) {
-    "watch" -> "Can view your chats"
-    "full" -> "Can chat, start models and change projects"
-    else -> "Can chat and answer questions"
+    "watch" -> "View only"
+    "full" -> "Chat, load models and edit projects"
+    else -> "Chat and answer questions"
 }
 
 // --- The Computer page ---------------------------------------------------------------------------------
