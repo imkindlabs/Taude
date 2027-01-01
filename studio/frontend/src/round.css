@@ -74,6 +74,9 @@ input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [ty
 
 /* ---- Bars, knobs and marks ---- */
 
+/* A setting whose whole row is the slider: the filled part ends straight, inside the pill. */
+.box-slider { border-radius: var(--pill); overflow: hidden; }
+
 .effort-bar,
 .effort-bar-knob,
 .effort-bar-stop,
