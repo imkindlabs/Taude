@@ -420,9 +420,15 @@ const ToolGroupImpl: FC<
     [endIndex],
   );
 
+  // A thought that led to a step is inside the same line, so one step is a run already.
+  const holdsThoughts = useMessageMemo(
+    (message) => message.parts.slice(startIndex, endIndex + 1).some((part) => part.type === "reasoning"),
+    [startIndex, endIndex],
+  );
+
   // Render these directly so their persistent content never hides in a collapsed group.
   const group =
-    steps.length <= 1 || cannotFold ? (
+    steps.length <= (holdsThoughts ? 0 : 1) || cannotFold ? (
       <>{children}</>
     ) : (
       <ToolGroupRoot open={forceOpen ? true : undefined} defaultOpen={groupRunning}>

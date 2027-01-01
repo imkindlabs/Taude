@@ -725,7 +725,8 @@ const ReasoningGroupBlock = ({
     // The lead of a folded span also takes later thinking and blank text until the answer.
     for (let i = endIndex + 1; i < len; i += 1) {
       const part = parts[i];
-      if (part?.type === "tool-call") continue;
+      // By itself a thought is over once it led to a step, which may be waiting for an answer.
+      if (foldLead && part?.type === "tool-call") continue;
       if (foldLead && (part?.type === "reasoning" || isBlankTextPart(part))) {
         continue;
       }

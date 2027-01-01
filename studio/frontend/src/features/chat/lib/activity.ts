@@ -86,6 +86,8 @@ const RUN_FAILED = /^Exit code -?\d+:|(?:^|\n)Execution timed out after \d+ seco
 const NEVER_RAN =
   /^(?:Not run: commands only|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))/;
 const RUN_TOOLS = new Set(["python", "code_execution", "terminal"]);
+/** The server's own words for a call it left out: one too many, the same one again, a tool that is off. */
+const LEFT_OUT = /^\w+ did not (?:run|execute|show) this\b/;
 
 function resultText(result: unknown): string {
   if (typeof result === "string") return result;
@@ -102,6 +104,8 @@ function failed(part: PartLike): boolean {
   if (RUN_TOOLS.has(part.toolName as string)) return RUN_FAILED.test(text) || NEVER_RAN.test(text);
   return ERROR_PREFIXES.some((prefix) => text.startsWith(prefix));
 }
+
+const leftOut = (result: unknown): boolean => LEFT_OUT.test(resultText(result).trimStart());
 
 const neverRan = (result: unknown): "refused" | undefined =>
   NEVER_RAN.test(resultText(result).trimStart()) ? "refused" : undefined;
@@ -184,6 +188,10 @@ type Described = Omit<
   "id" | "messageId" | "callId" | "part" | "tool" | "state"
 >;
 
+const PYTHON_FROM_TEXT = /^(?:\S*[\\/])?(?:python[\d.]*|py)(?:\.exe)?(?:\s+-\w+)*(?:\s+-)?\s*<<(?!<)/;
+/** `cat > notes.md <<'EOF'` and what follows: only the command itself tells something. */
+const FROM_TEXT = /^([^\n]*?)\s*(?<!<)<<-?\s*(['"]?)[A-Za-z_]\w*\2[\s\S]*$/;
+
 function humanToolName(tool: string): string {
   return formatMcpToolName(tool) ?? tool.replace(/_/g, " ");
 }
@@ -227,9 +235,12 @@ export function describeCall(
         files: madeFiles(result),
       };
     case "terminal":
+      // A script handed over as text has no name: its first line is only how it gets there.
+      if (PYTHON_FROM_TEXT.test(str(args, "command")))
+        return { kind: "python", subject: "", action: neverRan(result), files: madeFiles(result) };
       return {
         kind: "terminal",
-        subject: clip(str(args, "command"), 60),
+        subject: clip(str(args, "command").replace(FROM_TEXT, "$1"), 60),
         action: neverRan(result),
         files: madeFiles(result),
       };
@@ -294,7 +305,7 @@ export function callInWords(
   const state: ActivityState =
     status === "running"
       ? "running"
-      : status === "incomplete"
+      : status === "incomplete" || (status === "complete" && result === undefined) || leftOut(result)
         ? "stopped"
         : failed({ toolName: tool, result })
           ? "failed"
@@ -330,7 +341,7 @@ function partActivity(messageId: string, part: PartLike, index: number, live: bo
     part: index,
     tool: part.toolName,
     ...describeCall(part.toolName, part.args, part.result),
-    state: pending ? waiting : failed(part) ? "failed" : "done",
+    state: pending ? waiting : leftOut(part.result) ? "stopped" : failed(part) ? "failed" : "done",
   };
   known.set(part, item);
   return item;
@@ -610,9 +621,10 @@ export function describeRun(items: readonly Line[], tr: ActivityTranslate): RunI
     const first = same[0] as Line;
     // On its own it says itself what went wrong.
     if (same.length === 1) return describeActivity({ ...first, delta: undefined, files: undefined }, tr);
-    const worked = same.filter((item) => item.state !== "failed");
-    failed += same.length - worked.length;
-    return groupHead(worked.length > 0 ? worked : same, tr);
+    failed += same.filter((item) => item.state === "failed").length;
+    const worked = same.filter((item) => item.state !== "failed" && item.state !== "stopped");
+    if (worked.length > 0) return groupHead(worked, tr);
+    return same.every((item) => item.state === "stopped") ? `${groupHead(same, tr)} · ${tr("stopped")}` : groupHead(same, tr);
   });
   return { text: text.join(" · "), failed, delta };
 }
