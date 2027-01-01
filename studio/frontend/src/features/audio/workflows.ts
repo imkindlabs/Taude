@@ -12,6 +12,7 @@ import {
   SplitIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import type { TranslationKey } from "@/i18n/messages";
 import { TextToSpeechIcon } from "../../lib/hugeicons-derived.ts";
 import { AUDIO_CPP_MUSIC_AUDIO_TYPE } from "./audio-cpp-catalog.ts";
 
@@ -28,7 +29,9 @@ export type AudioWorkflowSlot = "speak" | "transcribe";
 
 export const AUDIO_WORKFLOWS: ReadonlyArray<{
   id: AudioWorkflowId;
+  /** English, for the messages that are. What the reader sees comes from `nameKey`. */
   label: string;
+  nameKey: TranslationKey;
   heading: string;
   icon: IconSvgElement;
   hint: string;
@@ -38,6 +41,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "speak",
     label: "Text to Speech",
+    nameKey: "settings.voice.readAloud.ttsLabel",
     heading: "Text to Speech",
     icon: TextToSpeechIcon,
     hint: "Turn text into speech with a built-in or designed voice",
@@ -47,6 +51,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "clone",
     label: "Clone",
+    nameKey: "settings.apiKeys.audioApi.clone",
     heading: "Clone a voice",
     icon: Copy02Icon,
     hint: "Speak in the voice from a short recording",
@@ -56,6 +61,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "edit",
     label: "Edit",
+    nameKey: "settings.apiKeys.audioApi.edit",
     heading: "Edit speech",
     icon: Edit03Icon,
     hint: "Change words in a recording, same voice",
@@ -65,6 +71,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "convert",
     label: "Convert",
+    nameKey: "settings.apiKeys.audioApi.convert",
     heading: "Convert voice",
     icon: ArrowReloadHorizontalIcon,
     hint: "Make a recording sound like another voice",
@@ -74,6 +81,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "music",
     label: "Music",
+    nameKey: "settings.apiKeys.audioApi.music",
     heading: "Create music",
     icon: MusicThreeIcon,
     hint: "Songs, instrumentals and sound effects",
@@ -83,6 +91,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "separate",
     label: "Separate",
+    nameKey: "settings.apiKeys.audioApi.separate",
     heading: "Separate audio",
     icon: SplitIcon,
     hint: "Split, clean or restore a recording",
@@ -92,6 +101,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   {
     id: "transcribe",
     label: "Transcribe",
+    nameKey: "settings.apiKeys.audioApi.transcribe",
     heading: "Transcribe",
     icon: ClosedCaptionIcon,
     hint: "Turn speech into text",

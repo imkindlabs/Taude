@@ -871,11 +871,12 @@ function WorkflowChoice({
   enabled,
   onSelect,
 }: {
-  tab: { icon: IconSvgElement; label: string };
+  tab: { icon: IconSvgElement; nameKey: TranslationKey };
   active: boolean;
   enabled: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -894,7 +895,7 @@ function WorkflowChoice({
         className="size-4 shrink-0"
       />
       <span className="min-w-0 flex-1 truncate text-ui-13 tracking-nav">
-        {tab.label}
+        {t(tab.nameKey)}
       </span>
     </button>
   );
@@ -951,7 +952,7 @@ function MediaWorkflowList<Id extends string>({
   listed,
   onPick,
 }: {
-  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; label: string }>;
+  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; nameKey: TranslationKey }>;
   current: Id | null;
   enabled: (id: Id) => boolean;
   listed: boolean;
@@ -1175,10 +1176,11 @@ function MediaMoreSubmenu<Id extends string>({
   current,
   enabled,
 }: MediaMoreSubmenuProps<Id> & {
-  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; label: string }>;
+  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; nameKey: TranslationKey }>;
   current: Id | null;
   enabled: (id: Id) => boolean;
 }) {
+  const t = useT();
   return (
     <DropdownMenuSub>
       {/* Left: the workflow submenu opens to the right. */}
@@ -1214,7 +1216,7 @@ function MediaMoreSubmenu<Id extends string>({
             className={cn(current === tab.id && "bg-accent/60")}
           >
             <HugeiconsIcon icon={tab.icon} strokeWidth={1.75} />
-            <span className="min-w-0 flex-1 truncate">{tab.label}</span>
+            <span className="min-w-0 flex-1 truncate">{t(tab.nameKey)}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuSubContent>
@@ -1261,12 +1263,13 @@ function MediaRailFlyout<Id extends string>({
   children,
 }: {
   label: string;
-  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; label: string }>;
+  tabs: ReadonlyArray<{ id: Id; icon: IconSvgElement; nameKey: TranslationKey }>;
   current: Id | null;
   enabled: (id: Id) => boolean;
   onPick: (id: Id) => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const rowRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const hover = useHoverFlyout(NAV_FLYOUT_INTENT, contentRef);
@@ -1356,7 +1359,7 @@ function MediaRailFlyout<Id extends string>({
             className={cn(current === tab.id && "bg-accent/60")}
           >
             <HugeiconsIcon icon={tab.icon} strokeWidth={1.75} />
-            <span className="min-w-0 flex-1 truncate">{tab.label}</span>
+            <span className="min-w-0 flex-1 truncate">{t(tab.nameKey)}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

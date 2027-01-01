@@ -7,6 +7,7 @@ import {
   ZoomInAreaIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import type { TranslationKey } from "@/i18n/messages";
 // Relative with .ts: the node tests import this file and cannot resolve @/.
 import { ExpandArrowsIcon } from "../../lib/expand-icons.ts";
 import { AiImageIcon } from "../../lib/hugeicons-derived.ts";
@@ -25,7 +26,9 @@ export type WorkflowId =
 /** `requires` is the backend workflow id the loaded model must support; null = always. */
 export const WORKFLOW_TABS: Array<{
   id: WorkflowId;
+  /** English, for the messages that are. What the reader sees comes from `nameKey`. */
   label: string;
+  nameKey: TranslationKey;
   heading?: string;
   requires: string | null;
   icon: IconSvgElement;
@@ -34,6 +37,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "create",
     label: "Create",
+    nameKey: "library.imagePage.create",
     heading: "Create images",
     requires: null,
     // Not the pencil: that is the sidebar's New chat icon.
@@ -43,6 +47,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "edit",
     label: "Edit",
+    nameKey: "library.chats.menu.edit",
     icon: Edit03Icon,
     requires: "edit",
     hint: "Change an image with an instruction",
@@ -50,6 +55,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "transform",
     label: "Transform",
+    nameKey: "library.imagePage.transform",
     icon: MagicWand01Icon,
     requires: "img2img",
     hint: "Redraw an image from your prompt",
@@ -57,6 +63,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "inpaint",
     label: "Inpaint",
+    nameKey: "library.imagePage.inpaint",
     icon: PaintbrushIcon,
     requires: "inpaint",
     hint: "Regenerate a painted region",
@@ -64,6 +71,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "extend",
     label: "Extend",
+    nameKey: "library.imagePage.extend",
     icon: ExpandArrowsIcon,
     requires: "outpaint",
     hint: "Grow the canvas and fill the edges",
@@ -71,6 +79,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "upscale",
     label: "Upscale",
+    nameKey: "library.imagePage.upscale",
     icon: ZoomInAreaIcon,
     requires: "upscale",
     hint: "Enlarge and re-detail an image",
@@ -78,6 +87,7 @@ export const WORKFLOW_TABS: Array<{
   {
     id: "reference",
     label: "Reference",
+    nameKey: "library.imagePage.reference",
     icon: ImagesIcon,
     requires: "reference",
     hint: "Generate guided by a reference image",
@@ -106,19 +116,3 @@ export function recipeWorkflowLabel(workflow: string | null | undefined): string
 export function recipeWorkflowTab(workflow: string | null | undefined): WorkflowId {
   return WORKFLOW_TABS.find((t) => t.requires === workflow)?.id ?? "create";
 }
-
-export const WORKFLOW_EXAMPLE_PROMPTS: Record<WorkflowId, string> = {
-  create:
-    "A cozy wooden cabin on a snowy mountain at dusk, warm light glowing from the windows, pine trees and gently falling snow. Cinematic photo, soft golden light.",
-  edit: "Make the sky a bright sunset orange and add a red kite flying above the trees.",
-  transform:
-    "Turn this into a watercolor painting with soft pastel colors and loose, visible brush strokes.",
-  inpaint:
-    "A fluffy orange cat curled up asleep in the painted area, soft window light, realistic fur.",
-  extend:
-    "Continue the scene outward with more sandy beach, gentle waves and palm trees under a clear blue sky.",
-  upscale: "Sharp, highly detailed photo with crisp textures, clean edges and natural colors.",
-  reference:
-    "The character from the reference exploring a neon lit city street at night, cinematic lighting.",
-};
-

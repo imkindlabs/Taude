@@ -19,7 +19,7 @@ test("Edit numbers its steps in text, not circled glyphs", () => {
 test("Transcribe buttons use the Transcribe workflow's icon, sized from the label", () => {
   assert.match(
     readSrc("features/audio/workflows.ts"),
-    /id: "transcribe",[\s\S]{0,80}icon: ClosedCaptionIcon/,
+    /id: "transcribe",[\s\S]{0,160}icon: ClosedCaptionIcon/,
   );
   for (const page of ["edit", "clone", "convert"]) {
     const src = readSrc(`features/audio/pages/${page}-page.tsx`);
