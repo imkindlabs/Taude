@@ -14521,9 +14521,9 @@ TERMINAL_TOOL_FULL_ACCESS = {
 
 # The isolated Terminal is cmd.exe inside MXC whatever the host shell, so it has its own schema.
 _ISOLATED_CMD_SHELL_NOTE = (
-    " The shell is cmd, running isolated, not bash: send one command per call, chain with &&, use "
-    "double quotes only, and use relative paths. git, when installed, runs without hooks, a pager or "
-    "an editor, so pass -m to git commit."
+    " The shell is cmd, running isolated, not bash: use dir, type and findstr, not ls, cat and grep. "
+    "Send one command per call, chain with &&, use double quotes only, and use relative paths. "
+    "git, when installed, runs without hooks, a pager or an editor, so pass -m to git commit."
 )
 
 TERMINAL_TOOL_CMD_ISOLATED = {
