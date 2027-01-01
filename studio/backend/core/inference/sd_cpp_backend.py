@@ -6013,7 +6013,7 @@ class SdCppDiffusionBackend:
                         else None,
                     }
 
-                text = _qwen_nfc_prompt(state, prompt)
+                text = _qwen_nfc_prompt(state, prompt if redraw is None else redraw.prompt(prompt))
                 negative = _qwen_nfc_prompt(state, negative_prompt)
                 layers = _layer_count(state.family) or None
                 finished = finished_images.current()
