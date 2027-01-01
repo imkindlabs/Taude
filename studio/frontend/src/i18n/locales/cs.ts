@@ -8347,7 +8347,7 @@ export const cs = {
       dismiss: "Zavřít oznámení o aktualizaci aplikace",
       failedTitle: "Aktualizace aplikace se nezdařila",
       newVersion: "Nová verze Unsloth",
-      backendRecovered: "Backend se obnovil. Diagnostika je stále k dispozici.",
+      backendRecovered: "Nainstalovaná verze dál funguje. Zkuste to znovu, nebo zkopírujte diagnostiku pro hlášení.",
       linuxManual:
         "Chcete-li nainstalovat balíček pro Linux, otevřete stránku vydání na GitHubu",
       available: "Je k dispozici nová aktualizace aplikace",

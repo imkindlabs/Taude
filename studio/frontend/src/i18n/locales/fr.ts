@@ -8024,7 +8024,7 @@ export const fr = {
       dismiss: "Fermer la notification de mise à jour de l'application",
       failedTitle: "Échec de la mise à jour de l'application",
       newVersion: "Nouvelle version d'Unsloth",
-      backendRecovered: "Backend rétabli. Les diagnostics restent disponibles.",
+      backendRecovered: "La version installée fonctionne toujours. Réessayez ou copiez le diagnostic pour un rapport.",
       linuxManual: "Ouvrez la page de version GitHub pour installer le paquet Linux",
       available: "Une nouvelle mise à jour de l'application est disponible",
       showNotes: "Afficher les notes de version",

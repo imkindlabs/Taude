@@ -10,5 +10,5 @@ export const BRAND_WORDMARK = "taude";
 /** The project this app is built on. Split so the build-time rename never touches the credit. */
 export const UPSTREAM_NAME = ["Un", "sloth"].join("");
 export const UPSTREAM_SOURCE_URL = "https://github.com/unslothai/unsloth";
-/** This app's own source, shown in Settings > About as AGPL section 13 asks. Empty until published. */
-export const BRAND_SOURCE_URL = "" as string;
+/** This app's own source, shown in Settings > About as AGPL section 13 asks. Releases and reports are there too. */
+export const BRAND_SOURCE_URL = "https://github.com/imkindlabs/Taude" as string;

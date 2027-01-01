@@ -64,7 +64,7 @@ export function runHelpAction(action: HelpAction): void {
   }
   switch (action) {
     case "help-documentation":
-      openLink("https://unsloth.ai/docs");
+      openLink(BRAND_SOURCE_URL ? `${BRAND_SOURCE_URL}#readme` : "https://unsloth.ai/docs");
       return;
     case "help-whats-new":
       if (BRAND_SOURCE_URL) openLink(`${BRAND_SOURCE_URL}/releases`);

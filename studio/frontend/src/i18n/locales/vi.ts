@@ -8325,7 +8325,7 @@ export const vi = {
       failedTitle: "Cập nhật ứng dụng thất bại",
       newVersion: "Phiên bản Unsloth mới",
       backendRecovered:
-        "Backend đã khôi phục. Thông tin chẩn đoán vẫn còn khả dụng.",
+        "Phiên bản đã cài vẫn hoạt động. Hãy thử lại hoặc sao chép thông tin chẩn đoán để báo lỗi.",
       linuxManual: "Mở trang phát hành trên GitHub để cài đặt gói Linux",
       available: "Đã có bản cập nhật ứng dụng mới",
       showNotes: "Hiện ghi chú phát hành",

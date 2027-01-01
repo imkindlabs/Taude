@@ -8004,7 +8004,7 @@ export const it = {
       dismiss: "Ignora la notifica di aggiornamento dell’app",
       failedTitle: "Aggiornamento dell’app non riuscito",
       newVersion: "Nuova versione di Unsloth",
-      backendRecovered: "Backend ripristinato. La diagnostica è ancora disponibile.",
+      backendRecovered: "La versione installata funziona ancora. Riprova o copia la diagnostica per una segnalazione.",
       linuxManual: "Apri la pagina della release su GitHub per installare il pacchetto Linux",
       available: "È disponibile un nuovo aggiornamento dell’app",
       showNotes: "Mostra le note di rilascio",

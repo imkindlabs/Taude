@@ -8009,7 +8009,7 @@ export const es = {
       dismiss: "Descartar la notificación de actualización de la app",
       failedTitle: "Error al actualizar la app",
       newVersion: "Nueva versión de Unsloth",
-      backendRecovered: "Backend recuperado. El diagnóstico sigue disponible.",
+      backendRecovered: "La versión instalada sigue funcionando. Inténtalo de nuevo o copia el diagnóstico para enviar un informe.",
       linuxManual: "Abre la página de la versión en GitHub para instalar el paquete de Linux",
       available: "Hay una nueva actualización de la app disponible",
       showNotes: "Mostrar notas de la versión",

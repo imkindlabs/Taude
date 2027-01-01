@@ -27,7 +27,7 @@ from packaging.version import InvalidVersion, Version
 from .update_status import DISABLE_ENV_VAR, RELEASE_NOTES_URL
 
 # Entries carry full bodies and asset lists, so keep the page small (#17661); 10 still spans the asset-only releases (`Windows-ARM64`, `prebuilt-wheels-*`).
-RELEASES_API_URL = "https://api.github.com/repos/unslothai/unsloth/releases?per_page=10"
+RELEASES_API_URL = "https://api.github.com/repos/imkindlabs/Taude/releases?per_page=10"
 RELEASES_URL_ENV_VAR = "UNSLOTH_RELEASES_URL"
 RELEASES_TIMEOUT_SECONDS = 10
 RELEASES_MAX_BYTES = 2 * 1024 * 1024

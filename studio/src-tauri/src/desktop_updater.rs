@@ -37,7 +37,7 @@ const DOWNLOAD_EVENT_STEP: u64 = 512 * 1024;
 const BUNDLE_FILE: &str = ".desktop-update-bundle";
 const BUNDLE_METADATA_FILE: &str = ".desktop-update-bundle.json";
 /// Short: the update card shows two lines of it.
-const BLOCKED_BY_ANTIVIRUS: &str = "Your antivirus blocked the update. Check its history, or download the app from unsloth.ai/download.";
+const BLOCKED_BY_ANTIVIRUS: &str = "Your antivirus blocked the update. Check its history, or download the app from github.com/imkindlabs/Taude.";
 
 /// The prepared bundle lives on disk, not here, so it does not hold memory until restart.
 #[derive(Default)]

@@ -7811,7 +7811,7 @@ export const zhCN = {
       dismiss: "关闭应用更新通知",
       failedTitle: "应用更新失败",
       newVersion: "Unsloth 新版本",
-      backendRecovered: "后端已恢复。诊断信息仍可查看。",
+      backendRecovered: "已安装的版本仍可使用。请重试，或复制诊断信息用于反馈。",
       linuxManual: "打开 GitHub 发布页面以安装 Linux 软件包",
       available: "有新的应用更新可用",
       showNotes: "显示发布说明",

@@ -550,7 +550,7 @@ Function .onInit
       ${AndIf} $UpdateMode != 1
     !endif
       ${If} $PassiveMode != 1
-        MessageBox MB_OK|MB_ICONINFORMATION 'This installer is for a different processor. To install Taude on this PC, download the Windows x64 installer.$\r$\n$\r$\nhttps://unsloth.ai/download/windows' /SD IDOK
+        MessageBox MB_OK|MB_ICONINFORMATION 'This installer is for a different processor. To install Taude on this PC, download the Windows x64 installer.$\r$\n$\r$\nhttps://github.com/imkindlabs/Taude/releases' /SD IDOK
       ${EndIf}
       SetErrorLevel 1633 ; ERROR_INSTALL_PLATFORM_UNSUPPORTED
       Quit

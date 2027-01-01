@@ -8042,7 +8042,7 @@ export const en = {
       dismiss: "Dismiss app update notification",
       failedTitle: "App update failed",
       newVersion: "New Unsloth version",
-      backendRecovered: "Backend recovered. Diagnostics are still available.",
+      backendRecovered: "The installed version still works. Try again, or copy the diagnostics for a report.",
       linuxManual: "Open the GitHub release page to install the Linux package",
       available: "A new app update is available",
       showNotes: "Show release notes",

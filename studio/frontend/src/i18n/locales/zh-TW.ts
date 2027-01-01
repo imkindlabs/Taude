@@ -7982,7 +7982,7 @@ export const zhTW = {
       dismiss: "關閉應用程式更新通知",
       failedTitle: "應用程式更新失敗",
       newVersion: "Unsloth 新版本",
-      backendRecovered: "後端已復原。仍可取得診斷資訊。",
+      backendRecovered: "已安裝的版本仍可使用。請再試一次，或複製診斷資訊以便回報。",
       linuxManual: "開啟 GitHub 發行頁面以安裝 Linux 套件",
       available: "有新的應用程式更新可用",
       showNotes: "顯示版本說明",

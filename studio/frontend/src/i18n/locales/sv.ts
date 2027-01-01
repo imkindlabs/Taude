@@ -8169,7 +8169,7 @@ export const sv = {
       dismiss: "Stäng aviseringen om appuppdatering",
       failedTitle: "Appuppdateringen misslyckades",
       newVersion: "Ny version av Unsloth",
-      backendRecovered: "Bakänden har återställts. Diagnostiken är fortfarande tillgänglig.",
+      backendRecovered: "Den installerade versionen fungerar fortfarande. Försök igen eller kopiera diagnostiken till en rapport.",
       linuxManual: "Öppna versionssidan på GitHub för att installera Linux-paketet",
       available: "En ny appuppdatering är tillgänglig",
       showNotes: "Visa versionsnyheter",

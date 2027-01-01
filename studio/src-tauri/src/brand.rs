@@ -16,6 +16,6 @@ pub(crate) const FORMER_IDENTIFIER: &str = "app.bleep.desktop";
 /// and drop the folder lock and every other change made here.
 pub(crate) const BUNDLED_SERVER: bool = true;
 
-/// Off until there are releases to update to. Turning it on also needs the address in
-/// tauri.conf.json and desktop_update_policy.rs, and our own signing key.
-pub(crate) const UPDATES_ENABLED: bool = false;
+/// Whether the app looks for newer releases of itself. A build of your own that turns this off never asks. The
+/// address is in tauri.conf.json and desktop_update_policy.rs, beside the key that releases are signed with.
+pub(crate) const UPDATES_ENABLED: bool = true;

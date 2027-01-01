@@ -8012,7 +8012,7 @@ export const de = {
       dismiss: "Benachrichtigung zum App-Update schließen",
       failedTitle: "App-Update fehlgeschlagen",
       newVersion: "Neue Unsloth-Version",
-      backendRecovered: "Backend wiederhergestellt. Die Diagnosedaten sind weiterhin verfügbar.",
+      backendRecovered: "Die installierte Version funktioniert weiterhin. Versuche es erneut oder kopiere die Diagnosedaten für eine Meldung.",
       linuxManual: "Öffnen Sie die GitHub-Release-Seite, um das Linux-Paket zu installieren",
       available: "Ein neues App-Update ist verfügbar",
       showNotes: "Versionshinweise anzeigen",

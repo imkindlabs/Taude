@@ -34,6 +34,11 @@ interface HookHarnessOptions {
   updateConfirmed?: boolean | (() => boolean);
   engineUpdateInFlight?: () => boolean;
   bundleStates?: BundleState[];
+  serverBundled?: boolean;
+  failDownload?: boolean;
+  failInstall?: boolean;
+  /** What starting the server answers while the old one still runs. */
+  startServerError?: string;
 }
 
 function createEventTarget() {
@@ -244,6 +249,10 @@ function hookHarness(
     updateConfirmed = true,
     engineUpdateInFlight = () => false,
     bundleStates = [{ version: null, downloaded: false, downloading: false }],
+    serverBundled = false,
+    failDownload = false,
+    failInstall = false,
+    startServerError,
   }: HookHarnessOptions = {},
 ) {
   const browser = installBrowserClock();
@@ -256,6 +265,7 @@ function hookHarness(
   let polls = 0;
   let relaunches = 0;
   let backendUpdates = 0;
+  let serverStarts = 0;
   const events = new Map<string, Set<(event: { payload: unknown }) => void>>();
   const emit = (name: string, payload?: unknown) => {
     for (const callback of events.get(name) ?? []) callback({ payload });
@@ -277,6 +287,8 @@ function hookHarness(
     useTauriUpdate: () => UpdateController;
   }>(new URL("../src/hooks/use-tauri-update.ts", import.meta.url), {
     react: host.react,
+    "@/config/brand": { BRAND_SOURCE_URL: "https://example.com" },
+    "@/i18n": { translate: (key: string) => key },
     "@/lib/api-base": { isTauri: tauri },
     "@/lib/desktop-update-activity": { engineUpdateInFlight },
     "@/lib/tauri-diagnostics": {
@@ -300,9 +312,10 @@ function hookHarness(
       },
       downloadDesktopUpdate: () => {
         download.started += 1;
-        return Promise.resolve();
+        return failDownload ? Promise.reject(new Error("no connection")) : Promise.resolve();
       },
-      installDesktopUpdate: () => Promise.resolve(),
+      installDesktopUpdate: () =>
+        failInstall ? Promise.reject(new Error("installer refused")) : Promise.resolve(),
       listenDesktopUpdateDownload: (
         version: string,
         onProgress: (percent: number) => void,
@@ -324,12 +337,18 @@ function hookHarness(
             mode: "in_app",
             releasePageBaseUrl: "https://example.com/",
             releaseTagPrefix: "v",
+            serverBundled,
           };
         }
         if (command === "desktop_update_cleanup_armed") return true;
         if (command === "confirm_backend_update")
           return typeof updateConfirmed === "function" ? updateConfirmed() : updateConfirmed;
-        if (command === "start_server") return undefined;
+        if (command === "start_server") {
+          serverStarts += 1;
+          if (startServerError) throw new Error(startServerError);
+          return undefined;
+        }
+        if (command === "resume_desktop_update_cleanup") return undefined;
         if (command === "start_backend_update") {
           backendUpdates += 1;
           if (backendUpdate === "fails")
@@ -375,12 +394,42 @@ function hookHarness(
     progressUpdates: host.progressUpdates,
     relaunches: () => relaunches,
     backendUpdates: () => backendUpdates,
+    serverStarts: () => serverStarts,
     statusUpdates: host.statusUpdates,
   };
 }
 
 function settle(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
+}
+
+test("a bundled server comes with the app and is never updated on its own", async (t) => {
+  const hook = hookHarness(t, { serverBundled: true });
+  await hook.controller.checkForUpdate();
+  await hook.controller.installUpdate();
+  assert.equal(hook.backendUpdates(), 0);
+  assert.ok(!hook.statusUpdates.includes("updating-backend"));
+  assert.equal(hook.download.started, 1);
+  assert.equal(hook.relaunches(), 1);
+});
+
+test("a download that fails leaves the running bundled server alone", async (t) => {
+  const hook = hookHarness(t, { serverBundled: true, failDownload: true });
+  await hook.controller.checkForUpdate();
+  await hook.controller.installUpdate();
+  assert.equal(hook.serverStarts(), 0);
+  assert.equal(hook.relaunches(), 0);
+  assert.equal(hook.statusUpdates.at(-1), "idle");
+});
+
+for (const startServerError of [undefined, "Backend is already running."]) {
+  test(`an installer that fails brings the app back (${startServerError ?? "server stopped"})`, async (t) => {
+    const hook = hookHarness(t, { serverBundled: true, failInstall: true, startServerError });
+    await hook.controller.checkForUpdate();
+    await hook.controller.installUpdate();
+    assert.equal(hook.serverStarts(), 1);
+    assert.equal(hook.statusUpdates.at(-1), "idle");
+  });
 }
 
 test("the desktop hook checks at startup and every hour", async (t) => {

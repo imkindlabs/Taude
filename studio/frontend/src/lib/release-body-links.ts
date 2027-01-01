@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-/** Relative links mean the Unsloth repository, so they are rewritten as GitHub would render them. */
+/** Relative links mean this app's repository, so they are rewritten as GitHub would render them. */
 
 import {
   type CodeSpan,
   codeSpans,
   insideSpan,
 } from "@/lib/markdown-code-spans";
+import { BRAND_SOURCE_URL } from "@/config/brand";
 import { commentClosesBelow } from "@/lib/markdown-inline-comments";
 import {
   EMPTY_LIST_STATE,
@@ -23,8 +24,8 @@ import {
   quoteState,
 } from "@/lib/markdown-list-columns";
 
-const LINK_BASE = "https://github.com/unslothai/unsloth/blob/main/";
-const IMAGE_BASE = "https://raw.githubusercontent.com/unslothai/unsloth/main/";
+const LINK_BASE = `${BRAND_SOURCE_URL}/blob/main/`;
+const IMAGE_BASE = `${BRAND_SOURCE_URL.replace("github.com", "raw.githubusercontent.com")}/main/`;
 
 const NESTED_LABEL = String.raw`((?:[^[\]\\]|\\.|\[(?:[^[\]\\]|\\.)*\])*)`;
 // Only ASCII punctuation is escapable, so `a\ b.md` keeps its backslash.

@@ -8380,7 +8380,7 @@ export const pl = {
       failedTitle: "Aktualizacja aplikacji nie powiodła się",
       newVersion: "Nowa wersja Unsloth",
       backendRecovered:
-        "Backend został przywrócony. Diagnostyka jest nadal dostępna.",
+        "Zainstalowana wersja nadal działa. Spróbuj ponownie lub skopiuj dane diagnostyczne do zgłoszenia.",
       linuxManual:
         "Otwórz stronę wydania na GitHub, aby zainstalować pakiet dla systemu Linux",
       available: "Dostępna jest nowa aktualizacja aplikacji",

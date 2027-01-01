@@ -7863,7 +7863,7 @@ export const ja = {
       dismiss: "アプリの更新通知を閉じる",
       failedTitle: "アプリの更新に失敗しました",
       newVersion: "Unsloth の新しいバージョン",
-      backendRecovered: "バックエンドは復旧しました。診断情報は引き続き利用できます。",
+      backendRecovered: "インストール済みのバージョンは引き続き使えます。もう一度お試しいただくか、報告用に診断情報をコピーしてください。",
       linuxManual: "GitHub のリリースページを開いて Linux パッケージをインストールしてください",
       available: "新しいアプリの更新があります",
       showNotes: "リリースノートを表示",

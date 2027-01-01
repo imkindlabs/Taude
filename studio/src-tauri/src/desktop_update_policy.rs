@@ -1,11 +1,11 @@
 use serde::Serialize;
 use std::collections::HashMap;
 
-// .invalid never resolves: the real address goes here with the first release (see brand.rs).
-const DESKTOP_RELEASE_PAGE_BASE_URL: &str = "https://updates.invalid/releases/tag/";
+// The same address is in tauri.conf.json and, for the release notes, in utils/release_notes.py.
+const DESKTOP_RELEASE_PAGE_BASE_URL: &str = "https://github.com/imkindlabs/Taude/releases/tag/";
 const DESKTOP_RELEASE_TAG_PREFIX: &str = "v";
 const DESKTOP_UPDATER_MANIFEST_URL: &str =
-    "https://updates.invalid/releases/latest/download/latest.json";
+    "https://github.com/imkindlabs/Taude/releases/latest/download/latest.json";
 
 #[allow(dead_code)]
 #[derive(Debug, Serialize)]
@@ -21,6 +21,8 @@ pub(crate) struct DesktopUpdatePolicy {
     mode: DesktopUpdateMode,
     release_page_base_url: &'static str,
     release_tag_prefix: &'static str,
+    /// The server comes with the app and is installed when the new app starts.
+    server_bundled: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -57,6 +59,7 @@ pub(crate) fn desktop_update_policy() -> DesktopUpdatePolicy {
         mode: desktop_update_mode(),
         release_page_base_url: DESKTOP_RELEASE_PAGE_BASE_URL,
         release_tag_prefix: DESKTOP_RELEASE_TAG_PREFIX,
+        server_bundled: crate::brand::BUNDLED_SERVER,
     }
 }
 
@@ -123,7 +126,7 @@ fn validate_channel_metadata(
     }
 
     let expected_prefix = format!(
-        "https://updates.invalid/releases/download/v{normalized_version}/"
+        "https://github.com/imkindlabs/Taude/releases/download/v{normalized_version}/"
     );
     for (platform, entry) in &metadata.platforms {
         if entry.url.trim().is_empty() {
@@ -450,11 +453,11 @@ mod tests {
     fn updater_policy_uses_normal_release_discovery_and_links() {
         assert_eq!(
             super::DESKTOP_UPDATER_MANIFEST_URL,
-            "https://updates.invalid/releases/latest/download/latest.json"
+            "https://github.com/imkindlabs/Taude/releases/latest/download/latest.json"
         );
         assert_eq!(super::DESKTOP_RELEASE_TAG_PREFIX, "v");
         let metadata = metadata_with_url(
-            "https://updates.invalid/releases/download/v0.1.528-beta/app.AppImage",
+            "https://github.com/imkindlabs/Taude/releases/download/v0.1.528-beta/app.AppImage",
         );
         assert!(super::validate_channel_metadata(&metadata, "0.1.528-beta").is_ok());
     }
@@ -462,11 +465,11 @@ mod tests {
     #[test]
     fn updater_policy_rejects_moving_legacy_mismatched_and_foreign_asset_urls() {
         for url in [
-            "https://updates.invalid/releases/latest/download/app.AppImage",
-            "https://updates.invalid/releases/download/desktop-latest/app.AppImage",
-            "https://updates.invalid/releases/download/desktop-v0.1.528-beta/app.AppImage",
-            "https://updates.invalid/releases/download/v0.1.529-beta/app.AppImage",
-            "https://github.com/example/unsloth/releases/download/v0.1.528-beta/app.AppImage",
+            "https://github.com/imkindlabs/Taude/releases/latest/download/app.AppImage",
+            "https://github.com/imkindlabs/Taude/releases/download/desktop-latest/app.AppImage",
+            "https://github.com/imkindlabs/Taude/releases/download/desktop-v0.1.528-beta/app.AppImage",
+            "https://github.com/imkindlabs/Taude/releases/download/v0.1.529-beta/app.AppImage",
+            "https://github.com/example/Taude/releases/download/v0.1.528-beta/app.AppImage",
         ] {
             let metadata = metadata_with_url(url);
             assert!(
@@ -476,4 +479,13 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_app_asks_where_the_policy_says() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(
+            config["plugins"]["updater"]["endpoints"],
+            serde_json::json!([super::DESKTOP_UPDATER_MANIFEST_URL])
+        );
+    }
 }

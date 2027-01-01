@@ -7901,7 +7901,7 @@ export const ko = {
       dismiss: "앱 업데이트 알림 닫기",
       failedTitle: "앱 업데이트 실패",
       newVersion: "새 Unsloth 버전",
-      backendRecovered: "백엔드가 복구되었습니다. 진단 정보는 계속 확인할 수 있습니다.",
+      backendRecovered: "설치된 버전은 계속 사용할 수 있습니다. 다시 시도하거나 신고용으로 진단 정보를 복사하세요.",
       linuxManual: "GitHub 릴리스 페이지를 열어 Linux 패키지를 설치하세요",
       available: "새 앱 업데이트를 사용할 수 있습니다",
       showNotes: "릴리스 노트 표시",

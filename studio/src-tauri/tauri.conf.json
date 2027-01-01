@@ -41,8 +41,8 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFBQzA4RjczODM0RjE1QjcKUldTM0ZVK0RjNC9BR2t4R0RVaFR5cTkyUlRVQ1FwaGV0Nk04eWNwWXBhZnlzalJydllmZm1QTS8K",
-      "endpoints": [],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEzMjNBRTJCQ0FDMTVFODgKUldTSVhzSEtLNjRqbzZsd2wzRkQvSlVtVjhwaDM4RXlVMlpUa0RzM3VhY1VyK1dENXgzdFBQVFEK",
+      "endpoints": ["https://github.com/imkindlabs/Taude/releases/latest/download/latest.json"],
       "windows": {
         "installMode": "passive"
       }

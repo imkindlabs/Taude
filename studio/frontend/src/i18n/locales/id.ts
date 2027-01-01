@@ -8326,7 +8326,7 @@ export const id = {
       dismiss: "Tutup notifikasi pembaruan aplikasi",
       failedTitle: "Pembaruan aplikasi gagal",
       newVersion: "Versi Unsloth baru",
-      backendRecovered: "Backend pulih. Diagnostik masih tersedia.",
+      backendRecovered: "Versi yang terpasang tetap berfungsi. Coba lagi, atau salin diagnostik untuk laporan.",
       linuxManual: "Buka halaman rilis GitHub untuk menginstal paket Linux",
       available: "Pembaruan aplikasi baru tersedia",
       showNotes: "Tampilkan catatan rilis",

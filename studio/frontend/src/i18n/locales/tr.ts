@@ -8322,7 +8322,7 @@ export const tr = {
       failedTitle: "Uygulama güncellemesi başarısız oldu",
       newVersion: "Yeni Unsloth sürümü",
       backendRecovered:
-        "Arka uç kurtarıldı. Tanılama bilgileri hâlâ kullanılabilir.",
+        "Yüklü sürüm çalışmaya devam ediyor. Yeniden deneyin veya bildirim için tanılama verilerini kopyalayın.",
       linuxManual: "Linux paketini kurmak için GitHub sürüm sayfasını açın",
       available: "Yeni bir uygulama güncellemesi var",
       showNotes: "Sürüm notlarını göster",

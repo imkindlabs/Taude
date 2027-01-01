@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useRef, useState } from "react";
+import { BRAND_SOURCE_URL } from "@/config/brand";
 import { isTauri } from "@/lib/api-base";
 import { engineUpdateInFlight } from "@/lib/desktop-update-activity";
 import {
@@ -18,6 +19,7 @@ import {
   type DesktopUpdateMetadata,
 } from "@/lib/tauri-updater";
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 export type UpdateStatus =
   | "idle"
@@ -50,6 +52,8 @@ interface DesktopUpdatePolicy {
   mode: DesktopUpdatePolicyMode;
   releasePageBaseUrl: string;
   releaseTagPrefix: string;
+  /** The server comes with the app: the new app installs it when it starts. */
+  serverBundled?: boolean;
 }
 
 interface ManualUpdateInfo {
@@ -74,8 +78,9 @@ export interface RetainedUpdateFailure {
 
 const DEFAULT_UPDATE_POLICY: DesktopUpdatePolicy = {
   mode: "in_app",
-  releasePageBaseUrl: "https://github.com/unslothai/unsloth/releases/tag/",
+  releasePageBaseUrl: `${BRAND_SOURCE_URL}/releases/tag/`,
   releaseTagPrefix: "v",
+  serverBundled: true,
 };
 const STARTUP_UPDATE_CHECK_DELAY_MS = 5000;
 const PERIODIC_UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -390,10 +395,12 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
     updatingRef.current = true;
 
     const cleanups: (() => void)[] = [];
+    let serverBundled = false;
     try {
       // A retry re-enters here, and start_backend_update spawns a mutating child of its own.
       if (!(await crashCleanupReady())) return;
       const { policy } = await resolveUpdatePolicy();
+      serverBundled = policy.serverBundled === true;
       if (policy.mode === "manual_linux_package") {
         const version = info?.version ?? updateRef.current?.version;
         if (!version) return;
@@ -416,8 +423,6 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
       if (!(await invoke<boolean>("confirm_backend_update"))) return;
       // A retry keeps the first attempt's answer: its engine install died with the backend.
       if (!retry) setWithEngines(engineUpdateInFlight());
-      setUpdatePhase("backend");
-      updateStatus("updating-backend");
       replaceLogs([]);
       setUpdateProgress(0);
       setError(null);
@@ -425,36 +430,40 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
       setLastFailure(null);
       setDismissed(false);
 
-      const { listen } = await import("@tauri-apps/api/event");
-      const unlistenProgress = await listen<string>(
-        "update-progress",
-        (e) => {
-          appendLog(e.payload);
-        },
-      );
-      cleanups.push(unlistenProgress);
+      if (!serverBundled) {
+        setUpdatePhase("backend");
+        updateStatus("updating-backend");
+        const { listen } = await import("@tauri-apps/api/event");
+        const unlistenProgress = await listen<string>(
+          "update-progress",
+          (e) => {
+            appendLog(e.payload);
+          },
+        );
+        cleanups.push(unlistenProgress);
 
-      const backendResult = await new Promise<"complete" | string>(
-        (resolve) => {
-          listen<void>("update-complete", () => resolve("complete")).then(
-            (u) => cleanups.push(u),
-          );
-          listen<string>("update-failed", (e) =>
-            resolve(e.payload),
-          ).then((u) => cleanups.push(u));
+        const backendResult = await new Promise<"complete" | string>(
+          (resolve) => {
+            listen<void>("update-complete", () => resolve("complete")).then(
+              (u) => cleanups.push(u),
+            );
+            listen<string>("update-failed", (e) =>
+              resolve(e.payload),
+            ).then((u) => cleanups.push(u));
 
-          invoke("start_backend_update").then(
-            () => resolve("complete"),
-            (e) => resolve(String(e)),
-          );
-        },
-      );
+            invoke("start_backend_update").then(
+              () => resolve("complete"),
+              (e) => resolve(String(e)),
+            );
+          },
+        );
 
-      if (backendResult !== "complete") {
-        retainFailure(backendResult, "backend");
-        setError(backendResult);
-        updateStatus("error");
-        return;
+        if (backendResult !== "complete") {
+          retainFailure(backendResult, "backend");
+          setError(backendResult);
+          updateStatus("error");
+          return;
+        }
       }
 
       await ensureBundleDownloaded();
@@ -498,11 +507,15 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
         }
         try {
           const { invoke } = await import("@tauri-apps/api/core");
-          await invoke("start_server", { port: 8888 });
+          // A bundled server keeps running through the download, and only Windows stops it for the installer.
+          if (!serverBundled || phaseRef.current === "shell_install") {
+            await invoke("start_server", { port: 8888 }).catch((startError) => {
+              if (!serverBundled || !String(startError).includes("already running")) throw startError;
+            });
+          }
           retainFailure(msg, "recovered_after_shell_failure");
-          toast.error("App update failed", {
-            description:
-              "Backend was updated. Copy diagnostics from the update banner if you need support.",
+          toast.error(translate("desktopUpdate.banner.failedTitle"), {
+            description: translate("desktopUpdate.banner.backendRecovered"),
           });
           setError(null);
           updateStatus("idle");

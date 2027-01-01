@@ -7964,7 +7964,7 @@ export const ptBR = {
       dismiss: "Dispensar notificação de atualização do aplicativo",
       failedTitle: "Falha na atualização do aplicativo",
       newVersion: "Nova versão do Unsloth",
-      backendRecovered: "Backend recuperado. O diagnóstico ainda está disponível.",
+      backendRecovered: "A versão instalada continua funcionando. Tente novamente ou copie o diagnóstico para enviar um relato.",
       linuxManual: "Abra a página de lançamento no GitHub para instalar o pacote Linux",
       available: "Uma nova atualização do aplicativo está disponível",
       showNotes: "Mostrar notas de lançamento",

@@ -8383,7 +8383,7 @@ export const nl = {
       failedTitle: "App-update mislukt",
       newVersion: "Nieuwe versie van Unsloth",
       backendRecovered:
-        "Backend hersteld. Diagnostiek is nog steeds beschikbaar.",
+        "De geïnstalleerde versie werkt nog. Probeer het opnieuw of kopieer de diagnostische gegevens voor een melding.",
       linuxManual:
         "Open de releasepagina op GitHub om het Linux-pakket te installeren",
       available: "Er is een nieuwe app-update beschikbaar",

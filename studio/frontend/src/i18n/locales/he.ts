@@ -8015,7 +8015,7 @@ export const he = {
       dismiss: "סגור את התראת עדכון האפליקציה",
       failedTitle: "עדכון האפליקציה נכשל",
       newVersion: "גרסה חדשה של Unsloth",
-      backendRecovered: "ה-backend התאושש. נתוני האבחון עדיין זמינים.",
+      backendRecovered: "הגרסה המותקנת ממשיכה לפעול. אפשר לנסות שוב או להעתיק את נתוני האבחון לדיווח.",
       linuxManual: "פתח את דף הגרסה ב-GitHub כדי להתקין את חבילת Linux",
       available: "עדכון חדש לאפליקציה זמין",
       showNotes: "הצג הערות גרסה",
