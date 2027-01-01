@@ -694,7 +694,7 @@ _LINES_A_SLIDE = 13
 
 
 # "Slide 2: Costs" says where it stands, which the slide itself shows.
-_LABEL = re.compile(r"(?i)^\W*(slide|folie|dia|diapositiv[ae]|slajd|\u0441\u043b\u0430\u0439\u0434|\u30b9\u30e9\u30a4\u30c9|\uc2ac\ub77c\uc774\ub4dc|\u5e7b\u706f\u7247)\s*\d+\W*")
+_LABEL = re.compile(r"(?i)^\W*(slide|folie|dia|diapositiv[ae]|slajd|\u0441\u043b\u0430\u0439\u0434|\u30b9\u30e9\u30a4\u30c9|\uc2ac\ub77c\uc774\ub4dc|\u5e7b\u706f\u7247)\s*\d+\W*(title( slide)?\W*$)?")
 
 
 def _slides(blocks: "list[Block]") -> list:
