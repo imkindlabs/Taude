@@ -20,7 +20,7 @@ def turns_since(thread_id: str, message_id: str) -> list[str]:
 
     asked = [m["id"] for m in _shown_branch(studio_db.list_chat_messages(thread_id)) if m.get("role") == "user"]
     if message_id not in asked:
-        raise TurnRefused("no_message", "That message is gone.", 404)
+        raise TurnRefused("no_message", "This message no longer exists.", 404)
     return asked[asked.index(message_id) :]
 
 

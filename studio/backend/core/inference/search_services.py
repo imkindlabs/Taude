@@ -54,11 +54,11 @@ def clean_searxng_url(value: str) -> str:
     try:
         parts.port
     except ValueError:
-        raise ValueError("That port is not valid.") from None
+        raise ValueError("The port is invalid.") from None
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise ValueError("Enter the address of your SearXNG, such as http://localhost:8080.")
+        raise ValueError("Enter the address of your SearXNG server, such as http://localhost:8080.")
     if parts.username or parts.password:
-        raise ValueError("Leave the user name and password out of the address.")
+        raise ValueError("Remove the username and password from the address.")
     path = parts.path.rstrip("/").removesuffix("/search")
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", ""))
 
@@ -131,18 +131,18 @@ def _refusal(service: str, status: int) -> str:
         # It answers 403, or a web page, while JSON is not among its formats, which is its default.
         if status in (200, 403):
             return (
-                "Your SearXNG is not set up to answer apps. In its settings.yml, under "
+                "Your SearXNG server doesn't allow API access. In settings.yml, under "
                 "search > formats, add json, then restart it."
             )
         if status == 429:
-            return "Your SearXNG is limiting requests. Turn its limiter off or wait a moment."
-        return f"Your SearXNG answered with error {status}. Check its address."
+            return "Your SearXNG server is limiting requests. Turn off its limiter or wait a moment."
+        return f"Your SearXNG server returned error {status}. Check the address."
     # Brave says 422 for a key it does not know.
     if status in (401, 403) or (service == "brave" and status == 422):
-        return f"{name} did not accept the key. Check it in Settings > Web search."
+        return f"{name} rejected the key. Check it in Settings > Web search."
     if status in (402, 429, 432, 433):
-        return f"{name} says its limit is reached. Wait, or check your plan with them."
-    return f"{name} answered with error {status}."
+        return f"{name}'s usage limit is reached. Try again later or check your plan."
+    return f"{name} returned error {status}."
 
 
 def search(
@@ -162,10 +162,10 @@ def search(
     if service in KEYED:
         key = key or credential_secrets.get_secret(KEY_KIND, service)
         if not key:
-            raise SearchServiceError(f"{name} needs a key. Add it in Settings > Web search.")
+            raise SearchServiceError(f"{name} requires a key. Add it in Settings > Web search.")
     base = searxng_url or settings()["searxng_url"]
     if service == "searxng" and not base:
-        raise SearchServiceError("SearXNG needs its address. Add it in Settings > Web search.")
+        raise SearchServiceError("SearXNG requires an address. Add it in Settings > Web search.")
     method, url, headers, params, body = _request(
         service, query, max(1, min(max_results, _MAX_RESULTS)), website_policy, key or "", base
     )
@@ -186,11 +186,11 @@ def search(
                 for chunk in response.iter_bytes():
                     raw += chunk
                     if len(raw) > _MAX_BODY_BYTES:
-                        raise SearchServiceError(f"{name} sent back far too much.")
+                        raise SearchServiceError(f"{name} returned too much data.")
                     if time.monotonic() > deadline:
-                        raise SearchServiceError(f"{name} took too long to answer.")
+                        raise SearchServiceError(f"{name} took too long to respond.")
     except httpx.TimeoutException:
-        raise SearchServiceError(f"{name} took too long to answer.") from None
+        raise SearchServiceError(f"{name} took too long to respond.") from None
     except (httpx.HTTPError, httpx.InvalidURL, UnicodeError):
         where = f" at {base}" if service == "searxng" else ""
         raise SearchServiceError(f"{name} could not be reached{where}.") from None
@@ -198,5 +198,5 @@ def search(
         return _rows(service, json.loads(raw))
     except ValueError:
         raise SearchServiceError(
-            _refusal(service, 200) if service == "searxng" else f"{name} sent an answer that could not be read."
+            _refusal(service, 200) if service == "searxng" else f"{name} returned an invalid response."
         ) from None

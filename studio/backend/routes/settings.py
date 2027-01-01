@@ -6811,7 +6811,7 @@ def update_folder_lock(
     if folder_lock.locked_by_environment():
         raise HTTPException(
             status_code = 409,
-            detail = f"{folder_lock.FOLDER_LOCK_ENV} is set in the environment, which decides this.",
+            detail = f"{folder_lock.FOLDER_LOCK_ENV} is set in the environment and overrides this setting.",
         )
     folder_lock.set_folder_lock(payload.on)
     logger.info("settings.folder_lock_updated subject=%s on=%s", current_subject, payload.on)
@@ -6866,7 +6866,7 @@ def _web_search_key(value: str) -> str:
     key = value.strip()
     # Sent as a header, where anything else would be an error that quotes the key.
     if not key or not key.isascii() or not key.isprintable() or " " in key:
-        raise HTTPException(status_code = 422, detail = "That does not look like a key.")
+        raise HTTPException(status_code = 422, detail = "This isn't a valid key.")
     return key
 
 
@@ -6964,7 +6964,7 @@ def try_web_search(
                 payload.service, "open source software", 3, 20, key = key, searxng_url = address
             )
         ok = bool(found)
-        message = "Working." if ok else "It answered, but found nothing."
+        message = "Working." if ok else "Connected, but the test search returned no results."
     except search_services.SearchServiceError as exc:
         ok, message = False, str(exc)
     return WebSearchTestResponse(

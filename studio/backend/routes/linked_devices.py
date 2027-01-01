@@ -176,7 +176,7 @@ def _thread(thread_id: str) -> dict:
 
     thread = get_chat_thread(thread_id)
     if thread is None:
-        raise HTTPException(status_code = 404, detail = {"code": "no_chat", "message": "This chat is gone."})
+        raise HTTPException(status_code = 404, detail = {"code": "no_chat", "message": "This chat no longer exists."})
     return thread
 
 
@@ -353,7 +353,7 @@ def change_project(project_id: str, body: ProjectHabits, _device: dict = Depends
 
     changed = studio_db.update_chat_project(project_id, {"sendsWork": body.sendsWork})
     if changed is None:
-        raise HTTPException(status_code = 404, detail = {"code": "gone", "message": "This project is gone."})
+        raise HTTPException(status_code = 404, detail = {"code": "gone", "message": "This project no longer exists."})
     return {"id": changed["id"], "sendsWork": changed["sendsWork"]}
 
 
@@ -381,7 +381,7 @@ def github_code(_device: dict = Depends(_this_device)) -> dict:
 
     # A device may bring the first account, never put another one in its place.
     if github_account.connected():
-        raise HTTPException(status_code = 409, detail = {"code": "github", "message": "GitHub is connected already."})
+        raise HTTPException(status_code = 409, detail = {"code": "github", "message": "GitHub is already connected."})
     return _with_github(github_account.start_code)
 
 
@@ -472,7 +472,7 @@ def skill(
     )
 
     if not any(one["name"] == name for one in _skills(projectId)):
-        raise HTTPException(status_code = 404, detail = {"code": "no_skill", "message": "It is gone."})
+        raise HTTPException(status_code = 404, detail = {"code": "no_skill", "message": "This skill no longer exists."})
     project = _project(projectId)
     try:
         with project_skills_scope(project_skills(project) if project else None):
@@ -496,7 +496,7 @@ def switch_skill(name: str, body: SkillSwitch, _device: dict = Depends(_this_dev
     try:
         changed = set_skill_enabled(name, body.on)
     except SkillError:
-        raise HTTPException(status_code = 404, detail = {"code": "no_skill", "message": "It is gone."}) from None
+        raise HTTPException(status_code = 404, detail = {"code": "no_skill", "message": "This skill no longer exists."}) from None
     _invalidate_catalog()
     return {"name": name, "on": changed["enabled"]}
 
@@ -538,7 +538,7 @@ def stop_background(thread_id: str, task_id: str, _device: dict = Depends(_this_
 
     task = get_task(task_id)
     if task is None or task.thread_id != thread_id:
-        raise HTTPException(status_code = 404, detail = {"code": "no_task", "message": "It is over already."})
+        raise HTTPException(status_code = 404, detail = {"code": "no_task", "message": "This task has already ended."})
     task.stop("user")
     return _behind(task, 0)
 
@@ -580,7 +580,7 @@ async def visit_website(
     try:
         site = await asyncio.to_thread(known.on_port, port)
         if site is None:
-            raise NoSite("That website is not running any more.")
+            raise NoSite("This website is no longer running.")
         answers = await visits.begin(device["id"], visit, site.address, first)
     except NoSite as gone:
         raise _no_site(gone) from None
@@ -649,7 +649,7 @@ def change_instructions(body: Instructions, _device: dict = Depends(_this_device
         except ValueError:
             raise HTTPException(
                 status_code = 409,
-                detail = {"code": "changed", "message": "It remembered something new meanwhile. Look again."},
+                detail = {"code": "changed", "message": "Memory has changed in the meantime. Review it again."},
             ) from None
     if body.text is not None:
         everywhere = get_client_preferences().get("globalSystemPrompt")
@@ -783,7 +783,7 @@ def _message(thread_id: str, message_id: str, device: dict) -> dict:
             raise _refuse(refused) from None
     message = get_chat_message(thread_id, message_id)
     if message is None:
-        raise HTTPException(status_code = 404, detail = {"code": "no_message", "message": "It is gone."})
+        raise HTTPException(status_code = 404, detail = {"code": "no_message", "message": "This message no longer exists."})
     return message
 
 
@@ -800,7 +800,7 @@ def whole_step(
         if isinstance(part, dict) and part.get("toolCallId") == step:
             text, _pictures = view._result(part.get("result"))
             return {"args": part.get("args") or {}, "out": text if text is not None else part.get("live")}
-    raise HTTPException(status_code = 404, detail = {"code": "no_step", "message": "It is gone."})
+    raise HTTPException(status_code = 404, detail = {"code": "no_step", "message": "This step no longer exists."})
 
 
 @device_router.get("/threads/{thread_id}/messages/{message_id}/pictures/{name}")
@@ -816,7 +816,7 @@ def picture(
     data = view.find_picture(message, name) or view.find_picture(with_folded([message])[0], name)
     head, _, body = (data or "").partition(",")
     if not body or ";base64" not in head:
-        raise HTTPException(status_code = 404, detail = {"code": "no_picture", "message": "It is gone."})
+        raise HTTPException(status_code = 404, detail = {"code": "no_picture", "message": "This image no longer exists."})
     raw = base64.b64decode(body)
     small = view.small_picture(raw, thumb) if thumb else None
     return Response(
@@ -911,7 +911,7 @@ async def send_now(
     from storage import chat_generation_runs_db as runs
 
     if not await asyncio.to_thread(queue.send_now, thread_id, body.ids):
-        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "It was sent already."})
+        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "This message was already sent."})
     for run in await asyncio.to_thread(runs.list_active, thread_id):
         await asyncio.to_thread(cancel_chat_generation_run, run["id"], request, current_subject)
     queue.pump(thread_id, request, current_subject)
@@ -923,7 +923,7 @@ def take_back(thread_id: str, item_id: str, _device: dict = Depends(_this_device
     """Out of the queue; the answer is what it said, so it can be changed and sent again."""
     body = queue.take(thread_id, item_id)
     if body is None:
-        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "It was sent already."})
+        raise HTTPException(status_code = 404, detail = {"code": "sent", "message": "This message was already sent."})
     return body
 
 
@@ -997,13 +997,13 @@ def approve(body: ApproveRequest, device: dict = Depends(_this_device)) -> dict:
             detail = {
                 "code": "not_allowed",
                 "needs": "full",
-                "message": "This step reaches outside the project's folder.",
+                "message": "This step accesses files outside the project folder.",
             },
         )
     if not resolve_tool_decision(body.id, body.decision):
         raise HTTPException(
             status_code = 409,
-            detail = {"code": "answered", "message": "This was already answered or is over."},
+            detail = {"code": "answered", "message": "This request was already answered or has expired."},
         )
     return {"resolved": True}
 
@@ -1051,12 +1051,12 @@ def _change_kept(thread_id: str, body: ThreadChange, level: str) -> dict:
     if "projectId" in body.model_fields_set:
         project = studio_db.get_chat_project(body.projectId) if body.projectId else None
         if body.projectId and project is None:
-            raise HTTPException(status_code = 404, detail = {"code": "no_project", "message": "It is gone."})
+            raise HTTPException(status_code = 404, detail = {"code": "no_project", "message": "This project no longer exists."})
         # A chat without a folder does not get one from a phone.
         if project is not None and project.get("workingFolder") and saved.get("projectId") != project["id"]:
             raise HTTPException(
                 status_code = 403,
-                detail = {"code": "not_allowed", "message": "Move chats into a project with a folder on the computer."},
+                detail = {"code": "not_allowed", "message": "To move a chat into a project with a folder, use the computer."},
             )
         patch["projectId"] = body.projectId
     if body.connectors:
@@ -1304,7 +1304,7 @@ async def voice(
     if choice is None:
         raise HTTPException(
             status_code = 409,
-            detail = "Your computer has no voice model yet. Choose one there, in Settings under Voice.",
+            detail = "Your computer has no speech recognition model yet. Choose one there in Settings > Voice.",
         )
     engine, model = choice
     # Called directly, so nobody else fills in what the address line and the headers would carry.

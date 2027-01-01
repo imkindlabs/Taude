@@ -57,7 +57,7 @@ def _new_folder(name: str) -> tuple[str, int]:
             # Never one that is there already: it may hold somebody's work.
             continue
         return str(folder), again
-    raise NotMade("There are too many folders with this name. Choose another one.")
+    raise NotMade("Too many folders already use this name. Choose another one.")
 
 
 def _begin(name: str, fill: Callable[[str], None] = lambda folder: None) -> tuple[dict, str]:
@@ -68,7 +68,7 @@ def _begin(name: str, fill: Callable[[str], None] = lambda folder: None) -> tupl
         folder, again = _new_folder(folder_name(name))
     except OSError as no:
         logger.warning("new_project.folder_failed", exc_info = True)
-        raise NotMade(f"The computer can't make a folder in {_place()}.") from no
+        raise NotMade(f"The computer can't create a folder in {_place()}.") from no
     try:
         fill(folder)
         now = int(time.time() * 1000)
@@ -91,7 +91,7 @@ def make(name: str) -> dict:
 
     name = " ".join(name.split())
     if not name:
-        raise NotMade("Give it a name.")
+        raise NotMade("Enter a name.")
     project, folder = _begin(name)
     try:
         project_git.init(folder)

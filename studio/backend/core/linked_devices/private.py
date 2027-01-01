@@ -68,7 +68,7 @@ def is_private(thread_id: Optional[str]) -> bool:
 
 
 def _gone() -> turns.TurnRefused:
-    return turns.TurnRefused("no_chat", "This private chat is over.", 404)
+    return turns.TurnRefused("no_chat", "This private chat has ended.", 404)
 
 
 def get(thread_id: str, device_id: str) -> Chat:
@@ -82,7 +82,7 @@ def get(thread_id: str, device_id: str) -> Chat:
 def message(chat: Chat, message_id: str) -> dict:
     found = next((m for m in chat.messages if m["id"] == message_id), None)
     if found is None:
-        raise turns.TurnRefused("no_message", "It is gone.", 404)
+        raise turns.TurnRefused("no_message", "This message no longer exists.", 404)
     return _filled(chat, found)
 
 
@@ -172,13 +172,13 @@ async def start_turn(
             lambda: turns.check_connectors(turn.connectors, turns._settings({}, None), level)
         )
     if turn.projectId:
-        raise turns.TurnRefused("private_project", "A private chat can't work in a project.", 400)
+        raise turns.TurnRefused("private_project", "Private chats can't be used in a project.", 400)
     if turn.threadId:
         chat = get(turn.threadId, device_id)
         if chat.run is not None:
             if chat.run.id == turn.runId:
                 return _started(chat, turn.messageId, turn.runId)
-            raise turns.TurnRefused("busy", "The model is still answering in this chat.")
+            raise turns.TurnRefused("busy", "Wait for the current response to finish.")
     else:
         thread_id = f"{PREFIX}{uuid.uuid5(uuid.NAMESPACE_OID, f'bleep:{turn.messageId}')}"
         chat = _chats.get(thread_id) or Chat(
@@ -194,7 +194,7 @@ async def start_turn(
     attachments = turns._saved_attachments(turn)
     text = turn.text.strip()
     if not text and not attachments:
-        raise turns.TurnRefused("empty", "There is nothing to send.", 400)
+        raise turns.TurnRefused("empty", "The message is empty.", 400)
     before = _before(chat, turn)
     older = next((m for m in chat.messages if m["id"] == turn.replaces), None)
     if older is not None and older["role"] == "user":
@@ -218,20 +218,20 @@ def _before(chat: Chat, turn: turns.Turn) -> list[dict]:
     for index, saved in enumerate(chat.messages):
         if saved["id"] == turn.parentId:
             return chat.messages[: index + 1]
-    raise turns.TurnRefused("no_message", "That message is gone.", 404)
+    raise turns.TurnRefused("no_message", "This message no longer exists.", 404)
 
 
 async def answer_again(
     turn: turns.Turn, chat: Chat, message_id: str, app: Any, subject: str, *, level: str, timezone: str
 ) -> dict:
     if chat.run is not None:
-        raise turns.TurnRefused("busy", "The model is still answering in this chat.")
+        raise turns.TurnRefused("busy", "Wait for the current response to finish.")
     for index, saved in enumerate(chat.messages):
         if saved["id"] == message_id and saved["role"] == "user":
             return await _answer(
                 chat, turn, chat.messages[: index + 1], app, subject, level = level, timezone = timezone
             )
-    raise turns.TurnRefused("no_message", "That message is gone.", 404)
+    raise turns.TurnRefused("no_message", "This message no longer exists.", 404)
 
 
 def _started(chat: Chat, message_id: str, run_id: str) -> dict:
@@ -272,7 +272,7 @@ async def _answer(
     if twin is not None and twin is not chat:
         return _started(twin, question["id"], turn.runId)
     if chat.run is not None or (chat.messages and chat.id not in _chats):
-        raise turns.TurnRefused("busy", "The model is still answering in this chat.")
+        raise turns.TurnRefused("busy", "Wait for the current response to finish.")
     run = _Run(turn.runId, _answer_id(turn.runId))
     kept = {m["id"] for m in messages}
     chat.folds = {key: fold for key, fold in chat.folds.items() if key in kept}
@@ -334,10 +334,10 @@ async def _write(chat: Chat, run: _Run, payload: dict, app: Any, subject: str, t
             cancel_on_disconnect = False,
         )
         if int(getattr(response, "status_code", 200)) >= 400:
-            raise RuntimeError("The model didn't answer.")
+            raise RuntimeError("The model didn't respond.")
         stream = getattr(response, "body_iterator", None)
         if stream is None:
-            raise RuntimeError("The model didn't answer.")
+            raise RuntimeError("The model didn't respond.")
         decoder = SSEDecoder()
 
         def take(texts: list[str]) -> bool:
@@ -364,7 +364,7 @@ async def _write(chat: Chat, run: _Run, payload: dict, app: Any, subject: str, t
         run.cancel.set()
         raise
     except Exception as error:  # noqa: BLE001 - whatever went wrong is told in the chat
-        problem = _exception_text(error)[:600] or "The model didn't answer."
+        problem = _exception_text(error)[:600] or "The model didn't respond."
         logger.warning("linked_devices.private_answer_failed", error = type(error).__name__)
     finally:
         close = getattr(stream, "aclose", None)
@@ -391,7 +391,7 @@ def _settle(chat: Chat, run: _Run, task: asyncio.Task) -> None:
     if error is not None:
         logger.error("linked_devices.private_answer_broke", error = type(error).__name__)
     if chat.run is run and run.answer in chat.folds:
-        _finish(chat, run, chat.folds[run.answer], "The model didn't answer.", False)
+        _finish(chat, run, chat.folds[run.answer], "The model didn't respond.", False)
     elif chat.run is run:
         chat.run = None
 
@@ -404,7 +404,7 @@ def _finish(chat: Chat, run: _Run, fold: RunFold, problem: Optional[str], done: 
         if run.cancel.is_set() and fold.error is None and problem is None:
             saved["metadata"] = {"incomplete": {"reason": "cancelled"}}
         elif problem or fold.error or not (done or fold.finish):
-            fold.error = fold.error or problem or "The answer was cut off."
+            fold.error = fold.error or problem or "The response was interrupted."
             saved["metadata"] = {"generationStatus": "failed"}
         elif fold.finish == "length":
             saved["metadata"] = {"incomplete": {"reason": "length"}}
@@ -473,7 +473,7 @@ def keep(chat: Chat) -> dict:
     from storage import studio_db
 
     if chat.run is not None:
-        raise turns.TurnRefused("busy", "Wait until the answer is done.")
+        raise turns.TurnRefused("busy", "Wait for the current response to finish.")
     now = turns.now_ms()
     settings = {k: v for k, v in chat.thread["settings"].items() if k not in _SAFE}
     new_id = str(uuid.uuid4())

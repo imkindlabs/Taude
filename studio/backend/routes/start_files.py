@@ -52,7 +52,7 @@ def _connection(provider_id: str) -> dict:
 async def _status(provider_id: str) -> StartFileStatus:
     entry = (await asyncio.to_thread(start_file.statuses)).get(provider_id)
     if entry is None:
-        raise HTTPException(status_code = 404, detail = "This connection has no start file.")
+        raise HTTPException(status_code = 404, detail = "This connection has no start script.")
     return StartFileStatus(**entry)
 
 
@@ -70,7 +70,7 @@ async def set_start_file(provider_id: str, payload: StartFileChoice):
         if payload.native_path_lease is not None:
             if not start_file.on_this_computer(row["base_url"]):
                 raise start_file.StartFileError(
-                    "A start file only works for a server on this computer."
+                    "Start scripts are only available for servers on this computer."
                 )
             grant = verify_native_path_lease(
                 payload.native_path_lease,

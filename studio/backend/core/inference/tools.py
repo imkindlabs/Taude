@@ -21047,7 +21047,7 @@ def free_search(query: str, max_results: int, timeout: float) -> list:
                 return found
     except Exception:  # noqa: BLE001 - said plainly below
         logger.debug("Free search is unavailable", exc_info = True)
-    raise SearchServiceError("The free search did not answer. It can be busy: try again in a moment.")
+    raise SearchServiceError("Free search didn't respond. Try again in a moment.")
 
 
 class _AlreadySearched(Exception):
@@ -21136,7 +21136,7 @@ def _web_search(
             except search_services.SearchServiceError as exc:
                 if not chosen["fallback"]:
                     return f"Search failed: {exc}"
-                service_note = f"{exc} The free search was used instead.\n\n"
+                service_note = f"{exc} Free search was used instead.\n\n"
             if cancel_event is not None and cancel_event.is_set():
                 return "Search cancelled."
             if not chosen["fallback"]:

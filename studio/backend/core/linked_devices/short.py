@@ -41,7 +41,7 @@ def _fields(model: Optional[str], room: int) -> dict:
     if connection:
         provider = providers_db.get_provider(connection[0])
         if provider is None or not provider["is_enabled"]:
-            raise turns.TurnRefused("no_connection", "The connection for this model is switched off.")
+            raise turns.TurnRefused("no_connection", "The connection for this model is turned off.")
         levels = efforts.connection_stops(provider["provider_type"], connection[1], provider)
         # Not known: nothing is said about thinking, since some services refuse the whole question then.
         thinking = _reasoning_fields(levels[0], True) if levels else {}
@@ -49,9 +49,9 @@ def _fields(model: Optional[str], room: int) -> dict:
     else:
         loaded = turns.loaded_model()
         if loaded is None:
-            raise turns.TurnRefused("no_model", "No model is running on the computer.")
+            raise turns.TurnRefused("no_model", "No model is loaded on the computer.")
         if model and not _model_is_loaded(model):
-            raise turns.TurnRefused("not_loaded", "That model is not running yet.")
+            raise turns.TurnRefused("not_loaded", "This model isn't loaded yet.")
         model = model or loaded["id"]
         levels = loaded["efforts"]
         thinking = _reasoning_fields(levels[0], False, loaded["thinking"]) if levels else {}
@@ -106,7 +106,7 @@ async def ask(model: Optional[str], system: str, words: str, room: int, request:
         said = text_of(reply)
     except (HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
         logger.warning("linked_devices.short_answer_failed", error = type(error).__name__)
-        raise turns.TurnRefused("no_answer", "The model didn't answer.") from None
+        raise turns.TurnRefused("no_answer", "The model didn't respond.") from None
     if not said:
-        raise turns.TurnRefused("no_answer", "The model didn't answer.")
+        raise turns.TurnRefused("no_answer", "The model didn't respond.")
     return said

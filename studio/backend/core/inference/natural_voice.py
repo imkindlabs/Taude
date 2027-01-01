@@ -173,7 +173,7 @@ def reads(voice: Voice, language: Optional[str]) -> Voice:
         return voice
     if code in MODELS["supertonic"].languages:
         return VOICES["f1" if voice.woman else "m1"]
-    raise VoiceUnavailable("No natural voice speaks this language yet.")
+    raise VoiceUnavailable("No natural voice is available for this language yet.")
 
 
 # --- fetching ---------------------------------------------------------------
@@ -227,7 +227,7 @@ class _Setup:
         try:
             free = shutil.disk_usage(_made(folder())).free
             if free < missing_bytes(voice) * 2:
-                raise VoiceUnavailable("There is not enough free space on the disk for the voice.")
+                raise VoiceUnavailable("There isn't enough disk space for the voice.")
             for name, size, digest in _files(voice):
                 if not _here(name, size):
                     self._keep_trying(lambda: _fetch(name, size, digest, self._stop))
@@ -308,7 +308,7 @@ def _fetch(name: str, size: int, digest: str, stop: threading.Event) -> None:
         raise ConnectionError("the download ended early")
     if found.hexdigest() != digest:
         part.unlink()
-        raise RuntimeError(f"{Path(name).name} arrived damaged")
+        raise RuntimeError(f"{Path(name).name} was damaged during the download")
     part.replace(target)
 
 
@@ -320,7 +320,7 @@ def _fetch_engine() -> None:
         install_dir = folder() / "engine", accelerator = "auto" if sys.platform == "darwin" else "cpu"
     )
     if _engine() is None:
-        raise RuntimeError("The voice engine did not install.")
+        raise RuntimeError("The voice engine couldn't be installed.")
 
 
 setup = _Setup()
@@ -479,4 +479,4 @@ def remove() -> None:
         if not folder().exists():
             return
         time.sleep(0.2 * (attempt + 1))  # Windows lets go of a stopped program's files a moment later
-    raise VoiceUnavailable("Some of the voice's files are still in use. Try again in a moment.")
+    raise VoiceUnavailable("Some of the voice files are still in use. Try again in a moment.")

@@ -40,13 +40,13 @@ class Visits:
         only tells that the visit is still going on."""
         key = (device, visit)
         if not _ID.fullmatch(visit) or key in self._open:
-            raise NoSite("This visit was begun already.")
+            raise NoSite("This connection is already open.")
         if sum(who == device for who, _ in self._open) >= MOST:
             raise NoSite("Too many connections at once.")
         try:
             reader, writer = await asyncio.wait_for(asyncio.open_connection(*address), 5)
         except (OSError, asyncio.TimeoutError) as gone:
-            raise NoSite("The website does not answer.") from gone
+            raise NoSite("The website isn't responding.") from gone
         if line := writer.get_extra_info("socket"):
             line.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self._open[key] = writer
@@ -79,12 +79,12 @@ class Visits:
         """More from the browser. The phone sends the next only after this one is through."""
         writer = self._open.get((device, visit))
         if writer is None or writer.is_closing():
-            raise NoSite("This visit is over.")
+            raise NoSite("This connection has ended.")
         writer.write(data)
         try:
             await writer.drain()
         except OSError as gone:
-            raise NoSite("This visit is over.") from gone
+            raise NoSite("This connection has ended.") from gone
 
 
 def _piece(data: bytes) -> bytes:

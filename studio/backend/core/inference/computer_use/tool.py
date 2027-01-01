@@ -140,8 +140,8 @@ def status_text(arguments: Any) -> str:
         return "Using the computer"
     first = actions[0]
     text = {
-        "screenshot": "Looking at the screen",
-        "zoom": "Looking closer at the screen",
+        "screenshot": "Viewing the screen",
+        "zoom": "Zooming in on the screen",
         "type": "Typing",
         "wait": "Waiting",
     }.get(first["op"]) or describe(first)

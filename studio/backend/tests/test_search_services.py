@@ -133,7 +133,7 @@ def test_a_failing_service_uses_the_free_search_only_when_allowed(service, statu
     search_services.save_key("brave", KEY)
     search_services.save_settings(service = "brave", fallback = True)
     text = tools._web_search("q", timeout = 10)
-    assert "free.example" in text and "The free search was used instead." in text and KEY not in text
+    assert "free.example" in text and "Free search was used instead." in text and KEY not in text
     # A redirect is not followed, so the key stays with its own service.
     assert len(service.seen) == 1
     service.free.clear()
@@ -154,9 +154,9 @@ def test_without_fallback_nobody_else_sees_the_search(service):
 
 def test_no_answer_and_nonsense_are_said_plainly(service):
     service.payload = b"<html>"
-    with pytest.raises(search_services.SearchServiceError, match = "could not be read"):
+    with pytest.raises(search_services.SearchServiceError, match = "invalid response"):
         search_services.search("exa", "q", 3, 10, key = KEY)
-    with pytest.raises(search_services.SearchServiceError, match = "needs a key"):
+    with pytest.raises(search_services.SearchServiceError, match = "requires a key"):
         search_services.search("exa", "q", 3, 10)
     with pytest.raises(search_services.SearchServiceError, match = "could not be reached"):
         search_services.search("searxng", "q", 3, 5, searxng_url = "http://127.0.0.1:1")
@@ -208,5 +208,5 @@ def test_the_test_button_tries_the_unsaved_key(service):
     assert answer.ok and service.seen[0].headers["authorization"] == f"Bearer {KEY}"
     service.status = 401
     answer = routes.try_web_search(routes.WebSearchTestPayload(service = "tavily", key = KEY), "me", None)
-    assert not answer.ok and "did not accept the key" in answer.message
+    assert not answer.ok and "rejected the key" in answer.message
     assert not search_services.key_saved("tavily")

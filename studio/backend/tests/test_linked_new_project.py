@@ -167,7 +167,7 @@ def test_a_phone_signs_in_with_a_code_but_never_changes_the_account(person, gith
     assert TOKEN not in str(said) + str(routes.github({}))
     with pytest.raises(HTTPException) as no:
         routes.github_code({})
-    assert no.value.detail["message"] == "GitHub is connected already."
+    assert no.value.detail["message"] == "GitHub is already connected."
 
 
 def test_only_a_phone_with_every_right_gets_near_github():

@@ -139,7 +139,7 @@ def add(turn: turns.Turn, *, device_id: str, timezone: str) -> None:
     if any(row["id"] == turn.messageId for row in rows):
         return
     if len(rows) >= MOST:
-        raise turns.TurnRefused("queue_full", f"{MOST} messages are waiting already.")
+        raise turns.TurnRefused("queue_full", f"The queue is full ({MOST} messages).")
     # Checked now: a picture that cannot be read should be said while the person is looking.
     turns._saved_attachments(turn)
     _write(
@@ -242,7 +242,7 @@ async def _run(thread_id: str, request: Any, subject: str) -> None:
             last = json.loads(first["body_json"])["runId"]
     except Exception:  # noqa: BLE001 - nothing may be lost: what is left stays, held
         logger.exception("The queue of a chat stopped")
-        await asyncio.to_thread(_hold, thread_id, "The computer could not send this.")
+        await asyncio.to_thread(_hold, thread_id, "The message couldn't be sent.")
 
 
 async def _send(thread_id: str, row: dict, request: Any, subject: str) -> None:

@@ -783,7 +783,7 @@ def test_the_door_starts_nothing_in_the_middle_of_an_update(tmp_path, monkeypatc
     work = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "/h/set-up.sh"])
     try:
         (tmp_path / "set-up.pid").write_text(f"{work.pid}\n", encoding = "utf-8")
-        with pytest.raises(RuntimeError, match = "being updated"):
+        with pytest.raises(RuntimeError, match = "An update is in progress"):
             door.open_door("Pixel", "Android 16", "0011")
         assert not started
     finally:

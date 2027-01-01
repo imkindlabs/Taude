@@ -54,7 +54,7 @@ class GitHubError(Exception):
         self.status = status
 
 
-SIGN_IN_AGAIN = "GitHub no longer accepts this sign-in. Connect GitHub again from the + menu."
+SIGN_IN_AGAIN = "Your GitHub sign-in is no longer valid. Reconnect GitHub from the + menu."
 LOG_BYTES = 200_000
 NOT_CONNECTED = "GitHub is not connected. The user can connect it from the + menu."
 
@@ -88,7 +88,7 @@ def _token_from_cli() -> str:
             return known
         gh = cli_path()
         if not gh:
-            raise GitHubError("GitHub CLI is no longer installed. Connect GitHub again.")
+            raise GitHubError("GitHub CLI is no longer installed. Reconnect GitHub.")
         try:
             done = subprocess.run(
                 [gh, "auth", "token", "--hostname", HOST],
@@ -101,7 +101,7 @@ def _token_from_cli() -> str:
                 creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             )
         except (OSError, subprocess.TimeoutExpired):
-            raise GitHubError("GitHub CLI did not answer. Try again.") from None
+            raise GitHubError("GitHub CLI didn't respond. Try again.") from None
         token = done.stdout.strip()
         if done.returncode != 0 or not token:
             raise GitHubError("GitHub CLI is not signed in. Run gh auth login, then try again.")
@@ -190,12 +190,12 @@ def _checked(response: httpx.Response) -> httpx.Response:
     if code == 401:
         raise GitHubError(SIGN_IN_AGAIN, code)
     if code in (403, 429) and response.headers.get("x-ratelimit-remaining") == "0":
-        raise GitHubError("GitHub's hourly limit is used up. Try again later.", code)
+        raise GitHubError("GitHub's rate limit is reached. Try again later.", code)
     if code == 403:
-        raise GitHubError(f"This GitHub sign-in isn't allowed to do that. {said}".strip(), code)
+        raise GitHubError(f"Your GitHub sign-in doesn't have permission for this. {said}".strip(), code)
     if code == 404:
-        raise GitHubError("GitHub didn't find that, or this sign-in can't see it.", code)
-    raise GitHubError(said or f"GitHub answered with error {code}.", code)
+        raise GitHubError("Not found on GitHub, or your account doesn't have access to it.", code)
+    raise GitHubError(said or f"GitHub returned error {code}.", code)
 
 
 def request(method: str, path: str, **kwargs) -> Any:
@@ -221,12 +221,12 @@ def job_log(repository: str, job: int) -> str:
     answer = _send(bearer, "GET", f"/repos/{repository}/actions/jobs/{job}/logs")
     place = answer.headers.get("location", "")
     if answer.status_code != 302 or not place.startswith("https://"):
-        raise GitHubError("This log is not there any more.")
+        raise GitHubError("This log is no longer available.")
     end = b""
     try:
         with httpx.Client(timeout = 30) as client, client.stream("GET", place) as log:
             if log.status_code != 200:
-                raise GitHubError("This log is not there any more.")
+                raise GitHubError("This log is no longer available.")
             for block in log.iter_bytes():
                 end = (end + block)[-LOG_BYTES:]
     except httpx.HTTPError as exc:
@@ -256,12 +256,12 @@ def connect_cli() -> dict:
 def connect_token(value: str) -> dict:
     value = value.strip()
     if not re.fullmatch(r"[A-Za-z0-9_.-]{20,400}", value):
-        raise GitHubError("That doesn't look like a GitHub token.")
+        raise GitHubError("This isn't a valid GitHub token.")
     try:
         return _save("token", value)
     except GitHubError as exc:
         if exc.status == 401:
-            raise GitHubError("GitHub didn't accept that token.", 401) from None
+            raise GitHubError("GitHub rejected this token.", 401) from None
         raise
 
 
@@ -290,7 +290,7 @@ def start_code() -> dict:
     """The code the user types at github.com/login/device, from whichever device they are holding."""
     global _flow
     if not _client_id():
-        raise GitHubError("Signing in with a code isn't set up in this build.")
+        raise GitHubError("Browser sign-in isn't available in this build.")
     found = _sign_in_step("/login/device/code", {"client_id": _client_id(), "scope": SCOPES})
     if not found.get("device_code") or not found.get("user_code"):
         raise GitHubError("GitHub didn't start the sign-in. Try again.")
@@ -309,11 +309,11 @@ def poll_code(flow_id: str) -> dict:
     global _flow
     flow = _flow
     if not flow or not secrets.compare_digest(flow["id"], flow_id):
-        raise GitHubError("That sign-in was cancelled. Start again.", 404)
+        raise GitHubError("The sign-in was cancelled. Start again.", 404)
     now = time.monotonic()
     if now >= flow["until"]:
         _flow = None
-        raise GitHubError("The code ran out. Start again.")
+        raise GitHubError("The code has expired. Start again.")
     if now < flow["next"]:
         return {"pending": True, "wait": flow["wait"]}
     flow["next"] = now + flow["wait"]
@@ -411,6 +411,6 @@ def clone(name: str) -> str:
         raise GitHubError(f"The folder {copies_folder()} can't be created.") from None
     target = os.path.join(os.path.realpath(copies_folder()), short)
     if os.path.lexists(target):
-        raise GitHubError(f"There is already a copy in {target}. Open that folder instead.")
+        raise GitHubError(f"A copy already exists in {target}. Open that folder instead.")
     project_git.clone(f"{WEB}/{name}.git", target)
     return target

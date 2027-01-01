@@ -167,7 +167,7 @@ def _running_or_started() -> int:
         if port is None:
             if _being_set_up():
                 # Its files are being replaced: a server started now would run with half of the old ones.
-                raise RuntimeError("It is being updated right now.")
+                raise RuntimeError("An update is in progress.")
             port = _start()
         return port
 
@@ -261,11 +261,11 @@ def _give_key(told: dict) -> None:
     kind, key = str(told["kind"]), str(told.get("key") or "").strip()
     info = get_connectable_provider_info(kind)
     if info is None:
-        raise ValueError(f"This Taude does not know {kind}. Update it first.")
+        raise ValueError(f"This version of Taude doesn't support {kind}. Update it first.")
     base = validate_provider_base_url(str(told.get("base") or info["base_url"]))
     models = [one for one in told.get("models") or [] if isinstance(one, str) and one]
     if not models:
-        raise ValueError("No model was chosen.")
+        raise ValueError("No model is selected.")
     known = [one for one in told.get("known") or [] if isinstance(one, str) and one]
     before = next(
         (one for one in providers_db.list_providers() if (one["provider_type"], one["base_url"]) == (kind, base)), None)

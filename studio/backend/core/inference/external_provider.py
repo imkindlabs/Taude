@@ -4711,7 +4711,7 @@ class ExternalProviderClient:
                                         "type": "error",
                                         "error": {
                                             "type": stop_reason,
-                                            "message": "The answer didn't fit the form that was asked for. Try again.",
+                                            "message": "The response didn't match the requested format. Try again.",
                                         },
                                     }
                                     yield _error_sse_line(

@@ -37,7 +37,7 @@ POLL_S = 0.5
 _SUFFIXES = (".bat", ".cmd") if sys.platform == "win32" else (".sh", ".command")
 _SHELLS = ("sh", "bash", "zsh")
 
-CHANGED = "The start file changed since you chose it. If you made the change, choose the file again."
+CHANGED = "The start script has changed since you selected it. If you made the change, select the file again."
 
 
 class StartFileError(ValueError):
@@ -85,7 +85,7 @@ def choose(provider_id: str, path: str, *, on_open: bool = True) -> dict:
     if Path(path).suffix.lower() not in _SUFFIXES:
         raise StartFileError(f"Choose a {' or '.join(_SUFFIXES)} file.")
     if any(c in path for c in '%"\r\n'):
-        raise StartFileError("That file's path has a character a start file cannot use.")
+        raise StartFileError("The file's path contains an unsupported character.")
     content, held = _open_pinned(path)
     _release(held)
     if sys.platform != "win32":
@@ -101,7 +101,7 @@ def choose(provider_id: str, path: str, *, on_open: bool = True) -> dict:
 def set_on_open(provider_id: str, on_open: bool) -> None:
     entry = saved_for(provider_id)
     if entry is None:
-        raise StartFileError("This connection has no start file.")
+        raise StartFileError("This connection has no start script.")
     _save({**_saved(), provider_id: {**entry, "on_open": bool(on_open)}})
 
 
@@ -159,7 +159,7 @@ def _open_pinned(path: str) -> tuple[bytes, Optional[int]]:
             if handle is None or handle == wintypes.HANDLE(-1).value:
                 code = ctypes.get_last_error()
                 if code == 32:
-                    raise StartFileError("Another program is changing the start file. Try again.")
+                    raise StartFileError("Another program is modifying the start script. Try again.")
                 raise OSError(code, "open failed")
             descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
         else:
@@ -169,10 +169,10 @@ def _open_pinned(path: str) -> tuple[bytes, Optional[int]]:
             content += chunk
     except OSError as exc:
         _release(descriptor)
-        raise StartFileError("The start file is missing or cannot be read. Choose it again.") from exc
+        raise StartFileError("The start script is missing or can't be read. Select it again.") from exc
     if len(content) > MAX_BYTES:
         _release(descriptor)
-        raise StartFileError("That file is too large to be a start file.")
+        raise StartFileError("This file is too large for a start script.")
     if sys.platform == "win32":
         return content, descriptor
     _release(descriptor)
@@ -191,7 +191,7 @@ def _shell_for(content: bytes) -> str:
     first = content.split(b"\n", 1)[0].decode("utf-8", "replace")
     name = first[2:].split()[-1].rsplit("/", 1)[-1] if first.startswith("#!") and first[2:].split() else "sh"
     if name not in _SHELLS:
-        raise StartFileError("A start file has to be a shell script.")
+        raise StartFileError("The start script must be a shell script.")
     return f"/bin/{name}"
 
 
@@ -279,7 +279,7 @@ def _spawn(runner: _Runner, entry: dict) -> None:
         )
     except OSError as exc:
         _let_go(runner)
-        raise StartFileError("The start file could not be run.") from exc
+        raise StartFileError("The start script couldn't be run.") from exc
     adopt_pid(runner.process.pid)
 
     def drain(pipe) -> None:
@@ -333,7 +333,7 @@ async def _bring_up(provider_id: str, base_url: str, entry: dict, runner: _Runne
                 if runner.process.returncode != 0 or not await _still_coming(base_url):
                     said = _last_words(runner)
                     raise StartFileError(
-                        "The start file ended before the model was ready." + (f"\n{said}" if said else "")
+                        "The start script exited before the model was ready." + (f"\n{said}" if said else "")
                     )
                 ended, deadline = True, loop.time() + AFTER_EXIT_S
             await asyncio.sleep(POLL_S)
@@ -377,7 +377,7 @@ async def start(provider: dict) -> Optional[_Runner]:
         return runner
     if not on_this_computer(base_url):
         runner.state = "failed"
-        runner.detail = "A start file only works for a server on this computer."
+        runner.detail = "Start scripts are only available for servers on this computer."
         return runner
     if runner.process is not None:
         await asyncio.to_thread(_kill, runner)

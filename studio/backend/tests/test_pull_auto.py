@@ -185,7 +185,7 @@ def test_without_a_model_it_was_no_try(github, chat, chosen, monkeypatch):
     _broken(github, chat)
 
     def no_model(turn):
-        raise turns.TurnRefused("no_model", "No model is running on the computer.")
+        raise turns.TurnRefused("no_model", "No model is loaded on the computer.")
 
     monkeypatch.setattr(turns, "check_model", no_model)
     _start(monkeypatch, None)

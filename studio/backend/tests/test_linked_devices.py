@@ -972,7 +972,7 @@ def test_a_refused_message_stays_and_says_why(waiting_chat, monkeypatch):
     add("One", 1)
 
     async def refuse(*_a, **_k):
-        raise turns.TurnRefused("no_model", "No model is running on the computer.")
+        raise turns.TurnRefused("no_model", "No model is loaded on the computer.")
 
     monkeypatch.setattr(turns, "start_turn", refuse)
 
@@ -981,7 +981,7 @@ def test_a_refused_message_stays_and_says_why(waiting_chat, monkeypatch):
         await _until(lambda: queue.waiting("t1")[0].get("held"))
 
     asyncio.run(go())
-    assert queue.waiting("t1")[0]["problem"] == "No model is running on the computer."
+    assert queue.waiting("t1")[0]["problem"] == "No model is loaded on the computer."
 
 
 def test_the_effort_bar_shows_only_levels_the_model_has(monkeypatch):
@@ -1080,7 +1080,7 @@ def test_an_error_behind_the_short_text_does_not_reach_the_phone(monkeypatch):
     _short_model(monkeypatch, answer)
     with pytest.raises(turns.TurnRefused) as refused:
         asyncio.run(short.ask(None, "s", "w", 400, object(), "unsloth"))
-    assert refused.value.message == "The model didn't answer."
+    assert refused.value.message == "The model didn't respond."
 
 
 @pytest.mark.parametrize(

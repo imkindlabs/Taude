@@ -33,7 +33,7 @@ def get_status() -> dict[str, Any]:
 def start_setup(payload: SetupRequest) -> dict[str, Any]:
     voice = natural_voice.VOICES.get(payload.voice)
     if voice is None:
-        raise HTTPException(404, "There is no such voice.")
+        raise HTTPException(404, "This voice doesn't exist.")
     try:
         natural_voice.setup.start(voice)
     except natural_voice.VoiceUnavailable as exc:

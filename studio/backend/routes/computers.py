@@ -368,8 +368,8 @@ async def _may_look(request: Request, path: str) -> None:
 
 def _away(name: str, code: str) -> JSONResponse:
     text = {
-        "not_linked": f"{name} doesn't let this computer in any more. Add it again.",
-        "sign_in": f"{name} wants you to sign in again.",
+        "not_linked": f"{name} no longer accepts this computer. Add it again.",
+        "sign_in": f"{name} requires you to sign in again.",
     }.get(code, f"{name} can't be reached. It may be off, asleep or on another network.")
     return JSONResponse({"detail": text, "code": code}, status_code = 503, headers = {"x-taude-far": code})
 

@@ -263,8 +263,8 @@ def test_the_owner_can_keep_models_out(github, monkeypatch):
 def test_an_ended_sign_in_says_so(github, folder):
     github_account.connect_token(TOKEN)
     github.open = False
-    assert "Connect GitHub again" in ask(folder, "list_repositories")
-    with pytest.raises(github_account.GitHubError, match = "didn't accept"):
+    assert "Reconnect GitHub" in ask(folder, "list_repositories")
+    with pytest.raises(github_account.GitHubError, match = "rejected"):
         github_account.connect_token(TOKEN)
 
 
@@ -285,7 +285,7 @@ def test_github_cli_is_asked_and_its_token_is_not_kept(github, monkeypatch):
 def test_signing_in_with_a_code(github, monkeypatch):
     now, answers = [0.0], [{"error": "authorization_pending"}, {"error": "slow_down"}, {"access_token": TOKEN}]
     monkeypatch.setattr(github_account.time, "monotonic", lambda: now[0])
-    with pytest.raises(github_account.GitHubError, match = "isn't set up"):
+    with pytest.raises(github_account.GitHubError, match = "isn't available in this build"):
         github_account.start_code()
     monkeypatch.setenv(github_account.CLIENT_ID_ENV, "Iv1.test")
 

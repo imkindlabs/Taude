@@ -119,7 +119,7 @@ def test_a_changed_file_never_runs(saved, server, tmp_path):
         f.write("echo owned > owned.txt\n")
 
     async def go():
-        with pytest.raises(start_file.StartFileError, match = "changed since you chose it"):
+        with pytest.raises(start_file.StartFileError, match = "has changed since you selected it"):
             await start_file.ensure_running(connection)
 
     asyncio.run(go())

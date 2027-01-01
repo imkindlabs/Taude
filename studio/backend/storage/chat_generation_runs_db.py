@@ -589,7 +589,7 @@ def _commit(
                 slot.changed.notify_all()
 
 
-CLOSED_WHILE_WRITING = "Taude was closed or restarted while this was being written."
+CLOSED_WHILE_WRITING = "The response was interrupted because Taude was closed or restarted."
 
 
 def _sync_assistant_status_locked(

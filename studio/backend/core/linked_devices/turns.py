@@ -137,7 +137,7 @@ def check_connectors(wanted: Optional[list[str]], settings: dict, level: str) ->
     now = settings.get("mcpChatServerIds")
     if settings.get("mcpEnabledForChat") and (now is None or set(wanted) <= set(now)):
         return
-    raise TurnRefused("not_allowed", "This phone may not switch on connected apps.", 403)
+    raise TurnRefused("not_allowed", "This phone doesn't have permission to turn on connectors.", 403)
 
 
 def now_ms() -> int:
@@ -181,11 +181,11 @@ def _saved_attachments(turn: Turn) -> list[dict]:
             saved.append(_document(item.name, item.type or "text/plain", body))
             continue
         if item.type not in _PICTURE_TYPES:
-            raise TurnRefused("bad_picture", f"{item.name} is not a picture Taude can read.", 415)
+            raise TurnRefused("bad_picture", f"{item.name} isn't a supported image.", 415)
         try:
             size = len(base64.b64decode(item.data, validate = True))
         except (binascii.Error, ValueError):
-            raise TurnRefused("bad_picture", f"{item.name} did not arrive whole.", 400) from None
+            raise TurnRefused("bad_picture", f"{item.name} wasn't transferred completely. Try again.", 400) from None
         if size > PICTURE_BYTES:
             raise TurnRefused("big_picture", f"{item.name} is larger than 20 MB.", 413)
         saved.append(
@@ -221,7 +221,7 @@ def save_user_message(turn: Turn, marks: Optional[dict] = None) -> tuple[dict, d
     text = turn.text.strip()
     attachments = _saved_attachments(turn)
     if not text and not attachments:
-        raise TurnRefused("empty", "There is nothing to send.", 400)
+        raise TurnRefused("empty", "The message is empty.", 400)
     now = now_ms()
     thread = studio_db.get_chat_thread(turn.threadId) if turn.threadId else None
     if turn.threadId and thread is None:
@@ -251,7 +251,7 @@ def save_user_message(turn: Turn, marks: Optional[dict] = None) -> tuple[dict, d
         return thread, known[turn.messageId]
     if turn.parentId is not None:
         if turn.parentId and turn.parentId not in known:
-            raise TurnRefused("no_message", "That message is gone.", 404)
+            raise TurnRefused("no_message", "This message no longer exists.", 404)
         parent = turn.parentId or None
     else:
         branch = _shown_branch(messages)
@@ -641,7 +641,7 @@ def build_payload(
     if connection:
         provider = providers_db.get_provider(connection[0])
         if provider is None or not provider["is_enabled"]:
-            raise TurnRefused("no_connection", "The connection for this model is switched off.")
+            raise TurnRefused("no_connection", "The connection for this model is turned off.")
         fields.update(
             model = connection[1], provider_id = connection[0], external_model = connection[1]
         )
@@ -656,9 +656,9 @@ def build_payload(
     else:
         loaded = loaded_model()
         if wanted and not _model_is_loaded(wanted):
-            raise TurnRefused("not_loaded", "That model is not running yet.")
+            raise TurnRefused("not_loaded", "This model isn't loaded yet.")
         if loaded is None:
-            raise TurnRefused("no_model", "No model is running on the computer.")
+            raise TurnRefused("no_model", "No model is loaded on the computer.")
         fields["model"] = wanted or loaded["id"]
         fields.update(_reasoning_fields(_thinking(turn, settings, loaded["efforts"]), False, loaded["thinking"]))
         fields.update({k: v for k, v in _chat_sampling(settings).items() if v is not None})
@@ -669,7 +669,7 @@ def build_payload(
         fields.update(_when_full(thread, settings, fields["model"]))
         tools, sees = loaded["tools"], loaded["vision"]
         if turn.attachments and any(a.data for a in turn.attachments) and not sees:
-            raise TurnRefused("no_vision", "This model can't see pictures.")
+            raise TurnRefused("no_vision", "This model doesn't support images.")
     messages, used_tools = messages_for_model(
         thread,
         project,
@@ -719,7 +719,7 @@ async def start_turn(
     if turn.threadId and (busy := await asyncio.to_thread(runs.list_active, turn.threadId)):
         if any(run["id"] == turn.runId for run in busy):
             return {"threadId": turn.threadId, "messageId": turn.messageId, "runId": turn.runId}
-        raise TurnRefused("busy", "The model is still answering in this chat.")
+        raise TurnRefused("busy", "Wait for the current response to finish.")
     await asyncio.to_thread(check_model, turn)
     if turn.connectors:
         await asyncio.to_thread(lambda: check_connectors(turn.connectors, _settings({}, None), level))
@@ -793,9 +793,9 @@ async def answer_again(
     thread = await asyncio.to_thread(studio_db.get_chat_thread, thread_id)
     message = await asyncio.to_thread(studio_db.get_chat_message, thread_id, message_id)
     if thread is None or message is None or message.get("role") != "user":
-        raise TurnRefused("no_message", "That message is gone.", 404)
+        raise TurnRefused("no_message", "This message no longer exists.", 404)
     if await asyncio.to_thread(runs.list_active, thread_id):
-        raise TurnRefused("busy", "The model is still answering in this chat.")
+        raise TurnRefused("busy", "Wait for the current response to finish.")
     await asyncio.to_thread(check_model, turn)
     return await answer(
         turn, thread, message_id, request, subject, level = level, timezone = timezone
@@ -814,9 +814,9 @@ def check_model(turn: Turn) -> None:
     if wanted and _connection_model_ref(wanted):
         return
     if wanted and not _model_is_loaded(wanted):
-        raise TurnRefused("not_loaded", "That model is not running yet.")
+        raise TurnRefused("not_loaded", "This model isn't loaded yet.")
     loaded = loaded_model()
     if loaded is None:
-        raise TurnRefused("no_model", "No model is running on the computer.")
+        raise TurnRefused("no_model", "No model is loaded on the computer.")
     if any(a.data for a in turn.attachments) and not loaded["vision"]:
-        raise TurnRefused("no_vision", "This model can't see pictures.")
+        raise TurnRefused("no_vision", "This model doesn't support images.")
