@@ -80,6 +80,7 @@ const FULL = withLook({
   codeFontSize: 13,
   contrast: 72,
   elementOutline: 25,
+  corners: "mixed",
   composerOutline: 40,
   chatWidth: "wide",
   sentAttachments: "chips",

@@ -3619,6 +3619,7 @@ export const sv = {
         change: {
           palette: "Färgtema",
           colors: "Färger och kontrast",
+          corners: "Hörn",
           typography: "Typsnitt och textstorlek",
           code: "Kodvisning",
           chat: "Chattbredd och skrivfält",
@@ -3784,6 +3785,13 @@ export const sv = {
         elementOutline: {
           label: "Kontur för element",
           description: "Styrka på kanterna runt knappar, fält, kort och menyer.",
+        },
+        corners: {
+          label: "Hörn",
+          description: "Hur runda knappar, kort och rutor är.",
+          boxy: "Kantiga",
+          mixed: "Blandade",
+          round: "Runda",
         },
         reduceMotion: {
           label: "Minska rörelse",

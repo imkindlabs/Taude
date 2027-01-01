@@ -3684,6 +3684,7 @@ export const vi = {
         change: {
           palette: "Chủ đề màu",
           colors: "Màu sắc và độ tương phản",
+          corners: "Góc",
           typography: "Phông chữ và cỡ chữ",
           code: "Hiển thị mã",
           chat: "Chiều rộng trò chuyện và ô nhập",
@@ -3855,6 +3856,13 @@ export const vi = {
         elementOutline: {
           label: "Viền phần tử",
           description: "Độ đậm của viền nút, ô nhập, thẻ và menu.",
+        },
+        corners: {
+          label: "Góc",
+          description: "Độ bo tròn của nút, thẻ và ô.",
+          boxy: "Vuông",
+          mixed: "Kết hợp",
+          round: "Tròn",
         },
         reduceMotion: {
           label: "Giảm chuyển động",

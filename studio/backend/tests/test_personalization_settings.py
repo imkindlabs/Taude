@@ -89,6 +89,7 @@ def test_customization_defaults():
     assert c.contrast == 50
     assert c.composerOutline is None
     assert c.elementOutline is None
+    assert c.corners == "boxy"
     assert c.reduceMotion == "system"
     assert c.fontSmoothing is True
     assert c.pointerCursors is False
@@ -135,6 +136,8 @@ def test_customization_invalid_values_rejected():
         PersonalizationPayload.model_validate(
             {"appearance": {"customization": {"reduceMotion": "sometimes"}}}
         )
+    with pytest.raises(ValidationError):
+        PersonalizationPayload.model_validate({"appearance": {"customization": {"corners": "oval"}}})
     with pytest.raises(ValidationError):
         PersonalizationPayload.model_validate(
             {"appearance": {"customization": {"sidebarMenu": [{"id": "chats"}]}}}
@@ -527,6 +530,7 @@ def test_personalization_route_roundtrip_real_shape(monkeypatch):
                 "contrast": 60,
                 "composerOutline": 40,
                 "elementOutline": 0,
+                "corners": "mixed",
                 "pointerCursors": True,
                 "reduceMotion": "off",
                 "fontSmoothing": True,

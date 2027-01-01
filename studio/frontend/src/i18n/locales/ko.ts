@@ -3474,6 +3474,7 @@ export const ko = {
         change: {
           palette: "색상 테마",
           colors: "색상 및 대비",
+          corners: "모서리",
           typography: "글꼴 및 글자 크기",
           code: "코드 표시",
           chat: "채팅 너비 및 입력창",
@@ -3639,6 +3640,13 @@ export const ko = {
         elementOutline: {
           label: "요소 윤곽선",
           description: "버튼, 입력란, 카드, 메뉴의 테두리 강도입니다.",
+        },
+        corners: {
+          label: "모서리",
+          description: "버튼, 카드, 상자가 둥근 정도입니다.",
+          boxy: "각진 모양",
+          mixed: "혼합",
+          round: "둥근 모양",
         },
         reduceMotion: {
           label: "동작 줄이기",

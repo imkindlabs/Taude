@@ -3718,6 +3718,7 @@ export const es419 = {
         change: {
           palette: "Tema de color",
           colors: "Colores y contraste",
+          corners: "Esquinas",
           typography: "Fuentes y tamaño de texto",
           code: "Visualización de código",
           chat: "Ancho del chat y del editor",
@@ -3891,6 +3892,13 @@ export const es419 = {
         elementOutline: {
           label: "Contorno de los elementos",
           description: "Intensidad del borde de botones, campos, tarjetas y menús.",
+        },
+        corners: {
+          label: "Esquinas",
+          description: "Qué tan redondeados son los botones, las tarjetas y los cuadros.",
+          boxy: "Rectas",
+          mixed: "Mixtas",
+          round: "Redondeadas",
         },
         reduceMotion: {
           label: "Reducir el movimiento",

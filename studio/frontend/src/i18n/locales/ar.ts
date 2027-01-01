@@ -3493,6 +3493,7 @@ export const ar = {
         change: {
           palette: "لون السمة",
           colors: "الألوان والتباين",
+          corners: "الزوايا",
           typography: "الخطوط وحجم النص",
           code: "عرض الشيفرة",
           chat: "عرض المحادثة ومربع الكتابة",
@@ -3658,6 +3659,13 @@ export const ar = {
         elementOutline: {
           label: "حدود العناصر",
           description: "قوة الحدود حول الأزرار والحقول والبطاقات والقوائم.",
+        },
+        corners: {
+          label: "الزوايا",
+          description: "مدى استدارة الأزرار والبطاقات والمربعات.",
+          boxy: "مربعة",
+          mixed: "مختلطة",
+          round: "مستديرة",
         },
         reduceMotion: {
           label: "تقليل الحركة",

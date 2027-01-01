@@ -3666,6 +3666,7 @@ export const fa = {
         change: {
           palette: "پوسته‌ی رنگی",
           colors: "رنگ‌ها و کنتراست",
+          corners: "گوشه‌ها",
           typography: "فونت‌ها و اندازه‌ی متن",
           code: "نمایش کد",
           chat: "عرض گفتگو و کادر نوشتن",
@@ -3838,6 +3839,13 @@ export const fa = {
         elementOutline: {
           label: "حاشیهٔ عناصر",
           description: "شدت حاشیهٔ دکمه‌ها، فیلدها، کارت‌ها و منوها.",
+        },
+        corners: {
+          label: "گوشه‌ها",
+          description: "میزان گردی دکمه‌ها، کارت‌ها و کادرها.",
+          boxy: "چهارگوش",
+          mixed: "ترکیبی",
+          round: "گرد",
         },
         reduceMotion: {
           label: "کاهش حرکت",

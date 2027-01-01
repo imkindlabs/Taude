@@ -3573,6 +3573,7 @@ export const th = {
         change: {
           palette: "ธีมสี",
           colors: "สีและคอนทราสต์",
+          corners: "มุม",
           typography: "ฟอนต์และขนาดตัวอักษร",
           code: "การแสดงโค้ด",
           chat: "ความกว้างแชตและช่องพิมพ์",
@@ -3741,6 +3742,13 @@ export const th = {
         elementOutline: {
           label: "เส้นขอบองค์ประกอบ",
           description: "ความเข้มของเส้นขอบปุ่ม ช่องกรอก การ์ด และเมนู",
+        },
+        corners: {
+          label: "มุม",
+          description: "ความโค้งมนของปุ่ม การ์ด และกล่อง",
+          boxy: "เหลี่ยม",
+          mixed: "ผสม",
+          round: "โค้งมน",
         },
         reduceMotion: {
           label: "ลดการเคลื่อนไหว",

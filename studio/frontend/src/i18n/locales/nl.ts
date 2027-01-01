@@ -3718,6 +3718,7 @@ export const nl = {
         change: {
           palette: "Kleurthema",
           colors: "Kleuren en contrast",
+          corners: "Hoeken",
           typography: "Lettertypen en tekstgrootte",
           code: "Weergave van code",
           chat: "Chatbreedte en invoerveld",
@@ -3889,6 +3890,13 @@ export const nl = {
         elementOutline: {
           label: "Omlijning van elementen",
           description: "Sterkte van de randen van knoppen, velden, kaarten en menu's.",
+        },
+        corners: {
+          label: "Hoeken",
+          description: "Hoe rond knoppen, kaarten en vakken zijn.",
+          boxy: "Recht",
+          mixed: "Gemengd",
+          round: "Rond",
         },
         reduceMotion: {
           label: "Beweging beperken",

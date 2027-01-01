@@ -3697,6 +3697,7 @@ export const cs = {
         change: {
           palette: "Barevný motiv",
           colors: "Barvy a kontrast",
+          corners: "Rohy",
           typography: "Písma a velikost textu",
           code: "Zobrazení kódu",
           chat: "Šířka chatu a editor zpráv",
@@ -3869,6 +3870,13 @@ export const cs = {
         elementOutline: {
           label: "Obrys prvků",
           description: "Síla okrajů tlačítek, polí, karet a nabídek.",
+        },
+        corners: {
+          label: "Rohy",
+          description: "Jak zaoblená jsou tlačítka, karty a pole.",
+          boxy: "Hranaté",
+          mixed: "Smíšené",
+          round: "Zaoblené",
         },
         reduceMotion: {
           label: "Omezit pohyb",

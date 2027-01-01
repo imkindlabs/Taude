@@ -36,6 +36,7 @@ import {
   UiFontSizeRow,
 } from "../components/appearance-custom-controls";
 import { CodeDisplayPreview } from "../components/code-display-preview";
+import { CornersChoice } from "../components/corners-choice";
 import {
   ColorThemeSelect,
   usePaletteName,
@@ -241,6 +242,13 @@ export function AppearanceTab() {
         </SettingsRow>
         <SettingsRow label={t("settings.appearance.custom.contrast.label")}>
           <ContrastSliderRow />
+        </SettingsRow>
+        <SettingsRow
+          label={t("settings.appearance.custom.corners.label")}
+          description={t("settings.appearance.custom.corners.description")}
+          wideControl={true}
+        >
+          <CornersChoice />
         </SettingsRow>
       </SettingsSection>
 

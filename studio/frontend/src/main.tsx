@@ -10,7 +10,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./index.css";
-import "./round.css";
+import "./corners.css";
 import { App } from "./app/app";
 import {
   applyCodeBlockContainment,
@@ -39,6 +39,10 @@ import { startStartupCredentialBootstrap } from "./features/credentials/bootstra
 import { loadChatPage, prefetchChatPage } from "./features/chat/load-chat-page";
 import { loadGpuRendering } from "./features/settings/api/gpu-rendering";
 import {
+  applyCorners,
+  useAppearanceCustomStore,
+} from "./features/settings/stores/appearance-custom-store";
+import {
   applyInterfaceScaleBeforeFirstPaint,
   useInterfaceScaleStore,
 } from "./features/settings/stores/interface-scale-store";
@@ -66,6 +70,7 @@ import { watchTimeFormat } from "./lib/time-format";
 
 markAppSessionStart();
 syncBrowserThemeColor();
+applyCorners(useAppearanceCustomStore.getState().customization.corners);
 setHubSessionRefresh(refreshSession);
 
 const startPath = window.location.pathname;

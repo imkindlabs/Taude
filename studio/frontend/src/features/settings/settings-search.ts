@@ -109,6 +109,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
     "settings.chat.modelPickerSize.scale",
     "settings.chat.modelSelection.pickerMonochromeIcons",
     "settings.appearance.custom.contrast.label",
+    "settings.appearance.custom.corners.label",
     "settings.appearance.custom.pointerCursors.label",
     "settings.appearance.custom.reduceMotion.label",
     "settings.appearance.custom.uiFontSize.label",
