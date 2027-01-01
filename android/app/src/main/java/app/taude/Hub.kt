@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import app.taude.cloud.Berth
 import app.taude.cloud.Cloud
 import app.taude.cloud.Join
@@ -26,6 +27,7 @@ import app.taude.data.DraftFile
 import app.taude.data.DraftPicture
 import app.taude.data.Files
 import app.taude.data.Found
+import app.taude.data.Guard
 import app.taude.data.Here
 import app.taude.data.Home
 import app.taude.data.Model
@@ -152,6 +154,8 @@ class Hub(val app: Application) {
     private val savedSettings = MutableStateFlow(files.read<Settings>("settings") ?: Settings(news = NEWS))
     val settings = savedSettings.asStateFlow()
 
+    val guard = Guard(files, savedSettings.value.lock, SystemClock::elapsedRealtime) { android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0) }
+
     private val savedComputers = MutableStateFlow(files.read<List<Computer>>("computers", secret = true) ?: emptyList())
     val computers = savedComputers.asStateFlow()
 
@@ -225,10 +229,6 @@ class Hub(val app: Application) {
     /** True while the app is on screen. */
     val inFront = MutableStateFlow(false)
 
-    /** Only as long as this process lives: an app the phone brings back from sleep is locked again. */
-    @Volatile var unlocked = false
-    @Volatile var leftAt = 0L
-
     val notes by lazy { Notes(this) }
 
     /** Something in the background wants to keep hearing from the computer. */
@@ -246,6 +246,7 @@ class Hub(val app: Application) {
         scope.launch { combine(walked, inFront) { _, _ -> unread.value.firstOrNull(::reading) }.collect { open -> if (open != null) unread.update { it - open } } }
         scope.launch { unread.drop(1).debounce(400).collect { write("unread", it) } }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
+        scope.launch { guard.lock.collect { lock -> set { it.copy(lock = lock != null) } } }
         scope.launch { walked.drop(1).debounce(400).collect { write("places", it.kept()) } }
         scope.launch { drafts.drop(1).debounce(400).collect { write("drafts", it.filter { (key, draft) -> !draft.empty && !Place.isPrivate(key) }) } }
         scope.launch { sending.drop(1).debounce(100).collect { write("outgoing", it.filter { out -> !Place.isPrivate(out.thread) }) } }

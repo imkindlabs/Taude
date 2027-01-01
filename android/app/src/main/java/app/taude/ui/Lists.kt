@@ -674,6 +674,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
             val ground = if (look.dark) look.knob else look.raised
             IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = ground, size = 42.dp, iconSize = 21.dp)
             IconButton(Icons.Search, "Search", { onClose(); openSearch(app) }, fill = ground, size = 42.dp, iconSize = 20.dp)
+            if (app.guard.lock.collectAsStateWithLifecycle().value != null) IconButton(Icons.Lock, "Lock Taude", { onClose(); app.guard.shut() }, fill = ground, size = 42.dp, iconSize = 20.dp)
             Spacer(Modifier.weight(1f))
             val fresh = if (code) "New session" else "New chat"
             Row(

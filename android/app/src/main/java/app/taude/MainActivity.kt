@@ -6,17 +6,15 @@ package app.taude
 import androidx.compose.runtime.remember
 import app.taude.ui.LockPage
 import app.taude.ui.Shut
-import android.os.SystemClock
-import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager.LayoutParams
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,14 +35,12 @@ import app.taude.ui.look
 
 class MainActivity : FragmentActivity() {
     private val hub get() = (application as TaudeApp).hub
-    private var locked by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         // Before the first picture, so nothing jumps; the colours of the signs follow with the look.
         enableEdgeToEdge()
-        locked = hub.settings.value.lock && !hub.unlocked
         setContent {
             val settings by hub.settings.collectAsStateWithLifecycle()
             Look(settings.look, settings.haptics) {
@@ -53,22 +49,21 @@ class MainActivity : FragmentActivity() {
                     val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                     enableEdgeToEdge(style, style)
                 }
-                LaunchedEffect(settings.lock) {
-                    // The picture among the recent apps stays empty as well.
-                    val secret = android.view.WindowManager.LayoutParams.FLAG_SECURE
-                    window.setFlags(if (settings.lock) secret else 0, secret)
-                    // Whoever switches it on is already in.
-                    if (settings.lock && !locked) hub.unlocked = true
+                val hide = hub.guard.lock.collectAsStateWithLifecycle().value?.hide == true
+                LaunchedEffect(hide) {
+                    if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!hide)
+                    else window.setFlags(if (hide) LayoutParams.FLAG_SECURE else 0, LayoutParams.FLAG_SECURE)
                 }
                 CompositionLocalProvider(LocalHub provides hub) {
                     // Nothing is built before somebody was let in. After that the pages stay as they were left, unseen
                     // and out of reach, so that unlocking only has to lift the lid.
+                    val locked = hub.guard.locked
                     var entered by remember { mutableStateOf(!locked) }
                     if (!locked) entered = true
                     if (entered) Shut(locked) {
                         if (hub.careful.collectAsStateWithLifecycle().value) FallenPage(hub) else Framed(hub) { Staged(hub.stage) { TaudeScreen(hub) } }
                     }
-                    LockPage(locked, onUnlock = ::unlock, onBack = { moveTaskToBack(true) })
+                    LockPage(hub.guard) { moveTaskToBack(true) }
                 }
             }
         }
@@ -82,19 +77,21 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        hub.guard.back()
         hub.inFront.value = true
         hub.nudge()
-        // A quick look at another app does not lock.
-        if (hub.settings.value.lock && hub.leftAt > 0 && SystemClock.elapsedRealtime() - hub.leftAt > LOCK_AFTER_MS) {
-            hub.unlocked = false
-            locked = true
-        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // What was opened over the app did not always cover all of it.
+        hub.guard.errand = false
     }
 
     override fun onStop() {
         super.onStop()
         if (isChangingConfigurations) return
-        hub.leftAt = SystemClock.elapsedRealtime()
+        hub.guard.leave()
         hub.inFront.value = false
         hub.leaving()
     }
@@ -105,28 +102,12 @@ class MainActivity : FragmentActivity() {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) hub.phone.ease()
     }
 
-    private fun unlock() {
-        if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) {
-            // Taking the phone's own lock away already asked for its code; now there is none left to ask for.
-            hub.set { it.copy(lock = false) }
-            open()
-            hub.stage.say("Your phone no longer has a screen lock, so Taude's app lock is off")
-            return
-        }
-        val ask = BiometricPrompt(this, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                open()
-            }
-        })
-        ask.authenticate(
-            BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Taude")
-                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL).build(),
-        )
-    }
-
-    private fun open() {
-        hub.unlocked = true
-        locked = false
+    /** Everything the app opens to get something back comes through here: pictures, files, the camera. */
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        hub.guard.errand = true
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     /** What other apps, notifications and shortcuts hand over. */
@@ -157,6 +138,5 @@ class MainActivity : FragmentActivity() {
         const val CODE = "app.taude.CODE"
         const val TAB = "app.taude.TAB"
         const val CLOUD = "app.taude.CLOUD"
-        private const val LOCK_AFTER_MS = 60_000L
     }
 }

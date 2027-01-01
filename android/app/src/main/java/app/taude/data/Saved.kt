@@ -18,6 +18,7 @@ data class Settings(
     val roomyChats: Boolean = false,
     /** The tab a freshly started app opens; null is wherever it was left. */
     val first: String? = null,
+    /** Whether the app is locked at all. How is kept apart and sealed, see [Guard]. */
     val lock: Boolean = false,
     /** A message written while the model works: wait for the end, or stop it and go first. */
     val sendAtOnce: Boolean = false,

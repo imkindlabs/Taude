@@ -18,7 +18,6 @@ import android.os.Build
 import android.provider.Settings as Phone
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.biometric.BiometricManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,7 +62,7 @@ import app.taude.data.Tabs
 import app.taude.nav.Place
 import java.io.IOException
 
-private val PAGES = mapOf("look" to "Appearance", "tabs" to "Tabs", "chats" to "Messages and voice", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "about" to "About Taude")
+private val PAGES = mapOf("look" to "Appearance", "tabs" to "Tabs", "chats" to "Messages and voice", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "lock" to "App lock", "about" to "About Taude")
 
 /** What a page is called. The memory is the computer's, so without one there are only instructions. */
 fun settingsTitle(app: Hub, page: String): String? = if (page == "you" && app.remote.value?.computer?.value?.level != "full") "Instructions" else PAGES[page]
@@ -80,7 +79,8 @@ fun SettingsPage(app: Hub, page: String) {
                 "tabs" -> TabsPage(app, settings)
                 "chats" -> ChatsPage(app, settings)
                 "tell" -> TellPage(app, settings)
-                "safe" -> SafePage(app, settings)
+                "safe" -> SafePage(app)
+                "lock" -> AppLockPage(app)
                 "you" -> YouPage(app)
                 "web" -> SearchingPage(app, settings)
                 "about" -> AboutPage(app)
@@ -309,12 +309,8 @@ private fun TellPage(app: Hub, settings: Settings) {
 }
 
 @Composable
-private fun SafePage(app: Hub, settings: Settings) {
-    val context = LocalContext.current
-    val can = remember { BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS }
-    Group(note = if (can) "Notifications hide their content while this is on." else "Set a screen lock on your phone first.") {
-        SwitchLine("Lock Taude", settings.lock, { on -> app.set { it.copy(lock = on) } }, "Requires fingerprint, face or PIN after one minute away", Icons.Finger, can)
-    }
+private fun SafePage(app: Hub) {
+    Group { Line(PAGES.getValue("lock"), detail = "PIN, password or fingerprint", icon = Icons.Finger, value = lockWords(app), onClick = { app.go(Place(app.places.value.now.tab, Place.SETTINGS, "lock")) }) }
     val linked = app.remote.collectAsStateWithLifecycle().value != null
     val own = app.here.home.collectAsStateWithLifecycle().value.threads.size
     if (own > 0) Group(note = "These chats are stored only on this phone and aren't backed up.") {

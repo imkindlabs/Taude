@@ -138,7 +138,7 @@ class Notes(private val hub: Hub) {
         NotificationCompat.Builder(app, channel).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo)).setContentTitle(words).build()
 
     /** Whoever locks the app does not want its chats read from the notifications either. */
-    private val shut get() = hub.settings.value.lock
+    private val shut get() = hub.guard.lock.value != null
 
     private fun done(row: Row) {
         if (shut) {
