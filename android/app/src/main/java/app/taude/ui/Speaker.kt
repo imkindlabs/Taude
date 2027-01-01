@@ -210,7 +210,7 @@ class Mouth(private val context: Context, private val scope: CoroutineScope, pri
             } catch (gone: IllegalStateException) {
                 // Stop took the track away while this was still writing.
                 currentCoroutineContext().ensureActive()
-                throw IOException("The sound stopped", gone)
+                throw IOException("Playback stopped", gone)
             }
         }
 
@@ -223,7 +223,7 @@ class Mouth(private val context: Context, private val scope: CoroutineScope, pri
                 currentCoroutineContext().ensureActive()
                 if (over) return
                 val taken = out.write(sound.samples, at, minOf(step, sound.samples.size - at))
-                if (taken < 0) throw IOException("The sound stopped: $taken")
+                if (taken < 0) throw IOException("Playback stopped: $taken")
                 at += taken
             }
             given += sound.frames

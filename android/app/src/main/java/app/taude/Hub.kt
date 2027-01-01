@@ -674,7 +674,7 @@ class Hub(val app: Application) {
 
     fun startModel(model: Model, then: () -> Unit = {}) {
         val computer = remote.value ?: return
-        if (starting.value != null) return stage.say("Another model is still starting.")
+        if (starting.value != null) return stage.say("Another model is still loading.")
         starting.value = model
         act {
             try {

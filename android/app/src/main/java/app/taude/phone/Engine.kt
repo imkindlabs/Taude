@@ -179,7 +179,7 @@ class Engine(
                     false
                 }
                 if (ok) return engine
-                if (System.nanoTime() > until) throw Broken("The model is taking too long to start. Try a smaller one.")
+                if (System.nanoTime() > until) throw Broken("The model is taking too long to load. Try a smaller one.")
                 delay(120)
             }
         } catch (no: Throwable) {
@@ -227,7 +227,7 @@ class Engine(
             Regex("not within the file bounds|invalid magic|corrupted|failed to read|unexpectedly reached end of file", RegexOption.IGNORE_CASE).containsMatchIn(log) ->
                 Broken("The model file is damaged. Delete it and download it again.")
             began -> Broken("The model stopped unexpectedly. Send the message again to restart it.")
-            else -> Broken(listOfNotNull("The model could not be started.", log.lines().lastOrNull { "error" in it.lowercase() }?.trim()?.take(200)?.let { "Details: $it" }).joinToString(" "))
+            else -> Broken(listOfNotNull("The model couldn't be loaded.", log.lines().lastOrNull { "error" in it.lowercase() }?.trim()?.take(200)?.let { "Details: $it" }).joinToString(" "))
         }
     }
 

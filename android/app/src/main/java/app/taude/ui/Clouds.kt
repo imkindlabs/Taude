@@ -242,7 +242,7 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
             if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For change history and GitHub" else "Restricts the model to your project's folder")
-            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} isn't allowed to install them. Taude works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until they are installed.", look.warn)
+            else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} doesn't have permission to install them. Taude works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until they are installed.", look.warn)
         }
     }
     WideButton(if (older) "Update" else "Set up", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
@@ -292,7 +292,7 @@ fun because(why: String, there: Found?): Pair<String, String> = when (why) {
     "old_system" -> "The operating system is too old" to "${there?.label?.ifBlank { null } ?: "It"} isn't supported. Use Ubuntu 22.04 or later, or a similar system."
     "no_room" -> "Not enough disk space" to "Setup requires about 3 GB of free disk space."
     "no_internet" -> "The machine has no internet" to "Taude's components couldn't be downloaded. Check the firewall and DNS, then try again."
-    "no_curl" -> "Downloads aren't possible" to "curl, wget and Python are missing, and this user isn't allowed to install them."
+    "no_curl" -> "Downloads aren't possible" to "curl, wget and Python are missing, and this user doesn't have permission to install them."
     "damaged" -> "The upload was corrupted" to "The uploaded files didn't match. Try again."
     "stopped" -> "Setup was interrupted" to "The machine was turned off or ran out of memory. Try again to resume."
     "no_key" -> "The key couldn't be saved" to "The machine doesn't allow adding this phone's key, which is needed to sign in without the password."
