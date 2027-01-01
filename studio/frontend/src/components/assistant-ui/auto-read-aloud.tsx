@@ -5,7 +5,8 @@ import { decideAutoRead, useChatActive } from "@/features/chat";
 import { useVoiceSettingsStore } from "@/features/settings";
 import { useUnseenScheduledRuns } from "@/features/scheduled-tasks";
 import { dictationRecording } from "@/features/chat/adapters/dictation-progress";
-import { finalAnswerOf } from "@/features/chat/voice/final-answer";
+import { finalAnswerOf, textParts } from "@/features/chat/voice/final-answer";
+import { liveAnswer } from "@/features/chat/voice/live-answer";
 import { registerSpeechRouter, speakAutomatically, threadAutoReads } from "@/features/chat/voice/speech-routing";
 import {
   type AssistantRuntime,
@@ -14,6 +15,9 @@ import {
   useAuiState,
 } from "@assistant-ui/react";
 import { type FC, useCallback, useEffect, useRef } from "react";
+
+/** How often an answer is looked at until its first sentence is there. */
+const LOOK_MS = 250;
 
 export const AutoReadAloud: FC = () => {
   const aui = useAui();
@@ -77,7 +81,41 @@ export const AutoReadAloud: FC = () => {
     }
   });
 
+  // The first whole sentence starts it; the reader follows the rest by itself.
+  const running = useAuiState(({ thread }) => thread.isRunning);
+  useEffect(() => {
+    if (!running || !active) return;
+    const look = () => {
+      // A character speaks when it is done: who says what is only known then.
+      if (!useVoiceSettingsStore.getState().autoReadAloud || dictationRecording()) return;
+      const { id, remoteId } = aui.threadListItem().getState();
+      if (threadAutoReads(id, remoteId)) return;
+      const thread = aui.thread();
+      const { messages } = thread.getState();
+      const last = messages.at(-1);
+      if (last?.role !== "assistant" || last.status?.type !== "running" || lastSpokenRef.current === last.id) return;
+      const answer = liveAnswer(() => {
+        const message = thread.getState().messages.find((one) => one.id === last.id);
+        return message ? { content: message.content, done: message.status?.type !== "running" && message.status?.type !== "requires-action" } : null;
+      }, textParts([...messages].reverse().find((one) => one.role === "user")?.content ?? []));
+      if (answer.read().sentences.length === 0) return;
+      lastSpokenRef.current = last.id;
+      try {
+        speakAutomatically(() => thread.message({ id: last.id }).speak(), answer);
+      } catch {
+        // No speech adapter, or the message is gone.
+      }
+    };
+    const timer = setInterval(look, LOOK_MS);
+    return () => clearInterval(timer);
+  }, [aui, active, running]);
+
   useAuiEvent("thread.runEnd", () => {
+    const status = aui.thread().getState().messages.at(-1)?.status;
+    // Who stops the answer wants quiet, not the rest of what was written.
+    if (status?.type === "incomplete" && status.reason === "cancelled" && aui.thread().getState().speech) {
+      aui.thread().stopSpeaking();
+    }
     pendingRef.current = true;
     resolvePending();
   });

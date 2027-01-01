@@ -10,6 +10,9 @@ import {
 } from "../src/features/chat/utils/auto-read-aloud.ts";
 import type * as Unseen from "../src/features/scheduled-tasks/unseen.ts";
 import { installLocalStorageFake } from "./helpers/kit.ts";
+import { textParts } from "../src/features/chat/voice/final-answer.ts";
+import { liveAnswer } from "../src/features/chat/voice/live-answer.ts";
+import type { LiveText } from "../src/features/chat/voice/reading-session.ts";
 import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 const { fireWindowEvent } = installLocalStorageFake();
@@ -51,11 +54,14 @@ function player(store: ReturnType<typeof unseenStore>) {
   const state = {
     active: true,
     threadListItem: { id: "local", remoteId: "result" },
-    thread: { isLoading: false, messages: [] as AutoReadMessage[], speech: null as unknown },
+    thread: { isLoading: false, isRunning: false, messages: [] as AutoReadMessage[], speech: null as unknown },
     voice: { ttsEnabled: true, autoReadAloud: true },
   };
   const spoken: string[] = [];
+  const live: (LiveText | null | undefined)[] = [];
+  const events: Record<string, () => void> = {};
   const thread = {
+    stopSpeaking: () => void (state.thread.speech = null),
     getState: () => state.thread,
     message: ({ id }: { id: string }) => ({ speak: () => spoken.push(id) }),
   };
@@ -70,8 +76,9 @@ function player(store: ReturnType<typeof unseenStore>) {
       "@/features/chat/adapters/dictation-progress": {
         dictationRecording: () => false,
       },
-      "@/features/chat/voice/final-answer": { finalAnswerOf: () => null },
-      "@/features/chat/voice/speech-routing": { registerSpeechRouter: () => () => {}, threadAutoReads: () => false, speakAutomatically: (speak: () => void) => speak() },
+      "@/features/chat/voice/final-answer": { finalAnswerOf: () => null, textParts },
+      "@/features/chat/voice/live-answer": { liveAnswer },
+      "@/features/chat/voice/speech-routing": { registerSpeechRouter: () => () => {}, threadAutoReads: () => false, speakAutomatically: (speak: () => void, answer?: LiveText | null) => { live.push(answer); speak(); } },
       "@/features/scheduled-tasks": {
         useUnseenScheduledRuns: Object.assign(
           (select: (s: ReturnType<typeof store.getState>) => unknown) => select(store.getState()),
@@ -79,9 +86,9 @@ function player(store: ReturnType<typeof unseenStore>) {
         ),
       },
       "@assistant-ui/react": {
-        useAui: () => ({ thread: () => thread, threads: () => ({}) }),
+        useAui: () => ({ thread: () => thread, threads: () => ({}), threadListItem: () => ({ getState: () => state.threadListItem }) }),
         useAuiState: (select: (s: typeof state) => unknown) => select(state),
-        useAuiEvent: () => undefined,
+        useAuiEvent: (name: string, act: () => void) => void (events[name] = act),
       },
       react: {
         useRef: (initial: unknown) => (refs[index++] ??= { current: initial }),
@@ -100,8 +107,38 @@ function player(store: ReturnType<typeof unseenStore>) {
     index = 0;
     component.AutoReadAloud();
   };
-  return { state, spoken, render };
+  const unmount = () => effects.forEach((effect) => typeof effect?.cleanup === "function" && effect.cleanup());
+  return { state, spoken, live, events, render, unmount };
 }
+
+test("an answer is read from its first whole sentence on, once, and stopping the answer stops the voice", async () => {
+  const { state, spoken, live, events, render, unmount } = player(unseenStore());
+  const write = (text: string, status: object = { type: "running" }) => {
+    const question = { id: "question", role: "user", content: [{ type: "text", text: "How are you?" }] };
+    state.thread.messages = [question, { id: "new", role: "assistant", status, content: [{ type: "text", text }] }] as AutoReadMessage[];
+  };
+  const look = () => new Promise((resolve) => setTimeout(resolve, 300));
+  state.thread.isRunning = true;
+  write("I am");
+  render();
+  await look();
+  assert.deepEqual(spoken, [], "half a sentence is not read");
+  write("I am fine. And");
+  await look();
+  await look();
+  assert.deepEqual(spoken, ["new"]);
+  assert.deepEqual([live[0]?.read().sentences, live[0]?.asked], [["I am fine."], "How are you?"]);
+  state.thread.speech = {};
+  write("I am fine. And", { type: "incomplete", reason: "cancelled" });
+  state.thread.isRunning = false;
+  events["thread.runEnd"]();
+  render();
+  assert.equal(state.thread.speech, null);
+  write("I am fine. And you?", { type: "complete" });
+  events["thread.runEnd"]();
+  assert.deepEqual(spoken, ["new"], "not a second time when it is done");
+  unmount();
+});
 
 test("an opened unread result survives the Recents-to-router handoff and plays once", () => {
   const store = openedResult(); // Recents, before it clears the unread marker.

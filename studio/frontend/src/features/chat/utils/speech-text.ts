@@ -12,6 +12,7 @@ import { math } from "micromark-extension-math";
 import { defaultRehypePlugins } from "streamdown";
 import { normalizeEscapedInlineMath } from "../../../lib/escaped-inline-math.ts";
 import { preprocessLaTeX } from "../../../lib/latex.ts";
+import { splitIntoSentences } from "../voice/speech-text.ts";
 import { stripAudioPlayerTags } from "./audio-player-tag.ts";
 import { blockAsWords, codeAsWords, proseAsWords } from "./spoken-words.ts";
 
@@ -61,7 +62,28 @@ export function markdownToSpeechText(markdown: string): string {
   return /[\p{L}\p{N}]/u.test(told) ? proseAsWords(told) : spokenBlocks(markdown, false);
 }
 
-function spokenBlocks(markdown: string, told: boolean): string {
+// What is read the same before and after it is finished. Code and tables are not: a long one is passed over.
+const GROWS_IN_ORDER = new Set(["paragraph", "heading", "list", "blockquote"]);
+
+/** The whole sentences of a reply that is still being written. */
+export function spokenSoFar(markdown: string): string[] {
+  let underWay = false;
+  const told = spokenBlocks(markdown, true, (blocks) => {
+    underWay = GROWS_IN_ORDER.has(blocks.at(-1)?.type ?? "");
+    return underWay ? blocks : blocks.slice(0, -1);
+  });
+  const said = proseAsWords(told);
+  if (!/[\p{L}\p{N}]/u.test(said)) return [];
+  const sentences = splitIntoSentences(said);
+  // Bold that isn't closed yet still has its asterisks.
+  return (underWay ? sentences.slice(0, -1) : sentences).map((one) => one.replace(/(^|[\s(])[*_~`]+(?=\S)/g, "$1"));
+}
+
+function spokenBlocks(
+  markdown: string,
+  told: boolean,
+  pick: (blocks: RootContent[]) => RootContent[] = (blocks) => blocks,
+): string {
   const reply = stripAudioPlayerTags(markdown);
   let root: Root;
   try {
@@ -75,7 +97,7 @@ function spokenBlocks(markdown: string, told: boolean): string {
   }
   const out: string[] = [];
   const notes: string[] = [];
-  for (const node of root.children) {
+  for (const node of pick(root.children)) {
     // Footnotes render after the reply, so they are read there too.
     collectBlocks(
       node,
