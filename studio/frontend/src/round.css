@@ -87,3 +87,11 @@ input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [ty
 .native-range::-moz-range-thumb { border-radius: 9999px; }
 .queued-picture { border-radius: calc(8px * var(--ui-space-scale, 1)); }
 .chat-artifact-pop-surface.chat-browser-floating { border-radius: var(--radius-3xl); }
+
+/* The effort slider: the knob is a circle with an even gap around it, and what is filled ends round it.
+   The places come from effort-bar.tsx, which counts with a knob 24 wide. */
+.effort-bar { height: 24px; }
+.effort-bar-knob { inset-block: 2px; width: 20px; margin-inline-start: 2px; }
+.effort-bar-fill { box-sizing: content-box; padding-inline-end: 12px; border-radius: 9999px; }
+/* The stream starts at the knob's middle instead of its edge. It only runs at the far end. */
+.effort-bar-stream { translate: 12px 0; }
