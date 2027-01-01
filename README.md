@@ -51,6 +51,8 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
 - **Hide things before you send them.** Draw on a picture you attached, point at a detail, or cover private parts with a
   solid box, pixels, blur or a brush. What you cover is gone from the picture that is sent.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
+- **Follow the work.** For a longer task the model keeps a to-do list in its answer and ticks it off. **Activity** on the right
+  shows the current step, what ran before it and every changed file, and opens any step you pick.
 - **See what's going on.** Tokens per second on every answer, a small circle that shows how full the context is, and a
   Faster to Smarter slider for models that can think longer.
 - **In 25 languages.** The parts Taude added are translated, but nobody who speaks them has checked that yet, and some pages
@@ -175,6 +177,9 @@ stays cool, and what you start on one goes on on the other. It also works withou
   When the computer can't be reached, the phone's own voice goes on.
 - **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
   the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
+- **An app lock**, if you want one: a PIN, a password, your fingerprint or the phone's own screen lock.
+- **Copy on one, paste on the other.** Send copied text to the computer or get it from there with one press. Nothing is
+  copied by itself, and the switch for it is off until you turn it on.
 - **Access from anywhere** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
   read them. The tunnel gets a new address each time it starts, so while the switch is on, your computer leaves the address
   in a small sealed note on public servers ([pkarr](https://pkarr.org)). Only your own devices can find and open it. We
