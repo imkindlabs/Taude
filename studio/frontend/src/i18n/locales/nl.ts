@@ -7200,6 +7200,11 @@ export const nl = {
     description:
       "Voer prompts volgens een planning uit met een van je modellen.",
     newTask: "Nieuwe taak",
+    ideas: {
+      news: "Vat het laatste technologienieuws samen",
+      dinner: "Stel een snel avondeten voor vanavond voor",
+      quiz: "Overhoor me over vijf Spaanse woorden",
+    },
     upcoming: "Binnenkort",
     columns: {
       repeats: "Herhaling",

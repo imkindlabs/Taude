@@ -133,6 +133,11 @@ const PROJECT_CHATS_STREAM_REFRESH_DEBOUNCE_MS = 2000;
 const PROJECTS_INITIAL_FALLBACK = 8;
 const PROJECTS_ROW_HEIGHT = 68;
 
+/** What tells two projects apart at a glance: the folder, else the start of the instructions. */
+function aboutProject(project: ProjectRecord): string {
+  return project.workingFolderDisplay || project.workingFolder || project.instructions?.trim().split("\n", 1)[0] || "";
+}
+
 function formatUpdated(
   ts: number,
   t: (key: TranslationKey) => string,
@@ -976,6 +981,11 @@ export function ProjectsPage({
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-ui-15 font-semibold text-foreground">{project.name}</span>
+                    {aboutProject(project) ? (
+                      <span dir="auto" className="truncate text-ui-13 text-muted-foreground">
+                        {aboutProject(project)}
+                      </span>
+                    ) : null}
                     <span className="truncate text-ui-13 text-muted-foreground sm:hidden">
                       {formatUpdated(projectActivityAt(project), t, locale)}
                     </span>
@@ -990,8 +1000,7 @@ export function ProjectsPage({
                     toggleProjectChats(project.id);
                   }}
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground focus-visible:opacity-100 group-hover/project-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
-                    chatsOpen ? "opacity-100" : "opacity-0",
+                    "flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-[rgb(0_0_0_/_calc(0.05*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
                   )}
                 >
                   <HugeiconsIcon icon={ChevronDownStandardIcon}

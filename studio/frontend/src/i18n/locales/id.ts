@@ -7152,6 +7152,11 @@ export const id = {
     description:
       "Jalankan prompt sesuai jadwal dengan model mana pun milik Anda.",
     newTask: "Tugas baru",
+    ideas: {
+      news: "Rangkum berita teknologi terbaru",
+      dinner: "Sarankan makan malam cepat untuk malam ini",
+      quiz: "Uji saya dengan lima kata bahasa Spanyol",
+    },
     upcoming: "Akan datang",
     columns: {
       repeats: "Pengulangan",

@@ -6788,6 +6788,11 @@ export const ko = {
     title: "예약됨",
     description: "불러온 모델로 프롬프트를 예약 실행합니다.",
     newTask: "새 작업",
+    ideas: {
+      news: "최신 기술 뉴스를 요약해 줘",
+      dinner: "오늘 저녁에 간단히 먹을 메뉴를 추천해 줘",
+      quiz: "스페인어 단어 다섯 개를 퀴즈로 내 줘",
+    },
     upcoming: "예정",
     columns: {
       repeats: "반복",

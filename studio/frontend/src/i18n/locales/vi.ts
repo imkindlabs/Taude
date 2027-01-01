@@ -7146,6 +7146,11 @@ export const vi = {
     title: "Đã lên lịch",
     description: "Chạy lời nhắc theo lịch với bất kỳ mô hình nào của bạn.",
     newTask: "Tác vụ mới",
+    ideas: {
+      news: "Tóm tắt tin công nghệ mới nhất",
+      dinner: "Gợi ý một bữa tối nhanh cho tối nay",
+      quiz: "Kiểm tra tôi năm từ tiếng Tây Ban Nha",
+    },
     upcoming: "Sắp tới",
     columns: {
       repeats: "Lặp lại",

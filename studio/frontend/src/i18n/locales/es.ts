@@ -6896,6 +6896,11 @@ export const es = {
     title: "Programadas",
     description: "Ejecuta prompts según una programación con tu modelo cargado.",
     newTask: "Nueva tarea",
+    ideas: {
+      news: "Resume las últimas noticias de tecnología",
+      dinner: "Sugiere una cena rápida para esta noche",
+      quiz: "Hazme un test de cinco palabras en inglés",
+    },
     upcoming: "Próximas",
     columns: {
       repeats: "Repetición",

@@ -4257,7 +4257,9 @@ def setup_frontend(
     @app.get("/{full_path:path}")
     async def serve_frontend(request: Request, full_path: str):
         # Unknown /api and /v1 paths raise a real 404 so the api_errors handlers pick the right envelope.
-        if full_path in {"api", "v1"} or full_path.startswith(("api/", "v1/")):
+        # A browser that reloads /api itself wants the page of that name ("API & Deploy").
+        page = full_path == "api" and "text/html" in request.headers.get("accept", "")
+        if not page and (full_path in {"api", "v1"} or full_path.startswith(("api/", "v1/"))):
             raise HTTPException(status_code = 404, detail = "API endpoint not found")
         # MCP clients read a 200 app shell as OAuth and log in instead of sending the API key.
         if full_path.startswith(".well-known/oauth-"):

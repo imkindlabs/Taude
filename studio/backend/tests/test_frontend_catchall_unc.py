@@ -7,7 +7,7 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from starlette.requests import Request
 
 import main
@@ -54,3 +54,23 @@ def test_catchall_still_serves_the_app_shell(monkeypatch, tmp_path):
     (tmp_path / "favicon.ico").write_bytes(b"ico")
     response = asyncio.run(endpoint(_request(), "favicon.ico"))
     assert response.status_code == 200
+
+
+def _asks(accept: bytes):
+    return Request(
+        {"type": "http", "method": "GET", "path": "/api", "headers": [(b"accept", accept)], "query_string": b""}
+    )
+
+
+def test_a_browser_that_reloads_the_api_page_gets_the_page(tmp_path):
+    endpoint = _serve_frontend(tmp_path)
+    response = asyncio.run(endpoint(_asks(b"text/html,application/xhtml+xml"), "api"))
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("full_path", ["api", "api/nothing", "v1", "v1/nothing"])
+def test_a_program_still_hears_that_the_endpoint_is_missing(tmp_path, full_path):
+    endpoint = _serve_frontend(tmp_path)
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(endpoint(_asks(b"*/*"), full_path))
+    assert caught.value.status_code == 404

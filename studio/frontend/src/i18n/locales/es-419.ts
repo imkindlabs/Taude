@@ -7240,6 +7240,11 @@ export const es419 = {
     description:
       "Ejecuta prompts de forma programada con cualquiera de tus modelos.",
     newTask: "Nueva tarea",
+    ideas: {
+      news: "Resume las últimas noticias de tecnología",
+      dinner: "Sugiere una cena rápida para esta noche",
+      quiz: "Hazme un test de cinco palabras en inglés",
+    },
     upcoming: "Próximas",
     columns: {
       repeats: "Repetición",

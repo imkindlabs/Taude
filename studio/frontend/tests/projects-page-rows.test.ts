@@ -83,7 +83,7 @@ test("pinning a project takes one click, and says which way it goes", () => {
 });
 
 // Hover-revealed actions are invisible on touch screens.
-test("the pin and the menu are on show, the disclosure follows the cursor", () => {
+test("the pin, the menu and the arrow are on show without the cursor", () => {
   const start = PAGE.indexOf("{visibleProjects.map((project) => {");
   assert.notEqual(start, -1, "the row list moved");
   const row = PAGE.slice(start, PAGE.indexOf("<DropdownMenuContent", start));
@@ -93,13 +93,14 @@ test("the pin and the menu are on show, the disclosure follows the cursor", () =
     !row.includes('pinned ? "opacity-100" : "opacity-0"'),
     "the pin is still hover-revealed",
   );
-  assert.equal(
-    (row.match(/pointer-coarse:opacity-100/g) ?? []).length,
-    1,
-    "the disclosure is not the only control left gated on hover",
+  assert.ok(!/group-hover\/project-row:opacity-100|"opacity-0"/.test(row), "a control still waits for the cursor");
+});
+
+test("a project says which folder it works in, or what its instructions begin with", () => {
+  assert.match(
+    PAGE,
+    /project\.workingFolderDisplay \|\| project\.workingFolder \|\| project\.instructions\?\.trim\(\)\.split\("\\n", 1\)\[0\] \|\| ""/,
   );
-  assert.match(row, /group-hover\/project-row:opacity-100 pointer-coarse:opacity-100/);
-  assert.match(row, /chatsOpen \? "opacity-100" : "opacity-0",/);
 });
 
 test("the Updated column names the list's order and turns it around", () => {

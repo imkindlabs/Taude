@@ -6844,6 +6844,11 @@ export const en = {
     title: "Scheduled",
     description: "Run prompts on a schedule with any of your models.",
     newTask: "New task",
+    ideas: {
+      news: "Summarize the latest technology news",
+      dinner: "Suggest a quick dinner for tonight",
+      quiz: "Quiz me on five Spanish words",
+    },
     upcoming: "Upcoming",
     // Column headers over the list, and the Repeats value of a monthly task.
     columns: {

@@ -6899,6 +6899,11 @@ export const de = {
     title: "Geplant",
     description: "Prompts nach Zeitplan mit dem geladenen Modell ausführen.",
     newTask: "Neue Aufgabe",
+    ideas: {
+      news: "Fasse die neuesten Technik-Nachrichten zusammen",
+      dinner: "Schlage ein schnelles Abendessen für heute vor",
+      quiz: "Frage mich fünf spanische Wörter ab",
+    },
     upcoming: "Anstehend",
     columns: {
       repeats: "Wiederholung",

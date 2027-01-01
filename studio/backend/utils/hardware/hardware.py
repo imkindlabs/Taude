@@ -2329,8 +2329,8 @@ def _video_cpu_opt_in() -> bool:
 
 
 _VIDEO_NO_TORCH_INSTALL_MESSAGE = (
-    "This install was set up without PyTorch (--no-torch), so video generation is disabled. "
-    "Reinstall Unsloth Studio without --no-torch to enable it."
+    "Video generation isn't part of this installation. To add it, open this page in the app on the computer "
+    "it runs on and choose the full installation, or install again without --no-torch."
 )
 
 

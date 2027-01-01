@@ -6863,6 +6863,11 @@ export const zhTW = {
     title: "排程",
     description: "使用任一模型依排程執行提示詞。",
     newTask: "新增任務",
+    ideas: {
+      news: "總結最新的科技新聞",
+      dinner: "推薦一份今晚的快速晚餐",
+      quiz: "考我五個西班牙文單字",
+    },
     upcoming: "即將執行",
     columns: {
       repeats: "重複",

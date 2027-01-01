@@ -4,9 +4,12 @@
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
+  Dish01Icon,
   Edit03Icon,
   FilterMailIcon,
+  LanguageSquareIcon,
   MoreHorizontalIcon,
+  News01Icon,
   PlusSignIcon,
   Search01Icon,
   Clock01Icon,
@@ -78,6 +81,13 @@ const STATUS_LABEL = {
   completed: "scheduledTasks.completed",
 } as const satisfies Record<TaskStatus, TranslationKey>;
 const FILTER_KEY = "unsloth_scheduled_tasks_filter";
+
+/** What a first task could be: a press opens it with the words filled in. */
+const IDEAS = [
+  [News01Icon, "news"],
+  [Dish01Icon, "dinner"],
+  [LanguageSquareIcon, "quiz"],
+] as const;
 
 function loadFilter(): TaskStatus[] {
   try {
@@ -351,6 +361,7 @@ export function TasksPage() {
   const serverOffset = useScheduledTasksStore((state) => state.serverOffset);
   const now = useMinuteClock() + serverOffset;
   const [editing, setEditing] = useState<ScheduledTask | null | undefined>(undefined);
+  const [idea, setIdea] = useState("");
   const [deleting, setDeleting] = useState<ScheduledTask | null>(null);
   const [shown, setShown] = useState<TaskStatus[]>(loadFilter);
   const [query, setQuery] = useState("");
@@ -501,6 +512,23 @@ export function TasksPage() {
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
             {t("scheduledTasks.createFirst")}
           </Button>
+          <ul className="mt-8 flex w-full max-w-[calc(480px*var(--ui-space-scale,1))] flex-col border-t border-border pt-3">
+            {IDEAS.map(([icon, key]) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIdea(t(`scheduledTasks.ideas.${key}`));
+                    setEditing(null);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-start text-ui-14 text-muted-foreground transition-colors hover:bg-wash-5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4 shrink-0" />
+                  {t(`scheduledTasks.ideas.${key}`)}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : (
         <div className="mt-10 flex flex-col">
@@ -566,7 +594,11 @@ export function TasksPage() {
         <TaskDialog
           key={editing?.id ?? "new"}
           task={editing}
-          onClose={() => setEditing(undefined)}
+          initialPrompt={idea}
+          onClose={() => {
+            setEditing(undefined);
+            setIdea("");
+          }}
           onDelete={(task) => setDeleting(task)}
         />
       )}

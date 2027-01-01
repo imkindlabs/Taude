@@ -6911,6 +6911,11 @@ export const fr = {
     title: "Planifiées",
     description: "Exécutez des prompts selon un planning avec le modèle chargé.",
     newTask: "Nouvelle tâche",
+    ideas: {
+      news: "Résume les dernières actualités technologiques",
+      dinner: "Propose un dîner rapide pour ce soir",
+      quiz: "Interroge-moi sur cinq mots d’espagnol",
+    },
     upcoming: "À venir",
     columns: {
       repeats: "Répétition",
