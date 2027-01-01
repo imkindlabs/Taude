@@ -94,7 +94,7 @@ test("read aloud honours a per-message voice, and character chats register one",
   assert.match(adapter, /generateCustomTtsAudio\(chunk, signal, voice\?\.providerVoice, voice\)/);
   assert.match(adapter, /const inheritsVoice = !ownConnection && model === settings\.ttsProviderModel\.trim\(\);/);
   assert.match(adapter, /\(inheritsVoice \? settings\.ttsProviderVoice\.trim\(\) : ""\)/);
-  assert.match(adapter, /createConfiguredUtterance\(spoken, lang, voice\)/);
+  assert.match(adapter, /createConfiguredUtterance\(rest, lang, voice\)/);
   // A character's missing voice must not wipe the Settings voice.
   assert.match(adapter, /if \(characterVoice\) \{\s*return new Error/);
   assert.match(read("features/characters/chat/character-stage.tsx"), /<CharacterVoiceController \/>/);

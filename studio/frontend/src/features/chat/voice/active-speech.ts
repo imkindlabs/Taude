@@ -2,8 +2,11 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { SpeechSynthesisAdapter } from "@assistant-ui/react";
+import type { ReadingSession } from "./reading-session.ts";
 
-let active: SpeechSynthesisAdapter.Utterance | null = null;
+type Spoken = SpeechSynthesisAdapter.Utterance & { reading?: ReadingSession };
+
+let active: Spoken | null = null;
 let stopButtons = 0;
 const listeners = new Set<() => void>();
 
@@ -25,7 +28,7 @@ export function trackedSpeechAdapter(
     speak: (text) => {
       // Stop first: system voices share one synthesizer, so a later cancel stops both.
       stopActiveSpeech();
-      const utterance = adapter.speak(text);
+      const utterance: Spoken = adapter.speak(text);
       if (utterance.status.type === "ended") return utterance;
       active = utterance;
       utterance.subscribe(() => {
@@ -51,6 +54,11 @@ export function registerStopReadingButton(): () => void {
 export function subscribeActiveSpeech(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** What is being read, to hold it, move in it or go on with it. */
+export function activeReading(): ReadingSession | null {
+  return active?.reading ?? null;
 }
 
 export function speechNeedsStopButton(): boolean {

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import * as paddedReply from "../src/lib/padded-reply.ts";
+import { READING_MODULES } from "./helpers/reading-modules.ts";
 import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 type Voice = { name: string; lang: string; default: boolean; voiceURI: string; localService: boolean };
@@ -28,12 +29,12 @@ const LINUX_CHROME_VOICES = [
   voice("Google français", "fr-FR"),
 ];
 
-function speakWith(
+async function speakWith(
   voices: Voice[],
   languages: string[],
   lang?: string,
   ttsVoiceURI = "default",
-): Spoken {
+): Promise<Spoken> {
   const spoken: Spoken[] = [];
   const g = globalThis as Record<string, unknown>;
   const originalNavigator = globalThis.navigator;
@@ -63,7 +64,8 @@ function speakWith(
         "../voice/linux-system-voice": { canProbeLinuxVoice: () => false },
         "../api/natural-voice-api": { NaturalVoiceUnavailable: class extends Error {} },
         "../utils/natural-voice": {},
-        "../voice/speech-routing": { routeSpeech: () => null, speechIsAutomatic: () => false },
+        ...READING_MODULES,
+        "../voice/speech-routing": { liveSpeech: () => null, routeSpeech: () => null, speechIsAutomatic: () => false },
         "../voice/read-aloud-selection": { takeReadSelection: () => null },
         "../voice/speech-model-loader": { ensureSpeechModel: async () => "", SpeechModelNotLoadedError: class extends Error {} },
         "../voice/tts-chunk-plan": {},
@@ -88,6 +90,7 @@ function speakWith(
       },
     );
     new adapter.StudioSpeechSynthesisAdapter().speak("The sky is blue.", lang);
+    await new Promise((resolve) => setTimeout(resolve, 0));
   } finally {
     Reflect.deleteProperty(g, "window");
     Reflect.deleteProperty(g, "speechSynthesis");
@@ -98,45 +101,45 @@ function speakWith(
   return spoken[0] as Spoken;
 }
 
-test("the default voice follows the browser language when the device default is another language", () => {
-  const u = speakWith(LINUX_CHROME_VOICES, ["en-US", "en"]);
+test("the default voice follows the browser language when the device default is another language", async () => {
+  const u = await speakWith(LINUX_CHROME_VOICES, ["en-US", "en"]);
   assert.equal(u.voice?.name, "Google US English");
   assert.equal(u.lang, "en-US");
 });
 
-test("a later browser language is used when the first has no voice", () => {
-  const u = speakWith(LINUX_CHROME_VOICES, ["nl-NL", "fr-FR"]);
+test("a later browser language is used when the first has no voice", async () => {
+  const u = await speakWith(LINUX_CHROME_VOICES, ["nl-NL", "fr-FR"]);
   assert.equal(u.voice?.name, "Google français");
 });
 
-test("the device default stays when it matches the browser language", () => {
+test("the device default stays when it matches the browser language", async () => {
   const voices = [voice("Google US English", "en-US"), voice("Samantha", "en-US", true)];
-  assert.equal(speakWith(voices, ["en-US"]).voice?.name, "Samantha");
+  assert.equal((await speakWith(voices, ["en-US"])).voice?.name, "Samantha");
 });
 
-test("the device default is used when no voice matches the browser language", () => {
-  assert.equal(speakWith(LINUX_CHROME_VOICES, ["ja-JP"]).voice?.name, "Google Deutsch");
+test("the device default is used when no voice matches the browser language", async () => {
+  assert.equal((await speakWith(LINUX_CHROME_VOICES, ["ja-JP"])).voice?.name, "Google Deutsch");
 });
 
-test("an explicit language and an explicit voice still win", () => {
-  assert.equal(speakWith(LINUX_CHROME_VOICES, ["en-US"], "fr").voice?.name, "Google français");
+test("an explicit language and an explicit voice still win", async () => {
+  assert.equal((await speakWith(LINUX_CHROME_VOICES, ["en-US"], "fr")).voice?.name, "Google français");
   assert.equal(
-    speakWith(LINUX_CHROME_VOICES, ["en-US"], undefined, "Google UK English Female").voice?.name,
+    (await speakWith(LINUX_CHROME_VOICES, ["en-US"], undefined, "Google UK English Female")).voice?.name,
     "Google UK English Female",
   );
 });
 
-test("browser language order decides before a secondary language keeps the device default", () => {
-  assert.equal(speakWith(LINUX_CHROME_VOICES, ["en-US", "de-DE"]).voice?.name, "Google US English");
+test("browser language order decides before a secondary language keeps the device default", async () => {
+  assert.equal((await speakWith(LINUX_CHROME_VOICES, ["en-US", "de-DE"])).voice?.name, "Google US English");
 });
 
-test("an explicit regional tag picks its own voice over the browser language voice", () => {
+test("an explicit regional tag picks its own voice over the browser language voice", async () => {
   const voices = [
     voice("Google Deutsch", "de-DE", true),
     voice("Google 普通话（中国大陆）", "zh-CN"),
     voice("Google 粤語（香港）", "zh-HK"),
   ];
-  const u = speakWith(voices, ["zh-CN"], "zh-HK");
+  const u = await speakWith(voices, ["zh-CN"], "zh-HK");
   assert.equal(u.voice?.name, "Google 粤語（香港）");
   assert.equal(u.lang, "zh-HK");
 });

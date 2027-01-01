@@ -21,11 +21,12 @@ import { useExternalProvidersStore } from "../stores/external-providers-store";
 import { markdownToSpeechText } from "../utils/speech-text";
 import { NaturalVoiceUnavailable } from "../api/natural-voice-api";
 import { naturalReader, offerNaturalVoice } from "../utils/natural-voice";
-import { splitIntoSentences } from "../voice/speech-text";
 import { canProbeLinuxVoice, linuxVoiceAvailable, speakLinuxVoice } from "../voice/linux-system-voice";
 import { ensureSpeechModel, SpeechModelNotLoadedError } from "../voice/speech-model-loader";
-import { type SpeechVoiceOverride, routeSpeech, speechIsAutomatic } from "../voice/speech-routing";
-import { planTtsChunk } from "../voice/tts-chunk-plan";
+import { devicePiece } from "../voice/reading-device-voice";
+import { type MakePiece, ReadingSession, readAloudChunks } from "../voice/reading-session";
+import { releaseSoundUrl, soundPiece, soundUrl } from "../voice/reading-sound";
+import { type SpeechVoiceOverride, liveSpeech, routeSpeech, speechIsAutomatic } from "../voice/speech-routing";
 
 /** "default" resolves to the platform's default voice; undefined lets the browser pick. */
 export function findTtsVoice(
@@ -572,143 +573,18 @@ export async function generateCustomTtsAudio(
   const bytes = await response.arrayBuffer();
   const contentType =
     response.headers.get("content-type")?.split(";")[0]?.trim() || "audio/wav";
-  return URL.createObjectURL(new Blob([bytes], { type: contentType }));
+  return soundUrl(new Blob([bytes], { type: contentType }));
 }
 
-export function releaseTtsAudioUrl(url: string): void {
-  if (url.startsWith("blob:")) URL.revokeObjectURL(url);
-}
+export const releaseTtsAudioUrl = releaseSoundUrl;
 
 /** Its memory grows by about 40 MB with every second of speech made at once. */
 const NATURAL_CHUNK_CHARS = 160;
 
-/** Read-aloud chunks: one sentence first for a fast start, then sentences merged to a budget. */
-export function readAloudChunks(text: string, most?: number): string[] {
-  const pending = splitIntoSentences(text);
-  const chunks: string[] = [];
-  while (pending.length > 0) {
-    const take = Math.max(
-      1,
-      planTtsChunk({
-        pending,
-        first: chunks.length === 0,
-        final: true,
-        playing: false,
-        waitedMs: 0,
-        most,
-      }),
-    );
-    chunks.push(pending.splice(0, take).join(" "));
-  }
-  return chunks;
-}
+export { readAloudChunks };
 
-function speakWithBackendAudio(
-  generate: (text: string, signal?: AbortSignal) => Promise<string>,
-  text: string,
-  handleEnd: (
-    reason: "finished" | "error" | "cancelled",
-    error?: unknown,
-    unplayed?: string,
-  ) => void,
-  markRunning: () => void,
-  rateOverride?: number,
-  most?: number,
-): { cancel: () => void } {
-  const { ttsVolume } = useVoiceSettingsStore.getState();
-  const ttsRate = rateOverride ?? useVoiceSettingsStore.getState().ttsRate;
-  const controller = new AbortController();
-  const chunks = readAloudChunks(text, most);
-  let audio: HTMLAudioElement | null = null;
-  let audioUrl: string | null = null;
-  let next: Promise<string> | null = null;
-  let cancelled = false;
-
-  const cleanup = () => {
-    if (audio) {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio = null;
-    }
-    if (audioUrl) {
-      releaseTtsAudioUrl(audioUrl);
-      audioUrl = null;
-    }
-  };
-
-  const synth = (index: number): Promise<string> => {
-    const pending = generate(chunks[index] ?? "", controller.signal);
-    // Awaited later; a chunk dropped by cancel must not reject unhandled.
-    pending.catch(() => {});
-    return pending;
-  };
-
-  const play = (url: string) =>
-    new Promise<void>((resolve, reject) => {
-      audioUrl = url;
-      audio = new Audio(url);
-      audio.playbackRate = ttsRate;
-      audio.volume = ttsVolume;
-      // Some browsers reset playbackRate on load, so reapply it on loadedmetadata.
-      audio.addEventListener("loadedmetadata", () => {
-        if (audio) audio.playbackRate = ttsRate;
-      });
-      audio.addEventListener("ended", () => {
-        cleanup();
-        resolve();
-      });
-      audio.addEventListener("error", () => {
-        cleanup();
-        reject(new Error("Audio playback failed."));
-      });
-      audio.play().catch(reject);
-    });
-
-  void (async () => {
-    let i = 0;
-    try {
-      let pendingChunk = synth(0);
-      next = pendingChunk;
-      for (; i < chunks.length; i++) {
-        const url = await pendingChunk;
-        next = null;
-        if (cancelled) {
-          releaseTtsAudioUrl(url);
-          return;
-        }
-        if (i + 1 < chunks.length) {
-          pendingChunk = synth(i + 1);
-          next = pendingChunk;
-        }
-        if (i === 0) markRunning();
-        // A subscriber may cancel on the running notification.
-        if (cancelled) {
-          releaseTtsAudioUrl(url);
-          return;
-        }
-        await play(url);
-        if (cancelled) return;
-      }
-      handleEnd("finished");
-    } catch (error) {
-      if (cancelled || controller.signal.aborted) return;
-      cleanup();
-      controller.abort();
-      next?.then(releaseTtsAudioUrl, () => {});
-      handleEnd("error", error, chunks.slice(i).join(" "));
-    }
-  })();
-
-  return {
-    cancel: () => {
-      cancelled = true;
-      controller.abort();
-      next?.then(releaseTtsAudioUrl, () => {});
-      cleanup();
-      handleEnd("cancelled");
-    },
-  };
-}
+/** An utterance with a player. */
+export type ReadingUtterance = SpeechSynthesisAdapter.Utterance & { reading?: ReadingSession };
 
 export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
   static systemVoicesSupported(): boolean {
@@ -731,7 +607,7 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
     spokenText: string,
     lang?: string,
     options?: { systemFallback?: boolean },
-  ): SpeechSynthesisAdapter.Utterance {
+  ): ReadingUtterance {
     const routed = routeSpeech(spokenText);
     const voice = routed?.voice ?? null;
     // After routing: the reply picks the voice, the selection is what gets read.
@@ -739,6 +615,7 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
     const text = markdownToSpeechText(
       stripSearchImageTokens(selected ?? (routed ? routed.text : spokenText)),
     );
+    const live = selected === null ? liveSpeech() : null;
     const subscribers = new Set<() => void>();
 
     const handleEnd = (
@@ -761,13 +638,13 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
       for (const handler of subscribers) handler();
     };
 
-    let cancelImpl: () => void;
+    let reading: ReadingSession | null = null;
     const ttsEngine = voice?.engine ?? useVoiceSettingsStore.getState().ttsEngine;
     const automatic = speechIsAutomatic();
 
-    const res: SpeechSynthesisAdapter.Utterance = {
+    const res: ReadingUtterance = {
       status: { type: "starting" },
-      cancel: () => cancelImpl(),
+      cancel: () => reading?.cancel(),
       subscribe: (callback) => {
         if (res.status.type === "ended") {
           let cancelled = false;
@@ -784,104 +661,98 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
         };
       },
     };
-    if (!text.trim()) {
-      cancelImpl = () => {};
+    if (!live && !text.trim()) {
       handleEnd("finished");
       return res;
     }
-    const browserVoice = StudioSpeechSynthesisAdapter.systemVoicesSupported();
-    const speakWithSystemVoice = (spoken: string, native: boolean) => {
-      if (native) {
-        const { ttsRate, ttsPitch, ttsVolume: volume } = useVoiceSettingsStore.getState();
-        const rate = voice?.rate ?? ttsRate;
-        const pitch = voice?.pitch ?? ttsPitch;
-        res.status = { type: "running" };
-        cancelImpl = speakLinuxVoice({ text: spoken, lang, rate, pitch, volume }, handleEnd);
-        return;
-      }
-      const utterance = createConfiguredUtterance(spoken, lang, voice);
-      utterance.addEventListener("end", () => handleEnd("finished"));
-      utterance.addEventListener("error", (e) => handleEnd("error", e.error));
 
-      // Chrome silently drops speak() while a cancelled run's utterance is queued.
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
-      res.status = { type: "running" };
-
-      cancelImpl = () => {
-        window.speechSynthesis.cancel();
-        handleEnd("cancelled");
-      };
-    };
-    const trySystemVoice = (spoken: string, unavailable: () => void, fallback = false) => {
-      const play = (native: boolean) => {
-        if (fallback) {
-          toast.info("No Unsloth speech model is loaded, so this device's voice is reading.");
+    const systemVoice = (native: boolean): MakePiece => (spoken) =>
+      devicePiece(spoken, (rest, rate, { reached, ended, failed }) => {
+        if (native) {
+          const { ttsPitch, ttsVolume: volume } = useVoiceSettingsStore.getState();
+          const pitch = voice?.pitch ?? ttsPitch;
+          return speakLinuxVoice({ text: rest, lang, rate, pitch, volume }, (reason, error) => {
+            if (reason === "finished") ended();
+            else if (reason === "error") failed(error);
+          });
         }
-        speakWithSystemVoice(spoken, native);
-        for (const handler of subscribers) handler();
-      };
-      if (browserVoice) {
-        play(false);
-      } else if (canProbeLinuxVoice()) {
-        cancelImpl = () => handleEnd("cancelled");
-        void linuxVoiceAvailable().then((available) => {
-          if (res.status.type === "ended") return;
-          if (available) play(true);
-          else unavailable();
-        });
-      } else {
-        unavailable();
-      }
+        const utterance = createConfiguredUtterance(rest, lang, voice);
+        utterance.rate = rate;
+        utterance.addEventListener("boundary", (event) => reached(event.charIndex));
+        utterance.addEventListener("end", ended);
+        utterance.addEventListener("error", (event) => failed(event.error));
+        // Chrome silently drops speak() while a cancelled run's utterance is queued.
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+        return () => window.speechSynthesis.cancel();
+      });
+    /** The voice of this device, or null where it has none. */
+    const findSystemVoice = async (): Promise<MakePiece | null> => {
+      if (StudioSpeechSynthesisAdapter.systemVoicesSupported()) return systemVoice(false);
+      return canProbeLinuxVoice() && (await linuxVoiceAvailable()) ? systemVoice(true) : null;
     };
 
-    const speakWithModel = () => {
-      const natural = ttsEngine === "natural" ? naturalReader(text, lang, voice?.naturalVoice) : null;
-      const generate = (chunk: string, signal?: AbortSignal) =>
-        natural ? natural(chunk, signal)
-          : ttsEngine === "custom"
+    const words = () => (live ? [...live.read().sentences, live.asked].join(" ") : text);
+    const generate = (chunk: string, signal?: AbortSignal) =>
+      ttsEngine === "natural"
+        ? naturalReader(words(), lang, voice?.naturalVoice)(chunk, signal)
+        : ttsEngine === "custom"
           ? generateCustomTtsAudio(chunk, signal, voice?.providerVoice, voice)
           : generateStudioTtsAudio(chunk, signal, voice?.studioVoiceId, voice?.studioModel ? { path: voice.studioModel, variant: voice.studioModelVariant, automatic } : undefined, voice?.studioBuiltinVoice);
-      const onEnd = (
-        reason: "finished" | "error" | "cancelled",
-        error?: unknown,
-        unplayed?: string,
-      ) => {
-        if (
-          reason === "error" &&
-          options?.systemFallback &&
-          ttsEngine === "studio" &&
-          error instanceof Error &&
-          NO_SPEECH_MODEL.test(error.message) &&
-          res.status.type !== "ended"
-        ) {
-          trySystemVoice(unplayed ?? text, () => handleEnd(reason, error), true);
-          return;
-        }
-        if (reason === "error" && error instanceof NaturalVoiceUnavailable && res.status.type !== "ended") {
-          trySystemVoice(unplayed ?? text, () => handleEnd(reason, error));
-          void offerNaturalVoice();
-          return;
-        }
-        handleEnd(reason, error);
-      };
-      const session = speakWithBackendAudio(
-        generate,
-        text,
-        onEnd,
-        () => {
-          if (res.status.type === "ended") return;
-          res.status = { type: "running" };
-          for (const handler of subscribers) handler();
-        },
-        voice?.rate,
-        natural ? NATURAL_CHUNK_CHARS : undefined,
-      );
-      cancelImpl = session.cancel;
+    const modelVoice: MakePiece = async (chunk, signal) => {
+      const url = await generate(chunk, signal);
+      if (signal.aborted) releaseTtsAudioUrl(url);
+      return soundPiece(url);
     };
 
-    if (ttsEngine === "system") trySystemVoice(text, speakWithModel);
-    else speakWithModel();
+    let fellBack = false;
+    const instead = async (error: unknown): Promise<MakePiece | null> => {
+      if (fellBack) return null;
+      const missingModel =
+        options?.systemFallback === true &&
+        ttsEngine === "studio" &&
+        error instanceof Error &&
+        NO_SPEECH_MODEL.test(error.message);
+      const missingNatural = error instanceof NaturalVoiceUnavailable;
+      if (!missingModel && !missingNatural) return null;
+      fellBack = true;
+      const other = await findSystemVoice();
+      if (res.status.type === "ended") return null;
+      if (other && missingModel) {
+        toast.info("No Unsloth speech model is loaded, so this device's voice is reading.");
+      }
+      if (missingNatural) void offerNaturalVoice();
+      return other;
+    };
+
+    // Looked for only when the first words are due: a stop before that starts nothing.
+    let chosen: Promise<MakePiece> | MakePiece =
+      ttsEngine !== "system"
+        ? modelVoice
+        : StudioSpeechSynthesisAdapter.systemVoicesSupported()
+          ? systemVoice(false)
+          : findSystemVoice().then((found) => found ?? modelVoice);
+    const { ttsRate, ttsVolume } = useVoiceSettingsStore.getState();
+    reading = new ReadingSession({
+      text: live ?? text,
+      make: async (chunk, signal) => {
+        chosen = await chosen;
+        return chosen(chunk, signal);
+      },
+      most: ttsEngine === "natural" ? NATURAL_CHUNK_CHARS : undefined,
+      rate: voice?.rate ?? ttsRate,
+      volume: ttsVolume,
+      automatic,
+      instead,
+      onStart: () => {
+        if (res.status.type === "ended") return;
+        res.status = { type: "running" };
+        for (const handler of subscribers) handler();
+      },
+      onEnd: handleEnd,
+    });
+    res.reading = reading;
+    reading.begin();
     return res;
   }
 }

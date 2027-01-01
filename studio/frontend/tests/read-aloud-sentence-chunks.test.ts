@@ -12,6 +12,7 @@ import * as ttsChunkPlan from "../src/features/chat/voice/tts-chunk-plan.ts";
 import * as modelCatalog from "../src/features/settings/api/openai-model-catalog.ts";
 import * as formatError from "../src/lib/format-fastapi-error.ts";
 import * as paddedReply from "../src/lib/padded-reply.ts";
+import { READING_MODULES } from "./helpers/reading-modules.ts";
 import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 type Utterance = { status: { type: string }; cancel: () => void };
@@ -85,7 +86,8 @@ function load(failFrom = Infinity, engine = "studio", linuxVoice: object = { can
       "../voice/linux-system-voice": linuxVoice,
       "../api/natural-voice-api": { NaturalVoiceUnavailable },
       "../utils/natural-voice": natural,
-      "../voice/speech-routing": { routeSpeech: () => null, speechIsAutomatic: () => false },
+      ...READING_MODULES,
+      "../voice/speech-routing": { liveSpeech: () => null, routeSpeech: () => null, speechIsAutomatic: () => false },
       "../voice/read-aloud-selection": { takeReadSelection: () => null },
       "../voice/speech-model-loader": { ensureSpeechModel: async () => "", SpeechModelNotLoadedError: class extends Error {} },
       "../voice/tts-chunk-plan": ttsChunkPlan,
@@ -414,7 +416,7 @@ test("where the natural voice cannot read, the device's voice goes on and the do
       FakeAudio.live[0]?.end();
       await tick();
       const pieces = adapter.readAloudChunks(REPLY, 160);
-      assert.deepEqual(said, [pieces.slice(reads).join(" ")]);
+      assert.deepEqual(said, [pieces[reads]], "the same piece, by the other voice");
       assert.equal(natural.offered, 1);
       assert.equal(spoken.status.type, "running");
       assert.ok(natural.asked.every((piece) => piece.length <= 160));

@@ -11,6 +11,7 @@ import test from "node:test";
 import * as speechText from "../src/features/chat/voice/speech-text.ts";
 import * as ttsChunkPlan from "../src/features/chat/voice/tts-chunk-plan.ts";
 import * as paddedReply from "../src/lib/padded-reply.ts";
+import { READING_MODULES } from "./helpers/reading-modules.ts";
 import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 import * as modelCatalog from "../src/features/settings/api/openai-model-catalog.ts";
@@ -85,7 +86,8 @@ function load(
       "../voice/linux-system-voice": { canProbeLinuxVoice: () => false },
       "../api/natural-voice-api": { NaturalVoiceUnavailable: class extends Error {} },
       "../utils/natural-voice": {},
-      "../voice/speech-routing": { routeSpeech: () => null, speechIsAutomatic: () => false },
+      ...READING_MODULES,
+      "../voice/speech-routing": { liveSpeech: () => null, routeSpeech: () => null, speechIsAutomatic: () => false },
       "../voice/read-aloud-selection": { takeReadSelection: () => null },
       "../voice/speech-model-loader": { ensureSpeechModel: async () => builtin.loadedAs ?? "", SpeechModelNotLoadedError: class extends Error {} },
       "../voice/tts-chunk-plan": ttsChunkPlan,

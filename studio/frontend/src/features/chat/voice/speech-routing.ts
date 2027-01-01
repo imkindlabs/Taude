@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import type { LiveText } from "./reading-session";
+
 /** Per-message voice for read aloud; unset fields fall back to Settings → Voice. */
 export interface SpeechVoiceOverride {
   engine?: "natural" | "system" | "studio" | "custom";
@@ -46,15 +48,23 @@ export function routeSpeech(text: string): RoutedSpeech | null {
 }
 
 let automatic = false;
+let growing: LiveText | null = null;
 
-/** Auto read may not load a model; speak() is called synchronously, so the flag covers that call. */
-export function speakAutomatically(speak: () => void): void {
+/** Auto read may not load a model; speak() is called synchronously, so the flag covers that call.
+ *  `live` is the answer when it is still being written: speak() itself only gets what is there so far. */
+export function speakAutomatically(speak: () => void, live: LiveText | null = null): void {
   automatic = true;
+  growing = live;
   try {
     speak();
   } finally {
     automatic = false;
+    growing = null;
   }
+}
+
+export function liveSpeech(): LiveText | null {
+  return growing;
 }
 
 export function speechIsAutomatic(): boolean {

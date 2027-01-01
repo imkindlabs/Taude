@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { soundUrl } from "../voice/reading-sound";
 
 export interface NaturalVoice {
   id: string;
@@ -55,5 +56,5 @@ export async function naturalSpeech(
 ): Promise<string> {
   const response = await authFetch("/api/voice/speak", { ...post({ text, voice, language }), signal });
   if (!response.ok) throw await refusal(response);
-  return URL.createObjectURL(await response.blob());
+  return soundUrl(await response.blob());
 }
