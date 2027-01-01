@@ -66,6 +66,8 @@ data class Settings(
     val painter: String? = null,
     /** The outline of the next picture, one of [app.taude.phone.Shape]. */
     val shape: String = "SQUARE",
+    /** How copied text gets from one device to the other, see [Clips]. */
+    val clip: String = Clips.BY_HAND,
     /** The last news that was closed or followed. */
     val news: String? = null,
 )

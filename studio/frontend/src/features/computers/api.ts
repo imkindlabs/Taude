@@ -119,6 +119,8 @@ export const computerState = (id: string, wake = false) =>
   call<{ state: ComputerState; age?: Age | null }>(`${at(id)}/state${wake ? "?wake=true" : ""}`);
 export const renameComputer = (id: string, name: string) => call<Computer>(at(id), "PATCH", { name });
 export const removeComputer = (id: string) => call<null>(at(id), "DELETE");
+/** Copied text: *send* gives that computer what was copied here, *get* fetches what was copied there. */
+export const shareClipboard = (id: string, way: "send" | "get") => call<null>(`${at(id)}/clipboard`, "POST", { way });
 export const linkComputer = (link: string) => call<Computer>("/link", "POST", { link });
 export const linkByAddress = (address: string, code: string) => call<Computer>("/link", "POST", { address, code });
 

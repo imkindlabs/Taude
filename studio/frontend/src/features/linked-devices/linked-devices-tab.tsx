@@ -35,6 +35,7 @@ import { isTauri } from "@/lib/api-base";
 import { cn } from "@/lib/utils";
 import {
   type Level,
+  type LineChange,
   type LineStatus,
   type LinkCode,
   type LinkedDevice,
@@ -424,7 +425,7 @@ export function LinkedDevicesTab(): ReactElement {
       void refresh();
     }
   };
-  const change = (next: { on?: boolean; away?: boolean }) =>
+  const change = (next: LineChange) =>
     void run(async () => setLine(await switchLine(next)));
 
   const on = line?.on ?? false;
@@ -495,6 +496,16 @@ export function LinkedDevicesTab(): ReactElement {
           />
         </SettingsRow>
         {on && line?.away ? <StaysReachable /> : null}
+        {line && line.clipboard !== null ? (
+          <SettingsRow label={t("computers.clipboard.share")} description={t("computers.clipboard.shareDescription")}>
+            <Switch
+              checked={line.clipboard}
+              disabled={busy || !on}
+              onCheckedChange={(next) => change({ clipboard: next })}
+              aria-label={t("computers.clipboard.share")}
+            />
+          </SettingsRow>
+        ) : null}
         {error ? (
           <p role="alert" className="py-1.5 text-destructive text-xs">
             {error}

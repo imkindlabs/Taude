@@ -27,6 +27,8 @@ export interface LineStatus {
   /** With an error it is "starting": it is tried again by itself. "fetching" is the one download of its program. */
   tunnel: { state: "on" | "starting" | "off"; error: string | null; fetching?: boolean };
   computer: string;
+  /** Whether copied text is shared. null on a computer without a clipboard. */
+  clipboard: boolean | null;
   devices: LinkedDevice[];
 }
 
@@ -74,7 +76,8 @@ async function call<T>(path = "", method = "GET", body?: object): Promise<T> {
 }
 
 export const loadLine = () => call<LineStatus>();
-export const switchLine = (change: { on?: boolean; away?: boolean }) => call<LineStatus>("", "PUT", change);
+export type LineChange = { on?: boolean; away?: boolean; clipboard?: boolean };
+export const switchLine = (change: LineChange) => call<LineStatus>("", "PUT", change);
 export const newCode = (level: Level) => call<LinkCode>("/code", "POST", { level });
 export const newComputerCode = () => call<LinkCode>("/code", "POST", { level: "all" });
 export const codeState = (linkedBefore: number) => call<CodeState>(`/code?linkedBefore=${linkedBefore}`);

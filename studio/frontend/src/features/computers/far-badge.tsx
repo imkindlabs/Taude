@@ -4,9 +4,10 @@
 import { ComputerIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Suspense, lazy, useState } from "react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { farComputer } from "@/lib/far-computer";
 
+const ClipboardItems = lazy(() => import("./clipboard-items").then((module) => ({ default: module.ClipboardItems })));
 const RunsOnItems = lazy(() => import("./runs-on-menu").then((module) => ({ default: module.RunsOnItems })));
 
 /** Says on every page that the window works on another computer. Nothing at all while it does not. */
@@ -33,6 +34,8 @@ export function FarBadge() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="pill-menu-items w-72">
         <Suspense fallback={null}>
+          <ClipboardItems computer={farComputer} />
+          <DropdownMenuSeparator />
           <RunsOnItems />
         </Suspense>
       </DropdownMenuContent>

@@ -338,10 +338,21 @@ def _loaded_model() -> Optional[dict]:
     return turns.running_model()
 
 
-async def follow_home(device_id: str, beat: float = _ALIVE_EVERY_SECONDS) -> AsyncIterator[bytes]:
+def _clipboard_now() -> dict:
+    """Whether it is shared, and another mark after each copying where the system counts that."""
+    from core.linked_devices import clipboard, link
+
+    on = link.saved()["clipboard"]
+    return {"on": on, "mark": clipboard.mark() if on else None}
+
+
+async def follow_home(
+    device_id: str, beat: float = _ALIVE_EVERY_SECONDS, *, clipboard: bool = False
+) -> AsyncIterator[bytes]:
     """The list, then only what changes. A phone that listens here counts as someone watching the
     runs, so a question waits for its owner's answer instead of running out of time.
-    When nothing happens for ``beat`` seconds it says that it is still there."""
+    When nothing happens for ``beat`` seconds it says that it is still there.
+    With ``clipboard`` it also says when something new was copied here, but never what."""
     from storage import studio_db
 
     watch = RunWatch()
@@ -351,6 +362,7 @@ async def follow_home(device_id: str, beat: float = _ALIVE_EVERY_SECONDS) -> Asy
     # Nothing is loaded and nothing was said yet are two different things.
     not_said = object()
     model: Any = not_said
+    copied: Any = None
     spoke = time.monotonic()
     followed: set[str] = set()
     working: dict[str, str] = {}
@@ -382,6 +394,10 @@ async def follow_home(device_id: str, beat: float = _ALIVE_EVERY_SECONDS) -> Asy
                 model = running
                 spoke = time.monotonic()
                 yield line({"op": "model", "model": model})
+            if clipboard and (now_copied := await _off_loop(_clipboard_now)) != copied:
+                copied = now_copied
+                spoke = time.monotonic()
+                yield line({"op": "clipboard", **copied})
             if time.monotonic() - spoke >= beat:
                 spoke = time.monotonic()
                 yield line({"op": "alive"})

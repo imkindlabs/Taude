@@ -74,6 +74,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.taude.BuildConfig
 import app.taude.Hub
 import app.taude.data.Age
+import app.taude.data.Clips
 import app.taude.data.Machine
 import app.taude.data.Model
 import app.taude.data.Reach
@@ -191,6 +192,7 @@ fun ComputerPage(app: Hub) {
                 }, height = 40.dp, enabled = reach == Reach.HERE)
             }
         }
+        ClipGroup(app, source, computer.name, enabled = reach == Reach.HERE)
         val sites = sitesNow(app, on = reach == Reach.HERE, everyMs = 6_000).orEmpty()
         if (sites.isNotEmpty()) Group(title = "Websites") {
             val home = homeNow()
@@ -227,6 +229,30 @@ fun ComputerPage(app: Hub) {
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })
             Line("Remove link", icon = Icons.Link, color = look.warn, onClick = { askUnlink(app, source) })
         }
+    }
+}
+
+/** Copied text, to the computer and back. Nothing is shown for a machine without a clipboard. */
+@Composable
+private fun ClipGroup(app: Hub, source: Remote, name: String, enabled: Boolean) {
+    val clip by source.clip.collectAsStateWithLifecycle()
+    val settings by app.settings.collectAsStateWithLifecycle()
+    val there = clip ?: return
+    if (!there.on) return Group(title = "Clipboard", note = "To share copied text, turn on clipboard sharing on the computer in Settings > Linked devices.") {
+        Line("Clipboard sharing", icon = Icons.Copy, value = "Off")
+    }
+    Group(title = "Clipboard") {
+        Line("Send to $name", detail = "Copies this phone's clipboard to the computer", icon = Icons.ArrowUp, enabled = enabled, value = "", onClick = { app.act { app.clips.send(source); app.stage.say("Sent to $name") } })
+        Line("Get from $name", detail = "Copies the computer's clipboard to this phone", icon = Icons.ArrowDown, enabled = enabled, value = "", onClick = { app.act { app.clips.get(source); app.stage.say("Copied from $name") } })
+        // Not every system tells when something was copied.
+        if (there.mark != null) Several(
+            "Sync", listOf(Clips.BY_HAND to "Manual", Clips.ASK to "Ask", Clips.ALONE to "Automatic"), settings.clip,
+            when (settings.clip) {
+                Clips.ASK -> "Offers new text from the computer while Taude is open on this phone."
+                Clips.ALONE -> "Copies new text in both directions while Taude is open on this phone. If both have new text, you choose."
+                else -> "Text is only copied when you use the buttons above."
+            },
+        ) { way -> app.clips.begin(); app.set { it.copy(clip = way) } }
     }
 }
 

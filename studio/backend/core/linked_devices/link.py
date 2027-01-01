@@ -13,6 +13,7 @@ import sys
 import threading
 from typing import Any, Optional
 
+from core.linked_devices import clipboard
 from core.linked_devices.gate import PATH, DeviceGate, cut
 from core.linked_devices.note import Notes
 from core.linked_devices.tunnel import Keeper, NoTunnel
@@ -44,7 +45,7 @@ def saved() -> dict:
 
     value = get_app_setting(SETTING, None)
     value = value if isinstance(value, dict) else {}
-    return {"on": value.get("on") is True, "away": value.get("away") is True}
+    return {name: value.get(name) is True for name in ("on", "away", "clipboard")}
 
 
 def _save(**changes: bool) -> dict:
@@ -275,13 +276,17 @@ def stop_tunnel() -> None:
 # --- Both ----------------------------------------------------------------------------------------
 
 
-def turn(app: Any, *, on: Optional[bool] = None, away: Optional[bool] = None) -> dict:
+def turn(app: Any, *, on: Optional[bool] = None, away: Optional[bool] = None, clipboard: Optional[bool] = None) -> dict:
     changes = {}
+    if clipboard is not None:
+        changes["clipboard"] = clipboard
     if on is not None:
         changes["on"] = on
     if away is not None:
         changes["away"] = away
     want = _save(**changes)
+    if on is None and away is None:
+        return status()
     if want["on"]:
         start(app)
         if want["away"]:
@@ -351,4 +356,5 @@ def status() -> dict:
                 "fetching": bool(far and far.fetching),
             },
             "computer": computer_name(),
+            "clipboard": want["clipboard"] if clipboard.available() else None,
         }

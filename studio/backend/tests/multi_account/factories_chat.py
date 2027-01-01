@@ -225,6 +225,7 @@ def _computer_routes() -> dict:
         # One it doesn't know is gone, and it says so.
         "routes.computers:GET:/{computer_id}/state": one(200),
         "routes.computers:PATCH:/{computer_id}": one(404, {"name": "matrix"}),
+        "routes.computers:POST:/{computer_id}/clipboard": one(404, {"way": "send"}),
         # Removing one that is not there is already done.
         "routes.computers:DELETE:/{computer_id}": one(204),
         **{

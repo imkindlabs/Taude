@@ -23,7 +23,7 @@ LEVELS = (WATCH, CHAT, FULL)
 # except change who else may come in, or the passwords and keys that guard this computer.
 ALL = "all"
 _NEVER = ("/api/auth", "/api/linked-devices", "/api/linked", "/api/computers")
-_COMPUTER = ("/api/linked/hello", "/api/linked/me")
+_COMPUTER = ("/api/linked/hello", "/api/linked/me", "/api/linked/clipboard")
 
 _ID = r"[A-Za-z0-9_.:~%-]+"
 _CHATS = "/api/chat"
@@ -55,6 +55,9 @@ _RULES: tuple[tuple[str, str, str], ...] = (
     (CHAT, "DELETE", rf"/api/linked/threads/{_ID}"),
     (FULL, "POST", r"/api/linked/(load|unload|words)"),
     (FULL, "POST", rf"/api/linked/image-models/({_ID}/start|stop)"),
+    # Only while the owner shares it, and never what a password manager put there.
+    (FULL, "GET", r"/api/linked/clipboard"),
+    (FULL, "PUT", r"/api/linked/clipboard"),
     # A website that is being built here can do whatever its maker lets it, so it takes the highest level.
     (FULL, "GET", r"/api/linked/websites"),
     (FULL, "POST", rf"/api/linked/websites/(\d{{1,5}}/)?visits/{_ID}"),

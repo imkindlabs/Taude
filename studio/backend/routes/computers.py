@@ -7,6 +7,7 @@ computer show another one: every address below ``/far/<computer>`` is answered o
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from typing import Annotated, Any, AsyncIterator, Literal, Optional
 from urllib.parse import parse_qs, urlsplit
@@ -18,6 +19,7 @@ from starlette.requests import ClientDisconnect
 
 from core.computers import line
 from core.computers.near import NearError, near
+from core.linked_devices import clipboard
 from core.linked_devices import link as own
 from loggers import get_logger
 from routes.linked_devices import _owner_at_the_computer
@@ -305,6 +307,63 @@ def keep(told: dict, places: list[str], ssh: Optional[dict] = None) -> dict:
         device_id = str(told["id"]), key = key, name = str(told.get("computer") or "Computer")[:60],
         platform = str(told.get("platform") or "")[:40], addresses = list(dict.fromkeys(known))[:12], ssh = ssh,
     )
+
+
+class ClipboardRequest(_Body):
+    way: Literal["send", "get"]
+
+
+@router.post("/{computer_id}/clipboard", status_code = 204)
+async def share_clipboard(computer_id: Id, body: ClipboardRequest, _owner: str = Depends(_owner_at_the_computer)) -> Response:
+    """Hands the text that was copied here to that computer, or fetches what was copied there."""
+    computer = await line.get(computer_id)
+    if computer is None:
+        raise HTTPException(status_code = 404, detail = "gone")
+    try:
+        if body.way == "send":
+            clip = await asyncio.to_thread(clipboard.read)
+            _usable(clip.text, clip.private)
+            sent = json.dumps({"text": clip.text}).encode()
+
+            async def text() -> AsyncIterator[bytes]:
+                yield sent
+
+            await _said(await computer.call(
+                "PUT", _CLIPBOARD, headers = {"content-type": "application/json"}, body = text(), timeout = _CLIPBOARD_SECONDS
+            ))
+        else:
+            told = await _said(await computer.call("GET", _CLIPBOARD, timeout = _CLIPBOARD_SECONDS))
+            _usable(told.get("text"), told.get("private") is True)
+            await asyncio.to_thread(clipboard.write, told["text"])
+    except clipboard.Busy:
+        raise HTTPException(status_code = 503, detail = "clipboard_busy") from None
+    except (line.Unreachable, line.NotLinked, line.CutOff):
+        raise HTTPException(status_code = 503, detail = "unreachable") from None
+    return Response(status_code = 204)
+
+
+_CLIPBOARD = "/api/linked/clipboard"
+_CLIPBOARD_SECONDS = 15
+
+
+def _usable(text: Any, private: bool) -> None:
+    if private:
+        raise HTTPException(status_code = 409, detail = "clipboard_private")
+    if not isinstance(text, str) or not text:
+        raise HTTPException(status_code = 409, detail = "clipboard_empty")
+    if len(text) > clipboard.MOST_LETTERS:
+        raise HTTPException(status_code = 413, detail = "clipboard_long")
+
+
+async def _said(answer: line.Answer) -> dict:
+    told = await answer.json()
+    if answer.status == 200:
+        return told
+    code = (told.get("detail") or {}).get("code") if isinstance(told.get("detail"), dict) else None
+    # A Taude from before this has no such address.
+    raise HTTPException(status_code = 409, detail = {
+        "clipboard_off": "clipboard_off", "clipboard_busy": "clipboard_busy", "too_long": "clipboard_long",
+    }.get(code, "clipboard_old" if answer.status == 404 else "failed"))
 
 
 class NameRequest(_Body):

@@ -386,6 +386,7 @@ export const SETTINGS_SEARCH_INDEX: Record<SettingsTab, TranslationKey[]> = {
   "linked-devices": [
     "computers.devices.letConnect",
     "computers.devices.away",
+    "computers.clipboard.share",
     "computers.devices.add",
     "computers.devices.yours",
     "computers.list.title",

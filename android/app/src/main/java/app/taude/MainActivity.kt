@@ -88,6 +88,11 @@ class MainActivity : FragmentActivity() {
         hub.guard.errand = false
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        hub.focused.value = hasFocus
+    }
+
     override fun onStop() {
         super.onStop()
         if (isChangingConfigurations) return

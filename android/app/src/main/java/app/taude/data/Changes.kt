@@ -63,7 +63,14 @@ private data class Op(
     val queue: List<Waiting> = emptyList(),
     val model: Running? = null,
     val doing: Doing? = null,
+    // The clipboard.
+    val on: Boolean = false,
+    val mark: Long? = null,
 )
+
+/** What a line says about the computer's clipboard, or null when it is about something else. */
+fun clipIn(line: String): FarClip? =
+    if ("\"clipboard\"" !in line) null else Line.json.decodeFromString<Op>(line).let { op -> if (op.op == "clipboard") FarClip(op.on, op.mark) else null }
 
 /** The line and this phone no longer agree on what is shown. The chat is asked for whole again. */
 class OutOfStep : IllegalStateException("The change does not fit what is shown")

@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from auth.authentication import authenticated_via_api_key, get_current_subject
 from core import project_pull
-from core.linked_devices import access, efforts, gate, images, link, machine, overview, pairing, private, queue, rewind, servers, short, turns, view
+from core.linked_devices import access, clipboard, efforts, gate, images, link, machine, overview, pairing, private, queue, rewind, servers, short, turns, view
 from core.linked_devices.visits import NoSite, visits
 from core.linked_devices.gate import DEVICE_STATE
 from loggers import get_logger
@@ -56,6 +56,7 @@ owner_router = APIRouter()
 class SwitchRequest(_Body):
     on: Optional[StrictBool] = None
     away: Optional[StrictBool] = None
+    clipboard: Optional[StrictBool] = None
 
 
 class CodeRequest(_Body):
@@ -82,8 +83,11 @@ def linked_devices(request: Request, _owner: str = Depends(_owner_at_the_compute
 def switch(
     body: SwitchRequest, request: Request, owner: str = Depends(_owner_at_the_computer)
 ) -> dict:
-    state = link.turn(request.app, on = body.on, away = body.away)
-    logger.info("linked_devices.switched subject=%s on=%s away=%s", owner, state["on"], state["away"])
+    state = link.turn(request.app, on = body.on, away = body.away, clipboard = body.clipboard)
+    logger.info(
+        "linked_devices.switched subject=%s on=%s away=%s clipboard=%s",
+        owner, state["on"], state["away"], state["clipboard"],
+    )
     return {**state, "devices": [_shown(d) for d in devices.list_all()]}
 
 
@@ -243,7 +247,50 @@ _BEAT = Query(15, ge = 3, le = 30)
 
 @device_router.get("/live")
 async def live(beat: int = _BEAT, device: dict = Depends(_this_device)) -> StreamingResponse:
-    return StreamingResponse(overview.follow_home(device["id"], beat), media_type = _NDJSON)
+    shares = access.may(device["level"], "GET", "/api/linked/clipboard") and clipboard.available()
+    return StreamingResponse(overview.follow_home(device["id"], beat, clipboard = shares), media_type = _NDJSON)
+
+
+def _shared() -> None:
+    if not link.saved()["clipboard"]:
+        raise HTTPException(
+            status_code = 403,
+            detail = {"code": "clipboard_off", "message": "Clipboard sharing is off on this computer."},
+        )
+
+
+def _clipboard_busy() -> HTTPException:
+    return HTTPException(
+        status_code = 503,
+        detail = {"code": "clipboard_busy", "message": "The clipboard is in use by another app. Try again."},
+    )
+
+
+@device_router.get("/clipboard")
+def read_clipboard(_device: dict = Depends(_this_device)) -> dict:
+    _shared()
+    try:
+        mark, clip = clipboard.mark(), clipboard.read()
+    except clipboard.Busy:
+        raise _clipboard_busy() from None
+    if clip.text is not None and len(clip.text) > clipboard.MOST_LETTERS:
+        raise HTTPException(status_code = 413, detail = {"code": "too_long", "message": "The copied text is too long."})
+    return {"text": clip.text, "private": clip.private, "mark": mark}
+
+
+class ClipboardText(_Body):
+    text: Annotated[str, Field(min_length = 1, max_length = clipboard.MOST_LETTERS)]
+
+
+@device_router.put("/clipboard")
+def write_clipboard(body: ClipboardText, _device: dict = Depends(_this_device)) -> dict:
+    """Says which change this was, so that the device does not fetch its own text."""
+    _shared()
+    try:
+        clipboard.write(body.text)
+    except clipboard.Busy:
+        raise _clipboard_busy() from None
+    return {"mark": clipboard.mark()}
 
 
 @device_router.get("/models")

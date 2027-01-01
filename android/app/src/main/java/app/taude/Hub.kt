@@ -13,6 +13,7 @@ import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.runtime.snapshotFlow
 import app.taude.cloud.Berth
 import app.taude.cloud.Cloud
 import app.taude.cloud.Join
@@ -41,6 +42,8 @@ import app.taude.data.Source
 import app.taude.data.Started
 import app.taude.data.Tabs
 import app.taude.data.Turn
+import app.taude.data.Clips
+import app.taude.data.PhoneBoard
 import app.taude.data.body
 import app.taude.data.isConnection
 import app.taude.data.onComputer
@@ -91,6 +94,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -231,6 +235,19 @@ class Hub(val app: Application) {
 
     val notes by lazy { Notes(this) }
 
+    private val board = PhoneBoard(app)
+
+    /** Copied text, from one device to the other. */
+    val clips: Clips = Clips(board, files, { settings.value.clip }) { source ->
+        stage.say("New text was copied on ${source.computer.value.name}", "Copy here") { act { clips.get(source) } }
+    }
+
+    /** Counts up when something was copied on this phone. */
+    private val copied = MutableStateFlow(0)
+
+    /** The app has the screen and nothing of Android's lies over it: only then it sees the clipboard. */
+    val focused = MutableStateFlow(false)
+
     /** Something in the background wants to keep hearing from the computer. */
     val listening = MutableStateFlow(false)
 
@@ -244,6 +261,13 @@ class Hub(val app: Application) {
             home.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }
         scope.launch { combine(walked, inFront) { _, _ -> unread.value.firstOrNull(::reading) }.collect { open -> if (open != null) unread.update { it - open } } }
+        board.listen { copied.update { it + 1 } }
+        scope.launch {
+            val open = combine(focused, snapshotFlow { guard.locked }) { focused, locked -> focused && !locked }
+            val there = remote.flatMapLatest { source -> source?.clip?.map { source to it } ?: flowOf(null to null) }
+            combine(there, open, copied, settings.map { it.clip }.distinctUntilChanged()) { (source, clip), open, count, _ -> Triple(source?.takeIf { open && clip?.on == true }, clip?.mark, count) }
+                .distinctUntilChanged().conflate().collect { (source, mark) -> if (source != null && mark != null) clips.look(source, mark) }
+        }
         scope.launch { unread.drop(1).debounce(400).collect { write("unread", it) } }
         scope.launch { savedSettings.drop(1).debounce(250).collect { write("settings", it) } }
         scope.launch { guard.lock.collect { lock -> set { it.copy(lock = lock != null) } } }

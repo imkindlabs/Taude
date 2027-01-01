@@ -16,12 +16,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useT } from "@/i18n";
 import { farComputer, workOn } from "@/lib/far-computer";
 import { toast } from "@/lib/toast";
 import { type Computer, renameComputer } from "./api";
+import { ClipboardItems } from "./clipboard-items";
 import { dropComputer, lookAtComputers, refreshComputers, useComputersStore } from "./store";
 
 function Row({ computer, onRemove }: { computer: Computer; onRemove: () => void }) {
@@ -81,6 +83,16 @@ function Row({ computer, onRemove }: { computer: Computer; onRemove: () => void 
           {t("computers.age.update")}
         </Button>
       ) : null}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild={true}>
+          <Button type="button" size="sm" variant="outline">
+            {t("computers.clipboard.menu")}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="pill-menu-items">
+          <ClipboardItems computer={computer} />
+        </DropdownMenuContent>
+      </DropdownMenu>
       {farComputer?.id === computer.id ? null : (
         <Button type="button" size="sm" variant="outline" onClick={() => workOn(computer)}>
           {t("computers.list.open")}

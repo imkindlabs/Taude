@@ -91,6 +91,11 @@ class Remote(
     private val shownModels = MutableStateFlow(files.get<Models>("models-$id") ?: Models())
     override val models = shownModels.asStateFlow()
 
+    private val shownClip = MutableStateFlow<FarClip?>(null)
+
+    /** Its clipboard. Null while it is not known, when it has none, and when this phone may not use it. */
+    val clip = shownClip.asStateFlow()
+
     /** How the computer did when it was last asked. It keeps the place on the page until new values come. */
     var lastMachine: Machine? = files.get<Machine>("machine-$id")
         private set
@@ -119,8 +124,10 @@ class Remote(
 
     private suspend fun followHome(heard: () -> Unit) {
         var kept = System.currentTimeMillis()
+        shownClip.value = null
         line.follow("/api/linked/live", beat()).collect { text ->
             heard()
+            clipIn(text)?.let { shownClip.value = it; return@collect }
             val before = shownHome.value.model
             val now = shownHome.updateAndGet { it.take(text) }.model
             if (now != before) {
@@ -356,6 +363,12 @@ class Remote(
 
     override suspend fun keep(thread: String): Forked = ask("POST", "/api/linked/threads/${thread.inPath()}/keep")
 
+    suspend fun readClip(): FarText = ask<FarText>("GET", "/api/linked/clipboard").also { now -> shownClip.update { it?.copy(mark = now.mark) } }
+
+    /** Returns the mark it has there now. */
+    suspend fun writeClip(text: String): Long? =
+        ask<FarText>("PUT", "/api/linked/clipboard", body { put("text", text) }).mark.also { now -> shownClip.update { it?.copy(mark = now) } }
+
     suspend fun load(model: String): Me = ask<Me>("POST", "/api/linked/load", body { put("model", model) }).also { shownMe.value = it }
     suspend fun unload(): Me = ask<Me>("POST", "/api/linked/unload").also { shownMe.value = it }
 
@@ -387,6 +400,7 @@ class Remote(
         files.delete("home-$id")
         files.delete("models-$id")
         files.delete("machine-$id")
+        files.delete("clip-$id")
         files.deleteAll("talk-$id-")
     }
 
