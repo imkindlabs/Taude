@@ -347,8 +347,10 @@ test("Vary is disabled with a reason when the load cannot apply the selected rec
   assert.match(varyBlockedReason({ ...BUILD, prompt_weighting: false }, true, { ...SDXL, prompt_weighting: false }, BUILD) ?? "", /weighting off/);
   const src = readSrc("features/images/images-page.tsx");
   assert.match(src, /const varyBlocked = canVary && selected \? varyBlockedReason\(selected, loraCapable, sdCaps, status \?\? \{\}\) : null;/);
-  assert.match(src, /disabled=\{busy !== null \|\| varyBlocked !== null\}/);
-  assert.match(src, /\{varyBlocked \?\? \(/);
+  // The open image's Variations row: off with the reason, also while something runs.
+  assert.match(src, /blocked: canVary\s*\? busy !== null\s*\? t\("library\.imagePage\.busy"\)\s*: varyBlocked\s*: t\("library\.imagePage\.notWithModel"\)/);
+  const details = readSrc("features/images/image-details.tsx");
+  assert.match(details, /disabled=\{variations\.blocked !== null\}\s*title=\{variations\.blocked \?\? variations\.hint\}/);
 });
 
 test("Vary is disabled unless the selected image came off the exact loaded build", async () => {

@@ -1146,7 +1146,7 @@ export function useAudioModelSlot({
 
   const handleEject = useCallback(() => {
     if (busy !== null) {
-      toast.info("Stop the active audio task before ejecting its model.");
+      toast.info("Stop the active audio task before unloading its model.");
       return;
     }
 

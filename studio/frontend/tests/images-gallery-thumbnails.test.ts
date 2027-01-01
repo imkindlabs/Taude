@@ -96,7 +96,8 @@ test("an image picked during a run takes the stage from the live preview until t
   assert.ok(page.includes("pickImage(routedItem);"));
   assert.ok(page.includes("() => galleryCache.selectedId,"));
   const liveTile = between(page, 'data-testid="images-live-tile"', "</button>");
-  assert.ok(liveTile.includes("onClick={() => setPickedDuringRun(false)}"));
+  // Beside an open image it leads back to the wall, where the running tile stands first.
+  assert.match(liveTile, /onClick=\{\(\) => \{\s*setPickedDuringRun\(false\);\s*setOpened\(false\);\s*\}\}/);
   assert.ok(page.includes("localRun.current = true;\n    setPickedDuringRun(false);"));
   assert.match(
     page,

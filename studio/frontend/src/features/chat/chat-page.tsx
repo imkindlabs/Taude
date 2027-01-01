@@ -2741,7 +2741,7 @@ function ProjectLanding({
               </Suspense>
             ) : (
               <div className="mt-3 flex flex-col">
-                {items.length === 0 ? inCode ? <FolderStarters /> : (
+                {items.length === 0 ? inCode ? <FolderStarters key={projectId} projectId={projectId} /> : (
                   <p className="px-3 py-6 text-muted-foreground text-sm">{t("shell.navigation.noChats")}</p>
                 ) : null}
                 {listed.rows.map((item) => {

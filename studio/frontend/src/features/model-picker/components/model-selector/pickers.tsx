@@ -1761,7 +1761,7 @@ function ejectMenuItemsFor(
     ? [
         {
           key: "eject",
-          label: "Eject",
+          label: "Unload",
           icon: (
             <HugeiconsIcon
               icon={RemoveCircleIcon}
@@ -7366,7 +7366,7 @@ export function HubModelPicker({
                   ? [
                       {
                         key: "eject",
-                        label: "Eject",
+                        label: "Unload",
                         icon: (
                           <HugeiconsIcon
                             icon={RemoveCircleIcon}
@@ -8021,10 +8021,10 @@ export function HubModelPicker({
       data-glass-float=""
       onClick={() => (ejectsAll ? onEjectAll?.() : onEject())}
       className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-md bg-popover px-3 py-2 text-ui-13 font-medium text-destructive shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--popover))] dark:bg-sidebar-accent dark:shadow-none dark:hover:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--sidebar-accent))]"
-      title={ejectsAll ? "Eject all models" : "Eject model"}
+      title={ejectsAll ? "Unload all models" : "Unload model"}
     >
       <HugeiconsIcon icon={RemoveCircleIcon} className="size-3.5" />
-      {ejectsAll ? "Eject all" : "Eject model"}
+      {ejectsAll ? "Unload all" : "Unload model"}
     </button>
   ) : null;
 

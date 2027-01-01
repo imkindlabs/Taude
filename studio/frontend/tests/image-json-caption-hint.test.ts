@@ -99,7 +99,7 @@ test("the images page shows the note under the prompt for a loaded local model o
   const page = readSrc("features/images/images-page.tsx");
   assert.match(page, /const jsonNote = external \|\| !status\?\.loaded \? null : jsonCaptionNote\(status\.family, prompt\);/);
   assert.match(page, /jsonNote === "unfilled"\s*\? JSON_CAPTION_UNFILLED_HINT/);
-  assert.match(page, /\{jsonNote && \([\s\S]{0,1600}href=\{JSON_CAPTION_GUIDE_URL\}[\s\S]{0,900}setPrompt\(\(p\) => jsonCaptionTemplate\(p\)\)[\s\S]{0,200}Use JSON template/);
+  assert.match(page, /const jsonNoteBox = jsonNote && \([\s\S]{0,1600}href=\{JSON_CAPTION_GUIDE_URL\}[\s\S]{0,900}setPrompt\(\(p\) => jsonCaptionTemplate\(p\)\)[\s\S]{0,200}Use JSON template/);
   // Non-blocking: nothing in the generate gate reads it.
   assert.doesNotMatch(page, /disabled=\{[^}]*jsonNote/);
 });

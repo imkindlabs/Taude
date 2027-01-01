@@ -239,7 +239,7 @@ test("a loaded row ejects from its menu and the collapsed view, never its dot", 
     picker,
     /aria-label=\{t\("composerModelPicker\.eject\.named", \{ name: chosenName \}\)\}/,
   );
-  assert.equal(enText("composerModelPicker.eject.named", { name: "X" }), "Eject X");
+  assert.equal(enText("composerModelPicker.eject.named", { name: "X" }), "Unload X");
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(page, /eject: handleEject,/);
 });

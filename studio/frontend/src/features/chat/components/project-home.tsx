@@ -4,8 +4,11 @@
 import "@/i18n/en/surfaces";
 import {
   BookOpen01Icon,
+  BrowserIcon,
   CheckListIcon,
   FolderLibraryIcon,
+  GameController01Icon,
+  Image01Icon,
   NoteEditIcon,
   PlusMinusSquare01Icon,
   Search01Icon,
@@ -16,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useBrowserStore } from "@/features/browser";
 import { listProjectDocuments, subscribeProjectSourcesUpdated } from "@/features/rag/api/rag-api";
 import { useLocale, useT } from "@/i18n";
+import { listProjectFiles } from "../api/chat-api";
 import { useChatArtifactsStore } from "../artifacts/store";
 import { timeAgo } from "../lib/time-ago";
 import type { RowStatus } from "../lib/sidebar-list";
@@ -105,12 +109,31 @@ const STARTERS = [
   [CheckListIcon, "starterTests"],
 ] as const;
 
+/** An empty folder has nothing to explain or fix, only something to begin. */
+const FIRST_STEPS = [
+  [BrowserIcon, "starterSite"],
+  [GameController01Icon, "starterGame"],
+  [Image01Icon, "starterPhotos"],
+] as const;
+
 /** For a folder nobody has worked in yet. A press only writes the words into the message box. */
-export function FolderStarters() {
+export function FolderStarters({ projectId }: { projectId: string }) {
   const t = useT();
+  const [empty, setEmpty] = useState<boolean | null>(null);
+  useEffect(() => {
+    const stop = new AbortController();
+    listProjectFiles(projectId, "", false, stop.signal).then(
+      (listing) => setEmpty(listing.entries.length === 0),
+      () => {
+        if (!stop.signal.aborted) setEmpty(false);
+      },
+    );
+    return () => stop.abort();
+  }, [projectId]);
+  if (empty === null) return null;
   return (
     <ul className="mt-6 flex flex-col">
-      {STARTERS.map(([icon, key]) => (
+      {(empty ? FIRST_STEPS : STARTERS).map(([icon, key]) => (
         <li key={key}>
           <button
             type="button"

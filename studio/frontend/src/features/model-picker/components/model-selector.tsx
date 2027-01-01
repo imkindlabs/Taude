@@ -193,11 +193,11 @@ function ModelSelectorTrigger({
       >
         {isLoaded &&
           (onEject ? (
-            // Mouse-only eject shortcut; keyboard and SR users use the "Eject model" button.
+            // Mouse-only eject shortcut; keyboard and SR users use the "Unload model" button.
             // A span keeps it out of the button's content model; pointer-events-none on touch.
             <span
               aria-hidden={true}
-              title="Eject model"
+              title="Unload model"
               data-eject-hit={true}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {

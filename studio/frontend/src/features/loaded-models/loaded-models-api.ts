@@ -322,7 +322,7 @@ async function ejectMediaRow(
   const before = await bounded(readStatus);
   if (!before.loaded) return { status: "alreadyFree" };
   if (!entry.residentLoadId || !before.resident_load_id) {
-    throw new Error("Missing resident load ID. Nothing was ejected. Try the model’s own page.");
+    throw new Error("Missing resident load ID. Nothing was unloaded. Try the model’s own page.");
   }
   if (
     entry.residentLoadId !== before.resident_load_id ||
@@ -369,7 +369,7 @@ export async function ejectLoadedModel(
       const before = await bounded(readEmbeddingStatus);
       if (!before) {
         throw new Error(
-          "Could not read the embedding model status, so nothing was ejected.",
+          "Could not read the embedding model status, so nothing was unloaded.",
         );
       }
       if (!(before.backend_loaded ?? before.loaded))
@@ -393,7 +393,7 @@ export async function ejectLoadedModel(
       const before = await bounded(readSttStatus);
       if (!before) {
         throw new Error(
-          "Could not read dictation status, so nothing was ejected.",
+          "Could not read dictation status, so nothing was unloaded.",
         );
       }
       const resident = sttEngineStatus(before, engine);
