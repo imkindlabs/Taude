@@ -2087,7 +2087,7 @@ export const en = {
       batchPartialOne: "1 file stopped partway; chats before that point were imported ({names}).",
       exportSection: "Export",
       exportChoose: "Choose what to export",
-      exportChooseDescription: "Pick projects, archived chats, a time range and a format.",
+      exportChooseDescription: "Select projects, archived chats, a time range and a format.",
       exportTitle: "Select items to export",
       exportDescription: "Choose what to include. Nothing in Unsloth changes.",
       exportProjectsDetail: "Projects and chats outside projects",
@@ -3392,7 +3392,7 @@ export const en = {
       stats: {
         title: "Your stats",
         subtitle:
-          "Everything below is counted from your own history. Nothing is collected or sent to Unsloth.",
+          "Based on your local history. Nothing is collected or sent to Unsloth.",
         retry: "Try again",
         exportCsv: "Export CSV",
         exportError: "Couldn't export your token usage",
@@ -3714,7 +3714,7 @@ export const en = {
       sidebarMenu: {
         title: "Profile menu",
         description:
-          "Pick and reorder the shortcuts under your name.",
+          "Select and reorder the shortcuts in your account menu.",
         darkModeToggle: "Dark mode toggle",
         dragToReorder: "Drag to reorder",
       },
@@ -4383,13 +4383,13 @@ export const en = {
         label: "Chat view",
         menu: "View",
         normal: "Normal",
-        normalHint: "Reasoning expands while active; tool calls stay collapsed.",
+        normalHint: "Thinking expands while active; tool calls stay collapsed.",
         focus: "Focus",
         focusHint: "Responses only; all steps collapse into one line.",
         thinking: "Thinking",
-        thinkingHint: "Reasoning stays expanded; tool calls stay collapsed.",
+        thinkingHint: "Thinking stays expanded; tool calls stay collapsed.",
         everything: "Everything",
-        everythingHint: "Reasoning and all tool calls stay expanded.",
+        everythingHint: "Thinking and all tool calls stay expanded.",
         own: "Custom",
         ownHint: "Uses the settings below.",
       },
