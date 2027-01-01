@@ -91,6 +91,8 @@
 	[data-slot="number-input"] input { border-radius: var(--line-pill); }
 	/* A word that begins a pill needs more room than in a box. Where a sign stands first, the room is there. */
 	input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [type="color"], [type="file"]) { padding-inline-start: calc(14px * var(--ui-space-scale, 1)); }
+	/* The frame around a field, when the frame lights up for it. */
+	div.rounded-md[class*="focus-within:"],
 	[data-slot="input-group"] { border-radius: var(--line-pill); }
 	[data-slot="textarea"] { border-radius: var(--radius-xl); }
 	.unsloth-composer-surface { border-radius: calc(22px * var(--ui-space-scale, 1)); }
@@ -103,8 +105,15 @@
 		border-radius: 13px;
 	}
 
-	/* A setting whose whole row is the slider: the filled part ends straight, inside the pill. */
-	.box-slider { border-radius: var(--line-pill); overflow: hidden; }
+	/* A setting whose whole row is the slider: the filled part ends round too, and so does the line that lights up at its end. */
+	.box-slider { border-radius: var(--line-pill); }
+	.box-slider-fill { border-start-end-radius: var(--line-pill); border-end-end-radius: var(--line-pill); }
+	.box-slider-fill::after {
+		width: 100%;
+		border-inline-end: 2px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+		border-radius: inherit;
+		background: none;
+	}
 
 	.effort-bar,
 	.effort-bar-knob,
