@@ -43,7 +43,8 @@ export function PlusCommandRows({
               <span dir="ltr" className="plus-item-label w-[calc(66px*var(--ui-space-scale,1))] shrink-0">
                 /{command}
               </span>
-              <span className="truncate text-xs text-muted-foreground">{t(label)}</span>
+              {/* One of them is a sentence elsewhere, with its full stop. */}
+              <span className="truncate text-xs text-muted-foreground">{t(label).replace(/[.。।]$/u, "")}</span>
             </span>
           </DropdownMenuItem>
         );
