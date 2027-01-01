@@ -603,6 +603,14 @@ export const useBrowserStore = create<BrowserState>((set, get) => {
       };
     });
   };
+  /** What a person opens from the chat takes the place of an empty tab they never used. */
+  const openOverBlank = (tab: BrowserTab) => {
+    const blank = chatTabs(get()).find(
+      (other) => other.id === get().activeTabId && isBlankTab(other) && !isWebStart(other.history[0]),
+    );
+    openTab(tab);
+    if (blank) get().closeTab(blank.id);
+  };
   const focusExisting = (openKey: string): boolean => {
     const existing = chatTabs(get()).find((tab) => tab.openKey === openKey);
     if (!existing) return false;
@@ -834,7 +842,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => {
         return;
       }
       if (options?.newTab === undefined && focusExisting(openKey)) return;
-      openTab(createTab(webEntry(target, undefined, undefined, options?.from), openKey), options?.background);
+      const tab = createTab(webEntry(target, undefined, undefined, options?.from), openKey);
+      if (options?.newTab || options?.background) openTab(tab, options.background);
+      else openOverBlank(tab);
     },
     openFile: ({ blob, name, contentType, plainText, key, page, diff, pasteTitle }) => {
       const openKey = key ? `file:${key}` : null;
@@ -900,7 +910,7 @@ export const useBrowserStore = create<BrowserState>((set, get) => {
         return;
       }
       const tab = createTab(entry, openKey);
-      openTab(tab);
+      openOverBlank(tab);
       if (page) get().setFileView(tab.id, { pageTarget: { page } });
     },
     editFile: (tabId, blob) => {
