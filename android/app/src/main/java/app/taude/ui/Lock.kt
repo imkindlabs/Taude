@@ -194,7 +194,7 @@ fun Prove(guard: Guard, lock: Lock, title: String, atOnce: Boolean, round: Int, 
         }
     }
     val forgot = @Composable {
-        Words("Forgot $word?", Modifier.padding(top = 12.dp).clip(SmallBox).clickable(role = Role.Button) {
+        Words("Forgot $word?", Modifier.padding(top = 12.dp).clip(Round).clickable(role = Role.Button) {
             stage.open {
                 Question(
                     it, "Forgot your $word?", "It can't be recovered. You can erase Taude on this phone and start again. This permanently deletes the chats, downloaded models, API keys and linked devices on this phone. Chats on your computer are kept.",
@@ -297,7 +297,7 @@ fun PinPad(
             ) {
                 repeat(digits) { at ->
                     val fill by animateColorAsState(if (at < typed.length) look.ink else look.pressed, tween(90), label = "digit")
-                    Box(Modifier.size(14.dp).graphicsLayer { alpha = if (working) 0.5f else 1f }.clip(RoundedCornerShape(4.dp)).background(fill))
+                    Box(Modifier.size(14.dp).graphicsLayer { alpha = if (working) 0.5f else 1f }.clip(Round).background(fill))
                 }
             }
         }
@@ -343,7 +343,7 @@ fun PinPad(
 
 @Composable
 private fun PadKey(modifier: Modifier, name: String?, onClick: () -> Unit, plain: Boolean = false, content: @Composable () -> Unit) = Box(
-    modifier.clip(SmallBox).background(if (plain) Color.Transparent else look.raised).clickable(role = Role.Button, onClick = onClick)
+    modifier.clip(Round).background(if (plain) Color.Transparent else look.raised).clickable(role = Role.Button, onClick = onClick)
         .then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier),
     Alignment.Center,
 ) { content() }
@@ -390,7 +390,7 @@ fun NewCode(app: Hub, layer: Layer, kind: Lock.Kind) {
                             Words(problem ?: if (first == null) "You will need it to open Taude" else "Enter the same PIN again", Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }, Type.small, if (problem != null) look.warn else look.soft, align = TextAlign.Center)
                         },
                         below = {
-                            if (first == null) Words("Use ${if (digits == 4) 6 else 4} digits", Modifier.padding(top = 12.dp).clip(SmallBox).clickable(role = Role.Button) { digits = if (digits == 4) 6 else 4 }.padding(14.dp, 12.dp), Type.button, look.blue)
+                            if (first == null) Words("Use ${if (digits == 4) 6 else 4} digits", Modifier.padding(top = 12.dp).clip(Round).clickable(role = Role.Button) { digits = if (digits == 4) 6 else 4 }.padding(14.dp, 12.dp), Type.button, look.blue)
                         },
                     )
                 }

@@ -197,7 +197,7 @@ private fun ChangeRow(change: Change, taken: Boolean?, aside: String?, onTake: (
     Modifier.fillMaxWidth().clip(SmallBox).clickable(onClick = onClick).heightIn(min = 52.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     if (taken != null) Box(Modifier.size(44.dp).clickable(role = Role.Checkbox, onClick = onTake).semantics { contentDescription = "Include ${change.path}"; toggleableState = androidx.compose.ui.state.ToggleableState(taken) }, Alignment.Center) {
-        Box(Modifier.size(20.dp).boxed(if (taken) look.blueFill else look.raised, if (taken) look.blueFill else look.faint, androidx.compose.foundation.shape.RoundedCornerShape(5.dp)), Alignment.Center) { if (taken) Sign(Icons.Tick, color = Color.White, size = 14.dp) }
+        Box(Modifier.size(20.dp).boxed(if (taken) look.blueFill else look.raised, if (taken) look.blueFill else look.faint, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)), Alignment.Center) { if (taken) Sign(Icons.Tick, color = Color.White, size = 14.dp) }
     } else Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
         Words(change.path.substringAfterLast('/'), style = Type.label, lines = 1)

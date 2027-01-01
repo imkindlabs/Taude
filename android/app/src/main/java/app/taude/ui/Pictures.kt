@@ -229,7 +229,7 @@ fun MadeCard(app: Hub, place: Place, bit: Bit.Made) {
     val file = if (page) null else Filed.of(place.id).firstOrNull { it.fileName == part.name || it.name == part.name }
     val note = if (page) "Page · tap to open" else listOfNotNull(part.kind.ifBlank { null }, part.size?.let(::bytes)).joinToString(" · ")
     Card(title, note, Modifier.padding(vertical = 8.dp), {
-        if (page) Box(Modifier.size(40.dp).clip(SmallBox).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
+        if (page) Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp)).background(look.raised), Alignment.Center) { Sign(Icons.Globe, color = look.soft) } else Stamp(title, FileKind.of(title, part.kind))
     }, when {
         page -> { { app.stage.open { WebSheet(app, it, place, bit.message, part, title) } } }
         file != null -> { { app.stage.open { FileView(app, it, remember { wanted(file) }) } } }
@@ -422,7 +422,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
             Mark.entries.forEach { one ->
                 val icon = when (one) { Mark.PEN -> Icons.Pen; Mark.BOX -> Icons.Square; Mark.ARROW -> Icons.ArrowUp; Mark.COVER -> Icons.Square; Mark.PIXELS -> Icons.Pixel; Mark.BLUR -> Icons.Blur }
                 Row(
-                    Modifier.clip(SmallBox).background(if (mark == one) look.blueWash else look.card).clickable(role = Role.RadioButton) { mark = one }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
+                    Modifier.clip(Round).background(if (mark == one) look.blueWash else look.card).clickable(role = Role.RadioButton) { mark = one }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val tint = if (mark == one) look.blue else look.soft
@@ -434,8 +434,8 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
         }
         if (mark != Mark.PIXELS && mark != Mark.BLUR) Row(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp)) {
             INKS.forEach { one ->
-                Box(Modifier.size(40.dp).clip(SmallBox).background(if (ink == one) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { if (mark == Mark.COVER) cover = one else pen = one }, Alignment.Center) {
-                    Box(Modifier.size(24.dp).boxed(Color(one), look.line, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)))
+                Box(Modifier.size(40.dp).clip(Round).background(if (ink == one) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { if (mark == Mark.COVER) cover = one else pen = one }, Alignment.Center) {
+                    Box(Modifier.size(24.dp).boxed(Color(one), look.line, Round))
                 }
             }
         } else Words("Covered content can't be recovered.", Modifier.padding(16.dp), Type.note, look.soft)

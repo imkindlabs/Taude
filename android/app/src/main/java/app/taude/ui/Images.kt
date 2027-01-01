@@ -644,7 +644,7 @@ fun ImageBox(app: Hub) {
             Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
                 Style.entries.forEach { one ->
                     val on = one == style
-                    Box(Modifier.height(36.dp).boxed(if (on) colors.blueWash else colors.card, if (on) colors.blueWash else colors.line, SmallBox).clickable(role = Role.RadioButton) { feel.tick(); Painting.style = if (on) null else one }.then(said(on)).padding(horizontal = 12.dp), Alignment.Center) {
+                    Box(Modifier.height(36.dp).boxed(if (on) colors.blueWash else colors.card, if (on) colors.blueWash else colors.line, Round).clickable(role = Role.RadioButton) { feel.tick(); Painting.style = if (on) null else one }.then(said(on)).padding(horizontal = 12.dp), Alignment.Center) {
                         Words(one.title, style = Type.note, color = if (on) colors.blue else colors.ink, lines = 1)
                     }
                 }
@@ -666,7 +666,7 @@ fun ImageBox(app: Hub) {
             )
             IconButton(Icons.Plus, "Use a reference image", { app.stage.open { FromWindow(app, it, box) } }, fill = colors.raised, enabled = may, iconSize = 22.dp)
             Row(
-                Modifier.height(40.dp).clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Choose a model") { focusing.clearFocus(); app.stage.open { PainterWindow(app, it, box) } }.padding(horizontal = 6.dp + 7.dp * grown),
+                Modifier.height(40.dp).clip(Round).clickable(role = Role.Button, onClickLabel = "Choose a model") { focusing.clearFocus(); app.stage.open { PainterWindow(app, it, box) } }.padding(horizontal = 6.dp + 7.dp * grown),
                 verticalAlignment = Alignment.CenterVertically,
             ) { Words(by?.name ?: startingWords() ?: "Choose a model", Modifier.weight(1f, fill = false), Type.small, lerp(colors.soft, colors.ink, grown), 1) }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -675,7 +675,7 @@ fun ImageBox(app: Hub) {
                         val at = rememberAnchor()
                         // Made out of a picture, it keeps that one's outline.
                         if (from == null && by != null) Box(
-                            Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(SmallBox).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
+                            Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(Round).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
                                 .semantics { contentDescription = "Aspect ratio: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} images" else "" },
                             Alignment.Center,
                         ) {
@@ -686,7 +686,7 @@ fun ImageBox(app: Hub) {
                         }
                         val ready = (draft.text.isNotBlank() || (from != null && style != null)) && may && can
                         Box(
-                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Create" },
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(Round).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Create" },
                             Alignment.Center,
                         ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
                     }
@@ -722,7 +722,7 @@ private fun ShapeWindow(app: Hub, layer: Layer, at: Anchor) {
             Words("Number of images", Modifier.weight(1f), Type.row, lines = 1)
             (1..4).forEach { n ->
                 val on = Painting.count == n
-                Box(Modifier.size(34.dp, 40.dp).clip(SmallBox).background(if (on) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { feel.tick(); Painting.count = n }.then(said(on)), Alignment.Center) {
+                Box(Modifier.size(34.dp, 40.dp).clip(Round).background(if (on) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { feel.tick(); Painting.count = n }.then(said(on)), Alignment.Center) {
                     Words("$n", style = Type.button, color = if (on) look.blue else look.soft)
                 }
             }

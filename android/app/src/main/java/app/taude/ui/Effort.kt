@@ -31,9 +31,13 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -88,7 +92,7 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
             },
         ) {
             val density = LocalDensity.current
-            val knob = with(density) { 28.dp.toPx() }
+            val knob = with(density) { 36.dp.toPx() }
             val inset = with(density) { 4.dp.toPx() }
             val span = constraints.maxWidth - knob - 2 * inset
             val steps = levels.lastIndex.coerceAtLeast(1)
@@ -154,24 +158,25 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                     }
                 },
             ) {
-                val radius = CornerRadius(12.dp.toPx())
+                val radius = CornerRadius(size.height / 2)
                 val edge = inset + knobAt.value * span
                 drawRoundRect(colors.pressed, cornerRadius = radius)
                 val fill = if (heat > 0f) lerp(colors.blueFill, Color(0xFF3A0A10), heat) else colors.blueFill
                 clipRect(right = edge + knob / 2) { drawRoundRect(fill, cornerRadius = radius) }
-                if (heat > 0f) stream(edge, heat, if (calm) 3f else now / 1000f, if (calm) 1.2f else (now - since) / IGNITE_MS * 1.2f, colors.logo)
+                // The stream runs inside the round end of the bar.
+                if (heat > 0f) clipPath(Path().apply { addRoundRect(RoundRect(Rect(Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset)), CornerRadius(size.height / 2 - inset))) }) {
+                    stream(edge + knob / 2, heat, if (calm) 3f else now / 1000f, if (calm) 1.2f else (now - since) / IGNITE_MS * 1.2f, colors.logo)
+                }
                 val dot = 6.dp.toPx()
                 for (i in levels.indices) {
                     val x = inset + knob / 2 + span * i / steps
                     if (x > edge + knob || (x < edge && heat < 0.5f)) drawRoundRect(
                         if (x < edge) Color.White.copy(alpha = 0.55f) else colors.faint,
-                        Offset(x - dot / 2, size.height / 2 - dot / 2), Size(dot, dot), CornerRadius(1.5.dp.toPx()),
+                        Offset(x - dot / 2, size.height / 2 - dot / 2), Size(dot, dot), CornerRadius(dot / 2),
                     )
                 }
                 val tall = 36.dp.toPx()
-                drawRoundRect(Color.White, Offset(edge, (size.height - tall) / 2), Size(knob, tall), CornerRadius(8.dp.toPx()))
-                val grip = 2.dp.toPx()
-                for (i in -1..1) drawRect(Color(0x33000000), Offset(edge + knob / 2 + i * 5.dp.toPx() - grip / 2, size.height / 2 - 6.dp.toPx()), Size(grip, 12.dp.toPx()))
+                drawCircle(Color.White, tall / 2, Offset(edge + knob / 2, size.height / 2))
             }
         }
     }

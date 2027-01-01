@@ -244,7 +244,7 @@ private fun QueueBox(app: Hub, thread: String, waiting: List<Waiting>, folded: B
             Row(Modifier.fillMaxWidth().height(40.dp).clickable { opened = !opened }.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 val next = shown.firstOrNull()?.let(::waitingWords).orEmpty()
                 Words(if (held) "${shown.size} paused · next: $next" else "${shown.size} queued · next: $next", Modifier.weight(1f), Type.note, colors.soft, 1)
-                Box(Modifier.clip(SmallBox).clickable { send(null) }.padding(10.dp)) { Words(if (shown.size == 1) "Send now" else "Send all", style = Type.button.copy(fontSize = Type.small.fontSize), color = colors.blue) }
+                Box(Modifier.clip(Round).clickable { send(null) }.padding(horizontal = 12.dp, vertical = 10.dp)) { Words(if (shown.size == 1) "Send now" else "Send all", style = Type.button.copy(fontSize = Type.small.fontSize), color = colors.blue) }
                 val turn by animateFloatAsState(if (opened) 180f else 0f, label = "arrow")
                 IconButton(Icons.ChevronUp, if (opened) "Collapse" else "Show all", { opened = !opened }, Modifier.graphicsLayer { rotationZ = turn }, color = colors.soft, iconSize = 18.dp)
             }
@@ -287,7 +287,7 @@ private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier
     }
     IconButton(Icons.Pencil, "Edit", { back(true) }, color = look.soft, iconSize = 17.dp)
     IconButton(Icons.Cross, "Remove", { back(false) }, color = look.soft, iconSize = 17.dp)
-    Box(Modifier.clip(SmallBox).clickable(role = Role.Button) { app.act { app.sourceOf(thread)?.sendNow(thread, listOf(item.id)) } }.padding(horizontal = 8.dp, vertical = 10.dp)) {
+    Box(Modifier.clip(Round).clickable(role = Role.Button) { app.act { app.sourceOf(thread)?.sendNow(thread, listOf(item.id)) } }.padding(horizontal = 8.dp, vertical = 10.dp)) {
         Words("Send now", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue)
     }
 }
@@ -476,7 +476,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                         if (text.text.isEmpty() && next != null) Row(verticalAlignment = Alignment.CenterVertically) {
                             Words(next, Modifier.weight(1f, fill = false), color = colors.soft, lines = 2)
                             Box(
-                                Modifier.padding(start = 10.dp).size(44.dp, 28.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp))
+                                Modifier.padding(start = 10.dp).size(44.dp, 28.dp).boxed(colors.raised, colors.pressed, Round)
                                     .clickable(onClickLabel = "Use suggestion", role = Role.Button) { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }
                                     .semantics { contentDescription = "Use suggestion" },
                                 Alignment.Center,
@@ -502,7 +502,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     else IconButton(Icons.Mic, "Dictate", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
                     AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                         Box(
-                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(Round).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
                                 feel.catch()
                                 app.act { run?.let { app.sourceOf(place.id)?.stop(place.id, it) } }
                             }.semantics { contentDescription = "Stop" },
@@ -518,7 +518,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     AnimatedVisibility(ready || (wide && !working && next == null && !talks), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                         val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
                         Box(
-                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(ground).combinedClickable(
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(Round).background(ground).combinedClickable(
                                 enabled = ready, role = Role.Button,
                                 onLongClickLabel = if (settings.sendAtOnce) "Queue" else "Send directly",
                                 onLongClick = if (working) ({ feel.hold(); send(other = true) }) else null,
@@ -531,7 +531,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                 }
             }
         },
-        modifier = Modifier.fillMaxWidth().anchor(box).then(if (place.private) Modifier.clip(MessageBox).background(colors.card).broken(colors.faint, 20.dp) else Modifier.boxed(colors.card, colors.line, MessageBox)).writesInto(focus, mayWrite)
+        modifier = Modifier.fillMaxWidth().anchor(box).then(if (place.private) Modifier.clip(MessageBox).background(colors.card).broken(colors.faint, 28.dp) else Modifier.boxed(colors.card, colors.line, MessageBox)).writesInto(focus, mayWrite)
             .contentReceiver { content ->
                 if (!content.hasMediaType(MediaType.Image)) return@contentReceiver content
                 content.consume { item ->
@@ -563,7 +563,7 @@ fun WritingBox(grown: Float, modifier: Modifier, content: @Composable () -> Unit
         // At rest the name stands behind the words, in a chat with little room for it.
         val name = items[3].measure(Constraints(maxWidth = between(minOf(right - left, whole * 2 / 5).toFloat(), (right - left - 12.dp.roundToPx()).toFloat()).roundToInt().coerceAtLeast(0)))
         val nameAt = between((right - name.width - 4.dp.roundToPx()).toFloat(), (left + 6.dp.roundToPx()).toFloat())
-        val edge = 16.dp.roundToPx()
+        val edge = 19.dp.roundToPx()
         val restAt = left + 10.dp.roundToPx()
         val words = items[1].measure(
             between((nameAt - restAt - 6.dp.roundToPx()).coerceAtLeast(0f), (whole - 2 * edge).toFloat()).roundToInt().coerceAtLeast(0).let { Constraints(minWidth = it, maxWidth = it) },
@@ -581,7 +581,8 @@ fun WritingBox(grown: Float, modifier: Modifier, content: @Composable () -> Unit
     }
 }
 
-val MessageBox = RoundedCornerShape(20.dp)
+/** On one line a pill, and round its buttons as evenly when it grows. */
+val MessageBox = RoundedCornerShape(28.dp)
 
 /** A broken line around what is not kept. */
 private fun Modifier.broken(color: Color, corner: Dp) = drawWithContent {
@@ -610,9 +611,9 @@ private fun Unlearned(on: Boolean, content: @Composable () -> Unit) {
 /** The model that answers is always in sight; how hard it thinks joins it while something is written. */
 @Composable
 private fun ModelName(app: Hub, place: Place, choice: Choice, starting: String?, wide: Boolean, grown: Float, box: Anchor) = Row(
-    Modifier.height(40.dp).clip(SmallBox).background(look.raised.copy(alpha = look.raised.alpha * grown)).clickable(role = Role.Button) {
+    Modifier.height(40.dp).clip(Round).background(look.raised.copy(alpha = look.raised.alpha * grown)).clickable(role = Role.Button) {
         app.stage.open { ModelWindow(app, it, box, place) }
-    }.padding(horizontal = 6.dp + 7.dp * grown),
+    }.padding(horizontal = 6.dp + 9.dp * grown),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lerp(look.soft, look.ink, grown), 1)
@@ -665,12 +666,12 @@ private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modi
     app.stage.open { PictureEditor(app, it, key, picture) }
 }) {
     loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(PREVIEW), contentScale = ContentScale.Crop) }
-    Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
+    Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(Round).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
     Box(
         Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.takeAway(key, "Image") { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) } }
             .semantics { contentDescription = "Remove image" },
         Alignment.Center,
-    ) { Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
+    ) { Box(Modifier.size(20.dp).clip(Round).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
 }
 
 @Composable
@@ -962,7 +963,7 @@ private fun ProjectWindow(app: Hub, layer: Layer, at: Anchor, projects: List<app
 
 @Composable
 fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector?, text: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier, on: Boolean = false) = Row(
-    modifier.height(36.dp).boxed(if (on) look.blueWash else look.card, if (on) look.blueWash else look.line, SmallBox)
+    modifier.height(36.dp).boxed(if (on) look.blueWash else look.card, if (on) look.blueWash else look.line, Round)
         .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(horizontal = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {

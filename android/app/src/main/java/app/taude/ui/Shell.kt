@@ -380,7 +380,7 @@ fun TaudeScreen(app: Hub) {
     }
 }
 
-private val MENU = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+private val MENU = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
 
 // --- Pages -------------------------------------------------------------------------------------------
 
@@ -484,7 +484,7 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
     }
 }
 
-private val PAGE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+private val PAGE = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 
 @Composable
 private fun PageBody(app: Hub, place: Place, home: Home) {
@@ -961,7 +961,7 @@ private fun RailButton(sign: String, name: String, color: Color, fill: Color, on
     val held by touched.collectIsPressedAsState()
     var played by remember { mutableIntStateOf(0) }
     Box(
-        Modifier.size(56.dp, KEY).clip(Box14).background(fill).clickable(touched, null, role = Role.Button) { played++; onClick() }
+        Modifier.size(56.dp, KEY).clip(Round).background(fill).clickable(touched, null, role = Role.Button) { played++; onClick() }
             .semantics { contentDescription = name },
         Alignment.Center,
     ) { MovingSign(sign, held, played, { 0f }, fill, line = color, high = false) }
@@ -1029,7 +1029,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     }
     Box(
         Modifier.offset { along(box.value * slot + (slot - long.toPx()) / 2) }
-            .graphicsLayer { alpha = lit.value }.size(if (down) across else long, if (down) long else across).clip(Box14).background(look.raised),
+            .graphicsLayer { alpha = lit.value }.size(if (down) across else long, if (down) long else across).clip(Round).background(look.raised),
     )
     Box(
         Modifier.fillMaxSize().pointerInput(tabs, slot) {
@@ -1091,7 +1091,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                         translationX = if (down) lift.value * (across + 6.dp).toPx() else gone
                         translationY = if (down) gone else -lift.value * 50.dp.toPx()
                         alpha = lift.value.coerceIn(0f, 1f)
-                    }.then(if (down) Modifier.boxed(look.window, look.line, SmallBox).padding(horizontal = 12.dp, vertical = 8.dp) else Modifier), Type.tab, lines = 1,
+                    }.then(if (down) Modifier.boxed(look.window, look.line, Round).padding(horizontal = 14.dp, vertical = 8.dp) else Modifier), Type.tab, lines = 1,
                 )
             }
         }

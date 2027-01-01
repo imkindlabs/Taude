@@ -332,7 +332,7 @@ fun Wave(ears: Ears, modifier: Modifier) {
         for (i in 0 until count) {
             val value = ears.loud.getOrNull(ears.loud.size - count + i) ?: 0f
             val tall = maxOf(wide, size.height * value)
-            drawRoundRect(if (value > 0.04f) color else quiet, Offset(i * step, (size.height - tall) / 2), Size(wide, tall), CornerRadius(1.dp.toPx()))
+            drawRoundRect(if (value > 0.04f) color else quiet, Offset(i * step, (size.height - tall) / 2), Size(wide, tall), CornerRadius(wide / 2))
         }
     }
 }

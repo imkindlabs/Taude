@@ -46,7 +46,7 @@ fun NewsCard(app: Hub, modifier: Modifier = Modifier, onOpen: () -> Unit) {
         Box(modifier.fillMaxWidth().clip(Box14).background(look.card).clickable(role = Role.Button) { seen(); onOpen() }) {
             Row(Modifier.padding(start = 14.dp, end = 20.dp, top = 13.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f).padding(end = 10.dp)) {
-                    Box(Modifier.clip(RoundedCornerShape(6.dp)).background(look.blueWash).padding(horizontal = 7.dp, vertical = 3.dp)) { Words("New", style = Type.tiny, color = look.blue) }
+                    Box(Modifier.clip(Round).background(look.blueWash).padding(horizontal = 7.dp, vertical = 3.dp)) { Words("New", style = Type.tiny, color = look.blue) }
                     Words("Models that run on this phone, without internet", Modifier.padding(top = 8.dp), Type.small)
                 }
                 ChipInPhone()

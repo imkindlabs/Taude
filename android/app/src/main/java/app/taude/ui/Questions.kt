@@ -217,7 +217,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
                             }.heightIn(min = 50.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (asked.multiple) Box(Modifier.padding(end = 12.dp).size(20.dp).boxed(if (on) look.blueFill else Color.Transparent, if (on) look.blueFill else look.faint, RoundedCornerShape(5.dp)), Alignment.Center) {
+                        if (asked.multiple) Box(Modifier.padding(end = 12.dp).size(20.dp).boxed(if (on) look.blueFill else Color.Transparent, if (on) look.blueFill else look.faint, RoundedCornerShape(6.dp)), Alignment.Center) {
                             if (on) Sign(Icons.Tick, color = Color.White, size = 15.dp)
                         }
                         Column(Modifier.weight(1f)) {
@@ -252,7 +252,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
 }
 
 @Composable
-private fun Quiet(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 42.dp).clip(SmallBox).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp), Alignment.Center) {
+private fun Quiet(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 42.dp).clip(Round).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp), Alignment.Center) {
     Words(text, style = Type.button, color = look.soft)
 }
 

@@ -140,7 +140,7 @@ fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: Strin
                     line.forEach { (value, name) ->
                         val on = value == now
                         Box(
-                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised)
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(Soft).background(if (on) look.blueWash else look.raised)
                                 .selectable(on, role = Role.RadioButton) { if (!on) { feel.tick(); onPick(value) } }.padding(6.dp),
                             Alignment.Center,
                         ) {
