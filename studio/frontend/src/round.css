@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 */
+
+/* The rounder look, kept in this one file. It comes after index.css and lies in no layer, so it has
+   the last word, and the other version of the app needs to know nothing of it.
+   What is pressed is a pill or a circle; what holds something has wide, soft corners. */
+
+:root {
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 14px;
+	--radius-xl: 18px;
+	--radius-2xl: 20px;
+	--radius-3xl: 26px;
+	--radius-4xl: 30px;
+	--radius: 12px;
+	/* A full pill on one line, and no bulging sides when something grows to two or three. */
+	--pill: calc(20px * var(--ui-space-scale, 1));
+	--box: calc(22px * var(--ui-space-scale, 1));
+}
+
+/* ---- What is pressed ---- */
+
+:is(button, a, input, label, [role="tab"], [role="tablist"], [role="radio"], [role="radiogroup"], [role="group"], [role="combobox"]):is(.rounded, .rounded-sm, .rounded-md, .rounded-\[7px\], .hub-tab-toggle),
+[data-slot="button"]:not([class*="rounded-none"], [class*="rounded-l-none"], [class*="rounded-r-none"], [class*="rounded-s-none"], [class*="rounded-e-none"]),
+:is([data-slot="select-trigger"], [data-slot="toggle"], [data-slot="tabs-trigger"], [data-slot="badge"]),
+:is(.btn-fill, .field-trigger, .hub-menu-trigger, .hub-action-btn, .panel-field, .nav-icon-btn, .hub-tab-toggle, .hub-tab-toggle-pill, .hub-tab-toggle > span):not([class*="rounded-none"], [class*="rounded-l-none"], [class*="rounded-r-none"]),
+:is(.sidebar-nav-btn, .still-running-chip, .aui-button-icon, .unsloth-composer-plus, .unsloth-thinking-pill),
+.message-row-buttons > button.aui-button-icon,
+[data-sonner-toast] button {
+	border-radius: var(--pill);
+}
+/* Two that are joined: round at the outer ends only. */
+[data-slot="button"][class*="rounded-r-none"] { border-radius: var(--pill) 0 0 var(--pill); }
+[data-slot="button"][class*="rounded-l-none"] { border-radius: 0 var(--pill) var(--pill) 0; }
+
+/* The small buttons in the message box, and the ones in the browser's bar. */
+.rounded-\[7px\] { border-radius: var(--pill); }
+.rounded-\[10px\] { border-radius: var(--radius-lg); }
+.rounded-\[8px\], .rounded-\[9px\] { border-radius: var(--radius-md); }
+
+/* The other list says this with !important inside a layer, which only the same layer can answer. */
+@layer utilities {
+	[data-settings-dialog] :is([data-slot="select-trigger"], [data-variant="picker"]):is(button, a) { border-radius: var(--pill) !important; }
+}
+[data-settings-main-scroll] [data-slot="button"]:is([data-size="default"], [data-size="sm"]):not([data-variant="picker"], [data-variant="ghost"], [data-variant="link"]) {
+	border-radius: var(--pill);
+	padding-inline: calc(14px * var(--ui-space-scale, 1));
+}
+
+/* Chat or Code: one pill, and a smaller one that slides in it. */
+[data-workspace-switch], [data-workspace-switch] > :is(span, button) { border-radius: var(--pill); }
+
+/* ---- What is written in ---- */
+
+input[data-slot="input"],
+[data-settings-main-scroll] input[data-slot="input"],
+[data-slot="sidebar-input"],
+[data-slot="number-input"] input { border-radius: var(--pill); }
+/* A word that begins a pill needs more room than in a box. Where a sign stands first, the room is there. */
+input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [type="color"], [type="file"]) { padding-inline-start: calc(14px * var(--ui-space-scale, 1)); }
+[data-slot="input-group"] { border-radius: var(--pill); }
+[data-slot="textarea"] { border-radius: var(--radius-xl); }
+.unsloth-composer-surface { border-radius: var(--box); }
+
+/* ---- Menus: a row's corner and the gutter around it make the corner of the menu ---- */
+
+.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]),
+.unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]),
+.app-user-menu.sidebar-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]),
+:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"], [data-slot="select-item"], [data-slot="command-item"], [data-slot="combobox-item"]) {
+	border-radius: 13px;
+}
+
+/* ---- Bars, knobs and marks ---- */
+
+.effort-bar,
+.effort-bar-knob,
+.effort-bar-stop,
+.work-sign > span,
+.sidebar-section-drop-line,
+[data-slot="slider-thumb"],
+.native-range::-webkit-slider-thumb { border-radius: 9999px; }
+.native-range::-moz-range-thumb { border-radius: 9999px; }
+.queued-picture { border-radius: calc(8px * var(--ui-space-scale, 1)); }
+.chat-artifact-pop-surface.chat-browser-floating { border-radius: var(--radius-3xl); }
