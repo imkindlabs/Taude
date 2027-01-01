@@ -8056,9 +8056,7 @@ export function HubModelPicker({
               placeholder={
                 section === "downloaded"
                   ? "Search local models"
-                  : communityDiscoveryEnabled
-                    ? "Search models"
-                    : "Search Unsloth models"
+                  : "Search models"
               }
               data-model-picker-search-input={true}
               className="field-soft h-(--picker-control-h) border-0 pl-8 pr-8 text-sm"

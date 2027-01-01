@@ -472,14 +472,14 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/FLUX.2-klein-4B",
     displayName: "FLUX.2 klein 4B",
-    description: "Text-to-image",
+    description: "Text-to-image and image editing",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-4B-GGUF")],
   },
   {
     canonicalId: "unsloth/FLUX.2-klein-9B",
     displayName: "FLUX.2 klein 9B",
-    description: "Text-to-image",
+    description: "Text-to-image and image editing",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-9B-GGUF")],
   },

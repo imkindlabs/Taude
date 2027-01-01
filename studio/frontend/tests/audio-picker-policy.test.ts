@@ -943,10 +943,10 @@ test("search waits on the community search and shows its failure", () => {
   );
 });
 
-test("the search placeholder names community models only when they are searched", () => {
+test("the search placeholder names no publisher", () => {
   assert.match(
     pickerSource,
-    /: communityDiscoveryEnabled\s*\? "Search models"\s*: "Search Unsloth models"/,
+    /section === "downloaded"\s*\? "Search local models"\s*: "Search models"/,
   );
 });
 

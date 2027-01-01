@@ -308,7 +308,9 @@ export function DownloadManagerPanel({
   useEngines(enabled, true);
   useTrainingDownloads(enabled);
   useHubDownloadQueue();
-  const [collapsed, setCollapsed] = useState(false);
+  // These pages show their own download, and their prompt box stands where the open panel would.
+  const [folded, setCollapsed] = useState<boolean | null>(null);
+  const collapsed = folded ?? (pathname === "/images" || pathname === "/video");
 
   useEffect(() => {
     if (!enabled) return;
