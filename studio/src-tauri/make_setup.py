@@ -45,7 +45,9 @@ def main() -> None:
     pack_server.main()
     libraries = HERE / "target" / "libraries"
     libraries.mkdir(parents=True, exist_ok=True)
-    run("npx", "-y", "@tauri-apps/cli@2", "build", "--bundles", BUNDLES, *UNIVERSAL, cwd=HERE, env={**os.environ, "CARGO_HOME": str(libraries)})
+    # The installer's template belongs to one version of the tool, the one that is locked in studio/package-lock.json.
+    run("npm", "ci", cwd=HERE.parent)
+    run("npx", "tauri", "build", "--bundles", BUNDLES, *UNIVERSAL, cwd=HERE, env={**os.environ, "CARGO_HOME": str(libraries)})
     program = BUILT / ("taude.exe" if sys.platform == "win32" else "taude")
     packed = next((HERE / "server").glob("*.whl"))
     for file in (program, packed):
