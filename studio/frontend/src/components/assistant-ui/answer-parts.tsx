@@ -15,19 +15,63 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useShallow } from "zustand/react/shallow";
+// eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
+import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
+// eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
+import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
+// eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
+import { foldIsActive } from "@/features/chat/utils/display-visibility";
 import { useT } from "@/i18n";
 import { ChevronUpStandardIcon } from "@/lib/chevron-icons";
-import { furtherBack, movedOn, rangesFrom, startWith, stepsBefore } from "./answer-parts-window";
+import {
+  ALONE,
+  BLANK,
+  furtherBack,
+  joinSteps,
+  movedOn,
+  type PartRange,
+  rangesFrom,
+  startWith,
+  stepsBefore,
+} from "./answer-parts-window";
 import {
   EARLIER_STEPS_SLOT,
   onWholeAnswersWanted,
   SHOW_STEP_EVENT,
   wholeAnswersWanted,
 } from "./earlier-steps";
+import { ReasoningText } from "./reasoning";
+import { isBlankTextPart } from "./thinking-fold";
+import { awaitsConfirmation, holdsOwnOutput, onlyPictures } from "./tool-fold-exemptions";
 import { useAdjustForContentInsertedAbove, useThreadIsAtBottom } from "./use-intent-aware-autoscroll";
 
 type PartComponents = NonNullable<ComponentProps<typeof MessagePrimitive.PartByIndex>["components"]>;
 type Group = (props: { startIndex: number; endIndex: number; children?: ReactNode }) => ReactNode;
+
+/** Up to here a thought is a title or a sentence, and needs no line that opens it. */
+const SHORT_THOUGHT = 240;
+
+/** What the parts count as while thoughts are part of the steps they led to; null where the view shows them apart. */
+function useJoinedKinds(): string[] | null {
+  const joined = useChatPreferencesStore(
+    (state) =>
+      state.thinkingVisibility !== "expanded" &&
+      state.toolVisibility !== "expanded" &&
+      !foldIsActive(state.foldToolActivityIntoThinking, state.toolVisibility),
+  );
+  const confirmations = useChatRuntimeStore((state) => state.toolConfirmations);
+  return useAuiState(
+    useShallow(({ message }) =>
+      joined
+        ? message.parts.map((part): string => {
+            if (isBlankTextPart(part)) return BLANK;
+            const alone = (holdsOwnOutput(part) && !onlyPictures(part)) || awaitsConfirmation(part, confirmations);
+            return alone ? ALONE : part.type;
+          })
+        : null,
+    ),
+  );
+}
 
 /** The parts of an answer, the earliest of a very long one behind a line. What the reader is looking at
  *  never changes under them: the line moves on only while they follow the end. */
@@ -72,7 +116,12 @@ export function AnswerParts({ components }: { components: PartComponents }) {
     if (was?.element.isConnected) adjustAbove(was.element.getBoundingClientRect().top - was.top);
   }, [start, adjustAbove]);
 
-  const ranges = useMemo(() => rangesFrom(types, from), [types, from]);
+  const kinds = useJoinedKinds();
+  const live = useAuiState(({ message }) => message.status?.type === "running");
+  const ranges = useMemo(
+    () => (kinds ? joinSteps(rangesFrom(kinds, from), kinds, live) : rangesFrom(types, from)),
+    [types, kinds, from, live],
+  );
   if (types.length === 0) {
     return <MessagePrimitive.Parts components={components} unstable_showEmptyOnNonTextEnd={false} />;
   }
@@ -89,23 +138,76 @@ export function AnswerParts({ components }: { components: PartComponents }) {
       )}
       {ranges.map((range) => {
         if (range.type === "single") {
-          return <MessagePrimitive.PartByIndex key={range.index} index={range.index} components={components} />;
+          const part = <MessagePrimitive.PartByIndex key={range.index} index={range.index} components={components} />;
+          return kinds?.[range.index] === ALONE ? (
+            <ToolGroup key={`tools-${range.index}`} startIndex={range.index} endIndex={range.index}>
+              {part}
+            </ToolGroup>
+          ) : (
+            part
+          );
+        }
+        if (range.type === "steps") {
+          return (
+            <ToolGroup key={`tools-${range.startIndex}`} startIndex={range.startIndex} endIndex={range.endIndex}>
+              {range.ranges.map((inner) =>
+                inner.type === "thoughts" ? (
+                  <ThoughtBetweenSteps key={`thoughts-${inner.startIndex}`} {...inner} Long={ReasoningGroup}>
+                    <PartsOf range={inner} components={components} />
+                  </ThoughtBetweenSteps>
+                ) : (
+                  <PartsOf key={`tools-${inner.type === "single" ? inner.index : inner.startIndex}`} range={inner} components={components} />
+                ),
+              )}
+            </ToolGroup>
+          );
         }
         const Range = range.type === "tools" ? ToolGroup : ReasoningGroup;
         return (
           <Range key={`${range.type}-${range.startIndex}`} startIndex={range.startIndex} endIndex={range.endIndex}>
-            {Array.from({ length: range.endIndex - range.startIndex + 1 }, (_, at) => (
-              <MessagePrimitive.PartByIndex
-                key={range.startIndex + at}
-                index={range.startIndex + at}
-                components={components}
-              />
-            ))}
+            <PartsOf range={range} components={components} />
           </Range>
         );
       })}
     </>
   );
+}
+
+function PartsOf({ range, components }: { range: PartRange; components: PartComponents }) {
+  const [start, end] = range.type === "single" ? [range.index, range.index] : [range.startIndex, range.endIndex];
+  return Array.from({ length: end - start + 1 }, (_, at) => (
+    <MessagePrimitive.PartByIndex key={start + at} index={start + at} components={components} />
+  ));
+}
+
+/** Inside an opened run of steps a short thought is simply there, as the heading of what it led to. */
+function ThoughtBetweenSteps({
+  startIndex,
+  endIndex,
+  Long,
+  children,
+}: {
+  startIndex: number;
+  endIndex: number;
+  Long: Group;
+  children: ReactNode;
+}) {
+  const short = useAuiState(({ message }) => {
+    let length = 0;
+    for (const part of message.parts.slice(startIndex, endIndex + 1)) {
+      length += part.type === "reasoning" ? part.text.trim().length : 0;
+      if (length > SHORT_THOUGHT) return false;
+    }
+    return true;
+  });
+  if (!short) {
+    return (
+      <Long startIndex={startIndex} endIndex={endIndex}>
+        {children}
+      </Long>
+    );
+  }
+  return <ReasoningText className="pt-0">{children}</ReasoningText>;
 }
 
 function EarlierSteps({

@@ -1493,3 +1493,12 @@ def test_a_device_gets_in_where_nobody_ever_set_a_password(tmp_path, monkeypatch
     assert status == 200
     code, body, _ = phone.read(salt, raw)
     assert (code, json.loads(body)) == (200, {"subject": storage.DEFAULT_ADMIN_USERNAME})
+
+
+def test_titles_of_thoughts_stand_apart_on_the_phone():
+    from core.linked_devices.view import separate_titles
+
+    assert separate_titles("**Selecting online mode****Selecting online mode**") == "**Selecting online mode**"
+    assert separate_titles("**Reading****Fixing**") == "**Reading**\n\n**Fixing**"
+    for plain in ("", "The password is a****b", "**One** and **two**", "**Still wri"):
+        assert separate_titles(plain) == plain

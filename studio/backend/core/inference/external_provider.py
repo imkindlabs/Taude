@@ -6980,7 +6980,7 @@ class ExternalProviderClient:
                         visible_text = "".join(text_parts)
                         if reasoning_summary_parts:
                             visible_text = (
-                                f"<think>{''.join(reasoning_summary_parts)}</think>{visible_text}"
+                                "<think>" + "\n\n".join(reasoning_summary_parts) + f"</think>{visible_text}"
                             )
                         visible_text = _replace_openai_citation_markers(
                             visible_text,

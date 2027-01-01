@@ -16,6 +16,13 @@ export type PartRange =
   | { type: "single"; index: number }
   | { type: "tools" | "thoughts"; startIndex: number; endIndex: number };
 
+/** A run of steps with the thoughts that led from one to the next. */
+export type StepsRange = { type: "steps"; startIndex: number; endIndex: number; ranges: PartRange[] };
+
+/** What a part counts as when thoughts join the steps: a call that has to stay in sight, and text with nothing in it. */
+export const ALONE = "alone";
+export const BLANK = "blank";
+
 const groupOf = (type: string): "tools" | "thoughts" | null =>
   type === "tool-call" ? "tools" : type === "reasoning" ? "thoughts" : null;
 
@@ -30,6 +37,34 @@ export function rangesFrom(types: readonly string[], from: number): PartRange[] 
     else ranges.push({ type: group, startIndex: index, endIndex: index });
   }
   return ranges;
+}
+
+const startOf = (range: PartRange): number => (range.type === "single" ? range.index : range.startIndex);
+const endOf = (range: PartRange): number => (range.type === "single" ? range.index : range.endIndex);
+
+/** One line for a run of steps, instead of one for each step and one more for each thought between them.
+ *  The thought the model is still at stays by itself, where it can be read as it comes. */
+export function joinSteps(ranges: readonly PartRange[], kinds: readonly string[], live: boolean): (PartRange | StepsRange)[] {
+  const blank = (range: PartRange) => range.type === "single" && kinds[range.index] === BLANK;
+  const joins = (range: PartRange) => range.type !== "single" || blank(range);
+  const out: (PartRange | StepsRange)[] = [];
+  for (let at = 0; at < ranges.length; ) {
+    if (!joins(ranges[at]) || blank(ranges[at])) {
+      out.push(ranges[at]);
+      at += 1;
+      continue;
+    }
+    let end = at + 1;
+    while (end < ranges.length && joins(ranges[end])) end += 1;
+    if (live && end === ranges.length && ranges[end - 1].type === "thoughts") end -= 1;
+    while (end > at && blank(ranges[end - 1])) end -= 1;
+    const run = ranges.slice(at, end).filter((range) => !blank(range));
+    if (run.some((range) => range.type === "tools") && run.some((range) => range.type === "thoughts")) {
+      out.push({ type: "steps", startIndex: startOf(run[0]), endIndex: endOf(run[run.length - 1]), ranges: run });
+    } else out.push(...ranges.slice(at, Math.max(end, at + 1)));
+    at = Math.max(end, at + 1);
+  }
+  return out;
 }
 
 /** The start of the group `at` lies in, unless the group is so long that it has to be cut. */

@@ -974,6 +974,67 @@ def test_malformed_or_truncated_stream_fails_without_token_leak(stream_lines):
     assert "super-secret-token" not in str(error.value)
 
 
+def test_titles_of_thoughts_arrive_one_by_one():
+    def thought(part, text, output = 0):
+        return "data: " + json.dumps(
+            {
+                "type": "response.reasoning_summary_text.delta",
+                "output_index": output,
+                "summary_index": part,
+                "delta": text,
+            }
+        )
+
+    class FakeResponse:
+        status_code = 200
+
+        async def aiter_lines(self):
+            yield thought(0, "**Reading ")
+            yield thought(0, "the file**")
+            yield thought(1, "**Fixing the bug**")
+            yield thought(0, "**Running the tests**", output = 1)
+            yield 'data: {"type":"response.completed","response":{"usage":{"input_tokens":2,"output_tokens":1}}}'
+            yield "data: [DONE]"
+
+    class FakeStream:
+        async def __aenter__(self):
+            return FakeResponse()
+
+        async def __aexit__(self, *_args):
+            return False
+
+    class FakeClient:
+        def stream(self, method, url, **kwargs):
+            return FakeStream()
+
+        async def aclose(self):
+            return None
+
+    async def run():
+        client = OpenAICodexClient("secret-token", "acct-1")
+        await client._client.aclose()
+        client._client = FakeClient()
+        said = ""
+        async for line in client.stream(
+            provider_id = "provider-1",
+            thread_id = "thread-1",
+            messages = [{"role": "user", "content": "hello"}],
+            model = "gpt-5.4",
+            max_tokens = 100,
+            reasoning_effort = "low",
+            tools = None,
+            tool_choice = None,
+        ):
+            if not line.startswith("data: {"):
+                continue
+            for choice in json.loads(line[6:]).get("choices") or []:
+                said += (choice.get("delta") or {}).get("reasoning_content") or ""
+        await client.close()
+        return said
+
+    assert asyncio.run(run()) == "**Reading the file**\n\n**Fixing the bug**\n\n**Running the tests**"
+
+
 def test_structured_upstream_error_is_actionable_and_bounded():
     class FakeStream:
         async def __aenter__(self):
