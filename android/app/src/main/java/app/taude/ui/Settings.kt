@@ -61,6 +61,9 @@ import app.taude.data.NaturalVoice
 import app.taude.data.Settings
 import app.taude.data.Tabs
 import app.taude.nav.Place
+import app.taude.phone.Net
+import app.taude.phone.Shelf
+import app.taude.phone.Talker
 import java.io.IOException
 
 private val PAGES = mapOf("look" to "Appearance", "tabs" to "Tabs", "chats" to "Messages and voice", "tell" to "Notifications", "you" to "Instructions and memory", "web" to "Web search", "safe" to "Privacy", "lock" to "App lock", "about" to "About Taude")
@@ -256,9 +259,19 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     Group(title = "Read aloud") {
         SwitchLine("Read responses aloud", settings.aloud, { on -> readAlways(app, on) }, "New responses are read as they're written", Icons.Speaker)
     }
-    if (linked) Group(title = "Voice") {
-        Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
-        if (settings.mouth == "computer") Line("Voice", detail = "Preview and choose a voice", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
+    val shelf = app.phone.shelf
+    val natural by shelf.voice.collectAsStateWithLifecycle()
+    val coming = shelf.fetches.collectAsStateWithLifecycle().value.firstOrNull { it.id == Shelf.VOICE_ID }
+    val able = app.phone.talker.able
+    val far = linked && settings.mouth == "computer"
+    if (linked || able) Group(title = "Voice", note = "Without the natural voice, responses are read by the voice built into Android.".takeIf { able && !natural && coming == null && !far }) {
+        if (linked) Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
+        if (far || natural && able) Line("Voice", detail = "Preview and choose a voice", icon = Icons.Speaker, enabled = !far || remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it, far) } })
+        if (coming != null) FetchRow(app, coming)
+        else if (natural && able) Line("Natural voice on this phone", detail = if (app.phone.talker.slow) "This phone is currently too slow for it, so Android's voice is used." else "Works offline, 31 languages, ${Shelf.gigabytes(Shelf.VOICE.size)}", icon = Icons.Download, end = {
+            IconButton(Icons.Bin, "Delete the natural voice", { app.stage.open { Question(it, "Delete the natural voice?", "You can download it again at any time.", "Delete", { Speaker.stop(); shelf.removeVoice() }, warn = true) } }, color = look.soft, iconSize = 18.dp)
+        })
+        else if (able) Line("Natural voice", detail = "Runs on this phone, works offline, 31 languages", icon = Icons.Download, value = Shelf.gigabytes(Shelf.VOICE.size), onClick = { bringVoice(app) })
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
     // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
@@ -273,14 +286,14 @@ private fun ChatsPage(app: Hub, settings: Settings) {
 
 /** The natural voices on the computer. Each one can be heard first; none ever starts by itself. */
 @Composable
-private fun VoicesSheet(app: Hub, layer: Layer) {
+private fun VoicesSheet(app: Hub, layer: Layer, far: Boolean) {
     val context = LocalContext.current
     val settings by app.settings.collectAsStateWithLifecycle()
     var voices by remember { mutableStateOf<List<NaturalVoice>?>(null) }
     var wrong by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         try {
-            voices = app.remote.value?.voices(fresh = true).orEmpty()
+            voices = if (far) app.remote.value?.voices(fresh = true).orEmpty() else Talker.VOICES
         } catch (no: IOException) {
             wrong = no.message
         }
@@ -294,7 +307,7 @@ private fun VoicesSheet(app: Hub, layer: Layer) {
                 there == null -> Words("Loading voices", Modifier.padding(8.dp), Type.small, look.soft)
                 there.isEmpty() -> Words("Your computer has no natural voice yet. Download one there in Settings > Voice. Until then, this phone's voice is used.", Modifier.padding(8.dp), Type.small, look.soft)
                 else -> {
-                    val now = there.firstOrNull { it.id == settings.voice } ?: there.first()
+                    val now = if (far) there.firstOrNull { it.id == settings.voice } ?: there.first() else Talker.pick(settings.voice)
                     there.groupBy { it.english }.forEach { (english, some) ->
                         Group(title = if (english) "English" else "31 languages, including English") {
                             some.forEach { voice ->
@@ -317,6 +330,14 @@ private fun VoicesSheet(app: Hub, layer: Layer) {
 }
 
 private const val SAMPLE = "voice-"
+
+/** Downloads the natural voice. It waits for Wi-Fi, unless it may use mobile data. */
+fun bringVoice(app: Hub) {
+    val phone = app.phone
+    phone.shelf.getVoice()
+    if (phone.network.value == Net.COSTLY) app.stage.say("Waiting for Wi-Fi", "Use mobile data") { phone.shelf.getVoice(anyNet = true) }
+    else app.stage.say("The natural voice is downloading")
+}
 
 @Composable
 private fun TellPage(app: Hub, settings: Settings) {
@@ -386,6 +407,7 @@ private fun AboutPage(app: Hub) {
     }
     Group(title = "Third-party software") {
         app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = licence("llama")) }
+        if (app.phone.talker.able) Line("audio.cpp", detail = "Runs the natural voice, Supertonic from Supertone, on this phone. Under the Apache Licence 2.0", icon = Icons.Speaker, onClick = licence("apache"))
         Line("Fonts", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
         Line("Icons", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
         Line("Cloud machine connection", detail = "JSch, under a BSD licence, and Bouncy Castle, under the MIT licence", icon = Icons.Server, onClick = licence("ssh"))

@@ -255,7 +255,8 @@ fun offer(access: Access): String {
 fun ModelsPage(app: Hub) {
     val phone = app.phone
     val own by phone.shelf.own.collectAsStateWithLifecycle()
-    val fetches by phone.shelf.fetches.collectAsStateWithLifecycle()
+    val coming by phone.shelf.fetches.collectAsStateWithLifecycle()
+    val fetches = coming.filter { it.id != Shelf.VOICE_ID }
     val keys by phone.keys.all.collectAsStateWithLifecycle()
     val now by phone.engine.now.collectAsStateWithLifecycle()
     val remote by app.remote.collectAsStateWithLifecycle()
@@ -392,14 +393,14 @@ fun loadingWords(fetch: Fetch, pace: Pace?): String {
 
 /** One on its way: how far it is, and a hand to stop it. */
 @Composable
-private fun FetchRow(app: Hub, fetch: Fetch) {
+fun FetchRow(app: Hub, fetch: Fetch) {
     val shelf = app.phone.shelf
     val pace = shelf.paces.collectAsStateWithLifecycle().value[fetch.id]
     val done = pace?.done ?: 0
     val stands = fetch.paused || fetch.problem != null
     Column(Modifier.fillMaxWidth().background(look.card).padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Logo(makerOf(fetch.name), modelName(fetch.name), size = 30.dp)
+            if (fetch.id == Shelf.VOICE_ID) Sign(Icons.Speaker, color = look.soft) else Logo(makerOf(fetch.name), modelName(fetch.name), size = 30.dp)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Words(if (fetch.into != null) "${modelName(fetch.name)}: image support" else modelName(fetch.name), style = Type.row, lines = 1)
                 Words(loadingWords(fetch, pace), style = Type.note, color = if (fetch.problem != null) look.warn else look.soft)

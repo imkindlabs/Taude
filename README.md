@@ -115,7 +115,7 @@ that too.
   solid box, pixels, blur or a brush. What you cover is gone from the picture that is sent.
 - **Images on your own card.** Describe one, or change a photo: replace a part, extend it past its edges, or make it larger.
   Nothing is uploaded. The first model is one press away, and about 5 GB.
-- **Read aloud.** A natural voice made on your computer reads a response, or every response while it's still being written.
+- **Read aloud.** A natural voice made on your own device reads a response, or every response while it's still being written.
   Pause, skip, change the speed, and see which sentence it is at.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **Follow the work.** For a longer task the model keeps a to-do list in its answer and ticks it off. **Activity** on the right
@@ -193,8 +193,8 @@ stays cool, and what you start on one goes on on the other. It also works withou
   or link another device. You can unlink one at any time.
 - **Nobody in between.** On your Wi-Fi the phone talks straight to your computer. There is no Taude account and no Taude
   server. What is sent is encrypted with a key that only the two of them have.
-- **Let it read to you.** Responses and voice calls use a natural voice made on your computer, also with the screen off.
-  When the computer can't be reached, the phone's own voice goes on.
+- **Let it read to you.** Responses and voice calls use a natural voice made on your computer, or on the phone itself
+  after one 193 MB download. It works offline, in 31 languages, and also with the screen off.
 - **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
   the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
 - **An app lock**, if you want one: a PIN, a password, your fingerprint or the phone's own screen lock.

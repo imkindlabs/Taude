@@ -108,6 +108,7 @@ class Shelf(
     net: OkHttpClient,
     private val scope: CoroutineScope,
     private val network: StateFlow<Net>,
+    private val sound: Piece = VOICE,
     private val free: () -> Long = { folder.usableSpace },
 ) {
     private val net = net.newBuilder().readTimeout(40, TimeUnit.SECONDS).build()
@@ -125,6 +126,12 @@ class Shelf(
 
     /** Each model once, at the moment its download is done. */
     val arrived = arriving.asSharedFlow()
+
+    private val shownVoice = MutableStateFlow(voiceFile().length() == sound.size)
+
+    /** Whether the natural voice that reads aloud is here. It comes in like a model, but isn't one. */
+    val voice = shownVoice.asStateFlow()
+    fun voiceFile() = File(File(folder, VOICE_ID), plain(sound.path))
 
     /** The one that comes in now. The others wait for it, as two at once are no faster. */
     private var work: Job? = null
@@ -158,6 +165,18 @@ class Shelf(
         val repo = own.repo ?: return
         if (shownFetches.value.any { it.into == own.id }) return
         add(Fetch(UUID.randomUUID().toString(), own.name, eyes.label, repo, emptyList(), eyes.pieces.single(), into = own.id, anyNet = anyNet))
+    }
+
+    /** The natural voice. */
+    fun getVoice(anyNet: Boolean = false) {
+        if (shownVoice.value) return
+        if (shownFetches.value.any { it.id == VOICE_ID }) resume(VOICE_ID, anyNet)
+        else add(Fetch(VOICE_ID, "Natural voice", "", VOICE_REPO, listOf(sound), anyNet = anyNet))
+    }
+
+    fun removeVoice() {
+        shownVoice.value = false
+        scope.launch(Dispatchers.IO) { File(folder, VOICE_ID).deleteRecursively() }
     }
 
     private fun add(fetch: Fetch): Fetch {
@@ -334,7 +353,9 @@ class Shelf(
     }
 
     private fun finish(fetch: Fetch) {
-        if (fetch.into != null) {
+        if (fetch.id == VOICE_ID) {
+            shownVoice.value = true
+        } else if (fetch.into != null) {
             val eyes = fetch.eyes!!
             update(fetch.into) { it.copy(eyes = "${fetch.into}/${plain(eyes.path)}", eyesSize = eyes.size) }
         } else {
@@ -415,7 +436,7 @@ class Shelf(
 
     /** Folders no model and no download belongs to, left by an app that was stopped in the middle of something. */
     fun tidy() {
-        val known = shownOwn.value.mapTo(HashSet()) { it.id } + shownFetches.value.map { it.id }
+        val known = shownOwn.value.mapTo(HashSet()) { it.id } + shownFetches.value.map { it.id } + VOICE_ID
         folder.listFiles()?.filter { it.name !in known && System.currentTimeMillis() - it.lastModified() > 86_400_000 }?.forEach { it.deleteRecursively() }
     }
 
@@ -424,6 +445,13 @@ class Shelf(
     companion object {
         private const val OWN = "own-models"
         private const val FETCHES = "fetches"
+
+        const val VOICE_ID = "voice"
+        private const val VOICE_REPO = "audio-cpp/audio.cpp-gguf"
+
+        /** Supertonic 3: ten voices in 31 languages. The same file the computer uses. */
+        val VOICE = Piece("Supertonic-3-GGUF/supertonic-3-q8_0.gguf", 193_181_124, "9afe45ae82a5ffa0a4f0ec4d375ad280a7a2c126e8e1d0699d90514eabc7b918")
+
         /** The phone needs some room to itself. */
         private const val SPARE = 400L * 1024 * 1024
 

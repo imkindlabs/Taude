@@ -100,6 +100,26 @@ class ShelfTest {
 
     private fun <T> soon(work: suspend () -> T): T = runBlocking { withTimeout(15_000) { work() } }
 
+    @Test fun `the natural voice comes in like a model, but isn't one`() {
+        val voice = ByteArray(200_000) { (it * 7).toByte() }
+        val piece = Piece("Supertonic/voice.gguf", voice.size.toLong(), sum(voice))
+        tricks += { _, from -> rest(voice, from).build() }
+        val shelf = Shelf(File(place.root, "models"), store, Hugging(freshNet(), server.url("/").toString().trimEnd('/')), freshNet(), scope, network, piece) { 50_000_000_000 }
+        assertFalse(shelf.voice.value)
+        shelf.getVoice()
+        soon { shelf.voice.first { it } }
+        assertArrayEquals(voice, shelf.voiceFile().readBytes())
+        assertTrue(shelf.own.value.isEmpty())
+        soon { shelf.fetches.first { it.isEmpty() } }
+        // It is still known when the app starts again, and isn't swept away as a leftover.
+        shelf.voiceFile().parentFile!!.setLastModified(0)
+        shelf.tidy()
+        val again = Shelf(File(place.root, "models"), store, Hugging(freshNet(), server.url("/").toString().trimEnd('/')), freshNet(), scope, network, piece) { 50_000_000_000 }
+        assertTrue(again.voice.value)
+        again.removeVoice()
+        soon { while (again.voiceFile().exists()) kotlinx.coroutines.delay(5) }
+    }
+
     @Test fun `a model comes in, is checked and stays`() {
         val shelf = shelf()
         shelf.get(online, size(), look)

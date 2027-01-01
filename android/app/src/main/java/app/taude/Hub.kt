@@ -67,11 +67,14 @@ import app.taude.phone.Access
 import app.taude.phone.House
 import app.taude.phone.Own
 import app.taude.phone.Phone
+import app.taude.phone.Shelf
+import app.taude.phone.Talker
 import app.taude.phone.freshNet
 import app.taude.ui.Aim
 import app.taude.text.Reader
 import app.taude.ui.Call
 import app.taude.ui.OwnVoice
+import app.taude.ui.bringVoice
 import app.taude.ui.Speaker
 import app.taude.ui.Stage
 import app.taude.ui.chatWith
@@ -296,6 +299,7 @@ class Hub(val app: Application) {
         // This phone is never out of reach.
         sending.value.filter { it.waiting && Place.isHere(it.thread) }.forEach { out -> scope.launch { deliver(out) } }
         scope.launch { phone.shelf.arrived.collect(::arrived) }
+        scope.launch { phone.shelf.voice.drop(1).collect { if (it && inFront.value) stage.say("The natural voice is ready") } }
         // The phone only takes such a wish while the app is in sight. Asking again would stop what already runs.
         if (Build.VERSION.SDK_INT >= 34) scope.launch {
             combine(phone.shelf.fetches, inFront) { fetches, front -> fetches.filter { !it.paused && it.problem == null }.takeIf { front && it.isNotEmpty() } }
@@ -947,11 +951,23 @@ class Hub(val app: Application) {
         stage.say("Deleted")
     }
 
-    /** Who can read aloud, the best one first: the computer's natural voice, then the phone's [own]. [voice] is one of the computer's to listen to. */
-    suspend fun readers(own: OwnVoice, voice: String? = null): List<Reader> = listOfNotNull(computerReader(voice), if (own.can()) own::read else null)
+    /** Who can read aloud, the best one first: the computer's natural voice, the one on this phone, then Android's [own]. [voice] is one to listen to. */
+    suspend fun readers(own: OwnVoice, voice: String? = null): List<Reader> {
+        val natural = listOfNotNull(computerReader(voice), phoneReader(voice))
+        if (natural.isEmpty() && phone.talker.able && phone.shelf.fetches.value.none { it.id == Shelf.VOICE_ID } && files.read<Boolean>(VOICE_TOLD) == null) {
+            write(VOICE_TOLD, true)
+            stage.say("A natural voice is available for this phone", "Download") { bringVoice(this) }
+        }
+        return natural + listOfNotNull(if (own.can()) own::read else null)
+    }
+
+    private fun phoneReader(voice: String?): Reader? {
+        if (!phone.shelf.voice.value || !phone.talker.able || phone.talker.slow) return null
+        return { text, language -> phone.talker.read(text, Talker.pick(voice ?: settings.value.voice).id, language) }
+    }
 
     private suspend fun computerReader(voice: String?): Reader? {
-        val source = remote.value?.takeIf { it.mayWrite && it.reach.value == Reach.HERE && (voice != null || settings.value.mouth == "computer") } ?: return null
+        val source = remote.value?.takeIf { it.mayWrite && it.reach.value == Reach.HERE && settings.value.mouth == "computer" } ?: return null
         val there = withTimeoutOrNull(2_000) { try { source.voices() } catch (_: IOException) { null } }
         return if (there.isNullOrEmpty()) null else { text, language -> source.read(text, voice ?: settings.value.voice, language) }
     }
@@ -973,6 +989,7 @@ class Hub(val app: Application) {
 
     companion object {
         private const val LONGEST_SIDE = 2048
+        private const val VOICE_TOLD = "voice-told"
         /** The longest text that goes along with a message. */
         const val FILE_BYTES = 1024 * 1024
 

@@ -60,6 +60,9 @@ class Phone(private val app: Application, store: Store, private val scope: Corou
     }
     val engine by made
 
+    /** Reads aloud, once its voice was downloaded. */
+    val talker by lazy { Talker(Talker.program(File(app.applicationInfo.nativeLibraryDir)), shelf::voiceFile, scope, Engine.cores(Engine.speeds())) }
+
     /** The phone needs its memory for something else. */
     fun ease() { if (made.isInitialized()) engine.ease() }
 

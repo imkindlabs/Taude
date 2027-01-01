@@ -58,6 +58,9 @@ for abi in "$@"; do
   du -ch "$out"/* | sort -h | tail -20
 done
 
+# The voice that reads aloud is a small program of its own.
+bash "$here/voice/build.sh" "$@"
+
 # What this engine can run, so the app can tell before anybody downloads a model that is too new for it.
 mkdir -p "$here/info"
 { echo "$TAG"; sed -n '/LLM_ARCH_NAMES = {/,/^};/p' "$source/src/llama-arch.cpp" | grep -oE '"[^"(]+"' | tr -d '"' | grep -vx clip; } > "$here/info/engine.txt"
