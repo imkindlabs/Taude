@@ -577,7 +577,7 @@ def _status(repo: Repo) -> _Status:
             elif key == "branch.ab":
                 found.ahead, found.behind = (int(part[1:]) for part in value.split())
         elif kind == "?":
-            if not rest.endswith("/"):
+            if not rest.endswith("/") and not project_files.own_script(rest.rpartition("/")[2]):
                 if rest not in found.files:
                     found.new.add(rest)
                 found.files[rest] = "untracked"

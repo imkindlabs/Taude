@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from core import project_git
+from core import project_files, project_git
 from core.project_git import GitRefused, ProjectPathError, open_repo, writing
 from routes import project_git as routes
 from state import active_generations
@@ -173,6 +173,17 @@ def test_a_commit_of_everything_leaves_private_and_large_files(repo, monkeypatch
     repo.record(".env", "big.bin")
     repo.git("mv .env.example b.pem")
     refused("nothing", repo.record)
+
+
+def test_the_script_of_a_running_tool_is_no_change(repo):
+    """A background command keeps its script in the folder for as long as it runs."""
+    before = repo.sees("changed", "hidden", "leftOut")
+    repo.write({"studio_exec_2yaekqnr.py": "x", "deep/.studio_cmd_ab12_x9z.sh": "x"})
+    assert repo.sees("changed", "hidden", "leftOut") == before
+    assert project_files.git_changes(repo.path)["changes"] == []
+    assert project_files.search_files(repo.path, "studio_exec")["results"] == []
+    repo.write({"studio_exec_notes.py": "theirs"})
+    assert [c["path"] for c in project_files.git_changes(repo.path)["changes"]] == ["studio_exec_notes.py"]
 
 
 def test_files_that_usually_hold_a_login_start_left_out(repo):

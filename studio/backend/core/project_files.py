@@ -31,6 +31,8 @@ _MAX_RELATIVE_PATH = 4096
 _SKIP_DIRS = frozenset({"node_modules", "__pycache__"})
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 _DRIVE_RE = re.compile(r"\A[A-Za-z]:")
+# The scripts a tool call runs from, there only while it runs: nothing the person or the model made.
+_OWN_SCRIPT_RE = re.compile(r"studio_exec_\w{8}\.py|\.studio_cmd_\w{8}\.sh")
 # Windows has no HOME: git finds the user's config through the others.
 _ENV_KEYS = ("PATH", "HOME", "LANG", "SYSTEMROOT", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")
 _CREATE_NO_WINDOW = 0x08000000
@@ -45,8 +47,12 @@ def _within(root: str, path: str) -> bool:
     return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
 
 
+def own_script(name: str) -> bool:
+    return bool(_OWN_SCRIPT_RE.fullmatch(name))
+
+
 def _hidden_name(name: str) -> bool:
-    return is_sensitive_path_component(name) or bool(_CONTROL_RE.search(name))
+    return is_sensitive_path_component(name) or own_script(name) or bool(_CONTROL_RE.search(name))
 
 
 def relative_parts(path: Optional[str]) -> list[str]:
