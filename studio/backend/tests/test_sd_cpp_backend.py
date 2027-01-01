@@ -292,6 +292,8 @@ def _plan_sees_an_empty_cache(monkeypatch):
         "_hub_file_is_cached",
         staticmethod(lambda repo_id, filename, revision = None, expected_size = None, **kwargs: False),
     )
+    # Nor its card: a small one is given a smaller text encoder than the one the families name.
+    monkeypatch.setattr("core.inference.sd_cpp_backend._largest_card_gb", lambda: 24.0)
 
 
 _Z_IMAGE_KIND_BYTES = {"diffusion_model": 4_000, "vae": 300, "llm": 8_000}

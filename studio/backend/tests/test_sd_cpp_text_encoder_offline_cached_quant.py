@@ -33,6 +33,14 @@ def _cache_file(
     return snapshot / filename
 
 
+def _card(monkeypatch, memory_gb):
+    """This computer has one card with so much memory; 0 means none."""
+    devices = [{"vendor": "nvidia", "index": 0, "memory_total_gb": memory_gb}] if memory_gb else []
+    monkeypatch.setattr(
+        "core.inference.sd_cpp_backend._card_lookup_inventory", lambda: {"devices": devices}
+    )
+
+
 @pytest.fixture
 def cache(monkeypatch, tmp_path):
     """Isolated cache; hub root is an empty dir, so the shared HF cache cannot answer lookups."""
@@ -47,6 +55,7 @@ def cache(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(hub_constants, "HF_HUB_CACHE", str(tmp_path / "empty"))
     monkeypatch.delenv(df.SD_CPP_TEXT_ENCODER_QUANT_ENV, raising = False)
+    _card(monkeypatch, 24)
     monkeypatch.delenv("HF_HUB_OFFLINE", raising = False)
     monkeypatch.delenv("TRANSFORMERS_OFFLINE", raising = False)
     fetched = []
@@ -153,6 +162,34 @@ def test_nothing_cached_still_fails_with_the_named_default(cache):
     specs = _klein_assets(b, "flux-2-klein-9b-Q4_K_M.gguf", local_only = True)
     with pytest.raises(RuntimeError, match = "Qwen3-8B-BF16.gguf"):
         b._fetch_assets(specs, None, local_files_only = True)
+
+
+def _online_encoder(filename = "flux-2-klein-9b-Q4_K_M.gguf"):
+    specs = _klein_assets(SdCppDiffusionBackend(), filename)
+    return next(name for repo, name, kind in specs if kind == "llm")
+
+
+@pytest.mark.parametrize(
+    "memory, tag", [(0, "Q4_K_M"), (7.96, "Q4_K_M"), (12, "Q8_0"), (16, "Q8_0"), (24, "BF16")]
+)
+def test_a_card_gets_the_largest_encoder_it_has_room_for(cache, monkeypatch, memory, tag):
+    _card(monkeypatch, memory)
+    assert _online_encoder() == f"Qwen3-8B-{tag}.gguf"
+
+
+def test_a_small_card_keeps_what_is_already_downloaded(cache, monkeypatch):
+    live, _fetched = cache
+    _card(monkeypatch, 8)
+    _cache_file(live, "unsloth/Qwen3-8B-GGUF", "Qwen3-8B-Q8_0.gguf")
+    assert _online_encoder() == "Qwen3-8B-Q8_0.gguf"
+    _cache_file(live, "unsloth/Qwen3-8B-GGUF", "Qwen3-8B-BF16.gguf")
+    assert _online_encoder() == "Qwen3-8B-BF16.gguf"
+
+
+def test_a_small_card_keeps_the_precision_the_user_set(cache, monkeypatch):
+    _card(monkeypatch, 8)
+    monkeypatch.setenv(df.SD_CPP_TEXT_ENCODER_QUANT_ENV, "bf16")
+    assert _online_encoder() == "Qwen3-8B-BF16.gguf"
 
 
 def test_only_the_requantable_llm_encoders_have_alternatives(cache):

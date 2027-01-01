@@ -4113,6 +4113,35 @@ def _cached_text_encoder_alternative(repo: str, filename: str, kind: str) -> Opt
     return None
 
 
+# Graphics memory in GB from which a text encoder of this precision still leaves room for the image model.
+_TEXT_ENCODER_ROOM = (("BF16", 24), ("Q8_0", 12), ("Q4_K_M", 0))
+
+
+def _largest_card_gb() -> float:
+    """The most memory one card of this computer has; 0 when there is none or the answer is not in yet."""
+    devices = (_card_lookup_inventory() or {}).get("devices") or ()
+    return max((float(d.get("memory_total_gb") or 0) for d in devices if isinstance(d, dict)), default = 0.0)
+
+
+def _text_encoder_for_this_card(repo: str, filename: str, kind: str) -> str:
+    """The precision to load when the user set none. The full file is three times the size of a small image model,
+    so a card that cannot hold both gets a smaller one: a copy that is here already, else the largest with room."""
+    smaller = sd_cpp_text_encoder_cached_alternatives(repo, filename, kind)
+    if not smaller:
+        return filename
+    memory = _largest_card_gb()
+    fits = [tag for tag, needed in _TEXT_ENCODER_ROOM if memory >= needed]
+    named = next((tag for tag, _needed in _TEXT_ENCODER_ROOM if filename.endswith(f"-{tag}.gguf")), None)
+    if named is None or named in fits:
+        return filename
+    from core.inference.diffusion import DiffusionBackend
+
+    if DiffusionBackend._hub_file_is_loadable(repo, filename):
+        return filename
+    here = _cached_text_encoder_alternative(repo, filename, kind)
+    return here or filename.replace(f"-{named}.gguf", f"-{fits[0]}.gguf")
+
+
 def _local_entry_not_found_error() -> type[BaseException]:
     """Imported lazily so a changed hub layout degrades to the raw error, never breaks the import."""
     try:
@@ -5369,6 +5398,8 @@ class SdCppDiffusionBackend:
         ):
             if offline:
                 tefile = _cached_text_encoder_alternative(terepo, tefile, kind) or tefile
+            else:
+                tefile = _text_encoder_for_this_card(terepo, tefile, kind)
             specs.append((terepo, tefile, kind))
         tokenizer = getattr(fam, "sd_cpp_tokenizer", None)
         if tokenizer:
