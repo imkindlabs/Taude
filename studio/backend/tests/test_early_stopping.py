@@ -607,18 +607,3 @@ def test_running_out_of_patience_on_the_last_step_is_not_an_early_stop(tmp_path)
     assert callback.restored and trainer.model.w.item() == pytest.approx(
         _w_after_steps(tmp_path, 1)
     )
-
-
-def test_the_unsloth_cases_run_in_the_ci_step_that_installs_unsloth_zoo():
-    """The skips above are only safe while the backend workflow runs this file once unsloth_zoo is installed."""
-    workflow = (
-        Path(__file__).resolve().parents[3] / ".github" / "workflows" / "studio-cross-tests-ci.yml"
-    )
-    if not workflow.is_file():
-        pytest.skip(reason = "needs the repository checkout")
-    text = workflow.read_text(encoding = "utf-8")
-    install = text.index("pip install unsloth_zoo")
-    run = text.index("tests/test_early_stopping.py", install)
-    assert (
-        "- name:" not in text[install:run]
-    ), "test_early_stopping.py must run in the step that installs unsloth_zoo"

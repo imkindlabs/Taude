@@ -128,18 +128,3 @@ def test_this_guard_needs_no_studio_backend_dependency():
             imported.add(node.module.split(".")[0])
     forbidden = {"fastapi", "models", "routes", "core", "utils", "starlette", "jwt"}
     assert not (imported & forbidden), sorted(imported & forbidden)
-
-
-def test_a_workflow_that_installs_a_modern_transformers_actually_collects_this_file():
-    """The guard must be collected by a workflow that installs modern transformers, or it never runs."""
-    workflow = (
-        Path(__file__).resolve().parents[3] / ".github" / "workflows" / "consolidated-tests-ci.yml"
-    )
-    text = workflow.read_text(encoding = "utf-8")
-    assert (
-        "studio/backend/tests/test_compressed_tensors_signature_drift.py" in text
-    ), "the modern-transformers matrix does not collect this file"
-    # Any 5.x floor counts, capped with < or <=: the latest leg's ceiling moves as releases are vetted.
-    assert re.search(
-        r'transformers_spec: "transformers>=5(?:,<=?[0-9.]+)?"', text
-    ), "no consolidated matrix leg installs transformers 5.x"

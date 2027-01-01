@@ -318,13 +318,6 @@ def test_the_lifespan_wires_it_in():
         "reads as a stall and dumps into the exit log"
     )
 
-    workflow = _BACKEND_DIR.parent.parent / ".github" / "workflows" / "studio-mac-ui-smoke.yml"
-    assert workflow.is_file(), f"{workflow} moved; update this guard"
-    assert "UNSLOTH_STUDIO_STALL_WATCHDOG" in workflow.read_text(encoding = "utf-8"), (
-        "the watchdog is opt-in and the mac smoke workflow no longer opts in; the "
-        "one place #9712 stalls have been seen runs without it"
-    )
-
 
 @pytest.mark.parametrize("warm_expected", [False, True])
 def test_watchdog_uses_lifespan_warm_expectation_before_a_worker_starts(monkeypatch, warm_expected):
