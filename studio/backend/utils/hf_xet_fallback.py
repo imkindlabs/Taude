@@ -287,7 +287,14 @@ def _env_xet_health() -> Any:
 
 def _xet_health_from(module: Any, **kwargs: Any) -> Any:
     if module is None:
-        return _env_xet_health()
+        # Nothing notices a stuck Xet download here. Xet also holds what it fetched in memory until the file's
+        # first piece is there, while HTTP writes as it goes and continues where it stopped.
+        switched = _env_xet_health()
+        if switched is not None:
+            return switched
+        return _EnvXetHealth(
+            False, "HTTP: saves as it goes, so a stopped download can continue", source = "default"
+        )
     try:
         return module.xet_health(**kwargs)
     except Exception as exc:  # noqa: BLE001
@@ -695,6 +702,44 @@ def _degraded_cancelled(cancel_event: "Optional[threading.Event]") -> bool:
     return cancel_event is not None and cancel_event.is_set()
 
 
+def _degraded_fetch(
+    fetch: "Callable[..., str]", cancel_event: "Optional[threading.Event]"
+) -> str:
+    """Run a download in this process over HTTP, writing as it goes, continuing where it stopped and ending on a
+    cancel. Only a file over huggingface_hub's HTTP limit, or UNSLOTH_FORCE_XET, still takes Xet."""
+    # Keep the cancellation contract: do not start or return a download once cancelled.
+    if _degraded_cancelled(cancel_event):
+        raise RuntimeError("Cancelled")
+
+    from hub.utils import parallel_http
+    from hub.utils.download_registry import _HTTP_SIZE_CEILING_MARKER
+    from hub.utils.resumable_partials import restore_resumable_partials
+    from huggingface_hub import constants
+    from huggingface_hub.utils import tqdm
+
+    class _Progress(tqdm):
+        def update(self, n: Any = 1) -> Any:
+            if _degraded_cancelled(cancel_event):
+                raise RuntimeError("Cancelled")
+            return super().update(n)
+
+    switched = _env_xet_health()
+    if switched is None or not switched.use_xet:
+        constants.HF_HUB_DISABLE_XET = True
+        restore_resumable_partials()
+        parallel_http.install()
+    try:
+        path = fetch(tqdm_class = _Progress)
+    except ValueError as exc:
+        if _HTTP_SIZE_CEILING_MARKER not in str(exc):
+            raise
+        constants.HF_HUB_DISABLE_XET = False
+        path = fetch(tqdm_class = _Progress)
+    if _degraded_cancelled(cancel_event):
+        raise RuntimeError("Cancelled")
+    return path
+
+
 def _degraded_hf_hub_download_with_xet_fallback(
     repo_id: str,
     filename: str,
@@ -707,13 +752,10 @@ def _degraded_hf_hub_download_with_xet_fallback(
     cancel_event: "Optional[threading.Event]" = None,
     **_ignored: Any,
 ) -> str:
-    # Keep the cancellation contract: do not start or return a download once cancelled.
-    if _degraded_cancelled(cancel_event):
-        raise RuntimeError("Cancelled")
-
     from huggingface_hub import hf_hub_download
 
-    path = hf_hub_download(
+    fetch = partial(
+        hf_hub_download,
         repo_id = repo_id,
         filename = filename,
         token = token,
@@ -722,9 +764,7 @@ def _degraded_hf_hub_download_with_xet_fallback(
         cache_dir = cache_dir,
         force_download = force_download,
     )
-    if _degraded_cancelled(cancel_event):
-        raise RuntimeError("Cancelled")
-    return path
+    return _degraded_fetch(fetch, cancel_event)
 
 
 def _degraded_snapshot_download_with_xet_fallback(
@@ -740,12 +780,10 @@ def _degraded_snapshot_download_with_xet_fallback(
     cancel_event: "Optional[threading.Event]" = None,
     **_ignored: Any,
 ) -> str:
-    if _degraded_cancelled(cancel_event):
-        raise RuntimeError("Cancelled")
-
     from huggingface_hub import snapshot_download
 
-    path = snapshot_download(
+    fetch = partial(
+        snapshot_download,
         repo_id = repo_id,
         repo_type = repo_type,
         revision = revision,
@@ -755,9 +793,7 @@ def _degraded_snapshot_download_with_xet_fallback(
         ignore_patterns = ignore_patterns,
         force_download = force_download,
     )
-    if _degraded_cancelled(cancel_event):
-        raise RuntimeError("Cancelled")
-    return path
+    return _degraded_fetch(fetch, cancel_event)
 
 
 # Resolved lazily via PEP 562 so only these names trigger the heavy load; DownloadStallError identity matters for except clauses.

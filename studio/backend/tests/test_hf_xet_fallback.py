@@ -408,8 +408,8 @@ def test_optional_loader_does_not_retry_under_light_gpu_init_on_an_accelerator_h
 
     monkeypatch.setattr(importlib, "import_module", _fake_import)
     try:
-        assert shim.xet_health() is None
-        assert shim.xet_health() is None
+        assert shim.xet_health().source == "default"
+        assert shim.xet_health().source == "default"
         assert attempts == [None], attempts
         assert sys.modules["triton"] is real_triton
         assert os.environ.get("UNSLOTH_ZOO_DISABLE_GPU_INIT") is None
@@ -483,7 +483,9 @@ def test_operator_xet_switches_survive_a_missing_health_module(monkeypatch, env)
     monkeypatch.setitem(shim._optional_modules, "unsloth_zoo.hf_xet_health", None)
     got, cached = shim.xet_health(), shim.cached_xet_health()
     switched = any(value.lower() in ("1", "true", "yes", "on") for value in env.values())
-    assert (got is not None) is switched and (cached is not None) is switched
+    for verdict in (got, cached):
+        assert shim.xet_health_is_forced(verdict) is switched
+        assert switched or not verdict.use_xet
 
     # Expected verdicts come from the installed zoo, not restated here.
     real = pytest.importorskip("unsloth_zoo.hf_xet_health")
@@ -491,7 +493,7 @@ def test_operator_xet_switches_survive_a_missing_health_module(monkeypatch, env)
         pytest.skip("installed unsloth_zoo predates XetHealth")
     expected = real.xet_health(probe = False)
     if expected.source != "forced":
-        assert got is None and cached is None
+        assert not switched
         return
     for verdict in (got, cached):
         assert (verdict.use_xet, verdict.reason, verdict.source) == (
@@ -1562,3 +1564,60 @@ def test_cancel_cleanup_keeps_files_it_cannot_prove_are_its_workers(tmp_path, ca
             assert partial.exists()
         finally:
             child.kill()
+
+
+@pytest.fixture
+def own_process_download(monkeypatch):
+    """A download without the Zoo, with huggingface_hub's switches put back afterwards."""
+    from hub.utils import parallel_http, resumable_partials
+    from huggingface_hub import constants
+
+    for name in _XET_ENV_SWITCHES:
+        monkeypatch.delenv(name, raising = False)
+    monkeypatch.setattr(constants, "HF_HUB_DISABLE_XET", False)
+    used = []
+    monkeypatch.setattr(parallel_http, "install", lambda: used.append("ranges"))
+    monkeypatch.setattr(
+        resumable_partials, "restore_resumable_partials", lambda: used.append("resume")
+    )
+    return constants, used
+
+
+def test_a_download_without_the_zoo_writes_as_it_goes(own_process_download):
+    constants, used = own_process_download
+    assert shim._degraded_fetch(lambda tqdm_class: constants.HF_HUB_DISABLE_XET, None) is True
+    assert sorted(used) == ["ranges", "resume"]
+
+
+def test_a_download_without_the_zoo_ends_on_cancel(own_process_download):
+    cancel = threading.Event()
+
+    def fetch(tqdm_class):
+        bar = tqdm_class(total = 10, disable = True)
+        bar.update(5)
+        cancel.set()
+        bar.update(5)
+        return "path"
+
+    with pytest.raises(RuntimeError, match = "Cancelled"):
+        shim._degraded_fetch(fetch, cancel)
+
+
+def test_a_file_too_large_for_http_still_comes_over_xet(own_process_download):
+    constants, _used = own_process_download
+
+    def fetch(tqdm_class):
+        if constants.HF_HUB_DISABLE_XET:
+            raise ValueError(
+                "The file is too large to be downloaded using the regular download method."
+            )
+        return "path"
+
+    assert shim._degraded_fetch(fetch, None) == "path"
+
+
+def test_forced_xet_is_left_alone_without_the_zoo(own_process_download, monkeypatch):
+    constants, used = own_process_download
+    monkeypatch.setenv("UNSLOTH_FORCE_XET", "1")
+    assert shim._degraded_fetch(lambda tqdm_class: constants.HF_HUB_DISABLE_XET, None) is False
+    assert used == []

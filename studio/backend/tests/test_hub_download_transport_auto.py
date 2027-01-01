@@ -393,8 +393,20 @@ def test_optional_loader_returns_none_when_truly_absent(monkeypatch):
         monkeypatch.delitem(sys.modules, name, raising = False)
     assert shim._load_optional("unsloth_zoo.hf_xet_tuning") is None
     assert shim.xet_env_overrides() == {}
-    assert shim.xet_health() is None
     shim.record_xet_outcome(False, "x")
+
+
+def test_without_the_zoo_auto_picks_http(monkeypatch):
+    """Nothing would notice a stuck Xet download there, and it writes nothing until its first piece arrived."""
+    monkeypatch.setattr(shim, "_load_optional", lambda module_name: None)
+    for name in ("UNSLOTH_DISABLE_XET", "UNSLOTH_STABLE_DOWNLOADS", "HF_HUB_DISABLE_XET", "UNSLOTH_FORCE_XET"):
+        monkeypatch.delenv(name, raising = False)
+    monkeypatch.setitem(sys.modules, "utils.hf_xet_fallback", shim)
+    monkeypatch.setattr(dl, "resolve_effective_use_xet", lambda requested: requested)
+    assert dl.resolve_auto_use_xet()[0] is False
+
+    monkeypatch.setenv("UNSLOTH_FORCE_XET", "1")
+    assert dl.resolve_auto_use_xet()[0] is True
 
 
 def test_capabilities_read_does_not_load_zoo(monkeypatch):
