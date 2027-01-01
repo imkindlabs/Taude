@@ -477,7 +477,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
         Bubble(app, out.draft.text.trim(), out.draft.quotes, wide, {
             if (out.draft.pictures.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 out.draft.pictures.take(4).forEach { picture ->
-                    loaded(picture.file)?.let { androidx.compose.foundation.Image(it, null, Modifier.size(96.dp).clip(Tile), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                    loaded(picture.file)?.let { androidx.compose.foundation.Image(it, null, Modifier.size(96.dp).clip(PictureCorner), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
             }
         }) {}
@@ -935,6 +935,6 @@ fun SmallPictures(app: Hub, pictures: List<Picture>, edge: androidx.compose.ui.u
     Modifier.padding(vertical = 6.dp).toTheEdges(edge).keepsDrag(), contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     itemsIndexed(pictures) { i, picture ->
-        RemotePicture(app, picture.small, picture.title, Modifier.size(96.dp).boxed(look.card, look.line, Tile).clickable(role = Role.Button) { app.stage.open { PictureSheet(app, it, pictures, i) } }, longest = 480, crop = true)
+        RemotePicture(app, picture.small, picture.title, Modifier.size(96.dp).boxed(look.card, look.line, PictureCorner).clickable(role = Role.Button) { app.stage.open { PictureSheet(app, it, pictures, i) } }, longest = 480, crop = true)
     }
 }

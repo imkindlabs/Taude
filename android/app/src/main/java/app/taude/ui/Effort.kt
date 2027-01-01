@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -59,7 +58,7 @@ private val HOT = Color(255, 206, 200)
 private const val IGNITE_MS = 620f
 
 /**
- * How long the model thinks, from faster to smarter: a boxy track with a square for each stop. The
+ * How long the model thinks, from faster to smarter: a round track with a dot for each stop. The
  * highest stop is the logo's red, with an uneven stream pouring back from the knob.
  */
 @Composable
@@ -162,7 +161,8 @@ fun EffortBar(levels: List<String>, value: String?, onChange: (String) -> Unit, 
                 val edge = inset + knobAt.value * span
                 drawRoundRect(colors.pressed, cornerRadius = radius)
                 val fill = if (heat > 0f) lerp(colors.blueFill, Color(0xFF3A0A10), heat) else colors.blueFill
-                clipRect(right = edge + knob / 2) { drawRoundRect(fill, cornerRadius = radius) }
+                // Its end goes round the knob.
+                drawRoundRect(fill, size = Size(edge + knob + inset, size.height), cornerRadius = radius)
                 // The stream runs inside the round end of the bar.
                 if (heat > 0f) clipPath(Path().apply { addRoundRect(RoundRect(Rect(Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset)), CornerRadius(size.height / 2 - inset))) }) {
                     stream(edge + knob / 2, heat, if (calm) 3f else now / 1000f, if (calm) 1.2f else (now - since) / IGNITE_MS * 1.2f, colors.logo)

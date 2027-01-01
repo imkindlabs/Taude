@@ -79,7 +79,7 @@ import kotlinx.coroutines.launch
 val Round = RoundedCornerShape(percent = 50)
 val SmallBox = RoundedCornerShape(16.dp)
 val Box14 = RoundedCornerShape(24.dp)
-val Tile = RoundedCornerShape(20.dp)
+val PictureCorner = RoundedCornerShape(20.dp)
 /** A pill of one line that may have to hold two. */
 val Soft = RoundedCornerShape(22.dp)
 
