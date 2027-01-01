@@ -334,6 +334,28 @@ def _mint_streamed_card_id(taken: set[str], index: Any) -> str:
     return f"tool_call_{position}"
 
 
+def _rename_restarted_ids(
+    raw_calls: list[Any], taken: set[str], renamed: dict[str, str], round_id: int
+) -> bool:
+    """Some servers begin every pass at call_0. The client keeps one card per id, so an id an earlier
+    pass used gets a new one on the wire, or the new call would be painted into the old card."""
+    changed = False
+    for call in raw_calls:
+        call_id = call.get("id") if isinstance(call, dict) else None
+        if not isinstance(call_id, str) or call_id not in taken:
+            continue
+        fresh = renamed.get(call_id)
+        if fresh is None:
+            fresh, attempt = f"{call_id}_{round_id}", 0
+            while fresh in taken:
+                attempt += 1
+                fresh = f"{call_id}_{round_id}_{attempt}"
+            renamed[call_id] = fresh
+        call["id"] = fresh
+        changed = True
+    return changed
+
+
 def _normalized_call(call: dict[str, Any], fallback_id: str = "") -> dict[str, Any] | None:
     call_id = call.get("id")
     function = call.get("function")
@@ -1149,7 +1171,9 @@ class _Turn:
                 normalized["card_id"] = card_id
             if normalized["id"] in seen:
                 # Card events keep the streamed id the client painted with; the renamed id is what replays.
-                normalized["stream_id"] = normalized["id"]
+                # A healed call was never on the wire, so it has no card yet and goes by its own id.
+                if position < len(ordered):
+                    normalized["stream_id"] = normalized["id"]
                 # The renamed id is replayed too, so keep counting up until unique.
                 renamed = f"{normalized['id']}_{self.round}_{position}"
                 attempt = 0
@@ -1724,6 +1748,7 @@ async def _stream_with_studio_tools(
             await run.served_window()
         provider_turns += 1
         turn = _Turn(round = provider_turns)
+        renamed_ids: dict[str, str] = {}
         # Clear stale timings even if this turn sends no usage chunk.
         last_timings = None
         # Per turn: ids restart each turn, so a later call_0 is a new card.
@@ -1865,6 +1890,8 @@ async def _stream_with_studio_tools(
                             if kind == "text" and value:
                                 turn.text.append(value)
                                 yield _sse({"choices": [{"index": 0, "delta": {"content": value}}]})
+                    if _rename_restarted_ids(raw_calls, used_call_ids, renamed_ids, provider_turns):
+                        line = "data: " + json.dumps(payload, separators = (",", ":"))
                     turn.merge_structured(raw_calls)
                     stamps = _mcp_provenance_by_id(turn, allowed_tool_names, mcp_stamped_ids)
                     if stamps:
