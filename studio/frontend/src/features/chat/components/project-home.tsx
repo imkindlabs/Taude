@@ -17,7 +17,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { useBrowserStore } from "@/features/browser";
-import { listProjectDocuments, subscribeProjectSourcesUpdated } from "@/features/rag/api/rag-api";
+import { listProjectDocuments, subscribeProjectSourcesUpdated } from "@/features/rag";
 import { useLocale, useT } from "@/i18n";
 import { listProjectFiles } from "../api/chat-api";
 import { useChatArtifactsStore } from "../artifacts/store";
