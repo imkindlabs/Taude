@@ -443,7 +443,7 @@ test("address selections compare as sets, with Automatic distinct from any list"
 test("an unavailable selection explains itself", () => {
   assert.match(
     lanAccessErrorMessage("selected_address_unavailable") ?? "",
-    /None of the chosen addresses/,
+    /None of the selected addresses/,
   );
 });
 

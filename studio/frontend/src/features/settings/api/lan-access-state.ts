@@ -342,7 +342,7 @@ export function lanAccessErrorMessage(
         ? "Could not open any automatic LAN port from 8888 to 8908."
         : `Port ${configuredPort} is unavailable. Stop the app using it or choose another custom port.`;
     case "selected_address_unavailable":
-      return "None of the chosen addresses is on this machine right now. Connect that network, or choose another address.";
+      return "None of the selected addresses is available on this machine. Connect to that network or select another address.";
     case "listener_start_failed":
       return "The network listener did not start. Check the logs for details.";
     case "stop_timed_out":

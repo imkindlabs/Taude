@@ -47,8 +47,8 @@ const WEB_STATUS_PREFIXES = [
 
 const COMPUTER_STATUS_PREFIXES = [
   "Using the computer",
-  "Looking at the screen",
-  "Looking closer at the screen",
+  "Viewing the screen",
+  "Zooming in on the screen",
   "Read the pointer position",
 ];
 

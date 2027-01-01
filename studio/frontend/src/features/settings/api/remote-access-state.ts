@@ -190,7 +190,7 @@ export function remoteAccessBlockMessage(
       return "Unsloth is still starting.";
     case "admin_password_change_required":
       return isDesktop
-        ? "Anyone with the address can open the sign-in page, so this needs a password. Start asks you for one."
+        ? "Anyone with the address can open the sign-in page, so a password is required. You set it when you select Start."
         : "Change the administrator password before exposing this server. In the desktop app, run unsloth studio reset-password.";
     case "explicitly_disabled":
       return "This launch turned the Cloudflare tunnel off (--no-cloudflare, which unsloth start also sets). Relaunch with unsloth studio to use remote access.";

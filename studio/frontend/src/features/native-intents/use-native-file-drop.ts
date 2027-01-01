@@ -158,7 +158,7 @@ export function useNativeFileDrop(
       const current = latest.current;
       if (current.disabled) {
         toast.error(
-          current.disabledReason ?? "This drop zone is busy right now",
+          current.disabledReason ?? "Files can't be dropped here at the moment",
         );
         return;
       }
@@ -245,7 +245,7 @@ export function useNativeFileDrop(
       const current = latest.current;
       if (current.disabled) {
         toast.error(
-          current.disabledReason ?? "This drop zone is busy right now",
+          current.disabledReason ?? "Files can't be dropped here at the moment",
         );
         return;
       }

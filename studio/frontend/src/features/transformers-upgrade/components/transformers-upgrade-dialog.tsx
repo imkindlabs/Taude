@@ -100,7 +100,7 @@ export function TransformersUpgradeDialog() {
                   ) : devOnly ? (
                     <>
                       , which only the transformers development build supports.
-                      Its version can't be checked right now; try again later.
+                      Its version can't be checked at the moment. Try again later.
                     </>
                   ) : (
                     <>, which no transformers version supports yet.</>

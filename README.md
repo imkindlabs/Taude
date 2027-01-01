@@ -162,7 +162,7 @@ stays cool, and what you start on one goes on on the other. It also works withou
   marks which sizes suit the phone's memory. Or add an API key or the address of your own server.
 - **They search the web too.** Turn on *Search the web* behind the plus. Taude searches before the model answers and hands it
   what the pages say, so this works with every model, however small. Free, or with your own key for Tavily, Exa or Brave.
-- **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Let devices connect**. On the
+- **Link it once.** On the computer, open **Settings**, then **Linked devices**, and turn on **Allow device connections**. On the
   same Wi-Fi the phone finds the computer, and you compare a number on both screens. Or scan the code.
 - **Code without a computer.** Rent a small Linux machine at any company and give the phone its address. Taude sets itself up
   there, takes your API key and your GitHub repositories, and goes on with the work while the phone is in your pocket.
@@ -175,7 +175,7 @@ stays cool, and what you start on one goes on on the other. It also works withou
   When the computer can't be reached, the phone's own voice goes on.
 - **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
   the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
-- **Away from home** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
+- **Access from anywhere** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
   read them. The tunnel gets a new address each time it starts, so while the switch is on, your computer leaves the address
   in a small sealed note on public servers ([pkarr](https://pkarr.org)). Only your own devices can find and open it. We
   haven't tested this part with a real tunnel yet.

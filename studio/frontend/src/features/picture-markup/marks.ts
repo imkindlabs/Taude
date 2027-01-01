@@ -26,7 +26,7 @@ export interface Mark {
 export type Tone = [number, number, number];
 
 /** Why flattening gave up, put into the language shown by the window. */
-export const TOO_LARGE = "This picture is too large to draw on.";
+export const TOO_LARGE = "This image is too large to edit.";
 
 /** Every step can be undone, clearing included. */
 export interface History {

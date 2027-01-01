@@ -26,12 +26,12 @@ test("each call reads as a verb and an object, and a failure in plain words; boo
     ["edit_file", { path: "src/app.py", edits }, "Edited ./src/app.py (1 replacement)", "Edited app.py (+2 −1)"],
     ["edit_file", { path: "src/new.py", edits: [{ old_string: "", new_string: "a\nb\n" }] }, "Created", "Created new.py (+2)"],
     ["python", {}, { text: "", files: [{ name: "chart.png" }] }, "Created chart.png"],
-    ["python", {}, "Exit code 1:\nTraceback", "Python stopped with an error"],
+    ["python", {}, "Exit code 1:\nTraceback", "Python failed with an error"],
     ["python", {}, "Error: 0.02\nBlocked: 0", "Ran Python"],
     ["python", {}, "Error: unsafe code detected (os.system). Rewrite it.", "Couldn't run Python"],
     ["terminal", { command: "sudo ls" }, "Blocked command(s) for safety: sudo", "Couldn't run sudo ls"],
     ["terminal", { command: "python shot.py" }, "Not run: commands only run inside the sandbox that keeps them in this folder.", "Couldn't run python shot.py"],
-    ["terminal", { command: "sleep 99" }, "tick\nExecution timed out after 60 seconds.", "sleep 99 stopped with an error"],
+    ["terminal", { command: "sleep 99" }, "tick\nExecution timed out after 60 seconds.", "sleep 99 failed with an error"],
     ["mcp__files__read", {}, "ok", "Used files · read"],
     ["browser_navigate", { url: "localhost:3000" }, "r", "Couldn't open localhost", true],
   ];
@@ -40,7 +40,7 @@ test("each call reads as a verb and an object, and a failure in plain words; boo
 
 test("a call runs only while its turn streams; one left without a result was stopped", () => {
   const live = turn("m", tool("python", { code: "import matplotlib.pyplot as plt" }));
-  assert.deepEqual([say([live], live), say([live])], [["Making a chart in Python…"], ["Ran Python · stopped"]]);
+  assert.deepEqual([say([live], live), say([live])], [["Creating a chart in Python…"], ["Ran Python · stopped"]]);
 });
 
 test("edits group by path, not name, and a group keeps its id as newer steps join it", () => {
@@ -64,8 +64,8 @@ test("a run of calls is one line: each kind once, the lines changed and the fail
   ] };
   const steps = activity.runActivity(message, 1, 6, false);
   assert.deepEqual(steps.map(({ part }) => part), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(activity.describeRun(steps, tr), { text: "Edited x.py · Ran pytest · Created y.py · Looked at shot.png", failed: 1, delta: [3, 1] });
-  assert.deepEqual(activity.describeRun(steps.slice(1, 2), tr), { text: "pytest stopped with an error", failed: 0, delta: [0, 0] });
+  assert.deepEqual(activity.describeRun(steps, tr), { text: "Edited x.py · Ran pytest · Created y.py · Viewed shot.png", failed: 1, delta: [3, 1] });
+  assert.deepEqual(activity.describeRun(steps.slice(1, 2), tr), { text: "pytest failed with an error", failed: 0, delta: [0, 0] });
   const live = activity.runActivity({ ...message, parts: [tool("terminal", { command: "npm test" })] }, 0, 0, true);
   assert.equal(activity.describeRun(live, tr).text, "Running npm test…");
   const twice = activity.runActivity({ ...message, parts: [2, 2].map((at) => message.parts[at]) }, 0, 1, false);
@@ -79,7 +79,7 @@ test("a step says in plain words what is coming before its first detail is writt
   assert.equal(says("edit_file", { edits: [{ old_string: "" }] }), "Writing a file…");
   assert.equal(says("edit_file", { path: "a/x.py" }), "Editing x.py…");
   assert.equal(says("terminal", {}), "Running a command…");
-  assert.equal(says("view_image", {}), "Looking at an image…");
+  assert.equal(says("view_image", {}), "Viewing an image…");
   assert.equal(says("terminal", {}, "done"), "Used terminal");
 });
 

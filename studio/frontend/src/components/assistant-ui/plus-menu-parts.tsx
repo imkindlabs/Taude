@@ -188,7 +188,7 @@ export const PLUS_ITEM_DESCRIPTIONS = {
   computerUse: "Control your desktop",
   mcp: "Connect servers and plugins",
   skills: "Load agent skills when relevant",
-  memory: "Remember things across chats",
+  memory: "Remember details across chats",
   enhancePrompt: "Polish your message",
   savedPrompts: "Reuse prompts and lists",
   compareChat: "Two models side by side",

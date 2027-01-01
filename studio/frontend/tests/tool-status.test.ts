@@ -65,7 +65,7 @@ test("media tools use image and video glyphs", () => {
 
 test("computer use and approval have distinct glyphs", () => {
   assert.equal(toolStatusKind("Using the computer"), "computer");
-  assert.equal(toolStatusKind("Looking at the screen (+2 more)"), "computer");
+  assert.equal(toolStatusKind("Viewing the screen (+2 more)"), "computer");
   assert.equal(toolStatusKind("Waiting for approval: Python"), "approval");
   assert.equal(
     toolStatusKind("Waiting for approval: Weather · get_forecast"),

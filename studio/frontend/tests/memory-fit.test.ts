@@ -111,7 +111,7 @@ const ADVISORY_TEXTS = {
   singlePoolExceeds:
     "Exceeds shared memory. Try a shorter context or smaller model; CPU offloading adds no memory.",
   singlePoolPressure:
-    "Fits this machine, but little memory is free right now. Free memory or try Auto context.",
+    "Fits this machine, but little memory is currently free. Free memory or try Auto context.",
   hostShareExceeds:
     "CPU placement exceeds system RAM. Try fewer CPU layers or a smaller model.",
   totalExceeds:
@@ -119,9 +119,9 @@ const ADVISORY_TEXTS = {
   gpuExceeds:
     "Exceeds GPU memory. Try Auto context or fewer GPU layers; loading may still fail.",
   hostPressure:
-    "Fits system RAM, but little is free right now. Free memory, or try a shorter context or smaller model.",
+    "Fits system RAM, but little is currently free. Free memory, or try a shorter context or smaller model.",
   gpuPressure:
-    "Little VRAM is free right now.",
+    "Little VRAM is currently free.",
 };
 
 test("D1: a single-pool host under memory pressure now says so", () => {
@@ -161,7 +161,7 @@ test("a tight reading warns without claiming the load exceeds available memory",
   );
   assert.equal(result.freeGpuFit, "tight");
   assert.equal(result.usableHostFit, "tight");
-  assert.match(result.advisory?.text ?? "", /little memory is free right now/);
+  assert.match(result.advisory?.text ?? "", /little memory is currently free/);
   assert.doesNotMatch(result.advisory?.text ?? "", /not what is free|will be|refused/);
 });
 
@@ -683,7 +683,7 @@ test("free-memory pressure outranks the Auto note, since the loader fits against
   assert.equal(result.gpuFit, "tight");
   assert.equal(
     result.advisory?.text,
-    "Little VRAM is free right now. Free memory first.",
+    "Little VRAM is currently free. Free memory first.",
   );
 });
 
@@ -695,7 +695,7 @@ test("on one pool, pressure outranks the Auto note too", () => {
   );
   assert.equal(
     result.advisory?.text,
-    "Fits this machine, but little memory is free right now, so Auto may pick a shorter context. Free memory first.",
+    "Fits this machine, but little memory is currently free, so Auto may pick a shorter context. Free memory first.",
   );
 });
 
@@ -708,7 +708,7 @@ test("pressure still outranks the Auto note when the floor itself is tight", () 
   assert.equal(result.rawGpuFit, "tight");
   assert.equal(
     result.advisory?.text,
-    "Little VRAM is free right now. Free memory first.",
+    "Little VRAM is currently free. Free memory first.",
   );
 });
 
@@ -717,7 +717,7 @@ test("a pinned tight fit under pressure gets the pressure note too", () => {
   assert.equal(result.rawGpuFit, "tight");
   assert.equal(
     result.advisory?.text,
-    "Little VRAM is free right now.",
+    "Little VRAM is currently free.",
   );
 });
 
@@ -740,7 +740,7 @@ test("pressure where layers cannot move promises only a shorter context", () => 
   );
   assert.equal(
     result.advisory?.text,
-    "Little VRAM is free right now. Free memory first.",
+    "Little VRAM is currently free. Free memory first.",
   );
 });
 
@@ -783,5 +783,5 @@ test("a nearly empty card whose shortest context still exceeds free memory keeps
     { ...EIGHT_GB_CARD, gpuCapacityGb: 7.2, freeGpuCapacityGb: 6.8, freeGpuCapacityKnown: true },
   );
   assert.equal(result.gpuPressured, true);
-  assert.equal(result.advisory?.text, "Little VRAM is free right now. Free memory first.");
+  assert.equal(result.advisory?.text, "Little VRAM is currently free. Free memory first.");
 });

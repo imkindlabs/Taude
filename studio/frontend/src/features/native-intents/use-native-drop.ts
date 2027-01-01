@@ -305,25 +305,25 @@ export function useNativeModelDrop(
               dropped.kind === "video" ||
               (dropped.kind === "attach" && dropped.video.length > 0);
             if (needsImages && !canAttachImages(currentOptions)) {
-              toast.error("Attaching images is unavailable right now", {
+              toast.error("Attaching images is currently unavailable", {
                 description: "Retry once this chat is ready for attachments.",
               });
               return;
             }
             if (needsDocuments && !canAttachDocs(currentOptions)) {
-              toast.error("Attaching files is unavailable right now", {
+              toast.error("Attaching files is currently unavailable", {
                 description: "Retry once this chat is ready for attachments.",
               });
               return;
             }
             if (needsAudio && !canAttachAudio(currentOptions)) {
-              toast.error("Attaching audio is unavailable right now", {
+              toast.error("Attaching audio is currently unavailable", {
                 description: "Retry once this chat is ready for attachments.",
               });
               return;
             }
             if (needsVideo && !canAttachVideo(currentOptions)) {
-              toast.error("Attaching video is unavailable right now", {
+              toast.error("Attaching video is currently unavailable", {
                 description: "Retry once this chat is ready for attachments.",
               });
               return;

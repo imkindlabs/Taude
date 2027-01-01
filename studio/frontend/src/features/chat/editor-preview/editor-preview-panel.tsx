@@ -718,7 +718,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
                   <p className="max-w-64 text-ui-13 leading-relaxed text-muted-foreground">
                     {cloudflare
                       ? busy
-                        ? "Looking for this chat’s editor viewport."
+                        ? "Connecting to this chat’s editor viewport."
                         : session
                           ? "Waiting for a viewport frame from the editor."
                           : "Use an editor in this chat to open its live viewport."

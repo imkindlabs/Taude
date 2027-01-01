@@ -235,10 +235,10 @@ export function useMusicGeneration({
         : rule.id === "edit"
           ? "Editing the clip…"
           : variations > 1
-            ? `Making ${variations} variations…`
+            ? `Generating ${variations} variations…`
             : rule.id === "sfx"
-              ? "Making the sound…"
-              : "Making the music…",
+              ? "Generating the sound…"
+              : "Generating the music…",
     );
     const controller = new AbortController();
     generateAbort.current = controller;

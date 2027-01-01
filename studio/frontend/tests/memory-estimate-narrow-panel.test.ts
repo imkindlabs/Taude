@@ -226,7 +226,7 @@ test("a RAM-only load shows one figure with CPU-appropriate guidance", () => {
   });
   assert.match(html, />RAM<\/span>/);
   assert.match(html, /aria-label="RAM: 5\.50 GiB"/);
-  assert.match(html, /Fits system RAM, but little is free right now/);
+  assert.match(html, /Fits system RAM, but little is currently free/);
   assert.doesNotMatch(html, />GPU<\/span>|>GPU\+RAM<\/span>|fewer CPU layers/);
 });
 
@@ -234,7 +234,7 @@ test("zero free VRAM keeps the GPU figure and its warning", () => {
   const html = render({ freeGpuCapacityGb: 0, freeGpuCapacityKnown: true });
   assert.match(html, />GPU<\/span>/);
   assert.match(html, />GPU\+RAM<\/span>/);
-  assert.match(html, /VRAM is free right now/);
+  assert.match(html, /VRAM is currently free/);
 });
 
 test("memory figures are keyboard targets with the full value as their name", () => {

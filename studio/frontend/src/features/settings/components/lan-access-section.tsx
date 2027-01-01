@@ -683,7 +683,7 @@ export function LanAccessSection() {
                     ) : null}
                     {choice.detected ? null : (
                       <span className="text-xs text-muted-foreground">
-                        Not on this machine right now
+                        Currently not on this machine
                       </span>
                     )}
                   </label>

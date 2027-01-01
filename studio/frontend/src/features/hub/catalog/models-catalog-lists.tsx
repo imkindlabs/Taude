@@ -488,7 +488,7 @@ export function DownloadedList({
     return (
       <EmptyState
         icon={query.trim() ? Search01Icon : Download01Icon}
-        title={query.trim() ? "No matches on device" : "Nothing on device yet"}
+        title={query.trim() ? "No matches on device" : "No models on this device"}
         body={
           query.trim()
             ? `Clear the search or try a different query. No cached or local ${isDataset ? "dataset" : "model"} matches it.`

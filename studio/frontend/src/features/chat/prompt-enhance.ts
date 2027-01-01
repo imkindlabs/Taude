@@ -193,7 +193,7 @@ export async function askChatModel(
   const { model, windowSized } = await enhanceModel(signal);
   const base = await buildShortRequest(model, "", system);
   if (!base)
-    throw new PromptEnhanceError("This model is not available right now.");
+    throw new PromptEnhanceError("This model is currently unavailable.");
   let raw = "";
   let finishReason: string | null = null;
   const stream = streamChatCompletions(
@@ -217,7 +217,7 @@ export async function askChatModel(
     if (shown.trim()) onText(shown);
   }
   const result = stripDraftTags(visibleRewrite(raw)).trim();
-  if (!result) throw new PromptEnhanceError("The model returned nothing.");
+  if (!result) throw new PromptEnhanceError("The model returned an empty response.");
   if (finishReason === "length") {
     throw new PromptEnhanceError("The rewrite was cut off before it finished.");
   }
