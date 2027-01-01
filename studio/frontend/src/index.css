@@ -2759,22 +2759,16 @@ html[data-chat-font] .aui-root {
 	.sidebar-row-action[data-state="open"] {
 		@apply opacity-100 pointer-events-auto;
 	}
-	/* They sit in the label's flex row, so they reveal on the header's hover. */
+	/* They sit in the label's flex row and never wait for a hover: one sorts the list, one adds to it. */
 	.sidebar-header-action {
-		@apply inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-0 pointer-events-none outline-none transition-opacity duration-150;
+		@apply inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors duration-150;
 		color: inherit;
 	}
-	.group\/sidebar-header:hover .sidebar-header-action,
+	.sidebar-header-action:hover,
 	.sidebar-header-action:focus-visible,
 	.sidebar-header-action[data-state="open"] {
-		@apply opacity-100 pointer-events-auto;
-	}
-	.sidebar-header-action:hover {
 		background-color: var(--nav-surface-hover);
-	}
-	/* The list's own menu is the one way to its order and to hidden chats: it never waits for a hover. */
-	.sidebar-header-action.is-list-action {
-		@apply opacity-100 pointer-events-auto;
+		color: var(--nav-fg);
 	}
 	.sidebar-header-action[data-leaves-out] {
 		color: var(--switched-on);
@@ -2787,11 +2781,6 @@ html[data-chat-font] .aui-root {
 	}
 	.sidebar-row-heading.is-first {
 		padding-top: 0;
-	}
-	@media (pointer: coarse) {
-		.sidebar-header-action {
-			@apply opacity-100 pointer-events-auto;
-		}
 	}
 	.sidebar-row-action-glyph {
 		@apply inline-flex size-6 items-center justify-center rounded-md text-sidebar-foreground/55;
@@ -5396,13 +5385,13 @@ html[data-chat-font] .aui-root {
 		stroke: var(--muted-foreground);
 	}
 	.step-sign[data-step="completed"] > rect {
-		fill: var(--switched-on-fill);
-		stroke: var(--switched-on-fill);
+		fill: color-mix(in oklab, var(--muted-foreground) 82%, var(--background));
+		stroke: none;
 		transform-origin: center;
 		animation: step-fill 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 	.step-sign[data-step="completed"] > path {
-		stroke: white;
+		stroke: var(--background);
 		stroke-width: 1.7;
 		stroke-dasharray: 1;
 		animation: step-tick 0.24s 0.12s ease-out backwards;

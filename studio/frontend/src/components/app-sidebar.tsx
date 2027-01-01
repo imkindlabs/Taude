@@ -171,7 +171,7 @@ import {
   ViewOffSlashIcon,
   ZapIcon,
   PanelLeftIcon,
-  ListViewIcon,
+  FilterMailIcon,
   LayerIcon,
   ActivityIcon,
   ApiIcon,
@@ -5178,7 +5178,7 @@ export function AppSidebar() {
     // Blue while something is left out, so that nobody looks for a chat that is only hidden.
     const leavesOut = list && (activeDays > 0 || hideScheduled);
     return (
-      // Opens out to the right from the "...", over the chat, as ChatGPT's does, rather than
+      // Opens out to the right from its button, over the chat, as ChatGPT's does, rather than
       // squeezed back inside the sidebar.
       <NonModalDropdownMenu
         side="bottom"
@@ -5191,11 +5191,12 @@ export function AppSidebar() {
             ref={triggerRef}
             type="button"
             aria-label={options.ariaLabel}
+            title={options.ariaLabel}
             data-leaves-out={leavesOut || undefined}
-            className={cn("sidebar-header-action", list && "is-list-action")}
+            className="sidebar-header-action"
           >
-            {/* Share the circle's viewport; the expanded viewBox preserves the original icon size. */}
-            <HugeiconsIcon icon={list ? ListViewIcon : MoreHorizontalCenteredIcon} strokeWidth={1.75} viewBox="-4 -4 32 32" className="size-full" />
+            {/* The sign for grouping and sorting is the one the library and the hub have. */}
+            <HugeiconsIcon icon={options.kind === "section" ? MoreHorizontalCenteredIcon : FilterMailIcon} strokeWidth={1.75} className="size-icon" />
           </button>
         )}
       >
@@ -5432,19 +5433,20 @@ export function AppSidebar() {
               <span className="min-w-0 truncate">{section.name}</span>
               <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 shrink-0 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
-            <button
-              type="button"
-              aria-label={t("shell.sections.newChatInSection", { name: section.name })}
-              onClick={() => openNewChatInSection(section.id)}
-              className="sidebar-header-action"
-            >
-              <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.75} className="size-icon" />
-            </button>
             {renderSidebarHeaderMenu({
               ariaLabel: t("shell.sections.sectionOptions"),
               kind: "section",
               section,
             })}
+            <button
+              type="button"
+              aria-label={t("shell.sections.newChatInSection", { name: section.name })}
+              title={t("shell.sections.newChatInSection", { name: section.name })}
+              onClick={() => openNewChatInSection(section.id)}
+              className="sidebar-header-action"
+            >
+              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
+            </button>
           </SidebarGroupLabel>
           <CollapsibleContent>
             <SidebarGroupContent
@@ -5565,9 +5567,14 @@ export function AppSidebar() {
               {t(workspaceMode === "code" ? "shell.codeFolders.title" : "shell.navigation.projects")}
               <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
+            {renderSidebarHeaderMenu({
+              ariaLabel: t("shell.organize.organizeProjects"),
+              kind: "projects",
+            })}
             <button
               type="button"
               aria-label="New project"
+              title="New project"
               onClick={() => {
                 setProjectCreateMoveTarget(null);
                 setCreatingProject(true);
@@ -5576,10 +5583,6 @@ export function AppSidebar() {
             >
               <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
             </button>
-            {renderSidebarHeaderMenu({
-              ariaLabel: t("shell.organize.organizeProjects"),
-              kind: "projects",
-            })}
           </SidebarGroupLabel>
           <CollapsibleContent>
             <SidebarGroupContent
@@ -7145,18 +7148,19 @@ export function AppSidebar() {
                   {t("shell.navigation.recents")}
                   <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
                 </CollapsibleTrigger>
-                <button
-                  type="button"
-                  aria-label={t("shell.navigation.newChat")}
-                  onClick={() => openNewChat(null)}
-                  className="sidebar-header-action"
-                >
-                  <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.75} className="size-icon" />
-                </button>
                 {renderSidebarHeaderMenu({
                   ariaLabel: t("shell.organize.organizeChats"),
                   kind: "recents",
                 })}
+                <button
+                  type="button"
+                  aria-label={t(workspaceMode === "code" ? "shell.navigation.newSession" : "shell.navigation.newChat")}
+                  title={t(workspaceMode === "code" ? "shell.navigation.newSession" : "shell.navigation.newChat")}
+                  onClick={() => openNewChat(null)}
+                  className="sidebar-header-action"
+                >
+                  <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
+                </button>
               </SidebarGroupLabel>
               <CollapsibleContent>
                 {/* Recents accepts drops so chats can leave folders when empty. */}

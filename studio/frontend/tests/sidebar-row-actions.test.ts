@@ -150,19 +150,19 @@ test("a selection of unread rows can be marked read", () => {
   );
 });
 
-test("a section header puts its own action before the menu", () => {
-  const projects = APP_SIDEBAR.indexOf('aria-label="New project"');
+test("a section header has its menu first and its plus at the end", () => {
+  const projects = APP_SIDEBAR.lastIndexOf('aria-label="New project"');
   const projectsMenu = APP_SIDEBAR.indexOf(
     't("shell.organize.organizeProjects")',
   );
   assert.ok(projects > 0 && projectsMenu > 0);
-  assert.ok(projects < projectsMenu, "Projects still opens with its menu");
-  const newChat = APP_SIDEBAR.indexOf(
-    'aria-label={t("shell.navigation.newChat")}',
+  assert.ok(projectsMenu < projects, "Projects begins with its plus");
+  const newChat = APP_SIDEBAR.lastIndexOf(
+    'aria-label={t(workspaceMode === "code" ? "shell.navigation.newSession" : "shell.navigation.newChat")}',
   );
   const recentsMenu = APP_SIDEBAR.indexOf('t("shell.organize.organizeChats")');
   assert.ok(newChat > 0 && recentsMenu > 0);
-  assert.ok(newChat < recentsMenu, "Recents still opens with its menu");
+  assert.ok(recentsMenu < newChat, "Recents begins with its plus");
 });
 
 test("the pin item says Pin, not what it is pinning", () => {
