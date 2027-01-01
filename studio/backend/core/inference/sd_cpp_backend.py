@@ -49,7 +49,13 @@ from core.inference.diffusion_multigpu import (
     with_load_selection,
 )
 from core.inference.sd_cpp_multigpu import split_for_load
-from core.inference import finished_images, hub_replay, page_read_ahead, sd_cpp_replicas
+from core.inference import (
+    finished_images,
+    hub_replay,
+    page_read_ahead,
+    sd_cpp_redraw,
+    sd_cpp_replicas,
+)
 from core.inference.diffusion_families import (
     krea2_raw_checkpoint,
     krea2_sd_cpp_flow_shift,
@@ -5699,9 +5705,19 @@ class SdCppDiffusionBackend:
         load is all a reference call needs. A reference-edit family's Edit is that same call."""
         if state is None or not getattr(state.family, "sd_cpp_reference", False):
             return False
+        if native_variant_reference_refusal(state):
+            return False
         if workflow == "edit":
             return bool(getattr(state.family, "reference_edit", False))
         return workflow in (None, "reference")
+
+    def _native_redraw_ready(self, state: Optional[_SdState]) -> bool:
+        """Transform, Inpaint, Extend and Upscale. A checkpoint this engine runs as another model has none of them."""
+        return (
+            state is not None
+            and sd_cpp_redraw.supported(state.family)
+            and not native_variant_reference_refusal(state)
+        )
 
     @holds_inference
     def _generate_impl(
@@ -5753,6 +5769,20 @@ class SdCppDiffusionBackend:
             and getattr(loaded.family, "edit", False)
         ):
             workflow = "edit"
+        # Decided on the family the request meets here and prepared on the one it runs on, under the lock.
+        redraws = (
+            workflow is None
+            and loaded is not None
+            and sd_cpp_redraw.wanted(loaded.family, init_image, mask_image, upscale, strength)
+        )
+        if (
+            workflow is None
+            and init_image is not None
+            and not redraws
+            and loaded is not None
+            and self._native_reference_ready(loaded, "reference")
+        ):
+            workflow = "reference"
         conditioned = workflow in ("edit", "reference")
         if conditioned:
             if init_image is None:
@@ -5764,16 +5794,16 @@ class SdCppDiffusionBackend:
                     "each input image to the output area. Leave reference_resolution unset."
                 )
         elif (
-            init_image is not None
-            or mask_image is not None
+            (init_image is not None and not redraws)
+            or (mask_image is not None and not redraws)
             or reference_images
             or workflow is not None
             or reference_resolution is not None
             or localized_edit is not None
-            or (upscale is not None and upscale > 1)
+            or (upscale is not None and upscale > 1 and not redraws)
         ):
             raise ValueError(
-                "img2img / inpaint / reference / upscale are not yet supported on the native "
+                "img2img / inpaint / reference / upscale are not supported for this model on the native "
                 "sd.cpp engine; run on a GPU (diffusers) for image-conditioned workflows."
             )
         if prompts is not None or seeds is not None:
@@ -5829,6 +5859,7 @@ class SdCppDiffusionBackend:
                 self._gen = _batch_gen((int(steps),), batch_size)
             try:
                 ref_pngs: list[bytes] = []
+                redraw: Optional[sd_cpp_redraw.Redraw] = None
                 edit_only = bool(getattr(state.family, "edit", False))
                 if edit_only and not conditioned:
                     raise ValueError(
@@ -5839,7 +5870,7 @@ class SdCppDiffusionBackend:
                         f"The reference workflow is not supported for the '{state.family.name}' "
                         "model family."
                     )
-                if conditioned or reference_images:
+                if conditioned or reference_images or redraws:
                     variant_refusal = native_variant_reference_refusal(state)
                     if variant_refusal:
                         raise ValueError(variant_refusal)
@@ -5886,6 +5917,18 @@ class SdCppDiffusionBackend:
                         pad_to_output = state.mode == "server" and state.server is not None,
                         source_sized = edit_only,
                     )
+                elif redraws:
+                    if not sd_cpp_redraw.supported(state.family):
+                        raise DiffusionModelReplacedError(
+                            expected_load
+                            or load_identity(loaded.repo_id, loaded.base_repo, loaded.family.name),
+                            loaded_id,
+                        )
+                    redraw = sd_cpp_redraw.prepare(
+                        state.family, init_image, mask_image, upscale, strength, width, height
+                    )
+                    width, height = redraw.size
+                    ref_pngs = redraw.reference_pngs
                 elif width is None or height is None:
                     raise ValueError("width and height are required for this workflow.")
                 else:
@@ -5895,7 +5938,7 @@ class SdCppDiffusionBackend:
                 if hires is not None:
                     from core.inference import diffusion_hires
 
-                    if conditioned:
+                    if conditioned or redraw is not None:
                         raise ValueError("Hires fix runs on text to image only.")
                     hires_plan = diffusion_hires.plan_sd_cpp(
                         state.family,
@@ -5959,7 +6002,11 @@ class SdCppDiffusionBackend:
                         ),
                         "speed_mode": state.native_speed,
                         "cpu_offload": bool(without_device_backend_flags(state.offload_flags)),
-                        "workflow": workflow if conditioned else "txt2img",
+                        "workflow": workflow
+                        if conditioned
+                        else redraw.workflow
+                        if redraw is not None
+                        else "txt2img",
                         "reference_resolution": None,
                         "localized_edit": getattr(localized_edit, "mode", None)
                         if conditioned
@@ -5977,6 +6024,7 @@ class SdCppDiffusionBackend:
                     and (
                         hires_plan is not None
                         or ref_pngs
+                        or redraw is not None
                         or lora_resolved
                         or not _batch_one_by_one(state)
                     )
@@ -6002,6 +6050,7 @@ class SdCppDiffusionBackend:
                             lora_resolved = lora_resolved,
                             cancel = cancel,
                             ref_pngs = ref_pngs,
+                            redraw = redraw,
                             layers = layers,
                             hires_plan = hires_plan,
                             on_images = hand_over if finished is not None else None,
@@ -6021,6 +6070,7 @@ class SdCppDiffusionBackend:
                             lora_resolved = lora_resolved,
                             cancel = cancel,
                             ref_pngs = ref_pngs,
+                            redraw = redraw,
                             layers = layers,
                             on_images = hand_over if finished is not None else None,
                         )
@@ -6130,6 +6180,7 @@ class SdCppDiffusionBackend:
         lora_resolved: list,
         cancel: threading.Event,
         ref_pngs: Optional[list[bytes]] = None,
+        redraw: Optional[sd_cpp_redraw.Redraw] = None,
         layers: Optional[int] = None,
         hires_plan: Any = None,
         on_images: Optional[Callable[[list, list[int]], None]] = None,
@@ -6256,6 +6307,12 @@ class SdCppDiffusionBackend:
                 request_steps = hires_plan.request_steps,
             )
 
+        def _data_url(png: Optional[bytes]) -> Optional[str]:
+            return png and "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+
+        source_b64 = _data_url(redraw.source_png) if redraw is not None else None
+        mask_b64 = _data_url(redraw.mask_png) if redraw is not None else None
+
         try:
             lora_payload = _stage_loras(state.server)
             hires_payload = _stage_hires(state.server)
@@ -6290,6 +6347,9 @@ class SdCppDiffusionBackend:
                         "data:image/png;base64," + base64.b64encode(b).decode("ascii")
                         for b in ref_pngs or []
                     ],
+                    init_image = source_b64,
+                    mask_image = mask_b64,
+                    strength = redraw.strength if redraw is not None else None,
                     qwen_image_layers = layers,
                     hires = hires_payload,
                     extra_sample_args = _request_extra_sample_args(state),
@@ -6374,6 +6434,8 @@ class SdCppDiffusionBackend:
                         f"sd-server returned {len(rendered)} of {expected} requested images in the batch."
                     )
                 kept = _keep_layers(rendered, layers or 0)
+                if redraw is not None:
+                    kept = [redraw.finish(im) for im in kept]
                 images.extend(_native_output_image(state.family, im) for im in kept)
                 # sd.cpp advances the seed per generation; every layer of one carries that seed.
                 per = len(kept) // count if count else 1
@@ -6673,6 +6735,7 @@ class SdCppDiffusionBackend:
         lora_resolved: list,
         cancel: threading.Event,
         ref_pngs: Optional[list[bytes]] = None,
+        redraw: Optional[sd_cpp_redraw.Redraw] = None,
         layers: Optional[int] = None,
         on_images: Optional[Callable[[list, list[int]], None]] = None,
     ) -> tuple[list, list[int]]:
@@ -6721,6 +6784,14 @@ class SdCppDiffusionBackend:
                 ref_path = Path(tmpdir) / f"ref_{i + 1:02d}.png"
                 ref_path.write_bytes(blob)
                 ref_paths.append(str(ref_path))
+            redraw_paths: dict[str, Any] = {}
+            if redraw is not None:
+                for key, blob in (("init_img", redraw.source_png), ("mask", redraw.mask_png)):
+                    if blob:
+                        path = Path(tmpdir) / f"{key}.png"
+                        path.write_bytes(blob)
+                        redraw_paths[key] = str(path)
+                redraw_paths["strength"] = redraw.strength
             for index in range(max(1, int(batch_size))):
                 if cancel.is_set():
                     raise RuntimeError(DIFFUSION_CANCELLED_MSG)
@@ -6742,6 +6813,7 @@ class SdCppDiffusionBackend:
                     lora_dir = lora_dir,
                     lora_apply_mode = "auto" if lora_dir else None,
                     ref_images = tuple(ref_paths),
+                    **redraw_paths,
                     qwen_image_layers = layers,
                     rng = getattr(state.family, "sd_cpp_rng", None),
                 )
@@ -6797,7 +6869,8 @@ class SdCppDiffusionBackend:
                 outputs = sd_cli_output_paths(out_path, (layers + 1) if layers else 1)
                 for path in _keep_layers(outputs, layers or 0):
                     with Image.open(path) as im:
-                        images.append(_native_output_image(state.family, im.copy()))
+                        im = im.copy() if redraw is None else redraw.finish(im.copy())
+                        images.append(_native_output_image(state.family, im))
                     seeds.append(seed_i)
                 if on_images is not None and index + 1 < int(batch_size):
                     on_images(images, seeds)
@@ -7101,6 +7174,8 @@ class SdCppDiffusionBackend:
                 workflows.append("reference")
                 if self._native_reference_ready(state, "edit"):
                     workflows.append("edit")
+            if self._native_redraw_ready(state):
+                workflows += sd_cpp_redraw.WORKFLOWS
         conditioning = conditioning_capabilities(state.family, workflows)
         # No reference detail natively: sd.cpp sizes inputs to the output area.
         conditioning["reference_resolutions"] = []
@@ -7169,7 +7244,7 @@ class SdCppDiffusionBackend:
             # "server" = resident sd-server (load once); "oneshot" = legacy per-image sd-cli.
             "native_mode": state.mode,
             "parses_prompt_attention": self.parses_prompt_attention,
-            # txt2img always; reference and edit only where this build and its loaded assets run them.
+            # txt2img always; reference and edit only where this build and its loaded assets run them, redraws by family.
             "workflows": workflows,
             "conditioning": conditioning,
             **_native_hires_status(state),
@@ -7223,7 +7298,7 @@ def _native_hires_status(state: Any) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 - a broken probe hides the control, never the status
         logger.debug("sd_cpp.hires: capability probe failed: %s", exc)
         hires, reason = None, None
-    # No img2img on this engine, so the Upscale workflow (and its model upscalers) is not offered.
+    # Upscale enlarges with Lanczos here: the model upscalers run on torch.
     return {"hires": hires, "hires_unavailable_reason": reason, "upscale_models": []}
 
 

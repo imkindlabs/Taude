@@ -284,7 +284,7 @@ def test_a_text_to_image_family_keeps_refusing_an_input_image():
     b = SdCppDiffusionBackend(engine = _FakeEngine())
     flux1 = detect_family("unsloth/FLUX.1-dev-GGUF")
     b._state = _state(flux1, KONTEXT_FILES)
-    with pytest.raises(ValueError, match = "not yet supported on the native"):
+    with pytest.raises(ValueError, match = "not supported for this model on the native"):
         b.generate(prompt = "p", steps = 2, init_image = _png())
     assert b.status()["workflows"] == ["txt2img"]
 

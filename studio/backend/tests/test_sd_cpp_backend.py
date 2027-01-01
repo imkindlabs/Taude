@@ -2578,7 +2578,7 @@ def test_generate_treats_zero_strength_controlnet_as_disabled(cn_strength):
 def test_generate_rejects_image_conditioned_on_native_engine():
     # image-conditioned generation is diffusers-only; native calls must fail, not use txt2img.
     b = _loaded_backend(engine = _FakeEngine())
-    with pytest.raises(ValueError, match = "not yet supported on the native"):
+    with pytest.raises(ValueError, match = "not supported for this model on the native"):
         b.generate(prompt = "x", steps = 4, seed = 1, init_image = "data:image/png;base64,AAAA")
 
 

@@ -1734,6 +1734,9 @@ def build_img_gen_request(
     output_format: str = "png",
     lora: Optional[list[dict]] = None,
     ref_images: Optional[list[str]] = None,
+    init_image: Optional[str] = None,
+    mask_image: Optional[str] = None,
+    strength: Optional[float] = None,
     qwen_image_layers: Optional[int] = None,
     custom_sigmas: Optional[list[float]] = None,
     hires: Optional[dict] = None,
@@ -1782,7 +1785,14 @@ def build_img_gen_request(
     # The server resolves lora paths against --lora-model-dir; prompt tags unsupported there.
     if lora:
         req["lora"] = lora
-    # Base64 PNGs in model order; no init_image/strength/mask: this is reference conditioning, not img2img.
+    # The source a redraw starts from, and the part of it that may change.
+    if init_image:
+        req["init_image"] = init_image
+        if mask_image:
+            req["mask_image"] = mask_image
+        if strength is not None:
+            req["strength"] = float(strength)
+    # Base64 PNGs in model order.
     if ref_images:
         req["ref_images"] = list(ref_images)
         if ref_image_args:

@@ -508,8 +508,10 @@ def test_native_engine_refuses_kv_reference_edits_and_keeps_text_to_image(
     assert calls and out["images"]
 
 
-def test_native_stock_klein_reference_keeps_its_own_message():
-    """The stock 9B GGUF takes no KV path: its native reference call keeps the message it had."""
+def test_native_stock_klein_runs_reference_edits(monkeypatch):
+    """The stock 9B GGUF takes no KV path: sd.cpp runs its reference edits."""
+    from PIL import Image
+
     from core.inference.sd_cpp_backend import (
         SdCppDiffusionBackend,
         native_variant_reference_refusal,
@@ -519,13 +521,20 @@ def test_native_stock_klein_reference_keeps_its_own_message():
 
     state = _klein_native_state("unsloth/FLUX.2-klein-9B-GGUF", "flux-2-klein-9b-Q8_0.gguf")
     assert native_variant_reference_refusal(state) is None
-    b = SdCppDiffusionBackend(engine = _FakeEngine())
+    engine = _FakeEngine()
+    b = SdCppDiffusionBackend(engine = engine)
     b._state = state
-    with pytest.raises(ValueError) as info:
-        b.generate(
-            prompt = "p", steps = 2, workflow = "reference", width = 512, height = 512, init_image = _png()
-        )
-    assert "1341" not in str(info.value)
+    calls = []
+
+    def _capture(files, params, output_path, **kw):
+        calls.append(params)
+        Image.new("RGB", (1, 1)).save(output_path)
+
+    monkeypatch.setattr(engine, "generate", _capture)
+    b.generate(
+        prompt = "p", steps = 2, workflow = "reference", width = 512, height = 512, init_image = _png()
+    )
+    assert len(calls[0].ref_images) == 1 and calls[0].init_img is None
 
 
 def _kv_load_state(repo_id, gguf_filename):
@@ -547,7 +556,7 @@ def test_kv_checkpoint_does_not_advertise_inpaint_or_outpaint():
 
     kv = _kv_load_state("QuantStack/FLUX.2-Klein-9B-KV-GGUF", "Flux-2-Klein-9B-KV-Q8_0.gguf")
     stock = _kv_load_state("unsloth/FLUX.2-klein-9B-GGUF", "flux-2-klein-9b-Q8_0.gguf")
-    assert d._state_workflows(kv) == ["txt2img", "reference"]
+    assert d._state_workflows(kv) == ["txt2img", "reference", "edit"]
     assert d._state_workflows(stock) == d._family_workflows(stock.family)
     assert "inpaint" in d._state_workflows(stock)
 
@@ -594,7 +603,7 @@ def test_a_generic_file_named_kv_only_by_its_base_repo_keeps_the_kv_identity():
     state = _kv_load_state("/models/klein", "model-Q8_0.gguf")
     assert "inpaint" in d._state_workflows(state)
     state.checkpoint_base = KV_REPO
-    assert d._state_workflows(state) == ["txt2img", "reference"]
+    assert d._state_workflows(state) == ["txt2img", "reference", "edit"]
 
 
 def test_load_state_carries_the_callers_base_repo():
@@ -649,7 +658,7 @@ def test_a_generic_kv_file_keeps_its_kv_identity_through_the_companion_remap(mon
     )
     state = _kv_load_state(GENERIC_REPO, GENERIC_FILE)
     state.checkpoint_base = checkpoint
-    assert d._state_workflows(state) == ["txt2img", "reference"]
+    assert d._state_workflows(state) == ["txt2img", "reference", "edit"]
 
 
 def test_a_stock_or_unremapped_base_records_no_checkpoint_base(monkeypatch):

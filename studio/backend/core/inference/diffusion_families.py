@@ -308,6 +308,8 @@ class DiffusionFamily:
     # sd.cpp feeds this family's reference images through the VAE (no vision projector), so any build the arch marker
     # admits runs the reference workflow natively.
     sd_cpp_reference: bool = False
+    # sd.cpp redraws a source image with this family (sd_cpp_redraw): Transform, Inpaint, Extend and Upscale.
+    sd_cpp_init_image: bool = False
     # True when Unsloth can train a LoRA here; training start refuses non-trainable families.
     trainable: bool = False
     # Base repos to train, preferred first (QLoRA prequant, then bf16); shown in Train UI.
@@ -803,8 +805,12 @@ _FAMILIES: tuple[DiffusionFamily, ...] = (
             ),
         ),
         # Flux2KleinPipeline takes reference image(s) via `image`, so it exposes a "reference" workflow atop
-        # text-to-image. Inpaint but no img2img.
+        # text-to-image, and was trained to edit through the same call. Inpaint but no img2img.
         reference = True,
+        reference_edit = True,
+        # sd.cpp reads references through the VAE and starts from a source image with any build that runs the family.
+        sd_cpp_reference = True,
+        sd_cpp_init_image = True,
         reference_area = 1024 * 1024,
         # References are denoised, never decoded: measured denoise slope x 1.2 margin / 8192 MiB per MP ~= 0.133.
         condition_pixel_weight = 0.135,
