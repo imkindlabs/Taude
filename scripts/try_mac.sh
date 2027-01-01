@@ -19,18 +19,14 @@ open /Applications/Taude.app || exit 1
 sleep 12; picture 1-first-start
 pgrep -x taude > /dev/null || { say "PROBLEM: the app is not running"; ls -t ~/Library/Logs/DiagnosticReports | head; exit 1; }
 
-# The button is in the middle of the window, near its lower edge.
-osascript <<'A' || say "could not press the button"
+# The button is in the middle of the window, 137 points above its lower edge.
+osascript <<'A' || { say "PROBLEM: could not press the button"; exit 1; }
 tell application "System Events" to tell process "taude"
   set frontmost to true
   delay 1
-  set {x, y} to position of window 1
-  set {w, h} to size of window 1
-  log "window at " & x & "," & y & " size " & w & "x" & h
-  repeat with up from 60 to 200 step 20
-    click at {x + (w div 2), y + h - up}
-    delay 0.4
-  end repeat
+  set {leftEdge, topEdge} to position of window 1
+  set {wide, high} to size of window 1
+  click at {leftEdge + (wide div 2), topEdge + high - 137}
 end tell
 A
 sleep 5; picture 2-pressed
