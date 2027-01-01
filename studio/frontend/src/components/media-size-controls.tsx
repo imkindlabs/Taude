@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { ASPECT_RATIOS } from "./aspect-ratios";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { ArrowLeftRightIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -29,14 +30,7 @@ import { cn } from "@/lib/utils";
 
 /** Output size controls shared by the Images and Video Create panels. */
 
-// Landscape ratios; Flip mirrors them to portrait.
-export const ASPECT_RATIOS: Record<string, [number, number]> = {
-  "1:1": [1, 1],
-  "3:2": [3, 2],
-  "4:3": [4, 3],
-  "16:9": [16, 9],
-  "21:9": [21, 9],
-};
+export { ASPECT_RATIOS };
 export const ASPECT_OPTIONS = ["custom", ...Object.keys(ASPECT_RATIOS)];
 export const ASPECT_LABELS: Record<string, string> = {
   "1:1": "Square",
