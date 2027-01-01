@@ -32,11 +32,13 @@ SECRET_KIND = "github_account"
 SECRET_SCOPE = "owner"
 MODELS_MAY_SETTING = "github_models_may"
 # An OAuth app's client id is public. Without one, signing in with a code is not offered.
-CLIENT_ID = ""
+CLIENT_ID = "Ov23lig7HHkvBl6pIy9q"
 CLIENT_ID_ENV = "TAUDE_GITHUB_CLIENT_ID"
 SCOPES = "repo workflow read:org"
 TIMEOUT = 30.0
 CLI_TOKEN_SECONDS = 300.0
+# A sign-in that ends by itself is renewed this long before, so a request on its way never meets the end of it.
+RENEW_BEFORE = 600.0
 FULL_NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}\Z")
 NEW_TOKEN_URL = (
     f"{WEB}/settings/personal-access-tokens/new?name=Taude&description=Lets+Taude+work+with+your+repositories"
@@ -44,6 +46,7 @@ NEW_TOKEN_URL = (
 )
 
 _lock = threading.Lock()
+_renewing = threading.Lock()
 _cli_token: tuple[float, str] = (0.0, "")
 _flow: Optional[dict] = None
 
@@ -115,11 +118,50 @@ def _forget_cli_token() -> None:
         _cli_token = (0.0, "")
 
 
+def _ends_soon(saved: dict) -> bool:
+    return bool(saved.get("refresh")) and time.time() > saved.get("until", 0) - RENEW_BEFORE
+
+
+def _renewed(saved: dict) -> dict:
+    """GitHub takes each renewal code once, so one thread asks and the others take what it was given."""
+    with _renewing:
+        saved = _saved() or saved
+        if not _ends_soon(saved):
+            return saved
+        try:
+            found = _sign_in_step(
+                "/login/oauth/access_token",
+                {"client_id": _client_id(), "grant_type": "refresh_token", "refresh_token": saved["refresh"]},
+            )
+        except GitHubError:
+            # Offline. What is left of the old sign-in still counts.
+            if time.time() < saved.get("until", 0):
+                return saved
+            raise
+        if not found.get("access_token"):
+            raise GitHubError(SIGN_IN_AGAIN, 401)
+        fresh = {**saved, **_kept(found)}
+        credential_secrets.upsert_secret(SECRET_KIND, SECRET_SCOPE, json.dumps(fresh))
+        return fresh
+
+
+def _kept(found: dict) -> dict:
+    """What is saved of GitHub's answer to a sign-in. Without an end, it is good until the user takes it back."""
+    kept = {"token": found["access_token"]}
+    if found.get("refresh_token") and found.get("expires_in"):
+        kept |= {"refresh": found["refresh_token"], "until": time.time() + int(found["expires_in"])}
+    return kept
+
+
 def token() -> Optional[str]:
     saved = _saved()
     if saved is None:
         return None
-    return _token_from_cli() if saved.get("source") == "cli" else saved.get("token") or None
+    if saved.get("source") == "cli":
+        return _token_from_cli()
+    if _ends_soon(saved):
+        saved = _renewed(saved)
+    return saved.get("token") or None
 
 
 def connected() -> bool:
@@ -234,7 +276,7 @@ def job_log(repository: str, job: int) -> str:
     return end.decode("utf-8", "replace")
 
 
-def _save(source: str, bearer: str) -> dict:
+def _save(source: str, bearer: str, kept: Optional[dict] = None) -> dict:
     user = _checked(_send(bearer, "GET", "/user")).json()
     bundle = {
         "source": source,
@@ -243,7 +285,7 @@ def _save(source: str, bearer: str) -> dict:
         "name": user.get("name") or user["login"],
     }
     if source != "cli":
-        bundle["token"] = bearer
+        bundle |= kept or {"token": bearer}
     credential_secrets.upsert_secret(SECRET_KIND, SECRET_SCOPE, json.dumps(bundle))
     return status()
 
@@ -327,7 +369,7 @@ def poll_code(flow_id: str) -> dict:
     )
     if found.get("access_token"):
         _flow = None
-        return {"pending": False, **_save("code", found["access_token"])}
+        return {"pending": False, **_save("code", found["access_token"], _kept(found))}
     if found.get("error") == "slow_down":
         flow["wait"] += 5
         flow["next"] = now + flow["wait"]

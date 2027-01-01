@@ -285,6 +285,7 @@ def test_github_cli_is_asked_and_its_token_is_not_kept(github, monkeypatch):
 def test_signing_in_with_a_code(github, monkeypatch):
     now, answers = [0.0], [{"error": "authorization_pending"}, {"error": "slow_down"}, {"access_token": TOKEN}]
     monkeypatch.setattr(github_account.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(github_account, "CLIENT_ID", "")
     with pytest.raises(github_account.GitHubError, match = "isn't available in this build"):
         github_account.start_code()
     monkeypatch.setenv(github_account.CLIENT_ID_ENV, "Iv1.test")
@@ -305,6 +306,45 @@ def test_signing_in_with_a_code(github, monkeypatch):
     assert github_account.poll_code(flow["id"])["login"] == "ada"
     with pytest.raises(github_account.GitHubError):
         github_account.poll_code(flow["id"])
+
+
+def test_a_sign_in_that_ends_is_renewed_once(github, monkeypatch):
+    now, asked = [1000.0], []
+    monkeypatch.setattr(github_account.time, "time", lambda: now[0])
+
+    def step(path, data):
+        asked.append(data)
+        return {"access_token": f"renewed{len(asked)}", "refresh_token": f"next{len(asked)}", "expires_in": 28800}
+
+    monkeypatch.setattr(github_account, "_sign_in_step", step)
+    first = {"access_token": TOKEN, "refresh_token": "first", "expires_in": 28800}
+    github_account._save("code", TOKEN, github_account._kept(first))
+    assert github_account.token() == TOKEN and asked == []
+    now[0] += 28800
+    assert github_account.token() == "renewed1" == github_account.token()
+    assert [data["refresh_token"] for data in asked] == ["first"] and "client_secret" not in asked[0]
+    assert github_account.status()["login"] == "ada"
+
+    # Offline: what is left still counts, and an ended one says why.
+    def offline(path, data):
+        raise github_account.GitHubError("GitHub can't be reached.")
+
+    monkeypatch.setattr(github_account, "_sign_in_step", offline)
+    now[0] += 28800 - 60
+    assert github_account.token() == "renewed1"
+    now[0] += 120
+    with pytest.raises(github_account.GitHubError, match = "can't be reached"):
+        github_account.token()
+    monkeypatch.setattr(github_account, "_sign_in_step", lambda path, data: {"error": "bad_refresh_token"})
+    with pytest.raises(github_account.GitHubError, match = "no longer valid"):
+        github_account.token()
+
+
+def test_a_sign_in_without_an_end_is_never_renewed(github, monkeypatch):
+    monkeypatch.setattr(github_account, "_sign_in_step", lambda path, data: pytest.fail("asked GitHub"))
+    github_account._save("code", TOKEN, github_account._kept({"access_token": TOKEN}))
+    monkeypatch.setattr(github_account.time, "time", lambda: 9e12)
+    assert github_account.token() == TOKEN
 
 
 def test_a_copy_goes_into_a_new_folder(github, folder, tmp_path, shown_as_github):
