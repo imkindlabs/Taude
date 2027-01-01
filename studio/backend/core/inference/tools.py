@@ -14452,8 +14452,8 @@ PYTHON_TOOL = {
     "function": {
         "name": "python",
         "description": "Execute Python code in a sandbox and return stdout/stderr."
-        " Save a chart as .png. Do not write Word, PDF, Excel or PowerPoint files here: where there is "
-        "an edit_file tool, it makes them out of Markdown, with that chart in them."
+        " Save a chart as .png. Word, PDF, Excel and PowerPoint files are not made "
+        "here but with edit_file, where there is one."
         + _SANDBOX_PATHS_NOTE,
         "parameters": {
             "type": "object",

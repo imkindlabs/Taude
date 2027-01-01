@@ -512,7 +512,11 @@ def pdf(text: str, name: str, folder: str) -> bytes:
 
     body, cell = style(10.5), style(9.5, spaceAfter = 0)
     story = []
+    before = ""
     for block in blocks:
+        if before == "item" and block.kind != "item":
+            story.append(Spacer(1, 5))
+        before = block.kind
         indent = 6 * mm * block.level
         if block.kind == "heading":
             size = (20, 15, 12.5, 11, 10.5, 10.5)[min(block.level, 6) - 1]
