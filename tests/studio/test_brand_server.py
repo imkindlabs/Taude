@@ -45,6 +45,9 @@ brand = _load("brand", "studio/backend/utils/brand.py")
         ('"unsloth/Qwen3-GGUF"', '"unsloth/Qwen3-GGUF"'),
         ('glob("Unsloth*Trainer.py")', 'glob("Unsloth*Trainer.py")'),
         ('{"User-Agent": "unsloth-studio"}', '{"User-Agent": "taude"}'),
+        ('f"unsloth-logs-{stamp}.zip"', 'f"taude-logs-{stamp}.zip"'),
+        ("f'attachment; filename=\"unsloth-preview-{editor}.zip\"'", "f'attachment; filename=\"taude-preview-{editor}.zip\"'"),
+        ('get("x-unsloth-preview-instance")', 'get("x-unsloth-preview-instance")'),
         ('x = "Unsloth"  # Unsloth says so', 'x = "Taude"  # Unsloth says so'),
         ("# Copyright 2026-present the Unsloth AI Inc. team.", "# Copyright 2026-present the Unsloth AI Inc. team."),
     ],
@@ -54,7 +57,7 @@ def test_only_the_product_name_changes(before, after):
 
 
 def test_every_renamed_file_still_compiles_and_keeps_its_code():
-    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost)|taude)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?)+")
+    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost|-logs-\{|-token-usage-\{|-preview-\{)|taude)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?)+")
     changed = 0
     for path in rename.server_files(ROOT):
         source = path.read_text(encoding = "utf-8")
