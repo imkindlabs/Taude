@@ -14,6 +14,8 @@ export {
   getDocumentFileUrl,
   listAllDocuments,
   listKnowledgeBases,
+  listProjectDocuments,
+  subscribeProjectSourcesUpdated,
 } from "./api/rag-api";
 export { saveMarkdownAsProjectSource } from "./api/save-markdown-source";
 export {
