@@ -205,7 +205,7 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   def("toggleEditorPreview", "Mod+Shift+KeyE"),
   // Elsewhere Ctrl+Alt is AltGr.
   def("openSidePanelPlan", "Ctrl+Alt+KeyP", { nonMacDefaultBinding: null }),
-  def("openSidePanelActivity", "Ctrl+Alt+KeyA", { nonMacDefaultBinding: null }),
+  def("openSidePanelActivity", "Ctrl+Alt+KeyA", { nonMacDefaultBinding: "Mod+Alt+KeyJ" }),
   def("openSidePanelFiles", "Ctrl+Alt+KeyF", { nonMacDefaultBinding: null }),
   def("openSidePanelChanges", "Ctrl+Alt+KeyC", { nonMacDefaultBinding: null }),
   def("openSidePanelSideChat", "Ctrl+Alt+KeyS", { nonMacDefaultBinding: null }),

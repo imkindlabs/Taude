@@ -383,19 +383,50 @@ export function chatToolActivity(
   });
 }
 
-export function arrangeActivity<T extends { id: string; state: ActivityState }>(
+/** Newest first: what runs, what this answer has done and what the ones before it did. */
+export function stepsOfAnswer<T extends { messageId?: string; state: ActivityState }>(
   items: readonly T[],
-  cleared: ReadonlySet<string>,
+  answerId: string | null,
 ) {
   const newestFirst = [...items].reverse();
-  const finished = newestFirst.filter(
-    (item) => item.state !== "running" && !cleared.has(item.id),
-  );
+  const over = newestFirst.filter((item) => item.state !== "running");
   return {
     running: newestFirst.filter((item) => item.state === "running"),
-    finished,
-    failed: finished.filter((item) => item.state === "failed").length,
+    finished: over.filter((item) => item.messageId === answerId),
+    earlier: over.filter((item) => item.messageId !== answerId),
   };
+}
+
+/** How long steps take, in seconds. The chat keeps no times, so only a step that ends while it is open has one. */
+export function stepClock() {
+  const startedAt = new Map<string, number>();
+  const took = new Map<string, number>();
+  const seconds = (id: string, now: number) => Math.floor((now - (startedAt.get(id) ?? now)) / 1000);
+  return {
+    took: (id: string) => took.get(id) ?? 0,
+    runs: seconds,
+    /** A step that waits for the person has not begun. One of another chat is forgotten. */
+    follow(items: readonly { id: string; state: ActivityState }[], waiting: ReadonlySet<string>, now: number) {
+      const counting = new Set<string>();
+      for (const { id, state } of items) {
+        if (state === "running" && !waiting.has(id)) {
+          counting.add(id);
+          if (!startedAt.has(id)) startedAt.set(id, now);
+        } else if (state !== "running" && startedAt.has(id)) took.set(id, seconds(id, now));
+      }
+      for (const id of startedAt.keys()) if (!counting.has(id)) startedAt.delete(id);
+    },
+  };
+}
+
+/** How an answer stands. Only an error is a failure: every other early end is a stop. */
+export function answerState(
+  message: { status?: { type: string; reason?: string } },
+  running: boolean,
+): ActivityState {
+  if (running) return "running";
+  if (message.status?.type !== "incomplete") return "done";
+  return message.status.reason === "error" ? "failed" : "stopped";
 }
 
 export type ActivityTranslate = (
@@ -480,6 +511,10 @@ function sentence(item: Line, tr: ActivityTranslate): string {
   if (kind === "background") return tr(`background.${action ?? "done"}`);
   return tr(`${kind}.done`, { subject });
 }
+
+/** A step that ran and failed: "Ran npm test" and "Failed" beside it. The others say in words that they couldn't. */
+export const ranAndFailed = ({ kind, state, action }: Line): boolean =>
+  state === "failed" && action !== "refused" && (kind === "terminal" || kind === "python" || kind === "tool");
 
 function deltaText(delta: [number, number] | undefined): string {
   const counts = delta

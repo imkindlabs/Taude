@@ -18,6 +18,7 @@ import { type TaskItem, messageGoal, messageTaskList, taskProgress } from "@/fea
 import { useLocale, useT } from "@/i18n";
 import "@/i18n/en/surfaces";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { lasted } from "@/lib/lasted";
 import { cn } from "@/lib/utils";
 import { visibleInterval } from "@/lib/visible-interval";
 import { useAuiState } from "@assistant-ui/react";
@@ -28,14 +29,6 @@ import { waitsForPerson } from "./tool-fold-exemptions";
 
 /** How long each word stays, in seconds. */
 const STAY = 5;
-
-function lasted(seconds: number): string {
-  const two = (value: number) => String(value).padStart(2, "0");
-  const minutes = Math.floor(seconds / 60);
-  return minutes < 60
-    ? `${minutes}:${two(seconds % 60)}`
-    : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(seconds % 60)}`;
-}
 
 /** The seconds since `from`, counted while the window can be seen. */
 function useSecondsSince(from: number): number {
@@ -77,7 +70,7 @@ const HowLong: FC = () => {
   const seconds = useSecondsSince(useAuiState(({ message }) => message.createdAt?.getTime()) ?? mounted);
   return seconds >= 1 ? (
     <span className="shrink-0 text-ui-12 tabular-nums opacity-70">
-      {seconds < 60 ? t("messageActions.secondsShort", { seconds }) : lasted(seconds)}
+      {lasted(seconds, t)}
     </span>
   ) : null;
 };

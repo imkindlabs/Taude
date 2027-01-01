@@ -36,20 +36,21 @@ export function useIsMobileShell(): boolean {
   return useIsMobile() && !isTauri;
 }
 
-const COMPACT_QUERY = "(max-width: 1023px)";
-
-function getCompactSnapshot(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia(COMPACT_QUERY).matches;
+function narrowerThan(width: number): () => boolean {
+  const query = `(max-width: ${width - 1}px)`;
+  const read = () => typeof window !== "undefined" && window.matchMedia(query).matches;
+  const listen = (callback: () => void) => {
+    if (typeof window === "undefined") return () => {};
+    const mql = window.matchMedia(query);
+    mql.addEventListener("change", callback);
+    return () => mql.removeEventListener("change", callback);
+  };
+  return function useIsNarrower() {
+    return useSyncExternalStore(listen, read, () => false);
+  };
 }
 
-function subscribeCompact(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const mql = window.matchMedia(COMPACT_QUERY);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
-}
+export const useIsCompact = narrowerThan(1024);
 
-export function useIsCompact(): boolean {
-  return useSyncExternalStore(subscribeCompact, getCompactSnapshot, () => false);
-}
+/** Too narrow for the sidebar, the Activity column and 600 px of chat between them. */
+export const useIsTightForActivity = narrowerThan(1140);

@@ -28,13 +28,9 @@ import {
   Telescope02Icon,
 } from "@hugeicons/core-free-icons";
 import { Suspense, lazy, useEffect } from "react";
+import { ActivityBridge, useHasToolActivity } from "./components/activity";
 import {
-  ActivityBridge,
   ActivityPanel,
-  useHasToolActivity,
-  useToolsRunning,
-} from "./components/activity";
-import {
   ChatFilesPanel,
   FilesProjectBridge,
   useFilesProjectId,
@@ -158,10 +154,9 @@ const ACTIVITY = { surface: "activity" } as const;
 
 registerSurface("activity", {
   icon: ComputerTerminal01Icon,
-  title: "browser.surfaces.activity",
+  title: "chatFiles.summary.title",
   description: "browser.surfaces.activityDescription",
   empty: "browser.surfaces.activityEmpty",
-  shortcut: "openSidePanelActivity",
   useTarget: (given) => {
     const host = useSurfaceHost(given);
     const tools = host.useHasCalls();
@@ -224,15 +219,7 @@ const viewShortcut = (available: boolean) => ({
 
 function WorkspaceShortcuts() {
   const host = chatHost;
-  const research = Boolean(host.useResearchRunId());
-  const plan = host.useHasSteps();
-  const activity = host.useHasCalls() || plan || research;
-  useShortcut("openSidePanelPlan", openView(ACTIVITY), viewShortcut(plan));
-  useShortcut(
-    "openSidePanelActivity",
-    openView(ACTIVITY),
-    viewShortcut(activity),
-  );
+  useShortcut("openSidePanelPlan", openView(ACTIVITY), viewShortcut(host.useHasSteps()));
   useShortcut("openSidePanelFiles", openView(FILES), viewShortcut(true));
   useShortcut(
     "openSidePanelChanges",
@@ -251,7 +238,6 @@ function WorkspaceShortcuts() {
 
 function PanelRunningBridge() {
   const chat = useBrowserStore((state) => state.chat);
-  const tools = useToolsRunning();
   const side = useSideChatRunning(chat);
   const threadId = useChatRuntimeStore((state) => state.activeThreadId);
   const research = useResearchRunStore((state) => {
@@ -259,7 +245,8 @@ function PanelRunningBridge() {
     const status = runId ? state.sessions[runId]?.run.status : undefined;
     return status !== undefined && !terminalResearchStatuses.has(status);
   });
-  const running = tools || side || research;
+  // The steps have a dot of their own, on the button that shows them.
+  const running = side || research;
   useEffect(() => {
     usePanelRunning.setState({ running });
   }, [running]);
