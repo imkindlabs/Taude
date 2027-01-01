@@ -25,6 +25,8 @@ const SHARED = new Set([
   "sidebar_pinned",
   "sidebar_width",
   "chat_settings_width",
+  "chat_activity_width",
+  "taude_activity_column",
   "unsloth.browser-account.v1",
   "unsloth.browser-account.fence.v1",
   "unsloth.auth-login-mode.v1",

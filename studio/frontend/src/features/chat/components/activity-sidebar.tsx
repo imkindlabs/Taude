@@ -8,21 +8,13 @@ import {
   clampActivitySidebarWidth,
   useActivitySidebarWidth,
 } from "@/hooks/use-activity-sidebar-width";
+import { COMPOSER_INPUT_SELECTOR, isImeComposing } from "@/features/settings";
 import { useT } from "@/i18n";
 import { type CSSProperties, useRef } from "react";
-import {
-  useActivitySidebar,
-  useActivitySidebarFits,
-} from "../stores/activity-sidebar-store";
-import { ActivityPages, useActivityShown } from "./chat-files-menu";
+import { chooseActivity, useActivitySidebar } from "../stores/activity-sidebar-store";
+import { ActivityPages } from "./chat-files-menu";
 
 const NOTHING = () => undefined;
-
-export function useActivityDocked(): boolean {
-  const shown = useActivityShown();
-  const fits = useActivitySidebarFits();
-  return useActivitySidebar((state) => state.open) && fits && shown;
-}
 
 export function ActivitySidebar() {
   const t = useT();
@@ -37,6 +29,12 @@ export function ActivitySidebar() {
       ref={aside}
       aria-label={title}
       data-slot="activity-sidebar"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || isImeComposing(event.nativeEvent)) return;
+        // Left alone, the same press would decline a step that waits for approval.
+        event.preventDefault();
+        document.querySelector<HTMLElement>(COMPOSER_INPUT_SELECTOR)?.focus();
+      }}
       style={
         { "--activity-sidebar-width": `${width * scale}px` } as CSSProperties
       }
@@ -53,7 +51,7 @@ export function ActivitySidebar() {
         clamp={clampActivitySidebarWidth}
         setWidth={setWidth}
         resetWidth={resetWidth}
-        onToggle={() => useActivitySidebar.setState({ open: false })}
+        onToggle={() => chooseActivity(false)}
         target={() => aside.current}
         cssVar="--activity-sidebar-width"
         measure={() =>
@@ -67,7 +65,7 @@ export function ActivitySidebar() {
         dataSlot="activity-sidebar-resize"
       />
       <div className="flex h-[var(--studio-chat-header-height,48px)] shrink-0 items-start ps-[calc(20px*var(--ui-space-scale,1))] pt-[var(--studio-chat-header-padding-top,11px)]">
-        <h2 className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center font-semibold text-nav-fg text-ui-16 tracking-[0em] dark:tracking-[0.015em]">
+        <h2 className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center font-medium text-nav-fg text-ui-14">
           {title}
         </h2>
       </div>

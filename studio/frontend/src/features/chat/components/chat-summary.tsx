@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import "@/i18n/en/surfaces";
-import { LineCounts } from "@/components/line-counts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +9,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
-import { useBrowserStore } from "@/features/browser";
 import { triggerShortcut } from "@/features/settings";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { useT } from "@/i18n";
@@ -21,10 +19,7 @@ import { cn } from "@/lib/utils";
 import { useAuiState } from "@assistant-ui/react";
 import {
   Attachment01Icon,
-  CheckListIcon,
-  ComputerTerminal01Icon,
   GitCommitHorizontalIcon,
-  Telescope02Icon,
   InternetIcon,
   McpServerIcon,
   MoreHorizontalIcon,
@@ -40,18 +35,13 @@ import { create } from "zustand";
 import { type SummarySource, linkDomain, threadSources } from "../lib/chat-summary";
 import { useChatProjects } from "../hooks/use-chat-projects";
 import { useChatActive } from "../runtime-provider";
-import { taskProgress } from "../lib/task-list";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { usePinnedAnswers } from "../hooks/use-pinned-answers";
 import { useBookmarkedTurnsStore } from "../stores/bookmarked-turns-store";
-import { useChatEdits } from "../stores/chat-edits-store";
 import { mayOpenPull, pullRequestUrl } from "../lib/git-actions";
-import { useResearchRunStore } from "../stores/research-run-store";
-import { useFinishedSteps, useRunningActivityLine } from "./activity";
 import { useFilesProjectId, useFilesProjectTurns } from "./chat-files-menu";
 import { openChanges, useGitState } from "./git-common";
 import { ProjectSection } from "./project-rows";
-import { useTaskList } from "./task-list";
 import { openAppsPage } from "@/features/connectors";
 
 /** A pinned answer, by the words that asked for it. */
@@ -111,9 +101,12 @@ export function SummaryBridge() {
 export const SUMMARY_PREVIEW_ROWS = 5;
 
 export const SUMMARY_ROW =
-  "sidebar-nav-btn flex h-[calc(30px*var(--ui-space-scale,1))] w-full min-w-0 cursor-pointer items-center gap-[calc(8.5px*var(--ui-space-scale,1))] rounded-md pl-3 pr-3 text-start text-ui-14p5 leading-ui-19 tracking-nav font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "sidebar-nav-btn flex h-[calc(30px*var(--ui-space-scale,1))] w-full min-w-0 cursor-pointer items-center gap-[calc(8.5px*var(--ui-space-scale,1))] rounded-sm pl-3 pr-3 text-start text-ui-13 leading-ui-18 tracking-nav focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 export const SUMMARY_ICON = "size-icon shrink-0";
-const META = "max-w-[45%] shrink-0 truncate text-ui-13 font-normal tabular-nums text-nav-fg-muted";
+const META = "max-w-[45%] shrink-0 truncate text-ui-12 tabular-nums text-nav-fg-muted";
+/** A hairline and some air between one section and the next. */
+export const SUMMARY_DIVIDED =
+  "[&+&]:mt-[calc(10px*var(--ui-space-scale,1))] [&+&]:border-t [&+&]:border-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] [&+&]:pt-[calc(10px*var(--ui-space-scale,1))] dark:[&+&]:border-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]";
 const SECTION_STATE_KEY = "unsloth_chat_summary_sections";
 
 function loadCollapsed(): Record<string, boolean> {
@@ -151,20 +144,67 @@ function AddButton({
   );
 }
 
+/** A heading that folds what stands under it. Nothing is mounted while it is folded. */
+export function FoldingSection({
+  id,
+  label,
+  meta,
+  add,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string;
+  label: string;
+  meta?: ReactNode;
+  add?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <section data-summary-section={id} className={SUMMARY_DIVIDED}>
+      <div className="flex h-[calc(28px*var(--ui-space-scale,1))] items-center gap-1 pl-3 pr-[calc(5px*var(--ui-space-scale,1))] text-ui-12 leading-ui-17 font-medium text-[#80868b] dark:text-[#9aa0a6]">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={t(open ? "chatFiles.summary.collapse" : "chatFiles.summary.expand", { label })}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          <span className="min-w-0 truncate">{label}</span>
+          {meta ? <span className="shrink-0 font-normal tabular-nums">{meta}</span> : null}
+          <HugeiconsIcon
+            icon={ChevronDownStandardIcon}
+            className={cn(
+              "size-3.5 shrink-0 transition-transform duration-200",
+              !open && "-rotate-90 rtl:rotate-90",
+            )}
+          />
+        </button>
+        {add}
+      </div>
+      {open ? children : null}
+    </section>
+  );
+}
+
 export function SummarySection({
   id,
   label,
+  meta,
   add,
   empty,
   children,
 }: {
   id: string;
   label: string;
+  meta?: ReactNode;
   add?: ReactNode;
   empty?: string | null;
   children?: ReactNode;
 }) {
-  const t = useT();
   const [collapsed, setCollapsed] = useState(() => loadCollapsed()[id] === true);
   const toggle = () => {
     const next = !collapsed;
@@ -175,39 +215,15 @@ export function SummarySection({
     }
   };
   return (
-    <section
-      data-summary-section={id}
-      className="[&+&]:mt-[calc(10px*var(--ui-space-scale,1))] [&+&]:border-t [&+&]:border-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] [&+&]:pt-[calc(10px*var(--ui-space-scale,1))] dark:[&+&]:border-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
-    >
-      <div className="group/sidebar-header flex h-[calc(28px*var(--ui-space-scale,1))] items-center gap-1 pl-3 pr-[calc(5px*var(--ui-space-scale,1))] text-ui-14 leading-ui-17 font-medium text-[#80868b] dark:text-[#9aa0a6]">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={!collapsed}
-          aria-label={t(collapsed ? "chatFiles.summary.expand" : "chatFiles.summary.collapse", { label })}
-          className="group/sb-collap flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <span className="min-w-0 truncate">{label}</span>
-          <HugeiconsIcon
-            icon={ChevronDownStandardIcon}
-            className={cn(
-              "size-3.5 shrink-0 transition-[transform,opacity] duration-200",
-              collapsed
-                ? "-rotate-90 opacity-100"
-                : "opacity-0 group-hover/sidebar-header:opacity-100 group-focus-visible/sb-collap:opacity-100",
-            )}
-          />
-        </button>
-        {add}
-      </div>
-      {collapsed ? null : empty ? (
+    <FoldingSection id={id} label={label} meta={meta} add={add} open={!collapsed} onToggle={toggle}>
+      {empty ? (
         <p className="flex h-[calc(30px*var(--ui-space-scale,1))] items-center pl-3 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
           {empty}
         </p>
       ) : (
         <ul className="flex flex-col">{children}</ul>
       )}
-    </section>
+    </FoldingSection>
   );
 }
 
@@ -371,104 +387,6 @@ function PinnedSection({ onJump }: { onJump: (messageId: string) => void }) {
   );
 }
 
-function ActivitySection({ onClose }: { onClose: () => void }) {
-  const t = useT();
-  const plan = useTaskList();
-  const running = useRunningActivityLine();
-  const edits = useChatEdits();
-  const { finished, failed } = useFinishedSteps();
-  const research = useLatestResearch();
-  if (!plan && !running && !research && !finished && edits.length === 0)
-    return null;
-  const progress = plan ? taskProgress(plan) : null;
-  const open = () => afterClose(onClose, () => useBrowserStore.getState().openSurface({ surface: "activity" }));
-  return (
-    <SummarySection id="activity" label={t("chatFiles.summary.activity")}>
-      {progress ? (
-        <SummaryRow
-          data="plan"
-          icon={summaryGlyph(CheckListIcon)}
-          label={t("browser.surfaces.plan")}
-          meta={t("browser.surfaces.tasksProgress", { done: progress.done, total: progress.total })}
-          onClick={open}
-        />
-      ) : null}
-      {running ? (
-        <SummaryRow
-          data="running"
-          icon={summaryGlyph(ComputerTerminal01Icon)}
-          label={t("browser.surfaces.activityRunning")}
-          meta={running}
-          onClick={open}
-        />
-      ) : null}
-      {finished > 0 ? (
-        <SummaryRow
-          data="finished"
-          wide={true}
-          icon={summaryGlyph(ComputerTerminal01Icon)}
-          label={t("browser.surfaces.activity")}
-          meta={
-            <>
-              {t("browser.surfaces.activityFinished", { count: finished })}
-              {failed ? (
-                <span className="text-destructive">
-                  {" · "}
-                  {t("browser.surfaces.activityFailed", { count: failed })}
-                </span>
-              ) : null}
-            </>
-          }
-          onClick={open}
-        />
-      ) : null}
-      {research ? (
-        <SummaryRow
-          data="research"
-          icon={summaryGlyph(Telescope02Icon)}
-          label={research.title ?? t("browser.surfaces.research")}
-          onClick={() =>
-            afterClose(onClose, () =>
-              useBrowserStore
-                .getState()
-                .openSurface({ surface: "research", runId: research.runId }),
-            )
-          }
-        />
-      ) : null}
-      {edits.length > 0 ? (
-        <SummaryRow
-          data="edits"
-          icon={summaryGlyph(PlusMinusSquare01Icon)}
-          label={t("browser.file.changes")}
-          meta={
-            <LineCounts
-              added={edits.reduce((sum, file) => sum + file.added, 0)}
-              removed={edits.reduce((sum, file) => sum + file.removed, 0)}
-            />
-          }
-          onClick={() =>
-            afterClose(onClose, () =>
-              useBrowserStore.getState().openSurface({ surface: "edits" }),
-            )
-          }
-        />
-      ) : null}
-    </SummarySection>
-  );
-}
-
-function useLatestResearch(): { runId: string; title?: string } | null {
-  const threadId = useChatRuntimeStore((state) => state.activeThreadId);
-  const runId = useResearchRunStore((state) =>
-    threadId ? state.latestRunByThreadId[threadId] : undefined,
-  );
-  const title = useResearchRunStore((state) =>
-    runId ? state.sessions[runId]?.run.plan?.title : undefined,
-  );
-  return runId ? { runId, title } : null;
-}
-
 function GitSection({ onClose }: { onClose: () => void }) {
   const t = useT();
   const projectId = useFilesProjectId();
@@ -538,14 +456,14 @@ function GitSection({ onClose }: { onClose: () => void }) {
   );
 }
 
-
-/** What it is doing, what it changed, and what it used. The folder, the model and the tools have places of their own. */
+/** What belongs to the chat as a whole. What the model is doing stands in front of it, see ActivitySteps. */
 export function ChatSummaryPage({
   outputs,
   onJump,
   onClose,
 }: {
-  outputs: ReactNode;
+  /** Left out where the files have their own place on the first page. */
+  outputs?: ReactNode;
   onJump: (messageId: string) => void;
   onClose: () => void;
 }) {
@@ -554,17 +472,18 @@ export function ChatSummaryPage({
   return (
     <div data-chat-summary="">
       <PinnedSection onJump={onJump} />
-      <ActivitySection onClose={onClose} />
       <GitSection onClose={onClose} />
       <ProjectSection onClose={onClose} />
-      <SummarySection
-        id="outputs"
-        label={t("chatFiles.summary.outputs")}
-        empty={outputs ? null : t("chatFiles.summary.noOutputs")}
-        add={<AddButton label={t("chatFiles.summary.createOutput")} onClick={create} />}
-      >
-        {outputs}
-      </SummarySection>
+      {outputs === undefined ? null : (
+        <SummarySection
+          id="outputs"
+          label={t("chatFiles.summary.outputs")}
+          empty={outputs ? null : t("chatFiles.summary.noOutputs")}
+          add={<AddButton label={t("chatFiles.summary.createOutput")} onClick={create} />}
+        >
+          {outputs}
+        </SummarySection>
+      )}
       <SourcesSection onJump={onJump} onClose={onClose} />
     </div>
   );

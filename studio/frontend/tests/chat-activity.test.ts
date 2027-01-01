@@ -7,6 +7,8 @@ import test from "node:test";
 import * as activity from "../src/features/chat/lib/activity.ts";
 import { stableList } from "../src/features/chat/lib/stable-list.ts";
 import { en } from "../src/i18n/locales/en.ts";
+import { readSrc } from "./helpers/kit.ts";
+import { loadWithStubs } from "./helpers/module-stubs.ts";
 
 const tr: activity.ActivityTranslate = (key, values = {}) => {
   const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], en.chatExtras.activity);
@@ -117,4 +119,52 @@ test("a streamed token hands back the same list, and a call that moves, ends or 
   assert.deepEqual(read([{ type: "text", text: "H" }, done, open]).map((item) => item.part), [1, 2]);
   assert.deepEqual(read([done, { ...open, result: "ok" }]).map((item) => item.state), ["done", "done"]);
   assert.deepEqual(read([done, open], false).map((item) => item.state), ["done", "stopped"]);
+});
+
+test("the steps of the last answer stand apart from those before it, newest first, and what runs from both", () => {
+  const calls = activity.chatToolActivity([turn("a", tool("python", {}, "ok"), tool("terminal", { command: "ls" }, "ok")), turn("b", tool("web_fetch", { url: "x.org" }, "ok"))]);
+  const side = { id: "side", state: "running" as const };
+  const ids = (answer: string | null) => {
+    const { running, finished, earlier } = activity.stepsOfAnswer([...calls, side], answer);
+    return [running, finished, earlier].map((list) => list.map(({ id }) => id));
+  };
+  assert.deepEqual(ids("b"), [["side"], ["b:web_fetch"], ["a:terminal", "a:python"]]);
+  assert.deepEqual(ids("a"), [["side"], ["a:terminal", "a:python"], ["b:web_fetch"]]);
+  assert.deepEqual(ids(null)[1], []);
+});
+
+test("only an error is a failed answer; what the person or a limit ended has stopped", () => {
+  const ended = (type: string, reason?: string) => activity.answerState({ status: { type, reason } }, false);
+  assert.equal(activity.answerState({ status: { type: "incomplete", reason: "error" } }, true), "running");
+  assert.deepEqual([ended("complete"), ended("incomplete", "error"), ended("incomplete", "cancelled"), ended("incomplete", "length")], ["done", "failed", "stopped", "stopped"]);
+  assert.equal(activity.answerState({}, false), "done");
+});
+
+test("a command that ran and failed is told apart from one that could not start", () => {
+  const failed = (result: string) => activity.ranAndFailed(activity.chatToolActivity([turn("m", tool("terminal", { command: "npm test" }, result))])[0]!);
+  assert.deepEqual([failed("Exit code 1: 2 failed"), failed("Error: the command was blocked"), failed("all good")], [true, false, false]);
+});
+
+test("a step keeps its time when it ends, and the wait for an answer does not count", () => {
+  const clock = activity.stepClock();
+  const at = (now: number, state: "running" | "done", ...waiting: string[]) => clock.follow([{ id: "a", state }], new Set(waiting), now * 1000);
+  at(0, "running", "a");
+  assert.equal(clock.runs("a", 60_000), 0);
+  at(60, "running");
+  assert.equal(clock.runs("a", 75_000), 15);
+  at(81, "done");
+  at(90, "done");
+  assert.equal(clock.took("a"), 21);
+  clock.follow([{ id: "b", state: "done" }], new Set(), 99_000);
+  assert.deepEqual([clock.took("a"), clock.took("b")], [21, 0]);
+});
+
+test("Allow and Deny stay in the chat: the column only leads there", () => {
+  assert.doesNotMatch(readSrc("features/chat/components/activity.tsx"), /ToolConfirmationControls|resolveToolConfirmation/);
+});
+
+test("a time counts in seconds, then as a clock", () => {
+  const { lasted } = loadWithStubs<typeof import("../src/lib/lasted.ts")>(new URL("../src/lib/lasted.ts", import.meta.url), {});
+  const say = (seconds: number) => lasted(seconds, (key, values) => `${key.split(".").at(-1)} ${values?.seconds}`);
+  assert.deepEqual([45, 60, 216, 3850].map(say), ["secondsShort 45", "1:00", "3:36", "1:04:10"]);
 });

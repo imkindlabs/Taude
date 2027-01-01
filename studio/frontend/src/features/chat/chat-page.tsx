@@ -179,11 +179,8 @@ import {
   TemporaryChatSaveBridge,
   TemporaryChatTitle,
 } from "./components/temporary-chat-save";
-import {
-  ActivitySidebar,
-  useActivityDocked,
-} from "./components/activity-sidebar";
-import { ChatFilesBridge, ChatFilesMenu } from "./components/chat-files-menu";
+import { ActivitySidebar } from "./components/activity-sidebar";
+import { ChatFilesBridge, ChatFilesMenu, useActivityDocked } from "./components/chat-files-menu";
 import { SideChatHost } from "./components/side-chat";
 import { translate, useT } from "@/i18n";
 import { Tooltip as TooltipPrimitive } from "radix-ui";

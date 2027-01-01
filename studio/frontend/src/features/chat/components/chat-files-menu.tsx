@@ -27,6 +27,7 @@ import { looksLikeText } from "@/components/file-viewer";
 import { loadSandboxFile } from "@/components/assistant-ui/link-context-menu";
 import { engineFindsSkippedContent } from "@/components/assistant-ui/math-block-containment";
 import { useSandboxImage } from "@/components/assistant-ui/use-sandbox-image";
+import { LineCounts } from "@/components/line-counts";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,6 +75,7 @@ import {
   FilterMailIcon,
   LayoutAlignRightIcon,
   ListIcon,
+  MoreHorizontalIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -119,13 +121,25 @@ import { chatFilePreviewSource } from "../lib/chat-file-preview-source";
 import { summaryOutputs, withoutFolderFiles } from "../lib/chat-summary";
 import { matchRanges } from "../lib/match-ranges";
 import {
+  type ActivityPage,
+  chooseActivity,
+  useActivityOpen,
   useActivitySidebar,
   useActivitySidebarFits,
 } from "../stores/activity-sidebar-store";
 import { useChatRuntimeStore } from "../stores/chat-runtime-store";
 import { useFilesProject } from "../stores/files-project-store";
 import { useSideChatFileSessions } from "../stores/side-chat-files";
+import { useWorkspaceModeStore } from "../stores/workspace-mode-store";
 import { userPromptPreview } from "../utils/rewind";
+import {
+  ActivityNow,
+  ActivitySteps,
+  LeaveContext,
+  useHasToolActivity,
+  useStepsWaiting,
+  useToolsRunning,
+} from "./activity";
 import {
   CHAT_FILE_ICON_BUTTON,
   ChatFileIcon,
@@ -134,12 +148,18 @@ import { CHAT_MENU_TRIGGER } from "./chat-header-menu";
 import { ChooseFolder, useCanAddFolder } from "./folder-chooser";
 import {
   ChatSummaryPage,
+  SUMMARY_DIVIDED,
   SUMMARY_ICON,
   SUMMARY_PREVIEW_ROWS,
   SummaryRow,
+  SummarySection,
   SummaryViewAll,
+  afterClose,
+  summaryGlyph,
   useChatHasMessages,
 } from "./chat-summary";
+import { openChanges } from "./git-common";
+import { useTaskList } from "./task-list";
 
 const useChatFiles = create<{ files: ChatFile[] }>(() => ({ files: [] }));
 
@@ -770,6 +790,20 @@ function listItems(list: HTMLElement | null): HTMLElement[] {
   );
 }
 
+function BackButton({ onClick }: { onClick: () => void }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t("browser.siteInfo.back")}
+      className={cn(CHAT_FILE_ICON_BUTTON, "-me-1")}
+    >
+      <HugeiconsIcon icon={ChevronLeftStandardIcon} strokeWidth={1.75} className="size-4 rtl:-scale-x-100" />
+    </button>
+  );
+}
+
 function ChatFilesContents({
   files,
   onJump,
@@ -867,16 +901,7 @@ function ChatFilesContents({
       )}
     >
       <div className={cn("flex items-center gap-2 pe-1 pb-2", onBack ? "ps-0.5" : "ps-3")}>
-        {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={t("browser.siteInfo.back")}
-            className={cn(CHAT_FILE_ICON_BUTTON, "-me-1")}
-          >
-            <HugeiconsIcon icon={ChevronLeftStandardIcon} strokeWidth={1.75} className="size-4" />
-          </button>
-        ) : null}
+        {onBack ? <BackButton onClick={onBack} /> : null}
         <p className="min-w-0 truncate text-sm font-medium">
           {t("chatFiles.title")}
         </p>
@@ -1330,8 +1355,8 @@ function SummaryScroll({ docked, children }: { docked: boolean; children: ReactN
         ref={list}
         data-summary-scroll=""
         className={cn(
-          "chat-files-list min-h-0 overflow-y-auto overscroll-contain px-[calc(14px*var(--ui-space-scale,1))] py-[calc(16px*var(--ui-space-scale,1))]",
-          docked && "flex-1 !px-[calc(8px*var(--ui-space-scale,1))] !pt-[calc(6px*var(--ui-space-scale,1))]",
+          "chat-files-list min-h-0 overflow-y-auto overscroll-contain px-[calc(8px*var(--ui-space-scale,1))] pt-[calc(6px*var(--ui-space-scale,1))] pb-[calc(16px*var(--ui-space-scale,1))]",
+          docked && "flex-1",
         )}
       >
         {children}
@@ -1350,11 +1375,65 @@ function SummaryScroll({ docked, children }: { docked: boolean; children: ReactN
   );
 }
 
-export function useActivityShown(): boolean {
+function ChangedFiles({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const projectId = useFilesProjectId();
+  const edits = useChatEdits();
+  if (edits.length === 0) return null;
+  const lines = (key: "added" | "removed") => edits.reduce((sum, file) => sum + file[key], 0);
+  const open = (file: EditedFile) =>
+    void openEditedFile(projectId, file, "changes").catch(() =>
+      toast.error(t("browser.surfaces.editsOpenFailed", { name: file.name })),
+    );
+  return (
+    <SummarySection
+      id="changes"
+      label={t("browser.file.changes")}
+      meta={
+        <>
+          {edits.length} <LineCounts added={lines("added")} removed={lines("removed")} className="ms-1" />
+        </>
+      }
+    >
+      {edits.slice(0, SUMMARY_PREVIEW_ROWS).map((file) => (
+        <SummaryRow
+          key={file.path}
+          data="change"
+          icon={
+            <ChatFileIcon
+              file={{ id: file.path, name: file.name, kind: "file", messageId: null, prompt: null }}
+              className={SUMMARY_ICON}
+            />
+          }
+          label={file.name}
+          meta={<LineCounts added={file.added} removed={file.removed} />}
+          onClick={() => afterClose(onClose, () => open(file))}
+        />
+      ))}
+      {edits.length > SUMMARY_PREVIEW_ROWS ? (
+        <SummaryViewAll
+          label={t("chatFiles.summary.viewAll", { count: edits.length })}
+          onClick={() => afterClose(onClose, () => openChanges("chat"))}
+        />
+      ) : null}
+    </SummarySection>
+  );
+}
+
+function useActivityShown(): boolean {
   const hasFiles = useChatFiles((state) => state.files.length > 0);
   return useChatHasMessages() || hasFiles;
 }
 
+export function useActivityDocked(): boolean {
+  const shown = useActivityShown();
+  const fits = useActivitySidebarFits();
+  const plan = useTaskList() !== null;
+  const open = useActivityOpen(useHasToolActivity() || plan);
+  return open && fits && shown;
+}
+
+/** What the model is doing and has done for the last answer. The chat's own pages lie behind it. */
 export function ActivityPages({
   page,
   onPage,
@@ -1362,12 +1441,15 @@ export function ActivityPages({
   search,
   docked,
 }: {
-  page: "summary" | "files";
-  onPage: (page: "summary" | "files") => void;
+  page: ActivityPage;
+  onPage: (page: ActivityPage) => void;
+  /** Called before a row leads somewhere else. */
   onClose: () => void;
   search: RefObject<HTMLInputElement | null>;
   docked: boolean;
 }) {
+  const t = useT();
+  const inCode = useWorkspaceModeStore((state) => state.mode === "code");
   const files = useChatFiles((state) => state.files);
   const [view, setView] = useState<ChatFilesView>(DEFAULT_VIEW);
   const outputs = useMemo(() => summaryOutputs(files), [files]);
@@ -1384,28 +1466,74 @@ export function ActivityPages({
         view={view}
         onViewChange={setView}
         search={search}
-        onBack={() => onPage("summary")}
+        onBack={() => onPage(inCode ? "details" : "work")}
         panel={docked}
       />
     );
-  return (
-    <SummaryScroll docked={docked}>
-      <ChatSummaryPage
-        outputs={
-          outputs.length > 0 ? (
-            <SummaryOutputs
-              files={files}
-              outputs={outputs}
-              onJump={jump}
-              onOpened={onClose}
-              onViewAll={() => onPage("files")}
-            />
-          ) : null
-        }
-        onJump={(messageId) => jump(messageId)}
-        onClose={onClose}
+  const made =
+    outputs.length > 0 ? (
+      <SummaryOutputs
+        files={files}
+        outputs={outputs}
+        onJump={jump}
+        onOpened={onClose}
+        onViewAll={() => onPage("files")}
       />
-    </SummaryScroll>
+    ) : null;
+  if (page === "details")
+    return (
+      <>
+        <div className="flex shrink-0 items-center gap-2 px-2 pt-1.5 pb-1">
+          <BackButton onClick={() => onPage("work")} />
+          <p className="min-w-0 truncate text-ui-13 font-medium">{t("browser.surfaces.workDetails")}</p>
+        </div>
+        <SummaryScroll docked={docked}>
+          <ChatSummaryPage
+            outputs={inCode ? made : undefined}
+            onJump={(messageId) => jump(messageId)}
+            onClose={onClose}
+          />
+        </SummaryScroll>
+      </>
+    );
+  return (
+    <LeaveContext.Provider value={onClose}>
+      <ActivityNow />
+      <SummaryScroll docked={docked}>
+        <ActivitySteps />
+        {inCode ? (
+          <ChangedFiles onClose={onClose} />
+        ) : made ? (
+          <SummarySection id="files" label={t("browser.surfaces.files")} meta={outputs.length}>
+            {made}
+          </SummarySection>
+        ) : null}
+        <section className={SUMMARY_DIVIDED}>
+          <ul>
+            <SummaryRow
+              muted={true}
+              data="details"
+              icon={summaryGlyph(MoreHorizontalIcon)}
+              label={t("browser.surfaces.workDetails")}
+              onClick={() => onPage("details")}
+            />
+          </ul>
+        </section>
+      </SummaryScroll>
+    </LeaveContext.Provider>
+  );
+}
+
+const NOTHING = () => undefined;
+
+/** The same view as a tab of the side panel, in front of which the column gives way. */
+export function ActivityPanel() {
+  const [page, setPage] = useState<ActivityPage>("work");
+  const search = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex size-full min-h-0 flex-col bg-background">
+      <ActivityPages page={page} onPage={setPage} onClose={NOTHING} search={search} docked={true} />
+    </div>
   );
 }
 
@@ -1414,14 +1542,18 @@ export function ChatFilesMenu() {
   const hasFiles = useChatFiles((state) => state.files.length > 0);
   const shown = useActivityShown();
   const fits = useActivitySidebarFits();
-  const docked = useActivitySidebar((state) => state.open) && fits;
+  const docked = useActivityDocked();
+  const panelOpen = useBrowserStore((state) => state.open);
+  const running = useToolsRunning();
+  const waiting = useStepsWaiting();
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   // A new key per open resets the search without cutting the close animation.
   const [openCount, setOpenCount] = useState(0);
-  const [page, setPage] = useState<"summary" | "files">("summary");
+  const [page, setPage] = useState<ActivityPage>("work");
   const openedByTouch = useRef(false);
   const search = useRef<HTMLInputElement>(null);
-  const changeOpen = (next: boolean, to: "summary" | "files" = "summary") => {
+  const changeOpen = (next: boolean, to: ActivityPage = "work") => {
     setOpen(next);
     if (next) {
       setPage(to);
@@ -1436,6 +1568,22 @@ export function ChatFilesMenu() {
       else changeOpen(!open, "files");
     },
     { enabled: hasFiles },
+  );
+  /** Beside an open side panel it is a tab there, in a narrow window a popup. True when this took the press. */
+  const toggle = (): boolean => {
+    if (panelOpen && panelViewsAvailable()) useBrowserStore.getState().openSurface({ surface: "activity" });
+    else if (fits) chooseActivity(!docked);
+    else return false;
+    setOpen(false);
+    return true;
+  };
+  useShortcut(
+    "openSidePanelActivity",
+    () => {
+      openedByTouch.current = false;
+      if (!toggle()) changeOpen(!open);
+    },
+    { enabled: shown },
   );
   if (!shown) {
     if (open) {
@@ -1454,17 +1602,14 @@ export function ChatFilesMenu() {
               type="button"
               className={cn(
                 CHAT_MENU_TRIGGER,
-                "aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground",
+                "relative aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground",
               )}
               aria-label={title}
               aria-pressed={docked}
               data-chat-summary-trigger=""
               onClick={(event) => {
                 openedByTouch.current = isTouchClick(event);
-                if (!fits) return;
-                event.preventDefault();
-                setOpen(false);
-                useActivitySidebar.setState({ open: !docked, page: "summary" });
+                if (toggle()) event.preventDefault();
               }}
             >
               <HugeiconsIcon
@@ -1472,6 +1617,15 @@ export function ChatFilesMenu() {
                 strokeWidth={1.75}
                 className="size-icon"
               />
+              {running && !docked && !open ? (
+                <span
+                  data-activity-running={waiting ? "waiting" : ""}
+                  className={cn(
+                    "absolute right-1 top-1 size-1.5 rounded-full ring-2 ring-background",
+                    waiting ? "bg-amber-700 dark:bg-amber-400" : "bg-switched-on-fill",
+                  )}
+                />
+              ) : null}
             </button>
           </PopoverTrigger>
         </TooltipPrimitive.Trigger>
@@ -1513,7 +1667,7 @@ export function ChatFilesMenu() {
         <ActivityPages
           page={page}
           onPage={setPage}
-          onClose={() => setOpen(false)}
+          onClose={close}
           search={search}
           docked={false}
         />

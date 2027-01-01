@@ -168,7 +168,7 @@ const PanelIcon: FC<{ className?: string }> = ({ className }) => {
 };
 
 const TILES: readonly { icon: IconSvgElement; label: TranslationKey }[] = [
-  { icon: ComputerTerminal01Icon, label: "browser.surfaces.activity" },
+  { icon: ComputerTerminal01Icon, label: "chatFiles.summary.title" },
   { icon: FolderLibraryIcon, label: "browser.surfaces.files" },
   { icon: PlusMinusSquare01Icon, label: "browser.file.changes" },
   { icon: MessageCirclePlusIcon, label: "browser.surfaces.side" },
@@ -247,7 +247,7 @@ const ActivityScene: FC = () => {
   const t = useT();
   const sections = [
     {
-      title: t("chatFiles.summary.activity"),
+      title: t("browser.surfaces.activity"),
       rows: [
         [
           CheckListIcon,
@@ -262,15 +262,10 @@ const ActivityScene: FC = () => {
       ],
     },
     {
-      title: "Git",
+      title: t("browser.file.changes"),
       rows: [
-        [GitBranchIcon, "monthly-totals", "↑2"],
-        [
-          PlusMinusSquare01Icon,
-          t("browser.file.changes"),
-          <Counts key="counts" added={15} removed={1} />,
-        ],
-        [GitCommitHorizontalIcon, HISTORY[0].subject, null],
+        [PlusMinusSquare01Icon, "sales.py", <Counts key="sales" added={1} removed={1} />],
+        [PlusMinusSquare01Icon, "notes.md", <Counts key="notes" added={14} removed={0} />],
       ],
     },
   ] as const;
