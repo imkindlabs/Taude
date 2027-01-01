@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
+
+// Installs Taude from its setup file and goes through the first start as a person would: Get Started, the welcome
+// pages, the smallest model on offer, one question. Takes a picture of every step. For a clean machine, such as the
+// one that .github/workflows/release.yml starts.
+//
+//   npm install --no-save playwright-core && node scripts/try_windows.mjs Taude-Windows.exe pictures
+
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { chromium } from "playwright-core";
+
+const [setup, pictures] = process.argv.slice(2).map((path) => resolve(path));
+mkdirSync(pictures, { recursive: true });
+const began = Date.now();
+const say = (...words) => console.log(`[${Math.round((Date.now() - began) / 1000)} s]`, ...words);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+say("installing");
+const installed = spawnSync(setup, ["/S"], { stdio: "inherit" });
+if (installed.status !== 0) throw new Error(`The setup file ended with ${installed.status}`);
+const folder = join(process.env.LOCALAPPDATA, "Taude");
+const program = join(folder, "taude.exe");
+if (!existsSync(program)) throw new Error(`${program} is not there`);
+say("installed:", readdirSync(folder).join(", "));
+
+const app = spawn(program, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" }, stdio: "ignore" });
+app.on("exit", (code) => say("the app ended with", code));
+
+async function connect() {
+  for (let at = 0; at < 60; at += 1) {
+    try {
+      return await chromium.connectOverCDP("http://127.0.0.1:9222");
+    } catch {
+      await wait(1000);
+    }
+  }
+  throw new Error("The window does not answer");
+}
+const browser = await connect();
+let page;
+for (let at = 0; at < 60 && !page; at += 1) {
+  page = browser.contexts().flatMap((context) => context.pages()).find((one) => /^(http:\/\/tauri\.localhost|tauri:)/.test(one.url()));
+  if (!page) await wait(500);
+}
+page.on("pageerror", (error) => say("PAGE ERROR", String(error).slice(0, 300)));
+
+let count = 0;
+async function picture(name) {
+  count += 1;
+  const path = join(pictures, `${String(count).padStart(2, "0")}-${name}.png`);
+  await page.screenshot({ path }).catch((error) => say("no picture:", String(error).slice(0, 120)));
+  say("picture", name);
+}
+async function text() {
+  return (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ");
+}
+/** Waits for one of the given places in the page and says which came. */
+async function first(places, minutes, each = () => {}) {
+  const end = Date.now() + minutes * 60_000;
+  let round = 0;
+  while (Date.now() < end) {
+    for (const [name, place] of Object.entries(places)) if (await place.first().isVisible().catch(() => false)) return name;
+    await wait(1000);
+    round += 1;
+    if (round % 45 === 0) await each();
+  }
+  throw new Error(`None of ${Object.keys(places)} came in ${minutes} minutes. On the screen: ${(await text()).slice(0, 600)}`);
+}
+
+try {
+  const button = (name) => page.getByRole("button", { name, exact: false });
+  await first({ start: button("Get Started") }, 2);
+  await picture("first-start");
+  await button("Get Started").click();
+  say("pressed Get Started");
+  const welcome = page.locator("[data-answer]");
+  const go = button("Continue");
+  const arrived = await first({ welcome: go, answers: welcome, failed: button("Try again") }, 25, () => picture("installing"));
+  await picture("installed");
+  if (arrived === "failed") throw new Error(`Setting up failed: ${(await text()).slice(0, 1500)}`);
+
+  const choice = page.locator("[data-answer]");
+  for (let at = 0; at < 6 && !(await choice.count()); at += 1) {
+    await button("Continue").first().click();
+    await wait(1200);
+    await picture("welcome");
+  }
+  await page.locator("[data-answer]", { hasText: "On this computer" }).click();
+  const models = page.locator("[data-answer]", { hasText: "smallest download" });
+  await first({ models }, 2);
+  await picture("models");
+  say("taking", (await models.innerText()).replace(/\s+/g, " "));
+  await models.click();
+
+  const box = page.locator("textarea").first();
+  await first({ box }, 2);
+  await wait(5000);
+  await picture("downloading");
+  // The chosen model answers once it is here and loaded.
+  await box.fill("Say hello in five words.");
+  await page.keyboard.press("Enter");
+  const answer = page.locator('[data-role="assistant"]').last();
+  await first({ answer }, 25, () => picture("waiting"));
+  await picture("answering");
+  let before = "";
+  for (let at = 0; at < 120; at += 1) {
+    await wait(5000);
+    const now = await answer.innerText().catch(() => "");
+    if (now && now === before && /tok\/s|[a-z]{3}/i.test(now) && !(await button("Stop").count())) break;
+    before = now;
+  }
+  await picture("answered");
+  say("the answer:", before.replace(/\s+/g, " ").slice(0, 300));
+  if (!/[a-z]{3}/i.test(before)) throw new Error("There is no answer");
+  say("done");
+} catch (error) {
+  await picture("problem");
+  say("PROBLEM", String(error?.stack ?? error).slice(0, 3000));
+  process.exitCode = 1;
+} finally {
+  const logs = join(homedir(), ".taude", "studio", "logs");
+  if (process.exitCode && existsSync(logs)) {
+    for (const name of readdirSync(logs)) say(name, "\n", readFileSync(join(logs, name), "utf8").slice(-4000));
+  }
+  spawnSync("powershell", ["-NoProfile", "-Command", "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 12 Name,@{n='MB';e={[int]($_.WorkingSet64/1MB)}} | Format-Table -AutoSize; '{0:N0} MB in the .taude folder' -f ((Get-ChildItem -Recurse -Force $HOME\\.taude -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum/1MB)"], { stdio: "inherit" });
+  app.kill();
+  process.exit();
+}

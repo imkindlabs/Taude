@@ -4,6 +4,7 @@
 """Makes the setup file that other people download, for the system it runs on.
 
     python studio/src-tauri/make_setup.py
+    python studio/src-tauri/make_setup.py --universal     on a Mac: one file for Apple and Intel processors
 
 Compilers write the paths of the sources into what they build, and with them the name of whoever builds it. So the
 libraries come from a folder of their own, and a result that still names the user folder is thrown away."""
@@ -17,7 +18,9 @@ from pathlib import Path
 import pack_server
 
 HERE = Path(__file__).resolve().parent
-BUILT = HERE / "target" / "release"
+# Both halves have to be there: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+UNIVERSAL = ["--target", "universal-apple-darwin"] if sys.platform == "darwin" and "--universal" in sys.argv else []
+BUILT = HERE / "target" / (UNIVERSAL[-1] if UNIVERSAL else "") / "release"
 BUNDLES = {"win32": "nsis", "darwin": "app,dmg"}.get(sys.platform, "deb,appimage")
 
 
@@ -42,7 +45,7 @@ def main() -> None:
     pack_server.main()
     libraries = HERE / "target" / "libraries"
     libraries.mkdir(parents=True, exist_ok=True)
-    run("npx", "-y", "@tauri-apps/cli@2", "build", "--bundles", BUNDLES, cwd=HERE, env={**os.environ, "CARGO_HOME": str(libraries)})
+    run("npx", "-y", "@tauri-apps/cli@2", "build", "--bundles", BUNDLES, *UNIVERSAL, cwd=HERE, env={**os.environ, "CARGO_HOME": str(libraries)})
     program = BUILT / ("taude.exe" if sys.platform == "win32" else "taude")
     packed = next((HERE / "server").glob("*.whl"))
     for file in (program, packed):
