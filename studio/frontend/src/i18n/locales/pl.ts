@@ -7203,6 +7203,11 @@ export const pl = {
     description:
       "Uruchamiaj prompty według harmonogramu z dowolnym ze swoich modeli.",
     newTask: "Nowe zadanie",
+    ideas: {
+      news: "Podsumuj najnowsze wiadomości technologiczne",
+      dinner: "Zaproponuj szybką kolację na dziś wieczór",
+      quiz: "Przepytaj mnie z pięciu hiszpańskich słów",
+    },
     upcoming: "Nadchodzące",
     columns: {
       repeats: "Powtarzanie",

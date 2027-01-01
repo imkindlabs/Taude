@@ -7173,6 +7173,11 @@ export const cs = {
     title: "Naplánované",
     description: "Spouštějte prompty podle plánu s libovolným z vašich modelů.",
     newTask: "Nová úloha",
+    ideas: {
+      news: "Shrň nejnovější zprávy z technologií",
+      dinner: "Navrhni rychlou večeři na dnešek",
+      quiz: "Vyzkoušej mě z pěti španělských slov",
+    },
     upcoming: "Nadcházející",
     columns: {
       repeats: "Opakování",

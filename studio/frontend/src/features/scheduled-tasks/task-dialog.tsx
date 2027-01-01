@@ -494,12 +494,14 @@ function effortMenu(
 
 export function TaskDialog({
   task,
+  initialPrompt = "",
   initialProjectId = null,
   chat = null,
   onClose,
   onDelete,
 }: {
   task: ScheduledTask | null;
+  initialPrompt?: string;
   initialProjectId?: string | null;
   chat?: { id: string; title: string } | null;
   onClose: () => void;
@@ -517,7 +519,7 @@ export function TaskDialog({
   const [now] = useState(() => new Date());
   // A task named after its instructions edits with an empty name, so the name keeps following them.
   const [title, setTitle] = useState(task?.named ? task.title : "");
-  const [prompt, setPrompt] = useState(task?.prompt ?? "");
+  const [prompt, setPrompt] = useState(task?.prompt ?? initialPrompt);
   const [form, setForm] = useState<ScheduleForm>(() =>
     task ? formFromSchedule(task.schedule, now, task.timezone) : defaultScheduleForm(now, browserTimeZone()),
   );

@@ -6699,6 +6699,11 @@ export const zhCN = {
     title: "定时任务",
     description: "使用已加载的模型按计划运行提示词。",
     newTask: "新建任务",
+    ideas: {
+      news: "总结最新的科技新闻",
+      dinner: "推荐一份今晚的快手晚餐",
+      quiz: "考我五个西班牙语单词",
+    },
     upcoming: "即将运行",
     columns: {
       repeats: "重复",

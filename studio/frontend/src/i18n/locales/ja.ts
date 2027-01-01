@@ -6750,6 +6750,11 @@ export const ja = {
     title: "スケジュール済み",
     description: "読み込んだモデルでプロンプトをスケジュール実行します。",
     newTask: "新しいタスク",
+    ideas: {
+      news: "最新のテクノロジーニュースを要約して",
+      dinner: "今夜の手早い夕食を提案して",
+      quiz: "スペイン語の単語を5つ出題して",
+    },
     upcoming: "今後の予定",
     columns: {
       repeats: "繰り返し",

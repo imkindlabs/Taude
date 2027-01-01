@@ -6851,6 +6851,11 @@ export const ptBR = {
     title: "Agendadas",
     description: "Execute prompts em uma programação com o modelo carregado.",
     newTask: "Nova tarefa",
+    ideas: {
+      news: "Resuma as últimas notícias de tecnologia",
+      dinner: "Sugira um jantar rápido para hoje à noite",
+      quiz: "Faça um teste com cinco palavras em espanhol",
+    },
     upcoming: "Próximas",
     columns: {
       repeats: "Repetição",

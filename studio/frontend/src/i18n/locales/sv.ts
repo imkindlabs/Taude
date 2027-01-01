@@ -7028,6 +7028,11 @@ export const sv = {
     title: "Schemalagt",
     description: "Kör promptar enligt schema med den inlästa modellen.",
     newTask: "Ny uppgift",
+    ideas: {
+      news: "Sammanfatta de senaste tekniknyheterna",
+      dinner: "Föreslå en snabb middag för i kväll",
+      quiz: "Förhör mig på fem spanska ord",
+    },
     upcoming: "Kommande",
     columns: {
       repeats: "Upprepning",

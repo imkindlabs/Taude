@@ -7150,6 +7150,11 @@ export const tr = {
     description:
       "İstemleri herhangi bir modelinizle zamanlanmış olarak çalıştırın.",
     newTask: "Yeni görev",
+    ideas: {
+      news: "Son teknoloji haberlerini özetle",
+      dinner: "Bu akşam için hızlı bir yemek öner",
+      quiz: "Beni beş İspanyolca kelimeden sına",
+    },
     upcoming: "Yaklaşanlar",
     columns: {
       repeats: "Tekrar",
