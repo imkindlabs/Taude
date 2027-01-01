@@ -2951,7 +2951,7 @@ export const fa = {
         buttonDescription: "نمایش روی پاسخ‌های دستیار",
         autoLabel: "خواندن خودکار پاسخ‌ها",
         autoDescription:
-          "هر پاسخ بلافاصله پس از پایان، با صدای بلند خوانده می‌شود",
+          "در حین نوشته شدن پاسخ آغاز می‌شود",
         engineLabel: "موتور TTS",
         engineSystemDescription: "صداهای داخلی دستگاه",
         engineStudioDescription:
@@ -4475,6 +4475,7 @@ export const fa = {
         description:
           "موارد را به منوی + گفتگو سنجاق کنید و برای تغییر ترتیب آن‌ها را بکشید. بقیه به «بیشتر» منتقل می‌شوند.",
         deepResearch: "پژوهش عمیق",
+        readAloud: "خواندن پاسخ‌ها با صدای بلند",
         browserUse: "استفاده از مرورگر",
         computerUse: "استفاده از رایانه",
         chatWithFiles: "گفتگو با فایل‌ها (RAG)",
@@ -8933,6 +8934,14 @@ export const fa = {
     label: "کنش‌های پیام",
     autoReadOn: "پاسخ‌ها با صدای بلند خوانده می‌شوند",
     autoReadOff: "پاسخ‌ها با صدای بلند خوانده نمی‌شوند",
+    autoRead: "خواندن خودکار",
+    autoReadTurnOn: "خواندن همهٔ پاسخ‌ها با صدای بلند",
+    autoReadTurnOff: "پایان خواندن پاسخ‌ها",
+    pauseReading: "مکث خواندن",
+    resumeReading: "ادامهٔ خواندن",
+    readingPosition: "موقعیت",
+    readingSpeed: "سرعت",
+    changeVoice: "تغییر صدا",
     nothingToRead: "هنوز پاسخی برای خواندن نیست",
     copy: "کپی",
     edit: "ویرایش",

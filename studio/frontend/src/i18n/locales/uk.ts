@@ -2977,7 +2977,7 @@ export const uk = {
         buttonDescription: "Показувати у відповідях асистента",
         autoLabel: "Читати відповіді автоматично",
         autoDescription:
-          "Читати кожну відповідь уголос одразу після її завершення",
+          "Починається, поки відповідь ще пишеться",
         engineLabel: "Рушій TTS",
         engineSystemDescription: "Вбудовані голоси пристрою",
         engineStudioDescription:
@@ -4518,6 +4518,7 @@ export const uk = {
         description:
           "Закріплюйте пункти в меню «+» чату й перетягуйте їх, щоб змінити порядок. Інші переміщуються в «Більше».",
         deepResearch: "Глибоке дослідження",
+        readAloud: "Читати відповіді вголос",
         browserUse: "Керування браузером",
         computerUse: "Керування комп'ютером",
         chatWithFiles: "Чат із файлами (RAG)",
@@ -9009,6 +9010,14 @@ export const uk = {
     label: "Дії з повідомленням",
     autoReadOn: "Відповіді читатимуться вголос",
     autoReadOff: "Відповіді не читатимуться вголос",
+    autoRead: "Автоматично",
+    autoReadTurnOn: "Читати вголос кожну відповідь",
+    autoReadTurnOff: "Більше не читати відповіді вголос",
+    pauseReading: "Призупинити читання",
+    resumeReading: "Продовжити читання",
+    readingPosition: "Позиція",
+    readingSpeed: "Швидкість",
+    changeVoice: "Змінити голос",
     nothingToRead: "Ще немає відповіді для читання",
     copy: "Копіювати",
     edit: "Редагувати",

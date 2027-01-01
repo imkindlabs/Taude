@@ -2983,7 +2983,7 @@ export const pl = {
         buttonDescription: "Pokazuj przy odpowiedziach asystenta",
         autoLabel: "Czytaj odpowiedzi automatycznie",
         autoDescription:
-          "Czytaj każdą odpowiedź na głos zaraz po jej zakończeniu",
+          "Zaczyna się, gdy odpowiedź jest jeszcze pisana",
         engineLabel: "Silnik TTS",
         engineSystemDescription: "Wbudowane głosy urządzenia",
         engineStudioDescription:
@@ -4529,6 +4529,7 @@ export const pl = {
         description:
           "Przypinaj elementy do menu + czatu i przeciągaj je, aby zmienić kolejność. Pozostałe trafiają do „Więcej”.",
         deepResearch: "Dogłębne badanie",
+        readAloud: "Czytaj odpowiedzi na głos",
         browserUse: "Korzystanie z przeglądarki",
         computerUse: "Korzystanie z komputera",
         chatWithFiles: "Czat z plikami (RAG)",
@@ -9021,6 +9022,14 @@ export const pl = {
     label: "Działania na wiadomości",
     autoReadOn: "Odpowiedzi będą czytane na głos",
     autoReadOff: "Odpowiedzi nie będą czytane na głos",
+    autoRead: "Automatycznie",
+    autoReadTurnOn: "Czytaj na głos każdą odpowiedź",
+    autoReadTurnOff: "Przestań czytać odpowiedzi na głos",
+    pauseReading: "Wstrzymaj czytanie",
+    resumeReading: "Wznów czytanie",
+    readingPosition: "Pozycja",
+    readingSpeed: "Prędkość",
+    changeVoice: "Zmień głos",
     nothingToRead: "Nie ma jeszcze odpowiedzi do odczytania",
     copy: "Kopiuj",
     edit: "Edytuj",

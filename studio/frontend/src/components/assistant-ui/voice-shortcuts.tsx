@@ -3,11 +3,13 @@
 
 import "@/i18n/en/surfaces";
 import { useChatShortcutsActive } from "@/features/chat";
+import { stopActiveSpeech } from "@/features/chat/voice/active-speech";
 import { useShortcut, useVoiceSettingsStore } from "@/features/settings";
 import { useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { useAui } from "@assistant-ui/react";
 import type { FC } from "react";
+import { setReadsAloud } from "./read-aloud-switch";
 
 export const VoiceShortcuts: FC = () => {
   const aui = useAui();
@@ -48,9 +50,10 @@ export const VoiceShortcuts: FC = () => {
   useShortcut(
     "toggleAutoReadAloud",
     () => {
-      const { autoReadAloud, setAutoReadAloud } = useVoiceSettingsStore.getState();
-      setAutoReadAloud(!autoReadAloud);
-      toast(t(autoReadAloud ? "messageActions.autoReadOff" : "messageActions.autoReadOn"));
+      const { ttsEnabled, autoReadAloud } = useVoiceSettingsStore.getState();
+      const on = ttsEnabled && autoReadAloud;
+      setReadsAloud(!on, t);
+      if (on) stopActiveSpeech();
     },
     { enabled: active },
   );

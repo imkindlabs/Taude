@@ -2969,7 +2969,7 @@ export const cs = {
         buttonDescription: "Zobrazit u odpovědí asistenta",
         autoLabel: "Automaticky předčítat odpovědi",
         autoDescription:
-          "Předčítat každou odpověď nahlas hned po jejím dokončení",
+          "Začne, zatímco se odpověď ještě píše",
         engineLabel: "Modul TTS",
         engineSystemDescription: "Vestavěné hlasy zařízení",
         engineStudioDescription:
@@ -4507,6 +4507,7 @@ export const cs = {
         description:
           "Připněte položky do nabídky + chatu a přetažením změňte jejich pořadí. Ostatní se přesunou do „Další“.",
         deepResearch: "Hloubkový výzkum",
+        readAloud: "Předčítat odpovědi",
         browserUse: "Ovládání prohlížeče",
         computerUse: "Ovládání počítače",
         chatWithFiles: "Chat se soubory (RAG)",
@@ -8983,6 +8984,14 @@ export const cs = {
     label: "Akce se zprávou",
     autoReadOn: "Odpovědi se budou předčítat",
     autoReadOff: "Odpovědi se nebudou předčítat",
+    autoRead: "Předčítat",
+    autoReadTurnOn: "Předčítat každou odpověď",
+    autoReadTurnOff: "Přestat předčítat odpovědi",
+    pauseReading: "Pozastavit předčítání",
+    resumeReading: "Pokračovat v předčítání",
+    readingPosition: "Pozice",
+    readingSpeed: "Rychlost",
+    changeVoice: "Změnit hlas",
     nothingToRead: "Zatím není žádná odpověď k přečtení",
     copy: "Kopírovat",
     edit: "Upravit",

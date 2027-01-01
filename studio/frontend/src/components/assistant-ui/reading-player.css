@@ -1,0 +1,123 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+   Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 */
+
+/* One plain bar in the colours of the page. Only a switch that is on has a colour of its own. */
+.reading-player {
+	display: flex;
+	align-items: center;
+	gap: calc(2px * var(--ui-space-scale, 1));
+	width: 100%;
+	height: calc(38px * var(--ui-space-scale, 1));
+	padding-inline: calc(5px * var(--ui-space-scale, 1));
+	border: 1px solid var(--border);
+	border-radius: calc(10px * var(--ui-space-scale, 1));
+	background-color: var(--card);
+	color: var(--foreground);
+	container-type: inline-size;
+	pointer-events: auto;
+	user-select: none;
+	animation: reading-player-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes reading-player-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+.reading-player-button {
+	width: calc(28px * var(--ui-space-scale, 1)) !important;
+	height: calc(28px * var(--ui-space-scale, 1)) !important;
+	flex-shrink: 0;
+}
+
+.reading-player-button svg {
+	width: calc(15px * var(--ui-space-scale, 1));
+	height: calc(15px * var(--ui-space-scale, 1));
+}
+
+.reading-player-button .reading-player-pause path {
+	fill: currentColor;
+}
+
+.reading-player-line {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: calc(10px * var(--ui-space-scale, 1));
+	min-width: 0;
+	padding-inline: calc(6px * var(--ui-space-scale, 1)) calc(4px * var(--ui-space-scale, 1));
+}
+
+.reading-player-wave {
+	flex: 1;
+	min-width: 0;
+	width: 0;
+	height: calc(20px * var(--ui-space-scale, 1));
+	border-radius: 4px;
+	color: var(--foreground);
+	cursor: pointer;
+	touch-action: none;
+}
+
+.reading-player-wave:focus-visible,
+.reading-player-text:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+.reading-player-time {
+	flex-shrink: 0;
+	color: var(--muted-foreground);
+	font-size: calc(12.5px * var(--ui-font-scale, 1));
+	font-variant-numeric: tabular-nums;
+}
+
+.reading-player-text {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	height: calc(28px * var(--ui-space-scale, 1));
+	padding-inline: calc(8px * var(--ui-space-scale, 1));
+	border-radius: calc(7px * var(--ui-space-scale, 1));
+	color: var(--muted-foreground);
+	font-size: calc(12.5px * var(--ui-font-scale, 1));
+	cursor: pointer;
+	transition: background-color 120ms, color 120ms;
+}
+
+.reading-player-text:hover,
+.reading-player-text[data-state="open"] {
+	background-color: color-mix(in srgb, var(--foreground) calc(8% * var(--contrast-wash-gain, 1)), transparent);
+	color: var(--foreground);
+}
+
+.reading-player-text[aria-pressed="true"] {
+	color: var(--switched-on);
+}
+
+.reading-player-speeds {
+	min-width: calc(132px * var(--ui-space-scale, 1));
+}
+
+/* Away from the chat it stands in the corner, next to the other cards. */
+.reading-player-corner {
+	width: min(calc(360px * var(--ui-space-scale, 1)), calc(100vw - 32px));
+}
+
+@container (max-width: 340px) {
+	.reading-player-time {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reading-player {
+		animation: none;
+	}
+}
+
+::highlight(taude-read) {
+	background-color: color-mix(in srgb, var(--foreground) calc(11% * var(--contrast-wash-gain, 1)), transparent);
+}
