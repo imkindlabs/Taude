@@ -234,7 +234,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Z-Image-Turbo",
     displayName: "Z-Image-Turbo",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       // Resident bf16 GiB, not the Hub's fp32 DiT: 11.5 DiT + 7.5 Qwen3-4B + 0.2 VAE.
@@ -250,7 +250,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Z-Image",
     displayName: "Z-Image",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [gguf("unsloth/Z-Image-GGUF")],
   },
@@ -259,7 +259,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // Size is the bf16 total; the fit rule reads the measured offload tiers instead.
     canonicalId: "MiniMaxAI/MiniMax-H3-Image",
     displayName: "MiniMax-H3-Image",
-    description: "Text-to-image and image editing with up to 16 pictures",
+    description: "Creates and edits images, with up to 16 references",
     scope: "image",
     // Same reason as Qwen-Image 2.1's alias: the int8 half of the prequant repo has no artifact row.
     aliases: ["unsloth/MiniMax-H3-Image-FP8"],
@@ -287,7 +287,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // text encoder and the FLUX.2 VAE.
     canonicalId: "black-forest-labs/flux-3-image-klein",
     displayName: "FLUX.3 Image Klein",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     // Same reason as Qwen-Image 2.1's alias: the int8 half of the prequant repo has no artifact row.
     aliases: ["unsloth/flux-3-image-klein-FP8"],
@@ -311,7 +311,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // it sorts with the other models.
     canonicalId: "black-forest-labs/flux-3-image-klein-base",
     displayName: "FLUX.3 Image Klein Base",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     aliases: ["unsloth/flux-3-image-klein-base-FP8"],
     artifacts: [
@@ -331,7 +331,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // folders mirrored byte-identical). GGUFs are sd.cpp only, VAE and tokenizer from the same repo.
     canonicalId: "OpenMOSS-Team/MOSS-Image-SFT",
     displayName: "MOSS-Image",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     aliases: ["unsloth/MOSS-Image-SFT-FP8"],
     artifacts: [
@@ -349,7 +349,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // The pre-SFT checkpoint, laid out the same way from its own FP8 repo.
     canonicalId: "OpenMOSS-Team/MOSS-Image-Base",
     displayName: "MOSS-Image Base",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     aliases: ["unsloth/MOSS-Image-Base-FP8"],
     artifacts: [
@@ -365,7 +365,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Qwen-Image-2.1",
     displayName: "Qwen-Image 2.1",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     // The int8 half has no artifact row, so alias it for pasted ids.
     aliases: ["unsloth/Qwen-Image-2.1-FP8"],
@@ -385,7 +385,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // it from unsloth/Qwen-Image-2.1-Turbo-FP8, which carries the official diffusers folders byte-identical.
     canonicalId: "Qwen/Qwen-Image-2.1-Turbo",
     displayName: "Qwen-Image 2.1 Turbo",
-    description: "Text-to-image and image editing in 8 steps",
+    description: "Creates and edits images in 8 steps",
     scope: "image",
     // Same reason as 2.1's alias: the int8 half of the prequant repo has no artifact row.
     aliases: ["unsloth/Qwen-Image-2.1-Turbo-FP8"],
@@ -405,7 +405,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Qwen-Image-2512",
     displayName: "Qwen-Image 2512",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     // The int8 half is reached via prequant_variant_repos; alias it so a pasted id still resolves.
     aliases: ["unsloth/Qwen-Image-2512-FP8"],
@@ -423,7 +423,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Qwen-Image",
     displayName: "Qwen-Image",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("Qwen/Qwen-Image", 54, {
@@ -437,7 +437,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/FLUX.1-schnell",
     displayName: "FLUX.1 schnell",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("black-forest-labs/FLUX.1-schnell", 32, {
@@ -451,7 +451,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/FLUX.1-dev",
     displayName: "FLUX.1 dev",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("black-forest-labs/FLUX.1-dev", 32, { totalParams: 11901408320 }),
@@ -462,7 +462,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // Krea finetune of FLUX.1-dev, same layout, so it runs under the flux.1 family.
     canonicalId: "black-forest-labs/FLUX.1-Krea-dev",
     displayName: "FLUX.1 Krea dev",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("black-forest-labs/FLUX.1-Krea-dev", 32, { totalParams: 11901408320 }),
@@ -472,21 +472,21 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/FLUX.2-klein-4B",
     displayName: "FLUX.2 klein 4B",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-4B-GGUF")],
   },
   {
     canonicalId: "unsloth/FLUX.2-klein-9B",
     displayName: "FLUX.2 klein 9B",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-9B-GGUF")],
   },
   {
     canonicalId: "unsloth/Qwen-Image-Edit-2511",
     displayName: "Qwen-Image-Edit 2511",
-    description: "Image editing",
+    description: "Edits images",
     scope: "image",
     artifacts: [
       bf16Mirror("Qwen/Qwen-Image-Edit-2511", 54, { totalParams: 20430401088 }),
@@ -496,7 +496,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/FLUX.1-Kontext-dev",
     displayName: "FLUX.1 Kontext dev",
-    description: "Image editing",
+    description: "Edits images",
     scope: "image",
     artifacts: [
       bf16Mirror("black-forest-labs/FLUX.1-Kontext-dev", 32, {
@@ -509,7 +509,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "krea/Krea-2-Turbo",
     displayName: "Krea 2 Turbo",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     nativeGgufRoute: true,
     artifacts: [
@@ -524,7 +524,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // Ships fp32, cast on load; no upstream GGUF, so the pipeline is the only artifact.
     canonicalId: "Alpha-VLLM/Lumina-Image-2.0",
     displayName: "Lumina Image 2.0",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [bf16Mirror("Alpha-VLLM/Lumina-Image-2.0", 11, { totalParams: 2609769152 })],
   },
@@ -532,7 +532,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // bf16 only: the QuantStack GGUF was unpublished and has no vetted replacement.
     canonicalId: "hunyuanvideo-community/HunyuanImage-2.1-Diffusers",
     displayName: "HunyuanImage 2.1",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Pipeline("hunyuanvideo-community/HunyuanImage-2.1-Diffusers", 50, { totalParams: 17425795520 }),
@@ -542,7 +542,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // The MIT repos lack text_encoder_4; the backend assembles it from the unsloth mirror (+16 GB).
     canonicalId: "HiDream-ai/HiDream-I1-Full",
     displayName: "HiDream I1",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("HiDream-ai/HiDream-I1-Full", 63, { totalParams: 17105733184 }),
@@ -562,7 +562,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // No bf16 repo exists: -fp8 is raw float8 (~46 GB cast), -nf4-diffusers is bnb-4bit.
     canonicalId: "ideogram-ai/ideogram-4",
     displayName: "Ideogram 4",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       // Both Ideogram repos are gated, so neither can auto-route anonymously.
@@ -574,7 +574,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // No unsloth mirror yet. -fp8 widens to bf16 at load (or keeps fp8 codes on a small host); -nf4 is bitsandbytes 4-bit.
     canonicalId: "ideogram-ai/Ideogram-4.6-dev",
     displayName: "Ideogram 4.6",
-    description: "Text-to-image and image editing",
+    description: "Creates and edits images",
     scope: "image",
     artifacts: [
       bf16Pipeline("ideogram-ai/Ideogram-4.6-dev", 35, {
@@ -589,7 +589,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "stabilityai/sdxl-turbo",
     displayName: "SDXL Turbo",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("stabilityai/sdxl-turbo", 8, {
@@ -602,7 +602,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "stabilityai/stable-diffusion-xl-base-1.0",
     displayName: "SDXL Base 1.0",
-    description: "Text-to-image",
+    description: "Creates images",
     scope: "image",
     artifacts: [
       bf16Mirror("stabilityai/stable-diffusion-xl-base-1.0", 8, {

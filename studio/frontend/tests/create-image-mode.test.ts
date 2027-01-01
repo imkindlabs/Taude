@@ -292,14 +292,14 @@ test("the picker lists every offerable text-to-image artifact, pinned first, wit
     ...extra,
   });
   const catalog = [
-    group("a", "Text-to-image", [
+    group("a", "Creates images", [
       art("a/A", "pipeline", 6_150_000_000),
       art("a/A-GGUF", "gguf"),
     ]),
-    group("e", "Image editing", [art("e/E-GGUF", "gguf")]),
+    group("e", "Edits images", [art("e/E-GGUF", "gguf")]),
     group(
       "p",
-      "Text-to-image and image editing",
+      "Creates and edits images",
       [art("p/P", "pipeline", 20_100_000_000)],
       {
         pinToTop: true,

@@ -151,7 +151,7 @@ export function imageModelChoices(
     // Edit-only models need an input image a chat prompt never carries.
     if (
       group.scope !== "image" ||
-      !group.description.startsWith("Text-to-image")
+      !group.description.startsWith("Creates ")
     )
       continue;
     for (const artifact of group.artifacts) {
