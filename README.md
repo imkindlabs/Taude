@@ -9,7 +9,7 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
 
 [What it does](#what-it-does) · [Build it](#build-it) · [Connect a model](#connect-a-model) · [Phone app](#the-phone-app) · [Roadmap](#roadmap) · [Licence](#licence-and-credits)
 
-<img src="docs/images/chat.webp" width="860" alt="The Chat side of Taude, with an answer from a model running on the same computer">
+<img src="docs/images/chat.webp" width="860" alt="The Chat side of Taude. A small model on the same computer drew a chart and made a PDF report, which is open beside the chat">
 
 </div>
 
@@ -30,7 +30,7 @@ Run a model on your own computer, or bring an API key. Carry on from your phone.
   chat, and opens and closes on its own.
 - **"What went wrong in my terminal?"** In Code a terminal opens beside the chat. When you ask about it, the model can read
   its last lines, once you allow it.
-- **Easy on memory.** The window and its server used 527 to 585 MB together in our tests. A
+- **Easy on memory.** The window and its server used 500 to 600 MB together in our tests. A
   [RAM test](scripts/ram_test.py) fails when they pass 1 GB. The model's own memory comes on top.
 - **Folder lock.** On by default. Commands run inside a sandbox that keeps them in the open folder, or they don't run at
   all. [More below](#the-folder-lock).
@@ -140,8 +140,8 @@ A model that can run commands can also delete the wrong thing. In Code, Taude ke
   never quietly runs them without it.
 
 <div align="center">
-<img src="docs/images/code.webp" width="860" alt="The Code side of Taude. A model on the same computer ran the tests, fixed two bugs and ran the tests again">
-<br><em>A model on this PC finding and fixing two bugs, with the lock on.</em>
+<img src="docs/images/code.webp" width="860" alt="The Code side of Taude. A model on the same computer found a bug, fixed it and ran the tests again. The change is open beside the chat">
+<br><em>A 4B model on this PC finding and fixing a bug, with the lock on.</em>
 </div>
 
 We tested the lock against a real sandbox. From inside it, a model couldn't read or change files outside the folder, reach
