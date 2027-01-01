@@ -2924,7 +2924,7 @@ def run_server(
                 )
                 + "  - pass --frontend <path/to/studio/frontend/dist>\n"
                 "  - pass --api-only to skip serving the web UI\n"
-                "  - reinstall: curl -fsSL https://unsloth.ai/install.sh | sh"
+                "  - reinstall: https://github.com/imkindlabs/Taude#install"
             )
 
     display_host = display_host_result()
