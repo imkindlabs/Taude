@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 -->
 <resources>
-    <string name="app_name">Taude Round</string>
+    <string name="app_name">Taude</string>
     <string name="new_chat">New chat</string>
     <string name="new_code">New session</string>
     <string name="computer">Computer</string>

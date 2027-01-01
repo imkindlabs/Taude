@@ -18,8 +18,7 @@ android {
     }
 
     defaultConfig {
-        // Its own app, so that it stands beside the other one and touches nothing of it.
-        applicationId = "app.taude.round"
+        applicationId = "app.taude"
         minSdk = 28
         targetSdk = 36
         versionCode = taudeVersion.let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
