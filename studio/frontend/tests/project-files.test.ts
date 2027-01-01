@@ -150,9 +150,9 @@ test("the tree flattens depth first with status rows under open folders", () => 
 test("the Files and Settings tabs load their panels lazily", () => {
   const page = readSrc("features/chat/chat-page.tsx");
   assert.match(page, /useState<"chats" \| "sources" \| "files" \| "settings">/);
-  assert.match(page, /onClick=\{\(\) => setProjectTab\("files"\)\}/);
+  assert.match(page, /\(\["chats", "files", "sources", "settings"\] as const\)\.map\(\(tab\) =>/);
+  assert.match(page, /onClick=\{\(\) => setProjectTab\(tab\)\}/);
   assert.match(page, /const ProjectFilesPanel = lazy\(/);
-  assert.match(page, /onClick=\{\(\) => setProjectTab\("settings"\)\}/);
   assert.match(page, /const ProjectSettingsPanel = lazy\(/);
   assert.match(page, /<ProjectFilesPanel\n\s*key=\{`\$\{currentProject\?\.workingFolder \?\? \"\"\}\|\$\{currentProject\?\.workingFolderStatus \?\? \"\"\}`\}\n\s*projectId=\{projectId\}\n\s*\/>/);
 });

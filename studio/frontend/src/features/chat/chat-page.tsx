@@ -182,7 +182,7 @@ import {
 import { ActivitySidebar } from "./components/activity-sidebar";
 import { ChatFilesBridge, ChatFilesMenu, useActivityDocked } from "./components/chat-files-menu";
 import { SideChatHost } from "./components/side-chat";
-import { translate, useT } from "@/i18n";
+import { translate, useLocale, useT } from "@/i18n";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import {
   type CSSProperties,
@@ -252,6 +252,10 @@ import { CastChip, CharacterStage, ChatViewMenu, requestCastReveal } from "@/fea
 import { Spinner } from "@/components/ui/spinner";
 import { openProjectSettings } from "./stores/project-settings-dialog-store";
 import { ProjectFolderChip } from "./components/project-folder-chip";
+import { FolderStarters, HomeStatus, ProjectFacts, useHomeStatus } from "./components/project-home";
+import { getSidebarItemThreadIds } from "./components/chat-row-menu";
+import { firstLine } from "./lib/first-line";
+import { groupRows, sortRows } from "./lib/sidebar-list";
 import {
   buildExternalModelId,
   isDecisionConnection,
@@ -369,7 +373,7 @@ import { useChatPreferencesStore } from "./stores/chat-preferences-store";
 import { useResearchRunStore } from "./stores/research-run-store";
 import { claimRunSettingsDock, useRunSettingsDock } from "./stores/run-settings-dock";
 import { useExternalProvidersStore } from "./stores/external-providers-store";
-import { useWorkspaceModeStore } from "./stores/workspace-mode-store";
+import { isCodeProject, useWorkspaceModeStore } from "./stores/workspace-mode-store";
 import { buildChatTourSteps } from "./tour";
 import type { ChatView, MessageRecord, ThreadRecord } from "./types";
 import type { ChatSearch } from "./chat-search";
@@ -2149,12 +2153,6 @@ const GeneralCompareContent = memo(function GeneralCompareContent({
   );
 });
 
-function formatProjectChatDate(timestamp: number): string {
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-  }).format(new Date(timestamp));
-}
 
 function createThreadNonce(): string {
   if (typeof globalThis.crypto?.randomUUID === "function") {
@@ -2224,6 +2222,13 @@ async function saveProjectChatItemAsSource(
   await saveChatItemAsProjectSource(item, projectId);
 }
 
+/** What an answer ends with: the sentences between its steps only tell what came next. */
+function lastText(content: MessageRecord["content"]): string {
+  if (!Array.isArray(content)) return extractMessageText(content);
+  const last = [...content].reverse().find((part) => part.type === "text" && part.text.trim());
+  return last?.type === "text" ? last.text : "";
+}
+
 function extractMessageText(content: MessageRecord["content"]): string {
   if (typeof content === "string") {
     return content;
@@ -2288,13 +2293,19 @@ function ProjectLanding({
     null,
   );
   const overviewActive = active && pendingNewThreadId === null;
+  const locale = useLocale();
+  const statusOf = useHomeStatus();
+  const listed = useMemo(
+    () => groupRows(sortRows(items, "updated", false), { group: "date", sort: "updated", reverse: false, statusOf: () => "idle" }),
+    [items],
+  );
   useBrowserChatHost(overviewActive, true);
   useStagedFixPrompt(
     useChatArtifactsStore((state) => state.pendingFixPrompt),
     overviewActive,
   );
   const [previews, setPreviews] = useState<
-    Record<string, { snippet: string; date: string }>
+    Record<string, { snippet: string }>
   >({});
   const reloadReadySent = useRef(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -2378,6 +2389,7 @@ function ProjectLanding({
     () => projects.find((project) => project.id === projectId),
     [projects, projectId],
   );
+  const inCode = Boolean(currentProject && isCodeProject(currentProject));
   const pinnedChatIds = usePinnedChatsStore((s) => s.pinnedIds);
   const togglePinnedChat = usePinnedChatsStore((s) => s.togglePin);
   const confirmDeleteChats = useChatPreferencesStore(
@@ -2552,23 +2564,26 @@ function ProjectLanding({
               item.id,
               {
                 snippet: translate("settings.chat.menu.compareChat"),
-                date: formatProjectChatDate(item.createdAt),
               },
             ] as const;
           }
           const messages = await listStoredChatMessages(item.id).catch(
             () => [],
           );
+          // What came out of it says more than the request, which is mostly the title already.
+          const answer = [...messages].reverse().find((message) => message.role === "assistant");
+          const outcome = answer ? firstLine(lastText(answer.content)) : "";
           const firstUserMessage =
             messages.find((message) => message.role === "user") ?? messages[0];
           return [
             item.id,
             {
-              snippet: firstUserMessage
-                ? extractMessageText(firstUserMessage.content) ||
-                  attachmentsSample(firstUserMessage.attachments)
-                : "",
-              date: formatProjectChatDate(item.createdAt),
+              snippet:
+                outcome ||
+                (firstUserMessage
+                  ? extractMessageText(firstUserMessage.content) ||
+                    attachmentsSample(firstUserMessage.attachments)
+                  : ""),
             },
           ] as const;
         }),
@@ -2615,17 +2630,10 @@ function ProjectLanding({
             } as CSSProperties
           }
         >
-          <div className="mx-auto flex w-full max-w-[var(--custom-chat-max-width,calc(44rem*var(--ui-space-scale,1)))] flex-col self-start pt-[calc(120px*var(--ui-space-scale,1))] pb-20">
-            <div className="mb-12 flex items-center gap-4">
-              <span className="flex size-13 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground/80">
-                <HugeiconsIcon
-                  icon={Folder02Icon}
-                  strokeWidth={1.75}
-                  className="size-6.5"
-                />
-              </span>
+          <div className="mx-auto flex w-full max-w-[var(--custom-chat-max-width,calc(44rem*var(--ui-space-scale,1)))] flex-col self-start pt-[calc(88px*var(--ui-space-scale,1))] pb-20">
+            <div className="mb-6 flex items-start gap-4">
               <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                <h1 className="max-w-full truncate font-sans text-ui-30 font-medium leading-tight tracking-normal text-foreground">
+                <h1 className="max-w-full truncate font-heading text-ui-28 font-medium leading-tight tracking-[-0.02em] text-foreground">
                   {projectName}
                 </h1>
                 {currentProject && (
@@ -2669,39 +2677,27 @@ function ProjectLanding({
               placeholder={t("chatPage.project.newChatIn", { name: projectName })}
             />
 
-            <div className="mt-9 flex flex-wrap items-center gap-2 max-sm:gap-1">
-              <button
-                type="button"
-                onClick={() => setProjectTab("chats")}
-                data-active={projectTab === "chats"}
-                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                {t("chatPage.project.chats")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setProjectTab("sources")}
-                data-active={projectTab === "sources"}
-                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                {t("chatPage.project.sources")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setProjectTab("files")}
-                data-active={projectTab === "files"}
-                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                {t("chatPage.project.files")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setProjectTab("settings")}
-                data-active={projectTab === "settings"}
-                className="h-10 rounded-md px-5 max-sm:px-4 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                {t("shell.navigation.settings")}
-              </button>
+            {currentProject ? <ProjectFacts project={currentProject} onSources={() => setProjectTab("sources")} /> : null}
+
+            <div className="mt-8 flex flex-wrap items-center gap-1 border-b border-border pb-2">
+              {(["chats", "files", "sources", "settings"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setProjectTab(tab)}
+                  data-active={projectTab === tab}
+                  aria-pressed={projectTab === tab}
+                  className="h-8 cursor-pointer rounded-md px-3 text-ui-13 font-medium text-muted-foreground transition-colors hover:bg-nav-surface-hover data-[active=true]:bg-muted data-[active=true]:text-foreground"
+                >
+                  {t(
+                    tab === "settings"
+                      ? "shell.navigation.settings"
+                      : tab === "chats" && inCode
+                        ? "chatPage.project.sessions"
+                        : `chatPage.project.${tab}`,
+                  )}
+                </button>
+              ))}
             </div>
 
             {projectTab === "sources" ? (
@@ -2744,9 +2740,14 @@ function ProjectLanding({
                 )}
               </Suspense>
             ) : (
-              <div className="mt-8 flex flex-col gap-1">
-                {items.map((item) => {
-                  const preview = previews[item.id];
+              <div className="mt-3 flex flex-col">
+                {items.length === 0 ? inCode ? <FolderStarters /> : (
+                  <p className="px-3 py-6 text-muted-foreground text-sm">{t("shell.navigation.noChats")}</p>
+                ) : null}
+                {listed.rows.map((item) => {
+                  const heading = listed.headings.get(item.id);
+                  const bucket = heading?.bucket;
+                  const snippet = previews[item.id]?.snippet;
                   const displayTitle =
                     pendingRename?.id === item.id
                       ? pendingRename.title
@@ -2800,8 +2801,15 @@ function ProjectLanding({
                   return (
                     <div
                       key={`${item.type}:${item.id}`}
-                      className="group relative flex min-h-[calc(58px*var(--ui-space-scale,1))] w-full items-center rounded-md transition-colors hover:bg-nav-surface-hover has-[[data-state=open]]:bg-nav-surface-hover has-[[data-state=open]]:[--row-date-opacity:0]"
                     >
+                      {heading ? (
+                        <h2 className="px-3 pt-4 pb-1.5 font-medium text-muted-foreground text-ui-12">
+                          {bucket?.kind === "older"
+                            ? new Date(bucket.year, bucket.month, 1).toLocaleDateString(locale, { month: "long", year: "numeric" })
+                            : t(`library.chats.groups.${bucket?.kind ?? "today"}`)}
+                        </h2>
+                      ) : null}
+                      <div className="relative flex w-full items-center rounded-md transition-colors hover:bg-nav-surface-hover has-[[data-state=open]]:bg-nav-surface-hover">
                       <button
                         type="button"
                         onClick={() => {
@@ -2813,16 +2821,16 @@ function ProjectLanding({
                                 : { compare: item.id, project: projectId },
                           });
                         }}
-                        className="flex min-h-[calc(58px*var(--ui-space-scale,1))] min-w-0 flex-1 items-center gap-4 rounded-md px-4 py-2 text-left"
+                        className="flex min-h-[calc(48px*var(--ui-space-scale,1))] min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-md py-2 ps-3 pe-12 text-start"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-ui-15 leading-5 text-foreground">
-                            {displayTitle}
-                          </div>
-                        </div>
-                        <span className="shrink-0 text-ui-14 text-muted-foreground opacity-[var(--row-date-opacity,1)] transition-opacity max-md:opacity-0 pointer-coarse:opacity-0 group-hover:opacity-0">
-                          {preview?.date ??
-                            formatProjectChatDate(item.createdAt)}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-ui-14 leading-5 text-foreground">{displayTitle}</span>
+                          {snippet && snippet !== displayTitle ? (
+                            <span className="block truncate text-muted-foreground text-ui-12 leading-4">{snippet}</span>
+                          ) : null}
+                        </span>
+                        <span className="shrink-0 text-muted-foreground text-ui-12 tabular-nums">
+                          <HomeStatus status={statusOf(getSidebarItemThreadIds(item))} at={item.updatedAt} />
                         </span>
                       </button>
                       <NonModalDropdownMenu
@@ -2836,7 +2844,7 @@ function ProjectLanding({
                             type="button"
                             onClick={(event) => event.stopPropagation()}
                             aria-label={t("projectsPage.chatOptions")}
-                            className="absolute right-3 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-opacity hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] md:pointer-fine:opacity-0 md:pointer-fine:pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto group-hover:opacity-100 group-hover:pointer-events-auto data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto"
+                            className="absolute end-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <HugeiconsIcon
                               icon={MoreVerticalIcon}
@@ -2962,6 +2970,7 @@ function ProjectLanding({
                           <span>{t("common.delete")}</span>
                         </DropdownMenuItem>
                       </NonModalDropdownMenu>
+                      </div>
                     </div>
                   );
                 })}

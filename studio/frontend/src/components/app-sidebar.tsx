@@ -241,6 +241,7 @@ import { useForkInFlight } from "@/features/chat/utils/fork-in-flight";
 import {
   deleteChatProject,
   moveChatItemToProject,
+  sortProjectsByActivity,
   useChatProjects,
 } from "@/features/chat/hooks/use-chat-projects";
 import {
@@ -4001,20 +4002,21 @@ export function AppSidebar() {
     else openNewChat(null);
   }
 
-  /** A blank session in the last folder used, or the folder chooser when there is none yet. */
+  /** The page of the last folder used, or the folder chooser while there is no folder. */
   function openCodeSession() {
     const last = useWorkspaceModeStore.getState().lastCodeProjectId;
     const projectId =
       (activeProjectId && codeProjectIds.has(activeProjectId) && activeProjectId) ||
       (last && codeProjectIds.has(last) && last) ||
-      null;
-    setActiveThreadId(null);
+      sortProjectsByActivity(projects.filter(isCodeProject))[0]?.id;
     useChatRuntimeStore.getState().setIncognito(false);
-    useChatRuntimeStore.getState().setActiveProjectId(projectId);
-    void navigate({
-      to: "/chat",
-      search: { new: createNavigationNonce(), ...(projectId ? { project: projectId } : {}) },
-    });
+    if (projectId) {
+      openProject(projectId);
+      return;
+    }
+    setActiveThreadId(null);
+    useChatRuntimeStore.getState().setActiveProjectId(null);
+    void navigate({ to: "/chat", search: { new: createNavigationNonce() } });
     closeMobileIfOpen();
   }
 
@@ -4054,20 +4056,6 @@ export function AppSidebar() {
     navigate({ to: "/chat", search: { project: projectId } });
     closeMobileIfOpen();
   }
-
-  function isFolderEmpty(projectId: string): boolean {
-    const pages = folderPages(projectId);
-    return Boolean(pages?.loaded && !pages.error) && !sortedChatsByProjectId.get(projectId)?.length;
-  }
-
-  // A closed folder's chats load once it opens, so only then is it known to be empty.
-  const [homeIfEmptyId, setHomeIfEmptyId] = useState<string | null>(null);
-  useEffect(() => setHomeIfEmptyId(null), [pathname, search]);
-  useEffect(() => {
-    if (!homeIfEmptyId || !folderPages(homeIfEmptyId)?.loaded) return;
-    setHomeIfEmptyId(null);
-    if (isFolderEmpty(homeIfEmptyId)) openProject(homeIfEmptyId);
-  });
 
   async function handleDeleteThread(
     item: Parameters<typeof deleteChatItem>[0],
@@ -6579,14 +6567,15 @@ export function AppSidebar() {
             )
               return;
             clearSelection();
-            setHomeIfEmptyId(null);
+            // The arrow folds, the name opens the folder's page. On that page already, the name folds too.
+            const onArrow = (event.target as Element).closest("[data-fold]") !== null;
             const atHome = activeProjectId === project.id && !activeThreadId;
-            if (!listsChats || (expanded && !atHome && isFolderEmpty(project.id))) {
-              openProject(project.id);
+            if (listsChats && (onArrow || atHome)) {
+              toggleProjectCollapsed(project.id);
               return;
             }
-            toggleProjectCollapsed(project.id);
-            if (!expanded && !atHome) setHomeIfEmptyId(project.id);
+            openProject(project.id);
+            if (!expanded && listsChats) toggleProjectCollapsed(project.id);
           }}
             aria-expanded={listsChats ? expanded : undefined}
             // A heading, on one line with the chats below it. Force the muted token as Show more does.
@@ -6594,11 +6583,16 @@ export function AppSidebar() {
           >
             <span className="truncate text-ui-14 leading-ui-19 tracking-nav">{project.name}</span>
             {listsChats && (
-              <HugeiconsIcon
-                icon={ChevronDownStandardIcon}
-                aria-hidden={true}
-                className={cn("size-3.5! shrink-0 transition-transform duration-200", !expanded && "-rotate-90")}
-              />
+              <span
+                data-fold=""
+                className="flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-wash-10 hover:text-foreground"
+              >
+                <HugeiconsIcon
+                  icon={ChevronDownStandardIcon}
+                  aria-hidden={true}
+                  className={cn("size-3.5! transition-transform duration-200", !expanded && "-rotate-90")}
+                />
+              </span>
             )}
           </SidebarMenuButton>
           <button
