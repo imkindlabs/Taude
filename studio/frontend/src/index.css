@@ -4468,14 +4468,20 @@ html[data-chat-font] .aui-root {
 		}
 	}
 
+	@container composer-footer (max-width: 33rem) {
+		.composer-permission .truncate {
+			display: none;
+		}
+	}
+
 	@container composer-footer (max-width: 31rem) {
 		[data-composer-workspace]:not([data-new]) .truncate {
 			display: none;
 		}
 	}
 
-	@container composer-footer (max-width: 24rem) {
-		.composer-permission .truncate {
+	@container composer-footer (max-width: 30rem) {
+		[data-composer-workspace][data-new] .truncate {
 			display: none;
 		}
 	}
@@ -4486,6 +4492,23 @@ html[data-chat-font] .aui-root {
 		height: calc(24px * var(--ui-space-scale, 1));
 		min-height: 0;
 		max-width: calc(15rem * var(--ui-space-scale, 1));
+	}
+
+	/* The pills inside the box drop their words below 36rem. Here the model keeps its name until the row is really tight. */
+	@container composer-footer (min-width: 24rem) {
+		.composer-footer .unsloth-thinking-pill.composer-model-chip {
+			@apply w-auto gap-1.5 px-2;
+		}
+
+		.composer-footer .composer-model-chip-name {
+			display: block;
+		}
+	}
+
+	@container composer-footer (max-width: 31rem) {
+		.composer-footer .composer-model-chip {
+			max-width: calc(8rem * var(--ui-space-scale, 1));
+		}
 	}
 
 	.composer-effort-label {
