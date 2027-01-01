@@ -384,7 +384,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
             File(picture.file).delete()
         }
     }
-    Sheet(layer, "Draw on it", full = true, actions = {
+    Sheet(layer, "Draw", full = true, actions = {
         IconButton(Icons.Undo, "Undo", { strokes.removeLastOrNull()?.let { undone += it } }, enabled = strokes.isNotEmpty())
         IconButton(Icons.Redo, "Redo", { undone.removeLastOrNull()?.let { strokes += it } }, enabled = undone.isNotEmpty())
         WideButton("Done", { keep() }, kind = Look3.MAIN, height = 40.dp)

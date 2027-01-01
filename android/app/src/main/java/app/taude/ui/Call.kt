@@ -355,9 +355,9 @@ fun CallBox(app: Hub, call: Call, key: String, draft: Draft, choice: Choice, onA
         val state = when {
             call.muted -> "Your microphone is off"
             call.phase == Call.Phase.THINK -> "Thinking"
-            call.phase == Call.Phase.SPEAK -> "Tap to cut in"
-            call.warming -> "Getting ready to listen"
-            else -> "Go ahead"
+            call.phase == Call.Phase.SPEAK -> "Tap to interrupt"
+            call.warming -> "Starting the microphone"
+            else -> "Start speaking"
         }
         Words(
             call.words.ifEmpty { state }, Modifier.heightIn(min = 30.dp).padding(horizontal = 20.dp).semantics { if (call.words.isEmpty()) liveRegion = LiveRegionMode.Polite },
@@ -369,7 +369,7 @@ fun CallBox(app: Hub, call: Call, key: String, draft: Draft, choice: Choice, onA
         Box(
             Modifier.graphicsLayer { scaleX = 1f + near * 0.08f; scaleY = scaleX }.size(68.dp).clip(BigBox).background(colors.knob).border(2.dp, edge, BigBox)
                 .clickable(role = Role.Button) { feel.tick(); call.tap() }
-                .semantics { contentDescription = if (call.muted) "Turn the microphone on" else if (call.phase == Call.Phase.LISTEN) "Turn the microphone off" else "Cut in" },
+                .semantics { contentDescription = if (call.muted) "Turn the microphone on" else if (call.phase == Call.Phase.LISTEN) "Turn the microphone off" else "Interrupt" },
             Alignment.Center,
         ) { Sign(if (call.muted) Icons.MicOff else Icons.Mic, color = if (call.muted) colors.warn else if (call.phase == Call.Phase.LISTEN) colors.ink else colors.soft, size = 28.dp) }
         Spacer(Modifier.height(22.dp))

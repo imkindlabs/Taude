@@ -430,7 +430,7 @@ private fun TileBox(app: Hub, tile: Tile, modifier: Modifier, all: List<Painted>
         val runs = job.status == "running"
         val steps = Painting.steps.takeIf { runs && it.active }
         BeingMade(
-            job.prompt, if (!runs) "Waits its turn" else if (steps != null && steps.steps > 0) "Step ${steps.step} of ${steps.steps}" else "Getting ready",
+            job.prompt, if (!runs) "Queued" else if (steps != null && steps.steps > 0) "Step ${steps.step} of ${steps.steps}" else "Preparing",
             steps?.fraction ?: 0f, steps?.preview, runs, modifier,
         ) { app.act { app.remote.value?.dropImageJob(job.id); Painting.asked++ } }
     }
@@ -495,7 +495,7 @@ private fun BeingMade(words: String, note: String, share: Float?, preview: Strin
             Words(note, Modifier.padding(top = 2.dp), Type.tiny, look.soft, 1)
             if (share != null && moving) Meter(animateFloatAsState(share, spring(1f, 120f), label = "share").value, Modifier.padding(top = 8.dp))
         }
-        IconButton(Icons.Cross, "Stop it", onDrop, Modifier.align(Alignment.TopEnd).padding(4.dp), fill = look.card.copy(alpha = 0.8f), size = 36.dp, iconSize = 16.dp)
+        IconButton(Icons.Cross, "Cancel", onDrop, Modifier.align(Alignment.TopEnd).padding(4.dp), fill = look.card.copy(alpha = 0.8f), size = 36.dp, iconSize = 16.dp)
     }
 
 private const val ACROSS = 9
@@ -526,7 +526,7 @@ private fun WentWrong(words: String, why: String, modifier: Modifier, again: (()
         Words(words, Modifier.padding(top = 2.dp), Type.note, look.soft, 1)
     }
     if (again != null) Tap("Try again") { again() }
-    IconButton(Icons.Cross, "Clear it away", clear, color = look.soft, iconSize = 16.dp)
+    IconButton(Icons.Cross, "Dismiss", clear, color = look.soft, iconSize = 16.dp)
 }
 
 // --- One picture ---------------------------------------------------------------------------------------------
@@ -543,9 +543,9 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp)) {
             Row(Modifier.heightIn(max = 180.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    Words(one.words, Modifier.fillMaxWidth().clickable(onClickLabel = if (whole) "Show less" else "Show all of it") { whole = !whole }, Type.small, lines = if (whole) Int.MAX_VALUE else 2)
+                    Words(one.words, Modifier.fillMaxWidth().clickable(onClickLabel = if (whole) "Show less" else "Show more") { whole = !whole }, Type.small, lines = if (whole) Int.MAX_VALUE else 2)
                 }
-                Small(Icons.Copy, "Copy the words") { copyText(context, one.words); app.stage.say("Copied") }
+                Small(Icons.Copy, "Copy prompt") { copyText(context, one.words); app.stage.say("Copied") }
             }
             Words(
                 listOfNotNull(
@@ -560,7 +560,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                     if (by != null) paint(app, by, one.words, one.wide, one.tall, nearest(one.ratio), null)
                 }
                 // The words with their outline, to change something in them and have it painted anew.
-                Act(Icons.Pencil, "Edit words", true, Modifier.weight(1f)) {
+                Act(Icons.Pencil, "Edit prompt", true, Modifier.weight(1f)) {
                     app.set { it.copy(shape = nearest(one.ratio).name) }
                     app.draft(Tabs.IMAGES) { Draft(text = one.words) }
                     app.stage.closeAll()
@@ -686,7 +686,7 @@ fun ImageBox(app: Hub) {
                         }
                         val ready = (draft.text.isNotBlank() || (from != null && style != null)) && may && can
                         Box(
-                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Make it" },
+                            Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(if (ready) colors.send else colors.raised).clickable(enabled = ready, role = Role.Button, onClick = ::make).semantics { contentDescription = "Create" },
                             Alignment.Center,
                         ) { Sign(Icons.ArrowUp, color = if (ready) Color.White else colors.faint, size = 22.dp) }
                     }
@@ -719,7 +719,7 @@ private fun ShapeWindow(app: Hub, layer: Layer, at: Anchor) {
         }
         WindowLine()
         Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-            Words("How many", Modifier.weight(1f), Type.row, lines = 1)
+            Words("Number of images", Modifier.weight(1f), Type.row, lines = 1)
             (1..4).forEach { n ->
                 val on = Painting.count == n
                 Box(Modifier.size(34.dp, 40.dp).clip(SmallBox).background(if (on) look.blueWash else Color.Transparent).clickable(role = Role.RadioButton) { feel.tick(); Painting.count = n }.then(said(on)), Alignment.Center) {

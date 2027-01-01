@@ -285,14 +285,14 @@ private fun SiteHeader(app: Hub, layer: Layer, site: Site, web: WebView, page: L
             "localhost:${page.port}${site.path}", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
         )
         Row(Modifier.anchor(at), Arrangement.spacedBy(2.dp)) {
-            IconButton(Icons.Again, "Load it again", onAgain, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 21.dp)
+            IconButton(Icons.Again, "Reload", onAgain, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 21.dp)
             IconButton(Icons.More, "More", {
                 app.stage.open { window ->
                     Window(window, at.bounds, 264.dp, "Website") {
-                        if (site.back) WindowRow("Page before", { window.close(); web.goBack() }, Icons.ArrowLeft)
-                        if (site.ahead) WindowRow("Next page", { window.close(); web.goForward() }, Icons.ArrowRight)
+                        if (site.back) WindowRow("Back", { window.close(); web.goBack() }, Icons.ArrowLeft)
+                        if (site.ahead) WindowRow("Forward", { window.close(); web.goForward() }, Icons.ArrowRight)
                         WindowRow("Desktop view", { window.close(); site.wide = !site.wide; web.widen(site.wide) }, Icons.Computer, "Uses a desktop-width layout", chosen = site.wide)
-                        WindowRow("Copy the address", { window.close(); copyText(context, "http://localhost:${page.port}${site.path}"); app.stage.say("Copied") }, Icons.Copy)
+                        WindowRow("Copy address", { window.close(); copyText(context, "http://localhost:${page.port}${site.path}"); app.stage.say("Copied") }, Icons.Copy)
                         val others = known.filter { it.page && it.port != page.port }
                         if (others.isNotEmpty()) {
                             WindowLine()
@@ -311,13 +311,13 @@ private fun SiteGone(app: Hub, chat: Place?, page: LocalPage, known: List<Websit
     val away = reachNow().let { it == Reach.AWAY || it == Reach.REFUSED }
     val runs = known?.any { it.port == page.port } == true
     Empty(
-        Icons.Globe, if (away) "${app.worker(true)} can't be reached" else if (runs) "It did not answer" else "The website is not running",
+        Icons.Globe, if (away) "${app.worker(true)} can't be reached" else if (runs) "The website isn't responding" else "The website is not running",
         if (away) "The website runs on it and returns once it's back online." else if (runs) "The website is running, but this page didn't load."
         else "Nothing is running on localhost:${page.port}. Start it from a chat or in the project's folder.",
     ) {
         Row(Modifier.padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Try again", onAgain, icon = Icons.Again)
-            if (chat != null && !away && !runs) WideButton("Have it started", {
+            if (chat != null && !away && !runs) WideButton("Ask the model to start it", {
                 app.sendDraft(chat.id, Draft("The website on http://localhost:${page.port} does not run. Please start it again."))
             })
         }
@@ -374,7 +374,7 @@ private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: ()
         if (now != null) NowLine(now, reachNow())
         else if (answered && !told.isNullOrBlank()) Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(SmallBox).background(look.card).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Words(told.trim().replace(Regex("[*_`#]"), ""), Modifier.weight(1f).padding(vertical = 10.dp), Type.small, look.soft, lines = 3)
-            IconButton(Icons.Cross, "Put away", { answered = false }, color = look.soft, iconSize = 17.dp)
+            IconButton(Icons.Cross, "Dismiss", { answered = false }, color = look.soft, iconSize = 17.dp)
         }
         if (site.wrong.isNotEmpty() && run == null) Row(
             Modifier.padding(top = 10.dp).clip(SmallBox).background(look.warnWash).clickable(role = Role.Button) { app.stage.open { WrongSheet(app, it, chat, site) } }.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -405,7 +405,7 @@ private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: ()
 
 @Composable
 private fun WrongSheet(app: Hub, layer: Layer, chat: Place, site: Site) = Sheet(layer, "Errors on this page", actions = {
-    WideButton("Fix them", {
+    WideButton("Fix errors", {
         layer.close()
         app.sendDraft(chat.id, Draft("The page http://localhost:${LocalPage.of(site.url)?.port ?: ""}${site.path} shows these errors. Please fix them.\n\n```\n${site.wrong.joinToString("\n")}\n```"))
         site.wrong.clear()

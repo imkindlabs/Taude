@@ -93,7 +93,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
 
 @Composable
 private fun SkillRow(skill: Skill, onPick: () -> Unit, onAbout: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Use it", onClick = onPick).heightIn(min = 68.dp).padding(start = 20.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Use skill", onClick = onPick).heightIn(min = 68.dp).padding(start = 20.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Column(Modifier.weight(1f)) {

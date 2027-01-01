@@ -114,9 +114,9 @@ class PagesTest {
     fun `what needs somebody stands first, however the rest is grouped`() {
         val rows = listOf(Row("a", state = Row.ASK), Row("b", pull = Pull(1, Pull.MERGED)), Row("c", pull = Pull(2)), Row("d", state = Row.WORK), Row("e", pinned = true, project = "p"), Row("f", project = "p"))
         fun by(how: String) = grouped(rows, how, mapOf("p" to "shop")).map { (name, list) -> name + list.joinToString("") { it.id } }
-        assertEquals(listOf("Needs youa", "Workingd", "Pull request openc", "Mergedb", "Doneef"), by("status"))
-        assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Otherbc", "shopf"), by("project"))
-        assertEquals(listOf("Needs youa", "Workingd", "Pinnede", "Recentbcf"), by("none"))
+        assertEquals(listOf("Needs inputa", "Workingd", "Pull request openc", "Mergedb", "Doneef"), by("status"))
+        assertEquals(listOf("Needs inputa", "Workingd", "Pinnede", "Otherbc", "shopf"), by("project"))
+        assertEquals(listOf("Needs inputa", "Workingd", "Pinnede", "Recentbcf"), by("none"))
     }
 
     @Test fun `a model of this phone never reaches the computer`() {

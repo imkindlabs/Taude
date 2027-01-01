@@ -313,17 +313,17 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(20.dp)) {
             if (task != null) LastRun(app, layer, source, task, may)
             Column(Modifier.dim(may), Arrangement.spacedBy(8.dp)) {
-                Field(prompt, "What should be done?", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 9, fill = look.card)
+                Field(prompt, "What should the model do?", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 9, fill = look.card)
                 Field(title, if (said.isEmpty()) "Name" else named, Modifier.fillMaxWidth(), fill = look.card)
             }
             WhenGroup(app, turned, rule, clock, may)
-            Group(title = "How") {
+            Group(title = "Options") {
                 val at = rememberAnchor()
                 val chosen = models.firstOrNull { it.id == model }
                 Line("Model", Modifier.anchor(at), icon = Icons.Brain, value = if (model == null) "Currently loaded model" else modelName(chosen?.name?.ifBlank { null } ?: model.orEmpty()), enabled = may, onClick = {
                     app.stage.open { small ->
                         Window(small, at.bounds, 300.dp, "Model") {
-                            WindowRow("Currently loaded model", { model = null; small.close() }, Icons.Brain, "Whichever is loaded at the time", chosen = model == null)
+                            WindowRow("Currently loaded model", { model = null; small.close() }, Icons.Brain, "Whichever model is loaded when the task runs", chosen = model == null)
                             models.forEach { one -> WindowRow(modelName(one.name.ifBlank { one.id }), { model = one.id; small.close() }, detail = one.from, chosen = one.id == model, start = { Logo(makerOf(one), modelName(one.name.ifBlank { one.id })) }) }
                         }
                     }
@@ -342,7 +342,7 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
             Box(Modifier)
         }
         if (may) WideButton(
-            if (late && rule != first?.schedule) "This time is in the past" else if (first == null) "Schedule it" else "Save", { save() },
+            if (late && rule != first?.schedule) "This time is in the past" else if (first == null) "Schedule" else "Save", { save() },
             Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth(), Look3.MAIN, ready,
         )
         SheetEnd()
@@ -374,7 +374,7 @@ private fun LastRun(app: Hub, layer: Layer, source: Remote, task: Task, may: Boo
             }) else null,
         )
     }
-    if (may && !task.running) Line("Run it now", icon = Icons.Play, onClick = {
+    if (may && !task.running) Line("Run now", icon = Icons.Play, onClick = {
         Planned.put(task.copy(lastRun = (run ?: TaskRun()).copy(status = "queued")))
         app.act {
             try {
@@ -417,7 +417,7 @@ private fun WhenGroup(app: Hub, turned: Turned, rule: When, clock: (String) -> S
         }
         if (turned.repeat != "special" && may) Row(Modifier.fillMaxWidth().background(look.card).padding(12.dp, 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             when (turned.repeat) {
-                "hourly" -> Wheel(24, turned.hours - 1, "Hours between", Modifier.weight(1f), text = { if (it == 0) "every hour" else "every ${it + 1} hours" }) { turned.hours = it + 1 }
+                "hourly" -> Wheel(24, turned.hours - 1, "Interval in hours", Modifier.weight(1f), text = { if (it == 0) "every hour" else "every ${it + 1} hours" }) { turned.hours = it + 1 }
                 "once" -> Wheel(Turned.DAYS, turned.ahead, "Day", Modifier.weight(1.7f), text = { Whens.dayWords(turned.day(it), turned.today) }) { turned.ahead = it }
                 "monthly" -> Wheel(31, turned.date - 1, "Day of the month", Modifier.weight(1.2f), text = { "the ${Whens.nth(it + 1)}" }) { turned.date = it + 1 }
             }

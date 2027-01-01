@@ -180,7 +180,7 @@ private object Taking {
     var job: Job? = null
 
     fun begin(app: Hub, from: Uri) {
-        if (job?.isActive == true) return app.stage.say("One file is still being copied.")
+        if (job?.isActive == true) return app.stage.say("Another import is still in progress.")
         job = app.act {
             val resolver = app.app.contentResolver
             var size: Long? = null
@@ -215,7 +215,7 @@ fun chatWith(app: Hub, own: Own) {
 private fun fitWords(fit: Fit) = when (fit) {
     Fit.WELL -> "Runs well"
     Fit.TIGHT -> "Tight"
-    Fit.TOO_BIG -> "Too big"
+    Fit.TOO_BIG -> "Too large"
 }
 
 @Composable
@@ -313,10 +313,10 @@ fun ModelsPage(app: Hub) {
                     // The keyboard leaves little room, so what is found moves up to be seen.
                     SearchField(Finding.words, "Name, publisher or link", Modifier.onFocusChanged { if (it.isFocused) scope.launch { list.animateScrollToItem(if (remote != null) 3 else 2) } }, look.card)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most used").forEach { (order, name) ->
+                        listOf(Order.TRENDING to "Trending", Order.NEW to "New", Order.MOST to "Most downloads").forEach { (order, name) ->
                             Pick(name, Finding.order == order) { Finding.order = order }
                         }
-                        Pick("Runs here", Finding.fitting, tick = true) { Finding.fitting = !Finding.fitting }
+                        Pick("Runs on this phone", Finding.fitting, tick = true) { Finding.fitting = !Finding.fitting }
                     }
                 }
             }
@@ -328,7 +328,7 @@ fun ModelsPage(app: Hub) {
                         Tap("Try again") { scope.launch { Finding.look(app, again = true) } }
                     }
                 }
-                found == null -> item("wait") { Words("Asking Hugging Face", Modifier.padding(12.dp), Type.small, look.soft) }
+                found == null -> item("wait") { Words("Searching Hugging Face", Modifier.padding(12.dp), Type.small, look.soft) }
                 found.isEmpty() -> item("none") { Words(if (Finding.fitting) "No matching models that run on this phone." else "No results.", Modifier.padding(12.dp), Type.small, look.soft) }
                 else -> itemsIndexed(found, { _, one -> one.repo }, { _, _ -> "online" }) { i, one ->
                     OnlineRow(app, one, own.any { it.repo == one.repo }, Modifier.padding(bottom = if (i == found.lastIndex) 0.dp else 2.dp).clip(joinedDown(i == 0, i == found.lastIndex)))
@@ -363,9 +363,9 @@ private fun TakingRow(name: String) = Column(Modifier.fillMaxWidth().background(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Words(name, style = Type.row, lines = 1)
-            Words("Copying it into Taude" + (Taking.share?.let { " · ${(it * 100).roundToInt()} %" } ?: ""), style = Type.note, color = look.soft)
+            Words("Importing" + (Taking.share?.let { " · ${(it * 100).roundToInt()} %" } ?: ""), style = Type.note, color = look.soft)
         }
-        IconButton(Icons.Cross, "Stop copying", { Taking.job?.cancel() }, color = look.soft, iconSize = 18.dp)
+        IconButton(Icons.Cross, "Cancel import", { Taking.job?.cancel() }, color = look.soft, iconSize = 18.dp)
     }
     Taking.share?.let { Meter(it, Modifier.padding(top = 10.dp)) }
 }
@@ -381,10 +381,10 @@ fun loadingWords(fetch: Fetch, pace: Pace?): String {
     return when {
         fetch.problem != null -> fetch.problem
         fetch.paused -> "Paused at ${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}"
-        pace?.what == Pace.WIFI -> "Waiting for Wi-Fi, ${Shelf.gigabytes(fetch.size - done)} to go"
+        pace?.what == Pace.WIFI -> "Waiting for Wi-Fi, ${Shelf.gigabytes(fetch.size - done)} left"
         pace?.what == Pace.OFFLINE -> "No internet. Resumes automatically"
         pace?.what == Pace.CHECKING -> "Checking the file"
-        pace == null || pace.what == Pace.QUEUED -> if (done > 0) "Queued, ${Shelf.gigabytes(fetch.size - done)} to go" else "Queued, ${Shelf.gigabytes(fetch.size)}"
+        pace == null || pace.what == Pace.QUEUED -> if (done > 0) "Queued, ${Shelf.gigabytes(fetch.size - done)} left" else "Queued, ${Shelf.gigabytes(fetch.size)}"
         pace.speed == 0L -> if (done > 0) "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)}" else "Starting, ${Shelf.gigabytes(fetch.size)}"
         else -> "${Shelf.gigabytes(done)} of ${Shelf.gigabytes(fetch.size)} · ${lasting((fetch.size - done) / pace.speed)}"
     }
@@ -401,12 +401,12 @@ private fun FetchRow(app: Hub, fetch: Fetch) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Logo(makerOf(fetch.name), modelName(fetch.name), size = 30.dp)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Words(if (fetch.into != null) "${modelName(fetch.name)}: pictures" else modelName(fetch.name), style = Type.row, lines = 1)
+                Words(if (fetch.into != null) "${modelName(fetch.name)}: image support" else modelName(fetch.name), style = Type.row, lines = 1)
                 Words(loadingWords(fetch, pace), style = Type.note, color = if (fetch.problem != null) look.warn else look.soft)
             }
-            IconButton(if (stands) Icons.Play else Icons.Pause, if (stands) "Go on" else "Pause", { if (stands) shelf.resume(fetch.id) else shelf.pause(fetch.id) }, color = look.soft, iconSize = 18.dp)
-            IconButton(Icons.Cross, "Give it up", {
-                app.stage.open { Question(it, "Stop this download?", if (done > 0) "The partial download is deleted." else null, "Stop it", { shelf.drop(fetch.id) }, warn = true, no = "Go on") }
+            IconButton(if (stands) Icons.Play else Icons.Pause, if (stands) "Resume" else "Pause", { if (stands) shelf.resume(fetch.id) else shelf.pause(fetch.id) }, color = look.soft, iconSize = 18.dp)
+            IconButton(Icons.Cross, "Cancel download", {
+                app.stage.open { Question(it, "Cancel this download?", if (done > 0) "The partial download is deleted." else null, "Cancel download", { shelf.drop(fetch.id) }, warn = true, no = "Keep") }
             }, color = look.soft, iconSize = 18.dp)
         }
         val share by animateFloatAsState(if (fetch.size > 0) done / fetch.size.toFloat() else 0f, tween(400), label = "loaded")
@@ -426,8 +426,8 @@ private fun OnlineRow(app: Hub, one: Online, here: Boolean, modifier: Modifier) 
         ).joinToString(" · "),
         start = { Logo(makerOf(one.repo), modelName(one.name), size = 30.dp) }, onClick = { app.stage.open { OnlineSheet(app, it, one) } },
         end = {
-            if (one.sees) Sign(Icons.Images, Modifier.padding(end = 8.dp).semantics { contentDescription = "Sees pictures" }, look.faint, 15.dp)
-            if (here) Words("Here", style = Type.note, color = look.blue) else if (fit != null && !(Finding.fitting && fit == Fit.WELL)) Words(fitWords(fit), style = Type.note, color = fitColor(fit))
+            if (one.sees) Sign(Icons.Images, Modifier.padding(end = 8.dp).semantics { contentDescription = "Supports images" }, look.faint, 15.dp)
+            if (here) Words("Downloaded", style = Type.note, color = look.blue) else if (fit != null && !(Finding.fitting && fit == Fit.WELL)) Words(fitWords(fit), style = Type.note, color = fitColor(fit))
         },
     )
 }
@@ -498,7 +498,7 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
         if (phone.network.value == Net.COSTLY) app.stage.say("Waiting for Wi-Fi", "Use mobile data") { phone.shelf.fetches.value.firstOrNull { it.repo == one.repo && it.label == chosen.label }?.let { phone.shelf.resume(it.id, anyNet = true) } }
         else app.stage.say("${modelName(one.name)} is downloading")
     }
-    Sheet(layer, modelName(one.name), actions = { IconButton(Icons.Globe, "Its page on Hugging Face", { openLink(context, phone.hugging.page(one.repo)) }, size = 44.dp, iconSize = 21.dp) }) {
+    Sheet(layer, modelName(one.name), actions = { IconButton(Icons.Globe, "View on Hugging Face", { openLink(context, phone.hugging.page(one.repo)) }, size = 44.dp, iconSize = 21.dp) }) {
         LazyColumn(Modifier.weight(1f, fill = false), list, contentPadding = PaddingValues(horizontal = 12.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -506,8 +506,8 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
                     FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(6.dp)) {
                         one.params?.let { Fact("${large(it)} parameters") }
                         one.context?.let { Fact("Up to ${count(it)} tokens") }
-                        if (one.thinks) Fact("Can think", Icons.Brain)
-                        if (one.sees || eyes != null) Fact("Sees pictures", Icons.Images)
+                        if (one.thinks) Fact("Supports thinking", Icons.Brain)
+                        if (one.sees || eyes != null) Fact("Supports images", Icons.Images)
                         Fact("${count(one.downloads)} downloads")
                     }
                 }
@@ -515,8 +515,8 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
             if (!known) item { Note("This model's architecture (${one.arch}) isn't supported yet. Updating Taude may help.") }
             if (one.gated) item {
                 Note("Access is restricted. Accept the terms on its page, then add your Hugging Face key here.") {
-                    Tap("Open its page") { openLink(context, phone.hugging.page(one.repo)) }
-                    if (phone.keys.all.collectAsStateWithLifecycle().value.none { it.house == House.HUGGINGFACE }) Tap("Add the key") { app.stage.open { AddKeySheet(app, it, House.HUGGINGFACE) } }
+                    Tap("Open model page") { openLink(context, phone.hugging.page(one.repo)) }
+                    if (phone.keys.all.collectAsStateWithLifecycle().value.none { it.house == House.HUGGINGFACE }) Tap("Add key") { app.stage.open { AddKeySheet(app, it, House.HUGGINGFACE) } }
                 }
             }
             val sizes = offer?.sizes.orEmpty()
@@ -532,7 +532,7 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
                 item("chosen") {
                     Column(Modifier.clip(Box14), Arrangement.spacedBy(2.dp)) {
                         Line(size.label, detail = about(size, fit), start = { Sign(Icons.Box, color = look.soft) }, end = { Words(fitWords(fit), style = Type.note, color = fitColor(fit)) })
-                        if (eyes != null) SwitchLine("Image support", withEyes != null, { looks = it }, "Takes ${Shelf.gigabytes(eyes.bytes)} more", Icons.Images)
+                        if (eyes != null) SwitchLine("Image support", withEyes != null, { looks = it }, "Adds ${Shelf.gigabytes(eyes.bytes)} to the download", Icons.Images)
                     }
                 }
                 item("get") {
@@ -547,7 +547,7 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
                             if (here) "On this phone" else if (coming) "Downloading" else "Download ${Shelf.gigabytes(size.bytes + (withEyes?.bytes ?: 0))}",
                             {
                                 if (fit != Fit.TOO_BIG) bring()
-                                else app.stage.open { Question(it, "Download it anyway?", "It probably won't run on this phone.", "Download", { bring() }) }
+                                else app.stage.open { Question(it, "Download anyway?", "It probably won't run on this phone.", "Download", { bring() }) }
                             },
                             Modifier.fillMaxWidth(), Look3.MAIN, known && !here && !coming, Icons.Download.takeIf { !here && !coming }, 52.dp,
                         )
@@ -614,24 +614,24 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).animateContentSize(), Arrangement.spacedBy(16.dp)) {
             Words(listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s last time" }).joinToString(" · "), Modifier.fillMaxWidth(), Type.small, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
             if (!phone.engine.knows(own.head.arch)) Note("This model's architecture (${own.head.arch}) isn't supported yet. Updating Taude may help.")
-            WideButton("Chat with it", { layer.close(); chatWith(app, own) }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Chat, height = 52.dp)
+            WideButton("Start chat", { layer.close(); chatWith(app, own) }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Chat, height = 52.dp)
             val usual = own.copy(context = null).let(phone::contextOf)
             val params = own.head.params.takeIf { it > 0 }
             // Those that would hardly start are left out.
             val able = Fits.STEPS.filter { (own.head.context == null || it <= own.head.context) && phone.fits.of(own.size + own.eyesSize, params, own.head.perToken, it) != Fit.TOO_BIG }.takeLast(4)
             if (able.size > 1) Group {
-                Several("Context length", able.map { it to count(it.toLong()) }, own.context ?: usual, "How much of a chat it can see, in tokens (word pieces). Longer uses more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
+                Several("Context length", able.map { it to count(it.toLong()) }, own.context ?: usual, "How much of the chat the model can see, in tokens. Higher values use more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
             }
             Group {
-                if (own.eyes != null) Several("Image detail", listOf(Sight.QUICK to "Quickly", Sight.CLOSE to "Closely"), own.detail ?: Sight.QUICK, "High detail helps with small print, but takes several times longer and uses more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
+                if (own.eyes != null) Several("Image detail", listOf(Sight.QUICK to "Standard", Sight.CLOSE to "High"), own.detail ?: Sight.QUICK, "High improves small text, but takes several times longer and uses more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
                 else eyes?.let { part ->
                     val coming = fetches.any { it.into == own.id }
-                    Line("Image support", icon = Icons.Images, detail = if (coming) "On its way" else "Downloads ${Shelf.gigabytes(part.bytes)} more", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })
+                    Line("Image support", icon = Icons.Images, detail = if (coming) "Downloading" else "${Shelf.gigabytes(part.bytes)} download", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })
                 }
-                if (own.repo != null) Line("Its page on Hugging Face", icon = Icons.Globe, onClick = { openLink(context, phone.hugging.page(own.repo)) })
-                if (now?.id == own.id) Line("Unload from memory", detail = "Reloads with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("It is answering right now.") else phone.ease() })
-                Line("Delete it", icon = Icons.Bin, color = look.warn, onClick = {
-                    app.stage.open { Question(it, "Delete ${modelName(own.name)}?", "It frees ${Shelf.gigabytes(own.size + own.eyesSize)}. Your chats are kept.", "Delete", { if (now?.id == own.id) phone.ease(); phone.shelf.remove(own) }, warn = true) }
+                if (own.repo != null) Line("View on Hugging Face", icon = Icons.Globe, onClick = { openLink(context, phone.hugging.page(own.repo)) })
+                if (now?.id == own.id) Line("Unload from memory", detail = "Reloads with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("The model is answering right now.") else phone.ease() })
+                Line("Delete", icon = Icons.Bin, color = look.warn, onClick = {
+                    app.stage.open { Question(it, "Delete ${modelName(own.name)}?", "Frees ${Shelf.gigabytes(own.size + own.eyesSize)}. Your chats are kept.", "Delete", { if (now?.id == own.id) phone.ease(); phone.shelf.remove(own) }, warn = true) }
                 })
             }
         }
@@ -715,8 +715,8 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
                 else -> "The key is stored encrypted on this phone. Your messages go directly to ${house.title}, which may charge you."
             }, style = Type.note, color = look.soft)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (house.keys.isNotEmpty()) WideButton("Get a key", { openLink(context, house.keys) }, Modifier.weight(1f), icon = Icons.Globe)
-                WideButton(if (busy) "Trying it" else "Connect", { connect() }, Modifier.weight(1f), Look3.MAIN, ready)
+                if (house.keys.isNotEmpty()) WideButton("Get API key", { openLink(context, house.keys) }, Modifier.weight(1f), icon = Icons.Globe)
+                WideButton(if (busy) "Connecting" else "Connect", { connect() }, Modifier.weight(1f), Look3.MAIN, ready)
             }
         }
         SheetEnd()
@@ -745,9 +745,9 @@ private fun AccessSheet(app: Hub, layer: Layer, id: String) {
     var asking by remember { mutableStateOf(false) }
     Sheet(layer, access.name) {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
-            if (access.models.isNotEmpty()) Line("Choose a model", detail = if (access.models.size == 1) "There is one" else "${access.models.size} to choose from", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
-            if (access.painters.isNotEmpty()) Line("Make images", detail = if (access.painters.size == 1) modelName(access.painters[0].name.ifBlank { access.painters[0].id }) else "${access.painters.size} models for that", icon = Icons.Images, onClick = { layer.close(); app.go(Place(Tabs.IMAGES)) })
-            Line("Check for new models", detail = if (asking) "Asking ${access.name}" else "Last checked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
+            if (access.models.isNotEmpty()) Line("Choose a model", detail = if (access.models.size == 1) "1 model" else "${access.models.size} models", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { KeyedSheet(app, it, Place(Tabs.CHAT), id) } })
+            if (access.painters.isNotEmpty()) Line("Create images", detail = if (access.painters.size == 1) modelName(access.painters[0].name.ifBlank { access.painters[0].id }) else "${access.painters.size} models", icon = Icons.Images, onClick = { layer.close(); app.go(Place(Tabs.IMAGES)) })
+            Line("Check for new models", detail = if (asking) "Checking ${access.name}" else "Last checked ${ago(access.asked)}", icon = Icons.Again, enabled = !asking, value = "", onClick = {
                 asking = true
                 app.act { try { app.phone.keys.refresh(id) } finally { asking = false } }
             })

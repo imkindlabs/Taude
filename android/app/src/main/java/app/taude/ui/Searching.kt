@@ -42,7 +42,7 @@ fun SearchingPage(app: Hub, settings: Settings) {
         SwitchLine("Search in new chats", settings.search, { on -> app.set { it.copy(search = on) } }, "You can change this per chat in the + menu", Icons.Globe)
     }
     Group(
-        title = if (linked) "Search service for chats on this phone" else "Who searches",
+        title = if (linked) "Search service for chats on this phone" else "Search service",
         note = "Before a model answers, Taude searches the web and gives it the top results. Search terms go to the service you choose here, and opened pages see your phone's visit." +
             if (linked) " Chats with your computer use its own search settings." else "",
     ) {
@@ -51,7 +51,7 @@ fun SearchingPage(app: Hub, settings: Settings) {
             Line(finder.title, detail = finder.about, onClick = {
                 if (ready) app.act { web.use(finder) } else app.stage.open { FinderSheet(app, it, finder) }
             }, end = {
-                if (finder == now.finder) Sign(Icons.Tick, Modifier.semantics { contentDescription = "Chosen" }, look.blue, 18.dp)
+                if (finder == now.finder) Sign(Icons.Tick, Modifier.semantics { contentDescription = "Selected" }, look.blue, 18.dp)
                 if (ready && finder != Finder.FREE) IconButton(Icons.Pencil, if (finder.keyed) "Change the key for ${finder.title}" else "Change the address", { app.stage.open { FinderSheet(app, it, finder) } }, color = look.soft)
             })
         }
@@ -102,8 +102,8 @@ private fun FinderSheet(app: Hub, layer: Layer, finder: Finder) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (known) WideButton("Remove", { app.act { web.forget(finder); layer.close(); app.stage.say("Removed") } }, Modifier.weight(1f), icon = Icons.Bin)
-                else if (finder.keyed) WideButton("Get a key", { openLink(context, finder.keys) }, Modifier.weight(1f), icon = Icons.Globe)
-                WideButton(if (busy) "Trying it" else "Connect", { connect() }, Modifier.weight(1f), Look3.MAIN, ready)
+                else if (finder.keyed) WideButton("Get API key", { openLink(context, finder.keys) }, Modifier.weight(1f), icon = Icons.Globe)
+                WideButton(if (busy) "Connecting" else "Connect", { connect() }, Modifier.weight(1f), Look3.MAIN, ready)
             }
         }
         SheetEnd()

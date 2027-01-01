@@ -95,14 +95,14 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
         val run = talk.run
         if (open && run != null && may) has("stop", "Stop the answer") { app.act { app.sourceOf(place.id)?.stop(place.id, run) } }
         if (open) has("new", if (place.tab == Tabs.CODE) "Start a new session" else "Start a new chat") { app.go(Place(place.tab)) }
-        has("model", "Choose the model and how hard it thinks") { app.stage.open { ModelWindow(app, it, box, place) } }
+        has("model", "Choose the model and effort") { app.stage.open { ModelWindow(app, it, box, place) } }
         if (may && tools && place.tab == Tabs.CODE) {
-            has("plan", if (planning) "Plan is on. Go back to working" else "Read-only: write a plan first") {
+            has("plan", if (planning) "Turn off plan mode" else "Read-only: write a plan first") {
                 change("mode", if (planning) "auto" else "plan")
-                app.stage.say(if (planning) "It works again" else "Plan mode is on")
+                app.stage.say(if (planning) "Plan mode is off" else "Plan mode is on")
             }
         }
-        if (may) has("search", if (searching) "Stop searching the web" else "Search the web") {
+        if (may) has("search", if (searching) "Turn off web search" else "Search the web") {
             change("search", !searching)
             app.stage.say(if (searching) "Web search is off" else "Web search is on")
         }
@@ -111,24 +111,24 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
                 has("copy", "Copy the last answer") { copyText(context, last.text); app.stage.say("Copied") }
             }
             if (here != null) {
-                if (here.code) has("diff", "See the changed files") { app.stage.open { ChangesSheet(app, it, here.id, here.name) } }
-                has("files", "Look through the files of the project") { app.stage.open { ProjectFilesSheet(app, it, here.id, here.name) } }
-                if (remote?.mayAll == true) has("site", "Open the website you are building") {
+                if (here.code) has("diff", "View changed files") { app.stage.open { ChangesSheet(app, it, here.id, here.name) } }
+                has("files", "Browse project files") { app.stage.open { ProjectFilesSheet(app, it, here.id, here.name) } }
+                if (remote?.mayAll == true) has("site", "Open the website you're building") {
                     app.act {
                         val own = remote?.websites().orEmpty().filter { it.page && it.thread == place.id }
                         if (own.size == 1) openSite(app, LocalPage(own[0].port)) else app.stage.open { SitesSheet(app, it, place.id) }
                     }
                 }
-                has("tasks", "See what runs in the background") { app.stage.open { BehindSheet(app, it, place.id) } }
+                has("tasks", "View background tasks") { app.stage.open { BehindSheet(app, it, place.id) } }
             }
-            if (full != null) has("context", "See how full this chat is") { app.stage.open { ContextSheet(it, full.first, full.second, !tools) } }
+            if (full != null) has("context", "View context usage") { app.stage.open { ContextSheet(it, full.first, full.second, !tools) } }
             if (!place.private) {
                 val title = head?.title ?: place.title
                 if (may && head != null) has("rename", "Rename") { app.stage.open { RenameChat(app, it, place.id, title) } }
                 if (talk.messages.isNotEmpty()) has("share", "Share as text") { shareText(context, asText(title, talk.messages)) }
             }
         }
-        if (may && tools) has("skills", "See all skills") {
+        if (may && tools) has("skills", "View all skills") {
             app.stage.open { SkillsSheet(app, it, project) { name -> app.draft(app.draftKey(place)) { draft -> draft.copy(text = withSkill(draft.text, name)) } } }
         }
     }

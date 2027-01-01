@@ -214,12 +214,12 @@ private fun FileName(change: Change) = Column(Modifier.fillMaxWidth().background
 
 @Composable
 private fun GapRow(gap: Piece.Same, first: Boolean, onOpen: (() -> Unit)?) = Row(
-    Modifier.fillMaxWidth().background(look.blueWash.copy(alpha = if (look.dark) 0.62f else 0.7f)).then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClickLabel = "Show them", onClick = onOpen) else Modifier).height(if (onOpen != null) 44.dp else 32.dp),
+    Modifier.fillMaxWidth().background(look.blueWash.copy(alpha = if (look.dark) 0.62f else 0.7f)).then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClickLabel = "Show", onClick = onOpen) else Modifier).height(if (onOpen != null) 44.dp else 32.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Box(Modifier.width(NUMBERS).fillMaxHeight().background(look.blue.copy(alpha = 0.12f)), Alignment.Center) { if (onOpen != null) Sign(if (first) Icons.ChevronUp else if (gap.to == null) Icons.ChevronDown else Icons.Unfold, color = look.soft, size = 17.dp) }
     val many = gap.to?.let { it - gap.from + 1 }
-    Words(if (many == null) (if (onOpen != null) "Show more" else "More below") else if (many == 1) "1 unchanged line" else "$many unchanged lines", Modifier.padding(start = 10.dp), Type.code, look.soft)
+    Words(if (many == null) (if (onOpen != null) "Show more" else "More lines below") else if (many == 1) "1 unchanged line" else "$many unchanged lines", Modifier.padding(start = 10.dp), Type.code, look.soft)
 }
 
 private val NUMBERS = 46.dp
@@ -291,9 +291,9 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
                 }
             }
         }, Modifier.anchor(filesAt), enabled = files.size > 1, size = 44.dp, iconSize = 23.dp)
-        IconButton(Icons.More, "How it is shown", {
+        IconButton(Icons.More, "View options", {
             app.stage.open { small ->
-                Window(small, moreAt.bounds, 250.dp, "How it is shown") {
+                Window(small, moreAt.bounds, 250.dp, "View options") {
                     WindowRow("Plus and minus signs", { app.set { it.copy(signs = !it.signs) }; small.close() }, Icons.Plus, chosen = settings.signs)
                     WindowRow("Wrap long lines", { app.set { it.copy(wrapCode = !it.wrapCode) }; small.close() }, Icons.Wrap, chosen = settings.wrapCode)
                 }

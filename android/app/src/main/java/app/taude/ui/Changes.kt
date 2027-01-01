@@ -98,7 +98,7 @@ fun refusal(no: Refused, at: String = YOURS): String = when (no.code) {
     "replying" -> "Wait until the model finishes in this project."
     "busy" -> "Something else is using this folder. Try again in a moment."
     "changed" -> "The files have changed in the meantime. Review them first."
-    "github" -> no.message ?: "GitHub said no."
+    "github" -> no.message ?: "GitHub rejected the request."
     "identity" -> "Git requires a name and a valid email address."
     "auth" -> "GitHub rejected the sign-in on $at."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
@@ -160,7 +160,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
                 Words(if (changes.changes.size == 1) "1 file" else "${changes.changes.size} files", style = Type.small, color = look.soft)
                 Counts(changes.changes.sumOf { it.added ?: 0 }, changes.changes.sumOf { it.removed ?: 0 })
                 Spacer(Modifier.weight(1f))
-                Tap("Read them all") { app.stage.open { DiffSheet(app, it, project, branch = false) } }
+                Tap("View all") { app.stage.open { DiffSheet(app, it, project, branch = false) } }
             }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                 when {
@@ -252,7 +252,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
             if (chosen.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Field(words, "Commit message", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
                 var thinking by remember { mutableStateOf(false) }
-                IconButton(Icons.Spark, if (thinking) "Writing a message" else "Suggest words", {
+                IconButton(Icons.Spark, if (thinking) "Writing a message" else "Suggest a message", {
                     thinking = true
                     app.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
                 }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
@@ -304,7 +304,7 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
             then()
         }, { problem = it }) { busy = false }
     }
-    Sheet(layer, "Your name on this work") {
+    Sheet(layer, "Commit author") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             Words("Every commit includes its author. ${app.worker(true)}'s git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             Field(name, "Name", Modifier.fillMaxWidth(), options = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next), fill = look.card)

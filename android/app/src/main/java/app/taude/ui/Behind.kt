@@ -110,11 +110,11 @@ private fun OneBehind(app: Hub, layer: Layer, thread: String, first: Behind, nam
             CodeBox(task.command, if (task.kind == "python") "python" else "bash")
             val tail = task.tail
             if (!tail.isNullOrBlank()) {
-                Words(if (task.lines > tail.count { it == '\n' } + 1) "End of the output" else "What it wrote", Modifier.padding(top = 6.dp), Type.section, look.soft)
+                Words(if (task.lines > tail.count { it == '\n' } + 1) "End of the output" else "Output", Modifier.padding(top = 6.dp), Type.section, look.soft)
                 CodeBox(tail, "")
             }
         }
-        if (task.running && app.remote.value?.mayWrite == true) WideButton("Stop it", { app.act { app.remote.value?.stopBehind(thread, task.id) } }, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth(), Look3.WARN)
+        if (task.running && app.remote.value?.mayWrite == true) WideButton("Stop", { app.act { app.remote.value?.stopBehind(thread, task.id) } }, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth(), Look3.WARN)
         SheetEnd()
     }
 }

@@ -122,7 +122,7 @@ fun GitHubSheet(app: Hub, layer: Layer, source: Remote, now: GitHubNow, then: (S
                     else -> {
                         Head("Connect GitHub", "Approve access to your repositories in the browser. The sign-in stays on ${source.computer.value.name}.")
                         Trouble(problem)
-                        WideButton(if (busy) "One moment" else "Connect", { attempt { asked = source.githubCode() } }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN, !busy)
+                        WideButton(if (busy) "Connecting" else "Connect", { attempt { asked = source.githubCode() } }, Modifier.padding(top = 20.dp).fillMaxWidth(), Look3.MAIN, !busy)
                         if (cloud) WideButton("Use a token instead", { problem = null; token = true }, Modifier.padding(top = 8.dp).fillMaxWidth(), enabled = !busy)
                     }
                 }
@@ -171,7 +171,7 @@ private fun CodePage(source: Remote, code: CodeAsked, onEnd: (String) -> Unit, o
             }
         }
     }
-    Head("Your code for GitHub", "Paste it on the page that opens, then allow Taude there.")
+    Head("Your GitHub code", "Paste it on the page that opens, then allow Taude there.")
     Words(
         code.code, Modifier.padding(top = 18.dp).boxed(look.card, look.line).clickable(role = Role.Button) { copyText(context, code.code) }
             .padding(horizontal = 22.dp, vertical = 14.dp).semantics { contentDescription = "Code ${code.code.toList().joinToString(" ")}. Tap to copy" },
@@ -340,7 +340,7 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
                 SwitchLine("Push work to GitHub", sends, { sends = it }, "After every answer, as a backup of the work on $name", Icons.ArrowUp, !busy)
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
-            WideButton(if (busy) "Cloning. Large repositories can take minutes." else "Copy it", { copy() }, Modifier.fillMaxWidth(), Look3.MAIN, !busy)
+            WideButton(if (busy) "Cloning. Large repositories can take minutes." else "Clone", { copy() }, Modifier.fillMaxWidth(), Look3.MAIN, !busy)
         }
         SheetEnd()
     }

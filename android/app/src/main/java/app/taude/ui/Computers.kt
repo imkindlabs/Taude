@@ -192,7 +192,7 @@ fun ComputerPage(app: Hub) {
             }
         }
         val sites = sitesNow(app, on = reach == Reach.HERE, everyMs = 6_000).orEmpty()
-        if (sites.isNotEmpty()) Group(title = "Websites on it") {
+        if (sites.isNotEmpty()) Group(title = "Websites") {
             val home = homeNow()
             sites.forEach { SiteRow(app, it, home) }
         }
@@ -350,7 +350,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
         Column(Modifier.padding(top = if (found.isEmpty()) 14.dp else 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
             found.forEach { one ->
                 Line(
-                    one.name, detail = if (known.any { it.name == one.name && one.address in it.addresses }) "Linked already" else platformName(one.platform), icon = Icons.Computer,
+                    one.name, detail = if (known.any { it.name == one.name && one.address in it.addresses }) "Already linked" else platformName(one.platform), icon = Icons.Computer,
                     onClick = { onWay(LinkWay.NEAR, one) }, end = { Words("Connect", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) },
                 )
             }
@@ -361,7 +361,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
         }
         Row(Modifier.padding(top = if (found.isEmpty()) 16.dp else 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             WideButton("Scan a code", { onWay(LinkWay.SCAN, null) }, Modifier.weight(1f), icon = Icons.Qr)
-            WideButton("Type a code", { onWay(LinkWay.TYPE, null) }, Modifier.weight(1f), icon = Icons.Key)
+            WideButton("Enter code", { onWay(LinkWay.TYPE, null) }, Modifier.weight(1f), icon = Icons.Key)
         }
         // In sight without pulling the sheet up: who is far from their computer needs exactly this.
         Column(Modifier.padding(top = 8.dp).clip(Box14)) {
@@ -442,7 +442,7 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
     }
     val title = when {
         scanned != null || state !is Linking.No -> "Connect a computer"
-        way == LinkWay.TYPE -> "Type the code"
+        way == LinkWay.TYPE -> "Enter the code"
         way == LinkWay.SCAN -> "Scan the code"
         else -> "Add a device"
     }
@@ -469,8 +469,8 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
                 Linking.No -> if (way == LinkWay.TYPE) ByHand { link(it) } else Scanner { link(it) }
             }
             if (state == Linking.No) Row(Modifier.padding(top = 12.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                WideButton("Look nearby", { way = LinkWay.NEAR }, Modifier.weight(1f), icon = Icons.Wifi)
-                WideButton(if (way == LinkWay.TYPE) "Scan it" else "Type it", { way = if (way == LinkWay.TYPE) LinkWay.SCAN else LinkWay.TYPE }, Modifier.weight(1f), icon = if (way == LinkWay.TYPE) Icons.Qr else Icons.Key)
+                WideButton("Search nearby", { way = LinkWay.NEAR }, Modifier.weight(1f), icon = Icons.Wifi)
+                WideButton(if (way == LinkWay.TYPE) "Scan code" else "Enter code", { way = if (way == LinkWay.TYPE) LinkWay.SCAN else LinkWay.TYPE }, Modifier.weight(1f), icon = if (way == LinkWay.TYPE) Icons.Qr else Icons.Key)
             }
         }
         SheetEnd()
@@ -482,7 +482,7 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
 private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit) {
     Mascot("idle", 85.dp, Modifier.padding(top = 36.dp))
     if (now.number.isEmpty()) {
-        Words("Asking ${now.name}", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
+        Words("Connecting to ${now.name}", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
     } else {
         Words(
             "${now.number.take(3)} ${now.number.drop(3)}",

@@ -340,7 +340,7 @@ fun ChatPage(app: Hub, place: Place) {
                         if (list.toEnd() == null) list.scrollToItem((list.layoutInfo.totalItemsCount - 2).coerceAtLeast(0))
                         follow = true
                     }
-                }.semantics { contentDescription = "To the end" }, Alignment.Center) { Sign(Icons.ArrowDown) }
+                }.semantics { contentDescription = "Scroll to the bottom" }, Alignment.Center) { Sign(Icons.ArrowDown) }
                 if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(RoundedCornerShape(2.dp)).background(look.blue))
             }
         }
@@ -451,7 +451,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
             if (place.tab == Tabs.CODE) {
                 if (may) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
                 if (may) Small(Icons.Rewind, "Rewind to here") { rewind(app, place, message, bit.parent) }
-            } else if (may) Small(Icons.Pencil, "Change and send again") { app.stage.open { EditSheet(app, it, place, bit) } }
+            } else if (may) Small(Icons.Pencil, "Edit and resend") { app.stage.open { EditSheet(app, it, place, bit) } }
             Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
         }
     }
@@ -486,12 +486,12 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
         when {
             out.problem != null -> {
                 Words(out.problem, Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.warn)
-                Tap("Take back") { app.takeBack(out.turn.messageId) }
+                Tap("Cancel") { app.takeBack(out.turn.messageId) }
                 Tap("Try again") { app.sendAgain(out.turn.messageId) }
             }
             out.waiting -> {
                 Words("Sends when ${app.worker()} is back online", Modifier.weight(1f, fill = false).padding(end = 8.dp), Type.note, look.soft)
-                Tap("Take back") { app.takeBack(out.turn.messageId) }
+                Tap("Cancel") { app.takeBack(out.turn.messageId) }
             }
             // A private chat has nowhere on the computer to wait, so it waits here.
             Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Sends when the answer is done", style = Type.note, color = look.soft)
@@ -528,7 +528,7 @@ private fun EditSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Mine) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(Unit) { snapshotFlow { text.text.toString() }.collect { if (it == bit.message.text) app.halfChanged -= id else app.halfChanged[id] = it } }
-    Sheet(layer, "Change and send again") {
+    Sheet(layer, "Edit and resend") {
         Field(text, "Your message", Modifier.weight(1f, fill = false).focusRequester(focus).fillMaxWidth().padding(horizontal = 16.dp), Type.body, single = false, minLines = 3, maxLines = 12)
         val along = bit.message.quotes.isNotEmpty() || bit.message.parts.any { it.t == Part.IMAGE || it.t == Part.FILE }
         Words((if (along) "Attachments are included. " else "") + if (Place.isHere(place.id)) "The chat continues from here and later messages are removed." else "The chat continues from here. The previous version is kept on your computer.", Modifier.padding(16.dp, 10.dp), Type.note, look.soft)
@@ -576,7 +576,7 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
         bit.writing -> "Writing"
         doing?.what == "sum" -> "Summarizing older messages"
         doing?.what == "read" || doing?.what == "look" -> when {
-            bit.message.parts.lastOrNull()?.name == "web_search" -> "Reading what it found"
+            bit.message.parts.lastOrNull()?.name == "web_search" -> "Reading the results"
             doing.what == "look" -> "Reading the image"
             else -> "Reading the chat"
         }
@@ -639,16 +639,16 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
         }
         if (message.info?.incomplete != null) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Words(incomplete(message.info.incomplete), Modifier.weight(1f, fill = false), Type.note, look.soft)
-            if (bit.last && may) Tap("Go on") { say(app, place, "Go on where you stopped.") }
+            if (bit.last && may) Tap("Continue") { say(app, place, "Continue where you stopped.") }
         }
         if (bit.last && mode == "plan" && place.tab == Tabs.CODE && may) Row(Modifier.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
-            WideButton("Do this plan", {
+            WideButton("Approve plan", {
                 app.act {
                     app.sourceOf(place.id)?.change(place.id, kotlinx.serialization.json.buildJsonObject { put("mode", "auto") })
                     say(app, place, "Go ahead with this plan.")
                 }
             }, kind = Look3.MAIN, height = 44.dp)
-            WideButton("Change it", { app.draft(place.id) { it.copy(text = "Change the plan: ") } }, height = 44.dp)
+            WideButton("Revise", { app.draft(place.id) { it.copy(text = "Change the plan: ") } }, height = 44.dp)
         }
         FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             // The drawn signs line up with the text, not their larger touch areas.
@@ -732,7 +732,7 @@ private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.
     Words(bit.text, Modifier.padding(top = 6.dp), Type.small, lines = 8)
     if (bit.question != null && may) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
         // What it already wrote or did stays in the chat, so it can pick up from there.
-        if (bit.last && bit.message.parts.any { it.t == Part.TEXT && it.x.isNotBlank() || it.t == Part.TOOL }) WideButton("Go on", { say(app, place, "Go on where you stopped.") }, kind = Look3.MAIN, height = 44.dp)
+        if (bit.last && bit.message.parts.any { it.t == Part.TEXT && it.x.isNotBlank() || it.t == Part.TOOL }) WideButton("Continue", { say(app, place, "Continue where you stopped.") }, kind = Look3.MAIN, height = 44.dp)
         WideButton("Try again", { again(app, place, bit.question) }, height = 44.dp)
     }
 }
@@ -775,7 +775,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
     var selecting by remember { mutableStateOf(false) }
     layer.onBack = { if (selecting) { selecting = false; true } else false }
     val text = remember(message.text) { TextFieldState(message.text, androidx.compose.ui.text.TextRange.Zero) }
-    if (selecting) Sheet(layer, "Choose words", full = true, onBack = { selecting = false }) {
+    if (selecting) Sheet(layer, "Select text", full = true, onBack = { selecting = false }) {
         val chosen by remember { derivedStateOf { text.text.substring(text.selection.min, text.selection.max) } }
         BasicTextField(
             text, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp), readOnly = true, textStyle = Type.body.copy(color = look.ink),
@@ -783,13 +783,13 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
         )
         Row(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp)) {
             WideButton("Copy", { copyText(context, chosen); layer.close(); app.stage.say("Copied") }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
-            WideButton("Ask about it", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && may)
+            WideButton("Ask about this", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && may)
         }
         SheetEnd()
     } else Sheet(layer, if (message.mine) "Your message" else "This answer") {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             Line("Copy", icon = Icons.Copy, onClick = { copyText(context, message.text); layer.close(); app.stage.say("Copied") }, value = "")
-            Line("Choose words", icon = Icons.Select, onClick = { selecting = true })
+            Line("Select text", icon = Icons.Select, onClick = { selecting = true })
             if (may) Line("Ask about this", icon = Icons.Quote, onClick = { quote(app, layer, place, message.text) }, value = "")
             Line("Share", icon = Icons.Share, onClick = { layer.close(); shareText(context, message.text) }, value = "")
             Line("Read aloud", icon = Icons.Speaker, onClick = { layer.close(); Speaker.toggle(app, context, message.id, message.said) }, value = "")
@@ -824,7 +824,7 @@ fun PinsSheet(app: Hub, layer: Layer, place: Place) {
                 // One from far back is not on this phone yet; the chat fetches it on the way there.
                 val said = remember(at, talk.messages.size) { talk.messages.drop(at + 1).takeIf { at >= 0 }?.firstOrNull { !it.mine }?.parts?.lastOrNull { it.t == Part.TEXT && it.x.isNotBlank() }?.let { shortened(Markdown.plain(it.x), 90) } }
                 Line(
-                    asked?.text?.trim()?.ifEmpty { null } ?: "Further back in this chat", Modifier.animateItem(), detail = said, icon = Icons.Pinned, value = "",
+                    asked?.text?.trim()?.ifEmpty { null } ?: "Earlier in this chat", Modifier.animateItem(), detail = said, icon = Icons.Pinned, value = "",
                     onClick = { layer.close(); app.aim.value = Aim(place.id, id, emptyList()) },
                     end = { IconButton(Icons.Unpin, "Unpin", { app.act { app.sourceOf(place.id)?.pin(place.id, id, false) } }, color = look.soft) },
                 )
@@ -903,7 +903,7 @@ fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing is kept${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To keep it, save it as a normal chat first.", "End it", { Blackout.then { app.endPrivate(id) } }, warn = true)
+    Question(layer, "End this private chat?", "Nothing is kept${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To keep it, save it as a normal chat first.", "End chat", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
@@ -915,7 +915,7 @@ fun ContextSheet(layer: Layer, used: Long, size: Long, here: Boolean) = Sheet(la
             Words("${used * 100 / size} %", style = Type.head, color = look.soft)
         }
         Meter(used / size.toFloat(), color = if (used * 10 >= size * 9) look.warn else look.blueFill)
-        Words("How much of the chat the model can see at once, measured in tokens (word pieces). " + if (here) "When it's full, the model no longer sees the oldest messages. You can still read them." else "When it's full, Taude summarizes the oldest part automatically.", Modifier.padding(top = 14.dp), Type.small, look.soft)
+        Words("The context is the part of the chat the model can see at once, measured in tokens. " + if (here) "When it's full, the model no longer sees the oldest messages. You can still read them." else "When it's full, Taude summarizes the oldest part automatically.", Modifier.padding(top = 14.dp), Type.small, look.soft)
     }
     SheetEnd()
 }

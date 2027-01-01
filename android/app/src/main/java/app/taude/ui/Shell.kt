@@ -285,7 +285,7 @@ fun TaudeScreen(app: Hub) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         val fall = app.fallen.last ?: return@LaunchedEffect
-        app.stage.say("Taude closed unexpectedly.", "Copy why") { copyText(context, Fallen.report(fall)) }
+        app.stage.say("Taude closed unexpectedly.", "Copy details") { copyText(context, Fallen.report(fall)) }
         delay(Fallen.SOON_MS)
         app.fallen.forget()
     }

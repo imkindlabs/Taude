@@ -230,7 +230,7 @@ fun FileFoot(app: Hub, layer: Layer, one: Wanted, text: String? = null, fetch: s
             if (mayKeep && !picture) Act(Icons.Download, "Save", true, Modifier.weight(1f)) {
                 app.act { keep(context, fetch(), one.mime); app.stage.say("Saved to Downloads") }
             }
-            if (picture || text != null && text.length <= Hub.FILE_BYTES) Act(Icons.NewChat, "Ask about it", true, Modifier.weight(1f)) {
+            if (picture || text != null && text.length <= Hub.FILE_BYTES) Act(Icons.NewChat, "Ask about this", true, Modifier.weight(1f)) {
                 app.act {
                     // Into the chat that is open under this, or into a new one.
                     val now = places.now
@@ -283,7 +283,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
         if (!go || value != null) return@produceState
         problem = null
         value = try { Fetched.file(app, one) { got = it } } catch (gone: CancellationException) { throw gone } catch (no: IOException) {
-            problem = if (no is Refused && no.status == 413) "This file is too large to show here." else no.message ?: "It can't be shown."
+            problem = if (no is Refused && no.status == 413) "This file is too large to show here." else no.message ?: "This file can't be displayed."
             null
         }
     }
@@ -296,7 +296,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
     val both = one.kind == FileKind.WEB || one.ending == "md" || one.ending == "markdown"
     Sheet(layer, one.name, full = true, onBack = onBack, actions = {
         if (both && text != null) IconButton(Icons.Code, if (plain) "Show formatted" else "Show plain text", { plain = !plain }, color = if (plain) look.blue else look.ink)
-        if (text != null) IconButton(Icons.Copy, "Copy all of it", { copyText(context, text); app.stage.say("Copied") })
+        if (text != null) IconButton(Icons.Copy, "Copy all", { copyText(context, text); app.stage.say("Copied") })
         file?.let { IconButton(Icons.Share, "Share", { shareFile(context, it, one.mime) }) }
     }) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -359,7 +359,7 @@ private fun Coming(one: Wanted, got: Long) {
     if (late) Column(Modifier.fillMaxSize().padding(horizontal = 40.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         val whole = one.size ?: 0
         if (whole > 0) Meter((got.toFloat() / whole).coerceIn(0f, 1f), Modifier.widthIn(max = 260.dp).fillMaxWidth()) else Working()
-        Words(if (whole > 0) "${bytes(got)} of ${bytes(whole)}" else if (got > 0) bytes(got) else "Fetching it", Modifier.padding(top = 12.dp), Type.note, look.soft)
+        Words(if (whole > 0) "${bytes(got)} of ${bytes(whole)}" else if (got > 0) bytes(got) else "Downloading", Modifier.padding(top = 12.dp), Type.note, look.soft)
     }
 }
 
@@ -479,7 +479,7 @@ private fun PdfPages(app: Hub, leaves: Leaves) {
                 val drawn = page
                 Box(
                     Modifier.fillMaxWidth().aspectRatio(drawn?.let { it.width.toFloat() / it.height } ?: ratio).background(Color.White)
-                        .clickable(enabled = drawn != null, onClickLabel = "Look closer") { app.stage.open { CloserSheet(it, leaves, i) } },
+                        .clickable(enabled = drawn != null, onClickLabel = "Zoom") { app.stage.open { CloserSheet(it, leaves, i) } },
                 ) { if (drawn != null) Image(drawn.asImageBitmap(), "Page ${i + 1}", Modifier.fillMaxSize(), contentScale = ContentScale.FillWidth) }
             }
         }
@@ -565,7 +565,7 @@ private fun Seek(value: Float, modifier: Modifier, onChange: (Float) -> Unit) {
     var wide by remember { mutableIntStateOf(1) }
     Box(
         modifier.fillMaxWidth().height(36.dp).onSizeChanged { wide = it.width.coerceAtLeast(1) }
-            .semantics { contentDescription = "Place in it"; progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f); setProgress { onChange(it.coerceIn(0f, 1f)); true } }
+            .semantics { contentDescription = "Position"; progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f); setProgress { onChange(it.coerceIn(0f, 1f)); true } }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()

@@ -183,7 +183,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
     // Nor can anything be asked, answered or stopped without a link. The list of sessions says so at its top.
     if (source !== app.here && reachNow() == Reach.UNLINKED) {
         if (place.tab == Tabs.CHAT || open || place.kind == Place.PROJECT) Row(Modifier.fillMaxWidth().boxed(look.card, look.line).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words("This phone is no longer linked, so you can only read.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
+            Words("This phone is no longer linked. Chats are read-only.", Modifier.weight(1f).padding(end = 8.dp), Type.small, look.soft)
             WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, height = 40.dp)
         }
         return
@@ -246,7 +246,7 @@ private fun QueueBox(app: Hub, thread: String, waiting: List<Waiting>, folded: B
                 Words(if (held) "${shown.size} paused · next: $next" else "${shown.size} waiting · next: $next", Modifier.weight(1f), Type.note, colors.soft, 1)
                 Box(Modifier.clip(SmallBox).clickable { send(null) }.padding(10.dp)) { Words(if (shown.size == 1) "Send now" else "Send all", style = Type.button.copy(fontSize = Type.small.fontSize), color = colors.blue) }
                 val turn by animateFloatAsState(if (opened) 180f else 0f, label = "arrow")
-                IconButton(Icons.ChevronUp, if (opened) "Fold" else "Show all", { opened = !opened }, Modifier.graphicsLayer { rotationZ = turn }, color = colors.soft, iconSize = 18.dp)
+                IconButton(Icons.ChevronUp, if (opened) "Collapse" else "Show all", { opened = !opened }, Modifier.graphicsLayer { rotationZ = turn }, color = colors.soft, iconSize = 18.dp)
             }
             if (opened && !folded) LazyColumn(Modifier.heightIn(max = 216.dp)) {
                 items(shown, key = { it.id }) { QueueRow(app, thread, it, Modifier.height(48.dp).animateItem(), true) }
@@ -276,7 +276,7 @@ private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier
         val source = app.sourceOf(thread) ?: return@act
         val turn = source.takeBack(thread, item.id)
         if (!edit) {
-            app.stage.say("Taken away", "Put back") { app.act { source.send(turn.copy(wait = true)) } }
+            app.stage.say("Removed from the queue", "Undo") { app.act { source.send(turn.copy(wait = true)) } }
             return@act
         }
         val mine = withContext(Dispatchers.IO) { app.draftOf(turn) }
@@ -285,8 +285,8 @@ private fun QueueRow(app: Hub, thread: String, item: Waiting, modifier: Modifier
         app.draft(thread) { mine }
         if (!inBox.empty) app.sendDraft(thread, inBox)
     }
-    IconButton(Icons.Pencil, "Change it", { back(true) }, color = look.soft, iconSize = 17.dp)
-    IconButton(Icons.Cross, "Take it away", { back(false) }, color = look.soft, iconSize = 17.dp)
+    IconButton(Icons.Pencil, "Edit", { back(true) }, color = look.soft, iconSize = 17.dp)
+    IconButton(Icons.Cross, "Remove", { back(false) }, color = look.soft, iconSize = 17.dp)
     Box(Modifier.clip(SmallBox).clickable(role = Role.Button) { app.act { app.sourceOf(thread)?.sendNow(thread, listOf(item.id)) } }.padding(horizontal = 8.dp, vertical = 10.dp)) {
         Words("Send now", style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue)
     }
@@ -477,7 +477,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                             Words(next, Modifier.weight(1f, fill = false), color = colors.soft, lines = 2)
                             Box(
                                 Modifier.padding(start = 10.dp).size(44.dp, 28.dp).boxed(colors.raised, colors.pressed, RoundedCornerShape(9.dp))
-                                    .clickable(onClickLabel = "Write this", role = Role.Button) { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }
+                                    .clickable(onClickLabel = "Use suggestion", role = Role.Button) { feel.tick(); app.draft(key) { it.copy(text = next) }; focus.requestFocus() }
                                     .semantics { contentDescription = "Use suggestion" },
                                 Alignment.Center,
                             ) { Sign(Icons.ChevronRight, color = colors.soft, size = 16.dp) }
@@ -491,7 +491,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     }
                 },
             ) }
-            if (ears.on) IconButton(Icons.Cross, "Throw away", { ears.stop(keep = false) }, fill = colors.raised)
+            if (ears.on) IconButton(Icons.Cross, "Discard", { ears.stop(keep = false) }, fill = colors.raised)
             else IconButton(Icons.Plus, "Add", { app.stage.open { PlusWindow(app, it, box, place, key, talk.head) } }, fill = colors.raised, enabled = mayWrite, iconSize = 22.dp)
             if (ears.on) Wave(ears, Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 6.dp)) else ModelName(app, place, choice, starting?.id, wide, grown, box)
             // They unfold when something changes here. On another page they are simply there: unfolding while the
@@ -661,7 +661,7 @@ private val PREVIEW = 84.dp
 
 /** A picture on its way. A tap opens it to draw on or to hide things; the pencil says so. */
 @Composable
-private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modifier.size(PREVIEW).boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Draw on it") {
+private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modifier.size(PREVIEW).boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Draw") {
     app.stage.open { PictureEditor(app, it, key, picture) }
 }) {
     loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(PREVIEW), contentScale = ContentScale.Crop) }
@@ -856,7 +856,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                     else layer.close().also { app.stage.open { ask -> StartModel(app, ask, model) { pick(model) } } }
                 }, detail = model.from?.let { if (model.state == "off") "$it · Off" else if (model.state == "starting") "$it · Starting" else it } ?: listOfNotNull(if (model.loaded) "Running" else "Not loaded", model.quant).joinToString(" · "), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id })) })
             }
-            if (connected.isNotEmpty()) WindowTitle(if (phone) "With a key on ${app.worker()}" else "With an API key")
+            if (connected.isNotEmpty()) WindowTitle(if (phone) "API keys on ${app.worker()}" else "With an API key")
             connected.forEach { model -> Keyed(model) }
             if (far?.way != null && !phone && models.isEmpty()) KeyRows(app, layer, far)
             else if (far != null && !phone && models.isEmpty()) Words("No models yet. Download one on your computer.", Modifier.padding(16.dp), Type.small, look.soft)
@@ -864,9 +864,9 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 val (keyed, mine) = own.partition { it.from != null }
                 WindowTitle("On this phone")
                 mine.forEach { model -> WindowRow(modelName(model.name), { pick(model) }, detail = ownDetail(app, model), chosen = model.id == choice.id, start = { Logo(makerOf(model), modelName(model.name)) }) }
-                WindowRow(if (mine.isEmpty()) "Get a model" else "Get another", { layer.close(); app.go(Place(Tabs.MODELS)) }, Icons.Download, if (mine.isEmpty()) "Works offline" else null)
+                WindowRow(if (mine.isEmpty()) "Download a model" else "Download another", { layer.close(); app.go(Place(Tabs.MODELS)) }, Icons.Download, if (mine.isEmpty()) "Works offline" else null)
                 if (keyed.isNotEmpty()) {
-                    WindowTitle(if (connected.isNotEmpty()) "With a key on this phone" else "With an API key")
+                    WindowTitle(if (connected.isNotEmpty()) "API keys on this phone" else "With an API key")
                     val settings by app.settings.collectAsStateWithLifecycle()
                     // A company can have hundreds: in sight are the ones in use, and the rest is one tap away.
                     val near = if (keyed.size <= 6) keyed else (listOfNotNull(choice.id) + settings.lately).distinct().mapNotNull { id -> keyed.firstOrNull { it.id == id } }.take(5)
@@ -883,7 +883,7 @@ fun ModelWindow(app: Hub, layer: Layer, box: Anchor, place: Place) {
                 if (open) app.act { app.sourceOf(place.id)?.change(place.id, buildJsonObject { put("effort", level) }) }
             }, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp))
             if (choice.id?.startsWith(Here.PHONE) == true) Words(
-                choice.effort?.takeIf { it != "off" }?.let { "Thinks for about ${Engine.seconds(it)} seconds at most, which costs battery" } ?: "Answers right away and saves battery",
+                choice.effort?.takeIf { it != "off" }?.let { "Thinks for up to about ${Engine.seconds(it)} seconds. Uses more battery" } ?: "Faster answers, less battery use",
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), Type.note, look.soft,
             )
         }

@@ -41,7 +41,7 @@ fun FallenPage(app: Hub) {
             Words("Taude crashed twice", Modifier.padding(top = 24.dp), Type.head, align = TextAlign.Center)
             Words("This is a bug in the app. Your chats are safe." + if (linked.isEmpty()) "" else " If it started after linking a computer, try removing the link.", Modifier.padding(top = 8.dp), Type.body, look.soft, align = TextAlign.Center)
             Column(Modifier.padding(top = 28.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                WideButton("Open it again", ::on, Modifier.fillMaxWidth(), Look3.MAIN, height = 52.dp)
+                WideButton("Reopen", ::on, Modifier.fillMaxWidth(), Look3.MAIN, height = 52.dp)
                 if (linked.isNotEmpty()) WideButton(if (linked.size == 1) "Remove the link to ${linked[0].name}" else "Remove all links", {
                     app.scope.launch { linked.forEach { app.forget(it, tellIt = false) }; on() }
                 }, Modifier.fillMaxWidth(), height = 52.dp)

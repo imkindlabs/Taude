@@ -99,7 +99,7 @@ fun FirstProject(app: Hub) {
         "Start a project", "Creates a new folder with git history on your computer. To use an existing folder, open it in Taude there.",
         "New project", fresh, "From GitHub" to copy,
     ) { CodeScene() }
-    else Explained("No project yet", "Open a folder in Taude on your computer to start working in it from here.", { CodeScene() }) {}
+    else Explained("No projects yet", "Open a folder in Taude on your computer to start working in it from here.", { CodeScene() }) {}
 }
 
 /** The name is all the phone says. Where the folder goes is the computer's choice. */
@@ -132,7 +132,7 @@ fun NewProjectSheet(app: Hub, layer: Layer) {
             Field(name, "Name, for example Flower shop", Modifier.fillMaxWidth().focusRequester(focus), options = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), onDone = { make() }, fill = look.card)
             Words("${app.worker(true)} creates an empty folder with this name.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
-            WideButton(if (busy) "Making it" else "Make it", { make() }, Modifier.fillMaxWidth(), Look3.MAIN, name.text.isNotBlank() && !busy)
+            WideButton(if (busy) "Creating" else "Create", { make() }, Modifier.fillMaxWidth(), Look3.MAIN, name.text.isNotBlank() && !busy)
             remote?.let { source ->
                 Group(Modifier.padding(top = 6.dp)) { Line("Clone from GitHub instead", detail = "A copy of one of your repositories", icon = Icons.GitHub, enabled = !busy, onClick = { layer.close(); app.stage.open { RepositorySheet(app, it, source) } }) }
             }

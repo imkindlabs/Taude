@@ -453,4 +453,4 @@ fun Meter(value: Float, modifier: Modifier = Modifier, color: Color = look.blueF
 }
 
 @Composable
-fun said(on: Boolean) = Modifier.semantics { stateDescription = if (on) "Chosen" else "Not chosen" }
+fun said(on: Boolean) = Modifier.semantics { stateDescription = if (on) "Selected" else "Not selected" }

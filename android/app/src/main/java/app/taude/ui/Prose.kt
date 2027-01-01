@@ -310,7 +310,7 @@ fun CodeBox(code: String, language: String, modifier: Modifier = Modifier) {
                 copied = true
                 feel.tick()
             }, color = if (copied) look.blue else look.soft, iconSize = 17.dp)
-            IconButton(Icons.Expand, "Make bigger", { stage.open { CodeSheet(it, code, language) } }, color = look.soft, iconSize = 17.dp)
+            IconButton(Icons.Expand, "Expand", { stage.open { CodeSheet(it, code, language) } }, color = look.soft, iconSize = 17.dp)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
         CodeText(code, language, wrap, Modifier.heightIn(max = 420.dp))

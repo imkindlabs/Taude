@@ -106,14 +106,14 @@ fun archive(app: Hub, chats: List<Chat>) {
 /** A chat that works goes on working when it is out of sight, so that is asked first. */
 fun archiveAsking(app: Hub, chat: Chat) {
     if (chat.run == null) archive(app, listOf(chat)) else app.stage.open {
-        Question(it, "Archive while it works?", "${if (Place.isHere(chat.id)) "The answer continues" else "The work continues on ${app.worker()}"}. You can find the chat under Archived.", "Archive", { archive(app, listOf(chat)) })
+        Question(it, "Archive while it's running?", "${if (Place.isHere(chat.id)) "The answer continues" else "The work continues on ${app.worker()}"}. You can find the chat under Archived.", "Archive", { archive(app, listOf(chat)) })
     }
 }
 
 fun askDelete(app: Hub, chats: List<Pair<String, String>>, then: () -> Unit = {}) = app.stage.open {
     Question(
         it, if (chats.size == 1) "Delete this chat?" else "Delete ${chats.size} chats?",
-        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "This deletes them") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
+        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "These chats are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
         "Delete", {
             then()
             app.act { chats.forEach { (id, _) -> app.sourceOf(id)?.delete(id); app.forgetPlace(id) } }
@@ -146,8 +146,8 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     fun then(open: (Layer) -> @Composable () -> Unit) { layer.close(); app.stage.open { open(it)() } }
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
-            WindowRow("Keep this chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "It moves to your chats" else "It moves to your chats, on ${app.worker()}", enabled = talk.run == null && talk.messages.isNotEmpty())
-            WindowRow("End it now", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing is kept", warn = true)
+            WindowRow("Save chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "Moves to your chats" else "Moves to your chats on ${app.worker()}", enabled = talk.run == null && talk.messages.isNotEmpty())
+            WindowRow("End chat", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing is kept", warn = true)
         } else {
             talk.head?.project?.let { project ->
                 WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
@@ -209,7 +209,7 @@ private fun RowMenu(app: Hub, layer: Layer, chat: Chat) = Sheet(layer, chat.titl
 @Composable
 fun ChatSign(chat: Chat, unread: Boolean, modifier: Modifier = Modifier) = when {
     chat.state == Chat.ASK -> Box(
-        modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(look.amber).semantics { contentDescription = "Needs you" }, Alignment.Center,
+        modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(look.amber).semantics { contentDescription = "Needs input" }, Alignment.Center,
     ) { Words("?", style = Type.button.copy(fontSize = Type.tiny.fontSize, lineHeight = Type.tiny.lineHeight), color = androidx.compose.ui.graphics.Color.Black) }
     chat.state == Chat.WORK -> Working(modifier)
     chat.state == Chat.FAILED -> Sign(Icons.Alert, modifier.semantics { contentDescription = "Failed" }, look.warn, 18.dp)
@@ -353,7 +353,7 @@ fun Heading(text: String, modifier: Modifier = Modifier) =
 fun grouped(all: List<Chat>, by: String, projects: Map<String, String>): List<Pair<String, List<Chat>>> {
     val left = all.toMutableList()
     fun take(name: String, which: (Chat) -> Boolean) = name to left.filter(which).also { left -= it.toSet() }
-    val first = mutableListOf(take("Needs you") { it.state == Chat.ASK }, take("Working") { it.state == Chat.WORK })
+    val first = mutableListOf(take("Needs input") { it.state == Chat.ASK }, take("Working") { it.state == Chat.WORK })
     val rest = when (by) {
         "status" -> listOf(
             take("Failed") { it.state == Chat.FAILED },
@@ -434,7 +434,7 @@ private fun Devices(app: Hub) {
                 val share = when (all.size) { 1 -> 1f; 2 -> 0.488f; else -> 0.44f }
                 Row(
                     Modifier.fillParentMaxWidth(share).clip(SmallBox).background(if (here) look.raised else look.card)
-                        .clickable(role = Role.Button, onClickLabel = if (here) "Open its page" else "Work there") {
+                        .clickable(role = Role.Button, onClickLabel = if (here) "Open details" else "Use this computer") {
                             feel.tick()
                             if (here) app.go(Place(Tabs.COMPUTER)) else app.use(one)
                         }
@@ -459,7 +459,7 @@ private fun Devices(app: Hub) {
 @Composable
 private fun ArchivedRow(app: Hub, chat: Chat) = Row(Modifier.fillMaxWidth().clip(SmallBox).clickable { app.openChat(chat) }.heightIn(min = 60.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
     Words(chat.title, Modifier.weight(1f), Type.row, lines = 1)
-    Tap("Bring back") { app.edit(chat.id, "archived", false); app.stage.say("Restored to the list") }
+    Tap("Unarchive") { app.edit(chat.id, "archived", false); app.stage.say("Restored to the list") }
 }
 
 /** The header while chats are being chosen. */
@@ -471,13 +471,13 @@ fun ChoosingHeader(app: Hub, home: Home) {
     LaunchedEffect(rows.size) { if (rows.isEmpty()) chosenChats.clear() else chosenChats.retainAll(rows.map { it.id }.toSet()) }
     BackHandler { chosenChats.clear() }
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icons.Cross, "Stop choosing", { chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
+        IconButton(Icons.Cross, "Cancel selection", { chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
         Words("${rows.size} chosen", Modifier.weight(1f).padding(horizontal = 14.dp), Type.title.copy(fontSize = Type.head.fontSize, lineHeight = Type.head.lineHeight), lines = 1)
-        IconButton(Icons.Archive, "Archive them", { archive(app, rows); chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
+        IconButton(Icons.Archive, "Archive", { archive(app, rows); chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
         Spacer(Modifier.width(2.dp))
         IconButton(Icons.More, "More", {
             app.stage.open { layer ->
-                Window(layer, at.bounds, 230.dp, "Chosen chats") {
+                Window(layer, at.bounds, 230.dp, "Selected chats") {
                     val pin = rows.any { !it.pinned }
                     WindowRow("Choose all", { layer.close(); chosenChats += home.threads.filter { it.code }.map { it.id } }, Icons.Checklist)
                     WindowRow(if (pin) "Pin" else "Unpin", { layer.close(); rows.forEach { app.edit(it.id, "pinned", pin) }; chosenChats.clear() }, if (pin) Icons.Pin else Icons.Unpin)
@@ -621,7 +621,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
 
 private val ONLY = listOf(
     Triple("all", "All", Icons.List), Triple("pinned", "Pinned", Icons.Pin), Triple("works", "Working", Icons.Clock),
-    Triple("asks", "Needs you", Icons.Hand), Triple("archived", "Archived", Icons.Archive),
+    Triple("asks", "Needs input", Icons.Hand), Triple("archived", "Archived", Icons.Archive),
 )
 
 private fun fits(chat: Chat, only: String) = when (only) {

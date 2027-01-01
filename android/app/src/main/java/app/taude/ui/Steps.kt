@@ -55,7 +55,7 @@ fun StepsLine(app: Hub, place: Place, bit: Bit.Steps) {
             // Nothing happened, so that is all there is to say.
             val said = listOf("denied", "failed").filter { state -> bit.parts.any { it.t == Part.TOOL && it.state == state } }
                 .joinToString(", ") { state -> stepNoun(bit.parts, state).let { if (state == "denied") "denied $it" else "$it failed" } }
-            if (said.isEmpty()) append("Waits for you") else withStyle(SpanStyle(color = colors.warn)) { append(said.replaceFirstChar { it.uppercase() }) }
+            if (said.isEmpty()) append("Waiting for you") else withStyle(SpanStyle(color = colors.warn)) { append(said.replaceFirstChar { it.uppercase() }) }
             return@buildAnnotatedString
         }
         if (bit.words.failed > 0) withStyle(SpanStyle(color = colors.warn)) { append(if (bit.words.failed == 1) "1 failed" else "${bit.words.failed} failed") }
@@ -95,8 +95,8 @@ private fun stateWords(part: Part) = when (part.state) {
     "denied" -> "Denied"
     "stopped" -> "Stopped"
     "skipped" -> "Skipped"
-    "ask" -> "Waits for you"
-    "run" -> "Going on"
+    "ask" -> "Waiting for you"
+    "run" -> "Running"
     else -> null
 }
 
@@ -168,7 +168,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StepView(app: Hub, pl
                 Words(if (part.live) "$named so far" else named, style = Type.section, color = look.soft)
                 if (part.name == "web_search") remember(out) { Markdown.read(out) }.forEach { BlockView(it, style = Type.small) } else CodeBox(out, "")
             } else if (part.state == "done" && !twice) Words("No ${named.lowercase()}", style = Type.note, color = look.soft)
-            if (part.cut && whole == null) WideButton(if (loading) "Loading" else "Show all of it", {
+            if (part.cut && whole == null) WideButton(if (loading) "Loading" else "Show full output", {
                 loading = true
                 app.act { try { whole = app.sourceOf(place.id)?.whole(place.id, message, part.id) } finally { loading = false } }
             }, Modifier.fillMaxWidth(), enabled = !loading)

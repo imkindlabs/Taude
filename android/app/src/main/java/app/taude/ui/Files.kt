@@ -118,7 +118,7 @@ fun FilesPage(app: Hub) {
     val drawers = remember(all) { Drawer.entries.filter { one -> all.orEmpty().any { one.has(it.kind) } } }
     val shown = remember(all, asked, drawer) { all.orEmpty().filter { (drawer == null || drawer!!.has(it.kind)) && it.answers(asked) } }
     if (all?.isEmpty() == true && home.projects.none { it.code } && reach == Reach.HERE) return Explained(
-        "Everything in one place", "Files you send and files your models create appear here.", { FilesScene() },
+        "Your files in one place", "Files you send and files your models create appear here.", { FilesScene() },
     ) {}
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val across = (maxWidth / 104.dp).toInt().coerceIn(3, 8)
@@ -310,7 +310,7 @@ fun ProjectFilesSheet(app: Hub, layer: Layer, project: String, name: String) {
     }
     val hits by produceState<List<FileEntry>?>(null, wanted) { value = if (wanted.length < 2) null else runCatching { remote?.findFiles(project, wanted)?.results?.map { FileEntry(it.path) } }.getOrNull() }
     Sheet(layer, if (path.isEmpty()) name else path.substringAfterLast('/'), full = true, onBack = if (path.isEmpty()) null else ({ path = path.substringBeforeLast('/', "") })) {
-        SearchField(words, "Find a file", Modifier.padding(horizontal = 16.dp))
+        SearchField(words, "Search files", Modifier.padding(horizontal = 16.dp))
         if (path.isNotEmpty() && hits == null) Words(path, Modifier.padding(start = 20.dp, top = 10.dp), Type.tiny.copy(fontFamily = Mono), look.soft, 1)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
             val shown = hits ?: entries?.sortedWith(compareBy({ it.kind != "dir" }, { it.name.lowercase() }))

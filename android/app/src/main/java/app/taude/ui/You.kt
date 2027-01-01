@@ -96,7 +96,7 @@ private fun ToComputer(app: Hub, source: Remote) {
         Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
     Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "Nothing yet. Details the model remembers appear here and can be removed individually." else null) {
-        SwitchLine("Remember things about me", now.memory.on, { on ->
+        SwitchLine("Use memory", now.memory.on, { on ->
             told = now.copy(memory = now.memory.copy(on = on))
             app.act {
                 try {
@@ -109,12 +109,12 @@ private fun ToComputer(app: Hub, source: Remote) {
         }, "Lets the model remember details for future chats", Icons.Brain)
         now.memory.facts.forEach { fact ->
             Line(fact.text, end = {
-                IconButton(Icons.Cross, "Forget: ${fact.text}", { app.act { told = source.forget(fact.key, now.memory.revision) } }, color = look.soft, size = 36.dp)
+                IconButton(Icons.Cross, "Remove: ${fact.text}", { app.act { told = source.forget(fact.key, now.memory.revision) } }, color = look.soft, size = 36.dp)
             })
         }
-        if (now.memory.facts.size > 1) Line("Forget everything", icon = Icons.Bin, color = look.warn, onClick = {
+        if (now.memory.facts.size > 1) Line("Clear memory", icon = Icons.Bin, color = look.warn, onClick = {
             app.stage.open { ask ->
-                Question(ask, "Forget everything?", "${now.memory.facts.size} memories are deleted. Your chats are kept.", "Forget", { app.act { told = source.forget("*", now.memory.revision) } }, warn = true)
+                Question(ask, "Clear memory?", "All ${now.memory.facts.size} memories are deleted. Your chats are kept.", "Clear", { app.act { told = source.forget("*", now.memory.revision) } }, warn = true)
             }
         })
     }

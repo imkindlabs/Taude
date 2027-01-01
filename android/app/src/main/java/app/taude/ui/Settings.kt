@@ -93,7 +93,7 @@ fun SettingsPage(app: Hub, page: String) {
                         Line("Models and API keys", detail = modelsWords(app), icon = Icons.Box, onClick = { app.go(Place(Tabs.MODELS)) })
                     }
                     Group {
-                        Line(PAGES.getValue("look"), detail = "Theme, vibration and code font", icon = Icons.Palette, onClick = { open("look") })
+                        Line(PAGES.getValue("look"), detail = "Theme, vibration and code font size", icon = Icons.Palette, onClick = { open("look") })
                         Line(PAGES.getValue("tabs"), detail = if (computer != null) "Choose and reorder tabs" else "Start tab", icon = Icons.Tabs, onClick = { open("tabs") })
                         Line(settingsTitle(app, "you").orEmpty(), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
                         Line(PAGES.getValue("web"), detail = "Search service and defaults", icon = Icons.Globe, onClick = { open("web") })
@@ -156,12 +156,12 @@ fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: Strin
 @Composable
 private fun LookPage(app: Hub, settings: Settings) {
     Group {
-        Several("Colours", listOf("system" to "Like the phone", "dark" to "Dark", "light" to "Light"), settings.look) { value -> app.set { it.copy(look = value) } }
+        Several("Theme", listOf("system" to "System", "dark" to "Dark", "light" to "Light"), settings.look) { value -> app.set { it.copy(look = value) } }
         SwitchLine("Vibration", settings.haptics, { on -> app.set { it.copy(haptics = on) } }, "Haptic feedback for actions", Icons.Vibrate)
     }
     Group(title = "Code") {
-        SwitchLine("Wrap long lines", settings.wrapCode, { on -> app.set { it.copy(wrapCode = on) } }, "Otherwise, code scrolls sideways", Icons.Wrap)
-        Several("Size of letters", listOf(11 to "Small", 13 to "Normal", 15 to "Large", 18 to "Larger"), settings.codeSize) { value -> app.set { it.copy(codeSize = value) } }
+        SwitchLine("Wrap long lines", settings.wrapCode, { on -> app.set { it.copy(wrapCode = on) } }, "When off, code scrolls horizontally", Icons.Wrap)
+        Several("Font size", listOf(11 to "Small", 13 to "Normal", 15 to "Large", 18 to "Larger"), settings.codeSize) { value -> app.set { it.copy(codeSize = value) } }
     }
     Box(Modifier.fillMaxWidth()) {
         androidx.compose.runtime.CompositionLocalProvider(LocalReading provides Reading(settings.wrapCode, settings.codeSize)) {
@@ -177,7 +177,7 @@ private fun TabsPage(app: Hub, settings: Settings) {
     val rest = Tabs.ALL.filter { it !in chosen }
     val feel = touch
     fun keep(tabs: List<String>) = app.set { it.copy(tabs = tabs) }
-    Group(title = "In the bar", note = "Keep at least two. Swipe along the bar to switch.", modifier = Modifier.animateContentSize()) {
+    Group(title = "Visible tabs", note = "Keep at least two. Swipe along the tab bar to switch.", modifier = Modifier.animateContentSize()) {
         chosen.forEachIndexed { i, tab ->
             Line(tabName(tab), icon = tabIcon(tab), end = {
                 IconButton(Icons.ArrowUp, "Move ${tabName(tab)} forward", { feel.tick(); keep(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0, color = look.soft)
@@ -186,22 +186,22 @@ private fun TabsPage(app: Hub, settings: Settings) {
             })
         }
     }
-    if (rest.isNotEmpty()) Group(title = "Not in the bar") {
+    if (rest.isNotEmpty()) Group(title = "Hidden tabs") {
         rest.forEach { tab -> Line(tabName(tab), icon = tabIcon(tab), value = "", onClick = { feel.tick(); keep(chosen + tab) }, end = { Sign(Icons.Plus, color = look.blue) }) }
     }
     Group(title = "On startup") {
         val box = rememberAnchor()
-        Line("Open", value = settings.first?.let(::tabName) ?: "Where I left it", modifier = Modifier.anchor(box), onClick = {
+        Line("Start tab", value = settings.first?.let(::tabName) ?: "Last opened tab", modifier = Modifier.anchor(box), onClick = {
             app.stage.open { layer ->
-                Window(layer, box.bounds, 220.dp, "Open to") {
+                Window(layer, box.bounds, 220.dp, "Start tab") {
                     (listOf(null) + if (linked) Tabs.ALL else Tabs.ALONE).forEach { tab ->
-                        WindowRow(tab?.let(::tabName) ?: "Where I left it", { feel.tick(); app.set { it.copy(first = tab) }; layer.close() }, icon = tab?.let(::tabIcon) ?: Icons.Clock, chosen = settings.first == tab)
+                        WindowRow(tab?.let(::tabName) ?: "Last opened tab", { feel.tick(); app.set { it.copy(first = tab) }; layer.close() }, icon = tab?.let(::tabIcon) ?: Icons.Clock, chosen = settings.first == tab)
                     }
                 }
             }
         })
     }
-    Group { SwitchLine("Hide the bar in a chat", settings.roomyChats, { on -> app.set { it.copy(roomyChats = on) } }, "More room to read. Back and the menu still work.", Icons.Expand) }
+    Group { SwitchLine("Hide the tab bar in chats", settings.roomyChats, { on -> app.set { it.copy(roomyChats = on) } }, "More space for the chat. Back and the menu still work.", Icons.Expand) }
 }
 
 @Composable
@@ -216,23 +216,23 @@ private fun ChatsPage(app: Hub, settings: Settings) {
         ) { value -> app.set { it.copy(sendAtOnce = value) } }
     }
     if (linked) Group(title = "Rewind") {
-        Several("File changes", listOf("ask" to "Ask me", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind is available below your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
+        Several("File changes", listOf("ask" to "Ask", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind is available below your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
     }
     Group(title = "After an answer") {
         SwitchLine("Suggest replies", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "Shows a one-tap reply when an answer ends with an offer", Icons.Spark)
     }
-    if (linked) Group(title = "Reading aloud") {
+    if (linked) Group(title = "Read aloud") {
         Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
         if (settings.mouth == "computer") Line("Voice", detail = "Preview and choose a voice", icon = Icons.Speaker, enabled = remote?.mayWrite == true, onClick = { app.stage.open { VoicesSheet(app, it) } })
     }
     val phoneCan = remember { Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
     // Where the phone can't do it without sending speech to somebody, there is nothing to choose.
-    if (!linked) Group(title = "Speaking") {
+    if (!linked) Group(title = "Voice input") {
         Line(if (phoneCan) "Speech recognition on this phone" else "Speech recognition unavailable", detail = if (phoneCan) "Processed on this phone only." else "Only online recognition is available, which Taude doesn't use. Use a linked computer instead.", icon = if (phoneCan) Icons.Mic else Icons.MicOff)
-    } else if (phoneCan) Group(title = "Speaking") {
-        Several("Who listens", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.ears, "Audio never leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
-    } else Group(title = "Speaking") {
-        Line("${app.worker(true)} listens", detail = "Audio is sent there encrypted, and nowhere else.", icon = Icons.Mic)
+    } else if (phoneCan) Group(title = "Voice input") {
+        Several("Recognized by", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.ears, "Audio never leaves your own devices.") { value -> app.set { it.copy(ears = value) } }
+    } else Group(title = "Voice input") {
+        Line("Speech recognition on ${app.worker()}", detail = "Audio is sent there encrypted and nowhere else.", icon = Icons.Mic)
     }
 }
 
@@ -256,18 +256,18 @@ private fun VoicesSheet(app: Hub, layer: Layer) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(20.dp)) {
             when {
                 wrong != null -> Words(wrong.orEmpty(), Modifier.padding(8.dp), Type.small, look.soft)
-                there == null -> Words("Asking ${app.worker()}", Modifier.padding(8.dp), Type.small, look.soft)
+                there == null -> Words("Loading voices", Modifier.padding(8.dp), Type.small, look.soft)
                 there.isEmpty() -> Words("Your computer has no natural voice yet. Download one there in Settings > Voice. Until then, this phone's voice is used.", Modifier.padding(8.dp), Type.small, look.soft)
                 else -> {
                     val now = there.firstOrNull { it.id == settings.voice } ?: there.first()
                     there.groupBy { it.english }.forEach { (english, some) ->
-                        Group(title = if (english) "English" else "31 languages, English too") {
+                        Group(title = if (english) "English" else "31 languages, including English") {
                             some.forEach { voice ->
                                 val sample = SAMPLE + voice.id
                                 val playing = Speaker.now == sample
-                                Line(voice.name, detail = if (voice.woman) "Woman" else "Man", onClick = { app.set { it.copy(voice = voice.id) } }, end = {
-                                    if (voice == now) Sign(Icons.Tick, Modifier.semantics { contentDescription = "Chosen" }, look.blue, 18.dp)
-                                    IconButton(if (playing) Icons.Pause else Icons.Play, if (playing) "Stop" else "Listen to ${voice.name}", {
+                                Line(voice.name, detail = if (voice.woman) "Female" else "Male", onClick = { app.set { it.copy(voice = voice.id) } }, end = {
+                                    if (voice == now) Sign(Icons.Tick, Modifier.semantics { contentDescription = "Selected" }, look.blue, 18.dp)
+                                    IconButton(if (playing) Icons.Pause else Icons.Play, if (playing) "Stop" else "Preview ${voice.name}", {
                                         Speaker.toggle(app, context, sample, "The tests pass now, and the total is right again. What should we do next?", voice.id)
                                     }, color = if (playing) look.blue else look.soft)
                                 })
@@ -319,7 +319,7 @@ private fun SafePage(app: Hub, settings: Settings) {
     val own = app.here.home.collectAsStateWithLifecycle().value.threads.size
     if (own > 0) Group(note = "These chats are stored only on this phone and aren't backed up.") {
         Line("Delete the chats on this phone", icon = Icons.Bin, value = "$own", color = look.warn, onClick = {
-            app.stage.open { Question(it, "Delete every chat on this phone?", "Including archived chats. " + (if (linked) "Those on ${app.worker()} stay. " else "") + "This can't be undone.", "Delete all", { app.act { app.here.clear(); app.stage.say("Deleted") } }, warn = true) }
+            app.stage.open { Question(it, "Delete every chat on this phone?", "Including archived chats. " + (if (linked) "Those on ${app.worker()} are kept. " else "") + "This can't be undone.", "Delete all", { app.act { app.here.clear(); app.stage.say("Deleted") } }, warn = true) }
         })
     }
     if (linked) Group(note = "Chats with ${app.worker()} stay there. Only the copies on this phone are cleared.") {

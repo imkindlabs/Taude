@@ -148,7 +148,7 @@ private fun WherePage(app: Hub, at: Join.Where) {
         },
     )
     WideButton("Next", { go() }, Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, place.text.isNotBlank())
-    Group(Modifier.padding(top = 26.dp), title = "When you order one") {
+    Group(Modifier.padding(top = 26.dp), title = "Recommended setup") {
         Fact(Icons.Box, "Ubuntu or Debian", "2 GB of memory recommended, 1 GB minimum. 4 GB of free disk space")
         KeyLine(app, "Add this phone's SSH key", "Signs in without a password. Tap to copy.")
     }
@@ -203,14 +203,14 @@ private fun WhoPage(app: Hub, at: Join.Who) {
     )
     WideButton(if (at.busy) "Signing in" else "Sign in", { go() }, Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, ready)
     Words("Used once and never saved. Afterwards this phone signs in with its own key.", Modifier.padding(top = 10.dp).fillMaxWidth(), Type.note, look.soft)
-    Group(Modifier.padding(top = 24.dp), title = "Other ways") {
+    Group(Modifier.padding(top = 24.dp), title = "Other sign-in options") {
         if (key == null) Line("Open a key file", detail = "From your provider", icon = Icons.File, enabled = !at.busy, onClick = { open.launch(arrayOf("*/*")) })
         else Line("Use the password instead", icon = Icons.Key, enabled = !at.busy, onClick = { file = null })
         KeyLine(app, "Copy this phone's key", "Add it on your provider's website or to authorized_keys")
-        Line("I added the key", detail = "Sign in with it", icon = Icons.Phone, enabled = !at.busy, onClick = { app.joining.again() })
+        Line("I added the key", detail = "Sign in with this key", icon = Icons.Phone, enabled = !at.busy, onClick = { app.joining.again() })
     }
     if (at.first) Column(Modifier.padding(top = 22.dp).fillMaxWidth()) {
-        Words("New to this phone", Modifier.padding(start = 12.dp, bottom = 6.dp), Type.section, look.soft)
+        Words("Verify this machine", Modifier.padding(start = 12.dp, bottom = 6.dp), Type.section, look.soft)
         Words("Compare this fingerprint with the one on your provider's website, if available. This phone will only connect to a machine with this fingerprint.", Modifier.padding(horizontal = 12.dp), Type.note, look.soft)
         SelectionContainer { Words(Spot.print(at.spot.mark), Modifier.padding(horizontal = 12.dp, vertical = 8.dp), Type.note.copy(fontFamily = Mono)) }
     }
@@ -231,26 +231,26 @@ private fun ReadyPage(app: Hub, at: Join.Ready) {
     val older = there.python.isNotEmpty()
     RackScene(Modifier.padding(top = 10.dp))
     Top(if (older) "Taude needs an update there" else "${at.spot.host} is ready for Taude", if (older) (if (there.phones) "Chats and projects are kept. Work in progress is interrupted." else "It must be updated before this phone can use it. Chats and projects are kept.") else "Takes a few minutes. You can close this screen or lock your phone; setup continues.")
-    Group(title = "The machine") {
+    Group(title = "Machine") {
         Fact(Icons.Server, there.label.ifBlank { "Linux" }, listOfNotNull(
             there.memoryKb.takeIf { it > 0 }?.let { "${sold(gigabytes(it))} GB memory" }, there.freeKb.takeIf { it > 0 }?.let { "%.0f GB free".format(gigabytes(it)) }, there.gpu.ifBlank { null },
         ).joinToString(" · "))
         if (there.memoryKb in 1 until 900_000) Fact(Icons.Alert, "Low memory", "Taude may run slowly or stop. 2 GB recommended.", look.warn)
     }
-    Group(Modifier.padding(top = 20.dp), title = "What gets installed", note = "Taude installs into a single folder of ${at.spot.user} and starts with the machine. Delete the folder to remove it.") {
-        Fact(Icons.Download, if (older) "Taude ${BuildConfig.VERSION_NAME}, over the old one" else "Taude and its own Python", if (older) "Only new components are downloaded" else "About 1 GB of disk space")
+    Group(Modifier.padding(top = 20.dp), title = "Included in the setup", note = "Taude installs into a single folder of ${at.spot.user} and starts with the machine. Delete the folder to remove it.") {
+        Fact(Icons.Download, if (older) "Taude ${BuildConfig.VERSION_NAME}, replaces the old version" else "Taude and its own Python", if (older) "Only new components are downloaded" else "About 1 GB of disk space")
         val tools = listOfNotNull("Git".takeIf { !there.git }, "bubblewrap".takeIf { !there.lock })
         if (tools.isNotEmpty()) {
-            if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For changes and GitHub" else "Restricts the model to your project's folder")
+            if (there.admin) Fact(Icons.Tools, tools.joinToString(" and "), if (there.lock) "For change history and GitHub" else "Restricts the model to your project's folder")
             else Fact(Icons.Alert, "${tools.joinToString(" and ")} missing", "${at.spot.user} isn't allowed to install them. Taude works, but ${listOfNotNull("models can't run commands".takeIf { !there.lock }, "there is no history of changes".takeIf { !there.git }).joinToString(" and ")} until they are installed.", look.warn)
         }
     }
-    WideButton(if (older) "Update it" else "Set it up", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
+    WideButton(if (older) "Update" else "Set up", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
 }
 
 val STEP_NAMES = listOf(
     "send" to "Uploading Taude from this phone", "tools" to "Git and the folder lock", "python" to "Python", "taude" to "Taude", "parts" to "Components",
-    "engine" to "The engine for models", "start" to "Starting",
+    "engine" to "Model engine", "start" to "Starting",
 )
 
 @Composable
@@ -299,8 +299,8 @@ fun because(why: String, there: Found?): Pair<String, String> = when (why) {
     "no_pack" -> "Not available in this build" to "This build of Taude doesn't include cloud machine support."
     "other_machine" -> "The machine's identity changed" to "Its key differs from last time. If you reinstalled it, remove it from your computers and add it again. Otherwise, don't continue."
     "nobody" -> "The machine stopped responding" to "The connection was lost. Try again."
-    "not_started" -> "Taude did not start there" to "Taude is installed, but reported:"
-    else -> "That didn't work" to "The machine said this:"
+    "not_started" -> "Taude didn't start there" to "Taude is installed, but reported:"
+    else -> "Something went wrong" to "Message from the machine:"
 }
 
 @Composable
@@ -315,7 +315,7 @@ private fun BrokenPage(app: Hub, at: Join.Broken) {
         }
     }
     WideButton("Try again", { app.joining.setUp() }, Modifier.padding(top = 22.dp).fillMaxWidth(), Look3.MAIN)
-    WideButton("Another machine", { app.joining.back() }, Modifier.padding(top = 8.dp).fillMaxWidth())
+    WideButton("Use another machine", { app.joining.back() }, Modifier.padding(top = 8.dp).fillMaxWidth())
 }
 
 @Composable
@@ -326,7 +326,7 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
         when (it) {
             "no_git" -> "Git is missing there" to "Change history and GitHub are unavailable without it."
             "no_lock" -> "Commands don't run there yet" to "Commands require the folder lock, which depends on bubblewrap. Models can still edit files. Ask one to run a command to see what needs to be installed."
-            "no_engine" -> "The engine for models is missing" to "Models with an API key still work. Taude will offer to download it again."
+            "no_engine" -> "The model engine is missing" to "Models with an API key still work. Taude will offer to download it again."
             else -> null
         }
     }
@@ -335,7 +335,7 @@ private fun DonePage(app: Hub, layer: Layer, at: Join.Done) {
     val models by source.models.collectAsStateWithLifecycle()
     LaunchedEffect(source) { runCatching { source.refreshModels() } }
     val able = models.models.isNotEmpty()
-    if (!able) Group(Modifier.padding(top = 24.dp), title = "It still needs a model") { KeyLines(app, source) }
+    if (!able) Group(Modifier.padding(top = 24.dp), title = "Add a model") { KeyLines(app, source) }
     if (at.notes.none { it == "no_git" }) Group(Modifier.padding(top = 20.dp), title = "Your repositories") { GitHubLine(app, source, enabled = true) }
     val frame = LocalFrame.current
     WideButton(if (able) "Start coding" else "Later", {
@@ -378,7 +378,7 @@ fun CloudKeys(app: Hub, source: Remote, models: List<Model>, enabled: Boolean) {
             Line(name, detail = all.take(4).joinToString(", ") { modelName(it.name) }, start = { Logo(connectionMaker(all.first().kind) ?: makerOf(name), name, size = 30.dp) }, enabled = enabled, onClick = { app.stage.open { CloudKeySheet(app, it, source, id, name, all) } })
         }
     }
-    Group(title = if (models.isEmpty()) "Give it a model" else "Another key", note = if (models.isEmpty()) "This machine has no graphics card for local models. It uses a provider's models with your API key." else null) { KeyLines(app, source, enabled) }
+    Group(title = if (models.isEmpty()) "Add a model" else "Add another key", note = if (models.isEmpty()) "This machine has no graphics card for local models. It uses a provider's models with your API key." else null) { KeyLines(app, source, enabled) }
 }
 
 /** Whose key it is and what a model is called there, as in "external::openrouter-1::qwen%2Fqwen4". */
@@ -454,7 +454,7 @@ private fun GiveSheet(app: Hub, layer: Layer, source: Remote, access: Access) {
             Words("Your key is sent to $machine over an encrypted connection and stored there, so work continues without this phone. Anyone with access to that machine could read it. A separate key is safest.", style = Type.note, color = look.soft)
             Trouble(problem)
             WideButton(
-                if (busy) "Handing it over" else if (chosen.size > 1) "Use ${chosen.size} models" else "Use it there", { give() },
+                if (busy) "Transferring" else if (chosen.size > 1) "Use ${chosen.size} models" else "Add to this machine", { give() },
                 Modifier.padding(top = 12.dp).fillMaxWidth(), Look3.MAIN, !busy && chosen.isNotEmpty(),
             )
         }
