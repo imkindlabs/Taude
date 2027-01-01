@@ -93,5 +93,3 @@ input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [ty
 .effort-bar { height: 24px; }
 .effort-bar-knob { inset-block: 2px; width: 20px; margin-inline-start: 2px; }
 .effort-bar-fill { box-sizing: content-box; padding-inline-end: 12px; border-radius: 9999px; }
-/* The stream starts at the knob's middle instead of its edge. It only runs at the far end. */
-.effort-bar-stream { translate: 12px 0; }
