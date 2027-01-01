@@ -3509,6 +3509,7 @@ export const en = {
         change: {
           palette: "Color theme",
           colors: "Colors and contrast",
+          corners: "Corners",
           typography: "Fonts and text size",
           code: "Code display",
           chat: "Chat width and composer",
@@ -3678,6 +3679,13 @@ export const en = {
         elementOutline: {
           label: "Element outline",
           description: "Border strength for buttons, fields, cards and menus.",
+        },
+        corners: {
+          label: "Corners",
+          description: "How round buttons, cards and boxes are.",
+          boxy: "Boxy",
+          mixed: "Mixed",
+          round: "Round",
         },
         reduceMotion: {
           label: "Reduce motion",

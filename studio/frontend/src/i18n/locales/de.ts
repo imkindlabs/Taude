@@ -3530,6 +3530,7 @@ export const de = {
         change: {
           palette: "Farbdesign",
           colors: "Farben und Kontrast",
+          corners: "Ecken",
           typography: "Schriften und Textgröße",
           code: "Codeanzeige",
           chat: "Chat-Breite und Eingabefeld",
@@ -3695,6 +3696,13 @@ export const de = {
         elementOutline: {
           label: "Umrandung der Elemente",
           description: "Stärke der Ränder von Schaltflächen, Feldern, Karten und Menüs.",
+        },
+        corners: {
+          label: "Ecken",
+          description: "Wie rund Schaltflächen, Karten und Felder sind.",
+          boxy: "Eckig",
+          mixed: "Gemischt",
+          round: "Rund",
         },
         reduceMotion: {
           label: "Bewegung reduzieren",

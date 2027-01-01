@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
@@ -73,26 +72,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-
-/** Corners: boxes, never pills. */
-val SmallBox = RoundedCornerShape(12.dp)
-val Box14 = RoundedCornerShape(16.dp)
-/** The corner of the small box in front of a step. */
-val StepCorner = 4.5.dp
-
-/** Buttons that belong together stand side by side as one box with thin gaps. */
-fun joined(first: Boolean, last: Boolean): RoundedCornerShape {
-    val a = if (first) 14.dp else 5.dp
-    val z = if (last) 14.dp else 5.dp
-    return RoundedCornerShape(topStart = a, bottomStart = a, topEnd = z, bottomEnd = z)
-}
-
-/** The same for things that stand under each other. */
-fun joinedDown(first: Boolean, last: Boolean): RoundedCornerShape {
-    val a = if (first) 14.dp else 0.dp
-    val z = if (last) 14.dp else 0.dp
-    return RoundedCornerShape(topStart = a, topEnd = a, bottomStart = z, bottomEnd = z)
-}
 
 /** Pressing lights a thing up at once and lets it go softly. */
 data class PressLight(private val light: Color) : IndicationNodeFactory {
@@ -170,7 +149,7 @@ fun IconButton(
     size: Dp = 40.dp,
     wide: Dp = size,
     iconSize: Dp = 21.dp,
-    shape: Shape = SmallBox,
+    shape: Shape = Pill,
     onHold: (() -> Unit)? = null,
 ) {
     val shownFill by animateColorAsState(fill, tween(140), label = "fill")
@@ -222,8 +201,8 @@ fun WideButton(
     }
     val ground by animateColorAsState(if (enabled) fill else fill.copy(alpha = fill.alpha * if (kind == Look3.MAIN) 0.3f else 0.6f), tween(160), label = "ground")
     Row(
-        modifier.heightIn(min = height).clip(SmallBox).background(ground).dim(enabled, 0.5f)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+        modifier.heightIn(min = height).clip(Pill).background(ground).dim(enabled, 0.5f)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp + corners.ends),
         Arrangement.Center, Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -239,8 +218,8 @@ fun Switch(on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) 
     val colors = look
     val fill by animateColorAsState(if (on) colors.blueFill else colors.pressed, tween(160), label = "switch")
     val at by animateDpAsState(if (on) 21.dp else 3.dp, spring(0.8f, 900f), label = "knob")
-    Box(modifier.size(44.dp, 26.dp).dim(enabled, 0.4f).clip(RoundedCornerShape(8.dp)).background(fill)) {
-        Box(Modifier.offset(at, 3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color.White))
+    Box(modifier.size(44.dp, 26.dp).dim(enabled, 0.4f).clip(orRound(8.dp)).background(fill)) {
+        Box(Modifier.offset(at, 3.dp).size(20.dp).clip(orRound(5.dp)).background(Color.White))
     }
 }
 
@@ -346,7 +325,7 @@ fun Field(
     val colors = look
     val frame = TextFieldDecorator { inner ->
         Row(
-            Modifier.clip(SmallBox).background(fill).defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.clip(Chip).background(fill).defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp + corners.chipEnds, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -384,7 +363,7 @@ fun SearchField(state: TextFieldState, hint: String, modifier: Modifier = Modifi
     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
     onKeyboardAction = LocalSoftwareKeyboardController.current.let { keys -> KeyboardActionHandler { keys?.hide() } },
     decorator = { inner ->
-        Row(Modifier.clip(SmallBox).background(fill).height(SEARCH).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.clip(Pill).background(fill).height(SEARCH).padding(start = 12.dp + corners.ends * 0.75f), verticalAlignment = Alignment.CenterVertically) {
             Sign(Icons.Search, color = look.soft, size = 17.dp)
             Box(Modifier.weight(1f).padding(horizontal = 9.dp)) {
                 if (state.text.isEmpty()) Words(hint, style = Type.search, color = look.faint, lines = 1)
@@ -397,13 +376,14 @@ fun SearchField(state: TextFieldState, hint: String, modifier: Modifier = Modifi
 
 val SEARCH = 40.dp
 
+@Composable
 fun Modifier.boxed(fill: Color, line: Color, shape: Shape = Box14) = clip(shape).background(fill).border(1.dp, line, shape)
 
 /** The small square that says how something stands. It breathes while work goes on. */
 @Composable
 fun StateSquare(color: Color, breathing: Boolean = false, modifier: Modifier = Modifier) {
     val dim = if (breathing && !still) breath() else 1f
-    Box(modifier.size(8.dp).graphicsLayer { alpha = dim }.clip(RoundedCornerShape(2.dp)).background(color))
+    Box(modifier.size(8.dp).graphicsLayer { alpha = dim }.clip(orRound(2.dp)).background(color))
 }
 
 /** Turns while something is being worked on, a step at a time like a clock's hand. */
@@ -449,9 +429,9 @@ fun Empty(icon: ImageVector?, title: String, note: String, modifier: Modifier = 
 /** A piece of [value] coloured bar. */
 @Composable
 fun Meter(value: Float, modifier: Modifier = Modifier, color: Color = look.blueFill) = Box(
-    modifier.fillMaxWidth().heightIn(min = 6.dp, max = 6.dp).clip(RoundedCornerShape(2.dp)).background(look.pressed),
+    modifier.fillMaxWidth().heightIn(min = 6.dp, max = 6.dp).clip(orRound(2.dp)).background(look.pressed),
 ) {
-    Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).heightIn(min = 6.dp).background(color))
+    Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).heightIn(min = 6.dp).clip(orRound(0.dp)).background(color))
 }
 
 @Composable

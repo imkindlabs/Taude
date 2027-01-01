@@ -3456,6 +3456,7 @@ export const zhCN = {
         change: {
           palette: "配色主题",
           colors: "颜色和对比度",
+          corners: "边角",
           typography: "字体和文字大小",
           code: "代码显示",
           chat: "聊天宽度和输入框",
@@ -3631,6 +3632,13 @@ export const zhCN = {
         elementOutline: {
           label: "元素轮廓",
           description: "按钮、输入框、卡片和菜单的边框强度。",
+        },
+        corners: {
+          label: "边角",
+          description: "按钮、卡片和方框的圆角大小。",
+          boxy: "方正",
+          mixed: "混合",
+          round: "圆润",
         },
         reduceMotion: {
           label: "减少动态效果",

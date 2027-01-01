@@ -5646,6 +5646,7 @@ class PersonalizationCustomization(BaseModel):
     contrast: int = Field(50, ge = 0, le = 100)
     composerOutline: Optional[int] = Field(None, ge = 0, le = 100)
     elementOutline: Optional[int] = Field(None, ge = 0, le = 100)
+    corners: Literal["boxy", "mixed", "round"] = "boxy"
     pointerCursors: bool = False
     reduceMotion: Literal["system", "on", "off"] = "system"
     fontSmoothing: bool = True

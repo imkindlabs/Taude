@@ -484,7 +484,7 @@ private fun PdfPages(app: Hub, leaves: Leaves) {
             }
         }
         val now by remember { derivedStateOf { list.layoutInfo.run { visibleItemsInfo.lastOrNull { it.offset < viewportEndOffset / 2 }?.index } ?: list.firstVisibleItemIndex } }
-        if (leaves.count > 1) Box(Modifier.align(Alignment.BottomEnd).padding(14.dp).clip(SmallBox).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+        if (leaves.count > 1) Box(Modifier.align(Alignment.BottomEnd).padding(14.dp).clip(Pill).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
             Words("${now + 1} / ${leaves.count}", style = Type.note, color = Color.White, lines = 1)
         }
     }
@@ -539,8 +539,8 @@ private fun Playing(file: File, one: Wanted) {
     else Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         if (video) Box(Modifier.weight(1f, fill = false).aspectRatio(ratio).clip(SmallBox).background(Color.Black).clickable(onClickLabel = if (runs) "Pause" else "Play") { turn() }, Alignment.Center) {
             AndroidView({ TextureView(it).apply { surfaceTextureListener = Screen(player) } }, Modifier.fillMaxSize())
-            if (ready && !runs) Box(Modifier.size(56.dp).clip(Box14).background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Sign(Icons.Play, color = Color.White, size = 24.dp) }
-        } else Box(Modifier.size(72.dp).clip(Box14).background(look.raised).clickable(role = Role.Button, onClickLabel = if (runs) "Pause" else "Play") { turn() }, Alignment.Center) {
+            if (ready && !runs) Box(Modifier.size(56.dp).clip(orRound(16.dp)).background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Sign(Icons.Play, color = Color.White, size = 24.dp) }
+        } else Box(Modifier.size(72.dp).clip(orRound(16.dp)).background(look.raised).clickable(role = Role.Button, onClickLabel = if (runs) "Pause" else "Play") { turn() }, Alignment.Center) {
             Sign(if (runs) Icons.Pause else Icons.Play, Modifier.semantics { contentDescription = if (runs) "Pause" else "Play" }, size = 28.dp)
         }
         Seek(if (whole > 0) at.toFloat() / whole else 0f, Modifier.padding(top = 24.dp)) { to -> if (ready) { at = (whole * to).toInt(); player.seekTo(at.toLong(), MediaPlayer.SEEK_CLOSEST) } }
@@ -576,10 +576,10 @@ private fun Seek(value: Float, modifier: Modifier, onChange: (Float) -> Unit) {
             },
         Alignment.CenterStart,
     ) {
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(SmallBox).background(look.pressed))
-        Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(4.dp).clip(SmallBox).background(look.blueFill))
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(Pill).background(look.pressed))
+        Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(4.dp).clip(Pill).background(look.blueFill))
         val now = value.coerceIn(0f, 1f)
-        Box(Modifier.offset { IntOffset(((wide - 10.dp.roundToPx()) * now).toInt(), 0) }.size(10.dp, 20.dp).clip(RoundedCornerShape(3.dp)).background(look.ink))
+        Box(Modifier.offset { IntOffset(((wide - 10.dp.roundToPx()) * now).toInt(), 0) }.size(10.dp, 20.dp).clip(orRound(3.dp)).background(look.ink))
     }
 }
 

@@ -60,6 +60,7 @@ CUSTOM_ALLOW = {
     "codeFont": "font-family variable only",
     "importedFonts": "@font-face list for the font settings above",
     "sentAttachments": "layout of sent attachment rows only",
+    "corners": "corner radius only (corners.css), no effect properties",
     "sidebarMenu": "which sidebar menu items show",
     "sidebarNav": "which sidebar items are pinned",
     "sidebarNavAuto": "which sidebar items auto-show",
@@ -71,6 +72,8 @@ ENUM_ALLOW = {
     ("reduceMotion", "system"): "follows the OS; no more than forced motion",
     ("sentAttachments", "list"): "attachment row layout",
     ("sentAttachments", "chips"): "attachment row layout",
+    ("corners", "mixed"): "corner radius only",
+    ("corners", "round"): "corner radius only",
 }
 
 # Measured by solid+palette: neon-cyberpunk's own effect rules (composer glow) on top of the shared rule.

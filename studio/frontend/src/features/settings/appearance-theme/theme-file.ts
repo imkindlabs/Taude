@@ -37,6 +37,7 @@ const FIELD_GROUP = {
   colors: "colors",
   contrast: "colors",
   elementOutline: "colors",
+  corners: "corners",
   uiFont: "typography",
   headingFont: "typography",
   chatFont: "typography",
@@ -64,7 +65,7 @@ const fieldsIn = (...groups: string[]) =>
   (Object.keys(FIELD_GROUP) as Field[]).filter((field) =>
     groups.includes(FIELD_GROUP[field]),
   );
-const LOOK_FIELDS = fieldsIn("colors", "typography", "code", "chat");
+const LOOK_FIELDS = fieldsIn("colors", "corners", "typography", "code", "chat");
 const LAYOUT_FIELDS = fieldsIn("layout");
 export const FONT_FIELDS = [
   "uiFont",
@@ -76,6 +77,7 @@ export const FONT_FIELDS = [
 export const THEME_CHANGES = [
   "palette",
   "colors",
+  "corners",
   "typography",
   "code",
   "chat",

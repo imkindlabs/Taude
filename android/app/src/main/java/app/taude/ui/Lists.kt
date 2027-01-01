@@ -209,7 +209,7 @@ private fun RowMenu(app: Hub, layer: Layer, chat: Chat) = Sheet(layer, chat.titl
 @Composable
 fun ChatSign(chat: Chat, unread: Boolean, modifier: Modifier = Modifier) = when {
     chat.state == Chat.ASK -> Box(
-        modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(look.amber).semantics { contentDescription = "Needs input" }, Alignment.Center,
+        modifier.size(18.dp).clip(orRound(5.dp)).background(look.amber).semantics { contentDescription = "Needs input" }, Alignment.Center,
     ) { Words("?", style = Type.button.copy(fontSize = Type.tiny.fontSize, lineHeight = Type.tiny.lineHeight), color = androidx.compose.ui.graphics.Color.Black) }
     chat.state == Chat.WORK -> Working(modifier)
     chat.state == Chat.FAILED -> Sign(Icons.Alert, modifier.semantics { contentDescription = "Failed" }, look.warn, 18.dp)
@@ -328,13 +328,13 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
 /** A box that is ticked for what is chosen. */
 @Composable
 fun ChosenBox(on: Boolean) = Box(
-    Modifier.size(22.dp).boxed(if (on) look.blueFill else androidx.compose.ui.graphics.Color.Transparent, if (on) look.blueFill else look.faint, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)),
+    Modifier.size(22.dp).boxed(if (on) look.blueFill else androidx.compose.ui.graphics.Color.Transparent, if (on) look.blueFill else look.faint, orRound(6.dp)),
     Alignment.Center,
 ) { if (on) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 15.dp) }
 
 @Composable
 private fun SwipeBox(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, fill: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) = Column(
-    modifier.width(72.dp).fillMaxHeight().clip(SmallBox).background(fill).clickable(role = Role.Button, onClick = onClick),
+    modifier.width(72.dp).fillMaxHeight().clip(Chip).background(fill).clickable(role = Role.Button, onClick = onClick),
     Arrangement.Center, Alignment.CenterHorizontally,
 ) {
     Sign(icon, size = 18.dp)
@@ -420,7 +420,7 @@ private fun Devices(app: Hub) {
         Row {
             Heading("Devices", Modifier.weight(1f).alignByBaseline())
             Row(
-                Modifier.alignByBaseline().clip(SmallBox).clickable(role = Role.Button) { app.stage.open { LinkSheet(app, it) } }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
+                Modifier.alignByBaseline().clip(Pill).clickable(role = Role.Button) { app.stage.open { LinkSheet(app, it) } }.heightIn(min = 44.dp).padding(horizontal = 12.dp),
                 Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
             ) {
                 Sign(Icons.Plus, size = 17.dp)
@@ -444,7 +444,7 @@ private fun Devices(app: Hub) {
                 ) {
                     Box {
                         Sign(if (one.berth != null) Icons.Server else Icons.Computer, color = if (here) look.ink else look.soft, size = 22.dp)
-                        if (here) Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp).size(9.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).background(reachColor(reach)))
+                        if (here) Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp).size(9.dp).clip(orRound(3.dp)).background(reachColor(reach)))
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Words(one.name, style = Type.label, color = if (here) look.ink else look.soft, lines = 1)
@@ -678,7 +678,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
             Spacer(Modifier.weight(1f))
             val fresh = if (code) "New session" else "New chat"
             Row(
-                Modifier.height(42.dp).clip(SmallBox).background(look.ink).clickable(role = Role.Button) { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }.padding(start = 13.dp, end = 16.dp),
+                Modifier.height(42.dp).clip(Pill).background(look.ink).clickable(role = Role.Button) { open(Place(if (code) Tabs.CODE else Tabs.CHAT)) }.padding(start = 13.dp, end = 16.dp),
                 Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
             ) {
                 Sign(Icons.NewChat, color = look.inkOnInk, size = 19.dp)
@@ -717,7 +717,7 @@ fun TwoWay(first: String, second: String, right: Boolean, onChange: (Boolean) ->
     val feel = touch
     val half = maxWidth / 2
     val at by androidx.compose.animation.core.animateDpAsState(if (right) half else 0.dp, spring(0.85f, 600f), label = "side")
-    Box(Modifier.offset(x = at).width(half).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(look.pressed))
+    Box(Modifier.offset(x = at).width(half).fillMaxHeight().clip(orRound(11.dp)).background(look.pressed))
     Row(Modifier.fillMaxSize()) {
         listOf(first to false, second to true).forEach { (name, side) ->
             Box(Modifier.weight(1f).fillMaxHeight().clickable(interactionSource = null, indication = null, role = Role.Tab) { if (side != right) { feel.tick(); onChange(side) } }, Alignment.Center) {

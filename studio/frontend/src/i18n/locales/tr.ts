@@ -3674,6 +3674,7 @@ export const tr = {
         change: {
           palette: "Renk teması",
           colors: "Renkler ve kontrast",
+          corners: "Köşeler",
           typography: "Yazı tipleri ve metin boyutu",
           code: "Kod görünümü",
           chat: "Sohbet genişliği ve giriş alanı",
@@ -3845,6 +3846,13 @@ export const tr = {
         elementOutline: {
           label: "Öğe çerçevesi",
           description: "Düğme, alan, kart ve menü kenarlıklarının yoğunluğu.",
+        },
+        corners: {
+          label: "Köşeler",
+          description: "Düğmelerin, kartların ve kutuların ne kadar yuvarlak olduğu.",
+          boxy: "Köşeli",
+          mixed: "Karışık",
+          round: "Yuvarlak",
         },
         reduceMotion: {
           label: "Hareketi azalt",

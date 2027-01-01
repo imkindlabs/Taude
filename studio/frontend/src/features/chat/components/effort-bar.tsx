@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import type { SliderLevel } from "@/components/assistant-ui/composer-model-picker/picker-model";
+import { useAppearanceCustomStore } from "@/features/settings";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { type EffortStream, startEffortStream } from "./effort-stream";
@@ -73,9 +74,11 @@ export function EffortBar({
       stream.stop();
     };
   }, []);
+  const round = useAppearanceCustomStore((s) => s.customization.corners === "round");
   useEffect(() => {
-    if (width > 0) streamRef.current?.set({ edge: left - 1, on: top });
-  }, [left, top, width]);
+    // From under the middle of a round knob.
+    if (width > 0) streamRef.current?.set({ edge: round ? left + KNOB / 2 : left - 1, on: top });
+  }, [left, top, width, round]);
 
   const commit = (next: number) => {
     const level = levels[next];

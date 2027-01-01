@@ -3706,6 +3706,7 @@ export const uk = {
         change: {
           palette: "Колірна тема",
           colors: "Кольори та контраст",
+          corners: "Кути",
           typography: "Шрифти та розмір тексту",
           code: "Відображення коду",
           chat: "Ширина чату та поле введення",
@@ -3877,6 +3878,13 @@ export const uk = {
         elementOutline: {
           label: "Контур елементів",
           description: "Насиченість меж кнопок, полів, карток і меню.",
+        },
+        corners: {
+          label: "Кути",
+          description: "Наскільки заокруглені кнопки, картки й поля.",
+          boxy: "Прямі",
+          mixed: "Змішані",
+          round: "Заокруглені",
         },
         reduceMotion: {
           label: "Зменшити рух",

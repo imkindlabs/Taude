@@ -3268,6 +3268,7 @@ export const it = {
         change: {
           palette: "Tema colore",
           colors: "Colori e contrasto",
+          corners: "Angoli",
           typography: "Font e dimensione del testo",
           code: "Visualizzazione del codice",
           chat: "Larghezza della chat e campo di scrittura",
@@ -3435,6 +3436,13 @@ export const it = {
         elementOutline: {
           label: "Contorno degli elementi",
           description: "Intensità del bordo di pulsanti, campi, schede e menu.",
+        },
+        corners: {
+          label: "Angoli",
+          description: "Quanto sono arrotondati pulsanti, schede e riquadri.",
+          boxy: "Squadrati",
+          mixed: "Misti",
+          round: "Arrotondati",
         },
         reduceMotion: {
           label: "Riduci le animazioni",

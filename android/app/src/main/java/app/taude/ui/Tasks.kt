@@ -404,7 +404,7 @@ private fun WhenGroup(app: Hub, turned: Turned, rule: When, clock: (String) -> S
                 (1..7).forEach { day ->
                     val on = day in turned.days
                     Box(
-                        Modifier.weight(1f).heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised)
+                        Modifier.weight(1f).heightIn(min = 44.dp).clip(Soft).background(if (on) look.blueWash else look.raised)
                             .toggleable(on, enabled = may, role = Role.Checkbox) {
                                 // One day always stays.
                                 val next = if (it) turned.days + day else turned.days - day

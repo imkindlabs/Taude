@@ -252,7 +252,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
 }
 
 @Composable
-private fun Quiet(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 42.dp).clip(SmallBox).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp), Alignment.Center) {
+private fun Quiet(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 42.dp).clip(Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp), Alignment.Center) {
     Words(text, style = Type.button, color = look.soft)
 }
 

@@ -11,7 +11,7 @@ export function ApprovalMark({ className, testId }: { className: string; testId?
       viewBox="0 0 14 14"
       aria-hidden="true"
       data-testid={testId}
-      className={cn("shrink-0", className)}
+      className={cn("approval-mark shrink-0", className)}
     >
       <rect width="14" height="14" rx="3.5" className="fill-amber-700 dark:fill-amber-400" />
       <path

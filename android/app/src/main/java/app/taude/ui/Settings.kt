@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -93,7 +94,7 @@ fun SettingsPage(app: Hub, page: String) {
                         Line("Models and API keys", detail = modelsWords(app), icon = Icons.Box, onClick = { app.go(Place(Tabs.MODELS)) })
                     }
                     Group {
-                        Line(PAGES.getValue("look"), detail = "Theme, vibration and code font size", icon = Icons.Palette, onClick = { open("look") })
+                        Line(PAGES.getValue("look"), detail = "Theme, corners, vibration and code font size", icon = Icons.Palette, onClick = { open("look") })
                         Line(PAGES.getValue("tabs"), detail = if (computer != null) "Choose and reorder tabs" else "Start tab", icon = Icons.Tabs, onClick = { open("tabs") })
                         Line(settingsTitle(app, "you").orEmpty(), detail = "What the model should know about you", icon = Icons.Brain, onClick = { open("you") })
                         Line(PAGES.getValue("web"), detail = "Search service and defaults", icon = Icons.Globe, onClick = { open("web") })
@@ -140,7 +141,7 @@ fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: Strin
                     line.forEach { (value, name) ->
                         val on = value == now
                         Box(
-                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(SmallBox).background(if (on) look.blueWash else look.raised)
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(Soft).background(if (on) look.blueWash else look.raised)
                                 .selectable(on, role = Role.RadioButton) { if (!on) { feel.tick(); onPick(value) } }.padding(6.dp),
                             Alignment.Center,
                         ) {
@@ -153,10 +154,41 @@ fun <T> Several(title: String, all: List<Pair<T, String>>, now: T, detail: Strin
     }
 }
 
+/** The corner of a message, a button, the message box and its own button in the drawing. */
+private class Drawn(val value: String, val name: String, val message: Int, val button: Int, val box: Int, val send: Int)
+
+private val DRAWN = listOf(Drawn("boxy", "Boxy", 2, 2, 3, 2), Drawn("mixed", "Mixed", 5, 9, 3, 2), Drawn("round", "Round", 6, 9, 9, 9))
+
+@Composable
+private fun CornersRow(now: String, onPick: (String) -> Unit) = Column(Modifier.fillMaxWidth().background(look.card).padding(16.dp, 12.dp)) {
+    val feel = touch
+    Words("Corners", style = Type.row)
+    Words("How round buttons, cards and boxes are", style = Type.note, color = look.soft)
+    Row(Modifier.padding(top = 10.dp).fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
+        DRAWN.forEach { one ->
+            val on = Corners.of(one.value) === Corners.of(now)
+            Column(
+                Modifier.weight(1f).clip(SmallBox).selectable(on, role = Role.RadioButton) { if (!on) { feel.tick(); onPick(one.value) } }.padding(bottom = 6.dp),
+                Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
+            ) {
+                Column(Modifier.fillMaxWidth().boxed(look.page, if (on) look.blueFill else look.line, SmallBox).padding(10.dp), Arrangement.spacedBy(7.dp)) {
+                    Box(Modifier.align(Alignment.End).size(44.dp, 14.dp).clip(RoundedCornerShape(one.message.dp)).background(look.raised))
+                    Box(Modifier.size(32.dp, 12.dp).clip(RoundedCornerShape(one.button.dp)).background(look.faint))
+                    Box(Modifier.fillMaxWidth().height(18.dp).boxed(look.raised, look.line, RoundedCornerShape(one.box.dp)).padding(3.dp), Alignment.CenterEnd) {
+                        Box(Modifier.size(12.dp).clip(RoundedCornerShape(one.send.dp)).background(look.ink))
+                    }
+                }
+                Words(one.name, style = Type.button.copy(fontSize = Type.small.fontSize), color = if (on) look.blue else look.ink, lines = 1)
+            }
+        }
+    }
+}
+
 @Composable
 private fun LookPage(app: Hub, settings: Settings) {
     Group {
         Several("Theme", listOf("system" to "System", "dark" to "Dark", "light" to "Light"), settings.look) { value -> app.set { it.copy(look = value) } }
+        CornersRow(settings.corners) { value -> app.set { it.copy(corners = value) } }
         SwitchLine("Vibration", settings.haptics, { on -> app.set { it.copy(haptics = on) } }, "Haptic feedback for actions", Icons.Vibrate)
     }
     Group(title = "Code") {

@@ -3715,6 +3715,7 @@ export const pl = {
         change: {
           palette: "Motyw kolorystyczny",
           colors: "Kolory i kontrast",
+          corners: "Rogi",
           typography: "Czcionki i rozmiar tekstu",
           code: "Wyświetlanie kodu",
           chat: "Szerokość czatu i pole wpisywania",
@@ -3887,6 +3888,13 @@ export const pl = {
         elementOutline: {
           label: "Obramowanie elementów",
           description: "Intensywność obramowania przycisków, pól, kart i menu.",
+        },
+        corners: {
+          label: "Rogi",
+          description: "Jak zaokrąglone są przyciski, karty i pola.",
+          boxy: "Proste",
+          mixed: "Mieszane",
+          round: "Zaokrąglone",
         },
         reduceMotion: {
           label: "Ogranicz ruch",

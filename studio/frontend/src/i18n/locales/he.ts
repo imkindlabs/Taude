@@ -3540,6 +3540,7 @@ export const he = {
         change: {
           palette: "ערכת צבעים",
           colors: "צבעים וניגודיות",
+          corners: "פינות",
           typography: "גופנים וגודל טקסט",
           code: "תצוגת קוד",
           chat: "רוחב הצ'אט ושדה ההקלדה",
@@ -3704,6 +3705,13 @@ export const he = {
         elementOutline: {
           label: "מתאר רכיבים",
           description: "עוצמת הגבול של כפתורים, שדות, כרטיסים ותפריטים.",
+        },
+        corners: {
+          label: "פינות",
+          description: "עד כמה הכפתורים, הכרטיסים והתיבות מעוגלים.",
+          boxy: "ישרות",
+          mixed: "משולבות",
+          round: "מעוגלות",
         },
         reduceMotion: {
           label: "הפחתת תנועה",

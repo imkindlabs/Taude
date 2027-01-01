@@ -317,8 +317,9 @@ fun ChatPage(app: Hub, place: Place) {
             }
             items(shown ?: emptyList(), key = { it.key }, contentType = { it::class }) { bit ->
                 val glow by animateColorAsState(if (bit.key == lit) look.blueWash else look.blueWash.copy(alpha = 0f), tween(500), label = "found")
+                val corner = corners.found
                 Box(Modifier.fillMaxWidth().drawBehind {
-                    if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(12.dp.toPx()))
+                    if (glow.alpha > 0f) drawRoundRect(glow, Offset(-10.dp.toPx(), 0f), Size(size.width + 20.dp.toPx(), size.height), CornerRadius(corner.toPx()))
                 }) { BitView(app, place, bit, talk.head?.mode, talk.head?.pins.orEmpty(), widest) }
             }
             if (back != null && mine.isEmpty()) item("rewound", "rewound") { RewoundLine(app, thread, back) }
@@ -329,7 +330,7 @@ fun ChatPage(app: Hub, place: Place) {
             before, Modifier.align(Alignment.TopCenter).padding(top = 10.dp),
             enter = fadeIn(tween(120)) + slideInVertically(tween(160)) { -it / 2 }, exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { -it / 2 },
         ) {
-            Row(Modifier.height(42.dp).boxed(look.window, look.line, SmallBox).clickable(role = Role.Button) { toBefore() }.padding(start = 12.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(42.dp).boxed(look.window, look.line, Pill).clickable(role = Role.Button) { toBefore() }.padding(start = 12.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Sign(Icons.ArrowUp, size = 18.dp)
                 Words("Previous message", Modifier.padding(start = 9.dp), Type.label, lines = 1)
             }
@@ -339,7 +340,7 @@ fun ChatPage(app: Hub, place: Place) {
             enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.8f), exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
         ) {
             Box {
-                Box(Modifier.size(42.dp).boxed(look.window, look.line, SmallBox).clickable(role = Role.Button) {
+                Box(Modifier.size(42.dp).boxed(look.window, look.line, Pill).clickable(role = Role.Button) {
                     feel.tick()
                     frame.reading = false
                     scope.launch {
@@ -347,7 +348,7 @@ fun ChatPage(app: Hub, place: Place) {
                         follow = true
                     }
                 }.semantics { contentDescription = "Scroll to the bottom" }, Alignment.Center) { Sign(Icons.ArrowDown) }
-                if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(RoundedCornerShape(2.dp)).background(look.blue))
+                if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(orRound(2.dp)).background(look.blue))
             }
         }
     }
@@ -407,7 +408,7 @@ private fun Bubble(app: Hub, text: String, quotes: List<Quoted>, wide: androidx.
     Column(Modifier.widthIn(max = (wide - 40.dp) * 0.82f), Arrangement.spacedBy(6.dp), Alignment.End) {
         pictures()
         if (text.isNotBlank() || quotes.isNotEmpty()) Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(look.bubble).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
+            Modifier.clip(corners.bubble).background(look.bubble).combinedClickable(onLongClick = { feel.hold(); onHold() }, onClick = { if (long) all = !all })
                 .animateContentSize(spring(0.95f, 600f)).padding(horizontal = 16.dp, vertical = 11.dp),
         ) {
             quotes.forEach { quote ->
@@ -483,7 +484,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
         Bubble(app, out.draft.text.trim(), out.draft.quotes, wide, {
             if (out.draft.pictures.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 out.draft.pictures.take(4).forEach { picture ->
-                    loaded(picture.file)?.let { androidx.compose.foundation.Image(it, null, Modifier.size(96.dp).clip(Box14), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                    loaded(picture.file)?.let { androidx.compose.foundation.Image(it, null, Modifier.size(96.dp).clip(PictureCorner), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
             }
         }) {}
@@ -508,7 +509,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
 
 @Composable
 fun Tap(text: String, color: androidx.compose.ui.graphics.Color = look.blue, onClick: () -> Unit) =
-    Box(Modifier.clip(SmallBox).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp)) { Words(text, style = Type.button.copy(fontSize = Type.small.fontSize), color = color, lines = 1) }
+    Box(Modifier.clip(Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp + corners.ends, vertical = 10.dp)) { Words(text, style = Type.button.copy(fontSize = Type.small.fontSize), color = color, lines = 1) }
 
 @Composable
 fun Small(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, color: androidx.compose.ui.graphics.Color = look.soft, onClick: () -> Unit) =
@@ -781,6 +782,7 @@ private fun PlanCard(bit: Bit.Plan) {
 @Composable
 private fun StepSign(state: String, running: Boolean, ground: Color, modifier: Modifier = Modifier) {
     val (soft, blue) = look.soft to look.blue
+    val most = corners.orFull(4.5.dp)
     val goes = state == "in_progress" && running && !still
     val step by produceState(0, goes) {
         while (goes) {
@@ -792,7 +794,7 @@ private fun StepSign(state: String, running: Boolean, ground: Color, modifier: M
     Canvas(modifier.size(18.dp).semantics { contentDescription = when (state) { "completed" -> "Done"; "in_progress" -> "In progress"; else -> "Not started" } }) {
         val line = 1.6.dp.toPx()
         val edge = size.width - 2 * line
-        val corner = CornerRadius(minOf(StepCorner.toPx(), edge / 2))
+        val corner = CornerRadius(minOf(most.toPx(), edge / 2))
         val around = 4 * (edge - 2 * corner.x) + 2 * Math.PI.toFloat() * corner.x
         fun box(color: Color, dash: PathEffect? = null) = drawRoundRect(color, Offset(line, line), Size(edge, edge), corner, Stroke(line, cap = StrokeCap.Round, pathEffect = dash))
         when (state) {
@@ -984,6 +986,6 @@ fun SmallPictures(app: Hub, pictures: List<Picture>, edge: androidx.compose.ui.u
     Modifier.padding(vertical = 6.dp).toTheEdges(edge).keepsDrag(), contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     itemsIndexed(pictures) { i, picture ->
-        RemotePicture(app, picture.small, picture.title, Modifier.size(96.dp).boxed(look.card, look.line, Box14).clickable(role = Role.Button) { app.stage.open { PictureSheet(app, it, pictures, i) } }, longest = 480, crop = true)
+        RemotePicture(app, picture.small, picture.title, Modifier.size(96.dp).boxed(look.card, look.line, PictureCorner).clickable(role = Role.Button) { app.stage.open { PictureSheet(app, it, pictures, i) } }, longest = 480, crop = true)
     }
 }

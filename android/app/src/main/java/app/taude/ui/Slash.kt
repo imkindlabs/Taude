@@ -160,7 +160,7 @@ fun SlashList(app: Hub, text: TextFieldState, on: Boolean, commands: List<Comman
         val list = rememberLazyListState()
         LaunchedEffect(asking?.word) { list.scrollToItem(0) }
         LazyColumn(
-            Modifier.fillMaxWidth().heightIn(max = room).boxed(look.raised, look.pressed, SlashBox).semantics { paneTitle = "Commands" },
+            Modifier.fillMaxWidth().heightIn(max = room).boxed(look.raised, look.pressed, WindowBox).semantics { paneTitle = "Commands" },
             list, PaddingValues(vertical = 6.dp),
         ) {
             items(shown.first, { "/" + it.name }) { one -> SlashRow("/${one.name}", one.about) { onRun(one) } }
@@ -177,7 +177,6 @@ fun SlashList(app: Hub, text: TextFieldState, on: Boolean, commands: List<Comman
     }
 }
 
-private val SlashBox = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
 
 @Composable
 private fun SlashRow(name: String, about: String, onClick: () -> Unit) = Column(

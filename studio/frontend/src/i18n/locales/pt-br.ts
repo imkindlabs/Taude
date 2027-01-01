@@ -3514,6 +3514,7 @@ export const ptBR = {
         change: {
           palette: "Tema de cores",
           colors: "Cores e contraste",
+          corners: "Cantos",
           typography: "Fontes e tamanho do texto",
           code: "Exibição de código",
           chat: "Largura do chat e campo de escrita",
@@ -3676,6 +3677,13 @@ export const ptBR = {
         elementOutline: {
           label: "Contorno dos elementos",
           description: "Intensidade da borda de botões, campos, cartões e menus.",
+        },
+        corners: {
+          label: "Cantos",
+          description: "O quanto botões, cartões e caixas são arredondados.",
+          boxy: "Retos",
+          mixed: "Mistos",
+          round: "Arredondados",
         },
         reduceMotion: {
           label: "Reduzir movimento",

@@ -253,7 +253,7 @@ private fun SitePage(app: Hub, layer: Layer, remote: Remote, chat: Place?, first
             .windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(besides(WindowInsetsSides.Horizontal)),
     ) {
         SiteHeader(app, layer, site, web, page, known.orEmpty(), onOpen = { page = it }, onAgain = ::again)
-        Box(Modifier.weight(1f).fillMaxWidth().clip((if (site.wide) 8.dp else 28.dp).let { RoundedCornerShape(topStart = it, topEnd = it) }).background(look.page)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clip(topped(if (site.wide) corners.site else corners.page)).background(look.page)) {
             // Out of the way until there is something to see: a white flash hurts in the dark.
             val there = site.seen && !site.gone
             AndroidView({ web }, Modifier.fillMaxSize().graphicsLayer { alpha = if (there) 1f else 0f }) {
@@ -279,7 +279,7 @@ private fun SiteHeader(app: Hub, layer: Layer, site: Site, web: WebView, page: L
     val context = LocalContext.current
     val at = rememberAnchor()
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icons.Cross, "Close", { layer.close() }, fill = look.knob, size = KEY, iconSize = 23.dp, shape = Box14)
+        IconButton(Icons.Cross, "Close", { layer.close() }, fill = look.knob, size = KEY, iconSize = 23.dp, shape = orRound(16.dp))
         TwoLines(
             site.title.ifBlank { known.firstOrNull { it.port == page.port }?.title.orEmpty() }.ifBlank { "Website" },
             "localhost:${page.port}${site.path}", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
@@ -377,14 +377,14 @@ private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: ()
             IconButton(Icons.Cross, "Dismiss", { answered = false }, color = look.soft, iconSize = 17.dp)
         }
         if (site.wrong.isNotEmpty() && run == null) Row(
-            Modifier.padding(top = 10.dp).clip(SmallBox).background(look.warnWash).clickable(role = Role.Button) { app.stage.open { WrongSheet(app, it, chat, site) } }.padding(horizontal = 12.dp, vertical = 9.dp),
+            Modifier.padding(top = 10.dp).clip(Pill).background(look.warnWash).clickable(role = Role.Button) { app.stage.open { WrongSheet(app, it, chat, site) } }.padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Sign(Icons.Alert, color = look.warn, size = 17.dp)
             Words(if (site.wrong.size == 1) "1 error on this page" else "${site.wrong.size} errors on this page", Modifier.padding(start = 8.dp), Type.small, look.warn)
         }
         if (draft.pictures.isNotEmpty()) CallAttachments(app, key, draft)
-        Row(Modifier.padding(top = 10.dp).fillMaxWidth().boxed(look.card, look.line, RoundedCornerShape(20.dp)).padding(8.dp), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth().boxed(look.card, look.line, MessageBox).padding(8.dp), verticalAlignment = Alignment.Bottom) {
             IconButton(Icons.Pen, "Draw on the page", {
                 feel.tick()
                 app.act {
@@ -396,7 +396,7 @@ private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: ()
             Field(words, "Describe the changes", Modifier.weight(1f), Type.body, single = false, maxLines = 4, fill = Color.Transparent)
             val ready = words.text.isNotBlank() || draft.pictures.isNotEmpty()
             if (run != null && !ready) Box(
-                Modifier.size(40.dp).clip(SmallBox).background(look.raised).clickable(role = Role.Button) { feel.catch(); app.act { app.sourceOf(chat.id)?.stop(chat.id, run) } }.semantics { contentDescription = "Stop" }, Alignment.Center,
+                Modifier.size(40.dp).clip(Pill).background(look.raised).clickable(role = Role.Button) { feel.catch(); app.act { app.sourceOf(chat.id)?.stop(chat.id, run) } }.semantics { contentDescription = "Stop" }, Alignment.Center,
             ) { Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(look.ink)) }
             else IconButton(Icons.ArrowUp, "Send", { send() }, color = if (ready) Color.White else look.faint, fill = if (ready) look.send else look.raised, enabled = ready, iconSize = 22.dp)
         }

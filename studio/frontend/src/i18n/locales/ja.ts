@@ -3462,6 +3462,7 @@ export const ja = {
         change: {
           palette: "カラーテーマ",
           colors: "色とコントラスト",
+          corners: "角の形",
           typography: "フォントと文字サイズ",
           code: "コードの表示",
           chat: "チャットの幅と入力欄",
@@ -3625,6 +3626,13 @@ export const ja = {
         elementOutline: {
           label: "要素の枠線",
           description: "ボタン、入力欄、カード、メニューの枠線の濃さ。",
+        },
+        corners: {
+          label: "角の形",
+          description: "ボタン、カード、ボックスの角の丸さ。",
+          boxy: "角型",
+          mixed: "ミックス",
+          round: "丸型",
         },
         reduceMotion: {
           label: "モーションを減らす",

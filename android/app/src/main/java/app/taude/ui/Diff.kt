@@ -302,7 +302,7 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
     }) {
         val changes = now
         if (changes?.base != null) Row(
-            Modifier.align(Alignment.CenterHorizontally).anchor(whichAt).clip(SmallBox).clickable(role = Role.Button) {
+            Modifier.align(Alignment.CenterHorizontally).anchor(whichAt).clip(Pill).clickable(role = Role.Button) {
                 app.stage.open { small ->
                     Window(small, whichAt.bounds, 270.dp, "Show changes") {
                         WindowRow("All changes on this branch", { all = true; small.close() }, Icons.Branch, detail = "Since ${changes.base}", chosen = all)

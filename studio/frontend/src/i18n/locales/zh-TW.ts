@@ -3551,6 +3551,7 @@ export const zhTW = {
         change: {
           palette: "配色主題",
           colors: "顏色與對比度",
+          corners: "邊角",
           typography: "字型與文字大小",
           code: "程式碼顯示",
           chat: "聊天寬度與輸入框",
@@ -3719,6 +3720,13 @@ export const zhTW = {
         elementOutline: {
           label: "元素外框",
           description: "按鈕、輸入欄位、卡片和選單的邊框強度。",
+        },
+        corners: {
+          label: "邊角",
+          description: "按鈕、卡片和方框的圓角大小。",
+          boxy: "方正",
+          mixed: "混合",
+          round: "圓潤",
         },
         reduceMotion: {
           label: "減少動態效果",

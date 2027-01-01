@@ -3506,6 +3506,7 @@ export const ru = {
         change: {
           palette: "Цветовая тема",
           colors: "Цвета и контраст",
+          corners: "Углы",
           typography: "Шрифты и размер текста",
           code: "Отображение кода",
           chat: "Ширина чата и поле ввода",
@@ -3671,6 +3672,13 @@ export const ru = {
         elementOutline: {
           label: "Контур элементов",
           description: "Насыщенность границ кнопок, полей, карточек и меню.",
+        },
+        corners: {
+          label: "Углы",
+          description: "Насколько скруглены кнопки, карточки и поля.",
+          boxy: "Прямые",
+          mixed: "Смешанные",
+          round: "Скруглённые",
         },
         reduceMotion: {
           label: "Уменьшить анимацию",

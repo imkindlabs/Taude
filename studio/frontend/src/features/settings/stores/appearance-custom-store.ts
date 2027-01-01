@@ -39,6 +39,7 @@ const guardedLocalStorage: StateStorage = {
 export type ReduceMotionSetting = "system" | "on" | "off";
 export type ChatWidthSetting = "standard" | "wide" | "full";
 export type SentAttachmentsSetting = "auto" | "list" | "chips";
+export type CornersSetting = "boxy" | "mixed" | "round";
 
 export type CustomModeColors = {
   accent: string | null;
@@ -244,6 +245,7 @@ export type AppearanceCustomization = {
   composerOutline: number | null;
   /** 0–100; null = each theme's own borders. */
   elementOutline: number | null;
+  corners: CornersSetting;
   pointerCursors: boolean;
   reduceMotion: ReduceMotionSetting;
   /** true = the app default (antialiased). */
@@ -278,6 +280,7 @@ export const DEFAULT_CUSTOMIZATION: AppearanceCustomization = {
   contrast: 50,
   composerOutline: null,
   elementOutline: null,
+  corners: "boxy",
   pointerCursors: false,
   reduceMotion: "system",
   fontSmoothing: true,
@@ -470,6 +473,10 @@ export function sanitizeCustomization(value: unknown): AppearanceCustomization {
     contrast,
     composerOutline: sanitizePercent(source.composerOutline),
     elementOutline: sanitizePercent(source.elementOutline),
+    corners:
+      source.corners === "mixed" || source.corners === "round"
+        ? source.corners
+        : "boxy",
     pointerCursors: source.pointerCursors === true,
     reduceMotion:
       source.reduceMotion === "off" || source.reduceMotion === "on"
@@ -862,6 +869,13 @@ const ACCENT_FG_VARS = [
 
 let appliedTypography: string | null = null;
 
+/** For corners.css. Boxy is index.css alone, so it sets nothing. */
+export function applyCorners(corners: CornersSetting): void {
+  const el = document.documentElement;
+  if (corners === "boxy") el.removeAttribute("data-corners");
+  else el.setAttribute("data-corners", corners);
+}
+
 /**
  * Applies the customization to html as inline CSS vars, attributes and classes; inline vars beat
  * every palette block and classes gate index.css rules, so default leaves the document
@@ -1074,6 +1088,7 @@ export function applyCustomizationToDocument(
   } else {
     el.setAttribute("data-composer-outline", c.composerOutline > 0 ? "on" : "off");
   }
+  applyCorners(c.corners);
   el.classList.toggle("pointer-cursors", c.pointerCursors);
   el.classList.toggle("force-reduced-motion", c.reduceMotion === "on");
   // "off" overrides OS reduced motion; index.css media rules skip html.force-motion.

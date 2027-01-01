@@ -343,7 +343,7 @@ fun ModelsPage(app: Hub) {
 private fun Pick(name: String, on: Boolean, tick: Boolean = false, onClick: () -> Unit) {
     val feel = touch
     Row(
-        Modifier.clip(SmallBox).background(if (on) look.blueWash else look.card).clickable(role = if (tick) Role.Checkbox else Role.RadioButton) { feel.tick(); onClick() }.then(said(on)).heightIn(min = 40.dp).padding(horizontal = 12.dp),
+        Modifier.clip(Pill).background(if (on) look.blueWash else look.card).clickable(role = if (tick) Role.Checkbox else Role.RadioButton) { feel.tick(); onClick() }.then(said(on)).heightIn(min = 40.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (tick && on) Sign(Icons.Tick, Modifier.padding(end = 6.dp), look.blue, 15.dp)
@@ -577,12 +577,12 @@ private fun OnlineSheet(app: Hub, layer: Layer, one: Online) {
 
 /** The mark of the one that is chosen. */
 @Composable
-private fun Dot(on: Boolean) = Box(Modifier.size(20.dp).boxed(if (on) look.blueFill else look.raised, if (on) look.blueFill else look.line, RoundedCornerShape(6.dp)), Alignment.Center) {
+private fun Dot(on: Boolean) = Box(Modifier.size(20.dp).boxed(if (on) look.blueFill else look.raised, if (on) look.blueFill else look.line, orRound(6.dp)), Alignment.Center) {
     if (on) Sign(Icons.Tick, color = androidx.compose.ui.graphics.Color.White, size = 14.dp)
 }
 
 @Composable
-private fun Fact(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) = Row(Modifier.clip(RoundedCornerShape(8.dp)).background(look.card).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Fact(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) = Row(Modifier.clip(orRound(8.dp)).background(look.card).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
     if (icon != null) Sign(icon, Modifier.padding(end = 5.dp), look.soft, 14.dp)
     Words(text, style = Type.note, color = look.soft, lines = 1)
 }
@@ -727,7 +727,7 @@ private fun KeySheet(app: Hub, layer: Layer, house: House, onBack: (() -> Unit)?
 @Composable
 fun KeyLogo(access: Access) {
     if (access.house != House.OWN) return Logo(connectionMaker(access.kind), access.name, size = 30.dp)
-    Box(Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
+    Box(Modifier.size(30.dp).clip(corners.logo).background(look.pressed), Alignment.Center) { Sign(Icons.Computer, color = look.soft, size = 18.dp) }
 }
 
 @Composable

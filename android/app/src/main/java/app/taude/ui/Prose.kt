@@ -127,7 +127,7 @@ private fun ItemView(item: Item, growing: Boolean, style: TextStyle, color: Colo
             Alignment.Center,
         ) { if (item.done) Sign(Icons.Tick, color = Color.White, size = 12.dp) }
         item.number != null -> Words("${item.number}.", Modifier.widthIn(min = 20.dp), style, look.soft)
-        else -> Box(Modifier.padding(top = 9.dp, start = 5.dp).size(5.dp).clip(RoundedCornerShape(1.dp)).background(look.soft))
+        else -> Box(Modifier.padding(top = 9.dp, start = 5.dp).size(5.dp).clip(orRound(1.dp)).background(look.soft))
     }
     Spacer(Modifier.width(if (item.number != null) 6.dp else 11.dp))
     Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {

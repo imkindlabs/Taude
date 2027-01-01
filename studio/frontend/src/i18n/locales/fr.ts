@@ -3530,6 +3530,7 @@ export const fr = {
         change: {
           palette: "Thème de couleurs",
           colors: "Couleurs et contraste",
+          corners: "Coins",
           typography: "Polices et taille du texte",
           code: "Affichage du code",
           chat: "Largeur du chat et zone de saisie",
@@ -3695,6 +3696,13 @@ export const fr = {
         elementOutline: {
           label: "Contour des éléments",
           description: "Intensité des bordures des boutons, champs, cartes et menus.",
+        },
+        corners: {
+          label: "Coins",
+          description: "Niveau d’arrondi des boutons, des cartes et des champs.",
+          boxy: "Carrés",
+          mixed: "Mixtes",
+          round: "Arrondis",
         },
         reduceMotion: {
           label: "Réduire les animations",

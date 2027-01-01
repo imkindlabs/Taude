@@ -386,4 +386,4 @@ fun CallBox(app: Hub, call: Call, key: String, draft: Draft, choice: Choice, onA
     }
 }
 
-private val BigBox = RoundedCornerShape(20.dp)
+private val BigBox: androidx.compose.ui.graphics.Shape @Composable get() = orRound(20.dp)

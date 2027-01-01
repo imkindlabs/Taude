@@ -3680,6 +3680,7 @@ export const id = {
         change: {
           palette: "Tema warna",
           colors: "Warna dan kontras",
+          corners: "Sudut",
           typography: "Font dan ukuran teks",
           code: "Tampilan kode",
           chat: "Lebar chat dan kotak tulis",
@@ -3852,6 +3853,13 @@ export const id = {
         elementOutline: {
           label: "Garis tepi elemen",
           description: "Kekuatan garis tepi tombol, kolom, kartu, dan menu.",
+        },
+        corners: {
+          label: "Sudut",
+          description: "Seberapa bulat tombol, kartu, dan kotak.",
+          boxy: "Persegi",
+          mixed: "Campuran",
+          round: "Bulat",
         },
         reduceMotion: {
           label: "Kurangi gerakan",

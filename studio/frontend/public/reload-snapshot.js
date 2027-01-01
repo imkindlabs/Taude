@@ -33,6 +33,7 @@
     "data-chat-font",
     "data-code-font-size",
     "data-contrast-adjust",
+    "data-corners",
     "data-palette",
     "data-ui-font",
     "data-ui-font-size",

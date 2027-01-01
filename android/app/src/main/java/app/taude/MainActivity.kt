@@ -43,7 +43,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by hub.settings.collectAsStateWithLifecycle()
-            Look(settings.look, settings.haptics) {
+            Look(settings.look, settings.corners, settings.haptics) {
                 val dark = look.dark
                 LaunchedEffect(dark) {
                     val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

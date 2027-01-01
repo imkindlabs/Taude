@@ -142,7 +142,7 @@ object Type {
 }
 
 @Composable
-fun Look(choice: String, haptics: Boolean, content: @Composable () -> Unit) {
+fun Look(choice: String, corners: String, haptics: Boolean, content: @Composable () -> Unit) {
     val dark = when (choice) {
         "dark" -> true
         "light" -> false
@@ -155,6 +155,7 @@ fun Look(choice: String, haptics: Boolean, content: @Composable () -> Unit) {
     val touch = remember(view, haptics) { Touch(view, haptics) }
     CompositionLocalProvider(
         LocalColors provides colors,
+        LocalCorners provides Corners.of(corners),
         LocalStill provides noMotion,
         LocalTouch provides touch,
         LocalTextSelectionColors provides TextSelectionColors(colors.blue, colors.blueFill.copy(alpha = 0.35f)),

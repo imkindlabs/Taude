@@ -3501,6 +3501,7 @@ export const hi = {
         change: {
           palette: "रंग थीम",
           colors: "रंग और कंट्रास्ट",
+          corners: "कोने",
           typography: "फ़ॉन्ट और टेक्स्ट का आकार",
           code: "कोड प्रदर्शन",
           chat: "चैट की चौड़ाई और कंपोज़र",
@@ -3666,6 +3667,13 @@ export const hi = {
         elementOutline: {
           label: "तत्वों की आउटलाइन",
           description: "बटन, फ़ील्ड, कार्ड और मेनू की बॉर्डर की तीव्रता।",
+        },
+        corners: {
+          label: "कोने",
+          description: "बटन, कार्ड और बॉक्स कितने गोल हैं।",
+          boxy: "चौकोर",
+          mixed: "मिश्रित",
+          round: "गोल",
         },
         reduceMotion: {
           label: "एनिमेशन कम करें",

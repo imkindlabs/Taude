@@ -572,7 +572,7 @@ private fun Scanner(onCode: (LinkCode) -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { may = it; refused = !it }
     LaunchedEffect(Unit) { if (!may) ask.launch(Manifest.permission.CAMERA) }
     var wrong by remember { mutableStateOf(false) }
-    Box(Modifier.padding(top = 12.dp).fillMaxWidth().aspectRatio(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(look.code), Alignment.Center) {
+    Box(Modifier.padding(top = 12.dp).fillMaxWidth().aspectRatio(1f).clip(corners.code).background(look.code), Alignment.Center) {
         if (may) {
             val view = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
             DisposableEffect(owner) {

@@ -365,6 +365,7 @@ fun TaudeScreen(app: Hub) {
                     .semantics { contentDescription = "Close the menu"; role = Role.Button; onClick { shut(); true } },
             )
             // Comes in over the page, which stays where it is.
+            val side = RoundedCornerShape(topEnd = corners.menu, bottomEnd = corners.menu)
             if (made || inSight) Box(
                 Modifier.width(menuWidth).fillMaxHeight().layout { item, room ->
                     val sheet = item.measure(room)
@@ -372,7 +373,7 @@ fun TaudeScreen(app: Hub) {
                         // Out of sight it is not there for a screen reader either.
                         if (frame.menu.at.value > 0f) sheet.placeWithLayer(0, 0) { translationX = (frame.menu.at.value - 1f) * sheet.width }
                     }
-                }.clip(MENU).background(look.line).padding(end = 1.dp).clip(MENU).background(look.page).pointerInput(Unit) { detectTapGestures {} },
+                }.clip(side).background(look.line).padding(end = 1.dp).clip(side).background(look.page).pointerInput(Unit) { detectTapGestures {} },
             ) { SideMenu(home, places, onClose = shut) }
         }
         BackHandler(frame.menu.open) { shut() }
@@ -380,7 +381,6 @@ fun TaudeScreen(app: Hub) {
     }
 }
 
-private val MENU = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
 
 // --- Pages -------------------------------------------------------------------------------------------
 
@@ -465,7 +465,7 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
             Box { if (source != null) PullScene(pull, source.computer.collectAsStateWithLifecycle().value.name) }
             // A page with too little on it to scroll can still be pulled.
             val moves = if (name != null) Modifier.nestedScroll(shrinking(title, tall, pull, source)).scrollable(rememberScrollableState { 0f }, Orientation.Vertical) else Modifier
-            Box(moves.clip(PAGE).background(look.page).windowInsetsPadding(besides(WindowInsetsSides.Right)), propagateMinConstraints = true) { PageBody(app, place, home) }
+            Box(moves.clip(topped(corners.page)).background(look.page).windowInsetsPadding(besides(WindowInsetsSides.Right)), propagateMinConstraints = true) { PageBody(app, place, home) }
             last?.let { LargeName(it, title, there, chosen, header, tall, inHeader = nameGoesUp(app, place)) }
         },
         Modifier.fillMaxSize().background(look.ground),
@@ -484,7 +484,6 @@ private fun AnimatedVisibilityScope.PageFrame(app: Hub, place: Place, home: Home
     }
 }
 
-private val PAGE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
 @Composable
 private fun PageBody(app: Hub, place: Place, home: Home) {
@@ -961,7 +960,7 @@ private fun RailButton(sign: String, name: String, color: Color, fill: Color, on
     val held by touched.collectIsPressedAsState()
     var played by remember { mutableIntStateOf(0) }
     Box(
-        Modifier.size(56.dp, KEY).clip(Box14).background(fill).clickable(touched, null, role = Role.Button) { played++; onClick() }
+        Modifier.size(56.dp, KEY).clip(orRound(16.dp)).background(fill).clickable(touched, null, role = Role.Button) { played++; onClick() }
             .semantics { contentDescription = name },
         Alignment.Center,
     ) { MovingSign(sign, held, played, { 0f }, fill, line = color, high = false) }
@@ -1029,7 +1028,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
     }
     Box(
         Modifier.offset { along(box.value * slot + (slot - long.toPx()) / 2) }
-            .graphicsLayer { alpha = lit.value }.size(if (down) across else long, if (down) long else across).clip(Box14).background(look.raised),
+            .graphicsLayer { alpha = lit.value }.size(if (down) across else long, if (down) long else across).clip(orRound(16.dp)).background(look.raised),
     )
     Box(
         Modifier.fillMaxSize().pointerInput(tabs, slot) {
@@ -1091,7 +1090,7 @@ private fun TabBar(app: Hub, tabs: List<String>, place: Place, modifier: Modifie
                         translationX = if (down) lift.value * (across + 6.dp).toPx() else gone
                         translationY = if (down) gone else -lift.value * 50.dp.toPx()
                         alpha = lift.value.coerceIn(0f, 1f)
-                    }.then(if (down) Modifier.boxed(look.window, look.line, SmallBox).padding(horizontal = 12.dp, vertical = 8.dp) else Modifier), Type.tab, lines = 1,
+                    }.then(if (down) Modifier.boxed(look.window, look.line, Pill).padding(horizontal = 12.dp + corners.ends / 2, vertical = 8.dp) else Modifier), Type.tab, lines = 1,
                 )
             }
         }

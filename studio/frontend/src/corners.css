@@ -1,0 +1,139 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 */
+
+/* How round the app is: Settings, Appearance, Corners puts the choice on <html> as data-corners.
+   Boxy puts nothing there. Every rule here lies under that attribute, so Boxy is index.css alone.
+
+   - Mixed: most of the app stays a box, like the message box, Chat and Code, the model menu, the effort
+     slider, lists, menus, fields, tabs, files and code. Round is a button with words that makes something
+     happen, a small tag and a to-do's sign; soft is a message of yours, a card and a window.
+   - Round: what is pressed is a pill or a circle; what holds something has wide, soft corners.
+
+   It comes after index.css and lies in no layer, so it has the last word. The :where() keeps a rule as
+   strong as it reads, so the attribute changes nothing about which one wins. */
+
+[data-corners] {
+	--pill: 9999px;
+}
+[data-corners="mixed"] {
+	--radius-2xl: 16px;
+	--radius-3xl: 18px;
+	--radius-4xl: 20px;
+}
+[data-corners="round"] {
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 14px;
+	--radius-xl: 18px;
+	--radius-2xl: 20px;
+	--radius-3xl: 26px;
+	--radius-4xl: 30px;
+	--radius: 12px;
+	/* A full pill on one line, and no bulging sides when something grows to two or three. */
+	--line-pill: calc(20px * var(--ui-space-scale, 1));
+}
+
+/* ---- Mixed and Round ---- */
+
+:where([data-corners]) {
+	/* The buttons with words that decide something. */
+	button:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"], [data-variant="dark"], [data-variant="primary"]):is([data-size="default"], [data-size="lg"], [data-size="hero"]),
+	:is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="tool-confirmation-actions"]) button[data-variant] {
+		border-radius: var(--pill);
+	}
+	[data-settings-main-scroll] button:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"], [data-variant="dark"]):is([data-size="default"], [data-size="sm"]) {
+		border-radius: var(--pill);
+		padding-inline: calc(14px * var(--ui-space-scale, 1));
+	}
+	/* Two that are joined: round at the outer ends only. */
+	button[data-variant][data-size][class*="rounded-r-none"]:not([class*="rounded-none"]) { border-radius: var(--pill) 0 0 var(--pill); }
+	button[data-variant][data-size][class*="rounded-l-none"]:not([class*="rounded-none"]) { border-radius: 0 var(--pill) var(--pill) 0; }
+	/* The notices' own styles are more exact than any class here. */
+	[data-sonner-toast] [data-button] { border-radius: var(--pill) !important; }
+
+	[data-slot="badge"] { border-radius: var(--pill); }
+	.step-sign > rect { rx: 6.5px; ry: 6.5px; }
+
+	.chat-artifact-pop-surface.chat-browser-floating { border-radius: var(--radius-3xl); }
+}
+
+/* ---- Mixed ---- */
+
+:where([data-corners="mixed"]) .aui-user-message-content.rounded-xl { border-radius: calc(16px * var(--ui-space-scale, 1)); }
+
+/* ---- Round ---- */
+
+:where([data-corners="round"]) {
+	/* What is pressed. */
+	:is(button, a, input, label, [role="tab"], [role="tablist"], [role="radio"], [role="radiogroup"], [role="group"], [role="combobox"]):is(.rounded, .rounded-sm, .rounded-md, .rounded-\[7px\], .hub-tab-toggle),
+	[data-slot="button"]:not([class*="rounded-none"], [class*="rounded-l-none"], [class*="rounded-r-none"], [class*="rounded-s-none"], [class*="rounded-e-none"]),
+	:is([data-slot="select-trigger"], [data-slot="toggle"], [data-slot="tabs-trigger"]),
+	:is(.btn-fill, .field-trigger, .hub-menu-trigger, .hub-action-btn, .panel-field, .nav-icon-btn, .hub-tab-toggle, .hub-tab-toggle-pill, .hub-tab-toggle > span):not([class*="rounded-none"], [class*="rounded-l-none"], [class*="rounded-r-none"]),
+	:is(.sidebar-nav-btn, .still-running-chip, .aui-button-icon, .unsloth-composer-plus, .unsloth-thinking-pill),
+	.message-row-buttons > button.aui-button-icon {
+		border-radius: var(--line-pill);
+	}
+	/* The small buttons in the message box, in the browser's bar and in the search of a chat. */
+	.rounded-\[7px\], button.rounded-\[5px\] { border-radius: var(--line-pill); }
+	.rounded-\[10px\] { border-radius: var(--radius-lg); }
+	.rounded-\[8px\], .rounded-\[9px\] { border-radius: var(--radius-md); }
+
+	/* Chat or Code: one pill, and a smaller one that slides in it. */
+	[data-workspace-switch], [data-workspace-switch] > :is(span, button) { border-radius: var(--line-pill); }
+
+	/* The list of pages in Settings, like the list at the left of the window. */
+	[data-settings-dialog] nav button, [data-settings-dialog] nav button > .absolute { border-radius: var(--line-pill); }
+
+	/* What is written in. */
+	input[data-slot="input"],
+	[data-settings-main-scroll] input[data-slot="input"],
+	[data-slot="sidebar-input"],
+	[data-slot="number-input"] input { border-radius: var(--line-pill); }
+	/* A word that begins a pill needs more room than in a box. Where a sign stands first, the room is there. */
+	input[data-slot="input"]:not([class*="pl-"], [class*="ps-"], [class*="px-"], [type="color"], [type="file"]) { padding-inline-start: calc(14px * var(--ui-space-scale, 1)); }
+	/* The frame around a field, when the frame lights up for it. */
+	div.rounded-md[class*="focus-within:"],
+	[data-slot="input-group"] { border-radius: var(--line-pill); }
+	[data-slot="textarea"] { border-radius: var(--radius-xl); }
+	.unsloth-composer-surface { border-radius: calc(22px * var(--ui-space-scale, 1)); }
+
+	/* Menus: a row's corner and the gutter around it make the corner of the menu. */
+	.unsloth-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]),
+	.unsloth-plus-menu.composer-plus-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"]),
+	.app-user-menu.sidebar-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]),
+	:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="context-menu-item"], [data-slot="context-menu-sub-trigger"], [data-slot="select-item"], [data-slot="command-item"], [data-slot="combobox-item"]) {
+		border-radius: 13px;
+	}
+
+	/* A setting whose whole row is the slider: the filled part ends round too, and so does the line that lights up at its end. */
+	.box-slider { border-radius: var(--line-pill); }
+	.box-slider-fill { border-start-end-radius: var(--line-pill); border-end-end-radius: var(--line-pill); }
+	.box-slider-fill::after {
+		width: 100%;
+		border-inline-end: 2px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+		border-radius: inherit;
+		background: none;
+	}
+
+	.effort-bar,
+	.effort-bar-knob,
+	.effort-bar-stop,
+	.work-sign > span,
+	.sidebar-section-drop-line,
+	[data-slot="slider-thumb"],
+	.native-range::-webkit-slider-thumb { border-radius: var(--pill); }
+	.native-range::-moz-range-thumb { border-radius: var(--pill); }
+	.approval-mark > rect { rx: 7px; ry: 7px; }
+	.queued-picture { border-radius: calc(8px * var(--ui-space-scale, 1)); }
+
+	/* The effort slider: the knob is a circle with an even gap around it, and what is filled ends round it.
+	   The places come from effort-bar.tsx, which counts with a knob 24 wide. */
+	.effort-bar { height: 24px; }
+	.effort-bar-knob { inset-block: 2px; width: 20px; margin-inline-start: 2px; }
+	.effort-bar-fill { box-sizing: content-box; padding-inline-end: 12px; border-radius: var(--pill); }
+}
+
+/* index.css says this with !important inside a layer, which only the same layer can answer. */
+@layer utilities {
+	:where([data-corners="round"]) [data-settings-dialog] :is([data-slot="select-trigger"], [data-variant="picker"]):is(button, a) { border-radius: var(--line-pill) !important; }
+}
