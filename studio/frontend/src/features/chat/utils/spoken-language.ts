@@ -45,7 +45,8 @@ export function spokenLanguage(text: string): string | null {
     const enough = code === "ja" || code === "fa" || code === "uk" ? 0.03 : 0.3;
     if (found / letters >= enough) return code;
   }
-  const words = start.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  // An "s" of its own is a Czech word, the one in "day's" is not.
+  const words = start.toLowerCase().replace(/['\u2019]s\b/g, "").match(/[\p{L}\p{M}]+/gu) ?? [];
   let best: string | null = null;
   let most = 0;
   let second = 0;

@@ -40,7 +40,7 @@ test("the language of an answer is told from its small words or its letters", ()
   for (const [code, text] of Object.entries(said)) assert.equal(spokenLanguage(text), code, text);
   // Code words in an English sentence, and too little to tell.
   assert.equal(spokenLanguage("The file cart.py is fine, and I ran npm test on it."), "en");
-  for (const text of ["", "42", "Taude", "npm run build"]) assert.equal(spokenLanguage(text), null, text);
+  for (const text of ["", "42", "Taude", "npm run build", "A lighthouse keeper's day starts early."]) assert.equal(spokenLanguage(text), null, text);
 });
 
 test("pieces for the natural voice stay short, a long sentence stays whole", () => {
