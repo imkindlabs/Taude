@@ -52,6 +52,9 @@
 /* Chat or Code: one pill, and a smaller one that slides in it. */
 [data-workspace-switch], [data-workspace-switch] > :is(span, button) { border-radius: var(--pill); }
 
+/* The list of pages in Settings, like the list at the left of the window. */
+[data-settings-dialog] nav button, [data-settings-dialog] nav button > .absolute { border-radius: var(--pill); }
+
 /* ---- What is written in ---- */
 
 input[data-slot="input"],
