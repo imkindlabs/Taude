@@ -5,11 +5,12 @@
 
     python brand/make.py          (needs Pillow and Node)
 
-The logo is half angel, half evil: a calm eye under a halo beside an angry one under a horn. It stands for the app on
-the outside. The bat lives inside the app; his drawing is studio/frontend/src/assets/bat.js.
+The logo is a smug face with a mask over its eyes, one of them half closed. It stands for the app on the outside. The
+bat lives inside the app; his drawing is studio/frontend/src/assets/bat.js.
 """
 
 import json
+import math
 import subprocess
 from io import BytesIO
 from pathlib import Path
@@ -19,13 +20,14 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 FRONT, TAURI = ROOT / "studio/frontend", ROOT / "studio/src-tauri"
 PHONE = ROOT / "android/app/src/main/res/drawable"
-RED, CREAM, NIGHT = "#FF1420", "#FFF4EA", "#17151A"
+RED, BLACK, WHITE, NIGHT = "#FF1420", "#0B0A0D", "#FFFFFF", "#17151A"
 
-# On a grid of 64: what is drawn in which colour, in this order.
-CALM = [("box", 8, 20, 32, 60), ("box", 8, 7, 29, 14)]
-ANGRY = [("line", (32, 20), (36, 20), (56, 3), (56, 60), (32, 60))]
-EYES = [("box", 14, 33, 25, 48), ("line", (39, 41), (50, 33), (50, 48), (39, 48))]
-LEFT, TOP, RIGHT, BOTTOM = 8, 3, 56, 60
+# On a grid of 16: left, top, right, bottom.
+GRID = 16
+MASK = (0, 3, 16, 9)
+EYES = [(2, 6, 6, 8), (10, 4, 14, 8)]
+MOUTH = [(4, 12, 11, 13), (11, 11, 12, 12), (12, 10, 13, 11)]
+TOOTH = (8, 12, 9, 13)
 # The corners of the tile, on a grid of 1024.
 TILE = (
     "M350.17 0L673.83 0C774.66 0 825.08 0 879.34 17.16C938.6 38.73 985.27 85.4 1006.84 144.66C1024 198.92 1024 249.34 1024 350.17"
@@ -44,29 +46,8 @@ LETTERS = {
 FINE = 8
 
 
-def mark(canvas: Image.Image, box: tuple[float, float, float], colours: tuple, whole: bool) -> None:
-    """The logo without its tile, ``box`` = left, top and height in pixels. ``whole`` puts its edges on whole pixels."""
-    left, top, height = box
-    unit = height / (BOTTOM - TOP)
-    big = Image.new("RGBA", (canvas.width * FINE, canvas.height * FINE))
-    draw = ImageDraw.Draw(big)
-
-    def at(x: float, y: float) -> tuple[float, float]:
-        x, y = left + (x - LEFT) * unit, top + (y - TOP) * unit
-        return (round(x) * FINE, round(y) * FINE) if whole else (x * FINE, y * FINE)
-
-    for shapes, colour in zip((CALM, ANGRY, EYES), colours):
-        for kind, *points in shapes:
-            if kind == "box":
-                (x0, y0), (x1, y1) = at(*points[:2]), at(*points[2:])
-                draw.rectangle((x0, y0, x1 - 1, y1 - 1), fill = colour)
-            else:
-                draw.polygon([(x - (x == at(56, 0)[0]), y - (y == at(0, 60)[1])) for x, y in (at(*p) for p in points)], fill = colour)
-    canvas.alpha_composite(big.resize(canvas.size, Image.Resampling.BOX))
-
-
-def rounded(size: int) -> Image.Image:
-    """The tile's shape as a mask."""
+def outline() -> list[tuple[float, float]]:
+    """The tile's edge as points on its grid of 1024."""
     points, now = [], (0.0, 0.0)
     for part in TILE.replace("Z", "").replace("L", "|L").replace("C", "|C").replace("M", "|M").split("|")[1:]:
         numbers = [float(n) for n in part[1:].split()]
@@ -78,37 +59,59 @@ def rounded(size: int) -> Image.Image:
         else:
             points.append(tuple(numbers))
         now = points[-1]
+    return points
+
+
+def rounded(size: int) -> Image.Image:
+    """The tile's shape as a mask."""
     fine = max(FINE, 2048 // size)
     mask = Image.new("L", (size * fine, size * fine))
-    ImageDraw.Draw(mask).polygon([(x * size * fine / 1024, y * size * fine / 1024) for x, y in points], fill = 255)
+    ImageDraw.Draw(mask).polygon([(x * size * fine / 1024, y * size * fine / 1024) for x, y in outline()], fill = 255)
     return mask.resize((size, size), Image.Resampling.BOX)
 
 
-def tile(size: int, corners: bool = True, share: float | None = None) -> Image.Image:
-    """The app's icon. Small ones hold a larger logo, set on whole pixels."""
-    share = share or (0.86 if size <= 20 else 0.8 if size <= 32 else 0.74 if size <= 64 else 0.68)
-    image = Image.new("RGBA", (size, size), NIGHT)
-    height = size * share
-    width = height * (RIGHT - LEFT) / (BOTTOM - TOP)
-    whole = size <= 64
-    if whole:
-        height, width = round(height), round(width)
-    left, top = (size - width) / 2, (size - height) / 2
-    mark(image, (int(left), int(top), height) if whole else (left, top, height), (CREAM, RED, NIGHT), whole)
+def tile(size: int, corners: bool = True) -> Image.Image:
+    """The app's icon. In small ones every edge lies on a whole pixel and the smile keeps its steps."""
+    fine = 1 if size <= 64 else FINE
+    big = Image.new("RGBA", (size * fine, size * fine), RED)
+    draw = ImageDraw.Draw(big)
+    unit = big.width / GRID
+
+    def down(edge: float) -> int:
+        return math.ceil(edge * unit - 0.5)
+
+    def up(edge: float) -> int:
+        return math.floor(edge * unit + 0.5)
+
+    def paint(shape: tuple[int, int, int, int], colour: str) -> None:
+        draw.rectangle((shape[0], shape[1], shape[2] - 1, shape[3] - 1), fill = colour)
+
+    paint(tuple(down(edge) for edge in MASK), BLACK)
+    for eye in EYES:
+        paint(tuple(down(edge) for edge in eye), WHITE)
+    # From the corner of the mouth backwards, in blocks of one size.
+    block, corner, foot = up(1), MOUTH[-1][2], MOUTH[0][3]
+    for x0, y0, x1, y1 in MOUTH:
+        right, bottom = up(corner) - (corner - x1) * block, up(foot) - (foot - y1) * block
+        paint((up(x0) if x1 - x0 > 1 else right - block, bottom - block, right, bottom), BLACK)
+    paint((up(TOOTH[0]), up(foot) - block, up(TOOTH[0]) + block, up(foot)), WHITE)
+    image = big.resize((size, size), Image.Resampling.BOX)
     if corners:
         image.putalpha(rounded(size))
     return image
 
 
-def alone(size: int, colour: str, share: float = 0.92) -> Image.Image:
-    """One colour with the eyes cut out, for menu bars."""
-    shape = Image.new("RGBA", (size, size))
-    height = round(size * share)
-    left = round((size - height * (RIGHT - LEFT) / (BOTTOM - TOP)) / 2)
-    mark(shape, (left, (size - height) // 2, height), ("#FFFFFF", "#FFFFFF", "#000000"), True)
-    seen = Image.composite(shape.convert("L"), Image.new("L", shape.size), shape.getchannel("A"))
-    image = Image.new("RGBA", shape.size, colour)
-    image.putalpha(seen)
+def alone(size: int, colour: str) -> Image.Image:
+    """One colour with the eyes and the tooth cut out, for menu bars."""
+    block = size // GRID
+    left, top = (size - GRID * block) // 2, (size - (MASK[1] + MOUTH[0][3]) * block) // 2
+    shape = Image.new("L", (size, size))
+    draw = ImageDraw.Draw(shape)
+    for shapes, seen in (([MASK, *MOUTH], 255), ([*EYES, TOOTH], 0)):
+        for x0, y0, x1, y1 in shapes:
+            draw.rectangle((left + x0 * block, top + y0 * block, left + x1 * block - 1, top + y1 * block - 1), fill = seen)
+    image = Image.new("RGBA", (size, size), colour)
+    image.putalpha(shape)
     return image
 
 
@@ -219,23 +222,36 @@ def window() -> None:
     save(side, TAURI / "windows/branding/nsis-sidebar.bmp")
 
 
-def svg() -> None:
-    def shapes(group: list, colour: str) -> str:
-        path = ""
-        for kind, *points in group:
-            if kind == "box":
-                x0, y0, x1, y1 = points
-                path += f"M{x0} {y0}H{x1}V{y1}H{x0}Z"
-            else:
-                path += "M" + "L".join(f"{x} {y}" for x, y in points) + "Z"
-        return f'<path fill="{colour}" d="{path}"/>'
+def part(top: int, bottom: int) -> str:
+    """What lies between two rows of the tile, as a path on its grid of 1024."""
+    points = outline()
+    for limit, side in ((top, 1), (bottom, -1)):
+        kept = []
+        for (x0, y0), (x1, y1) in zip(points[-1:] + points[:-1], points):
+            if ((y0 - limit) * side >= 0) != ((y1 - limit) * side >= 0):
+                kept.append((x0 + (x1 - x0) * (limit - y0) / (y1 - y0), limit))
+            if (y1 - limit) * side >= 0:
+                kept.append((x1, y1))
+        points = kept
+    return "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in points) + "Z"
 
-    inside = shapes(CALM, CREAM) + shapes(ANGRY, RED) + shapes(EYES, NIGHT)
-    half = 64 * 0.68 / (BOTTOM - TOP)
-    place = f"translate({32 - 32 * half:.3f} {32 - 31.5 * half:.3f}) scale({half:.4f})"
+
+def parts() -> tuple[str, str]:
+    """The red of the tile and the mask across it. The red stops under the mask, so none shows beside it."""
+    top, bottom = (row * 1024 // GRID for row in (MASK[1], MASK[3]))
+    return part(0, top + 8) + part(bottom - 8, 1024), part(top, bottom)
+
+
+def boxes(shapes: list) -> str:
+    return "".join(f"M{x0},{y0}H{x1}V{y1}H{x0}Z" for x0, y0, x1, y1 in shapes)
+
+
+def svg() -> None:
+    red, mask = parts()
     (ROOT / "brand/logo.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="{NIGHT}" transform="scale(.0625)" d="{TILE}"/>'
-        f'<g transform="{place}">{inside}</g></svg>\n', encoding = "utf8", newline = "\n",
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="{RED}" d="{red}"/><path fill="{BLACK}" d="{mask}"/>'
+        f'<g transform="scale({1024 // GRID})"><path fill="{BLACK}" d="{boxes(MOUTH)}"/><path fill="{WHITE}" d="{boxes([*EYES, TOOTH])}"/></g></svg>\n',
+        encoding = "utf8", newline = "\n",
     )  # fmt: skip
 
 
@@ -245,39 +261,39 @@ def phone() -> None:
         "<!-- Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 -->\n<!-- Written by brand/make.py -->\n"
     )
 
-    def data(group: list) -> str:
-        return "".join(
-            f"M{p[0]},{p[1]}H{p[2]}V{p[3]}H{p[0]}Z" if kind == "box" else "M" + "L".join(f"{x},{y}" for x, y in p) + "Z"
-            for kind, *p in group
-        )
-
-    def path(group: list, colour: str, more: str = "") -> str:
-        return f'<path android:fillColor="{colour}"{more} android:pathData="{data(group)}" />'
+    def path(data: str, colour: str, more: str = "") -> str:
+        return f'<path android:fillColor="{colour}"{more} android:pathData="{data}" />'
 
     def drawing(title: str, size: int, view: int, unit: float, inside: str, under: str = "") -> None:
-        # The middle of the logo lies at 32, 31.5.
-        x, y = view / 2 - 32 * unit, view / 2 - 31.5 * unit
+        """``unit`` is the size of one block."""
+        edge = view / 2 - GRID / 2 * unit
+        group = (
+            f'    <group android:translateX="{edge:.3f}" android:translateY="{edge:.3f}" '
+            f'android:scaleX="{unit}" android:scaleY="{unit}">\n        {inside}\n    </group>\n'
+        )
         PHONE.joinpath(f"{title}.xml").write_text(
             f'{note}<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" '
-            f'android:viewportWidth="{view}" android:viewportHeight="{view}">\n{under}'
-            f'    <group android:translateX="{x:.3f}" android:translateY="{y:.3f}" android:scaleX="{unit}" android:scaleY="{unit}">\n'
-            f"        {inside}\n    </group>\n</vector>\n", encoding = "utf8", newline = "\n",
+            f'android:viewportWidth="{view}" android:viewportHeight="{view}">\n{under}{group if inside else ""}</vector>\n',
+            encoding = "utf8", newline = "\n",
         )  # fmt: skip
 
-    whole = "\n        ".join((path(CALM, CREAM), path(ANGRY, RED), path(EYES, NIGHT)))
-    # One colour: the eyes are holes.
-    plain = path(CALM + ANGRY + EYES, "#FFFFFF", ' android:fillType="evenOdd"')
-    back = f'    <path android:fillColor="{NIGHT}" android:pathData="M0,0h108v108h-108z" />\n'
-    PHONE.joinpath("icon_back.xml").write_text(
-        f'{note}<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" '
-        f'android:viewportWidth="108" android:viewportHeight="108">\n{back}</vector>\n', encoding = "utf8", newline = "\n",
-    )  # fmt: skip
-    # Launchers cut the icon to a circle 66 to 72 wide at the least.
-    drawing("icon_front", 108, 108, 0.82, whole)
-    drawing("icon_plain", 108, 108, 0.82, plain)
-    drawing("sign", 24, 24, 0.38, plain)
-    under = f'    <group android:translateX="51.2" android:translateY="51.2" android:scaleX="0.0875" android:scaleY="0.0875">\n        <path android:fillColor="{NIGHT}" android:pathData="{TILE}" />\n    </group>\n'
-    drawing("face", 288, 192, 1.06, whole, under)
+    face = f'{path(boxes(MOUTH), BLACK)}\n        {path(boxes([*EYES, TOOTH]), WHITE)}'
+    # One colour: the eyes and the tooth are holes.
+    holes = ' android:fillType="evenOdd"'
+    # Launchers cut the icon to a circle 66 to 72 wide at the least. The mask runs from edge to edge behind it.
+    block = 4.1
+    top, bottom = (54 + (row - GRID / 2) * block for row in (MASK[1], MASK[3]))
+    wide = (-GRID, MASK[1], 2 * GRID, MASK[3])
+    drawing("icon_back", 108, 108, block, "", f'    {path("M0,0h108v108h-108z", RED)}\n    {path(f"M0,{top:.2f}H108V{bottom:.2f}H0Z", BLACK)}\n')
+    drawing("icon_front", 108, 108, block, face)
+    drawing("icon_plain", 108, 108, block, path(boxes([wide, *EYES, *MOUTH, TOOTH]), WHITE, holes))
+    drawing("sign", 24, 24, 1.375, path(boxes([MASK, *EYES, *MOUTH, TOOTH]), WHITE, holes))
+    red, mask = parts()
+    under = (
+        '    <group android:translateX="51.2" android:translateY="51.2" android:scaleX="0.0875" android:scaleY="0.0875">\n'
+        f"        {path(red, RED)}\n        {path(mask, BLACK)}\n    </group>\n"
+    )
+    drawing("face", 288, 192, 5.6, face, under)
 
 
 if __name__ == "__main__":

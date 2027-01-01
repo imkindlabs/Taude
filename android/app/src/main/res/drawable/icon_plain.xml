@@ -3,7 +3,7 @@
 <!-- Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0 -->
 <!-- Written by brand/make.py -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="27.760" android:translateY="28.170" android:scaleX="0.82" android:scaleY="0.82">
-        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M8,20H32V60H8ZM8,7H29V14H8ZM32,20L36,20L56,3L56,60L32,60ZM14,33H25V48H14ZM39,41L50,33L50,48L39,48Z" />
+    <group android:translateX="21.200" android:translateY="21.200" android:scaleX="4.1" android:scaleY="4.1">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M-16,3H32V9H-16ZM2,6H6V8H2ZM10,4H14V8H10ZM4,12H11V13H4ZM11,11H12V12H11ZM12,10H13V11H12ZM8,12H9V13H8Z" />
     </group>
 </vector>
