@@ -265,7 +265,10 @@ class Hub(val app: Application) {
         scope.launch {
             val open = combine(focused, snapshotFlow { guard.locked }) { focused, locked -> focused && !locked }
             val there = remote.flatMapLatest { source -> source?.clip?.map { source to it } ?: flowOf(null to null) }
-            combine(there, open, copied, settings.map { it.clip }.distinctUntilChanged()) { (source, clip), open, count, _ -> Triple(source?.takeIf { open && clip?.on == true }, clip?.mark, count) }
+            combine(there, open, copied, settings.map { it.clip }.distinctUntilChanged()) { (source, clip), open, count, way ->
+                // Another way counts as well: it goes by what was copied from then on.
+                Triple(source?.takeIf { open && clip?.on == true }, clip?.mark, way to count)
+            }
                 .distinctUntilChanged().conflate().collect { (source, mark) -> if (source != null && mark != null) clips.look(source, mark) }
         }
         scope.launch { unread.drop(1).debounce(400).collect { write("unread", it) } }
