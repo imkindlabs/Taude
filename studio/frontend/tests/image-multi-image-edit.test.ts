@@ -97,11 +97,8 @@ test("the Edit tab shows and validates the extra slots for a multi-image edit mo
     src,
     /const multiImageEdit = !unifiedEdit && Boolean\(conditioning\?\.multi_image_edit\)/,
   );
-  const editTab = src.slice(src.indexOf('{workflow === "edit" && !unifiedEdit && ('));
-  assert.match(
-    editTab.slice(0, 1500),
-    /\{multiImageEdit &&\s*renderAdditionalImages\(\s*\(i\) => i \+ 2,/,
-  );
+  assert.match(src, /\(workflow === "edit" && \(unifiedEdit \|\| multiImageEdit\)\)\) && maxExtras > 0;/);
+  assert.match(src, /const workCanvas = takesExtras \? \(\s*<SourceSet[\s\S]*?numberOf=\{\(at\) => \([^)]*\) : at \+ 2\)\}/);
   assert.match(src, /const multiEditRun = isEdit && multiImageEdit;/);
   assert.match(
     src,

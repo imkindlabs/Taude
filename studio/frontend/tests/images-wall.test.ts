@@ -19,13 +19,15 @@ const read = (path: string) =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const page = read("features/images/images-page.tsx");
 
-test("only Create has the wall and the image opened from it", () => {
+test("Create has the wall, the other modes their stage, and an opened image covers either", () => {
   assert.equal(imagesView("create", false, true), "wall");
   assert.equal(imagesView("create", true, true), "image");
   // The open image was deleted and none is left.
   assert.equal(imagesView("create", true, false), "wall");
   for (const workflow of ["edit", "transform", "inpaint", "extend", "upscale", "reference"] as const) {
-    assert.equal(imagesView(workflow, true, true), "classic", workflow);
+    assert.equal(imagesView(workflow, false, true), "work", workflow);
+    assert.equal(imagesView(workflow, true, true), "image", workflow);
+    assert.equal(imagesView(workflow, true, false), "work", workflow);
   }
 });
 
@@ -118,26 +120,25 @@ test("a ratio keeps the longer side, so going back and forth ends at the same si
 
 test("the settings button remembers its column, which is closed by default", () => {
   assert.ok(page.includes('usePersistedToggle("unsloth_images_settings_open")'));
-  assert.ok(page.includes('const settingsShown = view === "classic" || settingsOpen;'));
   assert.match(page, /aria-pressed=\{settingsOpen\}[\s\S]{0,120}onClick=\{\(\) => setSettingsOpen\(!settingsOpen\)\}/);
-  assert.match(page, /\{settingsShown && \(\s*<div\s*data-tour="images-settings"/);
+  assert.match(page, /\{settingsOpen && \(\s*<div\s*data-tour="images-settings"/);
 });
 
 test("the box writes the state the form holds", () => {
-  const box = page.slice(page.indexOf("<ImagePromptBox"), page.indexOf("<ImageWall"));
-  for (const wire of ["prompt={prompt}", "onPrompt={setPrompt}", "onPaste={onPromptPaste}", "width={width}", "height={height}", "setBatchSize(next);", "preset={presetControl(true)}"]) {
+  const box = page.slice(page.indexOf("<ImagePromptBox"), page.indexOf("<ImageTopBar"));
+  for (const wire of ["prompt={prompt}", "onPrompt={setPrompt}", "onPaste={onPromptPaste}", "canSend={canSend}", "onSend={sendNow}", "size={ownSize ? { width, height } : null}", "setBatchSize(next);"]) {
     assert.ok(box.includes(wire), wire);
   }
-  // One prompt field at a time: the form shows its own only without the box.
-  assert.match(page, /\{view === "classic" && \(\s*<Field\s*label=\{workflow === "edit" \? "Instruction" : "Prompt"\}/);
+  // One prompt field on the page: the settings column has none of its own.
+  assert.ok(!page.includes("DeferredTextarea"));
 });
 
 test("the wall draws thumbnails only and loads no full-size image", () => {
   const wall = page.slice(page.indexOf("<ImageWall"), page.indexOf("<ImageTopBar"));
   assert.ok(wall.includes("thumbs={thumbById}") && !wall.includes("srcById"));
-  assert.ok(page.includes('if (!selected || view === "wall") return;'));
-  assert.ok(page.includes('if (viewRef.current !== "wall") visibleImages.forEach((image) => void ensureSrc(image));'));
-  assert.ok(page.includes('if (initialSelection && viewRef.current !== "wall") await ensureSrc(initialSelection);'));
+  assert.ok(page.includes('if (!selected || view !== "image") return;'));
+  assert.ok(page.includes('if (viewRef.current === "image") visibleImages.forEach((image) => void ensureSrc(image));'));
+  assert.ok(page.includes('if (initialSelection && viewRef.current === "image") await ensureSrc(initialSelection);'));
   // The tile's menu does not wait for the pointer.
   assert.match(read("features/images/image-wall.tsx"), /<GalleryItemMenu\s*variant="overlay"\s*alwaysShown=\{true\}/);
 });

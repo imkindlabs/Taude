@@ -14,7 +14,6 @@ import {
   readLastPrompt,
   saveLastPrompt,
 } from "../src/lib/last-prompt.ts";
-import { WORKFLOW_EXAMPLE_PROMPTS, WORKFLOW_TABS } from "../src/features/images/workflows.ts";
 
 function withStorage(storage: unknown, run: () => void) {
   const prev = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -68,15 +67,6 @@ test("unavailable storage reads as nothing saved and the hint shown", () => {
     assert.equal(readLastPrompt("video"), "");
     assert.equal(isExampleDismissed("video"), false);
   });
-});
-
-test("every image workflow has its own short example prompt", () => {
-  const examples = WORKFLOW_TABS.map(({ id }) => WORKFLOW_EXAMPLE_PROMPTS[id]);
-  assert.equal(new Set(examples).size, WORKFLOW_TABS.length);
-  for (const example of examples) {
-    assert.ok(example.length > 0 && example.length < 200);
-    assert.ok(!example.includes("\u2014"));
-  }
 });
 
 function accountBrowser(account: string) {

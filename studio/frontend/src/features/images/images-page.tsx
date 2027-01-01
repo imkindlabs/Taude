@@ -35,24 +35,19 @@ import {
 import {
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
-  Download01Icon,
+  GridViewIcon,
   HistoryIcon,
-  ImageIcon,
-  ImageAdd02Icon,
-  ImageCropIcon,
-  InformationCircleIcon,
-  PlusSignIcon,
   Refresh01Icon,
   SparklesIcon,
-  UndoIcon,
 } from "@hugeicons/core-free-icons";
 import { FolderAddIcon } from "@/lib/folder-icons";
 import { ReloadIcon } from "@/lib/reload-icon";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Shuffle } from "lucide-react";
 import { FilterHorizontalCircleIcon, MessageCircleIcon, TestTubeOutlineIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { MediaViewer } from "@/components/media-viewer";
 
+import { ConfirmDestructiveDialog } from "@/components/confirm-destructive-dialog";
 import { ImageDropzone, useGalleryImageDropSource } from "@/components/image-dropzone";
 import {
   readNativeAttachmentFile,
@@ -63,19 +58,7 @@ import { useImageCrop } from "@/hooks/use-image-crop";
 import { GuidedTour, useGuidedTourController } from "@/features/tour";
 import { buildImagesTourSteps } from "./tour";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -83,12 +66,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { readAfterUnload } from "@/lib/read-after-unload";
 import { Switch } from "@/components/ui/switch";
-import { DeferredTextarea } from "@/components/deferred-textarea";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -181,8 +162,6 @@ import {
   subscribeGalleryChanged,
 } from "@/lib/gallery-flags";
 import {
-  dismissExample,
-  isExampleDismissed,
   readLastPrompt,
   saveLastPrompt,
 } from "@/lib/last-prompt";
@@ -192,7 +171,6 @@ import { isWorkflowEnabled, useImageWorkflowStore } from "./stores/image-workflo
 import { useVideoDeployStore } from "@/features/video/video-deploy-store";
 import {
   CONNECTION_WORKFLOWS,
-  WORKFLOW_EXAMPLE_PROMPTS,
   WORKFLOW_TABS,
   recipeWorkflowLabel,
   recipeWorkflowTab,
@@ -213,10 +191,10 @@ import {
   useMediaGenerationPresets,
 } from "@/features/generation-presets";
 import { getHfToken, hfApiToken } from "@/features/hub/stores/hf-token-store";
-import { formatBytes, formatEta } from "@/features/hub/lib/format";
+import { formatBytes } from "@/features/hub/lib/format";
 import { OnDeviceFoldersDialog } from "@/features/hub/catalog/on-device-folders-dialog";
-import { generatePhaseLabel, sameGenerateProgress } from "@/lib/media-generate-phase";
-import { NegativePromptField, PROMPT_BOX_CLASS } from "@/components/negative-prompt-field";
+import { sameGenerateProgress } from "@/lib/media-generate-phase";
+import { NegativePromptField } from "@/components/negative-prompt-field";
 import {
   ASPECT_RATIOS,
   AspectRatioSelect,
@@ -351,7 +329,6 @@ import {
 } from "./lib/detailer";
 
 import {
-  type ControlNetSpecInput,
   type ChatImageSwapSetting,
   type DiffusionControlNetInfo,
   type DiffusionGenerateProgress,
@@ -398,7 +375,20 @@ import { collectGalleryWindow } from "./lib/gallery-window";
 import { promptBoundaryIds } from "./lib/prompt-boundaries";
 import { type ImagesView, imagesView, openImageLabel, runStepLabel } from "./lib/image-wall";
 import { EditImageMenuItem, ImageWall, type WallRun, type WallTileActions } from "./image-wall";
-import { FOOT_BUTTON, ImagePromptBox, ImagePromptFooter, PromptIdeas } from "./image-prompt-box";
+import { ImagePromptBox, PromptIdeas, ShapeChip, StyleChip } from "./image-prompt-box";
+import type { RunActions } from "./image-runs";
+import { type ImageStyleId, splitStyle, takesStyle, withStyle } from "./lib/image-styles";
+import {
+  ColorChoice,
+  ControlRow,
+  ControlSlider,
+  MODE_HINTS,
+  PROMPT_HINTS,
+  RegionChoice,
+  SelectByText,
+  SideChoice,
+} from "./work-controls";
+import { ExtendedSource, FitBox, PlainSource, SourcePicker, SourceSet, SourceTools, WorkStage } from "./work-stage";
 import { ImageDetails, ImageTopBar } from "./image-details";
 import { useImageKeys } from "./use-image-keys";
 import { createFinishedImageWatch, createGalleryIdleRefresh } from "./lib/gallery-idle-refresh";
@@ -407,7 +397,6 @@ import { useImageQueue } from "./use-image-queue";
 import {
   shouldContinueGenerating,
   shouldReportGenerateError,
-  stopButtonLabel,
 } from "./lib/generation-stop";
 import { drawInfoStamp, infoStampText } from "./lib/info-stamp";
 import { lastSeedOf, reusableSeed } from "./lib/seed-controls";
@@ -583,7 +572,6 @@ import {
   TrainBaseSelector,
   type TrainFamilyOption,
 } from "./train/train-base-selector";
-import { ExpandArrowsIcon } from "@/lib/expand-icons";
 
 function withEngagedFamily(
   { repoId, kind, filename, textEncoderFiles, vaeFile }: RememberedImageModel,
@@ -819,14 +807,6 @@ async function downloadImage(
   }
 }
 
-function formatTimestamp(epochSeconds: number): string {
-  return new Date(epochSeconds * 1000).toLocaleString();
-}
-
-function genStepLabel(p: DiffusionGenerateProgress): string {
-  return generatePhaseLabel({ ...p, total: p.total_steps }, { formatEta });
-}
-
 const SETTLE_POLL_MS = 1000;
 const SETTLE_MAX_MS = 6 * 60 * 60 * 1000; // a native-CPU batch can run for hours
 const SETTLE_MAX_FAILS = 5;
@@ -961,6 +941,35 @@ function compareRequest(
 ): DiffusionGenerateRequest {
   return run ? run.request(i, body, baseSeed) : body;
 }
+
+function recipeIn(bytes: Uint8Array) {
+  try {
+    return importedRecipe(readEmbeddedRecipe(bytes));
+  } catch {
+    return null;
+  }
+}
+
+// What every upscale is after, for a box that was left empty.
+// Offered to someone who has no image model yet: small enough for an 8 GB card, creates and edits, Apache-2.0.
+const STARTER_MODEL = {
+  repo: "unsloth/FLUX.2-klein-4B-GGUF",
+  name: "FLUX.2 klein 4B",
+  download: "5.4 GB",
+  pick: {
+    source: "hub",
+    isLora: false,
+    isGguf: true,
+    ggufVariant: "Q4_K_M",
+    ggufFilename: "flux-2-klein-4b-Q4_K_M.gguf",
+  } satisfies ModelSelectorChangeMeta,
+};
+
+// What goes out when the box is empty, for the modes whose button already says what to do.
+const WORDLESS_PROMPTS: Partial<Record<WorkflowId, string>> = {
+  upscale: "sharp, highly detailed, crisp textures, clean edges",
+  extend: "the same scene continues beyond its edges, seamless, with matching light, colors and detail",
+};
 
 // One row: label, track, value. The Images sliders are Chat ParamSlider, so both pages share one
 // control.
@@ -1572,63 +1581,6 @@ function RecipeRows({ image, brief = false }: { image: GalleryImage; brief?: boo
   );
 }
 
-function RecipePopover({
-  image,
-  onRestore,
-  active,
-}: {
-  image: GalleryImage;
-  onRestore: (image: GalleryImage, exactCaption?: boolean) => void;
-  active: boolean;
-}) {
-  // PopoverContent portals to body, so the inert page wrapper cannot contain it.
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!active) setOpen(false);
-  }, [active]);
-  return (
-    <Popover open={active && open} onOpenChange={(o) => setOpen(active && o)}>
-      <PopoverTrigger asChild>
-        <Button size="sm" variant="ghost" className="gap-1.5">
-          <HugeiconsIcon icon={InformationCircleIcon} className="size-4" />
-          Recipe
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        side="top"
-        collisionPadding={12}
-        className="flex max-h-[var(--radix-popover-content-available-height)] w-80 flex-col gap-0 overflow-hidden p-0"
-      >
-        <div className="shrink-0 border-b border-border/60 px-4 py-2.5">
-          <p className="text-sm font-semibold">Generation settings</p>
-          <p className="text-ui-11 text-muted-foreground">{formatTimestamp(image.created_at)}</p>
-        </div>
-        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3 text-xs">
-          <RecipeRows image={image} />
-        </div>
-        <div className="shrink-0 border-t border-border/60 px-3 py-2.5">
-          <Button size="sm" className="w-full gap-1.5" onClick={() => onRestore(image)}>
-            <HugeiconsIcon icon={UndoIcon} className="size-4" />
-            Restore these settings
-          </Button>
-          {/* The caption that actually ran, with Enhance prompt off, so the run reproduces without the upsampler. */}
-          {image.prompt_enhancement === "applied" && hasEnhancedPrompt(image) ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="mt-1 w-full gap-1.5"
-              onClick={() => onRestore(image, true)}
-            >
-              Restore with the enhanced prompt
-            </Button>
-          ) : null}
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 function BuildRow({ label, value, badge }: { label: string; value: string; badge?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
@@ -1795,15 +1747,17 @@ interface StripTileActions extends WallTileActions {
   select: (id: string) => void;
 }
 
-class StripTileActionsBox {
-  private actions: StripTileActions | null = null;
-  set(actions: StripTileActions) {
+class ActionsBox<T> {
+  private actions: T | null = null;
+  set(actions: T) {
     this.actions = actions;
   }
-  get(): StripTileActions {
-    return this.actions as StripTileActions;
+  get(): T {
+    return this.actions as T;
   }
 }
+
+class StripTileActionsBox extends ActionsBox<StripTileActions> {}
 
 const GalleryStripTile = memo(function GalleryStripTile({
   image,
@@ -1956,11 +1910,6 @@ export function ImagesPage({
       WORKFLOW_TABS.map(({ id }) => [id, readLastPrompt(`images:${id}`)]),
     ) as Record<WorkflowId, string>,
   );
-  const [examplesDismissed, setExamplesDismissed] = useState<Record<WorkflowId, boolean>>(() =>
-    Object.fromEntries(
-      WORKFLOW_TABS.map(({ id }) => [id, isExampleDismissed(`images:${id}`)]),
-    ) as Record<WorkflowId, boolean>,
-  );
   const setPromptFor = useCallback((id: WorkflowId, next: SetStateAction<string>) => {
     setPrompts((prev) => ({
       ...prev,
@@ -2035,7 +1984,13 @@ export function ImagesPage({
   const supported = useImageWorkflowStore((s) => s.supported);
   const setSupported = useImageWorkflowStore((s) => s.setSupported);
   const [initImage, setInitImage] = useState<string | null>(null);
+  // The newest image there was when the source came in, by the server's clock: what is newer was made from it.
+  const [workSince, setWorkSince] = useState(0);
+  // Which of them is on show: undefined follows the newest, null is the source itself.
+  const [resultId, setResultId] = useState<string | null | undefined>(undefined);
   const [strength, setStrength] = useState(0.6);
+  // A painted part is replaced, not tinted, unless the slider says so.
+  const [inpaintStrength, setInpaintStrength] = useState(1);
   const [maskImage, setMaskImage] = useState<string | null>(null);
   const [brushPct, setBrushPct] = useState(8);
   const [maskResetKey, setMaskResetKey] = useState(0);
@@ -2328,18 +2283,22 @@ export function ImagesPage({
     setSelectedId(id);
     setPickedDuringRun(true);
   }, []);
-  // Create only: one image is open in place of the wall. The other workflows always show their stage.
-  const [opened, setOpened] = useState(false);
+  // The workflow an image was opened in, whose page it covers until it is closed or another one is chosen.
+  const [openedIn, setOpenedIn] = useState<WorkflowId | null>(null);
   const openImage = useCallback(
     (id: string) => {
       pickImage(id);
-      setOpened(true);
+      setOpenedIn(useImageWorkflowStore.getState().workflow);
     },
     [pickImage],
   );
   const wallTop = useRef(0);
   const leftImage = useRef<string | null>(null);
   const [settingsOpen, setSettingsOpen] = usePersistedToggle("unsloth_images_settings_open");
+  const [wallLayout, setWallLayout] = usePersistedChoice("unsloth_images_layout", "runs");
+  const [styles, setStyles] = useState<Partial<Record<WorkflowId, ImageStyleId | null>>>({});
+  const style = styles[workflow] ?? null;
+  const setStyle = (next: ImageStyleId | null) => setStyles((prev) => ({ ...prev, [workflow]: next }));
   const [galleryRead, setGalleryRead] = useState(() => galleryCache.images.length > 0);
   // The base seed of this session's last run, for "Reuse last seed"; before one, the newest record's.
   const [sessionSeed, setSessionSeed] = useState<number | null>(null);
@@ -2817,20 +2776,34 @@ export function ImagesPage({
     () => images.find((i) => i.id === selectedId) ?? images[0] ?? null,
     [images, selectedId],
   );
-  const view: ImagesView = imagesView(workflow, opened, selected !== null);
+  const view: ImagesView = imagesView(workflow, openedIn === workflow, selected !== null);
   const viewRef = useRef(view);
   useLayoutEffect(() => {
     viewRef.current = view;
   }, [view]);
-  if (opened && view !== "image") setOpened(false);
+  if (openedIn && view !== "image") setOpenedIn(null);
   // A run started elsewhere must not take the place of the image that is open.
   if (view === "image" && busy === "generating" && !pickedDuringRun) setPickedDuringRun(true);
-  const settingsShown = view === "classic" || settingsOpen;
   const selectedSrc = selected ? srcById[selected.id] : undefined;
   const selectedThumb = selected ? thumbById[selected.id] : undefined;
   // A running image keeps the shape it was started with, whatever is set for the next one.
+  const workResults = useMemo(
+    () =>
+      view === "work" && initImage
+        ? images.filter((image) => image.created_at > workSince && recipeWorkflowTab(image.workflow) === workflow)
+        : [],
+    [view, initImage, images, workSince, workflow],
+  );
+  const workResult =
+    resultId === null ? null : (workResults.find((image) => image.id === resultId) ?? workResults[0] ?? null);
   const [runRatio, setRunRatio] = useState(1);
   if (busy !== "generating" && !Object.is(runRatio, width / height)) setRunRatio(width / height);
+  const sentPrompt = withStyle(
+    prompt.trim() ? prompt : (WORDLESS_PROMPTS[workflow] ?? ""),
+    takesStyle(workflow) ? style : null,
+  );
+  const [runPrompt, setRunPrompt] = useState("");
+  if (busy !== "generating" && runPrompt !== sentPrompt) setRunPrompt(sentPrompt);
   const livePreviewSrc =
     busy === "generating" && livePreview ? (genStep?.preview ?? undefined) : undefined;
   const stagePreviewSrc = pickedDuringRun ? undefined : livePreviewSrc;
@@ -3000,16 +2973,19 @@ export function ImagesPage({
     return () => io.disconnect();
   }, [images, ensureThumb]);
   useEffect(() => {
-    if (view !== "wall" && stripRef.current) return observeTiles(stripRef.current);
+    if (view === "image" && stripRef.current) return observeTiles(stripRef.current);
   }, [view, observeTiles]);
 
   // The preview is what the user looks at, so the selected image is fetched whether or not its tile is on screen.
   useEffect(() => {
-    if (!selected || view === "wall") return;
+    if (!selected || view !== "image") return;
     void (async () => {
       await ensureSrc(selected);
     })();
   }, [selected, ensureSrc, view]);
+  useEffect(() => {
+    if (workResult) void ensureSrc(workResult);
+  }, [workResult, ensureSrc]);
   // The strip follows the open image, whether the wall or an arrow key led to it.
   useLayoutEffect(() => {
     const strip = stripRef.current;
@@ -3217,6 +3193,10 @@ export function ImagesPage({
     },
     [resyncWindow, loadGallery],
   );
+  const downloadRun = async (run: readonly GalleryImage[]) => {
+    // One after another: a browser drops downloads that start together.
+    for (const image of run) await handleQuickDownload(image);
+  };
   const handleQuickDownload = useCallback(
     (image: GalleryImage) => downloadImage(image, "png", srcById[image.id]),
     [srcById],
@@ -3327,6 +3307,7 @@ export function ImagesPage({
     setLoras(restoredLoras);
     if (typeof image.strength === "number") {
       if (image.workflow === "upscale") setUpscaleStrength(image.strength);
+      else if (image.workflow === "inpaint") setInpaintStrength(image.strength);
       else setStrength(image.strength);
     }
     if (typeof image.upscale === "number") setUpscaleFactor(image.upscale);
@@ -3341,7 +3322,9 @@ export function ImagesPage({
     // An enhanced run restores the user's prompt with Enhance prompt on, or (exactCaption) the caption it ran with
     // the toggle off. Records without an outcome leave the toggle alone.
     const enhanceRestore = enhanceRestoreFor(image, exactCaption);
-    setPromptFor(reopened, enhanceRestore.prompt);
+    const restoredPrompt = splitStyle(enhanceRestore.prompt);
+    setPromptFor(reopened, restoredPrompt.text);
+    setStyles((prev) => ({ ...prev, [reopened]: restoredPrompt.style }));
     if (enhanceRestore.enhance !== null) setEnhanceOverride(enhanceRestore.enhance);
     setInitImage(null);
     setMaskImage(null);
@@ -3586,15 +3569,11 @@ export function ImagesPage({
     },
     [restoreSettings, width, height, steps, guidance, status, samplerOptions, availableLoras, loraCapable, loraCatalogFamily, sdCaps, embeddingsEnabled, shiftControl, cfgIntervalSupported, detailerReady],
   );
+  // An image that carries its settings opens them; any other one is an image to work on.
+  const takeDroppedImage = useRef<(file: Blob) => Promise<void>>(async () => {});
   const importSettingsFromFile = useCallback(
     async (file: File | Uint8Array) => {
-      let recipe = null;
-      try {
-        const bytes = file instanceof Uint8Array ? file : new Uint8Array(await file.arrayBuffer());
-        recipe = importedRecipe(readEmbeddedRecipe(bytes));
-      } catch {
-        recipe = null;
-      }
+      const recipe = recipeIn(file instanceof Uint8Array ? file : new Uint8Array(await file.arrayBuffer()));
       if (!recipe) {
         toast.error("No generation settings found in this image", {
           description: "Images saved by Unsloth, ComfyUI, or tools that write a parameters block can be loaded.",
@@ -3629,7 +3608,7 @@ export function ImagesPage({
       try {
         const intent = await registerNativeAttachmentPath(path);
         const file = await readNativeAttachmentFile(intent.path.token);
-        await importSettingsFromFile(Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)));
+        await takeDroppedImage.current(new Blob([Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0))], { type: file.mimeType }));
       } catch (error) {
         toast.error("Could not read the image", {
           description: error instanceof Error ? error.message : String(error),
@@ -3652,7 +3631,7 @@ export function ImagesPage({
       event.preventDefault();
       const file = Array.from(event.dataTransfer.files).find((f) => f.type.startsWith("image/"));
       if (file) {
-        void importSettingsFromFile(file);
+        void takeDroppedImage.current(file);
       } else {
         toast.error("Drop a PNG, JPEG or WebP image to load its settings");
       }
@@ -3753,7 +3732,7 @@ export function ImagesPage({
               (image) => image.id === galleryCache.selectedId,
             ) ?? galleryCache.images[0];
           setGalleryRead(true);
-          if (initialSelection && viewRef.current !== "wall") await ensureSrc(initialSelection);
+          if (initialSelection && viewRef.current === "image") await ensureSrc(initialSelection);
         })(),
       ]);
       if (cancelled || initialReadySent.current) return;
@@ -4506,18 +4485,21 @@ export function ImagesPage({
   );
 
   const handleInitChange = useCallback((dataUrl: string | null) => {
+    setWorkSince(galleryCache.images.reduce((newest, image) => Math.max(newest, image.created_at), 0));
+    setResultId(undefined);
     setInitImage(dataUrl);
     setMaskImage(null);
     setMaskResetKey((k) => k + 1);
   }, []);
   const applyEditSource = useCallback(
     (dataUrl: string, wanted?: WorkflowId) => {
+      setOpenedIn(null);
       if (wanted && isWorkflowEnabled(wanted, supported)) {
         setWorkflow(wanted);
         handleInitChange(dataUrl);
         return;
       }
-      // FLUX.2 klein edits through Reference; without this fallback the source lands hidden on Create.
+      // A model with only Reference still takes the image there; otherwise it lands hidden on Create.
       const target: WorkflowId | null = isWorkflowEnabled("edit", supported)
         ? "edit"
         : isWorkflowEnabled("transform", supported)
@@ -4570,14 +4552,19 @@ export function ImagesPage({
   const showRun = useRef(false);
   const [improveOpen, setImproveOpen] = useState(false);
   const improveShown = improveOpen || enhanceOn;
-  const addSourceFile = async (file: File) => {
+  const addSourceFile = async (file: Blob) => {
     const claimed = ++editRequest.current;
     try {
       const dataUrl = await fitImageDataUrl(await blobToDataUrl(file), MAX_UPLOAD_IMAGE_SIDE);
       if (claimed !== editRequest.current) return;
+      if (workflow !== "create") {
+        applyEditSource(dataUrl, workflow);
+        return;
+      }
       // Every workflow keeps its own prompt: what was just written goes along with the image.
-      if (prompts.create.trim()) setPromptFor("transform", prompts.create);
-      applyEditSource(dataUrl, "transform");
+      const target = isWorkflowEnabled("edit", supported) ? "edit" : "transform";
+      if (prompts.create.trim()) setPromptFor(target, prompts.create);
+      applyEditSource(dataUrl, target);
     } catch (error) {
       if (claimed !== editRequest.current) return;
       toast.error("Could not read the image", {
@@ -4585,6 +4572,13 @@ export function ImagesPage({
       });
     }
   };
+  useLayoutEffect(() => {
+    takeDroppedImage.current = async (file) => {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (workflow === "create" && recipeIn(bytes)) await importSettingsFromFile(bytes);
+      else await addSourceFile(file);
+    };
+  });
   const pendingLibraryEdit = useImageEditHandoffStore((s) => s.pending);
   // Held until the loaded model's workflows are known, or a later snap to Create drops the source.
   const capabilitiesKnown = external
@@ -4602,6 +4596,8 @@ export function ImagesPage({
   );
   // Refreshed after every commit, read only from tile event handlers, so new page closures never re-render a tile.
   const [stripTileActions] = useState(() => new StripTileActionsBox());
+  const [runActions] = useState(() => new ActionsBox<RunActions>());
+  const [deleteAsk, setDeleteAsk] = useState<readonly GalleryImage[] | null>(null);
   useLayoutEffect(() => {
     stripTileActions.set({
       tileProps: stripReorder.tileProps,
@@ -4617,7 +4613,7 @@ export function ImagesPage({
       editImage: (image) => void editGalleryImage(image),
     });
   });
-  const { openCrop: openInpaintCrop, cropDialog: inpaintCropDialog } = useImageCrop(
+  const { openCrop: openSourceCrop, cropDialog: sourceCropDialog } = useImageCrop(
     initImage,
     handleInitChange,
     "Source image",
@@ -5284,8 +5280,7 @@ export function ImagesPage({
     }).then((found) => {
       if (lookup !== routedLookup.current) return;
       if (found) {
-        pickImage(routedItem);
-        setOpened(true);
+        openImage(routedItem);
       } else {
         toast(translate("library.toast.imageNotFound"), {
           description: translate("library.toast.notFoundDescription"),
@@ -5835,53 +5830,6 @@ export function ImagesPage({
   const onLocalizedLayer = useCallback((dataUrl: string | null) => setLocalizedLayer(dataUrl), []);
   const onLocalizedColors = useCallback((names: string[]) => setLocalizedColors(names), []);
 
-  const renderAdditionalImages = (numberOf: (i: number) => number, hint: string) => (
-    <>
-      {referenceImages.map((img, i) => (
-        <Field key={i} label={`${imageWord} ${numberOf(i)}`} hint={hint}>
-          <div className="space-y-1.5">
-            <ImageDropzone
-              value={img}
-              onChange={(v) =>
-                setReferenceImages((prev) => prev.map((p, j) => (j === i ? (v ?? "") : p)))
-              }
-              removeLabel={`Remove ${imageWord.toLowerCase()} ${numberOf(i)}`}
-              cropSubject={`${imageWord} ${numberOf(i)}`}
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="w-full"
-              onClick={() => setReferenceImages((prev) => prev.filter((_, j) => j !== i))}
-            >
-              <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-              Remove {imageWord.toLowerCase()} {numberOf(i)}
-            </Button>
-          </div>
-        </Field>
-      ))}
-      {referenceImages.length > maxExtras && (
-        <p className="text-xs text-destructive">
-          This model takes {maxExtras} additional image{maxExtras === 1 ? "" : "s"} here. Remove{" "}
-          {referenceImages.length - maxExtras} to generate.
-        </p>
-      )}
-      {referenceImages.length < maxExtras && (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="w-fit self-start"
-          disabled={!initImage}
-          onClick={() => setReferenceImages((prev) => [...prev, ""])}
-        >
-          Add {imageWord.toLowerCase()}
-        </Button>
-      )}
-    </>
-  );
-
   const engineNotes = conditioning?.notes?.length ? (
     <ul className="space-y-1 text-ui-11 leading-snug text-muted-foreground">
       {conditioning.notes.map((note) => (
@@ -6014,7 +5962,7 @@ export function ImagesPage({
     oversizedOnce.current = false;
     const vary = sdCaps?.variation_seed ? varyOnce.current : null;
     varyOnce.current = null;
-    if (!prompt.trim()) {
+    if (!sentPrompt) {
       toast.error("Prompt is empty");
       return;
     }
@@ -6088,7 +6036,7 @@ export function ImagesPage({
       } else if (isInpaint) {
         condInit = initImage ?? undefined;
         condMask = maskImage ?? undefined;
-        condStrength = strength;
+        condStrength = inpaintStrength;
         condInpaint = inpaintMaskRequestFields(
           { maskBlur, onlyMasked: inpaintOnlyMasked, padding: inpaintPadding },
           status?.supports_inpaint_only_masked === true,
@@ -6177,7 +6125,7 @@ export function ImagesPage({
     const requestFor = (i: number): DiffusionGenerateRequest => {
       const runBaseSeed = varying ? baseSeed : baseSeed + i * batchSize;
       return compareRequest(compare, i, baseSeed, {
-        prompt: prompt.trim(),
+        prompt: sentPrompt,
         // Only send a negative prompt when guidance uses it, so the recipe does not record one the model ignored.
         negative_prompt: negativeEngaged ? negativePrompt.trim() || undefined : undefined,
         width: omitSize ? undefined : w,
@@ -6370,7 +6318,7 @@ export function ImagesPage({
           const notice = enhancementNotice(res.images[0]?.prompt_enhancement);
           if (notice) toast.info(notice.title, { id: "prompt-enhancement-notice", description: notice.description });
         }
-        if (viewRef.current !== "wall") visibleImages.forEach((image) => void ensureSrc(image));
+        if (viewRef.current === "image") visibleImages.forEach((image) => void ensureSrc(image));
         const detailFailed = detailerErrors(res.images);
         if (detailFailed.length > 0) {
           toast.warning("The Detailer did not run on this image", {
@@ -6433,7 +6381,7 @@ export function ImagesPage({
       setGenStep(null);
       setStopping(false);
     }
-  }, [external, loraReload, reloadWithLoras, allowOversized, livePreview, enhanceOn, upsamplerCapability, prompt, negativePrompt, negativeEngaged, restoredSampler, samplerModelKey, samplerOptions, samplerChoice, sdCaps, sdChoice, shiftControl, shiftValue, fastCfgShown, fastCfgOn, fastCfgEnd, width, height, steps, effectiveGuidance, seed, batchSize, count, workflow, initImage, maskImage, strength, maskBlur, inpaintOnlyMasked, inpaintPadding, status?.supports_inpaint_only_masked, extendPct, extendSides, upscaleFactor, upscaleStrength, upscaleModel, upscaleModels, hires, hiresCapability, referenceImages, loras, loraCapable, controlnetCapable, controlnetEngaged, controlnetId, controlImage, controlType, controlStrength, ensureSrc, loadGallery, refreshLoadedGallery, refreshStatus, unifiedEdit, multiImageEdit, localizedMode, localizedLayer, maxExtras, referenceResolution, conditioning, editSize, editSizing, sizeLimits, detailerOn, detailerReady, detailerOptions, loadedFamily]);
+  }, [external, loraReload, reloadWithLoras, allowOversized, livePreview, enhanceOn, upsamplerCapability, prompt, negativePrompt, negativeEngaged, restoredSampler, samplerModelKey, samplerOptions, samplerChoice, sdCaps, sdChoice, shiftControl, shiftValue, fastCfgShown, fastCfgOn, fastCfgEnd, width, height, steps, effectiveGuidance, seed, batchSize, count, workflow, initImage, maskImage, strength, inpaintStrength, maskBlur, inpaintOnlyMasked, inpaintPadding, status?.supports_inpaint_only_masked, extendPct, extendSides, upscaleFactor, upscaleStrength, upscaleModel, upscaleModels, hires, hiresCapability, referenceImages, loras, loraCapable, controlnetCapable, controlnetEngaged, controlnetId, controlImage, controlType, controlStrength, ensureSrc, loadGallery, refreshLoadedGallery, refreshStatus, unifiedEdit, multiImageEdit, localizedMode, localizedLayer, maxExtras, referenceResolution, conditioning, editSize, editSizing, sizeLimits, detailerOn, detailerReady, detailerOptions, loadedFamily]);
 
   // Latch FIRST, so a multi-run request stops even if the POST races the finishing run.
   const handleCancelGenerate = useCallback(async () => {
@@ -6593,7 +6541,7 @@ export function ImagesPage({
       await handleGenerate();
       return;
     }
-    if (!rememberedModel || !prompt.trim()) {
+    if (!rememberedModel || !sentPrompt) {
       toast.info(
         rememberedModel
           ? "Enter a prompt first."
@@ -6631,7 +6579,7 @@ export function ImagesPage({
     handleLoad,
     imagePresets.hydrated,
     loraReload,
-    prompt,
+    sentPrompt,
     reloadWithLoras,
     rememberedModel,
     status,
@@ -6652,6 +6600,17 @@ export function ImagesPage({
   const varyBlocked = canVary && selected ? varyBlockedReason(selected, loraCapable, sdCaps, status ?? {}) : null;
   // Vary runs the SELECTED image's recipe, not the form: restore it, then generate once the form has rendered.
   const [varyQueued, setVaryQueued] = useState(false);
+  // Again: the same words and settings, with a seed of its own. Runs once the form holds them.
+  const [againQueued, setAgainQueued] = useState(false);
+  const runAgain = (image: GalleryImage) => {
+    if (busy !== null && !(busy === "generating" && canQueue)) {
+      toast.info(t("library.imagePage.busy"));
+      return;
+    }
+    if (!restoreSettings(image, false, "vary")) return;
+    setSeed("");
+    setAgainQueued(true);
+  };
   const handleVary = useCallback(() => {
     if (busy !== null || !selected || !sdCaps?.variation_seed || varyBlocked) return;
     varyOnce.current = {
@@ -6667,6 +6626,20 @@ export function ImagesPage({
     setVaryQueued(false);
     void handleGenerate();
   }, [varyQueued, busy, handleGenerate]);
+  const sendNow = () => {
+    showRun.current = true;
+    setResultId(undefined);
+    void (busy === "generating" || generateButton.action === "queue" ? handleQueue() : handleGenerateWithRecall());
+  };
+  const sendLatest = useRef(sendNow);
+  useLayoutEffect(() => {
+    sendLatest.current = sendNow;
+  });
+  useEffect(() => {
+    if (!againQueued) return;
+    setAgainQueued(false);
+    sendLatest.current();
+  }, [againQueued]);
 
   useEffect(() => {
     const pending = pendingRecalledGeneration.current;
@@ -7093,19 +7066,21 @@ export function ImagesPage({
           ? [initImage, ...referenceImages].filter((src): src is string => Boolean(src))
           : [];
         return {
-          prompt: prompt.trim(),
+          prompt: sentPrompt,
           variant: upsamplerVariantFor(status?.family),
           ...(status?.family ? { family: status.family } : {}),
           ...(images.length ? { reference_images: images } : {}),
         };
       }}
       onUseCaption={(caption) => {
+        // The caption already describes the style.
         setPrompt(caption);
+        setStyle(null);
         setEnhanceOverride(false);
       }}
     />
   );
-  const presetControl = (quiet: boolean) => (
+  const presetControl = (
     <MediaGenerationPresetControl
       kind="image"
       presets={imagePresets.presets}
@@ -7117,7 +7092,6 @@ export function ImagesPage({
       onDelete={imagePresets.deletePreset}
       onImportFromImage={() => importFileRef.current?.click()}
       onPasteParameters={() => setPasteOpen(true)}
-      triggerClassName={quiet ? FOOT_BUTTON : undefined}
     />
   );
   const queuePanel = (
@@ -7146,7 +7120,7 @@ export function ImagesPage({
   // Create's own page: the box over the wall, and the image opened from it.
   const closeImage = () => {
     leftImage.current = selected?.id ?? null;
-    setOpened(false);
+    setOpenedIn(null);
   };
   useImageKeys({
     on: active && pageMode !== "train" && view === "image" && viewerId === null,
@@ -7166,15 +7140,181 @@ export function ImagesPage({
           percent: genStep ? genStep.fraction * 100 : null,
           preview: livePreviewSrc,
           ratio: runRatio,
+          prompt: runPrompt,
         }
       : null;
   const galleryEmpty = galleryRead && images.length === 0 && wallRun === null;
   const noModel = status !== null && !status.loaded && !external && !rememberedModel && busy === null && !pickInFlight;
   const canSend =
-    prompt.trim() !== "" &&
+    sentPrompt !== "" &&
+    (workflow === "create" || initImage !== null) &&
     (busy === "generating"
       ? canQueue && compareRun === null && imagePresets.hydrated
       : !generateButton.disabled);
+
+  // One request's own buttons, read when one is pressed.
+  useLayoutEffect(() => {
+    runActions.set({
+      again: runAgain,
+      editPrompt: (image) => {
+        if (restoreSettings(image)) writePrompt();
+      },
+      downloadAll: (run) => void downloadRun(run),
+      deleteAll: (run) => setDeleteAsk(run),
+    });
+  });
+
+  // The modes that start from an image: what stands in the middle, and its row of controls.
+  const takesExtras =
+    (workflow === "reference" || (workflow === "edit" && (unifiedEdit || multiImageEdit))) && maxExtras > 0;
+  const ownSize =
+    workflow === "create" || (workflow === "reference" && !external) || (unifiedEditActive && editSizing === "custom");
+  const removeSource = () => {
+    const next = takesExtras ? referenceImages.find(Boolean) : undefined;
+    if (next) setReferenceImages((prev) => prev.filter((image) => image && image !== next));
+    handleInitChange(next ?? null);
+  };
+  const addOwnImage = async (image: GalleryImage) => {
+    try {
+      const dataUrl = await fitImageDataUrl(await blobToDataUrl(await fetchGalleryBlob(image.url)), MAX_UPLOAD_IMAGE_SIDE);
+      setReferenceImages((prev) => {
+        const empty = prev.indexOf("");
+        return empty < 0 ? [...prev, dataUrl] : prev.map((one, at) => (at === empty ? dataUrl : one));
+      });
+    } catch (error) {
+      toast.error("Could not read the image", {
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
+  const sourceRatio = sourceDims ? sourceDims.width / sourceDims.height : null;
+  const upscaled =
+    workflow === "upscale" && sourceDims
+      ? `${sourceDims.width} × ${sourceDims.height} → ${Math.round(sourceDims.width * upscaleFactor)} × ${Math.round(sourceDims.height * upscaleFactor)}`
+      : null;
+  const workHint = workflow === "create" ? "" : (upscaled ?? t(MODE_HINTS[workflow]));
+  const workSource =
+    !initImage || sourceRatio === null ? null : workflow === "inpaint" ? (
+      <FitBox ratio={sourceRatio}>
+        <MaskCanvas
+          image={initImage}
+          brushPct={brushPct}
+          resetKey={maskResetKey}
+          onMaskChange={setMaskImage}
+          applyMask={textMask}
+        />
+      </FitBox>
+    ) : unifiedEditActive && localizedMode ? (
+      <FitBox ratio={sourceRatio}>
+        <LocalizedEditCanvas
+          image={initImage}
+          mode={localizedMode}
+          color={localizedColor}
+          brushPct={brushPct}
+          resetKey={localizedResetKey}
+          onLayerChange={onLocalizedLayer}
+          onColorsChange={onLocalizedColors}
+          applyMask={textMask}
+        />
+      </FitBox>
+    ) : workflow === "extend" ? (
+      <ExtendedSource src={initImage} ratio={sourceRatio} sides={extendSides} percent={extendPct} alt={t("library.imagePage.original")} />
+    ) : (
+      <PlainSource src={initImage} ratio={sourceRatio} alt={t("library.imagePage.original")} />
+    );
+  const workCanvas = takesExtras ? (
+    <SourceSet
+      first={workSource}
+      extras={referenceImages}
+      word={imageWord}
+      numberOf={(at) => (unifiedEditActive ? additionalImageNumber(at, localizedMode) : at + 2)}
+      canAdd={referenceImages.length < maxExtras}
+      onAdd={() => setReferenceImages((prev) => [...prev, ""])}
+      onExtra={(at, dataUrl) =>
+        setReferenceImages((prev) =>
+          dataUrl === null ? prev.filter((_, one) => one !== at) : prev.map((image, one) => (one === at ? dataUrl : image)),
+        )
+      }
+      images={images}
+      thumbs={thumbById}
+      observe={observeTiles}
+      onUse={(image) => void addOwnImage(image)}
+    />
+  ) : (
+    workSource
+  );
+  const workControls =
+    workflow === "transform" ? (
+      <ControlRow>
+        <ControlSlider label={t("library.imagePage.strength")} value={strength} min={0.1} max={1} step={0.05} onChange={setStrength} />
+      </ControlRow>
+    ) : workflow === "inpaint" ? (
+      <ControlRow>
+        <ControlSlider label={t("library.imagePage.brushSize")} value={brushPct} min={2} max={25} step={1} onChange={setBrushPct} />
+        <ControlSlider label={t("library.imagePage.strength")} value={inpaintStrength} min={0.1} max={1} step={0.05} onChange={setInpaintStrength} />
+        {initImage && (
+          <SelectByText>
+            <MaskFromTextPanel image={initImage} onMask={onTextMask} />
+          </SelectByText>
+        )}
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={!maskImage}
+          onClick={() => {
+            setMaskImage(null);
+            setMaskResetKey((k) => k + 1);
+          }}
+        >
+          {t("browser.annotate.clear")}
+        </Button>
+      </ControlRow>
+    ) : workflow === "extend" ? (
+      <ControlRow>
+        <SideChoice sides={extendSides} onSides={setExtendSides} />
+        <ControlSlider label={t("library.imagePage.expandBy")} value={extendPct} min={10} max={100} step={5} format={(v) => `${v}%`} onChange={setExtendPct} />
+      </ControlRow>
+    ) : workflow === "upscale" ? (
+      <ControlRow>
+        <ControlSlider label={t("library.viewer.scale")} value={upscaleFactor} min={1.5} max={4} step={0.5} format={(v) => `${v}×`} onChange={setUpscaleFactor} />
+        <ControlSlider label={t("library.imagePage.detail")} value={upscaleStrength} min={0.1} max={0.6} step={0.05} onChange={setUpscaleStrength} />
+      </ControlRow>
+    ) : unifiedEditActive && conditioning?.localized_edit_modes?.length ? (
+      <ControlRow>
+        <RegionChoice
+          modes={conditioning.localized_edit_modes}
+          mode={localizedMode}
+          onMode={(mode) => {
+            setLocalizedMode(mode);
+            setLocalizedLayer(null);
+            setLocalizedColors([]);
+          }}
+        />
+        {localizedMode === "annotate" && <ColorChoice color={localizedColor} onColor={setLocalizedColor} />}
+        {localizedMode && (
+          <>
+            <ControlSlider label={t("library.imagePage.brushSize")} value={brushPct} min={1} max={25} step={1} onChange={setBrushPct} />
+            {localizedMode !== "annotate" && initImage && (
+              <SelectByText>
+                <MaskFromTextPanel image={initImage} onMask={onTextMask} />
+              </SelectByText>
+            )}
+            <Button type="button" variant="secondary" size="sm" disabled={!localizedLayer} onClick={() => setLocalizedResetKey((k) => k + 1)}>
+              {t("browser.annotate.clear")}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setPrompt((p) => withLocalizedHint(p, localizedMode, localizedColors))}
+            >
+              {t("library.imagePage.describeRegion")}
+            </Button>
+          </>
+        )}
+      </ControlRow>
+    ) : null;
 
   return (
     <div
@@ -7182,7 +7322,7 @@ export function ImagesPage({
       style={railRootStyle}
       className="diffusion-surface media-header-layout @container relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-[var(--studio-content-top-inset,0px)]"
     >
-      {(settingsShown || pageMode === "train") && (
+      {(settingsOpen || pageMode === "train") && (
         <MediaRailResizeHandle kind="images" placement="page" className="hidden @[50rem]:block" />
       )}
       {/* Portals to body, and this page stays mounted off-route, so gate it like the composer. */}
@@ -7191,7 +7331,7 @@ export function ImagesPage({
         <div
           className={cn(
             "pointer-events-none flex h-full min-w-0 items-start overflow-hidden pr-3",
-            (settingsShown || pageMode === "train") && "@[50rem]:border-r @[50rem]:border-border/60",
+            (settingsOpen || pageMode === "train") && "@[50rem]:border-r @[50rem]:border-border/60",
             isMobile
               ? "pl-12"
               : !pinned && isTauri
@@ -7277,7 +7417,26 @@ export function ImagesPage({
           </div>
           {/* The chat header's right inset. */}
           <MediaHeaderActions className="pr-[calc(var(--thread-scrollbar-gutter,10px)+0.5rem*var(--ui-space-scale,1)+var(--studio-chat-header-right-inset,var(--studio-window-control-inset,0px)))]">
-            {pageMode !== "train" && workflow === "create" && (
+            {pageMode !== "train" && view === "wall" && images.length > 0 && (
+              <Tooltip>
+                <TooltipTrigger asChild={true}>
+                  <button
+                    type="button"
+                    aria-label={t("library.toolbar.grid")}
+                    aria-pressed={wallLayout === "grid"}
+                    data-testid="images-layout-toggle"
+                    onClick={() => setWallLayout(wallLayout === "grid" ? "runs" : "grid")}
+                    className={cn(HEADER_ICON_BUTTON, "aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground")}
+                  >
+                    <HugeiconsIcon icon={GridViewIcon} strokeWidth={1.75} className="size-icon" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6} className="tooltip-compact">
+                  {t("library.toolbar.grid")}
+                </TooltipContent>
+              </Tooltip>
+            )}
+            {pageMode !== "train" && (
               <Tooltip>
                 <TooltipTrigger asChild={true}>
                   <button
@@ -7335,19 +7494,17 @@ export function ImagesPage({
          The same 50rem page-container breakpoint drives this body and the header above. */
       <div
         className={cn(
-          "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden @[50rem]:flex-row @[50rem]:overflow-hidden",
-          // The wall and an open image scroll inside themselves.
-          view !== "classic" && "relative overflow-y-hidden",
+          // Each pane scrolls inside itself.
+          "relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden @[50rem]:flex-row",
         )}
       >
-        {settingsShown && (
+        {settingsOpen && (
         <div
           data-tour="images-settings"
           className={cn(
-            "flex w-full shrink-0 flex-col border-b border-border/60 @[50rem]:w-[min(var(--media-rail-width,calc(408px*var(--ui-space-scale,1))),calc(100%-var(--media-header-min-width)))] @[50rem]:overflow-hidden @[50rem]:border-r @[50rem]:border-b-0",
-            // Too narrow for both: over the page, so the wall behind it keeps its place.
-            view !== "classic" &&
-              "absolute inset-0 z-30 overflow-y-auto border-b-0 bg-background @[50rem]:static @[50rem]:z-auto",
+            "flex w-full shrink-0 flex-col border-border/60 @[50rem]:w-[min(var(--media-rail-width,calc(408px*var(--ui-space-scale,1))),calc(100%-var(--media-header-min-width)))] @[50rem]:overflow-hidden @[50rem]:border-r",
+            // Too narrow for both: over the page, so what is behind it keeps its place.
+            "absolute inset-0 z-30 overflow-y-auto bg-background @[50rem]:static @[50rem]:z-auto",
           )}
         >
           <div
@@ -7375,412 +7532,66 @@ export function ImagesPage({
               {workflow === "create" && (
                 // Top edge on the icon's drawn top (its stroke starts 1.25/24 into the glyph).
                 <div className="mt-[calc((var(--text-xl)-18px*var(--ui-space-scale,1))/2+18px*var(--ui-space-scale,1)*0.052)]">
-                  {presetControl(false)}
+                  {presetControl}
                 </div>
               )}
             </div>
 
-            {workflow === "transform" && (
-              <>
-                <Field
-                  label="Source image"
-                  hint="The image to transform. Generation redraws it guided by your prompt; the Strength below controls how far."
-                >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
-                </Field>
-                <SliderField
-                  label="Strength"
-                  hint="How much to redraw the source. Low keeps the original composition; high reimagines it from the prompt."
-                  value={strength}
-                  min={0.1}
-                  max={1}
-                  step={0.05}
-                  onChange={setStrength}
-                />
-              </>
-            )}
-
             {workflow === "inpaint" && (
               <>
-                {!initImage ? (
-                  <Field
-                    label="Source image"
-                    hint="The image to edit. After uploading, paint over the area you want to regenerate; the rest is kept."
-                  >
-                    <ImageDropzone value={null} onChange={handleInitChange} />
-                  </Field>
-                ) : (
+                <SliderField
+                  label="Mask blur"
+                  hint="Softens the mask edge by this many pixels so the repainted region blends into the source. 0 keeps the hard edge."
+                  value={maskBlur}
+                  min={0}
+                  max={MASK_BLUR_MAX}
+                  step={1}
+                  onChange={setMaskBlur}
+                />
+                {status?.supports_inpaint_only_masked && (
                   <>
-                    <Field
-                      label="Mask"
-                      hint="Brush over the region to regenerate (shown in red). Those pixels are repainted from your prompt; everything else is preserved."
-                    >
-                      <MaskCanvas
-                        image={initImage}
-                        brushPct={brushPct}
-                        resetKey={maskResetKey}
-                        onMaskChange={setMaskImage}
-                        applyMask={textMask}
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                        Only masked
+                        <InfoHint>
+                          Repaint just the masked area plus padding at full resolution, then paste it back. Sharper small edits on big images; the model sees less of the surroundings.
+                        </InfoHint>
+                      </span>
+                      <Switch
+                        checked={inpaintOnlyMasked}
+                        onCheckedChange={setInpaintOnlyMasked}
+                        aria-label="Only masked"
                       />
-                    </Field>
-                    <MaskFromTextPanel image={initImage} onMask={onTextMask} />
-                    <SliderField
-                      label="Brush size"
-                      hint="Brush radius as a percent of the image's shorter side."
-                      value={brushPct}
-                      min={2}
-                      max={25}
-                      step={1}
-                      onChange={setBrushPct}
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => {
-                          setMaskImage(null);
-                          setMaskResetKey((k) => k + 1);
-                        }}
-                      >
-                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-                        Clear mask
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="flex-1"
-                        onClick={openInpaintCrop}
-                      >
-                        <HugeiconsIcon icon={ImageCropIcon} className="size-3.5" />
-                        Crop
-                      </Button>
-                      {inpaintCropDialog}
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => handleInitChange(null)}
-                      >
-                        <HugeiconsIcon icon={ImageAdd02Icon} className="size-3.5" />
-                        Replace image
-                      </Button>
                     </div>
-                    <SliderField
-                      label="Strength"
-                      hint="How much to redraw the masked region. Low blends with the source; high fully reimagines it from the prompt."
-                      value={strength}
-                      min={0.1}
-                      max={1}
-                      step={0.05}
-                      onChange={setStrength}
-                    />
-                    <SliderField
-                      label="Mask blur"
-                      hint="Softens the mask edge by this many pixels so the repainted region blends into the source. 0 keeps the hard edge."
-                      value={maskBlur}
-                      min={0}
-                      max={MASK_BLUR_MAX}
-                      step={1}
-                      onChange={setMaskBlur}
-                    />
-                    {status?.supports_inpaint_only_masked && (
-                      <>
-                        <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                            Only masked
-                            <InfoHint>
-                              Repaint just the masked area plus padding at full resolution, then paste it back. Sharper small edits on big images; the model sees less of the surroundings.
-                            </InfoHint>
-                          </span>
-                          <Switch
-                            checked={inpaintOnlyMasked}
-                            onCheckedChange={setInpaintOnlyMasked}
-                            aria-label="Only masked"
-                          />
-                        </div>
-                        {inpaintOnlyMasked && (
-                          <SliderField
-                            label="Padding"
-                            hint="Pixels of context kept around the mask when repainting only the masked area."
-                            value={inpaintPadding}
-                            min={0}
-                            max={INPAINT_PADDING_MAX}
-                            step={4}
-                            onChange={setInpaintPadding}
-                          />
-                        )}
-                      </>
+                    {inpaintOnlyMasked && (
+                      <SliderField
+                        label="Padding"
+                        hint="Pixels of context kept around the mask when repainting only the masked area."
+                        value={inpaintPadding}
+                        min={0}
+                        max={INPAINT_PADDING_MAX}
+                        step={4}
+                        onChange={setInpaintPadding}
+                      />
                     )}
                   </>
                 )}
               </>
             )}
 
-            {workflow === "extend" && (
-              <>
-                <Field
-                  label="Source image"
-                  hint="The image to outpaint. The canvas grows on the selected sides and the new area is filled from your prompt; the original is kept."
-                >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
-                </Field>
-                <SliderField
-                  label="Expand by"
-                  hint="How far to grow each selected side, as a percent of the image's size."
-                  value={extendPct}
-                  min={10}
-                  max={100}
-                  step={5}
-                  onChange={setExtendPct}
-                />
-                <Field label="Sides" hint="Which edges to extend.">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {(
-                      [
-                        ["top", "Top"],
-                        ["bottom", "Bottom"],
-                        ["left", "Left"],
-                        ["right", "Right"],
-                      ] as Array<[keyof ExtendSides, string]>
-                    ).map(([key, label]) => {
-                      const on = extendSides[key];
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setExtendSides((s) => ({ ...s, [key]: !s[key] }))}
-                          className={cn(
-                            // No border in either mode: the fill alone marks the state, and a ring would not survive
-                            // mouse focus anyway (index.css blanks it).
-                            "rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            on
-                              ? "bg-wash-15 text-foreground hover:bg-wash-20 dark:bg-wash-25 dark:hover:bg-wash-30"
-                              : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]",
-                          )}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Field>
-              </>
-            )}
-
             {workflow === "upscale" && (
-              <>
-                <Field
-                  label="Source image"
-                  hint="The image to upscale. It is enlarged by the factor below, then re-detailed at higher resolution guided by your prompt; keep the prompt describing the same content."
-                >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
-                </Field>
-                <SliderField
-                  label="Scale"
-                  hint="How much larger to make the image. The output size is the source size times this factor (capped and rounded to a multiple of 16)."
-                  value={upscaleFactor}
-                  min={1.5}
-                  max={4}
-                  step={0.5}
-                  onChange={setUpscaleFactor}
-                />
-                <SliderField
-                  label="Detail strength"
-                  hint="How much new detail to add while upscaling. Low keeps the image faithful to the source; high adds more (and may drift). 0.35 is a good hires-fix default."
-                  value={upscaleStrength}
-                  min={0.1}
-                  max={0.6}
-                  step={0.05}
-                  onChange={setUpscaleStrength}
-                />
-                <UpscaleModelField models={upscaleModels} value={upscaleModel} onChange={setUpscaleModel} />
-              </>
+              <UpscaleModelField models={upscaleModels} value={upscaleModel} onChange={setUpscaleModel} />
             )}
 
             {workflow === "reference" && (
               <>
-                <Field
-                  label={unifiedEdit ? `${imageWord} 1` : "Reference image"}
-                  hint="A reference the model draws on (subject, style, or composition) while generating a NEW image from your prompt at the size below. Unlike Transform, it is not a redraw of this image, so there is no strength."
-                >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={unifiedEdit ? `${imageWord} 1` : "Reference image"} />
-                </Field>
-                {renderAdditionalImages(
-                  (i) => i + 2,
-                  "An extra reference combined with the others (e.g. one for the subject, one for the style). Refer to it in the prompt by its number.",
-                )}
                 {referenceDetailControl}
                 {engineNotes}
               </>
             )}
 
-            {workflow === "edit" && !unifiedEdit && (
-              <>
-                <Field
-                  label={multiImageEdit ? "Image 1 (source)" : "Source image"}
-                  hint="The image to edit. Describe the change in the prompt below (e.g. 'make it night', 'add a red hat', 'change the background to a beach')."
-                >
-                  <ImageDropzone
-                    value={initImage}
-                    onChange={handleInitChange}
-                    cropSubject={multiImageEdit ? "Image 1" : "Source image"}
-                  />
-                </Field>
-                {multiImageEdit &&
-                  renderAdditionalImages(
-                    (i) => i + 2,
-                    "Another input the instruction can refer to by its number, such as a person, product or style to bring into the source. The output keeps the source's size.",
-                  )}
-              </>
-            )}
-
             {unifiedEditActive && (
               <>
-                {initImage && localizedMode ? (
-                  <Field
-                    label="Image 1 (source)"
-                    hint={
-                      localizedMode === "annotate"
-                        ? "Draw outlines or marks around what to change, in the colours your instruction names."
-                        : localizedMode === "paint"
-                          ? "Paint the area to change in white. The model sees the white paint on the source."
-                          : "Paint the area to change. It is sent as a white-on-black mask, Image 2, right after the source."
-                    }
-                  >
-                    <div className="space-y-1.5">
-                      <LocalizedEditCanvas
-                        image={initImage}
-                        mode={localizedMode}
-                        color={localizedColor}
-                        brushPct={brushPct}
-                        resetKey={localizedResetKey}
-                        onLayerChange={onLocalizedLayer}
-                        onColorsChange={onLocalizedColors}
-                        applyMask={textMask}
-                      />
-                      {localizedMode !== "annotate" && (
-                        <MaskFromTextPanel image={initImage} onMask={onTextMask} />
-                      )}
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => handleInitChange(null)}
-                      >
-                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-                        Remove source image
-                      </Button>
-                    </div>
-                  </Field>
-                ) : (
-                  <Field
-                    label={`${imageWord} 1 (source)`}
-                    hint={
-                      imageWord === "Picture"
-                        ? "The image to edit. Describe the change in the instruction below; add up to 15 more pictures and refer to them as <Picture 1>, <Picture 2> and so on, saying what to keep and what to change."
-                        : "The image to edit. Describe the change in the instruction below; add more images to combine them, and refer to them as Image 2, Image 3 and so on."
-                    }
-                  >
-                    <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={`${imageWord} 1`} />
-                  </Field>
-                )}
-                {conditioning?.localized_edit_modes?.length ? (
-                  <Field
-                    label="Localize"
-                    hint="Point the edit at a region. It guides a generative edit: the model redraws the whole image and is asked to change the marked area, so pixels outside it are not guaranteed to stay identical."
-                  >
-                    <Select
-                      value={localizedMode ?? "off"}
-                      onValueChange={(v) => {
-                        setLocalizedMode(v === "off" ? null : (v as LocalizedEditMode));
-                        setLocalizedLayer(null);
-                        setLocalizedColors([]);
-                      }}
-                    >
-                      <SelectTrigger aria-label="Localize">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="off">Off (whole image)</SelectItem>
-                        {conditioning.localized_edit_modes.includes("annotate") && (
-                          <SelectItem value="annotate">Colour annotations</SelectItem>
-                        )}
-                        {conditioning.localized_edit_modes.includes("paint") && (
-                          <SelectItem value="paint">White paint on the source</SelectItem>
-                        )}
-                        {conditioning.localized_edit_modes.includes("mask") && (
-                          <SelectItem value="mask">Separate mask (Image 2)</SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                ) : null}
-                {localizedMode && (
-                  <>
-                    {localizedMode === "annotate" && (
-                      <Field label="Annotation colour">
-                        <div className="flex gap-2">
-                          {ANNOTATION_COLORS.map((c) => (
-                            <button
-                              key={c.value}
-                              type="button"
-                              aria-label={c.name}
-                              aria-pressed={localizedColor === c.value}
-                              onClick={() => setLocalizedColor(c.value)}
-                              className={cn(
-                                "size-7 rounded-full border-2",
-                                localizedColor === c.value ? "border-foreground" : "border-transparent",
-                              )}
-                              style={{ backgroundColor: c.value }}
-                            />
-                          ))}
-                        </div>
-                      </Field>
-                    )}
-                    <SliderField
-                      label="Brush size"
-                      value={brushPct}
-                      min={1}
-                      max={25}
-                      step={1}
-                      onChange={setBrushPct}
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="flex-1"
-                        disabled={!localizedLayer}
-                        onClick={() => setLocalizedResetKey((k) => k + 1)}
-                      >
-                        Clear
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() =>
-                          setPrompt((p) => withLocalizedHint(p, localizedMode, localizedColors))
-                        }
-                      >
-                        <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-                        Add region wording
-                      </Button>
-                    </div>
-                  </>
-                )}
-                {renderAdditionalImages(
-                  (i) => additionalImageNumber(i, localizedMode),
-                  "Another input the instruction can refer to by its number, such as a person, product or style to bring into the source.",
-                )}
                 <Field
                   label="Output size"
                   hint="Match Image 1 keeps the source's proportions at the chosen size. Custom uses the aspect ratio and resolution below. The size shown is the size generated."
@@ -7841,31 +7652,6 @@ export function ImagesPage({
               </>
             )}
 
-            {view === "classic" && (
-              <Field
-                label={workflow === "edit" ? "Instruction" : "Prompt"}
-                hint={external ? undefined : status?.prompt_hint || undefined}
-              >
-                <DeferredTextarea
-                  data-type-to-activate="prompt"
-                  rows={4}
-                  className={cn(PROMPT_BOX_CLASS, "min-h-32")}
-                  placeholder={
-                    examplesDismissed[workflow] ? undefined : WORKFLOW_EXAMPLE_PROMPTS[workflow]
-                  }
-                  value={prompt}
-                  onFocus={() => {
-                    if (examplesDismissed[workflow]) return;
-                    dismissExample(`images:${workflow}`);
-                    setExamplesDismissed((prev) => ({ ...prev, [workflow]: true }));
-                  }}
-                  onValueChange={setPrompt}
-                  onPaste={onPromptPaste}
-                />
-              </Field>
-            )}
-            {view === "classic" && jsonNoteBox}
-            {view === "classic" && enhanceControls}
             {negativeCapable && (
               <NegativePromptField
                 value={negativePrompt}
@@ -8244,69 +8030,31 @@ export function ImagesPage({
             )}
 
           </div>
-          {view === "classic" && <div className="mx-4 mb-2 empty:hidden">{queuePanel}</div>}
-          {/* The scroll mask provides the fade; leave the footer unpainted to avoid dark-mode banding. */}
-          <div className="relative z-10 flex shrink-0 flex-wrap justify-center gap-2 px-4 pt-0.5 pb-3">
-            {view === "classic" && notices}
-            {view === "classic" && busy === "generating" ? (
-              /* Replaces Generate while a run is in flight. Every workflow funnels through the same
-                 handler, so one control stops all of them. */
-              <>
-                <Button
-                  className="relative z-10 text-ui-13 hover:bg-muted dark:hover:bg-muted"
-                  variant="outline"
-                  onClick={handleCancelGenerate}
-                >
-                  <Spinner className="mr-2 size-4" />
-                  {stopButtonLabel({ stopping, done: genDone, count })}
-                </Button>
-                {canQueue && compareRun === null && (
-                  <Button className="relative z-10 text-ui-13" onClick={handleQueue} disabled={!imagePresets.hydrated}>
-                    Queue
-                  </Button>
-                )}
-              </>
-            ) : (
-              <>
-                {view === "classic" && (
-                  <Button variant="primary"
-                    className="relative z-10 h-11 px-8 text-ui-14 bg-control-accent text-control-accent-foreground hover:bg-control-accent/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-                    // Jobs still waiting: a new one lines up behind them instead of jumping the queue.
-                    onClick={generateButton.action === "queue" ? handleQueue : handleGenerateWithRecall}
-                    disabled={generateButton.disabled}
+          {!external && status?.loaded && (canReapply || residentReloadTarget(status) !== null) && (
+            <div className="relative z-10 flex shrink-0 justify-center px-4 pt-0.5 pb-3">
+              <Tooltip>
+                <TooltipTrigger asChild={true}>
+                  <Button
+                    className="relative z-10 text-ui-13"
+                    variant="secondary"
+                    disabled={busy !== null}
+                    onClick={handleReapply}
                   >
-                    {generateButton.label}
+                    <HugeiconsIcon icon={Refresh01Icon} className="size-4" />
+                    Reapply
                   </Button>
-                )}
-                {!external && status?.loaded && (canReapply || residentReloadTarget(status) !== null) && (
-                  <Tooltip>
-                    <TooltipTrigger asChild={true}>
-                      <Button
-                        className="relative z-10 text-ui-13"
-                        variant="secondary"
-                        disabled={busy !== null}
-                        onClick={handleReapply}
-                      >
-                        <HugeiconsIcon icon={Refresh01Icon} className="size-4" />
-                        Reapply
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Reload the current model with the advanced options</TooltipContent>
-                  </Tooltip>
-                )}
-              </>
-            )}
-          </div>
+                </TooltipTrigger>
+                <TooltipContent>Reload the current model with the advanced options</TooltipContent>
+              </Tooltip>
+            </div>
+          )}
         </div>
         )}
 
         <div
           ref={previewDropRef}
           data-tour="images-preview"
-          className={cn(
-            "relative flex min-w-0 flex-1 flex-col overflow-hidden @[50rem]:min-h-0",
-            view === "classic" ? "min-h-[60dvh]" : "@container/pane min-h-0",
-          )}
+          className="@container/pane relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
           onDragOver={onImportDragOver}
           onDrop={onImportDrop}
         >
@@ -8378,83 +8126,56 @@ export function ImagesPage({
               <img src={viewerSrc} alt={viewerImage.prompt} className="size-full object-contain" />
             </MediaViewer>
           )}
-          {view === "wall" ? (
+          {view !== "image" ? (
             <>
-              <div
-                data-tour={settingsShown ? undefined : "images-settings"}
-                className={cn(
-                  "shrink-0 px-[calc(20px*var(--ui-space-scale,1))] pt-[calc(20px*var(--ui-space-scale,1))] pb-[calc(6px*var(--ui-space-scale,1))]",
-                  galleryEmpty && "min-h-0 flex-1 overflow-y-auto pt-[12dvh]",
-                )}
-              >
-                <div className="mx-auto w-full max-w-[calc(720px*var(--ui-space-scale,1))]">
-                  <ImagePromptBox
-                    prompt={prompt}
-                    onPrompt={setPrompt}
-                    onPaste={onPromptPaste}
-                    inputRef={promptBoxRef}
-                    active={active}
-                    canSend={canSend}
-                    onSend={() => {
-                      showRun.current = true;
-                      void (busy === "generating" || generateButton.action === "queue"
-                        ? handleQueue()
-                        : handleGenerateWithRecall());
-                    }}
-                    running={busy === "generating" ? { stopping } : null}
-                    onStop={() => void handleCancelGenerate()}
-                    onSource={() => sourceFileRef.current?.click()}
-                    onImport={() => importFileRef.current?.click()}
-                    onPasteParameters={() => setPasteOpen(true)}
-                    onImprove={upsamplerCapability.supported ? () => setImproveOpen(!improveShown) : undefined}
-                  />
-                  <ImagePromptFooter
-                    width={width}
-                    height={height}
-                    limits={sizeLimits}
-                    onRatio={chooseRatio}
-                    onCustomSize={() => setSettingsOpen(true)}
-                    count={batchSize * count}
-                    onCount={(next) => {
-                      setBatchSize(next);
-                      setCount(1);
-                    }}
-                    preset={presetControl(true)}
-                    hint={!external && status?.prompt_hint ? <InfoHint>{status.prompt_hint}</InfoHint> : undefined}
-                  />
-                  <div className="hover-scrollbar mt-[calc(8px*var(--ui-space-scale,1))] flex max-h-[40dvh] flex-col gap-2 overflow-y-auto empty:hidden">
-                    {notices}
-                    {jsonNoteBox}
-                    {improveShown && enhanceControls && (
-                      <div className="px-[calc(14px*var(--ui-space-scale,1))]">{enhanceControls}</div>
-                    )}
-                    {queuePanel}
-                    {noModel && (
-                      <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-1 text-ui-13 text-muted-foreground">
-                        {t("library.imagePage.noModel")}
-                        <Button type="button" variant="secondary" size="sm" onClick={() => setSelectorOpen(true)}>
-                          {t("library.imagePage.chooseModel")}
-                        </Button>
-                      </p>
-                    )}
-                  </div>
-                  {galleryEmpty && (
+              {view === "work" ? (
+                <WorkStage
+                  name={t(activeWorkflowTab.nameKey)}
+                  hint={workHint}
+                  source={initImage}
+                  tools={<SourceTools onCrop={openSourceCrop} onReplace={() => sourceFileRef.current?.click()} onRemove={removeSource} />}
+                  picker={
+                    <SourcePicker
+                      images={images}
+                      thumbs={thumbById}
+                      observe={observeTiles}
+                      onUse={(image) => void editGalleryImage(image, workflow)}
+                      onSource={handleInitChange}
+                    />
+                  }
+                  canvas={workCanvas}
+                  run={wallRun}
+                  results={workResults}
+                  result={workResult}
+                  resultSrc={workResult ? srcById[workResult.id] : undefined}
+                  thumbs={thumbById}
+                  observe={observeTiles}
+                  onShow={setResultId}
+                  onContinue={(image) => void editGalleryImage(image, workflow)}
+                  onOpen={(image) => openImage(image.id)}
+                />
+              ) : galleryEmpty ? (
+                <div className="hover-scrollbar @container flex min-h-0 flex-1 flex-col overflow-y-auto px-[calc(20px*var(--ui-space-scale,1))] py-6">
+                  <div className="m-auto w-full max-w-[calc(720px*var(--ui-space-scale,1))]">
                     <PromptIdeas
-                      onPick={(idea) => {
-                        setPrompt(idea);
+                      onPick={(words, idea) => {
+                        setPrompt(words);
+                        setStyle(idea.style);
+                        chooseRatio(...idea.ratio);
                         writePrompt();
                       }}
                     />
-                  )}
+                  </div>
                 </div>
-              </div>
-              {(images.length > 0 || wallRun !== null) && (
+              ) : (
                 <ImageWall
+                  layout={wallLayout === "grid" ? "grid" : "runs"}
                   images={images}
                   run={wallRun}
                   thumbs={thumbById}
                   observe={observeTiles}
                   actions={stripTileActions}
+                  runActions={runActions}
                   isFavorite={isFavorite}
                   menuId={tileMenuId}
                   draggingId={stripReorder.draggingId}
@@ -8476,32 +8197,85 @@ export function ImagesPage({
                   }}
                 />
               )}
+              <div
+                data-tour={settingsOpen ? undefined : "images-settings"}
+                className="shrink-0 px-[calc(20px*var(--ui-space-scale,1))] pt-[calc(8px*var(--ui-space-scale,1))] pb-[calc(16px*var(--ui-space-scale,1))]"
+              >
+                <div className="mx-auto flex w-full max-w-[calc(720px*var(--ui-space-scale,1))] flex-col gap-[calc(8px*var(--ui-space-scale,1))]">
+                  <div className="hover-scrollbar flex max-h-[40dvh] flex-col gap-2 overflow-y-auto empty:hidden">
+                    {notices}
+                    {jsonNoteBox}
+                    {improveShown && enhanceControls && (
+                      <div className="px-[calc(14px*var(--ui-space-scale,1))]">{enhanceControls}</div>
+                    )}
+                    {queuePanel}
+                    {noModel && (
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 py-1 text-ui-13">
+                        <p className="min-w-0 text-muted-foreground">
+                          {t("library.imagePage.noModel")}
+                          <span className="block text-ui-12">
+                            {t("library.imagePage.starterNote", { model: STARTER_MODEL.name, size: STARTER_MODEL.download })}
+                          </span>
+                        </p>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <Button type="button" variant="ghost" size="sm" onClick={() => setSelectorOpen(true)}>
+                            {t("library.imagePage.chooseModel")}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            data-testid="images-starter"
+                            onClick={() => handleModelSelect(STARTER_MODEL.repo, STARTER_MODEL.pick)}
+                          >
+                            {t("library.imagePage.starter", { model: STARTER_MODEL.name })}
+                          </Button>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  {view === "work" && initImage && workControls}
+                  <ImagePromptBox
+                    placeholder={t(PROMPT_HINTS[workflow])}
+                    prompt={prompt}
+                    onPrompt={setPrompt}
+                    onPaste={onPromptPaste}
+                    inputRef={promptBoxRef}
+                    active={active}
+                    canSend={canSend}
+                    onSend={sendNow}
+                    running={busy === "generating" ? { stopping } : null}
+                    onStop={() => void handleCancelGenerate()}
+                    onSource={() => sourceFileRef.current?.click()}
+                    onImport={() => importFileRef.current?.click()}
+                    onPasteParameters={() => setPasteOpen(true)}
+                    onImprove={upsamplerCapability.supported ? () => setImproveOpen(!improveShown) : undefined}
+                    chips={
+                      <>
+                        {takesStyle(workflow) && !jsonNote && <StyleChip style={style} onStyle={setStyle} />}
+                        <ShapeChip
+                          size={ownSize ? { width, height } : null}
+                          onRatio={chooseRatio}
+                          onCustomSize={() => setSettingsOpen(true)}
+                          count={batchSize * count}
+                          onCount={(next) => {
+                            setBatchSize(next);
+                            setCount(1);
+                          }}
+                        />
+                        {!external && status?.prompt_hint ? <InfoHint>{status.prompt_hint}</InfoHint> : null}
+                      </>
+                    }
+                  />
+                </div>
+              </div>
             </>
           ) : (
             <>
-              <div
-                className={
-                  view === "image"
-                    ? "flex min-h-0 flex-1 flex-col overflow-y-auto @[46rem]/pane:flex-row @[46rem]/pane:overflow-hidden"
-                    : "contents"
-                }
-              >
-                <div
-                  className={
-                    view === "image"
-                      ? "flex h-[62dvh] min-w-0 shrink-0 flex-col @[46rem]/pane:h-auto @[46rem]/pane:flex-1"
-                      : "contents"
-                  }
-                >
-                  {view === "image" && <ImageTopBar onBack={closeImage} />}
-                  <div
-                    className={cn(
-                      "hover-scrollbar relative flex flex-1 items-center justify-center overflow-auto p-6 px-10",
-                      view === "image"
-                        ? "min-h-0 px-5 pt-2 pb-5"
-                        : "@[50rem]:pt-[calc(60px*var(--ui-space-scale,1))]",
-                    )}
-                  >
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto @[46rem]/pane:flex-row @[46rem]/pane:overflow-hidden">
+                <div className="flex h-[62dvh] min-w-0 shrink-0 flex-col @[46rem]/pane:h-auto @[46rem]/pane:flex-1">
+                  <ImageTopBar onBack={closeImage} />
+                  <div className="hover-scrollbar relative flex min-h-0 flex-1 items-center justify-center overflow-auto px-5 pt-2 pb-5">
                     {stagePreviewSrc ? (
                       <img
                         src={stagePreviewSrc}
@@ -8511,94 +8285,22 @@ export function ImagesPage({
                         className="media-stage-shadow size-full object-contain shadow-sm"
                       />
                     ) : selected && selectedSrc ? (
-                      <>
-                        <img
-                          src={selectedSrc}
-                          alt={selected.prompt}
-                          style={TRANSPARENCY_CHECKER}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={openImageLabel(t, selected.prompt)}
-                          onClick={openViewer}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              openViewer();
-                            }
-                          }}
-                          className="media-stage-shadow max-h-full max-w-full cursor-zoom-in object-contain shadow-sm"
-                        />
-                        {/* Actions grouped in one glass toolbar so they stay legible over any image. Size and seed
-                            live in the Recipe popover. */}
-                        {/* No button borders: focus returning from a menu would draw one. Keyboard focus tints instead. */}
-                        {view === "classic" && (
-                          <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-md bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
-                            <Button
-                              size="icon-sm"
-                              variant="ghost"
-                              aria-label={t("library.viewer.openImage")}
-                              title={t("library.viewer.openImage")}
-                              onClick={(event) => {
-                                // Safari does not focus a clicked button, and the viewer returns focus to what had it.
-                                event.currentTarget.focus();
-                                openViewer();
-                              }}
-                            >
-                              <HugeiconsIcon icon={ExpandArrowsIcon} strokeWidth={1.5} className="size-4" />
-                            </Button>
-                            <RecipePopover image={selected} onRestore={restoreSettings} active={active} />
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild={true}>
-                                <Button size="sm" variant="ghost" className="gap-1.5">
-                                  <HugeiconsIcon icon={Download01Icon} className="size-4" />
-                                  Download
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem
-                                  onClick={() => void downloadImage(selected, "png", selectedSrc)}
-                                >
-                                  PNG (lossless)
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => void downloadImage(selected, "jpeg", selectedSrc)}
-                                >
-                                  JPEG (smaller)
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => void downloadImage(selected, "webp", selectedSrc)}
-                                >
-                                  WebP
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onClick={() => useSettingsDialogStore.getState().openDialog("library")}
-                                  className="justify-between gap-4 text-muted-foreground"
-                                >
-                                  Info stamp
-                                  <span className="text-xs">{imageInfoStamp ? "On" : "Off"}</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                            <GalleryItemMenu
-                              noun="image"
-                              active={active}
-                              pinned={Boolean(selected.pinned)}
-                              archived={Boolean(selected.archived)}
-                              favorite={isFavorite(`image:${selected.id}`)}
-                              onToggleFavorite={() => toggleFavorite(`image:${selected.id}`)}
-                              onTogglePin={() =>
-                                void handleTogglePin(selected.id, !selected.pinned)
-                              }
-                              onToggleArchive={() => void handleArchive(selected.id)}
-                              onDelete={() => void handleDelete(selected.id)}
-                              onDownload={() => void handleQuickDownload(selected)}
-                              onAddToProject={(projectId) => addGalleryImageToProject(selected.id, projectId)}
-                              leadingItems={editImageItem(selected)}
-                            />
-                          </div>
-                        )}
-                      </>
+                      <img
+                        src={selectedSrc}
+                        alt={selected.prompt}
+                        style={TRANSPARENCY_CHECKER}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={openImageLabel(t, selected.prompt)}
+                        onClick={openViewer}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            openViewer();
+                          }
+                        }}
+                        className="media-stage-shadow max-h-full max-w-full cursor-zoom-in object-contain shadow-sm"
+                      />
                     ) : selected ? (
                       <>
                         {selectedThumb && (
@@ -8638,38 +8340,10 @@ export function ImagesPage({
                           )}
                         </div>
                       </>
-                    ) : busy === "generating" ? null : (
-                      <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                        <HugeiconsIcon icon={ImageIcon} className="size-12" strokeWidth={1.5} />
-                        <p className="text-sm">
-                          {status?.loaded || external
-                            ? "Enter a prompt and hit Generate."
-                            : "Select image model to create an image"}
-                        </p>
-                      </div>
-                    )}
-
-                    {busy === "generating" && view === "classic" && (
-                      <div
-                        className={cn(
-                          "pointer-events-none absolute flex justify-center px-4",
-                          selectedSrc || livePreviewSrc ? "inset-x-0 bottom-4" : "inset-0 items-center",
-                        )}
-                      >
-                        <div className="w-72 max-w-full rounded-xl bg-background/85 p-3 shadow-lg ring-1 ring-border backdrop-blur">
-                          <ModelLoadDescription
-                            className="min-h-0"
-                            title={runTitle}
-                            message="Starting…"
-                            progressPercent={genStep ? genStep.fraction * 100 : null}
-                            progressLabel={genStep ? genStepLabel(genStep) : null}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
-                {view === "image" && selected && (
+                {selected && (
                   <ImageDetails
                     image={selected}
                     menu={
@@ -8711,7 +8385,7 @@ export function ImagesPage({
                     }}
                     onUseAgain={(improved) => {
                       restoreSettings(selected, improved);
-                      setOpened(false);
+                      setOpenedIn(null);
                       writePrompt();
                     }}
                     onDownload={(format) => void downloadImage(selected, format, selectedSrc)}
@@ -8730,10 +8404,7 @@ export function ImagesPage({
                 <div
                   ref={stripRef}
                   {...stripReorder.stripProps}
-                  className={cn(
-                    "hover-scrollbar flex shrink-0 gap-2 overflow-x-auto border-t border-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-edge-gain,1)),transparent)] px-10 max-sm:px-5 py-3",
-                    view === "image" && "px-5",
-                  )}
+                  className="hover-scrollbar flex shrink-0 gap-2 overflow-x-auto border-t border-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-edge-gain,1)),transparent)] px-5 py-3"
                   onScroll={(e) => {
                     const el = e.currentTarget;
                     if (el.scrollWidth - el.scrollLeft - el.clientWidth < 400) void loadMore();
@@ -8747,7 +8418,7 @@ export function ImagesPage({
                       title="Follow the running generation"
                       onClick={() => {
                         setPickedDuringRun(false);
-                        setOpened(false);
+                        setOpenedIn(null);
                       }}
                       className="flex size-16 shrink-0 animate-pulse items-center justify-center overflow-hidden rounded-lg bg-muted/50 outline-none ring-2 ring-wash-30 focus-visible:ring-ring"
                     >
@@ -8787,6 +8458,18 @@ export function ImagesPage({
       </div>
       )}
       {active && consentDialog}
+      {sourceCropDialog}
+      <ConfirmDestructiveDialog
+        open={active && deleteAsk !== null}
+        title={t("library.imagePage.deleteRunAsk", { count: deleteAsk?.length ?? 0 })}
+        description={t("library.imagePage.deleteRunNote")}
+        confirmLabel={t("library.imagePage.deleteAll")}
+        onOpenChange={(open) => !open && setDeleteAsk(null)}
+        onConfirm={() => {
+          for (const image of deleteAsk ?? []) void handleDelete(image.id);
+          setDeleteAsk(null);
+        }}
+      />
       {loadAnywayDialog}
     </div>
   );

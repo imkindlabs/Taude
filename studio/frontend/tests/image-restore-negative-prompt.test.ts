@@ -10,6 +10,7 @@ import { restoredInpaintMaskOptions } from "../src/features/images/lib/inpaint-o
 import { detailerNotApplied, restoredDetailer } from "../src/features/images/lib/detailer.ts";
 import { fastCfgEndFromRecipe, fastCfgNotApplied } from "../src/features/images/lib/fast-cfg.ts";
 import * as workflows from "../src/features/images/workflows.ts";
+import { splitStyle, withStyle } from "../src/features/images/lib/image-styles.ts";
 import { isWorkflowEnabled } from "../src/features/images/stores/image-workflow-store.ts";
 
 function restoreSettingsWith(negativeCapable: boolean, supported: string[] | null = null) {
@@ -62,6 +63,7 @@ function restoreSettingsWith(negativeCapable: boolean, supported: string[] | nul
     recipeWorkflowTab: workflows.recipeWorkflowTab,
     recipeWorkflowLabel: workflows.recipeWorkflowLabel,
     isWorkflowEnabled,
+    splitStyle,
     supported,
     toast: {
       success: (title: string) => (state.toastSuccess = title),
@@ -130,6 +132,14 @@ test("restoring an enhanced FLUX.3 image sets the Enhance prompt toggle from its
   assert.equal("setEnhanceOverride" in legacy.state, false);
 });
 
+test("restoring an image made with a style gives the words and the style back", () => {
+  const { restore, state } = restoreSettingsWith(true);
+  restore({ prompt: withStyle("a fox", "watercolor"), guidance: 1, steps: 4, seed: 7, width: 1024, height: 1024, workflow: "create" });
+  assert.deepEqual(state.setPromptFor, ["create", "a fox"]);
+  const setStyles = state.setStyles as (prev: object) => object;
+  assert.deepEqual(setStyles({ edit: "oil" }), { edit: "oil", create: "watercolor" });
+});
+
 test("restoring an image-input recipe reopens its own tab and leaves the Create draft alone", () => {
   const cases: Array<[string, string]> = [
     ["img2img", "transform"],
@@ -146,6 +156,7 @@ test("restoring an image-input recipe reopens its own tab and leaves the Create 
     restore({ prompt: "a fox", guidance: 5, steps: 20, seed: 7, width: 1024, height: 1024, workflow, strength: 0.4 });
     assert.equal(state.setWorkflow, tab, workflow);
     assert.deepEqual(state.setPromptFor, [tab, "a fox"], workflow);
+    assert.equal(workflow === "inpaint" ? state.setInpaintStrength : workflow === "upscale" ? state.setUpscaleStrength : state.setStrength, 0.4, workflow);
   }
 });
 

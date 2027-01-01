@@ -4,44 +4,42 @@
 import {
   ClipboardPasteIcon,
   ImageAdd02Icon,
-  Image02Icon,
-  LighthouseIcon,
-  MountainIcon,
-  PerfumeIcon,
+  PaintBoardIcon,
   PlusSignIcon,
   SparklesIcon,
-  Train01Icon,
   Upload01Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpIcon } from "lucide-react";
-import { type ClipboardEvent, type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
+import { type ClipboardEvent, type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import { DeferredTextarea } from "@/components/deferred-textarea";
-import { ASPECT_RATIOS } from "@/components/media-size-controls";
+import { ASPECT_RATIOS } from "@/components/aspect-ratios";
+import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { isImeComposing } from "@/features/settings";
 import { useT } from "@/i18n";
 import { StopIcon } from "@/lib/media-control-icons";
 import { cn } from "@/lib/utils";
-import { type SizeLimits, sizeForRatio } from "./image-size";
+import { ratioKey, ratioName } from "./lib/image-shape";
+import { type ImageStyleId, STYLE_IDS } from "./lib/image-styles";
 import { imageCountLabel } from "./lib/image-wall";
 
 const MENU_ICON = "size-icon";
 
 /** The chat's message box, for an image: what is written here is the same prompt the form holds. */
 export function ImagePromptBox({
+  placeholder,
   prompt,
   onPrompt,
   onPaste,
@@ -55,7 +53,9 @@ export function ImagePromptBox({
   onImport,
   onPasteParameters,
   onImprove,
+  chips,
 }: {
+  placeholder: string;
   prompt: string;
   onPrompt: (text: string) => void;
   onPaste: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
@@ -71,6 +71,8 @@ export function ImagePromptBox({
   onPasteParameters: () => void;
   /** Absent for a model that has no prompt enhancer. */
   onImprove?: () => void;
+  /** The choices beside the plus: style, shape and number. */
+  chips: ReactNode;
 }) {
   const t = useT();
   const latest = useRef({ canSend, onSend });
@@ -83,8 +85,8 @@ export function ImagePromptBox({
         <DeferredTextarea
           ref={inputRef}
           data-type-to-activate="prompt"
-          aria-label={t("library.imagePage.describe")}
-          placeholder={t("library.imagePage.describe")}
+          aria-label={placeholder}
+          placeholder={placeholder}
           rows={1}
           dir="auto"
           value={prompt}
@@ -115,7 +117,7 @@ export function ImagePromptBox({
                 />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="bottom" align="start" sideOffset={6} className="unsloth-plus-menu w-64">
+            <DropdownMenuContent side="top" align="start" sideOffset={6} className="unsloth-plus-menu w-64">
               {(
                 [
                   [ImageAdd02Icon, "library.imagePage.addSource", onSource],
@@ -139,6 +141,7 @@ export function ImagePromptBox({
               ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
+          {chips}
         </div>
         <div className="aui-composer-action-wrapper flex shrink-0 items-center gap-1.5">
           {running ? (
@@ -192,17 +195,65 @@ export function ImagePromptBox({
   );
 }
 
-// The row of choices under the chat's message box.
-export const FOOT_BUTTON =
-  "flex h-[calc(24px*var(--ui-space-scale,1))] min-w-0 shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground text-ui-13 tabular-nums transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground";
-const FOOT_ICON = "size-[calc(14px*var(--ui-space-scale,1))] shrink-0";
+// A choice inside the box, beside the plus. Chosen ones are blue, like everything that is switched on.
+const CHIP =
+  "flex h-[calc(28px*var(--ui-space-scale,1))] min-w-0 shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground text-ui-13 tabular-nums transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground";
+const CHIP_ICON = "size-[calc(15px*var(--ui-space-scale,1))] shrink-0";
+const TILE =
+  "flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-1 text-muted-foreground text-ui-12 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-switched-on";
+const PANEL = "unsloth-plus-menu w-[calc(336px*var(--ui-space-scale,1))] max-w-[calc(100vw-24px)] gap-0 p-3";
+const PANEL_HEADING = "px-1 pb-2 font-medium text-muted-foreground text-ui-12";
 
-/** The ratio itself, drawn small. */
-function RatioShape({ ratio }: { ratio: number }) {
+export function StyleChip({ style, onStyle }: { style: ImageStyleId | null; onStyle: (style: ImageStyleId | null) => void }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const pick = (next: ImageStyleId | null) => {
+    onStyle(next);
+    setOpen(false);
+  };
+  const name = t("chatBackground.materialStyle");
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild={true}>
+        <button type="button" title={name} className={cn(CHIP, style && "text-switched-on hover:text-switched-on data-[state=open]:text-switched-on")}>
+          <HugeiconsIcon icon={PaintBoardIcon} strokeWidth={1.75} className={CHIP_ICON} />
+          <span className="truncate @max-[26rem]:sr-only">{style ? t(`library.imagePage.style.${style}`) : name}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" sideOffset={6} className={PANEL}>
+        <div className="grid max-h-[min(56dvh,420px)] grid-cols-4 gap-1 overflow-y-auto">
+          {STYLE_IDS.map((id) => (
+            <button key={id} type="button" aria-pressed={style === id} onClick={() => pick(style === id ? null : id)} className={TILE}>
+              <img
+                src={`/image-styles/${id}.webp`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  "aspect-square w-full rounded-md bg-muted object-cover",
+                  style === id && "ring-2 ring-switched-on ring-offset-2 ring-offset-popover",
+                )}
+              />
+              <span className="w-full truncate text-center">{t(`library.imagePage.style.${id}`)}</span>
+            </button>
+          ))}
+        </div>
+        {style ? (
+          <Button type="button" variant="ghost" size="sm" className="mt-2 w-full text-muted-foreground" onClick={() => pick(null)}>
+            {t("library.imagePage.noStyle")}
+          </Button>
+        ) : null}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The ratio itself, drawn. */
+function RatioShape({ ratio, className }: { ratio: number; className?: string }) {
   const wide = ratio >= 1;
   const short = `${Math.max(38, Math.round((wide ? 1 / ratio : ratio) * 100))}%`;
   return (
-    <span aria-hidden="true" className={cn("flex items-center justify-center", FOOT_ICON)}>
+    <span aria-hidden="true" className={cn("flex items-center justify-center", className)}>
       <span
         className="rounded-[2px] border-[1.5px] border-current"
         style={wide ? { width: "100%", height: short } : { width: short, height: "100%" }}
@@ -211,126 +262,147 @@ function RatioShape({ ratio }: { ratio: number }) {
   );
 }
 
-const RATIOS = Object.entries(ASPECT_RATIOS).flatMap(([key, [long, short]]) => [
-  { id: key, key, portrait: false, ratio: long / short },
-  ...(long === short ? [] : [{ id: `${short}:${long}`, key, portrait: true, ratio: short / long }]),
-]);
 const COUNTS = [1, 2, 3, 4, 6, 8];
 
-export function ImagePromptFooter({
-  width,
-  height,
-  limits,
+/** One window for the shape and the number of images. */
+export function ShapeChip({
+  size,
   onRatio,
   onCustomSize,
   count,
   onCount,
-  preset,
-  hint,
 }: {
-  width: number;
-  height: number;
-  limits: SizeLimits;
+  /** Absent where the image that is worked on gives the size. */
+  size: { width: number; height: number } | null;
   onRatio: (key: string, portrait: boolean) => void;
   onCustomSize: () => void;
   /** All images one press makes: the batch times the runs. */
   count: number;
   onCount: (count: number) => void;
-  preset: ReactNode;
-  /** What the loaded model says about its prompts. */
-  hint?: ReactNode;
 }) {
   const t = useT();
-  const ratios = RATIOS.map((one) => ({
-    ...one,
-    size: sizeForRatio(ASPECT_RATIOS[one.key], one.portrait, { width, height }, limits),
+  const [open, setOpen] = useState(false);
+  const portrait = size !== null && size.height > size.width;
+  const chosen = size ? ratioKey(size.width, size.height) : null;
+  const ratios = Object.entries(ASPECT_RATIOS).map(([key, [long, short]]) => ({
+    key,
+    name: portrait ? `${short}:${long}` : key,
+    ratio: portrait ? short / long : long / short,
   }));
-  // By the size itself: one that was stored or restored comes back without the ratio it was picked with.
-  const shown = ratios.find(({ size }) => size.width === width && size.height === height);
+  const counts = COUNTS.includes(count) ? COUNTS : [...COUNTS, count].sort((a, b) => a - b);
+  const name = size ? t("library.imagePage.ratio") : t("library.imagePage.count");
   return (
-    <div className="mt-[calc(8px*var(--ui-space-scale,1))] flex min-w-0 items-center gap-0.5 px-[calc(6px*var(--ui-space-scale,1))]">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild={true}>
-          <button type="button" aria-label={t("library.imagePage.ratio")} title={t("library.imagePage.ratio")} className={FOOT_BUTTON}>
-            <RatioShape ratio={width / height} />
-            {shown?.id ?? t("library.imagePage.customSize")}
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="start" sideOffset={6} className="unsloth-plus-menu w-56">
-          <DropdownMenuRadioGroup
-            value={shown?.id ?? ""}
-            onValueChange={(id) => {
-              const picked = ratios.find((one) => one.id === id);
-              if (picked) onRatio(picked.key, picked.portrait);
-            }}
-          >
-            {ratios.map(({ id, ratio, size }) => (
-              <DropdownMenuRadioItem key={id} value={id} className="tabular-nums">
-                <RatioShape ratio={ratio} />
-                <span className="flex-1">{id}</span>
-                <span className="text-muted-foreground text-ui-12">
-                  {size.width} × {size.height}
-                </span>
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={onCustomSize}>{t("library.imagePage.customSize")}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild={true}>
-          <button type="button" aria-label={t("library.imagePage.count")} title={t("library.imagePage.count")} className={FOOT_BUTTON}>
-            <HugeiconsIcon icon={Image02Icon} strokeWidth={1.75} className={FOOT_ICON} />
-            {imageCountLabel(count, t)}
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="start" sideOffset={6} className="unsloth-plus-menu w-44">
-          <DropdownMenuRadioGroup value={String(count)} onValueChange={(value) => onCount(Number(value))}>
-            {[...new Set([...COUNTS, count])]
-              .sort((a, b) => a - b)
-              .map((one) => (
-                <DropdownMenuRadioItem key={one} value={String(one)} className="tabular-nums">
-                  {imageCountLabel(one, t)}
-                </DropdownMenuRadioItem>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild={true}>
+        <button type="button" title={name} data-testid="images-shape" className={CHIP}>
+          {size ? (
+            <>
+              <RatioShape ratio={size.width / size.height} className={CHIP_ICON} />
+              <span>{ratioName(size.width, size.height)}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          ) : null}
+          <span>{size ? <span aria-label={imageCountLabel(count, t)}>{count}</span> : imageCountLabel(count, t)}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" sideOffset={6} className={PANEL}>
+        {size ? (
+          <div className="mb-3 border-border/60 border-b pb-3">
+            <div className="flex items-start justify-between gap-3">
+              <p className={PANEL_HEADING}>{t("library.imagePage.ratio")}</p>
+              <span className="pe-1 text-muted-foreground text-ui-12 tabular-nums">
+                {size.width} × {size.height}
+              </span>
+            </div>
+            <SegmentedControl
+              size="compact"
+              ariaLabel={t("library.imagePage.ratio")}
+              value={portrait ? "portrait" : "landscape"}
+              onValueChange={(next) => onRatio(chosen ?? "3:2", next === "portrait")}
+              options={[
+                { value: "landscape", label: t("library.imagePage.landscape"), disabled: chosen === "1:1" },
+                { value: "portrait", label: t("settings.characters.avatarPortrait"), disabled: chosen === "1:1" },
+              ]}
+            />
+            <div className="mt-2 grid grid-cols-5 gap-1">
+              {ratios.map((one) => (
+                <button
+                  key={one.key}
+                  type="button"
+                  aria-pressed={one.key === chosen}
+                  onClick={() => onRatio(one.key, portrait)}
+                  className={cn(TILE, "gap-2 py-2.5 tabular-nums aria-pressed:bg-switched-on/10")}
+                >
+                  <RatioShape ratio={one.ratio} className="size-[calc(28px*var(--ui-space-scale,1))]" />
+                  {one.name}
+                </button>
               ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {preset}
-      <span className="ms-auto flex min-w-0 items-center gap-1.5 ps-2 pe-1 text-muted-foreground text-ui-13 tabular-nums">
-        {hint}
-        <span className="truncate">
-          {width} × {height}
-        </span>
-      </span>
-    </div>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mt-1.5 w-full text-muted-foreground"
+              onClick={() => {
+                setOpen(false);
+                onCustomSize();
+              }}
+            >
+              {t("library.imagePage.customSize")}
+            </Button>
+          </div>
+        ) : null}
+        <p className={PANEL_HEADING}>{t("library.imagePage.count")}</p>
+        <div className="flex gap-1">
+          {counts.map((one) => (
+            <button
+              key={one}
+              type="button"
+              aria-label={imageCountLabel(one, t)}
+              aria-pressed={one === count}
+              onClick={() => onCount(one)}
+              className="h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 cursor-pointer rounded-md bg-wash-5 text-foreground text-ui-13 tabular-nums transition-colors hover:bg-wash-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-switched-on/12 aria-pressed:text-switched-on"
+            >
+              {one}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
-/** For an empty page: a press only writes the words into the box. */
-const IDEAS: readonly (readonly [IconSvgElement, "ideaPhoto" | "ideaPainting" | "ideaPoster" | "ideaProduct"])[] = [
-  [LighthouseIcon, "ideaPhoto"],
-  [MountainIcon, "ideaPainting"],
-  [Train01Icon, "ideaPoster"],
-  [PerfumeIcon, "ideaProduct"],
+export interface ImageIdea {
+  id: "photo" | "painting" | "poster" | "product" | "character" | "pixel";
+  style: ImageStyleId | null;
+  ratio: readonly [key: string, portrait: boolean];
+}
+
+const IDEAS: readonly ImageIdea[] = [
+  { id: "photo", style: "photo", ratio: ["3:2", false] },
+  { id: "painting", style: "watercolor", ratio: ["3:2", false] },
+  { id: "poster", style: "poster", ratio: ["3:2", false] },
+  { id: "product", style: "studio", ratio: ["3:2", false] },
+  { id: "character", style: "render", ratio: ["3:2", false] },
+  { id: "pixel", style: "pixel", ratio: ["3:2", false] },
 ];
 
-export function PromptIdeas({ onPick }: { onPick: (prompt: string) => void }) {
+/** For an empty page: a press writes the words into the box and sets the style the example was made with. */
+export function PromptIdeas({ onPick }: { onPick: (prompt: string, idea: ImageIdea) => void }) {
   const t = useT();
   return (
-    <ul className="mt-[calc(20px*var(--ui-space-scale,1))] flex flex-col">
-      {IDEAS.map(([icon, key]) => {
-        const idea = t(`library.imagePage.${key}`);
+    <ul className="grid grid-cols-3 gap-3 @max-[40rem]:grid-cols-2">
+      {IDEAS.map((idea) => {
+        const words = t(`library.imagePage.idea.${idea.id}`);
         return (
-          <li key={key}>
+          <li key={idea.id}>
             <button
               type="button"
-              onClick={() => onPick(idea)}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-start text-ui-14 text-muted-foreground transition-colors hover:bg-wash-5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => onPick(words, idea)}
+              className="group flex size-full cursor-pointer flex-col gap-2 rounded-lg p-1.5 text-start text-muted-foreground text-ui-13 leading-snug transition-colors hover:bg-wash-5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4 shrink-0" />
-              {idea}
+              <img src={`/image-ideas/${idea.id}.webp`} alt="" decoding="async" className="aspect-[3/2] w-full rounded-md bg-muted object-cover" />
+              <span className="line-clamp-2 px-0.5 pb-0.5">{words}</span>
             </button>
           </li>
         );

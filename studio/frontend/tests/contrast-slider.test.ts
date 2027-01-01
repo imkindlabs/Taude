@@ -389,6 +389,7 @@ test("a light wash follows the slider as its dark twin does", () => {
     "components/assistant-ui/markdown-text.tsx",
     "components/assistant-ui/tool-ui-image-generation.tsx",
     "features/images/images-page.tsx",
+    "features/images/work-stage.tsx",
     "features/video/video-page.tsx",
   ]);
   const SCRIM = /(overlayClassName|bg-(black|white)\/(\[0?\.[3-9]\d*\]|[3-9]\d|100))/;

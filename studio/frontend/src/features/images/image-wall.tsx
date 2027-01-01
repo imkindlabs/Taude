@@ -13,6 +13,8 @@ import { isTauri } from "@/lib/api-base";
 import { StarPointedIcon } from "@/lib/hugeicons-derived";
 import { cn } from "@/lib/utils";
 import type { GalleryImage } from "./api";
+import { type RunActions, RunHead } from "./image-runs";
+import { groupRuns } from "./lib/image-runs";
 import { type WallBox, groupImages, justifyRows, openImageLabel } from "./lib/image-wall";
 
 /** What a tile calls. Read when something is pressed, so new page closures never draw a tile again. */
@@ -37,7 +39,15 @@ export interface WallRun {
   percent: number | null;
   preview: string | undefined;
   ratio: number;
+  prompt: string;
 }
+
+export type WallLayout = "runs" | "grid";
+
+// The column of words beside a request's images, and the page width from which it stands beside and not above.
+const HEAD_WIDTH = 236;
+const HEAD_GAP = 24;
+const HEAD_BESIDE = 620;
 
 // Dark on any image, in both themes. No blur: fifty of them on one page would cost.
 const CHIP = "bg-black/50 text-white";
@@ -181,13 +191,15 @@ function RunningTile({ run, box, onShown }: { run: WallRun; box: WallBox; onShow
   );
 }
 
-/** All images, newest first, in rows of one height under their day. */
+/** All images, newest first, under their day: each request beside its words, or one plain grid. */
 export function ImageWall({
+  layout,
   images,
   run,
   thumbs,
   observe,
   actions,
+  runActions,
   isFavorite,
   menuId,
   draggingId,
@@ -199,12 +211,14 @@ export function ImageWall({
   onScrollTo,
   focusOn,
 }: {
+  layout: WallLayout;
   images: readonly GalleryImage[];
   run: WallRun | null;
   thumbs: Readonly<Record<string, string>>;
   /** Loads a tile's thumbnail once it comes near; returns what stops it. */
   observe: (root: HTMLElement) => (() => void) | undefined;
   actions: { get: () => WallTileActions };
+  runActions: { get: () => RunActions };
   isFavorite: (key: string) => boolean;
   menuId: string | null;
   draggingId: string | null;
@@ -244,15 +258,34 @@ export function ImageWall({
 
   const running = run !== null;
   const ratio = run?.ratio ?? 1;
+  const runningPrompt = run?.prompt ?? "";
+  const beside = layout === "runs" && width >= HEAD_BESIDE;
   const groups = useMemo(
     () =>
       groupImages(images, { running }).map((group) => {
         const holdsRun = running && group.key === "today";
-        const ratios = group.items.map((image) => image.width / image.height);
-        const layout = justifyRows(holdsRun ? [ratio, ...ratios] : ratios, width);
-        return { ...group, height: layout.height, runBox: holdsRun ? layout.boxes[0] : undefined, boxes: holdsRun ? layout.boxes.slice(1) : layout.boxes };
+        const parts =
+          layout === "runs"
+            ? groupRuns(group.items, holdsRun ? runningPrompt : null)
+            : [{ key: group.key, images: group.items, running: holdsRun }];
+        const room = beside ? width - HEAD_WIDTH - HEAD_GAP : width;
+        // A request's own images are what the page is about, so they stand larger than in the grid.
+        const target = layout === "runs" ? Math.min(280, Math.max(160, room / 3)) : undefined;
+        return {
+          ...group,
+          parts: parts.map((part) => {
+            const ratios = part.images.map((image) => image.width / image.height);
+            const placed = justifyRows(part.running ? [ratio, ...ratios] : ratios, room, target);
+            return {
+              ...part,
+              height: placed.height,
+              runBox: part.running ? placed.boxes[0] : undefined,
+              boxes: part.running ? placed.boxes.slice(1) : placed.boxes,
+            };
+          }),
+        };
       }),
-    [images, running, ratio, width],
+    [images, running, runningPrompt, ratio, width, layout, beside],
   );
 
   // Once the rows have their height: before that there is nothing to scroll.
@@ -302,7 +335,7 @@ export function ImageWall({
       )}
     >
       <div ref={rows}>
-        {groups.map(({ key, bucket, items, boxes, height, runBox }) => {
+        {groups.map(({ key, bucket, parts }) => {
           const heading =
             bucket === null
               ? t("library.chats.toolbar.pinned")
@@ -314,23 +347,37 @@ export function ImageWall({
               <h2 className="pt-[calc(16px*var(--ui-space-scale,1))] pb-[calc(8px*var(--ui-space-scale,1))] font-medium text-muted-foreground text-ui-13">
                 {heading}
               </h2>
-              <div className="relative" style={{ height }}>
-                {run && runBox ? <RunningTile run={run} box={runBox} onShown={onRunShown} /> : null}
-                {measured
-                  ? items.map((image, at) => (
-                      <WallTile
-                        key={image.id}
-                        image={image}
-                        src={thumbs[image.id]}
-                        box={boxes[at]}
-                        menuOpen={menuId === image.id}
-                        active={active}
-                        favorite={isFavorite(`image:${image.id}`)}
-                        dragging={draggingId === image.id}
-                        actions={actions}
-                      />
-                    ))
-                  : null}
+              <div className="flex flex-col gap-[calc(28px*var(--ui-space-scale,1))]">
+                {parts.map(({ key: part, images: items, boxes, height, runBox }) => (
+                  <div
+                    key={part}
+                    data-testid={layout === "runs" ? "images-run" : undefined}
+                    className={cn(beside && "grid")}
+                    style={beside ? { gridTemplateColumns: `${HEAD_WIDTH}px minmax(0, 1fr)`, columnGap: HEAD_GAP } : undefined}
+                  >
+                    {layout === "runs" ? (
+                      <RunHead images={items} runningPrompt={runningPrompt} actions={runActions} />
+                    ) : null}
+                    <div className="relative" style={{ height }}>
+                      {run && runBox ? <RunningTile run={run} box={runBox} onShown={onRunShown} /> : null}
+                      {measured
+                        ? items.map((image, at) => (
+                            <WallTile
+                              key={image.id}
+                              image={image}
+                              src={thumbs[image.id]}
+                              box={boxes[at]}
+                              menuOpen={menuId === image.id}
+                              active={active}
+                              favorite={isFavorite(`image:${image.id}`)}
+                              dragging={draggingId === image.id}
+                              actions={actions}
+                            />
+                          ))
+                        : null}
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
           );

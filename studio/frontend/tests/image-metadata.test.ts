@@ -278,12 +278,9 @@ test("restorable settings are type-checked and fall back to the form's values", 
 
 test("the Images page wires downloads, the stamp setting and import", () => {
   const page = readSrc("features/images/images-page.tsx");
-  for (const format of ["png", "jpeg", "webp"]) {
-    assert.ok(
-      page.includes(`downloadImage(selected, "${format}", selectedSrc)`),
-      format,
-    );
-  }
+  assert.match(page, /onDownload=\{\(format\) => void downloadImage\(selected, format, selectedSrc\)\}/);
+  const details = readSrc("features/images/image-details.tsx");
+  for (const format of ["png", "jpeg", "webp"]) assert.ok(details.includes(`onDownload("${format}")`), format);
   assert.match(page, /useLibrarySettingsStore\.getState\(\)\.imageInfoStamp/);
   assert.match(
     page,
@@ -291,7 +288,7 @@ test("the Images page wires downloads, the stamp setting and import", () => {
   );
   assert.match(
     page,
-    /onImportFromImage=\{\(\) => importFileRef\.current\?\.click\(\)\}/,
+    /onImport=\{\(\) => importFileRef\.current\?\.click\(\)\}/,
   );
   assert.match(page, /onDrop=\{onImportDrop\}/);
   const store = readSrc("features/library/settings-store.ts");

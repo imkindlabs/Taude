@@ -10,12 +10,12 @@ import type { WorkflowId } from "../workflows.ts";
 
 type Translate = (key: TranslationKey, values?: InterpolationValues) => string;
 
-/** "classic" is the form beside a stage, which every workflow with a source image keeps. */
-export type ImagesView = "classic" | "wall" | "image";
+/** "work" is the stage of every workflow that starts from an image. */
+export type ImagesView = "work" | "wall" | "image";
 
 export function imagesView(workflow: WorkflowId, opened: boolean, hasImage: boolean): ImagesView {
-  if (workflow !== "create") return "classic";
-  return opened && hasImage ? "image" : "wall";
+  if (opened && hasImage) return "image";
+  return workflow === "create" ? "wall" : "work";
 }
 
 export interface WallGroup<T> {

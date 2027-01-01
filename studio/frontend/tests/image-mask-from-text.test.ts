@@ -166,8 +166,10 @@ test("both painters take a text mask and the page renders the panel for inpaint 
   assert.match(localized, /applyMask\?: AppliedMask \| null;/);
   // Not for annotate: its layer is coloured outlines, not a mask.
   assert.match(localized, /mode === "annotate"\) return;/);
-  assert.match(page, /onMaskChange=\{setMaskImage\}\s*applyMask=\{textMask\}\s*\/>\s*<\/Field>\s*<MaskFromTextPanel image=\{initImage\}/);
-  assert.match(page, /applyMask=\{textMask\}\s*\/>\s*\{localizedMode !== "annotate" && \(\s*<MaskFromTextPanel/);
+  assert.match(page, /onMaskChange=\{setMaskImage\}\s*applyMask=\{textMask\}/);
+  assert.match(page, /onLayerChange=\{onLocalizedLayer\}[\s\S]{0,80}applyMask=\{textMask\}/);
+  assert.equal((page.match(/<SelectByText>\s*<MaskFromTextPanel image=\{initImage\} onMask=\{onTextMask\}/g) ?? []).length, 2);
+  assert.match(page, /\{localizedMode !== "annotate" && initImage && \(\s*<SelectByText>/);
   // Replace clears to black first; additive unions with "lighten".
   assert.match(apply, /if \(!additive\) \{[\s\S]*?fillRect/);
   assert.match(apply, /globalCompositeOperation = "lighten"/);

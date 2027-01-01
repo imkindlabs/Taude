@@ -34,15 +34,16 @@ test("every full-size media element with a shadow on Images and Video opts in", 
 });
 
 test("the Images and Video prompt boxes hand keystrokes to the page as a transition", () => {
-  for (const file of [
-    "features/images/images-page.tsx",
-    "features/video/video-page.tsx",
+  for (const [file, set] of [
+    ["features/images/image-prompt-box.tsx", "onPrompt"],
+    ["features/video/video-page.tsx", "setPrompt"],
   ]) {
     const src = readSrc(file);
     const at = src.indexOf('data-type-to-activate="prompt"');
-    assert.match(src.slice(at - 40, at), /<DeferredTextarea\s*$/, file);
-    assert.match(src, /onValueChange=\{setPrompt\}/, file);
+    assert.match(src.slice(Math.max(0, at - 60), at), /<DeferredTextarea[^>]*$/, file);
+    assert.ok(src.includes(`onValueChange={${set}}`), file);
   }
+  assert.ok(readSrc("features/images/images-page.tsx").includes("onPrompt={setPrompt}"));
   const component = readSrc("components/deferred-textarea.tsx");
   assert.match(component, /startTransition\(\(\) => onValueChange\(next\)\)/);
 });

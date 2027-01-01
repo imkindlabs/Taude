@@ -141,7 +141,7 @@ test("inpaint mask options send nothing at their defaults", () => {
   const page = readSrc("features/images/images-page.tsx");
   assert.match(
     page,
-    /condStrength = strength;\n\s+condInpaint = inpaintMaskRequestFields\(/,
+    /condStrength = inpaintStrength;\n\s+condInpaint = inpaintMaskRequestFields\(/,
   );
   assert.match(page, /\.\.\.condInpaint,/);
   assert.match(page, /\{status\?\.supports_inpaint_only_masked && \(/);

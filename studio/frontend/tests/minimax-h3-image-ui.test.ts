@@ -200,7 +200,7 @@ test("edits take up to 16 pictures, named the way the prompt refers to them", ()
   assert.equal(inputImageReference("minimax-h3-image", 2), "<Picture 2>");
   assert.equal(inputImageWord("qwen-image-edit"), "Image");
   const page = readSrc("features/images/images-page.tsx");
-  // The inputs reuse the page's crop editor (ImageDropzone's cropSubject) under the family's word.
-  assert.match(page, /cropSubject=\{`\$\{imageWord\} \$\{numberOf\(i\)\}`\}/);
-  assert.match(page, /label=\{`\$\{imageWord\} 1 \(source\)`\}/);
+  // Each input carries its number under the family's word.
+  assert.match(page, /word=\{imageWord\}/);
+  assert.match(readSrc("features/images/work-stage.tsx"), /\{word\} \{number\}/);
 });

@@ -56,15 +56,10 @@ function evaluate(expression: string, scope: Record<string, unknown>): unknown {
 
 const TIP = "Write the change you want as an instruction.";
 
-test("the Images prompt Field shows the loaded model's tip, but not for an external model", () => {
-  const hint = promptFieldHint("features/images/images-page.tsx");
-  assert.equal(evaluate(hint, { external: null, status: { prompt_hint: TIP } }), TIP);
-  assert.equal(evaluate(hint, { external: null, status: { prompt_hint: null } }), undefined);
-  assert.equal(evaluate(hint, { external: null, status: null }), undefined);
-  assert.equal(
-    evaluate(hint, { external: { provider: "x" }, status: { prompt_hint: TIP } }),
-    undefined,
-  );
+test("the Images box shows the loaded model's tip, but not for an external model", () => {
+  const page = readSrc("features/images/images-page.tsx");
+  const box = page.slice(page.indexOf("<ImagePromptBox"));
+  assert.match(box, /\{!external && status\?\.prompt_hint \? <InfoHint>\{status\.prompt_hint\}<\/InfoHint> : null\}/);
 });
 
 test("the Video prompt Field shows the loaded model's tip", () => {

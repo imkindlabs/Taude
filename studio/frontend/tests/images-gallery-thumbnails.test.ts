@@ -51,9 +51,7 @@ test("the canvas, viewer and downloads read only the original", () => {
   // The live denoise preview branch comes first while a run is in flight.
   const canvas = between(page, ") : selected && selectedSrc ? (", ") : selected ? (");
   assert.ok(canvas.includes("src={selectedSrc}"));
-  for (const format of ["png", "jpeg", "webp"]) {
-    assert.ok(canvas.includes(`downloadImage(selected, "${format}", selectedSrc)`));
-  }
+  assert.ok(page.includes("onDownload={(format) => void downloadImage(selected, format, selectedSrc)}"));
   assert.ok(!canvas.includes("thumbById"));
   assert.ok(!canvas.includes("selectedThumb"));
 
@@ -67,7 +65,7 @@ test("the canvas, viewer and downloads read only the original", () => {
 });
 
 test("the thumbnail placeholder offers no action that needs the original", () => {
-  const placeholder = between(page, ") : selected ? (", ') : busy === "generating" ? null : (');
+  const placeholder = between(page, ") : selected ? (", ") : null}");
   assert.ok(placeholder.includes("src={selectedThumb}"));
   for (const action of ["downloadImage", "openViewer", "GalleryItemMenu", "RecipePopover"]) {
     assert.ok(!placeholder.includes(action), action);
@@ -93,11 +91,11 @@ test("an image picked during a run takes the stage from the live preview until t
   assert.ok(pick.includes("galleryCache.selectedId = id;"));
   assert.ok(pick.includes("setSelectedId(id);") && pick.includes("setPickedDuringRun(true);"));
   assert.ok(page.includes("select: pickImage,"));
-  assert.ok(page.includes("pickImage(routedItem);"));
+  assert.ok(page.includes("openImage(routedItem);"));
   assert.ok(page.includes("() => galleryCache.selectedId,"));
   const liveTile = between(page, 'data-testid="images-live-tile"', "</button>");
   // Beside an open image it leads back to the wall, where the running tile stands first.
-  assert.match(liveTile, /onClick=\{\(\) => \{\s*setPickedDuringRun\(false\);\s*setOpened\(false\);\s*\}\}/);
+  assert.match(liveTile, /onClick=\{\(\) => \{\s*setPickedDuringRun\(false\);\s*setOpenedIn\(null\);\s*\}\}/);
   assert.ok(page.includes("localRun.current = true;\n    setPickedDuringRun(false);"));
   assert.match(
     page,
