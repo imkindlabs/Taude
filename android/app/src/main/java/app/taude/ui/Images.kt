@@ -765,7 +765,7 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                 WindowTitle("On ${app.worker()}")
                 val models = Painting.models
                 when {
-                    models == null -> Words("Looking", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
+                    models == null -> Words("Loading", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
                     models.isEmpty() -> Words("No image model yet. Download one in Taude on your computer, under Images.", Modifier.padding(18.dp, 8.dp), Type.small, look.soft)
                 }
                 models?.sortedByDescending { it.loaded }?.forEach { model ->

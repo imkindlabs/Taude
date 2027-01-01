@@ -304,7 +304,7 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
         if (changes?.base != null) Row(
             Modifier.align(Alignment.CenterHorizontally).anchor(whichAt).clip(SmallBox).clickable(role = Role.Button) {
                 app.stage.open { small ->
-                    Window(small, whichAt.bounds, 270.dp, "Which changes") {
+                    Window(small, whichAt.bounds, 270.dp, "Changes to show") {
                         WindowRow("All work on this branch", { all = true; small.close() }, Icons.Branch, detail = "Since ${changes.base}", chosen = all)
                         WindowRow("Not saved yet", { all = false; small.close() }, Icons.Pencil, chosen = !all)
                     }
@@ -322,7 +322,7 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
         Spacer(Modifier.height(6.dp))
         when {
             problem -> Empty(Icons.Alert, "Not loaded", "${app.worker(true)} can't be reached.", Modifier.weight(1f)) { WideButton("Try again", { tries++ }) }
-            changes == null -> Box(Modifier.weight(1f).padding(20.dp)) { Words("Looking", style = Type.small, color = look.soft) }
+            changes == null -> Box(Modifier.weight(1f).padding(20.dp)) { Words("Loading", style = Type.small, color = look.soft) }
             files.isEmpty() -> Empty(Icons.Tick, "Nothing changed", if (all) "This branch is the same as ${changes.base}." else "No uncommitted changes.", Modifier.weight(1f))
             else -> DiffList(app, files, list, { path -> remote?.diff(project, path, branch = all) }, { path -> remote?.fileText(project, path)?.text.orEmpty() }, state)
         }

@@ -27,7 +27,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 
 /** Never been there. [mark] is the key it shows, to look at before anything is sent. */
-class Stranger(val mark: String) : IOException("This machine is new here")
+class Stranger(val mark: String) : IOException("First connection to this machine")
 
 /** The machine shows another key than the first time. */
 class Changed(val mark: String) : IOException("This machine's key has changed")

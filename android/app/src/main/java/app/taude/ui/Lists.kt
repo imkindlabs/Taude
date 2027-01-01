@@ -147,7 +147,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
     Window(layer, at.bounds, 264.dp, title.ifBlank { "New chat" }) {
         if (place.private) {
             WindowRow("Save chat", { layer.close(); app.keepPrivate(place.id) }, Icons.Download, if (Place.isHere(place.id)) "Moves to your chats" else "Moves to your chats on ${app.worker()}", enabled = talk.run == null && talk.messages.isNotEmpty())
-            WindowRow("End chat", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Nothing is kept", warn = true)
+            WindowRow("End chat", { layer.close(); Blackout.then { app.endPrivate(place.id) } }, Icons.Bin, "Deletes the chat", warn = true)
         } else {
             talk.head?.project?.let { project ->
                 WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
@@ -213,7 +213,7 @@ fun ChatSign(chat: Chat, unread: Boolean, modifier: Modifier = Modifier) = when 
     ) { Words("?", style = Type.button.copy(fontSize = Type.tiny.fontSize, lineHeight = Type.tiny.lineHeight), color = androidx.compose.ui.graphics.Color.Black) }
     chat.state == Chat.WORK -> Working(modifier)
     chat.state == Chat.FAILED -> Sign(Icons.Alert, modifier.semantics { contentDescription = "Failed" }, look.warn, 18.dp)
-    unread -> Sign(Icons.Tick, modifier.semantics { contentDescription = "Not read yet" }, look.blue, 19.dp)
+    unread -> Sign(Icons.Tick, modifier.semantics { contentDescription = "Unread" }, look.blue, 19.dp)
     else -> {}
 }
 
@@ -448,7 +448,7 @@ private fun Devices(app: Hub) {
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Words(one.name, style = Type.label, color = if (here) look.ink else look.soft, lines = 1)
-                        Words(if (here) reachWords(reach) else if (one.seenAt > 0) "Seen ${ago(one.seenAt)}" else "Not seen yet", style = Type.note, color = look.soft, lines = 1)
+                        Words(if (here) reachWords(reach) else if (one.seenAt > 0) "Seen ${ago(one.seenAt)}" else "Never connected", style = Type.note, color = look.soft, lines = 1)
                     }
                 }
             }
@@ -479,7 +479,7 @@ fun ChoosingHeader(app: Hub, home: Home) {
             app.stage.open { layer ->
                 Window(layer, at.bounds, 230.dp, "Selected chats") {
                     val pin = rows.any { !it.pinned }
-                    WindowRow("Choose all", { layer.close(); chosenChats += home.threads.filter { it.code }.map { it.id } }, Icons.Checklist)
+                    WindowRow("Select all", { layer.close(); chosenChats += home.threads.filter { it.code }.map { it.id } }, Icons.Checklist)
                     WindowRow(if (pin) "Pin" else "Unpin", { layer.close(); rows.forEach { app.edit(it.id, "pinned", pin) }; chosenChats.clear() }, if (pin) Icons.Pin else Icons.Unpin)
                     WindowLine()
                     WindowRow("Delete", { layer.close(); askDelete(app, rows.map { it.id to it.title }) { chosenChats.clear() } }, Icons.Bin, warn = true)
@@ -543,7 +543,7 @@ private fun ListWindow(app: Hub, layer: Layer, at: Anchor) {
         WindowRow("Date", { group("date") }, Icons.Clock, chosen = settings.group == "date")
         WindowRow("Status", { group("status") }, Icons.Checklist, chosen = settings.group == "status")
         WindowRow("Project", { group("project") }, Icons.Folder, chosen = settings.group == "project")
-        WindowRow("Nothing", { group("none") }, Icons.List, chosen = settings.group == "none")
+        WindowRow("None", { group("none") }, Icons.List, chosen = settings.group == "none")
     }
 }
 
@@ -579,8 +579,8 @@ private fun SearchSheet(app: Hub, layer: Layer) {
     }
     Sheet(layer, "Search", full = true) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            SearchField(words, "Titles and messages", Modifier.weight(1f).focusRequester(focus))
-            IconButton(Icons.Filter, "Show only some", {
+            SearchField(words, "Search titles and messages", Modifier.weight(1f).focusRequester(focus))
+            IconButton(Icons.Filter, "Filter", {
                 app.stage.open { small ->
                     Window(small, filterAt.bounds, 230.dp, "Show only") {
                         ONLY.forEach { (key, name, icon) ->
@@ -595,7 +595,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
         val rows = if (only == "archived") put.filter { typed.length < 2 || typed in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
         else (found ?: home.threads.map { Found(it.id, it.title, it.at) }).filter { hit -> only == "all" || rowOf(home, hit.id)?.let { fits(it, only) } == true }.let { if (found == null) it.take(if (only == "all") 12 else 60) else it }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-            item { Heading(if (only == "archived" && rows.isNotEmpty()) "Archived" else if (found == null && rows.isNotEmpty()) "Lately" else if (rows.isEmpty() && !looking) "Nothing found" else "Found") }
+            item { Heading(if (only == "archived" && rows.isNotEmpty()) "Archived" else if (found == null && rows.isNotEmpty()) "Recent" else if (rows.isEmpty() && !looking) "Nothing found" else "Found") }
             items(rows, { it.id }) { hit ->
                 val row = rowOf(home, hit.id) ?: put.firstOrNull { it.id == hit.id }
                 Row(

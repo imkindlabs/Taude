@@ -165,7 +165,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                 when {
                     problem != null -> item { Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) } }
-                    changes == null -> item { Words("Looking", Modifier.padding(12.dp), Type.small, look.soft) }
+                    changes == null -> item { Words("Loading", Modifier.padding(12.dp), Type.small, look.soft) }
                     !changes.repo -> item { Empty(Icons.Branch, "No history here", "This folder doesn't use git yet. You can turn it on in Taude on your computer.", Modifier.padding(top = 60.dp)) }
                     past -> {
                         val commits = log?.commits ?: emptyList()
@@ -186,9 +186,9 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
 
 fun signOf(change: Change): Pair<String, (Colors) -> Color> = when (change.status) {
     "added", "untracked" -> "New" to { it.green }
-    "deleted" -> "Gone" to { it.warn }
-    "renamed" -> "Moved" to { it.blue }
-    "conflicted" -> "Clash" to { it.warn }
+    "deleted" -> "Deleted" to { it.warn }
+    "renamed" -> "Renamed" to { it.blue }
+    "conflicted" -> "Conflict" to { it.warn }
     else -> "" to { it.soft }
 }
 

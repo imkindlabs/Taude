@@ -498,7 +498,7 @@ private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit
             },
             Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center,
         )
-        WideButton(if (now.same) "Waiting for ${now.name}" else "It's the same", onSame, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN, enabled = !now.same)
+        WideButton(if (now.same) "Waiting for ${now.name}" else "The numbers match", onSame, Modifier.padding(top = 24.dp).fillMaxWidth(), Look3.MAIN, enabled = !now.same)
     }
     WideButton("Cancel", onStop, Modifier.padding(top = 8.dp).fillMaxWidth())
 }

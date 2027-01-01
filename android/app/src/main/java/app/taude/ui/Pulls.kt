@@ -266,8 +266,8 @@ private fun MergeQuestion(app: Hub, layer: Layer, project: ThreadProject, pull: 
     ) {
         Column(Modifier.padding(top = 14.dp).heightIn(min = 44.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-                WideButton("Every step", { how = "merge" }, Modifier.weight(1f), if (how == "merge") Look3.BLUE else Look3.PLAIN, height = 44.dp)
-                WideButton("As one step", { how = "squash" }, Modifier.weight(1f), if (how == "squash") Look3.BLUE else Look3.PLAIN, height = 44.dp)
+                WideButton("Every commit", { how = "merge" }, Modifier.weight(1f), if (how == "merge") Look3.BLUE else Look3.PLAIN, height = 44.dp)
+                WideButton("As one commit", { how = "squash" }, Modifier.weight(1f), if (how == "squash") Look3.BLUE else Look3.PLAIN, height = 44.dp)
             }
         }
     }

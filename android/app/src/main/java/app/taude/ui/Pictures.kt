@@ -314,7 +314,7 @@ fun Page(html: String, modifier: Modifier) = AndroidView({ context ->
 
 // --- Drawing on a picture before it is sent --------------------------------------------------------------
 
-enum class Mark(val label: String) { PEN("Pen"), BOX("Box"), ARROW("Arrow"), COVER("Cover"), PIXELS("Pixels"), BLUR("Blur") }
+enum class Mark(val label: String) { PEN("Pen"), BOX("Box"), ARROW("Arrow"), COVER("Redact"), PIXELS("Pixels"), BLUR("Blur") }
 
 class Stroke(val mark: Mark, val color: Int, val points: List<Offset>, val seed: Long = 1)
 

@@ -444,7 +444,7 @@ private fun MineView(app: Hub, place: Place, bit: Bit.Mine, wide: androidx.compo
     if (message.auto == "checks") Words("Sent automatically because the checks failed", Modifier.padding(top = 6.dp), Type.note, look.faint, 1)
     Row(verticalAlignment = Alignment.CenterVertically) {
         // It was said in a call and not written.
-        if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Spoken" }, look.faint, 17.dp)
+        if (message.spoken) Sign(Icons.Talk, Modifier.padding(end = 6.dp).semantics { contentDescription = "Dictated" }, look.faint, 17.dp)
         When(message.at, Modifier.padding(end = 2.dp))
         // The last drawn sign ends where the bubble does, not its larger touch area.
         Row(Modifier.offset(x = 8.dp)) {

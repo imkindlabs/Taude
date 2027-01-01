@@ -110,7 +110,7 @@ private fun StepsSheet(app: Hub, layer: Layer, place: Place, bit: Bit.Steps) {
     var at by remember { mutableStateOf(if (parts.size == 1) 0 else -1) }
     layer.onBack = { if (at >= 0 && parts.size > 1) { at = -1; true } else false }
     val part = parts.getOrNull(at)
-    if (part != null) Sheet(layer, if (part.t == Part.THINK) "Thoughts" else stepTitle(part), onBack = if (parts.size > 1) ({ at = -1 }) else null) { StepView(app, place, bit.message.id, part) }
+    if (part != null) Sheet(layer, if (part.t == Part.THINK) "Thinking" else stepTitle(part), onBack = if (parts.size > 1) ({ at = -1 }) else null) { StepView(app, place, bit.message.id, part) }
     else Sheet(layer, bit.words.text) {
         LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 16.dp)) {
             itemsIndexed(parts) { i, step ->

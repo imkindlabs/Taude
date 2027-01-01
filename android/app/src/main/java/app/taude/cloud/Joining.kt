@@ -172,7 +172,7 @@ class Joining(
     }
 
     private suspend fun link(spot: Spot, there: Found, notes: List<String>, made: Boolean, had: Boolean = false) {
-        if (!there.ready) throw Snag("failed", "Taude is not there.")
+        if (!there.ready) throw Snag("failed", "Taude isn't installed there.")
         // What it has by now is no sign of an update.
         shown.value = Join.Working(spot, if (had) there else there.copy(python = ""), Stage("start"))
         // One that knows this phone goes on with the same link. It may have been removed there.

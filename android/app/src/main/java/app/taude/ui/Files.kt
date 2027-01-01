@@ -314,7 +314,7 @@ fun ProjectFilesSheet(app: Hub, layer: Layer, project: String, name: String) {
         if (path.isNotEmpty() && hits == null) Words(path, Modifier.padding(start = 20.dp, top = 10.dp), Type.tiny.copy(fontFamily = Mono), look.soft, 1)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
             val shown = hits ?: entries?.sortedWith(compareBy({ it.kind != "dir" }, { it.name.lowercase() }))
-            if (shown == null) item { Words("Looking", Modifier.padding(12.dp), Type.small, look.soft) }
+            if (shown == null) item { Words("Loading", Modifier.padding(12.dp), Type.small, look.soft) }
             else if (shown.isEmpty()) item { Words(problem ?: if (hits != null) "No matching files." else "This folder is empty.", Modifier.padding(12.dp), Type.small, look.soft) }
             else items(shown) { entry ->
                 val folder = entry.kind == "dir"

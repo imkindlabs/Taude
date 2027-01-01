@@ -59,7 +59,7 @@ class Notes(private val hub: Hub) {
     private val seen = HashSet<String>()
 
     init {
-        manager.createNotificationChannel(NotificationChannel(WORK, "Work going on", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        manager.createNotificationChannel(NotificationChannel(WORK, "Work in progress", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         manager.createNotificationChannel(NotificationChannel(ASK, "Approval requests", NotificationManager.IMPORTANCE_HIGH))
         manager.createNotificationChannel(NotificationChannel(DONE, "Finished answers", NotificationManager.IMPORTANCE_DEFAULT))
     }

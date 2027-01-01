@@ -77,7 +77,7 @@ class GitHubTest {
     @Test
     fun `a repository for everyone stands out`() {
         fun wish(private: String) = wishOf("github", args("""{"action":"create_repository","repository":"ada/shop"$private}"""), null)
-        assertEquals("Create the public repository ada/shop" to listOf("Everyone can see it"), wish(""","private":false""").let { it.text to it.dangers })
+        assertEquals("Create the public repository ada/shop" to listOf("Visible to everyone"), wish(""","private":false""").let { it.text to it.dangers })
         listOf("", ""","private":true""", ""","private":"false"""").forEach {
             assertEquals("Create the private repository ada/shop" to emptyList<String>(), wish(it).let { w -> w.text to w.dangers })
         }

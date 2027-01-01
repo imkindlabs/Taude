@@ -59,13 +59,13 @@ fun githubWish(args: JsonObject): String {
         "Files" to files.joinToString(", "),
         "Branch" to if (action == "push" || action == "create_branch" || action == "switch_branch") "" else args.word("branch"),
         "Into" to args.word("base"),
-        "How" to args.word("method"),
+        "Merge method" to args.word("method"),
         "Search" to args.word("query"),
     )
     return (listOf(deed.plain) + rest.filter { it.second.isNotEmpty() }.map { (name, value) -> "$name: $value" }).joinToString("\n")
 }
 
 /** What anyone could see afterwards stands out before it is allowed. */
-fun githubDangers(args: JsonObject) = if (args.word("action") == "create_repository" && args.forEveryone) listOf("Everyone can see it") else emptyList()
+fun githubDangers(args: JsonObject) = if (args.word("action") == "create_repository" && args.forEveryone) listOf("Visible to everyone") else emptyList()
 
 fun githubGoesOut(args: JsonObject) = args.word("action") !in HERE
