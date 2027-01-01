@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { latestTaskList, messageTaskList, parseTaskList, stepsInView, taskListMarkdown, taskProgress, updatesTaskList } from "../src/features/chat/lib/task-list.ts";
+import { latestTaskList, messageGoal, messageTaskList, parseTaskList, stepsInView, taskListMarkdown, taskProgress, updatesTaskList } from "../src/features/chat/lib/task-list.ts";
 
 const message = (...calls: [unknown, string?][]) => ({
   content: calls.map(([todos, result]) => ({ type: "tool-call", toolName: "update_todos", args: { todos }, result })),
@@ -27,12 +27,41 @@ test("a list being sent again never makes the one on screen shorter", () => {
 
 test("a long list shows the step at work with what is next to it, never a line for a single one", () => {
   const list = (done: number, all: number) => Array.from({ length: all }, (_, at) => step(`${at}`, at < done ? "completed" : "pending"));
-  assert.deepEqual(stepsInView(list(3, 8)), { from: 0, to: 8 });
-  assert.deepEqual(stepsInView(list(0, 20)), { from: 0, to: 6 });
-  assert.deepEqual(stepsInView(list(2, 20)), { from: 0, to: 7 });
-  assert.deepEqual(stepsInView(list(10, 20)), { from: 9, to: 15 });
-  assert.deepEqual(stepsInView(list(20, 20)), { from: 14, to: 20 });
-  assert.deepEqual(stepsInView(list(3, 9)), { from: 2, to: 9 });
+  assert.deepEqual(stepsInView(list(3, 12)), { from: 0, to: 12 });
+  assert.deepEqual(stepsInView(list(0, 20)), { from: 0, to: 10 });
+  assert.deepEqual(stepsInView(list(2, 20)), { from: 0, to: 11 });
+  assert.deepEqual(stepsInView(list(6, 20)), { from: 5, to: 15 });
+  assert.deepEqual(stepsInView(list(20, 20)), { from: 10, to: 20 });
+  assert.deepEqual(stepsInView(list(3, 13)), { from: 2, to: 13 });
+});
+
+const call = (args: unknown, result?: unknown) => ({ type: "tool-call", toolName: "update_todos", args, result });
+const told = (marks: string) =>
+  ["Task list updated: some done.", ...[...marks].map((mark, at) => `${at + 1}. [${mark}] Step ${at + 1}`)].join("\n");
+const states = (items: { status: string }[] | null) => items?.map((item) => item.status);
+
+test("a call that only says next shows the list its result tells of, and changes nothing until then", () => {
+  const begun = call({ goal: "I'm building it.", todos: [{ step: "Step 1" }, { step: "Step 2" }] }, told("> "));
+  const reply = (...rest: unknown[]) => ({ content: [begun, ...rest] });
+  assert.deepEqual(states(messageTaskList(reply())), ["in_progress", "pending"]);
+  assert.deepEqual(states(messageTaskList(reply(call({ next: true })))), ["in_progress", "pending"]);
+  assert.deepEqual(states(messageTaskList(reply(call({ next: true }, { text: told("x>") })))), ["completed", "in_progress"]);
+  assert.equal(messageGoal(reply(call({ next: true }, told("x>")))), "I'm building it.");
+  assert.equal(messageGoal({ content: [call({ goal: " " })] }), null);
+});
+
+test("steps need no status: the first one starts, and one still being written waits for the next", () => {
+  const todos = [{ step: "Read" }, "Write", { step: "Che" }];
+  assert.deepEqual(parseTaskList({ todos }, true), [step("Read", "in_progress"), step("Write", "pending")]);
+  assert.deepEqual(states(parseTaskList({ todos })), ["in_progress", "pending", "pending"]);
+});
+
+test("the last step is done when the answer ends whole, not when it was stopped or steps are left", () => {
+  const ended = (marks: string, type = "complete", text = "All set.") =>
+    states(messageTaskList({ content: [call({ next: true }, told(marks)), { type: "text", text }], status: { type } }));
+  assert.deepEqual(ended("xx>"), ["completed", "completed", "completed"]);
+  for (const list of [ended("xx>", "incomplete"), ended("xx>", "running"), ended("xx>", "complete", " ")]) assert.equal(list?.at(-1), "in_progress");
+  assert.deepEqual(ended("x> "), ["completed", "in_progress", "pending"]);
 });
 
 test("only the reply that sent the list is working on it", () => {

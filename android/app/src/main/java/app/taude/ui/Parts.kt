@@ -75,13 +75,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-/** Corners: what is pressed is a pill or a circle, and what holds something has wide, soft corners. */
+/**
+ * Corners are a mix. A circle or a pill is what you press to make something happen, a switch or a small tag.
+ * Soft is what you write in or read. Lists, menus, files and code stay as straight as in the other version.
+ */
 val Round = RoundedCornerShape(percent = 50)
-val SmallBox = RoundedCornerShape(16.dp)
-val Box14 = RoundedCornerShape(24.dp)
-val PictureCorner = RoundedCornerShape(20.dp)
-/** A pill of one line that may have to hold two. */
+val SmallBox = RoundedCornerShape(12.dp)
+val Box14 = RoundedCornerShape(16.dp)
+val PictureCorner = RoundedCornerShape(12.dp)
+/** The message box, and what lies over the page. */
 val Soft = RoundedCornerShape(22.dp)
+/** The sign in front of a step is a circle. */
+val StepCorner = 9.dp
 
 /** Buttons that belong together stand side by side as one pill with thin gaps. */
 fun joined(first: Boolean, last: Boolean): RoundedCornerShape {

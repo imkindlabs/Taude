@@ -19,6 +19,7 @@ from core.inference.computer_use import COMPUTER_TOOL_NAME
 from core.inference.llama_tool_schema import unrelaxed
 from core.inference.mcp_images import is_image_tool, mark_as_taken, split_images as split_mcp_images
 from core.inference.media_chat_tools import MEDIA_CHAT_TOOLS
+from core.inference.task_list import moves_on
 from core.inference.tool_facts import (
     ASK_USER_MAX_QUESTIONS,
     ASK_USER_TOOL_NAME,
@@ -1736,6 +1737,7 @@ class ToolLoopController:
             and key in self._successful_keys
             and not rerun
             and not repeatable(tool_name)
+            and not moves_on(tool_name, arguments)
             and tool_name != MCP_TOOL_SEARCH_NAME
         ):
             # Browser repeats hit the live page (new work; 2 no-ops end a turn); media reseeds.

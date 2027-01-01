@@ -19,31 +19,53 @@ type PartLike = {
   args?: unknown;
   result?: unknown;
 };
-type MessageLike = { content: readonly unknown[] };
+type MessageLike = { content: readonly unknown[]; status?: { type?: string } };
 
-export function parseTaskList(args: unknown): TaskItem[] | null {
+/** `writing`: the call is still coming in, so its last step counts only once it has its status. */
+export function parseTaskList(args: unknown, writing = false): TaskItem[] | null {
   const todos = (args as { todos?: unknown } | null)?.todos;
   if (!Array.isArray(todos)) return null;
   const items: TaskItem[] = [];
-  for (const todo of todos) {
-    const { step, status } = (todo ?? {}) as {
+  for (const [at, todo] of todos.entries()) {
+    const { step, status } = (typeof todo === "string" ? { step: todo } : (todo ?? {})) as {
       step?: unknown;
       status?: unknown;
     };
-    if (
-      typeof step === "string" &&
-      step.trim() &&
-      STATUSES.has(status as TaskStatus)
-    ) {
-      items.push({ step: step.trim(), status: status as TaskStatus });
-    }
+    if (typeof step !== "string" || !step.trim()) continue;
+    if (status === undefined ? writing && at === todos.length - 1 : !STATUSES.has(status as TaskStatus)) continue;
+    items.push({ step: step.trim(), status: (status as TaskStatus | undefined) ?? "pending" });
   }
+  const first = items.find((item) => item.status === "pending");
+  if (first && !items.some((item) => item.status === "in_progress")) first.status = "in_progress";
   return items.length > 0 ? items : null;
 }
 
-function rejected(result: unknown): boolean {
+function textOf(result: unknown): string {
   const text = (result as { text?: unknown } | null)?.text ?? result;
-  return typeof text === "string" && text.startsWith("Error:");
+  return typeof text === "string" ? text : "";
+}
+
+function rejected(result: unknown): boolean {
+  return textOf(result).startsWith("Error:");
+}
+
+const MARKS: Record<string, TaskStatus> = { " ": "pending", ">": "in_progress", x: "completed" };
+
+/** Every result says how the whole list stands (task_list.py), because a step onwards is only "next". */
+function toldTaskList(result: unknown): TaskItem[] | null {
+  const lines = [...textOf(result).matchAll(/^\d+\. \[([ >x])\] (.+)$/gm)];
+  return lines.length > 0 ? lines.map(([, mark, step]) => ({ step, status: MARKS[mark] })) : null;
+}
+
+/** The step at work at the end of a whole answer was the last one: the model is not asked to tick it. */
+function endedList(items: TaskItem[], message: MessageLike): TaskItem[] {
+  const open = items.filter((item) => item.status !== "completed");
+  const parts = message.content as readonly (PartLike & { text?: unknown })[];
+  const last = parts.filter((part) => part?.type !== "source").at(-1);
+  const answered = last?.type === "text" && typeof last.text === "string" && last.text.trim() !== "";
+  return message.status?.type === "complete" && answered && open.length === 1 && open[0].status === "in_progress"
+    ? items.map((item) => ({ ...item, status: "completed" }))
+    : items;
 }
 
 const settledLists = new WeakMap<object, TaskItem[] | null>();
@@ -59,15 +81,26 @@ export function messageTaskList(message: MessageLike): TaskItem[] | null {
       rejected(part.result)
     )
       continue;
-    const items = parseTaskList(part.args);
+    const items = toldTaskList(part.result) ?? parseTaskList(part.args, part.result === undefined);
     if (!items) continue;
-    if (part.result !== undefined) return written && written.length >= items.length ? written : items;
+    if (part.result !== undefined) return endedList(written && written.length >= items.length ? written : items, message);
     written ??= items;
   }
   return written;
 }
 
-const SHORT = 8;
+/** What the model said it is about to do, above its list. */
+export function messageGoal(message: MessageLike): string | null {
+  for (let index = message.content.length - 1; index >= 0; index--) {
+    const part = message.content[index] as PartLike;
+    if (part?.type !== "tool-call" || part.toolName !== TASK_LIST_TOOL || rejected(part.result)) continue;
+    const goal = (part.args as { goal?: unknown } | null)?.goal;
+    if (typeof goal === "string" && goal.trim()) return goal.trim();
+  }
+  return null;
+}
+
+const SHORT = 12;
 
 /** A long list in a chat: the last finished step, the one at work and what comes next. */
 export function stepsInView(items: readonly TaskItem[]): { from: number; to: number } {

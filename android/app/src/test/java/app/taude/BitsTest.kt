@@ -13,6 +13,8 @@ import app.taude.text.Block
 import app.taude.ui.Aim
 import app.taude.ui.Bit
 import app.taude.ui.Bits
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,6 +67,34 @@ class BitsTest {
         assertEquals(listOf("Steps", "Pictures", "Files", "Prose", "Steps", "Files", "End"), rows.map { it::class.simpleName })
         assertEquals(listOf<Long?>(25, null), rows.filterIsInstance<Bit.Files>().first().files.map { it.size })
         assertEquals(rows.size, rows.map { it.key }.toSet().size)
+    }
+
+    private fun todo(json: String, state: String = "done") = Part(t = Part.TOOL, name = "update_todos", state = state, args = Json.parseToJsonElement(json).jsonObject)
+    private fun plan(vararg parts: Part, running: Boolean = false, incomplete: String? = null) =
+        Bits().of(Talk(null, listOf(Message("a", "assistant", parts = parts.toList(), running = running, info = Info(incomplete = incomplete)))), emptyList())
+
+    @Test
+    fun `the list stands at the end of the answer with what it is for`() {
+        val first = todo("""{"goal":"I'm adding a cart.","todos":[{"step":"Read"},{"step":"Write"}]}""")
+        val next = todo("""{"next":true,"todos":[{"step":"Read","status":"completed"},{"step":"Write","status":"in_progress"}]}""")
+        val ran = Part(t = Part.TOOL, name = "python", state = "done")
+        val rows = plan(first, ran, next, ran, todo("""{"next":true}""", "run"), running = true)
+        assertEquals(listOf("Steps", "Plan", "Now"), rows.map { it::class.simpleName })
+        val plan = rows.filterIsInstance<Bit.Plan>().single()
+        assertEquals("I'm adding a cart.", plan.goal)
+        assertEquals(listOf("completed", "in_progress"), plan.items.map { it.state })
+        assertTrue(plan.running)
+        assertEquals(listOf("in_progress", "pending"), plan(first, running = true).filterIsInstance<Bit.Plan>().single().items.map { it.state })
+    }
+
+    @Test
+    fun `the last step is done when the answer ends whole, not when it was stopped`() {
+        val list = todo("""{"todos":[{"step":"Read","status":"completed"},{"step":"Write","status":"in_progress"}]}""")
+        val text = Part(t = Part.TEXT, x = "All set.")
+        fun last(vararg parts: Part, incomplete: String? = null) = plan(*parts, incomplete = incomplete).filterIsInstance<Bit.Plan>().single().items.last().state
+        assertEquals("completed", last(list, text))
+        assertEquals("in_progress", last(list))
+        assertEquals("in_progress", last(list, text, incomplete = "cancelled"))
     }
 
     @Test
