@@ -43,7 +43,7 @@ import okhttp3.Response
 
 /** Who looks for pages. The same ones as on the computer; only the free one needs neither key nor address. */
 enum class Finder(val title: String, val about: String, val keys: String = "") {
-    FREE("Free search", "DuckDuckGo, or Wikipedia when it is busy"),
+    FREE("Free search", "DuckDuckGo, with Wikipedia as a fallback"),
     TAVILY("Tavily", "Built for AI. Requires a key", "https://app.tavily.com"),
     EXA("Exa", "Semantic search. Requires a key", "https://dashboard.exa.ai/api-keys"),
     BRAVE("Brave Search", "Independent search index. Requires a key", "https://api-dashboard.search.brave.com/app/keys"),
@@ -225,7 +225,7 @@ class Web(private val store: Store, net: OkHttpClient, private val places: Place
         }
     } catch (no: IOException) {
         currentCoroutineContext().ensureActive()
-        throw if (no is Declined) no else IOException("$who can't be reached right now.", no)
+        throw if (no is Declined) no else IOException("$who can't be reached.", no)
     }
 
     private class Declined(message: String) : IOException(message)

@@ -22,7 +22,7 @@ class StepsTest {
     @Test
     fun `counts commands and changed files`() {
         val words = stepWords(listOf(step("terminal"), step("python"), step("edit_file", path = "a.py"), step("edit_file", path = "a.py")), null)
-        assertEquals(StepWords("Ran 2 commands, changed a file", 0, 0), words)
+        assertEquals(StepWords("Ran 2 commands, edited a file", 0, 0), words)
     }
 
     @Test
@@ -49,8 +49,8 @@ class StepsTest {
     @Test
     fun `what a stop came before was skipped, not run and not denied`() {
         assertEquals(StepWords("Skipped a command", 0, 0), stepWords(listOf(step("terminal", "skipped")), null))
-        assertEquals(StepWords("Ran a command, skipped a change", 0, 0), stepWords(listOf(step("terminal"), step("edit_file", "skipped", "a.py")), null))
-        assertEquals(StepWords("Stopped a change", 0, 0), stepWords(listOf(step("edit_file", "stopped", "a.py")), null))
+        assertEquals(StepWords("Ran a command, skipped an edit", 0, 0), stepWords(listOf(step("terminal"), step("edit_file", "skipped", "a.py")), null))
+        assertEquals(StepWords("Stopped an edit", 0, 0), stepWords(listOf(step("edit_file", "stopped", "a.py")), null))
     }
 
     @Test

@@ -126,7 +126,7 @@ fun follow(app: Hub, context: Context, link: String) = LocalPage.of(link)?.let {
 fun openSite(app: Hub, page: LocalPage) {
     val remote = app.remote.value ?: return app.stage.say("This website is on your computer. Link it first.")
     // Whoever may look at it can use everything on it, so it takes the highest right.
-    if (!remote.mayAll) return app.stage.say("This phone isn't allowed to open websites from your computer.")
+    if (!remote.mayAll) return app.stage.say("This phone doesn't have permission to open websites from your computer.")
     val chat = app.places.value.now.takeIf { it.kind == Place.CHAT && !it.private }
     app.stage.open { SitePage(app, it, remote, chat, page) }
 }
@@ -296,7 +296,7 @@ private fun SiteHeader(app: Hub, layer: Layer, site: Site, web: WebView, page: L
                         val others = known.filter { it.page && it.port != page.port }
                         if (others.isNotEmpty()) {
                             WindowLine()
-                            WindowTitle("Also running")
+                            WindowTitle("Other websites")
                             others.forEach { WindowRow(it.title.ifBlank { "Website" }, { window.close(); onOpen(LocalPage(it.port)) }, Icons.Globe, "localhost:${it.port}") }
                         }
                     }
@@ -393,7 +393,7 @@ private fun SiteBox(app: Hub, chat: Place, site: Site, web: WebView, onAgain: ()
                     app.stage.open { PictureEditor(app, it, key, picture) }
                 }
             }, fill = look.raised, enabled = site.seen && !site.gone, iconSize = 20.dp)
-            Field(words, "What should change?", Modifier.weight(1f), Type.body, single = false, maxLines = 4, fill = Color.Transparent)
+            Field(words, "Describe the changes", Modifier.weight(1f), Type.body, single = false, maxLines = 4, fill = Color.Transparent)
             val ready = words.text.isNotBlank() || draft.pictures.isNotEmpty()
             if (run != null && !ready) Box(
                 Modifier.size(40.dp).clip(SmallBox).background(look.raised).clickable(role = Role.Button) { feel.catch(); app.act { app.sourceOf(chat.id)?.stop(chat.id, run) } }.semantics { contentDescription = "Stop" }, Alignment.Center,
@@ -425,7 +425,7 @@ private suspend fun pictureOf(context: Context, web: WebView): Bitmap {
     val result = suspendCancellableCoroutine { waiting ->
         PixelCopy.request(window, Rect(place[0], place[1], place[0] + web.width, place[1] + web.height), picture, { waiting.resume(it) }, Handler(Looper.getMainLooper()))
     }
-    if (result != PixelCopy.SUCCESS) throw IOException("The page can't be copied right now.")
+    if (result != PixelCopy.SUCCESS) throw IOException("The page can't be captured.")
     return picture.copy(Bitmap.Config.ARGB_8888, false).also { it.setHasAlpha(false) }
 }
 

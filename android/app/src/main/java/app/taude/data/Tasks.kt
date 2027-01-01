@@ -142,19 +142,19 @@ object Whens {
 
     /** Why it came to nothing, and what helps, when something does. */
     fun why(run: TaskRun): String = when (run.errorCode) {
-        "no_model" -> "No model was running. Choose one below to start it for this task."
-        "model_not_loaded" -> "Its model wasn't running. Start it there, or run the task from here."
-        "model_load_failed" -> "Its model didn't start."
-        "model_busy" -> "The model was busy the whole time."
+        "no_model" -> "No model was loaded. Select one below for this task."
+        "model_not_loaded" -> "The task's model wasn't loaded. Load it on the computer, or run the task from here."
+        "model_load_failed" -> "The task's model couldn't be loaded."
+        "model_busy" -> "The model was busy."
         "connection_unavailable" -> "The model's provider couldn't be reached, or its API key is no longer valid."
-        "timeout" -> "The model took too long to answer."
+        "timeout" -> "The model timed out."
         "time_limit" -> "The task exceeded its time limit."
-        "cancelled" -> "It was stopped."
+        "cancelled" -> "The task was stopped."
         "interrupted" -> "Taude was closed on the computer while the task was running."
-        "empty" -> "The model didn't answer."
+        "empty" -> "The model didn't respond."
         "tools_disabled" -> "This model can't use the tools the task needs."
-        "computer_busy" -> "The computer was busy with something else."
-        else -> run.error?.trim()?.ifEmpty { null } ?: "It stopped with an error."
+        "computer_busy" -> "The computer was busy."
+        else -> run.error?.trim()?.ifEmpty { null } ?: "The task failed with an error."
     }
 
     fun plainClock(time: String) = time

@@ -214,7 +214,7 @@ fun chatWith(app: Hub, own: Own) {
 
 private fun fitWords(fit: Fit) = when (fit) {
     Fit.WELL -> "Runs well"
-    Fit.TIGHT -> "Tight"
+    Fit.TIGHT -> "Tight fit"
     Fit.TOO_BIG -> "Too large"
 }
 
@@ -301,7 +301,7 @@ fun ModelsPage(app: Hub) {
                 val running = if (remote?.reach?.collectAsStateWithLifecycle()?.value != Reach.HERE) null else models.now?.let { it.name ?: it.id } ?: models.models.firstOrNull { it.near && it.state == "on" }?.name
                 Line(
                     computer, icon = Icons.Computer,
-                    detail = if (running != null) "${modelName(running)} is running" else if (models.models.isEmpty()) "No models yet" else if (models.models.size == 1) "One model" else "${models.models.size} models",
+                    detail = if (running != null) "${modelName(running)} loaded" else if (models.models.isEmpty()) "No models yet" else if (models.models.size == 1) "1 model" else "${models.models.size} models",
                     onClick = { app.go(Place(Tabs.COMPUTER)) },
                 )
             }
@@ -353,7 +353,7 @@ private fun Pick(name: String, on: Boolean, tick: Boolean = false, onClick: () -
 
 @Composable
 private fun OwnRow(app: Hub, own: Own, running: Boolean) = Line(
-    modelName(own.name), detail = listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s" }, "in memory".takeIf { running }).joinToString(" · "),
+    modelName(own.name), detail = listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s" }, "loaded".takeIf { running }).joinToString(" · "),
     start = { Logo(makerOf(own.name), modelName(own.name), size = 30.dp) }, onClick = { app.stage.open { OwnSheet(app, it, own.id) } },
     end = { Tap("Chat") { chatWith(app, own) } },
 )
@@ -612,7 +612,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
     }
     Sheet(layer, modelName(own.name)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).animateContentSize(), Arrangement.spacedBy(16.dp)) {
-            Words(listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s last time" }).joinToString(" · "), Modifier.fillMaxWidth(), Type.small, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
+            Words(listOfNotNull(own.label.ifEmpty { null }, Shelf.gigabytes(own.size + own.eyesSize), own.tps?.let { "${pace(it)} tok/s last run" }).joinToString(" · "), Modifier.fillMaxWidth(), Type.small, look.soft, align = androidx.compose.ui.text.style.TextAlign.Center)
             if (!phone.engine.knows(own.head.arch)) Note("This model's architecture (${own.head.arch}) isn't supported yet. Updating Taude may help.")
             WideButton("Start chat", { layer.close(); chatWith(app, own) }, Modifier.fillMaxWidth(), Look3.MAIN, icon = Icons.Chat, height = 52.dp)
             val usual = own.copy(context = null).let(phone::contextOf)
@@ -620,7 +620,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
             // Those that would hardly start are left out.
             val able = Fits.STEPS.filter { (own.head.context == null || it <= own.head.context) && phone.fits.of(own.size + own.eyesSize, params, own.head.perToken, it) != Fit.TOO_BIG }.takeLast(4)
             if (able.size > 1) Group {
-                Several("Context length", able.map { it to count(it.toLong()) }, own.context ?: usual, "How much of the chat the model can see, in tokens. Higher values use more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
+                Several("Context length", able.map { it to count(it.toLong()) }, own.context ?: usual, "How much of the chat the model can process at once, in tokens. Higher values use more memory.") { to -> phone.shelf.update(own.id) { it.copy(context = to.takeIf { it != usual }) } }
             }
             Group {
                 if (own.eyes != null) Several("Image detail", listOf(Sight.QUICK to "Standard", Sight.CLOSE to "High"), own.detail ?: Sight.QUICK, "High improves small text, but takes several times longer and uses more battery.") { to -> phone.shelf.update(own.id) { it.copy(detail = to.takeIf { it != Sight.QUICK }) } }
@@ -629,7 +629,7 @@ private fun OwnSheet(app: Hub, layer: Layer, id: String) {
                     Line("Image support", icon = Icons.Images, detail = if (coming) "Downloading" else "${Shelf.gigabytes(part.bytes)} download", enabled = !coming, value = "", onClick = { phone.shelf.getEyes(own, part) })
                 }
                 if (own.repo != null) Line("View on Hugging Face", icon = Icons.Globe, onClick = { openLink(context, phone.hugging.page(own.repo)) })
-                if (now?.id == own.id) Line("Unload from memory", detail = "Reloads with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("The model is answering right now.") else phone.ease() })
+                if (now?.id == own.id) Line("Unload from memory", detail = "Reloads with your next message", icon = Icons.Power, value = "", onClick = { if (phone.engine.busy) app.stage.say("The model is currently responding.") else phone.ease() })
                 Line("Delete", icon = Icons.Bin, color = look.warn, onClick = {
                     app.stage.open { Question(it, "Delete ${modelName(own.name)}?", "Frees ${Shelf.gigabytes(own.size + own.eyesSize)}. Your chats are kept.", "Delete", { if (now?.id == own.id) phone.ease(); phone.shelf.remove(own) }, warn = true) }
                 })
@@ -785,7 +785,7 @@ fun KeyedSheet(app: Hub, layer: Layer, place: Place, only: String? = null) {
                 items(models, { it.id }, { "model" }) { model ->
                     WindowRow(
                         modelName(model.name), { take(model) }, chosen = model.id == chosen, start = { Logo(makerOf(model), modelName(model.name)) },
-                        detail = listOfNotNull(model.context?.let { "${count(it)} context" }, "sees pictures".takeIf { model.sees }, "can think".takeIf { model.efforts.isNotEmpty() }).joinToString(" · ").ifEmpty { null },
+                        detail = listOfNotNull(model.context?.let { "${count(it)} context" }, "image input".takeIf { model.sees }, "reasoning".takeIf { model.efforts.isNotEmpty() }).joinToString(" · ").ifEmpty { null },
                     )
                 }
             }

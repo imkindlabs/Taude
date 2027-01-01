@@ -62,12 +62,12 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
             layer.close()
             return onPick(skill.name)
         }
-        if (!may || skill.source == "project") return app.stage.say("${skill.name} is off on ${app.worker()}")
+        if (!may || skill.source == "project") return app.stage.say("${skill.name} is disabled on ${app.worker()}")
         app.act {
             remote?.switchSkill(skill.name, true)
             layer.close()
             onPick(skill.name)
-            app.stage.say("${skill.name} is on now, for every chat")
+            app.stage.say("${skill.name} enabled for all chats")
         }
     }
     Sheet(layer, "Skills", full = true) {
@@ -77,7 +77,7 @@ fun SkillsSheet(app: Hub, layer: Layer, project: String?, onPick: (String) -> Un
         when {
             problem != null -> Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) }
             listed == null -> {}
-            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "A skill is a set of instructions the model follows when you call it. " + (if (app.remote.value?.way != null) "A project brings its own in the folder .agents/skills." else "Add skills on your computer in Settings > Skills."), Modifier.padding(top = 60.dp))
+            listed.isEmpty() -> Empty(Icons.Book, "No skills yet", "Skills are reusable instructions the model follows when you call them. " + (if (app.remote.value?.way != null) "Projects can include their own in the folder .agents/skills." else "Add skills on your computer in Settings > Skills."), Modifier.padding(top = 60.dp))
             else -> LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
                 val shown = listed.filter { asked in it.name || asked in it.about.lowercase() }
                 val (on, off) = shown.partition { it.on }
@@ -100,7 +100,7 @@ private fun SkillRow(skill: Skill, onPick: () -> Unit, onAbout: () -> Unit) = Ro
         Words("@${skill.name}", style = Type.row, color = if (skill.on) look.ink else look.soft, lines = 1)
         Words(skill.about, Modifier.padding(top = 1.dp), Type.small, look.soft, lines = 2)
     }
-    IconButton(Icons.Info, "What ${skill.name} does", onAbout, Modifier.padding(start = 8.dp), look.soft)
+    IconButton(Icons.Info, "About ${skill.name}", onAbout, Modifier.padding(start = 8.dp), look.soft)
 }
 
 @Composable

@@ -294,7 +294,7 @@ class Shelf(
                 200, 206 -> Unit
                 401, 403 -> throw Gated()
                 404 -> throw NoSuchModel()
-                else -> throw IOException("Hugging Face answered with error ${answer.code}.")
+                else -> throw IOException("Hugging Face returned error ${answer.code}.")
             }
             // Not every place continues in the middle. Then it begins again, rather than glue two beginnings together.
             val goesOn = answer.code == 206

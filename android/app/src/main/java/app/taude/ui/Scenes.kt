@@ -359,12 +359,12 @@ fun WindowScene(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().hei
         Column(Modifier.fillMaxSize().padding(start = 16.dp, top = 14.dp, end = 16.dp)) {
             Words("Linked devices", style = Type.label, lines = 1)
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Words("Let devices connect", Modifier.weight(1f).padding(end = 8.dp), Type.note, lines = 2)
+                Words("Allow device connections", Modifier.weight(1f).padding(end = 8.dp), Type.note, lines = 2)
                 Switch(on)
             }
             Row(Modifier.padding(top = 10.dp).graphicsLayer { alpha = now.value.between(PRESSED + 0.2f, PRESSED + 0.7f) }, verticalAlignment = Alignment.CenterVertically) {
                 StateSquare(colors.green)
-                Words("Open on this Wi-Fi", Modifier.padding(start = 7.dp), Type.tiny, colors.soft, 1)
+                Words("Available on this Wi-Fi", Modifier.padding(start = 7.dp), Type.tiny, colors.soft, 1)
             }
         }
     }

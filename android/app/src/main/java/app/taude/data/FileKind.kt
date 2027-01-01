@@ -50,10 +50,10 @@ enum class FileKind { PICTURE, VIDEO, SOUND, PDF, TABLE, SLIDES, WRITING, WEB, C
 
 /** The drawers of the Files page. */
 enum class Drawer(val title: String, private vararg val kinds: FileKind) {
-    PICTURES("Pictures", FileKind.PICTURE, FileKind.VIDEO),
+    PICTURES("Images", FileKind.PICTURE, FileKind.VIDEO),
     DOCUMENTS("Documents", FileKind.PDF, FileKind.TABLE, FileKind.SLIDES, FileKind.WRITING),
     CODE("Code", FileKind.CODE, FileKind.WEB),
-    SOUND("Sound", FileKind.SOUND);
+    SOUND("Audio", FileKind.SOUND);
 
     fun has(kind: FileKind) = kind in kinds
 }

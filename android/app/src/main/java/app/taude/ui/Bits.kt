@@ -137,7 +137,7 @@ class Bits {
                 val going = message.parts.lastOrNull()
                 if (message.parts.none { it.state == "ask" }) out += Bit.Now(message, message.parts.lastOrNull { it.t == Part.TOOL && it.state == "run" } ?: going?.takeIf { it.t == Part.THINK }, going?.t == Part.TEXT)
             }
-            message.failed || message.info?.error != null -> out += Bit.Wrong(message, question, message.info?.error ?: "The answer stopped with an error.", last)
+            message.failed || message.info?.error != null -> out += Bit.Wrong(message, question, message.info?.error ?: "The response failed with an error.", last)
             else -> out += Bit.End(message, question, last, sources)
         }
     }
@@ -168,20 +168,20 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         val ran = running.size
         if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
         val changed = tools.filter { it.name == "edit_file" && it.state != "failed" && it.state != "stopped" }.mapNotNull { it.arg("path") }.distinct().size
-        if (changed > 0) add("changed ${some(changed, "a file", "files")}")
+        if (changed > 0) add("edited ${some(changed, "a file", "files")}")
         val searched = tools.count { it.name == "web_search" }
         if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
         val seen = tools.count { it.name == "view_image" && it.state != "failed" }
-        if (seen > 0) add("looked at ${some(seen, "an image", "images")}")
+        if (seen > 0) add("viewed ${some(seen, "an image", "images")}")
         val looked = tools.count { it.name in setOf("search_knowledge_base", "search_conversation", "read_skill", "fetch_url") }
-        if (looked > 0) add("looked up ${some(looked, "a source", "sources")}")
+        if (looked > 0) add("read ${some(looked, "a source", "sources")}")
         tools.filter { it.name.startsWith("mcp__") }.groupBy { appName(it.name) }.forEach { (name, uses) -> add("used $name${if (uses.size > 1) " ${uses.size} times" else ""}") }
         val hub = tools.filter { it.name == "github" && it.state != "failed" && it.state != "stopped" }
         if (hub.isNotEmpty()) add(hub.singleOrNull()?.let { deedOf(it.args) }?.over?.replaceFirstChar { it.lowercase() } ?: "used GitHub${if (hub.size > 1) " ${hub.size} times" else ""}")
         val rest = tools.count { !it.name.startsWith("mcp__") && it.name !in KNOWN }
-        if (rest > 0) add("took ${some(rest, "one more step", "more steps")}")
+        if (rest > 0) add("used ${some(rest, "another tool", "other tools")}")
         if (all.any { it.state == "skipped" }) add("skipped ${stepNoun(all, "skipped")}")
-        if (tools.any { it.name == "edit_file" && it.state == "stopped" }) add("stopped a change")
+        if (tools.any { it.name == "edit_file" && it.state == "stopped" }) add("stopped an edit")
         if (isEmpty() && all.isEmpty() && parts.any { it.t == Part.THINK }) add(if (thought != null && thought >= 1) "thought for ${lasted((thought * 1000).toLong())}" else "thought briefly")
     }
     return StepWords(said.joinToString(", ").replaceFirstChar { it.uppercase() }, tools.count { it.state == "failed" }, all.count { it.state == "denied" })
@@ -192,11 +192,11 @@ fun stepNoun(parts: List<Part>, state: String): String {
     val names = parts.filter { it.t == Part.TOOL && it.state == state }.map { it.name }
     val one = when (names.distinct().singleOrNull()) {
         "terminal", "python" -> "command"
-        "edit_file" -> "change"
+        "edit_file" -> "edit"
         "web_search" -> "search"
         else -> "step"
     }
-    return if (names.size == 1) "a $one" else "${names.size} ${if (one == "search") "searches" else "${one}s"}"
+    return if (names.size == 1) "${if (one == "edit") "an" else "a"} $one" else "${names.size} ${if (one == "search") "searches" else "${one}s"}"
 }
 
 private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url", "github")

@@ -172,7 +172,7 @@ class Here(
         if (talk.deleted && turn.threadId != null) throw Refused(404, "gone", "This chat was deleted.")
         if (talk.messages.any { it.id == turn.messageId } || chat.queue.any { it.messageId == turn.messageId }) return@withContext Started(id, turn.messageId, turn.runId)
         if (talk.run != null || chat.queue.isNotEmpty() && turn.wait) {
-            if (!turn.wait) throw Refused(409, "busy", "Wait for the answer first, or stop it.")
+            if (!turn.wait) throw Refused(409, "busy", "Wait for the response to finish, or stop it.")
             queue(chat, chat.queue + turn)
             // With nothing going on it was the queue that stood still. A new message sets it going again.
             if (talk.run == null) goOn(chat)
@@ -211,7 +211,7 @@ class Here(
     override suspend fun retry(thread: String, question: String, run: String, model: String?, effort: String?): Started = withContext(one) {
         val chat = chat(thread)
         val talk = chat.talk.value
-        if (talk.run != null) throw Refused(409, "busy", "Wait for the answer first, or stop it.")
+        if (talk.run != null) throw Refused(409, "busy", "Wait for the response to finish, or stop it.")
         val at = talk.messages.indexOfFirst { it.id == question }
         if (at < 0) throw Refused(404, "gone", "This message no longer exists.")
         chat.from = chat.from.takeIf { from -> talk.messages.take(at + 1).any { it.id == from } }
@@ -238,7 +238,7 @@ class Here(
             } catch (no: IOException) {
                 problem = no.message ?: "Something went wrong."
             } catch (no: RuntimeException) {
-                problem = "Something went wrong while receiving the answer."
+                problem = "Something went wrong while receiving the response."
                 if (app.taude.BuildConfig.DEBUG) no.printStackTrace()
             }
             withContext(NonCancellable) {
@@ -369,7 +369,7 @@ class Here(
             val told = try {
                 val looked = web.look(words, room)
                 sources = looked.hits.map { Part(Part.SOURCE, url = it.url, title = it.title) }
-                step = step.copy(state = "done", out = (listOf("Found with ${looked.via}") + looked.hits.map { "${it.title}\n${it.url}" }).joinToString("\n\n").takeIf { looked.hits.isNotEmpty() } ?: "Nothing was found with ${looked.via}.")
+                step = step.copy(state = "done", out = (listOf("Results from ${looked.via}") + looked.hits.map { "${it.title}\n${it.url}" }).joinToString("\n\n").takeIf { looked.hits.isNotEmpty() } ?: "No results from ${looked.via}.")
                 found(words, looked)
             } catch (no: IOException) {
                 currentCoroutineContext().ensureActive()
@@ -540,8 +540,8 @@ class Here(
 
     private fun read(src: String): ByteArray = when {
         src.startsWith("data:") -> Base64.getDecoder().decode(src.substringAfter("base64,"))
-        src.startsWith(PICTURE) -> File(pictures, src.removePrefix(PICTURE)).also { if (!it.canonicalPath.startsWith(pictures.canonicalPath)) throw IOException("Not a picture") }.readBytes()
-        else -> throw IOException("Not a picture of this phone")
+        src.startsWith(PICTURE) -> File(pictures, src.removePrefix(PICTURE)).also { if (!it.canonicalPath.startsWith(pictures.canonicalPath)) throw IOException("Not an image") }.readBytes()
+        else -> throw IOException("Not an image on this phone")
     }
 
     override suspend fun picture(src: String): ByteArray = withContext(Dispatchers.IO) { read(src) }
@@ -613,7 +613,7 @@ class Here(
     override suspend fun keep(thread: String): Forked = withContext(one) {
         val talk = chat(thread).talk.value
         if (talk.head == null) throw Refused(404, "gone", "This chat has ended.")
-        if (talk.run != null) throw Refused(409, "busy", "Wait for the answer first, or stop it.")
+        if (talk.run != null) throw Refused(409, "busy", "Wait for the response to finish, or stop it.")
         copy(talk, talk.messages).also { delete(thread) }
     }
 

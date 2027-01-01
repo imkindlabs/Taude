@@ -96,14 +96,14 @@ fun openChanges(app: Hub, place: app.taude.nav.Place) {
 
 fun refusal(no: Refused, at: String = YOURS): String = when (no.code) {
     "replying" -> "Wait until the model finishes in this project."
-    "busy" -> "Something else is using this folder. Try again in a moment."
+    "busy" -> "Another process is using this folder. Try again in a moment."
     "changed" -> "The files have changed in the meantime. Review them first."
     "github" -> no.message ?: "GitHub rejected the request."
     "identity" -> "Git requires a name and a valid email address."
     "auth" -> "GitHub rejected the sign-in on $at."
     "rejected", "behind" -> "GitHub has newer changes. Pull them first."
-    "conflicts" -> "Both sides changed the same lines. Ask the model to resolve it in this project, or resolve it on $at."
-    "no_model", "not_loaded" -> "No model is running on $at."
+    "conflicts" -> "The local and GitHub versions conflict. Ask the model to resolve the conflict in this project, or resolve it on $at."
+    "no_model", "not_loaded" -> "No model is loaded on $at."
     else -> no.message ?: "Something went wrong."
 }
 
@@ -155,7 +155,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
             if (branch != null) Chip(Icons.Branch, branch, if (state?.writable == true) ({ open(Look2.Branches) }) else null, Modifier.padding(end = 4.dp))
         }) {
             val changes = now
-            if (changes?.repo == true) TwoWay("Now (${changes.changes.size})", "Before", past, { past = it }, Modifier.padding(horizontal = 16.dp))
+            if (changes?.repo == true) TwoWay("Uncommitted (${changes.changes.size})", "History", past, { past = it }, Modifier.padding(horizontal = 16.dp))
             if (changes != null && !past && changes.changes.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Words(if (changes.changes.size == 1) "1 file" else "${changes.changes.size} files", style = Type.small, color = look.soft)
                 Counts(changes.changes.sumOf { it.added ?: 0 }, changes.changes.sumOf { it.removed ?: 0 })
@@ -166,7 +166,7 @@ fun ChangesSheet(app: Hub, layer: Layer, project: String, name: String) {
                 when {
                     problem != null -> item { Empty(Icons.Alert, "Not loaded", problem.orEmpty(), Modifier.padding(top = 60.dp)) { WideButton("Try again", { tries++ }) } }
                     changes == null -> item { Words("Loading", Modifier.padding(12.dp), Type.small, look.soft) }
-                    !changes.repo -> item { Empty(Icons.Branch, "No history here", "This folder doesn't use git yet. You can turn it on in Taude on your computer.", Modifier.padding(top = 60.dp)) }
+                    !changes.repo -> item { Empty(Icons.Branch, "Not a Git repository", "Git isn't set up for this folder. You can turn it on in Taude on your computer.", Modifier.padding(top = 60.dp)) }
                     past -> {
                         val commits = log?.commits ?: emptyList()
                         if (commits.isEmpty()) item { Words("No commits yet.", Modifier.padding(12.dp), Type.small, look.soft) }
@@ -221,7 +221,7 @@ private fun CommitRow(commit: Commit, onClick: () -> Unit) = Row(Modifier.fillMa
     Sign(Icons.Commit, color = if (commit.local) look.blue else look.soft, size = 18.dp)
     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
         Words(commit.subject, style = Type.label, lines = 2)
-        Words(listOfNotNull(commit.author, if (commit.local) "only on your computer" else null).joinToString(" · "), style = Type.note, color = look.soft, lines = 1)
+        Words(listOfNotNull(commit.author, if (commit.local) "not pushed" else null).joinToString(" · "), style = Type.note, color = look.soft, lines = 1)
     }
     Words("(${ago(commit.date * 1000)})", style = Type.tiny, color = look.soft)
 }
@@ -252,7 +252,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
             if (chosen.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Field(words, "Commit message", Modifier.weight(1f), Type.small, single = false, maxLines = 4)
                 var thinking by remember { mutableStateOf(false) }
-                IconButton(Icons.Spark, if (thinking) "Writing a message" else "Suggest a message", {
+                IconButton(Icons.Spark, if (thinking) "Generating a message" else "Generate a message", {
                     thinking = true
                     app.launchSafely({ remote?.let { it.commitWords(project, chosen.map { one -> one.path }, app.modelForNew(it)) }?.takeIf { it.isNotBlank() }?.let(words::setTextAndPlaceCursorAtEnd) }, { app.stage.say(it) }) { thinking = false }
                 }, Modifier.padding(start = 4.dp), color = if (thinking) look.blue else look.soft, enabled = !thinking)
@@ -265,7 +265,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
                 if (getting) WideButton("Pull ${state.incoming}", { run { remote?.gitDo(project, "pull", body { put("branch", state.branch) }); app.stage.say("Up to date") } }, Modifier.weight(1f), enabled = !busy && state.replying.isEmpty(), icon = Icons.ArrowDown, height = 44.dp)
                 if (sending) WideButton(if (chosen.isEmpty()) "Push ${state.ahead} to GitHub" else "Push ${state.ahead}", {
                     app.stage.open {
-                        Question(it, "Push to GitHub?", "${if (state.ahead == 1) "1 commit goes" else "${state.ahead} commits go"} from ${state.branch} to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Push", {
+                        Question(it, "Push to GitHub?", "${if (state.ahead == 1) "1 commit" else "${state.ahead} commits"} from ${state.branch} will be pushed to ${state.remoteUrl}.${if (state.mainBranch) " This is the main branch." else ""}", "Push", {
                             run { remote?.gitDo(project, "push", body { put("branch", state.branch); put("head", state.head); put("url", state.remoteUrl) }); app.stage.say("Pushed to GitHub") }
                         })
                     }
@@ -277,7 +277,7 @@ private fun SaveBox(app: Hub, project: String, state: GitState, chosen: List<Cha
             val sends = home.projects.firstOrNull { it.id == project }?.sends == true
             var turned by remember(sends) { mutableStateOf(sends) }
             Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-            SwitchLine("Push after every answer", turned, { on ->
+            SwitchLine("Push after every response", turned, { on ->
                 turned = on
                 app.launchSafely({ source.sendsWork(project, on) }, { app.stage.say(it); turned = sends }) {}
             }, if (turned) "Commits and pushes automatically, never to the main branch" else null)
@@ -306,7 +306,7 @@ private fun NameSheet(app: Hub, layer: Layer, project: String, then: () -> Unit)
     }
     Sheet(layer, "Commit author") {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
-            Words("Every commit includes its author. ${app.worker(true)}'s git has no name for this project yet.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
+            Words("Every commit includes its author. Git on ${app.worker()} has no author set for this project.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             Field(name, "Name", Modifier.fillMaxWidth(), options = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next), fill = look.card)
             Field(mail, "E-mail", Modifier.fillMaxWidth(), options = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), onDone = { keep() }, fill = look.card)
             Words("Visible to everyone with access to the project on GitHub. Applies to this project only.", Modifier.padding(horizontal = 4.dp), Type.note, look.soft)
@@ -353,7 +353,7 @@ private fun ColumnScope.BranchList(app: Hub, project: String, onDone: () -> Unit
     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
         items(found ?: emptyList(), { it.name }) { branch ->
             Row(Modifier.fillMaxWidth().clip(SmallBox).clickable(enabled = !branch.current && remote?.mayAll == true) {
-                run2(app) { remote?.gitDo(project, "switch", body { put("name", branch.name) }); app.stage.say("Now on ${branch.name}"); onDone() }
+                run2(app) { remote?.gitDo(project, "switch", body { put("name", branch.name) }); app.stage.say("Switched to ${branch.name}"); onDone() }
             }.heightIn(min = 52.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Sign(Icons.Branch, color = if (branch.current) look.blue else look.soft, size = 18.dp)
                 Words(branch.name, Modifier.weight(1f).padding(horizontal = 12.dp), Type.label, if (branch.current) look.blue else look.ink, 1)

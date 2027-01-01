@@ -106,14 +106,14 @@ fun archive(app: Hub, chats: List<Chat>) {
 /** A chat that works goes on working when it is out of sight, so that is asked first. */
 fun archiveAsking(app: Hub, chat: Chat) {
     if (chat.run == null) archive(app, listOf(chat)) else app.stage.open {
-        Question(it, "Archive while it's running?", "${if (Place.isHere(chat.id)) "The answer continues" else "The work continues on ${app.worker()}"}. You can find the chat under Archived.", "Archive", { archive(app, listOf(chat)) })
+        Question(it, "Archive this active chat?", "${if (Place.isHere(chat.id)) "The response continues in the background" else "The task continues on ${app.worker()}"}. You can find the chat under Archived.", "Archive", { archive(app, listOf(chat)) })
     }
 }
 
 fun askDelete(app: Hub, chats: List<Pair<String, String>>, then: () -> Unit = {}) = app.stage.open {
     Question(
         it, if (chats.size == 1) "Delete this chat?" else "Delete ${chats.size} chats?",
-        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” is deleted" else "These chats are deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
+        (if (chats.size == 1) "“${chats[0].second.ifBlank { "New chat" }}” will be deleted" else "These chats will be deleted") + (if (chats.all { (id, _) -> Place.isHere(id) }) "" else " on ${app.worker()} too") + ". This can't be undone.",
         "Delete", {
             then()
             app.act { chats.forEach { (id, _) -> app.sourceOf(id)?.delete(id); app.forgetPlace(id) } }
@@ -126,7 +126,7 @@ fun RenameChat(app: Hub, layer: Layer, id: String, now: String) {
     val name = remember { TextFieldState(now) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    Question(layer, "Rename", null, "Keep", { app.edit(id, "title", name.text.toString().trim()) }, enabled = name.text.isNotBlank()) {
+    Question(layer, "Rename", null, "Save", { app.edit(id, "title", name.text.toString().trim()) }, enabled = name.text.isNotBlank()) {
         Field(name, "Name", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), onDone = { if (name.text.isNotBlank()) { layer.close(); app.edit(id, "title", name.text.toString().trim()) } })
     }
 }
@@ -161,7 +161,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
             if (files > 0) WindowRow("Files", { then { { ChatFilesSheet(app, it, place.id) } } }, Icons.Files, end = { Words("$files", style = Type.small, color = look.blue) })
             val pins = talk.head?.pins.orEmpty()
             if (pins.isNotEmpty()) {
-                WindowRow("Pinned answers", { then { { PinsSheet(app, it, place) } } }, Icons.Pinned, end = { Words("${pins.size}", style = Type.small, color = look.blue) })
+                WindowRow("Pinned responses", { then { { PinsSheet(app, it, place) } } }, Icons.Pinned, end = { Words("${pins.size}", style = Type.small, color = look.blue) })
                 WindowLine()
             }
             if (may) {
@@ -180,7 +180,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
         val by = if (Place.isHere(place.id)) talk.messages.lastOrNull { it.info?.model != null }?.info?.model else model
         if (!by.isNullOrBlank()) {
             WindowLine()
-            Words("Answered by ${modelName(by)}", Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Type.note, look.soft)
+            Words("Response from ${modelName(by)}", Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Type.note, look.soft)
         }
     }
 }
@@ -188,7 +188,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
 /** A chat as plain text to hand on: who said what, without the steps in between. */
 fun asText(title: String, messages: List<Message>): String = buildString {
     append(title.ifBlank { "Chat" }).append("\n")
-    messages.filter { it.text.isNotBlank() }.forEach { append("\n").append(if (it.mine) "Me:" else "Answer:").append("\n").append(it.text.trim()).append("\n") }
+    messages.filter { it.text.isNotBlank() }.forEach { append("\n").append(if (it.mine) "You:" else "Assistant:").append("\n").append(it.text.trim()).append("\n") }
 }
 
 @Composable
@@ -302,7 +302,7 @@ fun ChatRow(app: Hub, chat: Chat, project: String?, modifier: Modifier = Modifie
                     chat.state == Chat.FAILED -> listOfNotNull(project, "Failed").joinToString(" · ")
                     else -> listOfNotNull(project, remember(chat.line) { Markdown.plain(chat.line).replace(Regex("\\s+"), " ").trim() }.takeIf { it.isNotEmpty() }).joinToString(" · ")
                 }
-                val waits = if (chat.waiting > 0) " · ${chat.waiting} waiting" else ""
+                val waits = if (chat.waiting > 0) " · ${chat.waiting} queued" else ""
                 val pull = chat.pull?.takeIf { !active && it.state != Pull.MERGED }
                 if (second.isNotBlank() || waits.isNotEmpty() || pull != null) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Words((second + waits).removePrefix(" · "), Modifier.weight(1f, fill = false), Type.small, if (chat.state == Chat.ASK) look.ink else look.soft, 1)
@@ -382,7 +382,7 @@ fun CodePage(app: Hub, home: Home, place: Place) {
     val reach = reachNow()
     val away = reach == Reach.REFUSED || reach == Reach.UNLINKED || reach == Reach.AWAY && home.projects.isEmpty()
     if (all.isEmpty() && archivedShown) return Box(Modifier.fillMaxSize().padding(bottom = under), Alignment.Center) {
-        Empty(Icons.Archive, "Nothing is archived", "Archived chats appear here.") { WideButton("Back to all", { archivedShown = false }) }
+        Empty(Icons.Archive, "No archived chats", "Archived chats appear here.") { WideButton("Back to all", { archivedShown = false }) }
     }
     if (all.isEmpty()) return Column(Modifier.fillMaxSize()) {
         if (!inside) Box(Modifier.padding(8.dp)) { Devices(app) }
@@ -472,7 +472,7 @@ fun ChoosingHeader(app: Hub, home: Home) {
     BackHandler { chosenChats.clear() }
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Icons.Cross, "Cancel selection", { chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = true), size = KEY, iconSize = 23.dp)
-        Words("${rows.size} chosen", Modifier.weight(1f).padding(horizontal = 14.dp), Type.title.copy(fontSize = Type.head.fontSize, lineHeight = Type.head.lineHeight), lines = 1)
+        Words("${rows.size} selected", Modifier.weight(1f).padding(horizontal = 14.dp), Type.title.copy(fontSize = Type.head.fontSize, lineHeight = Type.head.lineHeight), lines = 1)
         IconButton(Icons.Archive, "Archive", { archive(app, rows); chosenChats.clear() }, fill = look.knob, shape = joined(first = true, last = false), size = KEY, iconSize = 22.dp)
         Spacer(Modifier.width(2.dp))
         IconButton(Icons.More, "More", {
@@ -500,10 +500,10 @@ fun AwayNote(app: Hub) {
         WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }, Modifier.padding(top = 12.dp), height = 44.dp)
     }
     if (reach == Reach.REFUSED) return Column(Modifier.fillMaxWidth().padding(4.dp).boxed(look.card, look.line).padding(14.dp)) {
-        Words("${computer.name} answers, but rejected this phone", style = Type.label)
+        Words("${computer.name} is online but rejected this phone", style = Type.label)
         val said = troubleNow()
         // At a cloud machine it is this app that noticed, and it says what to do.
-        val why = if (computer.berth != null && said.isNotBlank()) said else (if (said.isBlank()) "" else "It says: $said".trimEnd('.') + ". ") + "Updating Taude there often helps. This phone retries automatically."
+        val why = if (computer.berth != null && said.isNotBlank()) said else (if (said.isBlank()) "" else "Details: $said".trimEnd('.') + ". ") + "Updating Taude there often helps. This phone retries automatically."
         Words(why, Modifier.padding(top = 4.dp), Type.small, look.soft)
         Row(Modifier.padding(top = 8.dp)) {
             Tap("Try again") { app.nudge() }
@@ -595,7 +595,7 @@ private fun SearchSheet(app: Hub, layer: Layer) {
         val rows = if (only == "archived") put.filter { typed.length < 2 || typed in it.title.lowercase() }.map { Found(it.id, it.title, it.at) }
         else (found ?: home.threads.map { Found(it.id, it.title, it.at) }).filter { hit -> only == "all" || rowOf(home, hit.id)?.let { fits(it, only) } == true }.let { if (found == null) it.take(if (only == "all") 12 else 60) else it }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-            item { Heading(if (only == "archived" && rows.isNotEmpty()) "Archived" else if (found == null && rows.isNotEmpty()) "Recent" else if (rows.isEmpty() && !looking) "Nothing found" else "Found") }
+            item { Heading(if (only == "archived" && rows.isNotEmpty()) "Archived" else if (found == null && rows.isNotEmpty()) "Recent" else if (rows.isEmpty() && !looking) "No results" else "Results") }
             items(rows, { it.id }) { hit ->
                 val row = rowOf(home, hit.id) ?: put.firstOrNull { it.id == hit.id }
                 Row(
@@ -652,7 +652,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
         val rows = home.threads.filter { it.code == code }
         val pinned = rows.filter { it.pinned }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 12.dp)) {
-            if (rows.isEmpty()) item { Words(if (code) "No code work yet." else "No chats yet.", Modifier.padding(16.dp, 20.dp), Type.small, look.soft) }
+            if (rows.isEmpty()) item { Words(if (code) "No sessions yet." else "No chats yet.", Modifier.padding(16.dp, 20.dp), Type.small, look.soft) }
             section("Pinned", pinned, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }
             rows.filter { !it.pinned }.groupBy { dayName(it.at) }.forEach { (day, list) ->
                 section(day, list, now) { open(Place(if (it.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, it.id, it.title)) }

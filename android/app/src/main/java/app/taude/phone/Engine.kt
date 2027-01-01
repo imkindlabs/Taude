@@ -227,7 +227,7 @@ class Engine(
             Regex("not within the file bounds|invalid magic|corrupted|failed to read|unexpectedly reached end of file", RegexOption.IGNORE_CASE).containsMatchIn(log) ->
                 Broken("The model file is damaged. Delete it and download it again.")
             began -> Broken("The model stopped unexpectedly. Send the message again to restart it.")
-            else -> Broken(listOfNotNull("The model could not be started.", log.lines().lastOrNull { "error" in it.lowercase() }?.trim()?.take(200)?.let { "It says: $it" }).joinToString(" "))
+            else -> Broken(listOfNotNull("The model could not be started.", log.lines().lastOrNull { "error" in it.lowercase() }?.trim()?.take(200)?.let { "Details: $it" }).joinToString(" "))
         }
     }
 

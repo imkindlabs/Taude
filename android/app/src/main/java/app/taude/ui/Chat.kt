@@ -358,7 +358,7 @@ private fun ChatEmpty(app: Hub, thread: String, deleted: Boolean, loading: Boole
             }
             loading && reach == Reach.UNLINKED -> Empty(Icons.Link, "Not on this phone", "${app.worker(true)} is no longer linked to this phone. Link it again to read this chat.") { WideButton("Link again", { app.stage.open { LinkSheet(app, it) } }) }
             loading && reach == Reach.REFUSED -> Empty(Icons.WifiOff, "${app.worker(true)} rejected this phone", troubleNow().ifBlank { "Updating Taude there often helps." }) { WideButton("Try again", { app.nudge() }) }
-            loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not on this phone yet", "Taude shows it as soon as ${app.worker()} can be reached.") { WideButton("Try again", { app.nudge() }) }
+            loading && reach != Reach.HERE && reach != Reach.LOOKING -> Empty(Icons.WifiOff, "Not downloaded yet", "Available once ${app.worker()} can be reached.") { WideButton("Try again", { app.nudge() }) }
             loading -> Words("Opening the chat", style = Type.small, color = look.soft)
         }
     }
@@ -494,7 +494,7 @@ private fun GoingView(app: Hub, bit: Bit.Going, wide: androidx.compose.ui.unit.D
                 Tap("Cancel") { app.takeBack(out.turn.messageId) }
             }
             // A private chat has nowhere on the computer to wait, so it waits here.
-            Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Sends when the answer is done", style = Type.note, color = look.soft)
+            Place.isPrivate(out.thread) && talkOf(app, out.thread).run != null -> Words("Sends after the current response", style = Type.note, color = look.soft)
             else -> Words("Sending", style = Type.note, color = look.soft)
         }
     }
@@ -580,8 +580,8 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
             doing.what == "look" -> "Reading the image"
             else -> "Reading the chat"
         }
-        doing?.what == "start" -> "Starting the model"
-        doing?.what == "turn" -> "Waiting for the answer in another chat"
+        doing?.what == "start" -> "Loading the model"
+        doing?.what == "turn" -> "Waiting for another chat to finish"
         else -> BUSY[(turn + now / BUSY_FOR).mod(BUSY.size)]
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -597,8 +597,8 @@ fun NowLine(bit: Bit.Now, reach: Reach) {
 }
 
 private val BUSY = listOf(
-    "Thinking it over", "Brewing", "Digging", "Untangling", "Chewing on it", "Connecting the dots", "Tinkering",
-    "Piecing it together", "Cooking", "Taking a closer look", "Unscrambling", "Polishing",
+    "Thinking", "Analyzing", "Reasoning", "Considering", "Evaluating", "Working through it",
+    "Connecting the dots", "Synthesizing", "Deliberating", "Refining", "Structuring", "Reviewing",
 )
 private const val BUSY_FOR = 5000L
 
@@ -656,11 +656,11 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
                 Small(Icons.Copy, "Copy") { copyText(context, message.text); app.stage.say("Copied") }
                 if (may && place.tab == Tabs.CODE) Small(Icons.Fork, "New chat from here") { fork(app, place, message.id) }
                 if (may && bit.question != null && !place.private) {
-                    Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin this answer" else "Pin this answer", if (pinned) look.blue else look.soft) { app.act { app.sourceOf(place.id)?.pin(place.id, bit.question, !pinned) } }
+                    Small(if (pinned) Icons.Pinned else Icons.Pin, if (pinned) "Unpin response" else "Pin response", if (pinned) look.blue else look.soft) { app.act { app.sourceOf(place.id)?.pin(place.id, bit.question, !pinned) } }
                 }
                 val speaking = Speaker.now == message.id
                 Small(if (speaking) Icons.Pause else Icons.Speaker, if (speaking) "Stop reading" else "Read aloud", if (speaking) look.blue else look.soft) { Speaker.toggle(app, context, message.id, message.said) }
-                if (may && bit.question != null) Small(Icons.Again, "Answer again") { again(app, place, bit.question) }
+                if (may && bit.question != null) Small(Icons.Again, "Try again") { again(app, place, bit.question) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 message.info?.tps?.takeIf { it > 0 }?.let {
@@ -673,10 +673,10 @@ private fun EndLine(app: Hub, place: Place, bit: Bit.End, mode: String?, pinned:
 }
 
 fun incomplete(why: String) = when (why) {
-    "length", "max_tokens" -> "Stopped: the answer reached its length limit."
-    "stopped", "cancelled", "user" -> "You stopped this answer."
-    "interrupted" -> "The answer was cut off."
-    else -> "The answer is incomplete."
+    "length", "max_tokens" -> "Response stopped at the length limit."
+    "stopped", "cancelled", "user" -> "Response stopped."
+    "interrupted" -> "Response interrupted."
+    else -> "The response is incomplete."
 }
 
 fun again(app: Hub, place: Place, question: String) = app.act {
@@ -693,7 +693,7 @@ fun say(app: Hub, place: Place, words: String) = app.sendDraft(place.id, Draft(w
 @Composable
 private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Box(Modifier.weight(1f).height(1.dp).background(look.line))
-    Words("The model no longer sees the messages above", style = Type.note, color = look.soft)
+    Words("Messages above are outside the context window", style = Type.note, color = look.soft)
     Box(Modifier.weight(1f).height(1.dp).background(look.line))
 }
 
@@ -701,7 +701,7 @@ private fun EdgeLine() = Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom
 @Composable
 private fun Waiting() = Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
     Mascot("sleep", 28.dp, Modifier.padding(end = 10.dp), perSecond = 12, restAfterMs = 60_000)
-    Words("No connection. The rest appears once you're back online.", style = Type.small, color = look.soft)
+    Words("No connection. The response resumes when you're back online.", style = Type.small, color = look.soft)
 }
 
 /** Comes a moment late: between a message and its answer the chat looks like this too. */
@@ -716,8 +716,8 @@ private fun OpenLine(app: Hub, place: Place, bit: Bit.Open) {
     if (reach != Reach.HERE) return Waiting()
     AnimatedVisibility(late && source?.mayWrite == true, enter = fadeIn(tween(200)), exit = fadeOut(tween(100))) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Words("Not answered yet", Modifier.weight(1f, fill = false), Type.small, look.soft)
-            Tap("Answer now") { again(app, place, bit.question) }
+            Words("No response yet", Modifier.weight(1f, fill = false), Type.small, look.soft)
+            Tap("Generate response") { again(app, place, bit.question) }
         }
     }
 }
@@ -727,7 +727,7 @@ private fun WrongCard(app: Hub, place: Place, bit: Bit.Wrong) = Column(Modifier.
     val may = sourceNow(place)?.mayWrite == true
     Row(verticalAlignment = Alignment.CenterVertically) {
         Sign(Icons.Alert, color = look.warn, size = 18.dp)
-        Words("This answer failed", Modifier.padding(start = 10.dp), Type.label, look.warn)
+        Words("Response failed", Modifier.padding(start = 10.dp), Type.label, look.warn)
     }
     Words(bit.text, Modifier.padding(top = 6.dp), Type.small, lines = 8)
     if (bit.question != null && may) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
@@ -786,7 +786,7 @@ private fun MessageSheet(app: Hub, layer: Layer, place: Place, id: String) {
             WideButton("Ask about this", { quote(app, layer, place, chosen) }, Modifier.weight(1f), Look3.MAIN, chosen.isNotBlank() && may)
         }
         SheetEnd()
-    } else Sheet(layer, if (message.mine) "Your message" else "This answer") {
+    } else Sheet(layer, if (message.mine) "Your message" else "Response") {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
             Line("Copy", icon = Icons.Copy, onClick = { copyText(context, message.text); layer.close(); app.stage.say("Copied") }, value = "")
             Line("Select text", icon = Icons.Select, onClick = { selecting = true })
@@ -816,7 +816,7 @@ fun PinsSheet(app: Hub, layer: Layer, place: Place) {
     val talk = talkOf(app, place.id)
     val pins = talk.head?.pins.orEmpty()
     LaunchedEffect(pins.isEmpty()) { if (pins.isEmpty()) layer.close() }
-    Sheet(layer, "Pinned answers") {
+    Sheet(layer, "Pinned responses") {
         LazyColumn(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp).clip(Box14), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             items(pins, { it }) { id ->
                 val at = talk.messages.indexOfFirst { it.id == id }
@@ -903,7 +903,7 @@ fun fullnessOf(app: Hub, place: Place, talk: Talk): Pair<Long, Long>? {
 
 @Composable
 private fun EndQuestion(app: Hub, layer: Layer, id: String) =
-    Question(layer, "End this private chat?", "Nothing is kept${if (Place.isHere(id)) "" else ", here or on ${app.worker()}"}. To keep it, save it as a normal chat first.", "End chat", { Blackout.then { app.endPrivate(id) } }, warn = true)
+    Question(layer, "End this private chat?", "The chat is deleted permanently${if (Place.isHere(id)) "" else " from this phone and ${app.worker()}"}. To keep it, save it as a regular chat first.", "End chat", { Blackout.then { app.endPrivate(id) } }, warn = true)
 
 private fun endAsking(app: Hub, id: String) = app.stage.open { EndQuestion(app, it, id) }
 
@@ -915,7 +915,7 @@ fun ContextSheet(layer: Layer, used: Long, size: Long, here: Boolean) = Sheet(la
             Words("${used * 100 / size} %", style = Type.head, color = look.soft)
         }
         Meter(used / size.toFloat(), color = if (used * 10 >= size * 9) look.warn else look.blueFill)
-        Words("The context is the part of the chat the model can see at once, measured in tokens. " + if (here) "When it's full, the model no longer sees the oldest messages. You can still read them." else "When it's full, Taude summarizes the oldest part automatically.", Modifier.padding(top = 14.dp), Type.small, look.soft)
+        Words("The context window is how much of the chat the model can process at once, measured in tokens. " + if (here) "When it's full, the oldest messages are no longer sent to the model. They stay in the chat." else "When it's full, the oldest messages are summarized automatically.", Modifier.padding(top = 14.dp), Type.small, look.soft)
     }
     SheetEnd()
 }

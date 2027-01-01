@@ -70,10 +70,10 @@ fun BehindSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Backgrou
     val (all, problem) = behindOf(app, thread)
     when {
         all == null -> if (problem != null) Empty(Icons.Alert, "Not loaded", problem, Modifier.padding(vertical = 40.dp))
-        all.isEmpty() -> Empty(Icons.Terminal, "Nothing runs in the background", "Long-running commands can continue in the background and appear here.", Modifier.padding(vertical = 40.dp))
+        all.isEmpty() -> Empty(Icons.Terminal, "No background tasks", "Long-running commands can continue in the background and appear here.", Modifier.padding(vertical = 40.dp))
         else -> LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val (now, over) = all.partition { it.running }
-            listOf("Running" to now, "Finished ${over.size}" to over).filter { it.second.isNotEmpty() }.forEach { (name, tasks) ->
+            listOf("Running" to now, "Completed ${over.size}" to over).filter { it.second.isNotEmpty() }.forEach { (name, tasks) ->
                 item(name) { Words(name, Modifier.padding(start = 8.dp, top = 12.dp, bottom = 8.dp), Type.section, look.soft) }
                 itemsIndexed(tasks, { _, task -> task.id }) { i, task ->
                     Line(
@@ -91,9 +91,9 @@ private fun howItStands(task: Behind) = listOfNotNull(
     if (task.kind == "python") "Python" else "Shell", lasted(task.ms),
     when {
         task.running -> null
-        task.by == "user" -> "stopped by you"
+        task.by == "user" -> "stopped"
         task.state == "stopped" -> "stopped"
-        (task.code ?: 0) != 0 -> "ended with error ${task.code}"
+        (task.code ?: 0) != 0 -> "exit code ${task.code}"
         else -> null
     },
 ).joinToString(" · ")
@@ -105,7 +105,7 @@ private fun OneBehind(app: Hub, layer: Layer, thread: String, first: Behind, nam
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StateSquare(if (task.running) look.ink else look.faint, breathing = task.running)
-                Words((if (task.running) "Running · " else "Finished · ") + howItStands(task), Modifier.padding(start = 9.dp), Type.small, look.soft)
+                Words((if (task.running) "Running · " else "Completed · ") + howItStands(task), Modifier.padding(start = 9.dp), Type.small, look.soft)
             }
             CodeBox(task.command, if (task.kind == "python") "python" else "bash")
             val tail = task.tail

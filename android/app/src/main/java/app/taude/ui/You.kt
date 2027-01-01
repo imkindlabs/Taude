@@ -46,7 +46,7 @@ private fun ToPhone(app: Hub) {
     val words = remember { TextFieldState(app.settings.value.told) }
     LaunchedEffect(Unit) { snapshotFlow { words.text.toString() }.collect { text -> if (text != app.settings.value.told) app.set { it.copy(told = text) } } }
     Group(title = "Instructions on this phone", note = "Added to every chat with models on this phone or with its API keys.") {
-        Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
+        Field(words, "For example: Keep answers concise. I work in marketing and have basic technical knowledge.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
 }
 
@@ -92,10 +92,10 @@ private fun ToComputer(app: Hub, source: Remote) {
         return
     }
     val changed = words.text.toString().trim() != kept
-    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Every chat on ${app.worker()} and your phones starts with this.") {
-        Field(words, "For example: keep answers short. I work in a bakery and know little about computers.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
+    Group(title = "Instructions", note = problem ?: if (changed) "Saving" else "Applied to every chat on ${app.worker()} and your linked phones.") {
+        Field(words, "For example: Keep answers concise. I work in marketing and have basic technical knowledge.", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 14, fill = look.card)
     }
-    Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "Nothing yet. Details the model remembers appear here and can be removed individually." else null) {
+    Group(title = "Memory", note = if (now.memory.on && now.memory.facts.isEmpty()) "No memories yet. Details the model remembers appear here and can be removed individually." else null) {
         SwitchLine("Use memory", now.memory.on, { on ->
             told = now.copy(memory = now.memory.copy(on = on))
             app.act {

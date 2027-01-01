@@ -59,7 +59,7 @@ class GitHubTest {
         fun line(tool: String, json: String) = args(json).let { askLine(Ask("1", tool, it), wishOf(tool, it, null)) }
         assertEquals("Push main to ada/shop", line("github", """{"action":"push","repository":"ada/shop","branch":"main"}"""))
         assertEquals("Run: npm test", line("terminal", """{"command":"npm test"}"""))
-        assertEquals("Wants to change a.py", line("edit_file", """{"path":"a.py","edits":[{"old_string":"","new_string":"x"}]}"""))
+        assertEquals("Wants to edit a.py", line("edit_file", """{"path":"a.py","edits":[{"old_string":"","new_string":"x"}]}"""))
     }
 
     @Test

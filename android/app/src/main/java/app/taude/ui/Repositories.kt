@@ -68,7 +68,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 // this phone only asks, and brings a cloud machine its sign-in.
 
 fun troubleWith(no: IOException, source: Remote): String = when {
-    no is Refused && no.code == "not_allowed" -> "Taude on ${source.computer.value.name} is too old for this. Update it there first."
+    no is Refused && no.code == "not_allowed" -> "This requires a newer version of Taude on ${source.computer.value.name}. Update it there first."
     no is Refused -> refusal(no, workerOf(source))
     no is Snag -> no.said.ifBlank { no.message ?: "Something went wrong." }
     no is NotReached -> "${source.computer.value.name} can't be reached."
@@ -171,7 +171,7 @@ private fun CodePage(source: Remote, code: CodeAsked, onEnd: (String) -> Unit, o
             }
         }
     }
-    Head("Your GitHub code", "Paste it on the page that opens, then allow Taude there.")
+    Head("GitHub verification code", "Paste it on the page that opens, then allow Taude there.")
     Words(
         code.code, Modifier.padding(top = 18.dp).boxed(look.card, look.line).clickable(role = Role.Button) { copyText(context, code.code) }
             .padding(horizontal = 22.dp, vertical = 14.dp).semantics { contentDescription = "Code ${code.code.toList().joinToString(" ")}. Tap to copy" },
@@ -321,7 +321,7 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
                 app.set { it.copy(project = made.id) }
                 app.stage.closeAll()
                 app.go(Place(Tabs.CODE))
-                app.stage.say("${made.name.ifBlank { short }} is on $name")
+                app.stage.say("${made.name.ifBlank { short }} cloned to $name")
                 // What it should work on there comes next.
                 frame.write()
             } catch (gone: CancellationException) {
@@ -337,7 +337,7 @@ private fun CopySheet(app: Hub, layer: Layer, source: Remote, one: Repository) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) {
             Words("Cloned into a new folder on $name.", Modifier.padding(horizontal = 4.dp), Type.small, look.soft)
             Group(note = "Pushed to a branch named after the chat. ${one.branch} is never changed automatically.") {
-                SwitchLine("Push work to GitHub", sends, { sends = it }, "After every answer, as a backup of the work on $name", Icons.ArrowUp, !busy)
+                SwitchLine("Push work to GitHub", sends, { sends = it }, "After every response, as a backup of the work on $name", Icons.ArrowUp, !busy)
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
             WideButton(if (busy) "Cloning. Large repositories can take minutes." else "Clone", { copy() }, Modifier.fillMaxWidth(), Look3.MAIN, !busy)

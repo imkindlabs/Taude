@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 /** Takes the chat back to before [message]. Asks about the files changed since, unless there is nothing to choose. */
 fun rewind(app: Hub, place: Place, message: Message, parent: String) {
     val source = app.sourceOf(place.id) ?: return
-    if (source.talk(place.id).value.run != null) return app.stage.say("Wait for the answer first, or stop it.")
+    if (source.talk(place.id).value.run != null) return app.stage.say("Wait for the response to finish, or stop it.")
     app.act {
         val since = source.lookBack(place.id, message.id)
         val usual = app.settings.value.rewindFiles
@@ -46,7 +46,7 @@ fun rewind(app: Hub, place: Place, message: Message, parent: String) {
             since.files.isEmpty() || usual == "keep" -> goBack(app, source, place, message, parent, since, kept = true)
             !since.mayUndo -> {
                 goBack(app, source, place, message, parent, since, kept = true)
-                app.stage.say("Files are left unchanged. This phone isn't allowed to change them.")
+                app.stage.say("Files are left unchanged. This phone doesn't have permission to change them.")
             }
             usual == "undo" -> goBack(app, source, place, message, parent, since, kept = false)
             else -> app.stage.open { RewindSheet(it, since) { kept -> app.act { goBack(app, source, place, message, parent, since, kept) } } }
@@ -56,12 +56,12 @@ fun rewind(app: Hub, place: Place, message: Message, parent: String) {
 
 private suspend fun goBack(app: Hub, source: Source, place: Place, message: Message, parent: String, since: LookedBack, kept: Boolean) {
     val done = if (kept) since else source.rewindFiles(place.id, message = message.id)
-    if (!kept && done.files.isEmpty()) throw IOException("The files could not be put back, so nothing was changed.")
+    if (!kept && done.files.isEmpty()) throw IOException("The files could not be restored, so nothing was changed.")
     val pictures = message.parts.filter { it.t == Part.IMAGE }.mapNotNull { part ->
         try {
             withContext(Dispatchers.IO) {
                 val raw = Seen.bytes(app, part.src)
-                BitmapFactory.decodeByteArray(raw, 0, raw.size)?.let { app.keepPicture(it, "Picture") }
+                BitmapFactory.decodeByteArray(raw, 0, raw.size)?.let { app.keepPicture(it, "Image") }
             }
         } catch (gone: CancellationException) {
             throw gone
@@ -69,7 +69,7 @@ private suspend fun goBack(app: Hub, source: Source, place: Place, message: Mess
             null
         }
     }
-    if (pictures.size < message.parts.count { it.t == Part.IMAGE }) app.stage.say("Its picture couldn't be restored to the message box.")
+    if (pictures.size < message.parts.count { it.t == Part.IMAGE }) app.stage.say("Its image couldn't be restored to the message box.")
     val before = app.draft(place.id)
     val put = Draft(message.text, pictures, emptyList(), quotesOf(message))
     val along = message.parts.filter { it.t == Part.FILE }.map { it.name.ifBlank { "File" } }
@@ -137,12 +137,12 @@ fun RewoundLine(app: Hub, thread: String, rewound: Rewound) = Row(Modifier.fillM
     Sign(Icons.Rewind, color = look.soft, size = 17.dp)
     val files = when (rewound.files) {
         0 -> ""
-        1 -> ", one file put back"
-        else -> ", ${rewound.files} files put back"
+        1 -> ", 1 file restored"
+        else -> ", ${rewound.files} files restored"
     }
     Column(Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 4.dp)) {
         Words("Rewound here$files", style = Type.small, color = look.soft)
-        if (rewound.along.isNotEmpty()) Words("${rewound.along.joinToString(", ")} attached again", style = Type.note, color = look.soft, lines = 1)
+        if (rewound.along.isNotEmpty()) Words("${rewound.along.joinToString(", ")} reattached", style = Type.note, color = look.soft, lines = 1)
     }
     Tap("Undo rewind") { undoRewind(app, thread) }
 }

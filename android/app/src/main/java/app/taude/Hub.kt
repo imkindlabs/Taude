@@ -172,7 +172,7 @@ class Hub(val app: Application) {
     /** What this phone can do without a computer. */
     val phone by lazy { Phone(app, files, scope) { inFront.value } }
 
-    /** The pictures made with a key of this phone's own. */
+    /** The images made with a key of this phone's own. */
     val album by lazy {
         Album(files, File(app.noBackupFilesDir, "made"), scope, { key, wish ->
             val access = phone.keys.find(key) ?: throw IOException("The key for this model was removed.")
@@ -560,7 +560,7 @@ class Hub(val app: Application) {
     }
 
     /** [mine] is for a picture this app took itself, which lies among its own files. */
-    suspend fun takePicture(from: Uri, mine: Boolean = false): DraftPicture = handed(from, "The picture", mine) {
+    suspend fun takePicture(from: Uri, mine: Boolean = false): DraftPicture = handed(from, "The image", mine) {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, from)) { decoder, info, _ ->
             val longest = maxOf(info.size.width, info.size.height)
             if (longest > LONGEST_SIDE) {
@@ -569,7 +569,7 @@ class Hub(val app: Application) {
             }
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        keepPicture(picture, "Picture")
+        keepPicture(picture, "Image")
     }
 
     fun keepPicture(picture: Bitmap, name: String): DraftPicture {
@@ -588,7 +588,7 @@ class Hub(val app: Application) {
         android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, size)
         val fit = generateSequence(1) { it * 2 }.first { maxOf(size.outWidth, size.outHeight) / it <= LONGEST_SIDE }
         val picture = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = fit })
-        keepPicture(picture ?: throw IOException("This picture can't be read."), "Picture")
+        keepPicture(picture ?: throw IOException("This image can't be read."), "Image")
     }
 
     suspend fun takeFile(from: Uri): DraftFile = handed(from, "The file") {

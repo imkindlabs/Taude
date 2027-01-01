@@ -307,7 +307,7 @@ private suspend fun look(app: Hub, source: Remote, done: Set<String>?): Set<Stri
         val load = Painting.load
         if (load.phase == "error") {
             Painting.starting = null
-            app.stage.say(load.error ?: "${modelName(starting.name)} could not be started.")
+            app.stage.say(load.error ?: "${modelName(starting.name)} couldn't be loaded.")
         } else if (!load.going) {
             val models = source.imageModels().also { Painting.models = it }
             if (models.any { it.id == starting.id && it.loaded }) {
@@ -537,7 +537,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
     val remote by app.remote.collectAsStateWithLifecycle()
     val frame = LocalFrame.current
     val by = painterNow(app)
-    PictureSheet(app, layer, remember(all) { all.map { Picture(it.src, it.words) } }, first, { all[it].model.ifBlank { "Picture" } }) { i ->
+    PictureSheet(app, layer, remember(all) { all.map { Picture(it.src, it.words) } }, first, { all[it].model.ifBlank { "Image" } }) { i ->
         val one = all[i]
         var whole by remember(i) { mutableStateOf(false) }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp)) {
@@ -555,7 +555,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                 Modifier.padding(top = 4.dp), Type.note, look.soft,
             )
             Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(6.dp)) {
-                Act(Icons.Again, "Again", by != null, Modifier.weight(1f)) {
+                Act(Icons.Again, "Regenerate", by != null, Modifier.weight(1f)) {
                     layer.close()
                     if (by != null) paint(app, by, one.words, one.wide, one.tall, nearest(one.ratio), null)
                 }
@@ -566,7 +566,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                     app.stage.closeAll()
                     frame.write()
                 }
-                Act(Icons.Images, "Edit picture", true, Modifier.weight(1f)) {
+                Act(Icons.Images, "Edit image", true, Modifier.weight(1f)) {
                     app.act {
                         val start = app.takeBytes(Seen.bytes(app, one.src))
                         app.draft(Tabs.IMAGES) { Draft(text = "", pictures = listOf(start)) }
@@ -577,7 +577,7 @@ private fun PaintedSheet(app: Hub, layer: Layer, all: List<Painted>, first: Int)
                 }
                 Act(Icons.Bin, "Delete", !one.far || remote?.mayAll == true, Modifier.weight(1f)) {
                     app.stage.open { ask ->
-                        Question(ask, "Delete this picture?", if (one.far) "Also deletes it on ${app.worker()}." else "It is stored only on this phone.", "Delete", {
+                        Question(ask, "Delete this image?", if (one.far) "Also deletes it on ${app.worker()}." else "It is stored only on this phone.", "Delete", {
                             layer.close()
                             if (!one.far) app.album.delete(one.id)
                             else app.act { remote?.deleteImage(one.id); Painting.pictures = Painting.pictures.filter { it.id != one.id } }
@@ -638,7 +638,7 @@ fun ImageBox(app: Hub) {
         Painting.count = 1
         Painting.style = null
     }
-    val hint = if (!may) "View-only access" else if (from != null) "What should change?" else "Describe an image"
+    val hint = if (!may) "View-only access" else if (from != null) "Describe the changes" else "Describe an image"
     Column {
         AnimatedVisibility(wide && may && by != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Row(Modifier.keepsDrag().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
@@ -676,7 +676,7 @@ fun ImageBox(app: Hub) {
                         // Made out of a picture, it keeps that one's outline.
                         if (from == null && by != null) Box(
                             Modifier.anchor(at).height(40.dp).widthIn(min = 40.dp).clip(SmallBox).background(colors.raised).clickable(role = Role.Button) { app.stage.open { ShapeWindow(app, it, at) } }.padding(horizontal = 10.dp)
-                                .semantics { contentDescription = "Shape: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} pictures" else "" },
+                                .semantics { contentDescription = "Aspect ratio: ${shape.title}" + if (Painting.count > 1) ", ${Painting.count} images" else "" },
                             Alignment.Center,
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -699,7 +699,7 @@ fun ImageBox(app: Hub) {
 private fun startingWords(): String? {
     val load = Painting.load
     if (Painting.starting == null && !load.going) return null
-    return "Starting" + if (load.fraction > 0.01f) " · ${(load.fraction * 100).roundToInt()} %" else ""
+    return "Loading" + if (load.fraction > 0.01f) " · ${(load.fraction * 100).roundToInt()} %" else ""
 }
 
 @Composable
@@ -712,7 +712,7 @@ private fun Outline(shape: Shape, color: Color = look.soft) {
 private fun ShapeWindow(app: Hub, layer: Layer, at: Anchor) {
     val chosen = Shape.of(app.settings.collectAsStateWithLifecycle().value.shape)
     val feel = touch
-    Window(layer, at.bounds, 288.dp, "Shape") {
+    Window(layer, at.bounds, 288.dp, "Aspect ratio") {
         Shape.entries.forEach { one ->
             val on = one == chosen
             WindowRow(one.title, { app.set { it.copy(shape = one.name) }; layer.close() }, chosen = on, start = { Box(Modifier.size(20.dp), Alignment.Center) { Outline(one, if (on) look.blue else look.ink) } }, end = if (on) null else ({ Words(one.note, style = Type.small, color = look.soft) }))
@@ -774,11 +774,11 @@ private fun PainterWindow(app: Hub, layer: Layer, box: Anchor) {
                         when {
                             model.loaded -> { app.set { it.copy(painter = null) }; layer.close() }
                             starts -> layer.close()
-                            remote?.mayAll != true -> app.stage.say("This phone isn't allowed to start models. You can change this on your computer.")
+                            remote?.mayAll != true -> app.stage.say("This phone doesn't have permission to load models. You can change this on your computer.")
                             else -> { layer.close(); app.stage.open { StartPainter(app, it, model) } }
                         }
-                    }, detail = listOfNotNull(if (model.loaded) "Running" else if (starts) "Starting" else "Not loaded", model.quant).joinToString(" · "), chosen = model.loaded && by?.far == true, start = { Logo(makerOf(model.name), modelName(model.name)) },
-                        end = if (model.loaded && remote?.mayAll == true) ({ Tap("Stop") { app.act { remote?.stopImages(); remote?.imageModels()?.let { Painting.models = it }; Painting.asked++ } } }) else null)
+                    }, detail = listOfNotNull(if (model.loaded) "Loaded" else if (starts) "Loading" else "Not loaded", model.quant).joinToString(" · "), chosen = model.loaded && by?.far == true, start = { Logo(makerOf(model.name), modelName(model.name)) },
+                        end = if (model.loaded && remote?.mayAll == true) ({ Tap("Unload") { app.act { remote?.stopImages(); remote?.imageModels()?.let { Painting.models = it }; Painting.asked++ } } }) else null)
                 }
             }
             able.forEach { access ->
@@ -826,13 +826,13 @@ private fun StartPainter(app: Hub, layer: Layer, model: ImageModel) {
     val name = modelName(model.name)
     val stops = chat?.let { modelName(it.name ?: it.id.orEmpty()) } ?: Painting.name
     Question(
-        layer, "Start $name?",
+        layer, "Load $name?",
         when {
-            chat != null -> "${app.worker(true)} needs the memory, so $stops stops first, including for chats there."
-            stops != null -> "$stops stops first."
-            else -> "It loads on ${app.worker()}. This can take a minute."
+            chat != null -> "To free memory, $stops will be unloaded first, including for chats on ${app.worker()}."
+            stops != null -> "$stops will be unloaded first."
+            else -> "The model loads on ${app.worker()}. This can take a minute."
         },
-        "Start", {
+        "Load", {
             Painting.starting = model
             app.set { it.copy(painter = null) }
             app.act {

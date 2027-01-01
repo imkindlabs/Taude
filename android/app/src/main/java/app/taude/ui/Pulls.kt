@@ -162,13 +162,13 @@ private fun NewPullSheet(app: Hub, layer: Layer, thread: String, project: Thread
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
             FromTo(work.branch.orEmpty(), work.base.orEmpty(), work.repository)
             Field(title, "Title", Modifier.fillMaxWidth(), single = false, maxLines = 3, fill = look.card)
-            Field(text, "What it does and why (optional)", Modifier.fillMaxWidth(), Type.small, single = false, minLines = 3, maxLines = 10, fill = look.card)
+            Field(text, "Description (optional)", Modifier.fillMaxWidth(), Type.small, single = false, minLines = 3, maxLines = 10, fill = look.card)
             Group {
-                SwitchLine("Draft", draft, { draft = it }, "Marks the work as unfinished")
-                Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
+                SwitchLine("Draft", draft, { draft = it }, "Marks it as not ready for review")
+                Line("View changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
             }
             if (work.changed > 0) Row(verticalAlignment = Alignment.CenterVertically) {
-                Words(if (work.changed == 1) "1 file is uncommitted and stays on ${app.worker()}." else "${work.changed} files are uncommitted and stay on ${app.worker()}.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
+                Words(if (work.changed == 1) "1 uncommitted file won't be included." else "${work.changed} uncommitted files won't be included.", Modifier.weight(1f).padding(start = 4.dp), Type.note, look.soft)
                 Tap("Save") { layer.close(); app.stage.open { ChangesSheet(app, it, project.id, project.name) } }
             }
             problem?.let { Words(it, Modifier.padding(horizontal = 4.dp), Type.small, look.warn) }
@@ -206,13 +206,13 @@ private fun PullSheet(app: Hub, layer: Layer, thread: String, project: ThreadPro
                 PullHealth(pull)
             }
             val fix = pullFix(pull)
-            if (fix != null && remote?.mayWrite == true) WideButton("Let the model fix it", {
+            if (fix != null && remote?.mayWrite == true) WideButton("Ask the model to fix it", {
                 app.draft(thread) { it.copy(text = if (it.text.isBlank()) fix else "${it.text}\n\n$fix") }
                 layer.close()
             }, Modifier.fillMaxWidth(), Look3.PLAIN)
             FromTo(pull.head.orEmpty(), pull.base.orEmpty(), pull.repository)
             Group {
-                if (pull.state != Pull.MERGED) Line("See the changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
+                if (pull.state != Pull.MERGED) Line("View changes", icon = Icons.Commit, onClick = { app.stage.open { DiffSheet(app, it, project.id, branch = true) } })
                 Line("Open on GitHub", detail = "View checks and comments", icon = Icons.Globe, onClick = { openLink(context, pull.url) })
                 Line("Share the link", icon = Icons.Share, value = "", onClick = { shareText(context, pull.url) })
             }
@@ -266,8 +266,8 @@ private fun MergeQuestion(app: Hub, layer: Layer, project: ThreadProject, pull: 
     ) {
         Column(Modifier.padding(top = 14.dp).heightIn(min = 44.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-                WideButton("Every commit", { how = "merge" }, Modifier.weight(1f), if (how == "merge") Look3.BLUE else Look3.PLAIN, height = 44.dp)
-                WideButton("As one commit", { how = "squash" }, Modifier.weight(1f), if (how == "squash") Look3.BLUE else Look3.PLAIN, height = 44.dp)
+                WideButton("Create a merge commit", { how = "merge" }, Modifier.weight(1f), if (how == "merge") Look3.BLUE else Look3.PLAIN, height = 44.dp)
+                WideButton("Squash and merge", { how = "squash" }, Modifier.weight(1f), if (how == "squash") Look3.BLUE else Look3.PLAIN, height = 44.dp)
             }
         }
     }

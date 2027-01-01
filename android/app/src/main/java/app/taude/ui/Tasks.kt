@@ -142,7 +142,7 @@ fun TasksPage(app: Hub) {
         "Scheduled tasks", "For example, a news summary every morning or a code review every Monday. Runs on ${app.worker()} at the time you choose.",
         "Schedule a task", { app.stage.open { TaskSheet(app, it, null) } },
     ) { DayScene() }
-    else Explained("Nothing is scheduled", "This phone can view tasks but not create them. You can change this on your computer.", { DayScene() }) {}
+    else Explained("No scheduled tasks", "This phone can view tasks but not create them. You can change this on your computer.", { DayScene() }) {}
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = under + 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item("away") { AwayNote(app) }
         itemsIndexed(all, { _, task -> task.id }) { i, task ->
@@ -173,7 +173,7 @@ private fun TaskRow(app: Hub, source: Remote, task: Task, may: Boolean, modifier
                 when {
                     task.running -> {
                         StateSquare(look.ink, breathing = true)
-                        Words("Running now", Modifier.padding(start = 8.dp), Type.note, look.ink)
+                        Words("Running", Modifier.padding(start = 8.dp), Type.note, look.ink)
                     }
                     task.lastRun?.failed == true -> Words("Last run failed", style = Type.note, color = look.warn)
                     task.status == "completed" -> Words("Done", style = Type.note, color = look.soft)
@@ -313,7 +313,7 @@ private fun TaskSheet(app: Hub, layer: Layer, first: Task?) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(20.dp)) {
             if (task != null) LastRun(app, layer, source, task, may)
             Column(Modifier.dim(may), Arrangement.spacedBy(8.dp)) {
-                Field(prompt, "What should the model do?", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 9, fill = look.card)
+                Field(prompt, "Instructions for the model", Modifier.fillMaxWidth(), style = Type.body, single = false, minLines = 3, maxLines = 9, fill = look.card)
                 Field(title, if (said.isEmpty()) "Name" else named, Modifier.fillMaxWidth(), fill = look.card)
             }
             WhenGroup(app, turned, rule, clock, may)
@@ -357,7 +357,7 @@ private fun LastRun(app: Hub, layer: Layer, source: Remote, task: Task, may: Boo
         val thread = run.threadId
         Line(
             when {
-                task.running -> "Running now"
+                task.running -> "Running"
                 run.failed -> "Last run failed"
                 else -> "Last run"
             },

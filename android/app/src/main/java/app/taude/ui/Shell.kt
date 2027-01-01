@@ -528,7 +528,7 @@ private fun PrivateStart(app: Hub, place: Place) = BoxWithConstraints(Modifier.f
     ) {
         if (room > 300.dp) Mascot("nap", 85.dp, Modifier.padding(bottom = 22.dp), evil = true, restAfterMs = 20_000, after = "idle", turns = true)
         Words("Private chat", Modifier.uncovered().semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("Nothing is saved${if (linked) ", on this phone or on ${app.worker()}" else ""}. Deleted when you close it or after 30 minutes away.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("Not saved${if (linked) " on this phone or on ${app.worker()}" else ""}. Deleted when you close it or 30 minutes after you leave.", Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center)
         // The one thing private can't mean here, said before anything is typed.
         if (choice.away) Words("${choice.name} runs on the provider's servers, which still receive your messages.", Modifier.padding(top = 12.dp), Type.small, look.amber, align = TextAlign.Center)
     }
@@ -751,7 +751,7 @@ private fun Arrow(app: Hub, places: Places, forward: Boolean, onTap: (Again) -> 
 private fun PlacesWindow(app: Hub, layer: Layer, at: Anchor, forward: Boolean) {
     val places by app.places.collectAsStateWithLifecycle()
     val list = if (forward) places.ahead else places.behind
-    Window(layer, at.bounds, 272.dp, "Places") {
+    Window(layer, at.bounds, 272.dp, "Recent pages") {
         // A page one came by several times is listed once, where it lies nearest.
         list.withIndex().distinctBy { (_, place) -> Triple(place.tab.takeIf { place.kind != Place.SETTINGS }, place.kind, place.id) }.take(10).forEach { (i, place) ->
             WindowRow(placeName(app, place), {
@@ -799,7 +799,7 @@ private fun HeaderTitle(app: Hub, place: Place, home: Home, large: String?) {
     val name = remote?.computer?.collectAsStateWithLifecycle()?.value?.name.orEmpty()
     val model = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     val state = when (reach) {
-        Reach.HERE -> (model?.name ?: model?.id)?.let { "${modelName(it)} is running" } ?: reachWords(reach)
+        Reach.HERE -> (model?.name ?: model?.id)?.let { "${modelName(it)} loaded" } ?: reachWords(reach)
         else -> reachWords(reach)
     }
     val open: () -> Unit = { app.stage.open { layer -> ComputersSheet(app, layer) } }

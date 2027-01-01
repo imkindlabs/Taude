@@ -140,7 +140,7 @@ object Fetched {
         val folder = File(shared, mark).apply { mkdirs() }
         val file = File(folder, safeName(one.name))
         if (one.version != null && file.exists()) return@withContext file.also { folder.setLastModified(System.currentTimeMillis()) }
-        if ((one.size ?: 0) > shared.usableSpace - SPARE) throw IOException("There is not enough room on this phone for ${bytes(one.size ?: 0)}.")
+        if ((one.size ?: 0) > shared.usableSpace - SPARE) throw IOException("Not enough storage on this phone for ${bytes(one.size ?: 0)}.")
         val half = File(folder, ".${UUID.randomUUID()}")
         try {
             remote.fetch(one.path, half, onSize)
@@ -323,7 +323,7 @@ fun FileView(app: Hub, layer: Layer, one: Wanted, onBack: (() -> Unit)? = null) 
                 else -> CodeLines(text, if (text.length > 300_000) "" else one.ending)
             }
         }
-        if (written?.cut == true) Words("Only the beginning is shown. The whole file can be opened with another app.", Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), Type.note, look.soft)
+        if (written?.cut == true) Words("Preview shortened. Open the file in another app to see all of it.", Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), Type.note, look.soft)
         FileFoot(app, layer, one, text?.takeIf { written?.cut == false }) {
             file ?: try { fetching = true; Fetched.file(app, one) { got = it } } finally { fetching = false }
         }
@@ -377,7 +377,7 @@ private fun Drawn(file: File, one: Wanted) {
     }
     val drawn = picture?.getOrNull()
     if (drawn != null) Zoomed { Image(drawn.asImageBitmap(), one.name, Modifier.fillMaxSize()) }
-    else if (picture != null) Closed(one, "Taude can't display this picture. Try another app.") {}
+    else if (picture != null) Closed(one, "Taude can't display this image. Try another app.") {}
 }
 
 // --- Text ------------------------------------------------------------------------------------------------

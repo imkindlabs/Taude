@@ -33,10 +33,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /** The outline of a picture. [wide] and [tall] suit a model on one's own computer. */
 enum class Shape(val title: String, val note: String, val ratio: String, val wide: Int, val tall: Int, /** What every one of OpenAI's models takes. */ val plain: String) {
     SQUARE("Square", "1:1", "1:1", 1024, 1024, "1024x1024"),
-    TALL("Tall", "2:3", "2:3", 832, 1216, "1024x1536"),
-    WIDE("Wide", "3:2", "3:2", 1216, 832, "1536x1024"),
-    PHONE("Phone screen", "9:16", "9:16", 768, 1344, "1024x1536"),
-    SCREEN("Big screen", "16:9", "16:9", 1344, 768, "1536x1024"),
+    TALL("Portrait", "2:3", "2:3", 832, 1216, "1024x1536"),
+    WIDE("Landscape", "3:2", "3:2", 1216, 832, "1536x1024"),
+    PHONE("Phone", "9:16", "9:16", 768, 1344, "1024x1536"),
+    SCREEN("Widescreen", "16:9", "16:9", 1344, 768, "1536x1024"),
     ;
 
     /** The exact size, for models that take any. */
@@ -95,7 +95,7 @@ class Painter(net: OkHttpClient, private val access: Access) {
             } catch (slow: java.net.SocketTimeoutException) {
                 throw IOException("${access.name} took too long.", slow)
             } catch (no: IOException) {
-                throw if (no is Told) no else IOException("${access.name} can't be reached right now.", no)
+                throw if (no is Told) no else IOException("${access.name} can't be reached.", no)
             }
         }
         @Suppress("UNREACHABLE_CODE") throw IllegalStateException()
@@ -109,7 +109,7 @@ class Painter(net: OkHttpClient, private val access: Access) {
         return net.open(Request.Builder().url(url).header("User-Agent", Hugging.AGENT).build()) {
             if (!it.isSuccessful) throw Told("The image couldn't be downloaded from ${access.name}.")
             val from = it.body.source()
-            if (from.request(MOST_BYTES + 1)) throw Told("This picture is too large.")
+            if (from.request(MOST_BYTES + 1)) throw Told("This image is too large.")
             from.readByteArray()
         }
     }

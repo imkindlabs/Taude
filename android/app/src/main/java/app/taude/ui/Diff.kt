@@ -161,7 +161,7 @@ fun ColumnScope.DiffList(app: Hub, files: List<Change>, list: LazyListState, loa
         val now = open[path] ?: return@launch
         val file = texts[path] ?: try {
             withContext(Dispatchers.Default) { whole?.invoke(path)?.split("\n")?.let { if (it.lastOrNull() == "") it.dropLast(1) else it } } ?: return@launch
-        } catch (gone: CancellationException) { throw gone } catch (_: IOException) { app.stage.say("The file can't be read right now."); return@launch }
+        } catch (gone: CancellationException) { throw gone } catch (_: IOException) { app.stage.say("The file can't be read."); return@launch }
         texts[path] = file
         open[path] = withContext(Dispatchers.Default) { painted(now.pieces.map { it.first }.opened(at, file), path, colors) }
     }
@@ -304,9 +304,9 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
         if (changes?.base != null) Row(
             Modifier.align(Alignment.CenterHorizontally).anchor(whichAt).clip(SmallBox).clickable(role = Role.Button) {
                 app.stage.open { small ->
-                    Window(small, whichAt.bounds, 270.dp, "Changes to show") {
-                        WindowRow("All work on this branch", { all = true; small.close() }, Icons.Branch, detail = "Since ${changes.base}", chosen = all)
-                        WindowRow("Not saved yet", { all = false; small.close() }, Icons.Pencil, chosen = !all)
+                    Window(small, whichAt.bounds, 270.dp, "Show changes") {
+                        WindowRow("All changes on this branch", { all = true; small.close() }, Icons.Branch, detail = "Since ${changes.base}", chosen = all)
+                        WindowRow("Uncommitted", { all = false; small.close() }, Icons.Pencil, chosen = !all)
                     }
                 }
             }.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -316,14 +316,14 @@ fun DiffSheet(app: Hub, layer: Layer, project: String, branch: Boolean) {
                 Words(changes.base, style = Type.small, color = look.soft, lines = 1)
                 Sign(Icons.ArrowRight, Modifier.padding(horizontal = 6.dp), look.soft, 15.dp)
                 Words(changes.branch.orEmpty(), Modifier.weight(1f, fill = false), Type.small, look.soft, 1)
-            } else Words("Not saved yet", style = Type.small, color = look.soft)
+            } else Words("Uncommitted", style = Type.small, color = look.soft)
             Sign(Icons.ChevronDown, Modifier.padding(start = 4.dp), look.soft, 16.dp)
         }
         Spacer(Modifier.height(6.dp))
         when {
             problem -> Empty(Icons.Alert, "Not loaded", "${app.worker(true)} can't be reached.", Modifier.weight(1f)) { WideButton("Try again", { tries++ }) }
             changes == null -> Box(Modifier.weight(1f).padding(20.dp)) { Words("Loading", style = Type.small, color = look.soft) }
-            files.isEmpty() -> Empty(Icons.Tick, "Nothing changed", if (all) "This branch is the same as ${changes.base}." else "No uncommitted changes.", Modifier.weight(1f))
+            files.isEmpty() -> Empty(Icons.Tick, "No changes", if (all) "This branch is the same as ${changes.base}." else "No uncommitted changes.", Modifier.weight(1f))
             else -> DiffList(app, files, list, { path -> remote?.diff(project, path, branch = all) }, { path -> remote?.fileText(project, path)?.text.orEmpty() }, state)
         }
     }

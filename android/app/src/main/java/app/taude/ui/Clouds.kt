@@ -364,7 +364,7 @@ private fun KeyLines(app: Hub, source: Remote, enabled: Boolean = true) {
 fun KeyRows(app: Hub, layer: Layer, source: Remote) {
     val keys = usable(app)
     fun give(access: Access) = app.stage.open { GiveSheet(app, it, source, access) }
-    WindowTitle("${source.computer.collectAsStateWithLifecycle().value.name} has no model yet")
+    WindowTitle("No models on ${source.computer.collectAsStateWithLifecycle().value.name}")
     keys.forEach { access -> WindowRow(access.name, { layer.close(); give(access) }, detail = "Use this phone's key there", start = { KeyLogo(access) }) }
     WindowRow("Add an API key", { layer.close(); app.stage.open { AddKeySheet(app, it, then = ::give) } }, Icons.Plus, if (keys.isEmpty()) "OpenRouter, Anthropic, OpenAI, Google and others" else null)
 }
@@ -391,7 +391,7 @@ private fun CloudKeySheet(app: Hub, layer: Layer, source: Remote, id: String, na
     val mine = app.phone.keys.all.collectAsStateWithLifecycle().value.firstOrNull { it.kind == models.first().kind && it.name == name }
     Sheet(layer, name) {
         Column(Modifier.padding(horizontal = 12.dp).clip(Box14), Arrangement.spacedBy(2.dp)) {
-            if (mine != null) Line("Choose its models", detail = if (models.size == 1) modelName(models[0].name) else "${models.size} are chosen", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { GiveSheet(app, it, source, mine) } })
+            if (mine != null) Line("Select models", detail = if (models.size == 1) modelName(models[0].name) else "${models.size} selected", icon = Icons.Chat, onClick = { layer.close(); app.stage.open { GiveSheet(app, it, source, mine) } })
             Line("Delete the key on $machine", icon = Icons.Bin, color = look.warn, onClick = {
                 app.stage.open { Question(it, "Delete the key on $machine?", "Chats there can no longer use $name. To revoke the key completely, delete it on the provider's website as well.", "Delete", { layer.close(); app.act { app.takeKey(source, id) } }, warn = true) }
             })
@@ -429,7 +429,7 @@ private fun GiveSheet(app: Hub, layer: Layer, source: Remote, access: Access) {
                 if (best != null) pickModel(app, Place(Tabs.CODE), best)
                 app.stage.closeAll()
                 app.go(Place(Tabs.CODE))
-                app.stage.say("$machine can use ${access.name} now")
+                app.stage.say("${access.name} added to $machine")
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {

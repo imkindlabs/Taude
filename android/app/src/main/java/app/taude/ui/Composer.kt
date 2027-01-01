@@ -206,7 +206,7 @@ fun ChatBox(app: Hub, place: Place, home: Home) {
         AnimatedVisibility(open && behind > 0 && talk.run == null, enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(), exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()) {
             val site = sitesNow(app, on = behind > 0, everyMs = 10_000)?.firstOrNull { it.thread == place.id }
             Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
-                Chip(Icons.Terminal, if (behind == 1) "1 command still runs" else "$behind commands still run", { app.stage.open { BehindSheet(app, it, place.id) } })
+                Chip(Icons.Terminal, if (behind == 1) "1 background task" else "$behind background tasks", { app.stage.open { BehindSheet(app, it, place.id) } })
                 AnimatedVisibility(site != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
                     if (site != null) Chip(Icons.Globe, site.name(), { openSite(app, site, home) }, on = true)
                 }
@@ -243,7 +243,7 @@ private fun QueueBox(app: Hub, thread: String, waiting: List<Waiting>, folded: B
         if (shown.size == 1 && !folded) QueueRow(app, thread, shown[0], Modifier.height(48.dp), true) else {
             Row(Modifier.fillMaxWidth().height(40.dp).clickable { opened = !opened }.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 val next = shown.firstOrNull()?.let(::waitingWords).orEmpty()
-                Words(if (held) "${shown.size} paused · next: $next" else "${shown.size} waiting · next: $next", Modifier.weight(1f), Type.note, colors.soft, 1)
+                Words(if (held) "${shown.size} paused · next: $next" else "${shown.size} queued · next: $next", Modifier.weight(1f), Type.note, colors.soft, 1)
                 Box(Modifier.clip(SmallBox).clickable { send(null) }.padding(10.dp)) { Words(if (shown.size == 1) "Send now" else "Send all", style = Type.button.copy(fontSize = Type.small.fontSize), color = colors.blue) }
                 val turn by animateFloatAsState(if (opened) 180f else 0f, label = "arrow")
                 IconButton(Icons.ChevronUp, if (opened) "Collapse" else "Show all", { opened = !opened }, Modifier.graphicsLayer { rotationZ = turn }, color = colors.soft, iconSize = 18.dp)
@@ -254,13 +254,13 @@ private fun QueueBox(app: Hub, thread: String, waiting: List<Waiting>, folded: B
         }
         val problem = shown.firstNotNullOfOrNull { it.problem }
         if (problem != null) Words(problem, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Type.note, colors.warn)
-        else if (held && shown.size == 1) Words("Paused, because the answer before it was stopped.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Type.note, colors.soft)
+        else if (held && shown.size == 1) Words("Paused because the previous response was stopped.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp), Type.note, colors.soft)
     }
 }
 
 private fun waitingWords(item: Waiting): String = item.text.trim().lineSequence().firstOrNull().orEmpty().ifBlank {
     when {
-        item.pictures > 0 -> if (item.pictures == 1) "A picture" else "${item.pictures} pictures"
+        item.pictures > 0 -> if (item.pictures == 1) "An image" else "${item.pictures} images"
         item.files > 0 -> if (item.files == 1) "A file" else "${item.files} files"
         else -> "A quote"
     }
@@ -386,9 +386,9 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         val stopped = choice.stopped
         when {
             choice.id != null -> call()
-            starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
+            starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still loading.")
             stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
-            remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone isn't allowed to start one.")
+            remote?.mayAll != true -> app.stage.say("No model is loaded on your computer, and this phone doesn't have permission to load one.")
             else -> app.stage.open { layer -> StartModel(app, layer, stopped) { if (app.places.value.now == place) call() } }
         }
     }
@@ -408,13 +408,13 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
         if (choice.id == null && reach == Reach.HERE && !working && (source === app.here || source?.models?.value?.let { it.known || it.models.isNotEmpty() } == true)) {
             val stopped = choice.stopped
             when {
-                starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still starting.")
+                starting != null -> app.stage.say("${modelName(starting!!.name.ifBlank { starting!!.id })} is still loading.")
                 stopped == null -> app.stage.open { ModelWindow(app, it, box, place) }
-                remote?.mayAll != true -> app.stage.say("No model is running on your computer, and this phone isn't allowed to start one.")
+                remote?.mayAll != true -> app.stage.say("No model is loaded on your computer, and this phone doesn't have permission to load one.")
                 else -> app.stage.open { layer ->
                     StartModel(app, layer, stopped, sends = true) {
                         // Whoever went on to something else in the meantime is not pulled back.
-                        if (app.places.value.now == place) { app.send(place); keys.clearFocus() } else app.stage.say("${modelName(stopped.name.ifBlank { stopped.id })} is running. Your message is still in its box.")
+                        if (app.places.value.now == place) { app.send(place); keys.clearFocus() } else app.stage.say("${modelName(stopped.name.ifBlank { stopped.id })} is loaded. Your message is saved as a draft.")
                     }
                 }
             }
@@ -439,7 +439,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     val hint = when {
         !mayWrite -> "View-only access"
         ears.on -> if (ears.warming) "Listening. Text appears after a moment" else "Listening"
-        ask != null -> "Or say what to do instead"
+        ask != null -> "Or describe what to do instead"
         working -> if (settings.sendAtOnce) "Send directly" else "Queue a message"
         open -> "Reply"
         // With very large letters the model's name leaves room for one word.
@@ -498,8 +498,8 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
             // pages change would have the whole box measured again for every picture of it.
             androidx.compose.runtime.key(place.tab, place.id) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (ears.on) IconButton(Icons.Tick, "Keep the text", { keepWords() }, fill = colors.raised)
-                    else IconButton(Icons.Mic, "Speak", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
+                    if (ears.on) IconButton(Icons.Tick, "Insert text", { keepWords() }, fill = colors.raised)
+                    else IconButton(Icons.Mic, "Dictate", { feel.tick(); ears.start() }, fill = colors.raised, enabled = mayWrite)
                     AnimatedVisibility(working, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                         Box(
                             Modifier.padding(start = 6.dp).size(40.dp).clip(SmallBox).background(colors.raised).clickable(enabled = run != null && mayWrite, role = Role.Button) {
@@ -513,7 +513,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
                     // Code is read and not listened to, so only a chat can be talked with.
                     val talks = place.tab == Tabs.CHAT && !ready && !working && mayWrite && ask == null && remote != null
                     AnimatedVisibility(talks, enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
-                        IconButton(Icons.Talk, "Talk", { talk() }, Modifier.padding(start = 6.dp), color = colors.inkOnInk, fill = colors.ink, iconSize = 21.dp)
+                        IconButton(Icons.Talk, "Voice chat", { talk() }, Modifier.padding(start = 6.dp), color = colors.inkOnInk, fill = colors.ink, iconSize = 21.dp)
                     }
                     AnimatedVisibility(ready || (wide && !working && next == null && !talks), enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start), exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)) {
                         val ground by animateColorAsState(if (ready) colors.send else colors.raised, tween(160), label = "send")
@@ -617,7 +617,7 @@ private fun ModelName(app: Hub, place: Place, choice: Choice, starting: String?,
 ) {
     Words(choice.name, Modifier.weight(1f, fill = false), Type.small, lerp(look.soft, look.ink, grown), 1)
     AnimatedVisibility(wide, enter = fadeIn() + expandHorizontally(), exit = fadeOut(tween(90)) + shrinkHorizontally()) {
-        if (choice.stopped != null) Words(if (starting == choice.stopped.id) "Starting" else "Not running", Modifier.padding(start = 6.dp), Type.small, look.soft, 1)
+        if (choice.stopped != null) Words(if (starting == choice.stopped.id) "Loading" else "Not loaded", Modifier.padding(start = 6.dp), Type.small, look.soft, 1)
         else if (choice.effort != null) {
             val highest = choice.levels.size > 2 && choice.effort == choice.levels.last()
             Words(effortName(choice.effort, choice.levels), Modifier.padding(start = 6.dp), Type.small, if (highest) look.logo else look.soft, 1)
@@ -667,21 +667,21 @@ private fun PictureChip(app: Hub, key: String, picture: DraftPicture) = Box(Modi
     loaded(picture.file)?.let { Image(it, picture.name, Modifier.size(PREVIEW), contentScale = ContentScale.Crop) }
     Box(Modifier.align(Alignment.BottomStart).padding(3.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Pencil, color = Color.White, size = 12.dp) }
     Box(
-        Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.takeAway(key, "Picture") { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) } }
-            .semantics { contentDescription = "Remove picture" },
+        Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button) { app.takeAway(key, "Image") { d -> d.copy(pictures = d.pictures.filter { it.id != picture.id }) } }
+            .semantics { contentDescription = "Remove image" },
         Alignment.Center,
     ) { Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xB3100F0E)), Alignment.Center) { Sign(Icons.Cross, color = Color.White, size = 12.dp) } }
 }
 
 @Composable
 private fun QuoteChip(app: Hub, key: String, at: Int, quote: Quoted) = Row(
-    Modifier.fillMaxWidth().boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Write a note") { app.stage.open { QuoteNote(app, it, key, at, quote) } }.padding(start = 12.dp),
+    Modifier.fillMaxWidth().boxed(look.raised, look.line, SmallBox).clickable(onClickLabel = "Edit comment") { app.stage.open { QuoteNote(app, it, key, at, quote) } }.padding(start = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Sign(Icons.Quote, color = look.blue, size = 17.dp)
     Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
         Words(remember(quote.text) { Markdown.plain(quote.text) }, style = Type.note, color = look.soft, lines = 1)
-        Words(quote.note.ifBlank { "Add a note" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
+        Words(quote.note.ifBlank { "Add a comment" }, style = Type.small, color = if (quote.note.isBlank()) look.faint else look.ink, lines = 2)
     }
     IconButton(Icons.Cross, "Remove quote", { app.takeAway(key, "Quote") { it.copy(quotes = it.quotes.filterIndexed { i, _ -> i != at }) } }, color = look.soft, iconSize = 16.dp)
 }
@@ -696,7 +696,7 @@ fun QuoteNote(app: Hub, layer: Layer, key: String, at: Int, quote: Quoted) {
         app.draft(key) { it.copy(quotes = it.quotes.mapIndexed { i, q -> if (i == at) q.copy(note = words) else q }) }
     }
     // Only Cancel throws away what was typed.
-    Question(layer, "About this part", remember(quote.text) { Markdown.plain(quote.text) }, "Keep", { keep() }, onLeave = { keep() }) { Field(note, "What about it?", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
+    Question(layer, "Add a comment", remember(quote.text) { Markdown.plain(quote.text) }, "Save", { keep() }, onLeave = { keep() }) { Field(note, "Comment", Modifier.padding(top = 14.dp).fillMaxWidth().focusRequester(focus), single = false, maxLines = 5) }
 }
 
 // --- The + window ------------------------------------------------------------------------------------
@@ -754,7 +754,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
             WindowLine()
             val all = apps?.connectors
             when {
-                all == null -> Words("${app.worker(true)} didn't say.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
+                all == null -> Words("Couldn't load connectors from ${app.worker()}.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
                 all.isEmpty() -> Words(if (remote?.way != null) "No apps are connected on ${app.worker()}. They can't be added from the phone yet." else "No apps are connected. Connect one on your computer in Settings > Connectors.", Modifier.padding(18.dp, 10.dp), Type.small, look.soft)
                 else -> all.sortedByDescending { it.on }.forEach { one ->
                     val on = one.id in used
@@ -764,7 +764,7 @@ private fun PlusWindow(app: Hub, layer: Layer, box: Anchor, place: Place, key: S
                         val next = if (on) used - one.id else used + one.id
                         tapped = next
                         if (open) change(buildJsonObject { put("connectors", JsonArray(next.map(::JsonPrimitive))) }) else app.set { it.copy(connectors = next) }
-                    }, Icons.Plug, detail = if (one.on) null else "Off on ${app.worker()}", enabled = may, end = { Switch(on) })
+                    }, Icons.Plug, detail = if (one.on) null else "Disabled on ${app.worker()}", enabled = may, end = { Switch(on) })
                 }
             }
         } else if (page == PlusPage.MODES) {
@@ -910,9 +910,9 @@ fun StartModel(app: Hub, layer: Layer, model: Model, sends: Boolean = false, the
     val remote by app.remote.collectAsStateWithLifecycle()
     val now = remote?.me?.collectAsStateWithLifecycle()?.value?.model
     Question(
-        layer, "Start ${modelName(model.name.ifBlank { model.id })}?",
-        if (now?.id != null) "${modelName(now.name ?: now.id)} stops first, also for chats on ${app.worker()}." else if (sends) "Your message is sent once it's running. This can take a minute." else "It loads on ${app.worker()}. This can take a minute.",
-        "Start", { app.startModel(model, then) },
+        layer, "Load ${modelName(model.name.ifBlank { model.id })}?",
+        if (now?.id != null) "${modelName(now.name ?: now.id)} will be unloaded first, including for chats on ${app.worker()}." else if (sends) "Your message is sent once the model has loaded. This can take a minute." else "The model loads on ${app.worker()}. This can take a minute.",
+        "Load", { app.startModel(model, then) },
     )
 }
 

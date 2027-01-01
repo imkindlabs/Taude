@@ -102,7 +102,7 @@ class ChatWire(private val net: OkHttpClient, private val base: String, private 
                             if (end.reason != null) ended = true
                         }
                         split.rest().forEach { send(it) }
-                        if (!ended && !whole) throw IOException("$who stopped responding before the answer was finished.")
+                        if (!ended && !whole) throw IOException("$who stopped responding before the response was complete.")
                         send(end)
                         break
                     } catch (no: Refused) {
@@ -205,7 +205,7 @@ class MessagesWire(private val net: OkHttpClient, private val base: String, priv
                         "error" -> (data["error"] as? JsonObject).let { throw Refused(0, it?.word("type").orEmpty(), it?.word("message") ?: "$who reported an error.") }
                     }
                 }
-                if (!ended && end.reason == null) throw IOException("$who stopped responding before the answer was finished.")
+                if (!ended && end.reason == null) throw IOException("$who stopped responding before the response was complete.")
                 send(end)
                 close()
             } catch (gone: CancellationException) {
@@ -377,7 +377,7 @@ private suspend fun stream(net: OkHttpClient, request: Request, who: String, eac
         }
     } catch (no: IOException) {
         currentCoroutineContext().ensureActive()
-        throw if (there || no is Refused) no else IOException("$who can't be reached right now.", no)
+        throw if (there || no is Refused) no else IOException("$who can't be reached.", no)
     }
 }
 
@@ -390,14 +390,14 @@ internal fun refusal(status: Int, body: String, who: String): Refused {
     val code = inner?.word("type") ?: inner?.word("code") ?: ""
     val plain = when (status) {
         401 -> "$who rejected this key."
-        402 -> "Your $who credit is used up."
+        402 -> "Your $who credit balance is used up."
         403 -> "This key doesn't have permission for this at $who."
         404 -> "$who doesn't offer this model."
         413 -> "This message is too long for $who."
         429 -> "$who is limiting requests: too many at once, or this key's limit is reached."
-        in 500..599 -> "$who is having problems right now."
+        in 500..599 -> "$who is temporarily unavailable."
         else -> null
     }
-    val words = listOfNotNull(plain, message?.takeIf { it.isNotEmpty() }?.let { if (plain == null) "$who says: $it" else "It says: $it" })
+    val words = listOfNotNull(plain, message?.takeIf { it.isNotEmpty() }?.let { if (plain == null) "$who: $it" else "Details: $it" })
     return Refused(status, code, words.joinToString(" ").ifEmpty { "$who returned error $status." })
 }

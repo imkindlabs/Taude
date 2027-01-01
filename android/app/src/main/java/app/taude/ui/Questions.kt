@@ -128,7 +128,7 @@ private fun AskedLine(app: Hub, bit: Bit.Choice) {
     val one = bit.questions.singleOrNull()
     val title = if (one != null) "Asked you: ${one.question}" else "Asked you ${bit.questions.size} questions"
     Row(
-        Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Show the choices") {
+        Modifier.fillMaxWidth().clip(SmallBox).clickable(role = Role.Button, onClickLabel = "Show options") {
             app.stage.open { layer ->
                 Sheet(layer, if (one != null) "Question" else "${bit.questions.size} questions") {
                     val answers = if (one != null) null else bit.answer?.let { Answers.read(it) }
@@ -196,7 +196,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
                     Sign(Icons.Question, Modifier.padding(top = 1.dp), look.soft, 20.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                         Words(asked.question, style = Type.label)
-                        if (asked.multiple) Words("Pick one or more", Modifier.padding(top = 2.dp), Type.note, look.soft)
+                        if (asked.multiple) Words("Select one or more", Modifier.padding(top = 2.dp), Type.note, look.soft)
                     }
                     if (several) Words("${shown + 1}/${questions.size}", style = Type.note.copy(fontFeatureSettings = "tnum"), color = look.soft)
                 }
@@ -229,7 +229,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
                 }
                 if (may && (several || asked.multiple)) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-                    Field(own[shown], "Or write your own answer", Modifier.fillMaxWidth().padding(horizontal = 0.dp), Type.label, fill = Color.Transparent, onDone = { if (words(shown).isNotEmpty()) go() })
+                    Field(own[shown], "Or type your own answer", Modifier.fillMaxWidth().padding(horizontal = 0.dp), Type.label, fill = Color.Transparent, onDone = { if (words(shown).isNotEmpty()) go() })
                 }
             }
         }
@@ -238,7 +238,7 @@ private fun ChoiceCard(may: Boolean, questions: List<Asked>, answer: (String) ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
             Row(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 if (at > 0) Quiet("Back") { at-- }
-                if (!several && !asked.multiple) Words("Or write something else below", Modifier.weight(1f).padding(start = 6.dp), Type.note, look.soft) else Spacer(Modifier.weight(1f))
+                if (!several && !asked.multiple) Words("Or type another answer below", Modifier.weight(1f).padding(start = 6.dp), Type.note, look.soft) else Spacer(Modifier.weight(1f))
                 Quiet("Skip") {
                     feel.tick()
                     own[at].edit { replace(0, length, "") }

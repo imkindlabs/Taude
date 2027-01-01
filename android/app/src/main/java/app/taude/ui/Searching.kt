@@ -43,7 +43,7 @@ fun SearchingPage(app: Hub, settings: Settings) {
     }
     Group(
         title = if (linked) "Search service for chats on this phone" else "Search service",
-        note = "Before a model answers, Taude searches the web and gives it the top results. Search terms go to the service you choose here, and opened pages see your phone's visit." +
+        note = "Before a model answers, Taude searches the web and gives it the top results. Search terms go to the service you choose here, and websites it opens can see your phone's IP address." +
             if (linked) " Chats with your computer use its own search settings." else "",
     ) {
         Finder.entries.forEach { finder ->
@@ -77,7 +77,7 @@ private fun FinderSheet(app: Hub, layer: Layer, finder: Finder) {
             try {
                 web.use(finder, text.text.toString(), text.text.toString())
                 layer.close()
-                app.stage.say("${finder.title} is now your search service")
+                app.stage.say("${finder.title} is now your default search service")
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {

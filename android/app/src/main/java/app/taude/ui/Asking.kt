@@ -127,13 +127,13 @@ fun AskCard(app: Hub, ask: Ask, thread: String, where: String?, count: String?, 
             } catch (no: app.taude.line.Refused) {
                 sent = null
                 if (no.code == "answered") {
-                    app.stage.say("This was already answered.")
+                    app.stage.say("This request was already answered.")
                     onAnswered()
                 } else problem = no.message
             } catch (_: java.io.IOException) {
                 // Not sent is not allowed: it stays a question until the computer heard the answer.
                 sent = null
-                problem = "${app.worker(true)} didn't get the answer. Try again."
+                problem = "Your decision couldn't be sent to ${app.worker()}. Try again."
             }
         }
     }
@@ -187,7 +187,7 @@ fun ReviewSheet(app: Hub, layer: Layer) {
             layer.close()
         }
     }
-    Sheet(layer, row?.title ?: "All answered", actions = {
+    Sheet(layer, row?.title ?: "All requests answered", actions = {
         if (row != null) WideButton("Open", {
             layer.close()
             app.go(Place(if (row.code) Tabs.CODE else Tabs.CHAT, Place.CHAT, row.id, row.title))

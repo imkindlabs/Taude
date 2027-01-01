@@ -105,7 +105,7 @@ private val SWITCH = listOf("off", "high")
 fun effortName(level: String?, levels: List<String> = emptyList()): String = when (level) {
     null, "" -> ""
     // A model that only switches: beside its name a bare "On" would not say what is on.
-    "off", "none" -> if (levels == SWITCH) "No thinking" else "Off"
+    "off", "none" -> if (levels == SWITCH) "Thinking off" else "Off"
     "high" -> if (levels == SWITCH) "Thinking" else "High"
     "xhigh" -> "xhigh"
     else -> level.replaceFirstChar { it.uppercase() }
@@ -130,7 +130,7 @@ fun doing(row: Row): String {
 /** A question in one line, with the file it is about. */
 fun askTitle(ask: Ask): String {
     val file = (ask.args["path"] as? JsonPrimitive)?.contentOrNull.orEmpty().trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
-    return if (ask.tool == "edit_file" && file.isNotBlank()) "Wants to change $file" else askTitle(ask.tool)
+    return if (ask.tool == "edit_file" && file.isNotBlank()) "Wants to edit $file" else askTitle(ask.tool)
 }
 
 /** What a notification says without being opened: as little as possible in front, so that the request itself has the room. */
@@ -153,12 +153,12 @@ fun seenWhole(ask: Ask, wish: Wish): Boolean {
 fun askTitle(tool: String): String = when {
     tool == "terminal" -> "Wants to run a command"
     tool == "python" -> "Wants to run Python"
-    tool == "edit_file" -> "Wants to change a file"
+    tool == "edit_file" -> "Wants to edit a file"
     tool == "web_search" -> "Wants to search the web"
     tool == "github" -> "Wants to use GitHub"
     tool == "read_terminal" -> "Wants to read the computer's terminal"
     tool.startsWith("mcp__") -> "Wants to use ${appName(tool)}"
-    tool.isEmpty() -> "Needs your answer"
+    tool.isEmpty() -> "Waiting for your input"
     else -> "Wants to use ${tool.replace('_', ' ')}"
 }
 
@@ -168,7 +168,7 @@ fun appName(tool: String): String =
 fun stepDoing(tool: String): String = when (tool) {
     "terminal" -> "Running"
     "python" -> "Running Python"
-    "edit_file" -> "Changing"
+    "edit_file" -> "Editing"
     "view_image" -> "Viewing"
     "web_search" -> "Searching for"
     "fetch_url" -> "Reading"

@@ -93,7 +93,7 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
     return buildList {
         fun has(name: String, about: String, act: () -> Unit) = add(Command(name, about, act))
         val run = talk.run
-        if (open && run != null && may) has("stop", "Stop the answer") { app.act { app.sourceOf(place.id)?.stop(place.id, run) } }
+        if (open && run != null && may) has("stop", "Stop the response") { app.act { app.sourceOf(place.id)?.stop(place.id, run) } }
         if (open) has("new", if (place.tab == Tabs.CODE) "Start a new session" else "Start a new chat") { app.go(Place(place.tab)) }
         has("model", "Choose the model and effort") { app.stage.open { ModelWindow(app, it, box, place) } }
         if (may && tools && place.tab == Tabs.CODE) {
@@ -108,7 +108,7 @@ fun commandsFor(app: Hub, place: Place, talk: Talk, box: Anchor, project: String
         }
         if (open) {
             talk.messages.lastOrNull { !it.mine && it.text.isNotBlank() && !it.running }?.let { last ->
-                has("copy", "Copy the last answer") { copyText(context, last.text); app.stage.say("Copied") }
+                has("copy", "Copy the last response") { copyText(context, last.text); app.stage.say("Copied") }
             }
             if (here != null) {
                 if (here.code) has("diff", "View changed files") { app.stage.open { ChangesSheet(app, it, here.id, here.name) } }

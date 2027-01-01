@@ -127,7 +127,7 @@ class Call(private val app: Hub, private val context: Context, start: Place) {
             }
             if (!mouth.can()) {
                 silent = true
-                app.stage.say("No voice is installed on this phone, so answers aren't read aloud.")
+                app.stage.say("No voice is installed on this phone, so responses aren't read aloud.")
             }
             while (isActive) {
                 if (muted || away) {
@@ -380,7 +380,7 @@ fun CallBox(app: Hub, call: Call, key: String, draft: Draft, choice: Choice, onA
                 verticalAlignment = Alignment.CenterVertically,
             ) { Words(choice.name, style = Type.small, lines = 1) }
             Spacer(Modifier.weight(1f))
-            IconButton(if (call.silent) Icons.SpeakerOff else Icons.Speaker, if (call.silent) "Read answers aloud" else "Don't read answers aloud", { feel.tick(); call.hush(!call.silent) }, color = if (call.silent) colors.warn else colors.ink, fill = colors.knob, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
+            IconButton(if (call.silent) Icons.SpeakerOff else Icons.Speaker, if (call.silent) "Turn on spoken responses" else "Turn off spoken responses", { feel.tick(); call.hush(!call.silent) }, color = if (call.silent) colors.warn else colors.ink, fill = colors.knob, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
             IconButton(Icons.Cross, "End the call", { feel.catch(); call.finish() }, color = colors.inkOnInk, fill = colors.ink, size = KEY, iconSize = 22.dp, shape = joined(first = true, last = true))
         }
     }

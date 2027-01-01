@@ -106,7 +106,7 @@ object Seen {
         BitmapFactory.decodeByteArray(raw, 0, raw.size, size)
         val fit = generateSequence(1) { it * 2 }.first { maxOf(size.outWidth, size.outHeight) / it <= longest * 1.5f }
         val made = BitmapFactory.decodeByteArray(raw, 0, raw.size, BitmapFactory.Options().apply { inSampleSize = fit })?.asImageBitmap()
-            ?: throw java.io.IOException("This picture can't be shown.")
+            ?: throw java.io.IOException("This image can't be shown.")
         near.put("$src@$longest", made)
         made
     }
@@ -148,7 +148,7 @@ fun RemotePicture(app: Hub, src: String, title: String, modifier: Modifier = Mod
         failed = value == null
     }
     val made = picture
-    if (made != null) Image(made, title.ifBlank { "Picture" }, modifier, contentScale = if (crop) ContentScale.Crop else ContentScale.Fit)
+    if (made != null) Image(made, title.ifBlank { "Image" }, modifier, contentScale = if (crop) ContentScale.Crop else ContentScale.Fit)
     else Box(modifier.background(look.card).then(if (crop) Modifier else Modifier.size(200.dp, 140.dp)).clickable(enabled = failed) { tries++ }, Alignment.Center) {
         if (failed) Words("Not loaded. Tap to try again.", Modifier.padding(12.dp), Type.note, look.soft)
     }
@@ -160,7 +160,7 @@ fun PictureSheet(app: Hub, layer: Layer, pictures: List<Picture>, first: Int, na
     val context = LocalContext.current
     val pages = rememberPagerState(first) { pictures.size }
     val now = pictures[pages.currentPage.coerceIn(pictures.indices)]
-    Sheet(layer, name?.invoke(pages.currentPage.coerceIn(pictures.indices)) ?: now.title.ifBlank { if (pictures.size > 1) "${pages.currentPage + 1} of ${pictures.size}" else "Picture" }, full = true, actions = {
+    Sheet(layer, name?.invoke(pages.currentPage.coerceIn(pictures.indices)) ?: now.title.ifBlank { if (pictures.size > 1) "${pages.currentPage + 1} of ${pictures.size}" else "Image" }, full = true, actions = {
         IconButton(Icons.Download, "Save to this phone", { app.act { savePicture(context, Seen.bytes(app, now.src), now.title); app.stage.say("Saved to your photos") } })
         IconButton(Icons.Share, "Share", { app.act { sharePicture(context, Seen.bytes(app, now.src)) } })
     }) {
@@ -206,7 +206,7 @@ suspend fun savePicture(context: Context, raw: ByteArray, title: String) = withC
         put(MediaStore.Images.Media.MIME_TYPE, type)
         if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Taude")
     }
-    val at = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw java.io.IOException("The picture could not be saved.")
+    val at = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw java.io.IOException("The image could not be saved.")
     context.contentResolver.openOutputStream(at)?.use { it.write(raw) }
 }
 
@@ -277,7 +277,7 @@ private fun WebSheet(app: Hub, layer: Layer, place: Place, message: String, part
         if (value == null) value = runCatching { app.sourceOf(place.id)?.whole(place.id, message, part.id)?.args?.get(name)?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } }.getOrNull()
     }
     var code by remember { mutableStateOf(false) }
-    Sheet(layer, title, full = true, actions = { IconButton(Icons.Code, if (code) "Show the page" else "Show the code", { code = !code }, color = if (code) look.blue else look.ink) }) {
+    Sheet(layer, title, full = true, actions = { IconButton(Icons.Code, if (code) "Show preview" else "Show code", { code = !code }, color = if (code) look.blue else look.ink) }) {
         val text = html
         Box(Modifier.weight(1f).fillMaxWidth().background(Color.White)) {
             when {
@@ -397,7 +397,7 @@ fun PictureEditor(app: Hub, layer: Layer, key: String, picture: DraftPicture) {
                 val density = androidx.compose.ui.platform.LocalDensity.current
                 Canvas(
                     with(density) { Modifier.size((whole.width * fit).toDp(), (whole.height * fit).toDp()) }.clip(SmallBox)
-                        .semantics { contentDescription = "Your picture. Draw with your finger." }
+                        .semantics { contentDescription = "Your image. Draw on it with your finger." }
                         .pointerInput(whole, mark, ink) {
                             awaitEachGesture {
                                 val down = awaitFirstDown()

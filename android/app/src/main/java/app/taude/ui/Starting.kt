@@ -66,7 +66,7 @@ fun CodeStart(app: Hub, place: Place, project: Project) {
     }
     val may = remote?.mayWrite == true
     Explained(
-        if (may) "What should I work on?" else "Nothing here yet",
+        if (may) "What would you like to work on?" else "No sessions yet",
         if (may) "The work happens on ${workerOf(remote)}, in ${project.name}. It continues while your phone is locked."
         else "Sessions appear here. This phone has view-only access. You can change this on your computer.",
         { CodeScene() },

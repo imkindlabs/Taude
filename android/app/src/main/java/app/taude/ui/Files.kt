@@ -118,7 +118,7 @@ fun FilesPage(app: Hub) {
     val drawers = remember(all) { Drawer.entries.filter { one -> all.orEmpty().any { one.has(it.kind) } } }
     val shown = remember(all, asked, drawer) { all.orEmpty().filter { (drawer == null || drawer!!.has(it.kind)) && it.answers(asked) } }
     if (all?.isEmpty() == true && home.projects.none { it.code } && reach == Reach.HERE) return Explained(
-        "Your files in one place", "Files you send and files your models create appear here.", { FilesScene() },
+        "No files yet", "Files you send and files your models create appear here.", { FilesScene() },
     ) {}
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val across = (maxWidth / 104.dp).toInt().coerceIn(3, 8)
@@ -129,7 +129,7 @@ fun FilesPage(app: Hub) {
                 Row(Modifier.toTheEdges(12.dp).padding(top = 8.dp).keepsDrag().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
                     Tag("All", drawer == null) { drawer = null }
                     val films = all.orEmpty().any { it.kind == FileKind.VIDEO }
-                    drawers.forEach { one -> Tag(if (one == Drawer.PICTURES && films) "Pictures and videos" else one.title, drawer == one) { drawer = if (drawer == one) null else one } }
+                    drawers.forEach { one -> Tag(if (one == Drawer.PICTURES && films) "Images and videos" else one.title, drawer == one) { drawer = if (drawer == one) null else one } }
                 }
             }
             if (folders.isNotEmpty() && drawer == null) {
@@ -148,12 +148,12 @@ fun FilesPage(app: Hub) {
                     }
                 }
                 all != null && shown.isEmpty() && (asked.isNotEmpty() && folders.isEmpty() || drawer != null) -> item("none") {
-                    Words(if (asked.isEmpty()) "Nothing here." else "No matching files.", Modifier.padding(start = 16.dp, top = 28.dp), Type.small, look.soft)
+                    Words(if (asked.isEmpty()) "No files." else "No matching files.", Modifier.padding(start = 16.dp, top = 28.dp), Type.small, look.soft)
                 }
                 all?.isEmpty() == true -> item("nothing") {
                     Column(Modifier.fillMaxWidth().padding(top = 44.dp, start = 16.dp, end = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         FilesScene()
-                        Words("Nothing from your chats yet", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
+                        Words("No chat files yet", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
                         Words("Files you send and files your models create appear here.", Modifier.padding(top = 8.dp).widthIn(max = 330.dp), Type.small, look.soft, align = TextAlign.Center)
                     }
                 }
@@ -195,7 +195,7 @@ private fun open(app: Hub, one: LibraryItem, among: List<LibraryItem>) {
     }
     val pictures = among.filter { it.kind == FileKind.PICTURE }
     app.stage.open { layer ->
-        PictureSheet(app, layer, remember { pictures.map { Picture(it.fileUrl, it.name) } }, pictures.indexOf(one).coerceAtLeast(0), { pictures[it].name.ifBlank { "Picture" } }) { FileFoot(app, layer, wanted(pictures[it])) }
+        PictureSheet(app, layer, remember { pictures.map { Picture(it.fileUrl, it.name) } }, pictures.indexOf(one).coerceAtLeast(0), { pictures[it].name.ifBlank { "Image" } }) { FileFoot(app, layer, wanted(pictures[it])) }
     }
 }
 
@@ -229,7 +229,7 @@ private fun Folder(project: Project, onClick: () -> Unit) = Column(
 
 @Composable
 private fun Small(app: Hub, one: LibraryItem, modifier: Modifier, left: Int, onClick: () -> Unit) = Box(
-    modifier.aspectRatio(1f).clip(SmallBox).background(look.card).clickable(role = Role.Button, onClickLabel = if (left > 0) "Show all pictures" else "Open", onClick = onClick), Alignment.Center,
+    modifier.aspectRatio(1f).clip(SmallBox).background(look.card).clickable(role = Role.Button, onClickLabel = if (left > 0) "Show all images" else "Open", onClick = onClick), Alignment.Center,
 ) {
     RemotePicture(app, one.small, one.name, Modifier.fillMaxSize(), longest = 360, crop = true)
     if (left > 0) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), Alignment.Center) { Words("+$left", style = Type.head, color = Color.White) }

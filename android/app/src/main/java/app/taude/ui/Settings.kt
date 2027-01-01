@@ -100,7 +100,7 @@ fun SettingsPage(app: Hub, page: String) {
                         Line(PAGES.getValue("chats"), detail = "Queue or send directly, reading aloud", icon = Icons.Text, onClick = { open("chats") })
                     }
                     Group {
-                        Line(PAGES.getValue("tell"), detail = "Finished answers and approvals", icon = Icons.Bell, onClick = { open("tell") })
+                        Line(PAGES.getValue("tell"), detail = "Completed responses and approvals", icon = Icons.Bell, onClick = { open("tell") })
                         Line(PAGES.getValue("safe"), detail = "App lock and stored data", icon = Icons.Finger, onClick = { open("safe") })
                     }
                     Group { Line(PAGES.getValue("about"), icon = Icons.Info, onClick = { open("about") }) }
@@ -209,17 +209,17 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     val context = LocalContext.current
     val remote by app.remote.collectAsStateWithLifecycle()
     val linked = remote != null
-    Group(title = "Messages sent while the model answers") {
+    Group(title = "Messages sent during a response") {
         Several(
             "Default action", listOf(false to "Queue", true to "Send directly"), settings.sendAtOnce,
-            (if (settings.sendAtOnce) "Interrupts the answer and sends your message." else "Holds your message until the answer finishes.") + " Hold Send to use the other option once.",
+            (if (settings.sendAtOnce) "Interrupts the response and sends your message." else "Holds your message until the response finishes.") + " Hold Send to use the other option once.",
         ) { value -> app.set { it.copy(sendAtOnce = value) } }
     }
     if (linked) Group(title = "Rewind") {
         Several("File changes", listOf("ask" to "Ask", "undo" to "Undo", "keep" to "Keep"), settings.rewindFiles, "Rewind is available below your messages in Code.") { value -> app.set { it.copy(rewindFiles = value) } }
     }
-    Group(title = "After an answer") {
-        SwitchLine("Suggest replies", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "Shows a one-tap reply when an answer ends with an offer", Icons.Spark)
+    Group(title = "After a response") {
+        SwitchLine("Suggest replies", settings.suggest, { on -> app.set { it.copy(suggest = on) } }, "Shows a one-tap reply when a response ends with an offer", Icons.Spark)
     }
     if (linked) Group(title = "Read aloud") {
         Several("Voice source", listOf("computer" to "${app.worker(true)}", "phone" to "This phone"), settings.mouth, "${app.worker(true)}'s natural voice, with this phone's voice as a fallback.") { value -> app.set { it.copy(mouth = value) } }
@@ -303,7 +303,7 @@ private fun TellPage(app: Hub, settings: Settings) {
     }
     Group(note = if (linked) "Taude stays connected only while something is running. Notifications don't pass through any third-party server." else null) {
         if (linked) SwitchLine("Approval requests", settings.tellAsk, { on -> app.set { it.copy(tellAsk = on) } }, "When a step needs your approval", Icons.Shield, may)
-        SwitchLine("Finished answers", settings.tellDone, { on -> app.set { it.copy(tellDone = on) } }, "Only when Taude is not open", Icons.Tick, may)
+        SwitchLine("Completed responses", settings.tellDone, { on -> app.set { it.copy(tellDone = on) } }, "Only when Taude is not open", Icons.Tick, may)
         if (linked) SwitchLine("Stay connected", settings.stayConnected, { on -> app.set { it.copy(stayConnected = on) } }, "Also notifies you about work started on the computer. Uses more battery.", Icons.Wifi, may)
     }
 }
@@ -324,7 +324,7 @@ private fun SafePage(app: Hub, settings: Settings) {
     }
     if (linked) Group(note = "Chats with ${app.worker()} stay there. Only the copies on this phone are cleared.") {
         Line("Delete copies on this phone", icon = Icons.Eraser, value = "", onClick = {
-            app.stage.open { Question(it, "Delete the copies?", "Chats and pictures are downloaded again when you open them.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
+            app.stage.open { Question(it, "Delete the copies?", "Chats and images are downloaded again when you open them.", "Delete", { app.act { app.clearCopies() } }, warn = true) }
         })
     }
     Words((if (linked) "Everything between this phone and ${app.worker()} is end-to-end encrypted. " else "") + "Chats with models on this phone stay on it, except for web searches you allow. API keys and drafts are stored encrypted and never backed up.", Modifier.padding(horizontal = 8.dp), Type.small, look.soft)

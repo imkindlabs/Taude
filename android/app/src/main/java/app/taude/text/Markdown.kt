@@ -318,7 +318,7 @@ object Markdown {
                 }
                 c == '!' && s.startsWith("![", i) -> {
                     val link = s.linkAt(i + 1)
-                    if (link != null) { mark(Kind.LINK, link.text.ifBlank { "Picture" }, link = link.url); i = link.end; continue }
+                    if (link != null) { mark(Kind.LINK, link.text.ifBlank { "Image" }, link = link.url); i = link.end; continue }
                 }
                 c == '[' -> {
                     val link = s.linkAt(i)

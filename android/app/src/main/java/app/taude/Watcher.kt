@@ -59,9 +59,9 @@ class Notes(private val hub: Hub) {
     private val seen = HashSet<String>()
 
     init {
-        manager.createNotificationChannel(NotificationChannel(WORK, "Work in progress", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        manager.createNotificationChannel(NotificationChannel(WORK, "Ongoing activity", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         manager.createNotificationChannel(NotificationChannel(ASK, "Approval requests", NotificationManager.IMPORTANCE_HIGH))
-        manager.createNotificationChannel(NotificationChannel(DONE, "Finished answers", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(DONE, "Completed responses", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     /** Called with every change of the list, and when the app is opened or left. */
@@ -110,7 +110,7 @@ class Notes(private val hub: Hub) {
         val ask = row.ask ?: return
         val remote = hub.remote.value ?: return
         if (shut) {
-            val note = base(ASK, row).setSilent(quiet).setContentTitle("Taude needs your answer")
+            val note = base(ASK, row).setSilent(quiet).setContentTitle("Action required")
                 .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             runCatching { manager.notify(ask.id, ASK_ID, note.build()) }
             return
@@ -124,7 +124,7 @@ class Notes(private val hub: Hub) {
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             // What it is about stays private on a locked phone.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(hidden(ASK, "Taude needs your answer"))
+            .setPublicVersion(hidden(ASK, "Action required"))
         if (remote.mayWrite) {
             note.addAction(NotificationCompat.Action.Builder(null, "Deny", press(Pressed.DENY, ask.id, ask.id.hashCode())).build())
             if (short) note.addAction(NotificationCompat.Action.Builder(null, "Allow", press(Pressed.ALLOW, ask.id, ask.id.hashCode() + 1)).setAuthenticationRequired(true).build())
@@ -142,14 +142,14 @@ class Notes(private val hub: Hub) {
 
     private fun done(row: Row) {
         if (shut) {
-            val note = base(DONE, row).setContentTitle(if (row.state == Row.FAILED) "An answer failed" else "An answer is done")
+            val note = base(DONE, row).setContentTitle(if (row.state == Row.FAILED) "Response failed" else "Response ready")
             runCatching { manager.notify(row.id, DONE_ID, note.build()) }
             return
         }
-        val note = base(DONE, row).setContentText(if (row.state == Row.FAILED) "This answer failed" else row.line.trim().ifBlank { "The answer is done" })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (row.state == Row.FAILED) "This answer failed" else row.line.trim()))
+        val note = base(DONE, row).setContentText(if (row.state == Row.FAILED) "Response failed" else row.line.trim().ifBlank { "Response ready" })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (row.state == Row.FAILED) "Response failed" else row.line.trim()))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(hidden(DONE, if (row.state == Row.FAILED) "An answer failed" else "An answer is done"))
+            .setPublicVersion(hidden(DONE, if (row.state == Row.FAILED) "Response failed" else "Response ready"))
         runCatching { manager.notify(row.id, DONE_ID, note.build()) }
     }
 
@@ -189,8 +189,8 @@ class Notes(private val hub: Hub) {
     /** How setting up a cloud machine ended, while the app was out of sight. */
     fun joined(at: Join) {
         val (title, text) = when (at) {
-            is Join.Done -> "${at.computer.name} is ready" to if (at.renewed) "Updated and running again" else "You can start coding on it"
-            is Join.Broken -> because(at.why, at.there).first to "Tap to see what ${at.spot.host} said"
+            is Join.Done -> "${at.computer.name} is ready" to if (at.renewed) "Update complete" else "Ready for coding sessions"
+            is Join.Broken -> because(at.why, at.there).first to "Tap for details"
             else -> return
         }
         val note = NotificationCompat.Builder(app, DONE).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo)).setAutoCancel(true)
@@ -205,18 +205,18 @@ class Notes(private val hub: Hub) {
         val builder = quiet()
         if (first == null) {
             // A private chat is in no list, and its line says no more than that.
-            if (hub.here.running.value.isNotEmpty()) return builder.setContentTitle("Taude is writing an answer").setContentIntent(page(null, 1)).setProgress(0, 0, true).build()
-            if (hub.album.busy) return builder.setContentTitle("Taude is creating an image").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
+            if (hub.here.running.value.isNotEmpty()) return builder.setContentTitle("Generating a response").setContentIntent(page(null, 1)).setProgress(0, 0, true).build()
+            if (hub.album.busy) return builder.setContentTitle("Generating an image").setContentIntent(page(Tabs.IMAGES, 1)).setProgress(0, 0, true).build()
             (hub.joining.now.value as? Join.Working)?.let { at ->
                 val step = STEP_NAMES.firstOrNull { it.first == at.now.step }?.second
                 return builder.setContentTitle((if (at.there.python.isEmpty()) "Setting up " else "Updating ") + at.spot.host).setContentText(if (at.waiting) "Waiting for the connection" else step)
                     .setContentIntent(toCloud()).setProgress(0, 0, !at.waiting).build()
             }
             if (Build.VERSION.SDK_INT < 34 && hub.phone.loads()) return loading(hub.phone.shelf.fetches.value, hub.phone.shelf.paces.value)
-            return builder.setContentTitle(if (hub.remote.value == null) "Taude is done" else if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(page(null, 1)).build()
+            return builder.setContentTitle(if (hub.remote.value == null) "No active tasks" else if (reach == Reach.AWAY) "Waiting for your computer" else "Connected to your computer").setContentIntent(page(null, 1)).build()
         }
-        if (shut) builder.setContentTitle(if (rows.all { it.ask != null }) "Taude is waiting for you" else "Taude is working")
-        else builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waiting for your answer" else doing(first))
+        if (shut) builder.setContentTitle(if (rows.all { it.ask != null }) "Action required" else "Working")
+        else builder.setContentTitle(if (rows.size > 1) "${first.title} and ${rows.size - 1} more" else first.title).setContentText(if (first.ask != null) "Waiting for your input" else doing(first))
         builder.setContentIntent(open(first))
         // Nothing moves while everything waits for the person.
         if (rows.any { it.ask == null }) builder.setProgress(0, 0, true)

@@ -155,39 +155,39 @@ fun ComputerPage(app: Hub) {
         val running = me?.model ?: models.now
         // A server of one's own runs beside Taude and not inside it.
         val own = if (running?.id != null) null else models.models.filter { it.near }.let { near -> near.firstOrNull { it.state == "on" } ?: near.firstOrNull { it.state == "starting" } }
-        Group(title = "Running now") {
+        Group(title = "Current model") {
             Row(Modifier.fillMaxWidth().background(look.card).heightIn(min = 72.dp).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val load = starting
                 Mascot(if (load != null || reach == Reach.HERE && own?.state == "starting") "work" else if ((running?.id != null || own != null) && reach == Reach.HERE) "idle" else "sleep", 40.dp, moving = reach == Reach.HERE, restAfterMs = 30_000)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Words(
                         when {
-                            load != null -> "Starting ${modelName(load.name.ifBlank { load.id })}"
+                            load != null -> "Loading ${modelName(load.name.ifBlank { load.id })}"
                             running?.id != null -> modelName(running.name ?: running.id)
                             reach == Reach.LOOKING -> "Connecting"
                             reach == Reach.REFUSED -> "Rejected this phone"
                             reach != Reach.HERE -> "Can't be reached"
-                            own != null -> (if (own.state == "starting") "Starting " else "") + modelName(own.name)
-                            else -> "No model is running"
+                            own != null -> (if (own.state == "starting") "Loading " else "") + modelName(own.name)
+                            else -> "No model loaded"
                         },
                         style = Type.row, lines = 2,
                     )
                     val context = (running?.context ?: own?.context?.takeIf { reach == Reach.HERE && own.state == "on" })?.takeIf { load == null }
                     val detail = when {
                         load != null -> "This can take a minute"
-                        context != null -> "${thousands(context)} tokens context"
+                        context != null -> "${thousands(context)} token context"
                         running?.id != null -> "Ready"
                         reach != Reach.HERE -> null
                         own != null -> if (own.state == "starting") "This can take a minute" else "Ready"
-                        models.models.any { it.from == null } -> if (source.mayAll) "Start one below" else "Start one on your computer"
-                        source.way != null -> if (models.models.isEmpty()) "Add a model with an API key below" else "It uses models with an API key"
-                        listed -> "Download a model on your computer to start it from here"
+                        models.models.any { it.from == null } -> if (source.mayAll) "Select a model below to load it" else "Load a model on your computer"
+                        source.way != null -> if (models.models.isEmpty()) "Add a model with an API key below" else "Uses models with an API key"
+                        listed -> "Download a model on your computer to load it from here"
                         else -> null
                     }
                     if (detail != null) Words(detail, style = Type.note, color = look.soft)
                 }
-                if (running?.id != null && source.mayAll && load == null) WideButton("Stop", {
-                    app.stage.open { Question(it, "Stop the model?", "Frees the computer's memory. Answers in progress are stopped.", "Stop", { app.act { source.unload() } }) }
+                if (running?.id != null && source.mayAll && load == null) WideButton("Unload", {
+                    app.stage.open { Question(it, "Unload the model?", "Frees memory on the computer. Active responses are stopped.", "Unload", { app.act { source.unload() } }) }
                 }, height = 40.dp, enabled = reach == Reach.HERE)
             }
         }
@@ -199,7 +199,7 @@ fun ComputerPage(app: Hub) {
         machine?.takeIf { reach == Reach.HERE || reach == Reach.LOOKING }?.let { now ->
             Group(Modifier.dim(fresh, 0.5f), title = "Status") {
                 now.cards.forEach { card ->
-                    Gauge(card.name.removePrefix("NVIDIA "), card.used ?: 0.0, card.total, listOfNotNull(card.busy?.let { "${it.roundToInt()} % busy" }, card.heat?.let { "${it.roundToInt()} °C" }).joinToString(" · ").ifBlank { null })
+                    Gauge(card.name.removePrefix("NVIDIA "), card.used ?: 0.0, card.total, listOfNotNull(card.busy?.let { "${it.roundToInt()} % usage" }, card.heat?.let { "${it.roundToInt()} °C" }).joinToString(" · ").ifBlank { null })
                 }
                 Gauge("Memory", now.memory.used, now.memory.total, now.app?.let { "Taude uses %.1f GB".format(it) })
                 now.disk?.let { Gauge("Disk", it.total - it.free, it.total, "%.0f GB free".format(it.free)) }
@@ -208,24 +208,24 @@ fun ComputerPage(app: Hub) {
         // What ran there when it was last seen says nothing about now.
         val known = Modifier.dim(reach == Reach.HERE, 0.5f)
         val here = models.models.filter { it.from == null }
-        if (here.isNotEmpty()) Group(known, title = "Models", note = if (source.mayAll) null else "This phone isn't allowed to start models. You can change this on the computer in Settings > Linked devices.") {
+        if (here.isNotEmpty()) Group(known, title = "Models", note = if (source.mayAll) null else "This phone doesn't have permission to load models. You can change this on the computer in Settings > Linked devices.") {
             here.forEach { model ->
-                Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "sees pictures" else null).joinToString(" · ").ifBlank { null },
+                Line(modelName(model.name.ifBlank { model.id }), detail = listOfNotNull(model.quant, if (model.sees) "image input" else null).joinToString(" · ").ifBlank { null },
                     onClick = if (!model.loaded && source.mayAll && starting == null && reach == Reach.HERE) ({ app.stage.open { StartModel(app, it, model) } }) else null,
                     start = { Logo(makerOf(model), modelName(model.name.ifBlank { model.id }), size = 30.dp) },
-                    end = { if (model.loaded) Words("Running", style = Type.note, color = look.green) else if (starting?.id == model.id) Words("Starting", style = Type.note, color = look.soft) else if (source.mayAll) Words("Start", Modifier.dim(starting == null, 0.4f), style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
+                    end = { if (model.loaded) Words("Loaded", style = Type.note, color = look.green) else if (starting?.id == model.id) Words("Loading", style = Type.note, color = look.soft) else if (source.mayAll) Words("Load", Modifier.dim(starting == null, 0.4f), style = Type.button.copy(fontSize = Type.small.fontSize), color = look.blue) })
             }
         }
         val (near, far) = models.models.filter { it.from != null }.partition { it.near }
-        ConnectionList("Your own servers", near, known)
+        ConnectionList("Custom servers", near, known)
         if (source.way == null) ConnectionList("Connected with an API key", far, known) else {
             CloudKeys(app, source, far, enabled = reach == Reach.HERE)
             Group(title = "Your repositories") { GitHubLine(app, source, enabled = reach == Reach.HERE) }
         }
-        Group(title = "Link") {
+        Group(title = "Connection") {
             Line(me?.device?.name?.ifBlank { null } ?: "This phone", detail = levelWords(computer.level), icon = Icons.Phone, onClick = { app.stage.open { RenamePhone(it, source, me?.device?.name.orEmpty(), app) } })
             Line("Other computers", icon = Icons.Computer, onClick = { app.stage.open { ComputersSheet(app, it) } })
-            Line("Remove this link", icon = Icons.Link, color = look.warn, onClick = { askUnlink(app, source) })
+            Line("Remove link", icon = Icons.Link, color = look.warn, onClick = { askUnlink(app, source) })
         }
     }
 }
@@ -272,7 +272,7 @@ fun askUnlink(app: Hub, source: Remote) = app.stage.open {
 @Composable
 private fun RenamePhone(layer: Layer, source: Remote, now: String, app: Hub) {
     val name = remember { TextFieldState(now) }
-    Question(layer, "Name of this phone", "Shown in your computer's list of linked devices.", "Keep", {
+    Question(layer, "Device name", "Shown in your computer's list of linked devices.", "Save", {
         app.act {
             source.call("PUT", "/api/linked/me", body { put("name", name.text.toString().trim()) })
             source.refreshMe()
@@ -345,7 +345,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
     Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
     Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Words("Connect your computer", Modifier.padding(top = 22.dp).semantics { heading() }, Type.head, align = TextAlign.Center)
-        Words("In Taude on your computer, open Settings > Linked devices and turn on Let devices connect.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
+        Words("In Taude on your computer, open Settings > Linked devices and turn on Allow device connections.", Modifier.padding(top = 8.dp).widthIn(max = 340.dp), Type.small, look.soft, align = TextAlign.Center)
         val found = around?.computers.orEmpty()
         Column(Modifier.padding(top = if (found.isEmpty()) 14.dp else 20.dp).fillMaxWidth().clip(Box14).animateContentSize(), Arrangement.spacedBy(2.dp)) {
             found.forEach { one ->
@@ -356,7 +356,7 @@ private fun Finding(app: Hub, modifier: Modifier = Modifier, onWay: (LinkWay, Ne
             }
             if (found.isEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) {
                 if (around?.network == false) Sign(Icons.WifiOff, color = look.soft, size = 16.dp) else Working(name = "")
-                Words(if (around?.network == false) "Connect this phone to the same Wi-Fi as your computer." else "Looking on this Wi-Fi", Modifier.padding(start = 10.dp), Type.note, look.soft)
+                Words(if (around?.network == false) "Connect this phone to the same Wi-Fi as your computer." else "Searching this Wi-Fi network", Modifier.padding(start = 10.dp), Type.note, look.soft)
             }
         }
         Row(Modifier.padding(top = if (found.isEmpty()) 16.dp else 8.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
@@ -383,9 +383,9 @@ private sealed interface Linking {
 
 private fun whyNot(problem: Throwable, name: String = ""): String = when (problem) {
     is NotLinkedNear -> when (problem.why) {
-        "refused" -> "$name said no."
+        "refused" -> "$name declined the request."
         "busy" -> "$name is linking with another device right now. Try again in a moment."
-        "wrong" -> "The devices couldn't agree on a key. Try again."
+        "wrong" -> "Secure pairing failed. Try again."
         else -> "$name stopped responding. Make sure Linked devices is still open there."
     }
     is NotReached -> "Your computer can't be reached. Make sure both are on the same Wi-Fi and linking is turned on there."
@@ -454,7 +454,7 @@ fun LinkSheet(app: Hub, layer: Layer, start: LinkWay = LinkWay.NEAR, near: NearC
             }
         } else Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             when (val now = state) {
-                is Linking.Going -> Told("fly", now.words, "Your computer and this phone share an encryption key only they know.")
+                is Linking.Going -> Told("fly", now.words, "The connection is end-to-end encrypted. Only this phone and your computer hold the key.")
                 is Linking.Numbers -> Numbers(now, { state = now.copy(same = true); same.complete(Unit) }, ::stop)
                 is Linking.Done -> Told("done", "Linked with ${now.name}", "Loading your chats.")
                 is Linking.Failed -> {
@@ -493,7 +493,7 @@ private fun Numbers(now: Linking.Numbers, onSame: () -> Unit, onStop: () -> Unit
         Words(
             when {
                 now.same -> "Now press Allow on ${now.name}."
-                now.allowed -> "${now.name} allowed it. Continue if the numbers match."
+                now.allowed -> "${now.name} approved the request. Continue if the numbers match."
                 else -> "If it doesn't, press Cancel. The connection may be intercepted."
             },
             Modifier.padding(top = 8.dp), Type.small, look.soft, align = TextAlign.Center,

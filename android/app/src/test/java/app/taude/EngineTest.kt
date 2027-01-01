@@ -177,7 +177,7 @@ class EngineTest {
         why("loading\n", 137).let { assertTrue(it.memory); assertTrue(it.message!!.contains("memory")) }
         assertTrue(why("ggml_aligned_malloc: failed to allocate 9000 MB\n", 1).memory)
         assertTrue(why("tensor 'blk.0' data is not within the file bounds, model is corrupted\n", 1).message!!.contains("damaged"))
-        assertEquals("The model could not be started. It says: error: invalid argument: --foo", why("error: invalid argument: --foo\nbye\n", 1).message)
+        assertEquals("The model could not be started. Details: error: invalid argument: --foo", why("error: invalid argument: --foo\nbye\n", 1).message)
     }
 
     @Test fun `stopped by Android in the middle of an answer`() {
