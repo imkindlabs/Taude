@@ -1468,12 +1468,12 @@ export function ApiMonitorPage(): ReactElement {
     </ToolbarTooltip>
   );
   const ejectButton = (model: ServedModel): ReactElement => (
-    <ToolbarTooltip label={`Eject ${servedName(model)}`}>
+    <ToolbarTooltip label={`Unload ${servedName(model)}`}>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        aria-label={`Eject ${servedName(model)}`}
+        aria-label={`Unload ${servedName(model)}`}
         onClick={() => void ejectServed(model)}
         disabled={ejecting || modelLoading}
         className="size-7 shrink-0 rounded-md p-0 text-muted-foreground hover:text-foreground dark:hover:bg-chat-icon-bg-hover"
@@ -1503,11 +1503,11 @@ export function ApiMonitorPage(): ReactElement {
   );
   const ejectLabel =
     served.length > 1
-      ? `Eject all ${served.length} models and free their memory`
+      ? `Unload all ${served.length} models and free their memory`
       : served.length === 1
-        ? `Eject ${servedName(served[0])} and free its memory`
+        ? `Unload ${servedName(served[0])} and free its memory`
         : checkingTranscription || transcriptionModels.length > 0
-          ? "No chat model to eject"
+          ? "No chat model to unload"
           : "No model is loaded";
   const rowFacts = (model: ServedModel): ReactElement => {
     const { id } = model;
@@ -1773,10 +1773,10 @@ export function ApiMonitorPage(): ReactElement {
                     className={cn("size-4", ejecting && "animate-pulse")}
                   />
                   {ejecting
-                    ? "Ejecting"
+                    ? "Unloading"
                     : served.length > 1
-                      ? "Eject all"
-                      : "Eject"}
+                      ? "Unload all"
+                      : "Unload"}
                 </Button>
               </ToolbarTooltip>
             </div>

@@ -855,7 +855,8 @@ export async function fetchGalleryObjectUrl(
   return { url: URL.createObjectURL(blob), bytes: blob.size };
 }
 
-export function galleryThumbnailUrl(url: string, thumb = 256): string {
+// 512: a wall tile is about 200 px high and up to twice as wide.
+export function galleryThumbnailUrl(url: string, thumb = 512): string {
   return `${url}?thumb=${thumb}`;
 }
 

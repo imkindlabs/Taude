@@ -55,6 +55,18 @@ export function fitSize(
   return { width: w, height: h };
 }
 
+/** A ratio picked for the current size keeps its longer side, so changing back and forth does not shrink it. */
+export function sizeForRatio(
+  [long, short]: readonly [number, number],
+  portrait: boolean,
+  size: { width: number; height: number },
+  limits: SizeLimits = DEFAULT_SIZE_LIMITS,
+): { width: number; height: number } {
+  const longer = snapDim(Math.max(size.width, size.height), limits);
+  const shorter = snapDim((longer * short) / long, limits);
+  return portrait ? { width: shorter, height: longer } : { width: longer, height: shorter };
+}
+
 /** Mirrors the backend's match_source_size. */
 export function matchSourceSize(
   sourceWidth: number,

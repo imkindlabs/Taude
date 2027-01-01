@@ -15,7 +15,7 @@ test("gallery overlay actions follow interaction state instead of stale mouse fo
 
   const closedClasses =
     /:\s*"([^"]*opacity-0[^"]*)"/.exec(menu)?.[1].split(" ") ?? [];
-  assert.match(menu, /active && open\s*\n\s*\? "opacity-100"/);
+  assert.match(menu, /alwaysShown \|\| \(active && open\)\s*\n\s*\? "opacity-100"/);
   assert.ok(
     closedClasses.includes("group-hover:opacity-100"),
     "mouse hover must reveal the action",

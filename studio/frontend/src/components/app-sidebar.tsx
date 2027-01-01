@@ -2858,6 +2858,14 @@ export function AppSidebar() {
     dropProjectSelection();
   }, [dropChatSelection, dropProjectSelection]);
 
+  // A row selected only to open its menu. Left selected, it would look like the page that is open.
+  const selectedForMenu = useRef(false);
+  const onRowMenu = (open: boolean) => {
+    if (open || !selectedForMenu.current) return;
+    selectedForMenu.current = false;
+    clearSelection();
+  };
+
   // Emptying the published lists is not enough: Archive, Pin, Mark unread and Delete prefer the
   // selection over the open chat, and it shows only in the rows, so it is dropped when they leave.
   // Show less takes back only its own overflow, so drop what went and keep what stayed.
@@ -3083,6 +3091,7 @@ export function AppSidebar() {
     // Before the early return: highlighted folders would misreport what a bulk action touches.
     dropProjectSelection();
     if (selectedChatIds.has(item.id)) return;
+    selectedForMenu.current = true;
     selectionAnchorRef.current = { scope: list.scope, id: item.id };
     setSelectedChatIds(new Set([item.id]));
   }
@@ -3116,6 +3125,7 @@ export function AppSidebar() {
   function selectProjectForContextMenu(projectId: string) {
     dropChatSelection();
     if (selectedProjectIds.has(projectId)) return;
+    selectedForMenu.current = true;
     projectAnchorRef.current = projectId;
     setSelectedProjectIds(new Set([projectId]));
   }
@@ -6149,7 +6159,7 @@ export function AppSidebar() {
 
     const RowItem = pull ? PullRowItem : SidebarMenuItem;
     const row = (
-      <ContextMenu key={item.id}>
+      <ContextMenu key={item.id} onOpenChange={onRowMenu}>
         <ContextMenuTrigger asChild>
           <RowItem
             className={cn(
@@ -6513,7 +6523,7 @@ export function AppSidebar() {
         : { scope: order.scope, id: project.id };
     return (
     <Fragment key={project.id}>
-    <ContextMenu>
+    <ContextMenu onOpenChange={onRowMenu}>
       <ContextMenuTrigger asChild>
         <SidebarMenuItem
           className={cn(

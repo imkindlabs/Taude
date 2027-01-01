@@ -298,7 +298,7 @@ export function WorkingFolderPicker({
           )}
           <Button
             type="button"
-            variant="dark"
+            variant="secondary"
             size="sm"
             className="shrink-0"
             disabled={!available || disabled || picking}

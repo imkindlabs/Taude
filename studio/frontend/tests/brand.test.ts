@@ -28,6 +28,11 @@ const cases: [string, string][] = [
   ['aria-label="Verified Unsloth"', 'aria-label="Verified Unsloth"'],
   ['latest: "Latest Unsloth Models",', 'latest: "Latest Unsloth Models",'],
   ['["unsloth", "Unsloth"],', '["unsloth", "Unsloth"],'],
+  ["`unsloth-chats-${dateStamp()}.json`", "`taude-chats-${dateStamp()}.json`"],
+  ['archived: "unsloth-archived-chats",', 'archived: "taude-archived-chats",'],
+  ["`Unsloth_${stamp}_${image.seed}.png`", "`Taude_${stamp}_${image.seed}.png`"],
+  ['"x-unsloth-preview-instance"', '"x-unsloth-preview-instance"'],
+  ['"unsloth-download-transport-change"', '"unsloth-download-transport-change"'],
   ["// Copyright 2026-present the Unsloth AI Inc. team.", "// Copyright 2026-present the Unsloth AI Inc. team."],
 ];
 

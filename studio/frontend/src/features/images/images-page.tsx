@@ -19,6 +19,7 @@ import type { CompareRun } from "./compare/compare-run";
 // the startup set shares out of their eager chunks (+3 startup chunks, measured with bundle:check).
 import ComparePanel from "./compare/compare-panel";
 import {
+  type ClipboardEvent,
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   memo,
@@ -35,7 +36,6 @@ import {
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
   Download01Icon,
-  Edit03Icon,
   HistoryIcon,
   ImageIcon,
   ImageAdd02Icon,
@@ -50,9 +50,8 @@ import { FolderAddIcon } from "@/lib/folder-icons";
 import { ReloadIcon } from "@/lib/reload-icon";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Shuffle } from "lucide-react";
-import { MessageCircleIcon, TestTubeOutlineIcon, TrashIcon } from "@/lib/hugeicons-derived";
+import { FilterHorizontalCircleIcon, MessageCircleIcon, TestTubeOutlineIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { MediaViewer } from "@/components/media-viewer";
-import { shortPrompt } from "@/lib/prompt-text";
 
 import { ImageDropzone, useGalleryImageDropSource } from "@/components/image-dropzone";
 import {
@@ -152,7 +151,7 @@ import { MEDIA_RAIL_ROOT_ATTR, useMediaRailWidth } from "@/hooks/use-media-rail-
 import { StripDropLine } from "@/components/gallery-strip-reorder";
 import { type StripDropCue, useStripReorder } from "@/hooks/use-strip-reorder";
 import { MediaApiButton } from "@/components/media-api-button";
-import { LibraryPageLink, SiblingMediaPageLink } from "@/components/media-page-link";
+import { HEADER_ICON_BUTTON, LibraryPageLink, SiblingMediaPageLink } from "@/components/media-page-link";
 import { translate, useT } from "@/i18n";
 import {
   chatAboutMedia,
@@ -299,6 +298,7 @@ import {
 } from "./image-generation-defaults";
 import {
   MIN_DIM,
+  sizeForRatio,
   type SizeLimits,
   DEFAULT_SIZE_LIMITS,
   fitSize,
@@ -396,6 +396,11 @@ import { GenerationQueuePanel } from "./generation-queue-panel";
 import { useImageDownloadConsent } from "./image-download-consent";
 import { collectGalleryWindow } from "./lib/gallery-window";
 import { promptBoundaryIds } from "./lib/prompt-boundaries";
+import { type ImagesView, imagesView, openImageLabel, runStepLabel } from "./lib/image-wall";
+import { EditImageMenuItem, ImageWall, type WallRun, type WallTileActions } from "./image-wall";
+import { FOOT_BUTTON, ImagePromptBox, ImagePromptFooter, PromptIdeas } from "./image-prompt-box";
+import { ImageDetails, ImageTopBar } from "./image-details";
+import { useImageKeys } from "./use-image-keys";
 import { createFinishedImageWatch, createGalleryIdleRefresh } from "./lib/gallery-idle-refresh";
 import { pickReleased, queueBusy, queuedJobs, runningJob } from "./lib/generation-queue";
 import { useImageQueue } from "./use-image-queue";
@@ -1441,6 +1446,132 @@ function RecipeRow({
   );
 }
 
+/** Every setting an image was made with; `brief` leaves out what the details column already says. */
+function RecipeRows({ image, brief = false }: { image: GalleryImage; brief?: boolean }) {
+  const recipePlacement =
+    image.offload_policy === "group" ? denoiserPlacement(image.denoiser_offload) : null;
+  const sampled = !brief && image.model_kind !== "connection";
+  return (
+    <>
+      {brief ? null : <RecipeRow label="Prompt" value={image.prompt} wrap />}
+      {hasEnhancedPrompt(image) ? (
+        <EnhancedPromptRecipeRow caption={(image.enhanced_prompt ?? "").trim()} />
+      ) : null}
+      {image.negative_prompt ? (
+        <RecipeRow label="Negative" value={image.negative_prompt} wrap />
+      ) : null}
+      {image.model && !brief ? <RecipeRow label="Model" value={image.model} /> : null}
+      {image.gguf_filename ? <RecipeRow label="File" value={image.gguf_filename} mono /> : null}
+      {image.transformer_quant ? (
+        <RecipeRow label="Transformer" value={image.transformer_quant} />
+      ) : null}
+      {image.text_encoder_quant ? (
+        <RecipeRow label="TE quant" value={image.text_encoder_quant} />
+      ) : null}
+      {image.memory_mode ||
+      (image.offload_policy && image.offload_policy !== "none") ? (
+        <RecipeRow
+          label="Memory"
+          value={memoryRecipeValue(image.memory_mode, image.offload_policy)}
+        />
+      ) : null}
+      {recipePlacement ? (
+        <RecipeRow
+          label="Placement"
+          value={recipePlacement.label}
+          title={recipePlacement.detail}
+        />
+      ) : null}
+      {image.speed_mode ? (
+        <RecipeRow
+          label="Speed"
+          value={formatResolvedValue("speed_mode", image.speed_mode)}
+        />
+      ) : null}
+      {image.attention_backend ? (
+        <RecipeRow
+          label="Attention"
+          value={formatResolvedValue("attention_backend", image.attention_backend)}
+        />
+      ) : null}
+      {image.transformer_cache ? (
+        <RecipeRow
+          label="Step cache"
+          value={formatResolvedValue("transformer_cache", image.transformer_cache)}
+        />
+      ) : null}
+      {image.cpu_offload ? (
+        <RecipeRow label="CPU offload" value={formatResolvedValue("cpu_offload", true)} />
+      ) : null}
+      {image.baked_loras?.length ? (
+        <RecipeRow label="Baked" value={image.baked_loras.join(", ")} wrap />
+      ) : null}
+      {image.loras?.length ? (
+        <RecipeRow label="LoRAs" value={image.loras.join(", ")} wrap />
+      ) : null}
+      {image.controlnet ? <RecipeRow label="ControlNet" value={image.controlnet} wrap /> : null}
+      <RecipeRow label="Workflow" value={recipeWorkflowLabel(image.workflow)} />
+      {image.strength != null &&
+      (image.workflow === "img2img" ||
+        image.workflow === "edit" ||
+        image.workflow === "inpaint" ||
+        image.workflow === "upscale") ? (
+        <RecipeRow label="Strength" value={String(image.strength)} />
+      ) : null}
+      {image.upscale != null && image.workflow === "upscale" ? (
+        <RecipeRow label="Upscale" value={`${image.upscale}×`} />
+      ) : null}
+      {image.upscale_model && image.workflow === "upscale" ? (
+        <RecipeRow label="Upscaler" value={HIRES_UPSCALER_LABELS[image.upscale_model] ?? image.upscale_model.replace(/^local:/, "")} />
+      ) : null}
+      {image.hires_scale != null ? (
+        <RecipeRow label="Hires fix" value={hiresSummary(hiresFromRecipe(image))} wrap />
+      ) : null}
+      {image.reference_image_count != null &&
+      (image.workflow === "reference" || image.workflow === "edit") ? (
+        <RecipeRow label="References" value={String(image.reference_image_count)} />
+      ) : null}
+      {image.localized_edit ? (
+        <RecipeRow
+          label="Edit mode"
+          value={image.localized_edit.charAt(0).toUpperCase() + image.localized_edit.slice(1)}
+        />
+      ) : null}
+      {brief ? null : <RecipeRow label="Size" value={`${image.width} × ${image.height}`} />}
+      {image.generation_seconds != null && (!brief || image.warmup_render) ? (
+        <RecipeRow
+          label="Time"
+          value={recipeTimeLabel(image)}
+          wrap={!!image.warmup_render}
+          title={
+            image.warmup_render
+              ? "First render after the model loaded: this time includes one-time warm-up (torch.compile, kernel tuning and CUDA graph capture when enabled). Later renders show the steady-state time."
+              : "Elapsed time until images are ready to save; may include waiting and processing"
+          }
+        />
+      ) : null}
+      {sampled && <RecipeRow label="Steps" value={String(image.steps)} />}
+      {sampled && <RecipeRow label="Guidance" value={String(image.guidance)} />}
+      {fastCfgLabel(image.cfg_interval_end) ? (
+        <RecipeRow label="Fast CFG" value={fastCfgLabel(image.cfg_interval_end) ?? ""} />
+      ) : null}
+      {samplerRecipeLabel(image.sampler, image.schedule_type) ? (
+        <RecipeRow
+          label="Sampler"
+          value={samplerRecipeLabel(image.sampler, image.schedule_type) ?? ""}
+        />
+      ) : null}
+      {sdControlsRecipeRows(image).map(([label, value]) => (
+        <RecipeRow key={label} label={label} value={value} />
+      ))}
+      {sampled && <RecipeRow label="Seed" value={String(image.seed)} mono />}
+      {detailerSummary(detailerRecordOf(image.detailer)) ? (
+        <RecipeRow label="Detailer" value={detailerSummary(detailerRecordOf(image.detailer)) ?? ""} />
+      ) : null}
+    </>
+  );
+}
+
 function RecipePopover({
   image,
   onRestore,
@@ -1452,12 +1583,9 @@ function RecipePopover({
 }) {
   // PopoverContent portals to body, so the inert page wrapper cannot contain it.
   const [open, setOpen] = useState(false);
-  const recipePlacement =
-    image.offload_policy === "group" ? denoiserPlacement(image.denoiser_offload) : null;
   useEffect(() => {
     if (!active) setOpen(false);
   }, [active]);
-  const viaConnection = image.model_kind === "connection";
   return (
     <Popover open={active && open} onOpenChange={(o) => setOpen(active && o)}>
       <PopoverTrigger asChild>
@@ -1477,121 +1605,7 @@ function RecipePopover({
           <p className="text-ui-11 text-muted-foreground">{formatTimestamp(image.created_at)}</p>
         </div>
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3 text-xs">
-          <RecipeRow label="Prompt" value={image.prompt} wrap />
-          {hasEnhancedPrompt(image) ? (
-            <EnhancedPromptRecipeRow caption={(image.enhanced_prompt ?? "").trim()} />
-          ) : null}
-          {image.negative_prompt ? (
-            <RecipeRow label="Negative" value={image.negative_prompt} wrap />
-          ) : null}
-          {image.model ? <RecipeRow label="Model" value={image.model} /> : null}
-          {image.gguf_filename ? <RecipeRow label="File" value={image.gguf_filename} mono /> : null}
-          {image.transformer_quant ? (
-            <RecipeRow label="Transformer" value={image.transformer_quant} />
-          ) : null}
-          {image.text_encoder_quant ? (
-            <RecipeRow label="TE quant" value={image.text_encoder_quant} />
-          ) : null}
-          {image.memory_mode ||
-          (image.offload_policy && image.offload_policy !== "none") ? (
-            <RecipeRow
-              label="Memory"
-              value={memoryRecipeValue(image.memory_mode, image.offload_policy)}
-            />
-          ) : null}
-          {recipePlacement ? (
-            <RecipeRow
-              label="Placement"
-              value={recipePlacement.label}
-              title={recipePlacement.detail}
-            />
-          ) : null}
-          {image.speed_mode ? (
-            <RecipeRow
-              label="Speed"
-              value={formatResolvedValue("speed_mode", image.speed_mode)}
-            />
-          ) : null}
-          {image.attention_backend ? (
-            <RecipeRow
-              label="Attention"
-              value={formatResolvedValue("attention_backend", image.attention_backend)}
-            />
-          ) : null}
-          {image.transformer_cache ? (
-            <RecipeRow
-              label="Step cache"
-              value={formatResolvedValue("transformer_cache", image.transformer_cache)}
-            />
-          ) : null}
-          {image.cpu_offload ? (
-            <RecipeRow label="CPU offload" value={formatResolvedValue("cpu_offload", true)} />
-          ) : null}
-          {image.baked_loras?.length ? (
-            <RecipeRow label="Baked" value={image.baked_loras.join(", ")} wrap />
-          ) : null}
-          {image.loras?.length ? (
-            <RecipeRow label="LoRAs" value={image.loras.join(", ")} wrap />
-          ) : null}
-          {image.controlnet ? <RecipeRow label="ControlNet" value={image.controlnet} wrap /> : null}
-          <RecipeRow label="Workflow" value={recipeWorkflowLabel(image.workflow)} />
-          {image.strength != null &&
-          (image.workflow === "img2img" ||
-            image.workflow === "edit" ||
-            image.workflow === "inpaint" ||
-            image.workflow === "upscale") ? (
-            <RecipeRow label="Strength" value={String(image.strength)} />
-          ) : null}
-          {image.upscale != null && image.workflow === "upscale" ? (
-            <RecipeRow label="Upscale" value={`${image.upscale}×`} />
-          ) : null}
-          {image.upscale_model && image.workflow === "upscale" ? (
-            <RecipeRow label="Upscaler" value={HIRES_UPSCALER_LABELS[image.upscale_model] ?? image.upscale_model.replace(/^local:/, "")} />
-          ) : null}
-          {image.hires_scale != null ? (
-            <RecipeRow label="Hires fix" value={hiresSummary(hiresFromRecipe(image))} wrap />
-          ) : null}
-          {image.reference_image_count != null &&
-          (image.workflow === "reference" || image.workflow === "edit") ? (
-            <RecipeRow label="References" value={String(image.reference_image_count)} />
-          ) : null}
-          {image.localized_edit ? (
-            <RecipeRow
-              label="Edit mode"
-              value={image.localized_edit.charAt(0).toUpperCase() + image.localized_edit.slice(1)}
-            />
-          ) : null}
-          <RecipeRow label="Size" value={`${image.width} × ${image.height}`} />
-          {image.generation_seconds != null ? (
-            <RecipeRow
-              label="Time"
-              value={recipeTimeLabel(image)}
-              wrap={!!image.warmup_render}
-              title={
-                image.warmup_render
-                  ? "First render after the model loaded: this time includes one-time warm-up (torch.compile, kernel tuning and CUDA graph capture when enabled). Later renders show the steady-state time."
-                  : "Elapsed time until images are ready to save; may include waiting and processing"
-              }
-            />
-          ) : null}
-          {!viaConnection && <RecipeRow label="Steps" value={String(image.steps)} />}
-          {!viaConnection && <RecipeRow label="Guidance" value={String(image.guidance)} />}
-          {fastCfgLabel(image.cfg_interval_end) ? (
-            <RecipeRow label="Fast CFG" value={fastCfgLabel(image.cfg_interval_end) ?? ""} />
-          ) : null}
-          {samplerRecipeLabel(image.sampler, image.schedule_type) ? (
-            <RecipeRow
-              label="Sampler"
-              value={samplerRecipeLabel(image.sampler, image.schedule_type) ?? ""}
-            />
-          ) : null}
-          {sdControlsRecipeRows(image).map(([label, value]) => (
-            <RecipeRow key={label} label={label} value={value} />
-          ))}
-          {!viaConnection && <RecipeRow label="Seed" value={String(image.seed)} mono />}
-          {detailerSummary(detailerRecordOf(image.detailer)) ? (
-            <RecipeRow label="Detailer" value={detailerSummary(detailerRecordOf(image.detailer)) ?? ""} />
-          ) : null}
+          <RecipeRows image={image} />
         </div>
         <div className="shrink-0 border-t border-border/60 px-3 py-2.5">
           <Button size="sm" className="w-full gap-1.5" onClick={() => onRestore(image)}>
@@ -1775,23 +1789,10 @@ type LoadAdvanced = Pick<
   | "allow_oversized_load"
 >;
 
-function openImageLabel(t: ReturnType<typeof useT>, prompt: string): string {
-  const text = shortPrompt(prompt);
-  return text ? t("library.viewer.openImageNamed", { prompt: text }) : t("library.viewer.openImage");
-}
-
 /** Page callbacks a tile reads at event time, so new page closures never re-render it. */
-interface StripTileActions {
+interface StripTileActions extends WallTileActions {
   tileProps: ReturnType<typeof useStripReorder>["tileProps"];
   select: (id: string) => void;
-  setMenuId: (id: string | null) => void;
-  togglePin: (id: string, pinned: boolean) => void;
-  archive: (id: string) => void;
-  remove: (id: string) => void;
-  download: (image: GalleryImage) => void;
-  addToProject: (id: string, projectId: string) => Promise<{ already: boolean }>;
-  toggleFavorite: (key: string) => void;
-  editImage: (image: GalleryImage) => void;
 }
 
 class StripTileActionsBox {
@@ -1802,15 +1803,6 @@ class StripTileActionsBox {
   get(): StripTileActions {
     return this.actions as StripTileActions;
   }
-}
-
-function EditImageMenuItem({ onClick }: { onClick: () => void }) {
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
-      Edit image
-    </DropdownMenuItem>
-  );
 }
 
 const GalleryStripTile = memo(function GalleryStripTile({
@@ -1877,7 +1869,7 @@ const GalleryStripTile = memo(function GalleryStripTile({
         )}
         {/* Selection marker on a non-focusable overlay, so the button's focus state cannot mask it. */}
         {selected && (
-          <span className="pointer-events-none absolute inset-0 rounded-lg border border-border bg-white/35 dark:border-[rgb(255_255_255_/_calc(0.25*var(--contrast-edge-gain,1)))] dark:bg-white/20" />
+          <span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-switched-on shadow-[inset_0_0_0_1.5px_var(--background)]" />
         )}
       </button>
       {image.pinned && (
@@ -2336,6 +2328,19 @@ export function ImagesPage({
     setSelectedId(id);
     setPickedDuringRun(true);
   }, []);
+  // Create only: one image is open in place of the wall. The other workflows always show their stage.
+  const [opened, setOpened] = useState(false);
+  const openImage = useCallback(
+    (id: string) => {
+      pickImage(id);
+      setOpened(true);
+    },
+    [pickImage],
+  );
+  const wallTop = useRef(0);
+  const leftImage = useRef<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = usePersistedToggle("unsloth_images_settings_open");
+  const [galleryRead, setGalleryRead] = useState(() => galleryCache.images.length > 0);
   // The base seed of this session's last run, for "Reuse last seed"; before one, the newest record's.
   const [sessionSeed, setSessionSeed] = useState<number | null>(null);
   // The strip lists active images only, so the gallery fallback also needs the archive to be empty: an
@@ -2812,8 +2817,20 @@ export function ImagesPage({
     () => images.find((i) => i.id === selectedId) ?? images[0] ?? null,
     [images, selectedId],
   );
+  const view: ImagesView = imagesView(workflow, opened, selected !== null);
+  const viewRef = useRef(view);
+  useLayoutEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  if (opened && view !== "image") setOpened(false);
+  // A run started elsewhere must not take the place of the image that is open.
+  if (view === "image" && busy === "generating" && !pickedDuringRun) setPickedDuringRun(true);
+  const settingsShown = view === "classic" || settingsOpen;
   const selectedSrc = selected ? srcById[selected.id] : undefined;
   const selectedThumb = selected ? thumbById[selected.id] : undefined;
+  // A running image keeps the shape it was started with, whatever is set for the next one.
+  const [runRatio, setRunRatio] = useState(1);
+  if (busy !== "generating" && !Object.is(runRatio, width / height)) setRunRatio(width / height);
   const livePreviewSrc =
     busy === "generating" && livePreview ? (genStep?.preview ?? undefined) : undefined;
   const stagePreviewSrc = pickedDuringRun ? undefined : livePreviewSrc;
@@ -2873,12 +2890,8 @@ export function ImagesPage({
   }, []);
 
   const ensureThumb = useCallback(async (image: GalleryImage) => {
-    if (
-      galleryCache.thumbById.has(image.id) ||
-      galleryCache.srcById.has(image.id) ||
-      galleryCache.thumbInflight.has(image.id)
-    )
-      return;
+    // Also beside a cached original: the wall never draws full-size images.
+    if (galleryCache.thumbById.has(image.id) || galleryCache.thumbInflight.has(image.id)) return;
     galleryCache.thumbInflight.add(image.id);
     try {
       const { url, bytes } = await fetchGalleryObjectUrl(galleryThumbnailUrl(image.url));
@@ -2962,9 +2975,8 @@ export function ImagesPage({
     }
   }, [ensureThumb]);
 
-  useEffect(() => {
-    const root = stripRef.current;
-    if (!root || typeof IntersectionObserver === "undefined") return;
+  const observeTiles = useCallback((root: HTMLElement) => {
+    if (typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -2981,20 +2993,34 @@ export function ImagesPage({
           if (image) void ensureThumb(image);
         }
       },
-      // rootMargin applies to the ROOT box only, so the root must be the scrolling strip.
-      { root, rootMargin: "0px 600px" },
+      // rootMargin applies to the ROOT box only, so the root must be the scrolling strip or wall.
+      { root, rootMargin: "600px" },
     );
     for (const tile of root.querySelectorAll("[data-image-id]")) io.observe(tile);
     return () => io.disconnect();
   }, [images, ensureThumb]);
+  useEffect(() => {
+    if (view !== "wall" && stripRef.current) return observeTiles(stripRef.current);
+  }, [view, observeTiles]);
 
   // The preview is what the user looks at, so the selected image is fetched whether or not its tile is on screen.
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || view === "wall") return;
     void (async () => {
       await ensureSrc(selected);
     })();
-  }, [selected, ensureSrc]);
+  }, [selected, ensureSrc, view]);
+  // The strip follows the open image, whether the wall or an arrow key led to it.
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    if (view !== "image" || !strip || !selectedId) return;
+    const tile = strip.querySelector<HTMLElement>(`[data-image-id="${CSS.escape(selectedId)}"]`);
+    if (!tile) return;
+    const [at, around] = [tile.getBoundingClientRect(), strip.getBoundingClientRect()];
+    if (at.left < around.left || at.right > around.right) {
+      strip.scrollLeft += at.left + at.width / 2 - (around.left + around.width / 2);
+    }
+  }, [view, selectedId]);
 
   const pendingGallery = useRef<ReturnType<typeof createGalleryIdleRefresh<GalleryImage>> | null>(null);
 
@@ -3654,6 +3680,13 @@ export function ImagesPage({
     const [a, b] = ASPECT_RATIOS[aspect];
     setWidth(snapDim(v / ratioHW(a, b), sizeLimits));
   };
+  const chooseRatio = (key: string, upright: boolean) => {
+    const size = sizeForRatio(ASPECT_RATIOS[key], upright, { width, height }, sizeLimits);
+    setAspect(key);
+    setPortrait(upright);
+    setWidth(size.width);
+    setHeight(size.height);
+  };
   const flipDimensions = () => {
     setWidth(height);
     setHeight(width);
@@ -3719,7 +3752,8 @@ export function ImagesPage({
             galleryCache.images.find(
               (image) => image.id === galleryCache.selectedId,
             ) ?? galleryCache.images[0];
-          if (initialSelection) await ensureSrc(initialSelection);
+          setGalleryRead(true);
+          if (initialSelection && viewRef.current !== "wall") await ensureSrc(initialSelection);
         })(),
       ]);
       if (cancelled || initialReadySent.current) return;
@@ -4477,7 +4511,12 @@ export function ImagesPage({
     setMaskResetKey((k) => k + 1);
   }, []);
   const applyEditSource = useCallback(
-    (dataUrl: string) => {
+    (dataUrl: string, wanted?: WorkflowId) => {
+      if (wanted && isWorkflowEnabled(wanted, supported)) {
+        setWorkflow(wanted);
+        handleInitChange(dataUrl);
+        return;
+      }
       // FLUX.2 klein edits through Reference; without this fallback the source lands hidden on Create.
       const target: WorkflowId | null = isWorkflowEnabled("edit", supported)
         ? "edit"
@@ -4507,7 +4546,7 @@ export function ImagesPage({
   // Only the newest click applies: the gallery fetch can outlive a second one.
   const editRequest = useRef(0);
   const editGalleryImage = useCallback(
-    async (image: GalleryImage) => {
+    async (image: GalleryImage, wanted?: WorkflowId) => {
       const claimed = ++editRequest.current;
       let dataUrl: string;
       try {
@@ -4521,10 +4560,31 @@ export function ImagesPage({
         }
         return;
       }
-      if (claimed === editRequest.current) applyEditSource(dataUrl);
+      if (claimed === editRequest.current) applyEditSource(dataUrl, wanted);
     },
     [applyEditSource],
   );
+  const sourceFileRef = useRef<HTMLInputElement>(null);
+  const promptBoxRef = useRef<HTMLTextAreaElement>(null);
+  // Set by the user's own send, so the wall goes to the new tile then and never on its own.
+  const showRun = useRef(false);
+  const [improveOpen, setImproveOpen] = useState(false);
+  const improveShown = improveOpen || enhanceOn;
+  const addSourceFile = async (file: File) => {
+    const claimed = ++editRequest.current;
+    try {
+      const dataUrl = await fitImageDataUrl(await blobToDataUrl(file), MAX_UPLOAD_IMAGE_SIDE);
+      if (claimed !== editRequest.current) return;
+      // Every workflow keeps its own prompt: what was just written goes along with the image.
+      if (prompts.create.trim()) setPromptFor("transform", prompts.create);
+      applyEditSource(dataUrl, "transform");
+    } catch (error) {
+      if (claimed !== editRequest.current) return;
+      toast.error("Could not read the image", {
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
   const pendingLibraryEdit = useImageEditHandoffStore((s) => s.pending);
   // Held until the loaded model's workflows are known, or a later snap to Create drops the source.
   const capabilitiesKnown = external
@@ -4546,6 +4606,7 @@ export function ImagesPage({
     stripTileActions.set({
       tileProps: stripReorder.tileProps,
       select: pickImage,
+      open: openImage,
       setMenuId: setTileMenuId,
       togglePin: (id, pinned) => void handleTogglePin(id, pinned),
       archive: (id) => void handleArchive(id),
@@ -5224,6 +5285,7 @@ export function ImagesPage({
       if (lookup !== routedLookup.current) return;
       if (found) {
         pickImage(routedItem);
+        setOpened(true);
       } else {
         toast(translate("library.toast.imageNotFound"), {
           description: translate("library.toast.notFoundDescription"),
@@ -6308,7 +6370,7 @@ export function ImagesPage({
           const notice = enhancementNotice(res.images[0]?.prompt_enhancement);
           if (notice) toast.info(notice.title, { id: "prompt-enhancement-notice", description: notice.description });
         }
-        visibleImages.forEach((image) => void ensureSrc(image));
+        if (viewRef.current !== "wall") visibleImages.forEach((image) => void ensureSrc(image));
         const detailFailed = detailerErrors(res.images);
         if (detailFailed.length > 0) {
           toast.warning("The Detailer did not run on this image", {
@@ -6977,19 +7039,159 @@ export function ImagesPage({
     </>
   );
 
+  const onPromptPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    // A whole AUTOMATIC1111 / Forge / Civitai block fills the form instead of the prompt.
+    const text = e.clipboardData.getData("text/plain");
+    if (isGenerationParametersPaste(text)) {
+      e.preventDefault();
+      void importSettingsFromText(text);
+    }
+  };
+  const jsonNoteBox = jsonNote && (
+    <div
+      data-testid="json-caption-note"
+      className="space-y-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground"
+    >
+      <p>
+        {jsonNote === "invalid"
+          ? JSON_CAPTION_INVALID_HINT
+          : jsonNote === "unfilled"
+            ? JSON_CAPTION_UNFILLED_HINT
+            : JSON_CAPTION_HINT}{" "}
+        <a
+          href={JSON_CAPTION_GUIDE_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Prompting guide
+        </a>
+      </p>
+      {jsonNote === "plain" && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="text-xs"
+          onClick={() => setPrompt((p) => jsonCaptionTemplate(p))}
+        >
+          Use JSON template
+        </Button>
+      )}
+    </div>
+  );
+  const enhanceControls = upsamplerCapability.supported && (
+    <EnhancePromptControls
+      enabled={enhanceOn}
+      onEnabledChange={changeEnhancePrompt}
+      modelKey={`${status?.repo_id ?? ""}|${status?.gguf_filename ?? ""}|${loadEpoch}`}
+      family={status?.family ?? null}
+      prompt={prompt}
+      previewRequest={() => {
+        // Edit and Reference condition on their images, so the caption describes them too.
+        const conditioned = workflow === "edit" || workflow === "reference";
+        const images = conditioned
+          ? [initImage, ...referenceImages].filter((src): src is string => Boolean(src))
+          : [];
+        return {
+          prompt: prompt.trim(),
+          variant: upsamplerVariantFor(status?.family),
+          ...(status?.family ? { family: status.family } : {}),
+          ...(images.length ? { reference_images: images } : {}),
+        };
+      }}
+      onUseCaption={(caption) => {
+        setPrompt(caption);
+        setEnhanceOverride(false);
+      }}
+    />
+  );
+  const presetControl = (quiet: boolean) => (
+    <MediaGenerationPresetControl
+      kind="image"
+      presets={imagePresets.presets}
+      activePreset={imagePresets.activePreset}
+      ready={imagePresets.presetsReady}
+      hasUnsavedChanges={imagePresets.hasUnsavedChanges}
+      onSelect={imagePresets.selectPreset}
+      onSave={imagePresets.savePreset}
+      onDelete={imagePresets.deletePreset}
+      onImportFromImage={() => importFileRef.current?.click()}
+      onPasteParameters={() => setPasteOpen(true)}
+      triggerClassName={quiet ? FOOT_BUTTON : undefined}
+    />
+  );
+  const queuePanel = (
+    <GenerationQueuePanel
+      jobs={imageQueue.jobs}
+      onCancel={handleCancelQueued}
+      onMove={handleMoveQueued}
+      onClear={handleClearQueue}
+    />
+  );
+  const notices = (
+    <>
+      {!external && busy === null && heldByOtherAccount(status) && (
+        <p role="status" className="w-full text-center text-ui-11 leading-snug text-muted-foreground">
+          {HELD_BY_OTHER_ACCOUNT_NOTICE}
+        </p>
+      )}
+      {generateButton.notice && (
+        <p role="status" data-testid="images-generate-notice" className="w-full text-center text-ui-11 leading-snug text-muted-foreground">
+          {generateButton.notice}
+        </p>
+      )}
+    </>
+  );
+
+  // Create's own page: the box over the wall, and the image opened from it.
+  const closeImage = () => {
+    leftImage.current = selected?.id ?? null;
+    setOpened(false);
+  };
+  useImageKeys({
+    on: active && pageMode !== "train" && view === "image" && viewerId === null,
+    images,
+    id: selected?.id ?? null,
+    onShow: openImage,
+    onClose: closeImage,
+  });
+  const writePrompt = () => window.requestAnimationFrame(() => promptBoxRef.current?.focus());
+  const runTitle =
+    genDone == null ? null : compareRun ? compareRun.title(genDone) : count > 1 ? `Run ${genDone + 1}/${count}` : null;
+  const wallRun: WallRun | null =
+    busy === "generating"
+      ? {
+          title: runTitle,
+          step: runStepLabel(genStep, t),
+          percent: genStep ? genStep.fraction * 100 : null,
+          preview: livePreviewSrc,
+          ratio: runRatio,
+        }
+      : null;
+  const galleryEmpty = galleryRead && images.length === 0 && wallRun === null;
+  const noModel = status !== null && !status.loaded && !external && !rememberedModel && busy === null && !pickInFlight;
+  const canSend =
+    prompt.trim() !== "" &&
+    (busy === "generating"
+      ? canQueue && compareRun === null && imagePresets.hydrated
+      : !generateButton.disabled);
+
   return (
     <div
       {...{ [MEDIA_RAIL_ROOT_ATTR]: "" }}
       style={railRootStyle}
       className="diffusion-surface media-header-layout @container relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-[var(--studio-content-top-inset,0px)]"
     >
-      <MediaRailResizeHandle kind="images" placement="page" className="hidden @[50rem]:block" />
+      {(settingsShown || pageMode === "train") && (
+        <MediaRailResizeHandle kind="images" placement="page" className="hidden @[50rem]:block" />
+      )}
       {/* Portals to body, and this page stays mounted off-route, so gate it like the composer. */}
       {active && <GuidedTour {...tour.tourProps} />}
       <div className="pointer-events-none relative z-40 grid h-[var(--studio-chat-header-height,48px)] shrink-0 grid-cols-[minmax(0,var(--media-rail-width,calc(408px*var(--ui-space-scale,1))))_minmax(var(--media-header-min-width),1fr)] @max-[30rem]:grid-cols-[minmax(0,1fr)_auto] @max-[30rem]:pr-3">
         <div
           className={cn(
-            "pointer-events-none flex h-full min-w-0 items-start overflow-hidden pr-3 @[50rem]:border-r @[50rem]:border-border/60",
+            "pointer-events-none flex h-full min-w-0 items-start overflow-hidden pr-3",
+            (settingsShown || pageMode === "train") && "@[50rem]:border-r @[50rem]:border-border/60",
             isMobile
               ? "pl-12"
               : !pinned && isTauri
@@ -7075,6 +7277,25 @@ export function ImagesPage({
           </div>
           {/* The chat header's right inset. */}
           <MediaHeaderActions className="pr-[calc(var(--thread-scrollbar-gutter,10px)+0.5rem*var(--ui-space-scale,1)+var(--studio-chat-header-right-inset,var(--studio-window-control-inset,0px)))]">
+            {pageMode !== "train" && workflow === "create" && (
+              <Tooltip>
+                <TooltipTrigger asChild={true}>
+                  <button
+                    type="button"
+                    aria-label={t("library.imagePage.settings")}
+                    aria-pressed={settingsOpen}
+                    data-testid="images-settings-toggle"
+                    onClick={() => setSettingsOpen(!settingsOpen)}
+                    className={cn(HEADER_ICON_BUTTON, "aria-pressed:bg-nav-surface-hover aria-pressed:text-foreground")}
+                  >
+                    <HugeiconsIcon icon={FilterHorizontalCircleIcon} strokeWidth={1.75} className="size-icon" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6} className="tooltip-compact">
+                  {t("library.imagePage.settings")}
+                </TooltipContent>
+              </Tooltip>
+            )}
             <MediaApiButton
               kind="images"
               model={status?.loaded ? (status.repo_id ?? null) : null}
@@ -7112,10 +7333,22 @@ export function ImagesPage({
       {pageMode !== "train" && (
       /* Settings column + preview canvas. Structural borders stay edge-to-edge; spacing belongs inside each pane.
          The same 50rem page-container breakpoint drives this body and the header above. */
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden @[50rem]:flex-row @[50rem]:overflow-hidden">
+      <div
+        className={cn(
+          "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden @[50rem]:flex-row @[50rem]:overflow-hidden",
+          // The wall and an open image scroll inside themselves.
+          view !== "classic" && "relative overflow-y-hidden",
+        )}
+      >
+        {settingsShown && (
         <div
           data-tour="images-settings"
-          className="flex w-full shrink-0 flex-col border-b border-border/60 @[50rem]:w-[min(var(--media-rail-width,calc(408px*var(--ui-space-scale,1))),calc(100%-var(--media-header-min-width)))] @[50rem]:overflow-hidden @[50rem]:border-r @[50rem]:border-b-0"
+          className={cn(
+            "flex w-full shrink-0 flex-col border-b border-border/60 @[50rem]:w-[min(var(--media-rail-width,calc(408px*var(--ui-space-scale,1))),calc(100%-var(--media-header-min-width)))] @[50rem]:overflow-hidden @[50rem]:border-r @[50rem]:border-b-0",
+            // Too narrow for both: over the page, so the wall behind it keeps its place.
+            view !== "classic" &&
+              "absolute inset-0 z-30 overflow-y-auto border-b-0 bg-background @[50rem]:static @[50rem]:z-auto",
+          )}
         >
           <div
             ref={attachSettingsScroll}
@@ -7142,27 +7375,9 @@ export function ImagesPage({
               {workflow === "create" && (
                 // Top edge on the icon's drawn top (its stroke starts 1.25/24 into the glyph).
                 <div className="mt-[calc((var(--text-xl)-18px*var(--ui-space-scale,1))/2+18px*var(--ui-space-scale,1)*0.052)]">
-                  <MediaGenerationPresetControl
-                    kind="image"
-                    presets={imagePresets.presets}
-                    activePreset={imagePresets.activePreset}
-                    ready={imagePresets.presetsReady}
-                    hasUnsavedChanges={imagePresets.hasUnsavedChanges}
-                    onSelect={imagePresets.selectPreset}
-                    onSave={imagePresets.savePreset}
-                    onDelete={imagePresets.deletePreset}
-                    onImportFromImage={() => importFileRef.current?.click()}
-                    onPasteParameters={() => setPasteOpen(true)}
-                  />
+                  {presetControl(false)}
                 </div>
               )}
-              <PasteParametersDialog
-                open={pasteOpen}
-                onOpenChange={setPasteOpen}
-                text={pasteText}
-                onTextChange={setPasteText}
-                onApply={importSettingsFromText}
-              />
             </div>
 
             {workflow === "transform" && (
@@ -7626,92 +7841,31 @@ export function ImagesPage({
               </>
             )}
 
-            <Field
-              label={workflow === "edit" ? "Instruction" : "Prompt"}
-              hint={external ? undefined : status?.prompt_hint || undefined}
-            >
-              <DeferredTextarea
-                data-type-to-activate="prompt"
-                rows={4}
-                className={cn(PROMPT_BOX_CLASS, "min-h-32")}
-                placeholder={
-                  examplesDismissed[workflow] ? undefined : WORKFLOW_EXAMPLE_PROMPTS[workflow]
-                }
-                value={prompt}
-                onFocus={() => {
-                  if (examplesDismissed[workflow]) return;
-                  dismissExample(`images:${workflow}`);
-                  setExamplesDismissed((prev) => ({ ...prev, [workflow]: true }));
-                }}
-                onValueChange={setPrompt}
-                onPaste={(e) => {
-                  // A whole AUTOMATIC1111 / Forge / Civitai block fills the form instead of the prompt.
-                  const text = e.clipboardData.getData("text/plain");
-                  if (isGenerationParametersPaste(text)) {
-                    e.preventDefault();
-                    void importSettingsFromText(text);
-                  }
-                }}
-              />
-            </Field>
-            {jsonNote && (
-              <div
-                data-testid="json-caption-note"
-                className="space-y-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground"
+            {view === "classic" && (
+              <Field
+                label={workflow === "edit" ? "Instruction" : "Prompt"}
+                hint={external ? undefined : status?.prompt_hint || undefined}
               >
-                <p>
-                  {jsonNote === "invalid"
-                    ? JSON_CAPTION_INVALID_HINT
-                    : jsonNote === "unfilled"
-                      ? JSON_CAPTION_UNFILLED_HINT
-                      : JSON_CAPTION_HINT}{" "}
-                  <a
-                    href={JSON_CAPTION_GUIDE_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  >
-                    Prompting guide
-                  </a>
-                </p>
-                {jsonNote === "plain" && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="text-xs"
-                    onClick={() => setPrompt((p) => jsonCaptionTemplate(p))}
-                  >
-                    Use JSON template
-                  </Button>
-                )}
-              </div>
+                <DeferredTextarea
+                  data-type-to-activate="prompt"
+                  rows={4}
+                  className={cn(PROMPT_BOX_CLASS, "min-h-32")}
+                  placeholder={
+                    examplesDismissed[workflow] ? undefined : WORKFLOW_EXAMPLE_PROMPTS[workflow]
+                  }
+                  value={prompt}
+                  onFocus={() => {
+                    if (examplesDismissed[workflow]) return;
+                    dismissExample(`images:${workflow}`);
+                    setExamplesDismissed((prev) => ({ ...prev, [workflow]: true }));
+                  }}
+                  onValueChange={setPrompt}
+                  onPaste={onPromptPaste}
+                />
+              </Field>
             )}
-            {upsamplerCapability.supported && (
-              <EnhancePromptControls
-                enabled={enhanceOn}
-                onEnabledChange={changeEnhancePrompt}
-                modelKey={`${status?.repo_id ?? ""}|${status?.gguf_filename ?? ""}|${loadEpoch}`}
-                family={status?.family ?? null}
-                prompt={prompt}
-                previewRequest={() => {
-                  // Edit and Reference condition on their images, so the caption describes them too.
-                  const conditioned = workflow === "edit" || workflow === "reference";
-                  const images = conditioned
-                    ? [initImage, ...referenceImages].filter((src): src is string => Boolean(src))
-                    : [];
-                  return {
-                    prompt: prompt.trim(),
-                    variant: upsamplerVariantFor(status?.family),
-                    ...(status?.family ? { family: status.family } : {}),
-                    ...(images.length ? { reference_images: images } : {}),
-                  };
-                }}
-                onUseCaption={(caption) => {
-                  setPrompt(caption);
-                  setEnhanceOverride(false);
-                }}
-              />
-            )}
+            {view === "classic" && jsonNoteBox}
+            {view === "classic" && enhanceControls}
             {negativeCapable && (
               <NegativePromptField
                 value={negativePrompt}
@@ -8090,25 +8244,11 @@ export function ImagesPage({
             )}
 
           </div>
-          <GenerationQueuePanel
-            jobs={imageQueue.jobs}
-            onCancel={handleCancelQueued}
-            onMove={handleMoveQueued}
-            onClear={handleClearQueue}
-          />
+          {view === "classic" && <div className="mx-4 mb-2 empty:hidden">{queuePanel}</div>}
           {/* The scroll mask provides the fade; leave the footer unpainted to avoid dark-mode banding. */}
           <div className="relative z-10 flex shrink-0 flex-wrap justify-center gap-2 px-4 pt-0.5 pb-3">
-            {!external && busy === null && heldByOtherAccount(status) && (
-              <p role="status" className="w-full text-center text-ui-11 leading-snug text-muted-foreground">
-                {HELD_BY_OTHER_ACCOUNT_NOTICE}
-              </p>
-            )}
-            {generateButton.notice && (
-              <p role="status" data-testid="images-generate-notice" className="w-full text-center text-ui-11 leading-snug text-muted-foreground">
-                {generateButton.notice}
-              </p>
-            )}
-            {busy === "generating" ? (
+            {view === "classic" && notices}
+            {view === "classic" && busy === "generating" ? (
               /* Replaces Generate while a run is in flight. Every workflow funnels through the same
                  handler, so one control stops all of them. */
               <>
@@ -8128,38 +8268,15 @@ export function ImagesPage({
               </>
             ) : (
               <>
-                <Button variant="primary"
-                  className="relative z-10 h-11 px-8 text-ui-14 bg-control-accent text-control-accent-foreground hover:bg-control-accent/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-                  // Jobs still waiting: a new one lines up behind them instead of jumping the queue.
-                  onClick={generateButton.action === "queue" ? handleQueue : handleGenerateWithRecall}
-                  disabled={generateButton.disabled}
-                >
-                  {generateButton.label}
-                </Button>
-                {canVary && (
-                  <Tooltip>
-                    <TooltipTrigger asChild={true}>
-                      {/* A disabled button gets no pointer events; the span keeps the reason reachable. */}
-                      <span className="relative z-10 inline-flex">
-                        <Button
-                          className="text-ui-13"
-                          variant="secondary"
-                          disabled={busy !== null || varyBlocked !== null}
-                          onClick={handleVary}
-                        >
-                          Vary
-                        </Button>
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {varyBlocked ?? (
-                        <>
-                          Restore the selected image&apos;s settings and re-run its seed with a new variation seed at
-                          strength {sdCaps?.vary_strength ?? FALLBACK_VARY_STRENGTH}: same composition, small changes
-                        </>
-                      )}
-                    </TooltipContent>
-                  </Tooltip>
+                {view === "classic" && (
+                  <Button variant="primary"
+                    className="relative z-10 h-11 px-8 text-ui-14 bg-control-accent text-control-accent-foreground hover:bg-control-accent/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+                    // Jobs still waiting: a new one lines up behind them instead of jumping the queue.
+                    onClick={generateButton.action === "queue" ? handleQueue : handleGenerateWithRecall}
+                    disabled={generateButton.disabled}
+                  >
+                    {generateButton.label}
+                  </Button>
                 )}
                 {!external && status?.loaded && (canReapply || residentReloadTarget(status) !== null) && (
                   <Tooltip>
@@ -8181,11 +8298,15 @@ export function ImagesPage({
             )}
           </div>
         </div>
+        )}
 
         <div
           ref={previewDropRef}
           data-tour="images-preview"
-          className="relative flex min-h-[60dvh] min-w-0 flex-1 flex-col overflow-hidden @[50rem]:min-h-0"
+          className={cn(
+            "relative flex min-w-0 flex-1 flex-col overflow-hidden @[50rem]:min-h-0",
+            view === "classic" ? "min-h-[60dvh]" : "@container/pane min-h-0",
+          )}
           onDragOver={onImportDragOver}
           onDrop={onImportDrop}
         >
@@ -8200,6 +8321,25 @@ export function ImagesPage({
               event.target.value = "";
               if (file) void importSettingsFromFile(file);
             }}
+          />
+          <input
+            ref={sourceFileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            data-testid="images-source-input"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void addSourceFile(file);
+            }}
+          />
+          <PasteParametersDialog
+            open={pasteOpen}
+            onOpenChange={setPasteOpen}
+            text={pasteText}
+            onTextChange={setPasteText}
+            onApply={importSettingsFromText}
           />
           {viewerImage && viewerSrc && (
             <MediaViewer
@@ -8238,225 +8378,409 @@ export function ImagesPage({
               <img src={viewerSrc} alt={viewerImage.prompt} className="size-full object-contain" />
             </MediaViewer>
           )}
-          <div className="hover-scrollbar relative flex flex-1 items-center justify-center overflow-auto p-6 px-10 @[50rem]:pt-[calc(60px*var(--ui-space-scale,1))]">
-            {stagePreviewSrc ? (
-              <img
-                src={stagePreviewSrc}
-                alt="Live preview of the image being generated"
-                data-testid="images-live-preview"
-                style={{ maxWidth: width, maxHeight: height }}
-                className="media-stage-shadow size-full object-contain shadow-sm"
-              />
-            ) : selected && selectedSrc ? (
-              <>
-                <img
-                  src={selectedSrc}
-                  alt={selected.prompt}
-                  style={TRANSPARENCY_CHECKER}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={openImageLabel(t, selected.prompt)}
-                  onClick={openViewer}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      openViewer();
-                    }
-                  }}
-                  className="media-stage-shadow max-h-full max-w-full cursor-zoom-in object-contain shadow-sm"
-                />
-                {/* Actions grouped in one glass toolbar so they stay legible over any image. Size and seed
-                    live in the Recipe popover. */}
-                {/* No button borders: focus returning from a menu would draw one. Keyboard focus tints instead. */}
-                <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-md bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={t("library.viewer.openImage")}
-                    title={t("library.viewer.openImage")}
-                    onClick={(event) => {
-                      // Safari does not focus a clicked button, and the viewer returns focus to what had it.
-                      event.currentTarget.focus();
-                      openViewer();
-                    }}
-                  >
-                    <HugeiconsIcon icon={ExpandArrowsIcon} strokeWidth={1.5} className="size-4" />
-                  </Button>
-                  <RecipePopover image={selected} onRestore={restoreSettings} active={active} />
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild={true}>
-                      <Button size="sm" variant="ghost" className="gap-1.5">
-                        <HugeiconsIcon icon={Download01Icon} className="size-4" />
-                        Download
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => void downloadImage(selected, "png", selectedSrc)}
-                      >
-                        PNG (lossless)
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => void downloadImage(selected, "jpeg", selectedSrc)}
-                      >
-                        JPEG (smaller)
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => void downloadImage(selected, "webp", selectedSrc)}
-                      >
-                        WebP
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => useSettingsDialogStore.getState().openDialog("library")}
-                        className="justify-between gap-4 text-muted-foreground"
-                      >
-                        Info stamp
-                        <span className="text-xs">{imageInfoStamp ? "On" : "Off"}</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <GalleryItemMenu
-                    noun="image"
-                    active={active}
-                    pinned={Boolean(selected.pinned)}
-                    archived={Boolean(selected.archived)}
-                    favorite={isFavorite(`image:${selected.id}`)}
-                    onToggleFavorite={() => toggleFavorite(`image:${selected.id}`)}
-                    onTogglePin={() =>
-                      void handleTogglePin(selected.id, !selected.pinned)
-                    }
-                    onToggleArchive={() => void handleArchive(selected.id)}
-                    onDelete={() => void handleDelete(selected.id)}
-                    onDownload={() => void handleQuickDownload(selected)}
-                    onAddToProject={(projectId) => addGalleryImageToProject(selected.id, projectId)}
-                    leadingItems={editImageItem(selected)}
-                  />
-                </div>
-              </>
-            ) : selected ? (
-              <>
-                {selectedThumb && (
-                  <img
-                    src={selectedThumb}
-                    alt={selected.prompt}
-                    style={{ maxWidth: selected.width, maxHeight: selected.height }}
-                    className="size-full object-contain"
-                  />
-                )}
-                <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-md bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
-                  {srcErrors[selected.id] ? (
-                    <>
-                      <span role="alert" className="sr-only">Full-resolution download failed.</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="gap-1.5"
-                        title="Full-resolution download failed. Retry downloading."
-                        onClick={() => void ensureSrc(selected)}
-                      >
-                        <HugeiconsIcon icon={ReloadIcon} className="size-4" />
-                        Retry download
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="gap-1.5"
-                      disabled
-                      title="Loading full-resolution image…"
-                    >
-                      <Spinner className="size-4" label="Loading full-resolution image" />
-                      Loading image…
-                    </Button>
-                  )}
-                </div>
-              </>
-            ) : busy === "generating" ? null : (
-              <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                <HugeiconsIcon icon={ImageIcon} className="size-12" strokeWidth={1.5} />
-                <p className="text-sm">
-                  {status?.loaded || external
-                    ? "Enter a prompt and hit Generate."
-                    : "Select image model to create an image"}
-                </p>
-              </div>
-            )}
-
-            {busy === "generating" && (
+          {view === "wall" ? (
+            <>
               <div
+                data-tour={settingsShown ? undefined : "images-settings"}
                 className={cn(
-                  "pointer-events-none absolute flex justify-center px-4",
-                  selectedSrc || livePreviewSrc ? "inset-x-0 bottom-4" : "inset-0 items-center",
+                  "shrink-0 px-[calc(20px*var(--ui-space-scale,1))] pt-[calc(20px*var(--ui-space-scale,1))] pb-[calc(6px*var(--ui-space-scale,1))]",
+                  galleryEmpty && "min-h-0 flex-1 overflow-y-auto pt-[12dvh]",
                 )}
               >
-                <div className="w-72 max-w-full rounded-xl bg-background/85 p-3 shadow-lg ring-1 ring-border backdrop-blur">
-                  <ModelLoadDescription
-                    className="min-h-0"
-                    title={
-                      compareRun && genDone != null
-                        ? compareRun.title(genDone)
-                        : genDone != null && count > 1
-                          ? `Run ${genDone + 1}/${count}`
-                          : null
-                    }
-                    message="Starting…"
-                    progressPercent={genStep ? genStep.fraction * 100 : null}
-                    progressLabel={genStep ? genStepLabel(genStep) : null}
+                <div className="mx-auto w-full max-w-[calc(720px*var(--ui-space-scale,1))]">
+                  <ImagePromptBox
+                    prompt={prompt}
+                    onPrompt={setPrompt}
+                    onPaste={onPromptPaste}
+                    inputRef={promptBoxRef}
+                    active={active}
+                    canSend={canSend}
+                    onSend={() => {
+                      showRun.current = true;
+                      void (busy === "generating" || generateButton.action === "queue"
+                        ? handleQueue()
+                        : handleGenerateWithRecall());
+                    }}
+                    running={busy === "generating" ? { stopping } : null}
+                    onStop={() => void handleCancelGenerate()}
+                    onSource={() => sourceFileRef.current?.click()}
+                    onImport={() => importFileRef.current?.click()}
+                    onPasteParameters={() => setPasteOpen(true)}
+                    onImprove={upsamplerCapability.supported ? () => setImproveOpen(!improveShown) : undefined}
                   />
+                  <ImagePromptFooter
+                    width={width}
+                    height={height}
+                    limits={sizeLimits}
+                    onRatio={chooseRatio}
+                    onCustomSize={() => setSettingsOpen(true)}
+                    count={batchSize * count}
+                    onCount={(next) => {
+                      setBatchSize(next);
+                      setCount(1);
+                    }}
+                    preset={presetControl(true)}
+                    hint={!external && status?.prompt_hint ? <InfoHint>{status.prompt_hint}</InfoHint> : undefined}
+                  />
+                  <div className="hover-scrollbar mt-[calc(8px*var(--ui-space-scale,1))] flex max-h-[40dvh] flex-col gap-2 overflow-y-auto empty:hidden">
+                    {notices}
+                    {jsonNoteBox}
+                    {improveShown && enhanceControls && (
+                      <div className="px-[calc(14px*var(--ui-space-scale,1))]">{enhanceControls}</div>
+                    )}
+                    {queuePanel}
+                    {noModel && (
+                      <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-1 text-ui-13 text-muted-foreground">
+                        {t("library.imagePage.noModel")}
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setSelectorOpen(true)}>
+                          {t("library.imagePage.chooseModel")}
+                        </Button>
+                      </p>
+                    )}
+                  </div>
+                  {galleryEmpty && (
+                    <PromptIdeas
+                      onPick={(idea) => {
+                        setPrompt(idea);
+                        writePrompt();
+                      }}
+                    />
+                  )}
                 </div>
               </div>
-            )}
-          </div>
-
-          {(images.length > 0 || busy === "generating") && (
-            <div
-              ref={stripRef}
-              {...stripReorder.stripProps}
-              className="hover-scrollbar flex shrink-0 gap-2 overflow-x-auto border-t border-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-edge-gain,1)),transparent)] px-10 max-sm:px-5 py-3"
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                if (el.scrollWidth - el.scrollLeft - el.clientWidth < 400) void loadMore();
-              }}
-            >
-              {busy === "generating" && (
-                <button
-                  type="button"
-                  data-testid="images-live-tile"
-                  aria-label="Follow the running generation"
-                  title="Follow the running generation"
-                  onClick={() => setPickedDuringRun(false)}
-                  className="flex size-16 shrink-0 animate-pulse items-center justify-center overflow-hidden rounded-lg bg-muted/50 outline-none ring-2 ring-wash-30 focus-visible:ring-ring"
-                >
-                  {livePreviewSrc ? (
-                    <img src={livePreviewSrc} alt="" className="size-full object-cover" />
-                  ) : (
-                    <Spinner className="size-5 text-muted-foreground" />
-                  )}
-                </button>
-              )}
-              {images.map((image) => (
-                <GalleryStripTile
-                  key={image.id}
-                  image={image}
-                  src={thumbById[image.id] ?? srcById[image.id]}
-                  selected={!stagePreviewSrc && image.id === selected?.id}
-                  menuOpen={tileMenuId === image.id}
-                  active={active}
-                  favorite={isFavorite(`image:${image.id}`)}
-                  dragging={stripReorder.draggingId === image.id}
-                  cueEdge={stripReorder.cue?.id === image.id ? stripReorder.cue.edge : null}
-                  promptBoundary={promptBoundaries.has(image.id)}
+              {(images.length > 0 || wallRun !== null) && (
+                <ImageWall
+                  images={images}
+                  run={wallRun}
+                  thumbs={thumbById}
+                  observe={observeTiles}
                   actions={stripTileActions}
+                  isFavorite={isFavorite}
+                  menuId={tileMenuId}
+                  draggingId={stripReorder.draggingId}
+                  active={active}
+                  hasMore={hasMore}
+                  onMore={() => void loadMore()}
+                  onRunShown={(tile) => {
+                    if (showRun.current) tile.scrollIntoView({ block: "nearest" });
+                    showRun.current = false;
+                  }}
+                  startAt={() => wallTop.current}
+                  onScrollTo={(top) => {
+                    wallTop.current = top;
+                  }}
+                  focusOn={() => {
+                    const id = leftImage.current;
+                    leftImage.current = null;
+                    return id;
+                  }}
                 />
-              ))}
-              {hasMore && (
-                <div className="flex size-16 shrink-0 items-center justify-center">
-                  <Spinner className="size-4 text-muted-foreground" />
+              )}
+            </>
+          ) : (
+            <>
+              <div
+                className={
+                  view === "image"
+                    ? "flex min-h-0 flex-1 flex-col overflow-y-auto @[46rem]/pane:flex-row @[46rem]/pane:overflow-hidden"
+                    : "contents"
+                }
+              >
+                <div
+                  className={
+                    view === "image"
+                      ? "flex h-[62dvh] min-w-0 shrink-0 flex-col @[46rem]/pane:h-auto @[46rem]/pane:flex-1"
+                      : "contents"
+                  }
+                >
+                  {view === "image" && <ImageTopBar onBack={closeImage} />}
+                  <div
+                    className={cn(
+                      "hover-scrollbar relative flex flex-1 items-center justify-center overflow-auto p-6 px-10",
+                      view === "image"
+                        ? "min-h-0 px-5 pt-2 pb-5"
+                        : "@[50rem]:pt-[calc(60px*var(--ui-space-scale,1))]",
+                    )}
+                  >
+                    {stagePreviewSrc ? (
+                      <img
+                        src={stagePreviewSrc}
+                        alt="Live preview of the image being generated"
+                        data-testid="images-live-preview"
+                        style={{ maxWidth: width, maxHeight: height }}
+                        className="media-stage-shadow size-full object-contain shadow-sm"
+                      />
+                    ) : selected && selectedSrc ? (
+                      <>
+                        <img
+                          src={selectedSrc}
+                          alt={selected.prompt}
+                          style={TRANSPARENCY_CHECKER}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={openImageLabel(t, selected.prompt)}
+                          onClick={openViewer}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              openViewer();
+                            }
+                          }}
+                          className="media-stage-shadow max-h-full max-w-full cursor-zoom-in object-contain shadow-sm"
+                        />
+                        {/* Actions grouped in one glass toolbar so they stay legible over any image. Size and seed
+                            live in the Recipe popover. */}
+                        {/* No button borders: focus returning from a menu would draw one. Keyboard focus tints instead. */}
+                        {view === "classic" && (
+                          <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-md bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label={t("library.viewer.openImage")}
+                              title={t("library.viewer.openImage")}
+                              onClick={(event) => {
+                                // Safari does not focus a clicked button, and the viewer returns focus to what had it.
+                                event.currentTarget.focus();
+                                openViewer();
+                              }}
+                            >
+                              <HugeiconsIcon icon={ExpandArrowsIcon} strokeWidth={1.5} className="size-4" />
+                            </Button>
+                            <RecipePopover image={selected} onRestore={restoreSettings} active={active} />
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild={true}>
+                                <Button size="sm" variant="ghost" className="gap-1.5">
+                                  <HugeiconsIcon icon={Download01Icon} className="size-4" />
+                                  Download
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => void downloadImage(selected, "png", selectedSrc)}
+                                >
+                                  PNG (lossless)
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => void downloadImage(selected, "jpeg", selectedSrc)}
+                                >
+                                  JPEG (smaller)
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => void downloadImage(selected, "webp", selectedSrc)}
+                                >
+                                  WebP
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => useSettingsDialogStore.getState().openDialog("library")}
+                                  className="justify-between gap-4 text-muted-foreground"
+                                >
+                                  Info stamp
+                                  <span className="text-xs">{imageInfoStamp ? "On" : "Off"}</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                            <GalleryItemMenu
+                              noun="image"
+                              active={active}
+                              pinned={Boolean(selected.pinned)}
+                              archived={Boolean(selected.archived)}
+                              favorite={isFavorite(`image:${selected.id}`)}
+                              onToggleFavorite={() => toggleFavorite(`image:${selected.id}`)}
+                              onTogglePin={() =>
+                                void handleTogglePin(selected.id, !selected.pinned)
+                              }
+                              onToggleArchive={() => void handleArchive(selected.id)}
+                              onDelete={() => void handleDelete(selected.id)}
+                              onDownload={() => void handleQuickDownload(selected)}
+                              onAddToProject={(projectId) => addGalleryImageToProject(selected.id, projectId)}
+                              leadingItems={editImageItem(selected)}
+                            />
+                          </div>
+                        )}
+                      </>
+                    ) : selected ? (
+                      <>
+                        {selectedThumb && (
+                          <img
+                            src={selectedThumb}
+                            alt={selected.prompt}
+                            style={{ maxWidth: selected.width, maxHeight: selected.height }}
+                            className="size-full object-contain"
+                          />
+                        )}
+                        <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-md bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
+                          {srcErrors[selected.id] ? (
+                            <>
+                              <span role="alert" className="sr-only">Full-resolution download failed.</span>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="gap-1.5"
+                                title="Full-resolution download failed. Retry downloading."
+                                onClick={() => void ensureSrc(selected)}
+                              >
+                                <HugeiconsIcon icon={ReloadIcon} className="size-4" />
+                                Retry download
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1.5"
+                              disabled
+                              title="Loading full-resolution image…"
+                            >
+                              <Spinner className="size-4" label="Loading full-resolution image" />
+                              Loading image…
+                            </Button>
+                          )}
+                        </div>
+                      </>
+                    ) : busy === "generating" ? null : (
+                      <div className="flex flex-col items-center gap-3 text-muted-foreground">
+                        <HugeiconsIcon icon={ImageIcon} className="size-12" strokeWidth={1.5} />
+                        <p className="text-sm">
+                          {status?.loaded || external
+                            ? "Enter a prompt and hit Generate."
+                            : "Select image model to create an image"}
+                        </p>
+                      </div>
+                    )}
+
+                    {busy === "generating" && view === "classic" && (
+                      <div
+                        className={cn(
+                          "pointer-events-none absolute flex justify-center px-4",
+                          selectedSrc || livePreviewSrc ? "inset-x-0 bottom-4" : "inset-0 items-center",
+                        )}
+                      >
+                        <div className="w-72 max-w-full rounded-xl bg-background/85 p-3 shadow-lg ring-1 ring-border backdrop-blur">
+                          <ModelLoadDescription
+                            className="min-h-0"
+                            title={runTitle}
+                            message="Starting…"
+                            progressPercent={genStep ? genStep.fraction * 100 : null}
+                            progressLabel={genStep ? genStepLabel(genStep) : null}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {view === "image" && selected && (
+                  <ImageDetails
+                    image={selected}
+                    menu={
+                      <GalleryItemMenu
+                        noun="image"
+                        active={active}
+                        pinned={Boolean(selected.pinned)}
+                        archived={Boolean(selected.archived)}
+                        favorite={isFavorite(`image:${selected.id}`)}
+                        onToggleFavorite={() => toggleFavorite(`image:${selected.id}`)}
+                        onTogglePin={() => void handleTogglePin(selected.id, !selected.pinned)}
+                        onToggleArchive={() => void handleArchive(selected.id)}
+                        onDelete={() => void handleDelete(selected.id)}
+                        onDownload={() => void handleQuickDownload(selected)}
+                        onAddToProject={(projectId) => addGalleryImageToProject(selected.id, projectId)}
+                        leadingItems={editImageItem(selected)}
+                      />
+                    }
+                    recipe={<RecipeRows image={selected} brief={true} />}
+                    time={recipeTimeLabel(selected)}
+                    variations={{
+                      blocked: canVary
+                        ? busy !== null
+                          ? t("library.imagePage.busy")
+                          : varyBlocked
+                        : t("library.imagePage.notWithModel"),
+                      hint: `Re-run this image's seed and settings with a new variation seed at strength ${sdCaps?.vary_strength ?? FALLBACK_VARY_STRENGTH}: same composition, small changes`,
+                      run: () => {
+                        showRun.current = true;
+                        handleVary();
+                        closeImage();
+                      },
+                    }}
+                    isEnabled={(id) => isWorkflowEnabled(id, supported)}
+                    onWorkflow={(id) => {
+                      // These two go on with the same image, so its own words belong to them.
+                      if (selected.prompt && (id === "upscale" || id === "extend")) setPromptFor(id, selected.prompt);
+                      void editGalleryImage(selected, id);
+                    }}
+                    onUseAgain={(improved) => {
+                      restoreSettings(selected, improved);
+                      setOpened(false);
+                      writePrompt();
+                    }}
+                    onDownload={(format) => void downloadImage(selected, format, selectedSrc)}
+                    onInfoStamp={() => useSettingsDialogStore.getState().openDialog("library")}
+                    infoStamp={imageInfoStamp}
+                    reveal={
+                      revealLabel
+                        ? { label: revealLabel, run: () => revealInFolder(`image:${selected.id}`) }
+                        : undefined
+                    }
+                    onDelete={() => void handleDelete(selected.id)}
+                  />
+                )}
+              </div>
+              {(images.length > 0 || busy === "generating") && (
+                <div
+                  ref={stripRef}
+                  {...stripReorder.stripProps}
+                  className={cn(
+                    "hover-scrollbar flex shrink-0 gap-2 overflow-x-auto border-t border-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-edge-gain,1)),transparent)] px-10 max-sm:px-5 py-3",
+                    view === "image" && "px-5",
+                  )}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    if (el.scrollWidth - el.scrollLeft - el.clientWidth < 400) void loadMore();
+                  }}
+                >
+                  {busy === "generating" && (
+                    <button
+                      type="button"
+                      data-testid="images-live-tile"
+                      aria-label="Follow the running generation"
+                      title="Follow the running generation"
+                      onClick={() => {
+                        setPickedDuringRun(false);
+                        setOpened(false);
+                      }}
+                      className="flex size-16 shrink-0 animate-pulse items-center justify-center overflow-hidden rounded-lg bg-muted/50 outline-none ring-2 ring-wash-30 focus-visible:ring-ring"
+                    >
+                      {livePreviewSrc ? (
+                        <img src={livePreviewSrc} alt="" className="size-full object-cover" />
+                      ) : (
+                        <Spinner className="size-5 text-muted-foreground" />
+                      )}
+                    </button>
+                  )}
+                  {images.map((image) => (
+                    <GalleryStripTile
+                      key={image.id}
+                      image={image}
+                      src={thumbById[image.id] ?? srcById[image.id]}
+                      selected={!stagePreviewSrc && image.id === selected?.id}
+                      menuOpen={tileMenuId === image.id}
+                      active={active}
+                      favorite={isFavorite(`image:${image.id}`)}
+                      dragging={stripReorder.draggingId === image.id}
+                      cueEdge={stripReorder.cue?.id === image.id ? stripReorder.cue.edge : null}
+                      promptBoundary={promptBoundaries.has(image.id)}
+                      actions={stripTileActions}
+                    />
+                  ))}
+                  {hasMore && (
+                    <div className="flex size-16 shrink-0 items-center justify-center">
+                      <Spinner className="size-4 text-muted-foreground" />
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
 

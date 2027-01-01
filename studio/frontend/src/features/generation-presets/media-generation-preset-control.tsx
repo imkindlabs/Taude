@@ -32,6 +32,8 @@ interface MediaGenerationPresetControlProps {
   onDelete: () => Promise<boolean>;
   onImportFromImage?: () => void;
   onPasteParameters?: () => void;
+  /** Its place's own look, where an outlined button would stand out. */
+  triggerClassName?: string;
 }
 
 export function MediaGenerationPresetControl({
@@ -45,6 +47,7 @@ export function MediaGenerationPresetControl({
   onDelete,
   onImportFromImage,
   onPasteParameters,
+  triggerClassName,
 }: MediaGenerationPresetControlProps) {
   const [open, setOpen] = useState(false);
   const purpose = kind === "training" ? "image training" : `${kind} generation`;
@@ -107,13 +110,14 @@ export function MediaGenerationPresetControl({
       <PopoverTrigger asChild={true}>
         <Button
           type="button"
-          variant="outline"
+          variant={triggerClassName ? "ghost" : "outline"}
           size="sm"
           disabled={!ready || saving}
           aria-label={`Manage ${purpose} presets`}
           className={cn(
             "relative size-8 shrink-0 gap-1.5 rounded-md border-border/60 bg-background/70 p-0 text-xs font-medium shadow-none backdrop-blur-sm hover:bg-muted/70 sm:h-8 sm:w-auto sm:max-w-40 sm:px-2.5",
             open && "border-border bg-muted/70",
+            triggerClassName && cn("w-auto border-0 bg-transparent backdrop-blur-none sm:max-w-none", triggerClassName),
           )}
           data-testid={`${kind}-generation-presets`}
         >
@@ -127,13 +131,15 @@ export function MediaGenerationPresetControl({
               aria-label="Modified"
             />
           ) : null}
-          <HugeiconsIcon
-            icon={ChevronDownStandardIcon}
-            className={cn(
-              "hidden size-3.5 shrink-0 text-muted-foreground transition-transform sm:block",
-              open && "rotate-180",
-            )}
-          />
+          {triggerClassName ? null : (
+            <HugeiconsIcon
+              icon={ChevronDownStandardIcon}
+              className={cn(
+                "hidden size-3.5 shrink-0 text-muted-foreground transition-transform sm:block",
+                open && "rotate-180",
+              )}
+            />
+          )}
         </Button>
       </PopoverTrigger>
 

@@ -272,7 +272,7 @@ test("the Hub routes Run to its owning workflow without owning runtime actions",
   );
   assert.doesNotMatch(
     HUB_RENDER_SOURCES,
-    />\s*(?:Eject|Loaded|Use in Chat|New Chat|Train)\s*</,
+    />\s*(?:Unload|Loaded|Use in Chat|New Chat|Train)\s*</,
   );
   assert.doesNotMatch(
     HUB_SOURCES,

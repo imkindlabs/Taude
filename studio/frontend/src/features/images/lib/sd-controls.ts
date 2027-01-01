@@ -137,7 +137,7 @@ const bakedKey = (b: VaryBuild) => [...new Set(b.baked_loras ?? [])].sort().join
  *  (no engine or no schema_version) is blocked rather than guessed. */
 export function varyBuildMismatch(image: VaryBuild & { schema_version?: number | null }, loaded: VaryBuild): string | null {
   if (!image.schema_version || !image.engine)
-    return "This image does not record which engine and build made it, so Vary cannot check it matches the current load.";
+    return "This image doesn't say which engine and build made it, so variations might not come out similar.";
   const differs: string[] = VARY_BUILD_KEYS.filter((k) => (image[k] ?? null) !== (loaded[k] ?? null));
   if (bakedKey(image) !== bakedKey(loaded)) differs.push("baked_loras");
   return differs.length
@@ -163,14 +163,14 @@ export function varyBlockedReason(
   if (build) return build;
   // Its noise was a blend of its seed and its variation seed, which no single seed reproduces.
   if (image.variation_strength)
-    return "This image already used a variation seed, so Vary cannot start from its noise. Restore it and change the variation seed instead.";
+    return "This image already used a variation seed, so it can't be the start of another one. Use its settings again and change the variation seed instead.";
   const missing: string[] = [];
   if (image.loras?.length && !loraCapable) missing.push("its LoRAs");
   if (image.prompt_weighting === false && !capability?.prompt_weighting) missing.push("prompt weighting off");
   if ((image.clip_skip ?? 1) > (capability?.clip_skip?.max ?? 1)) missing.push(`CLIP skip ${image.clip_skip}`);
   if (image.cfg_rescale && !capability?.cfg_rescale) missing.push(`CFG rescale ${image.cfg_rescale}`);
   return missing.length
-    ? `The current load cannot apply ${missing.join(", ")} from this image's recipe, so Vary would not match it.`
+    ? `The current load cannot apply ${missing.join(", ")} from this image's settings, so variations would not match it.`
     : null;
 }
 

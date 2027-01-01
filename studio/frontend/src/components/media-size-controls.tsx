@@ -51,9 +51,11 @@ export function matchAspect(
   width: number,
   height: number,
 ): { key: string; portrait: boolean } {
-  const target = Math.max(width, height) / Math.min(width, height);
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+  // Half a 16 px step off still is the ratio: that is where picking 16:9 at 1216 lands (688, not 684).
   const found = Object.entries(ASPECT_RATIOS).find(
-    ([, [a, b]]) => Math.abs(target - a / b) < 0.01,
+    ([, [a, b]]) => Math.abs(long / short - a / b) < 0.01 || Math.abs((long * b) / a - short) <= 8,
   );
   return { key: found ? found[0] : "custom", portrait: height > width };
 }

@@ -28,9 +28,12 @@ const CREDITS = [
 
 const PRODUCT = new RegExp(
   // Not inside an identifier, header, path, URL, property or template expression.
-  `(?<![\\w$\\-./@\\\\#])Unsloth(?: (?:Studio|Desktop)\\b)?(?![\\w$/\\\\]|-(?![a-z])|\\.\\w|:\\/\\/|\\s*=|\\(|[\'’]s own quants|\\s+(?:${CREDITS.join("|")})\\b)`,
+  `(?<![\\w$\\-./@\\\\#])Unsloth(?: (?:Studio|Desktop)\\b)?(?![\\w$/\\\\]|-(?![a-z])|\\.\\w|:\\/\\/|\\s*=|\\(|['’]s own quants|\\s+(?:${CREDITS.join("|")})\\b)`,
   "g",
 );
+/** Names of files a person saves. Only at the start of a string, where no header or event name is. */
+const SAVED_FILE =
+  /(?<=["'`])(?:unsloth(?=-(?:(?:archived-)?chats|logs|token-usage|bookmarks|preview)\b)|Unsloth(?=_(?:video_)?\$\{))/g;
 /** True only of upstream: the hub's filters and badge for what the Unsloth account uploads. */
 const ABOUT_UPLOADS = /Verified Unsloth|Latest Unsloth|\["unsloth", "Unsloth"\]|Unsloth['’]s own uploads/;
 /** Messages about upstream's own app, such as importing chats from it. The text may be on the next line. */
@@ -38,9 +41,10 @@ const ABOUT_UPSTREAM = /^\s*(?:importFromUnsloth|adamw4bitUnsloth)\w*:/;
 const LEGAL_LINE = /Copyright|SPDX|All rights reserved/;
 
 export function brandText(text: string, name: string = BRAND_NAME): string {
-  if (!text.includes("Unsloth")) return text;
+  const named = text.replace(SAVED_FILE, (old) => (old === "Unsloth" ? name : name.toLowerCase()));
+  if (!named.includes("Unsloth")) return named;
   let held = false;
-  return text
+  return named
     .split("\n")
     .map((line) => {
       const about = held || ABOUT_UPSTREAM.test(line);

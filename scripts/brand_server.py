@@ -37,6 +37,8 @@ PRODUCT = re.compile(
     rf"(?:(?<![\w$\-./@\\#])|(?<=[^\\]\\n)){OLD}(?: (?:Studio|Desktop)\b)?"
     rf"(?![\w$/*]|\\(?![n'\"])|-(?![a-z])|\.[\w+*]|:\/\/|\s*=(?!=)|{OWN_WORK}|\s+(?:{CREDITS})\b)"
 )
+# Names of files a person saves. The quote before them keeps headers out.
+SAVED_FILE = re.compile(r"(?<=[\"'])unsloth(?=-(?:logs|token-usage|preview)-\{)")
 # Read by the window, the installers or an existing database, which know them by these exact words.
 KEEP = ("Unsloth UI Backend", "Unsloth Studio chat tools", "Unsloth BNB_ROCM_VERSION")
 LEGAL = re.compile(r"Copyright|SPDX|All rights reserved")
@@ -61,6 +63,7 @@ def rename_text(text: str, name: str) -> str:
             return line
         if "User-Agent" in line:
             line = re.sub(r"(?i)\bunsloth-?studio(?=[\"/-])", name.lower(), line)
+        line = SAVED_FILE.sub(name.lower(), line)
         line = line.replace(f"{OLD}+Studio", name).replace("unsloth@localhost", f"{name.lower()}@localhost")
         for index, phrase in enumerate(KEEP):
             line = line.replace(phrase, f"\0{index}\0")

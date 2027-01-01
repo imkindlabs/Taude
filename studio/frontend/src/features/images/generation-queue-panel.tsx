@@ -25,7 +25,7 @@ export function GenerationQueuePanel({
   const queued = queuedJobs(jobs);
   if (running.length === 0 && queued.length === 0) return null;
   return (
-    <div className="mx-4 mb-2 rounded-lg border bg-muted/30 text-xs" data-testid="images-queue-panel">
+    <div className="rounded-lg border bg-muted/30 text-xs" data-testid="images-queue-panel">
       <div className="flex items-center justify-between px-3 pt-2 pb-1">
         <span className="font-medium">Queue · {queued.length} waiting</span>
         {queued.length > 0 && (

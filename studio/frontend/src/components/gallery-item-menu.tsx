@@ -41,6 +41,7 @@ export function GalleryItemMenu({
   onAddToProject,
   leadingItems,
   variant = "toolbar",
+  alwaysShown = false,
   noun,
   active = true,
   open: openProp,
@@ -58,6 +59,8 @@ export function GalleryItemMenu({
   onAddToProject?: (projectId: string) => Promise<{ already: boolean }>;
   leadingItems?: ReactNode;
   variant?: GalleryItemMenuVariant;
+  /** An overlay that does not wait for the pointer. */
+  alwaysShown?: boolean;
   noun: MediaNoun;
   /** False while the page is off-tab; forces the menu shut so a portalled popup cannot outlive it. */
   active?: boolean;
@@ -166,7 +169,7 @@ export function GalleryItemMenu({
     <span
       className={cn(
         "inline-flex",
-        active && open
+        alwaysShown || (active && open)
           ? "opacity-100"
           : "opacity-0 group-hover:opacity-100 has-[button:focus-visible]:opacity-100 pointer-coarse:opacity-100",
       )}
