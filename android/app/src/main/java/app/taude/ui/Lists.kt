@@ -648,7 +648,8 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)).windowInsetsPadding(besides(WindowInsetsSides.Left)).padding(start = 8.dp, end = 8.dp, top = 10.dp)) {
         // Chats and code live apart, as on the desktop.
         if (linked) TwoWay("Chats", "Code", code, { code = it }, Modifier.padding(horizontal = 6.dp))
-        NewsCard(app, Modifier.padding(start = 6.dp, end = 6.dp, top = if (linked) 10.dp else 0.dp, bottom = 4.dp)) { open(Place(Tabs.MODELS)) }
+        val besides = Modifier.padding(start = 6.dp, end = 6.dp, top = if (linked) 10.dp else 0.dp, bottom = 4.dp)
+        if (!NewerCard(app, besides)) NewsCard(app, besides) { open(Place(Tabs.MODELS)) }
         val rows = home.threads.filter { it.code == code }
         val pinned = rows.filter { it.pinned }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 12.dp)) {

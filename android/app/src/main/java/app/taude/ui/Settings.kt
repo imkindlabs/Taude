@@ -366,8 +366,10 @@ private fun AboutPage(app: Hub) {
         Words("Taude", Modifier.padding(top = 14.dp), Type.big)
         Words("Version ${BuildConfig.VERSION_NAME}", style = Type.small, color = look.soft)
     }
+    NewerLines(app)
     Group {
-        Line("Open source", detail = "Released under the AGPL-3.0 licence.", icon = Icons.Code)
+        Line("Source code", detail = "github.com/imkindlabs/Taude, under the AGPL-3.0 licence", icon = Icons.Code, onClick = { openLink(context, "https://github.com/imkindlabs/Taude") })
+        Line("Report a problem", detail = "Opens the issues on GitHub", icon = Icons.Pencil, onClick = { openLink(context, "https://github.com/imkindlabs/Taude/issues/new/choose") })
         Line("Built on Unsloth", detail = "The desktop app is based on Unsloth Desktop by the Unsloth team.", icon = Icons.Fork, onClick = { openLink(context, "https://github.com/unslothai/unsloth") })
     }
     fun licence(vararg names: String): () -> Unit = {

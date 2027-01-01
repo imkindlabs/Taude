@@ -33,6 +33,7 @@ import app.taude.data.Here
 import app.taude.data.Home
 import app.taude.data.Model
 import app.taude.data.Models
+import app.taude.data.Newer
 import app.taude.data.Reach
 import app.taude.data.Remote
 import app.taude.data.Rewound
@@ -66,6 +67,7 @@ import app.taude.phone.Access
 import app.taude.phone.House
 import app.taude.phone.Own
 import app.taude.phone.Phone
+import app.taude.phone.freshNet
 import app.taude.ui.Aim
 import app.taude.ui.Reader
 import app.taude.ui.Stage
@@ -180,6 +182,9 @@ class Hub(val app: Application) {
     /** What this phone can do without a computer. */
     val phone by lazy { Phone(app, files, scope) { inFront.value } }
 
+    /** Newer versions of this app. */
+    val newer = Newer(files, File(app.cacheDir, "update"), scope, BuildConfig.VERSION_NAME, freshNet())
+
     /** The images made with a key of this phone's own. */
     val album by lazy {
         Album(files, File(app.noBackupFilesDir, "made"), scope, { key, wish ->
@@ -257,6 +262,7 @@ class Hub(val app: Application) {
             combine(remote, inFront, listening) { source, front, behind -> source.takeIf { front || behind } to front }
                 .distinctUntilChanged { a, b -> a.first === b.first && a.second == b.second }.collectLatest { (source, _) -> source?.watchHome() }
         }
+        scope.launch { inFront.collect { front -> if (front && settings.value.updates) newer.lookIfDue() } }
         scope.launch {
             home.combine(inFront) { list, front -> list to front }.collect { (list, front) -> notes.look(list, front) }
         }

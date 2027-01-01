@@ -72,6 +72,10 @@ data class Settings(
     val clip: String = Clips.BY_HAND,
     /** The last news that was closed or followed. */
     val news: String? = null,
+    /** Whether the app asks GitHub for newer versions by itself. */
+    val updates: Boolean = true,
+    /** The newer version whose card was closed. */
+    val later: String? = null,
 )
 
 /** What the computer is asked for when something new begins there. */

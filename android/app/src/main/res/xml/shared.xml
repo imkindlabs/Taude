@@ -4,4 +4,5 @@
 <paths>
     <files-path name="pictures" path="drafts/" />
     <cache-path name="shared" path="shared/" />
+    <cache-path name="update" path="update/" />
 </paths>
