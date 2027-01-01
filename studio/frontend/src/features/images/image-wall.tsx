@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import type { GalleryImage } from "./api";
 import { type RunActions, RunHead } from "./image-runs";
 import { groupRuns } from "./lib/image-runs";
-import { type WallBox, groupImages, justifyRows, openImageLabel } from "./lib/image-wall";
+import { type WallBox, balancedRows, groupImages, justifyRows, openImageLabel } from "./lib/image-wall";
 
 /** What a tile calls. Read when something is pressed, so new page closures never draw a tile again. */
 export interface WallTileActions {
@@ -270,12 +270,13 @@ export function ImageWall({
             : [{ key: group.key, images: group.items, running: holdsRun }];
         const room = beside ? width - HEAD_WIDTH - HEAD_GAP : width;
         // A request's own images are what the page is about, so they stand larger than in the grid.
-        const target = layout === "runs" ? Math.min(280, Math.max(160, room / 3)) : undefined;
+        const target = Math.min(280, Math.max(160, room / 3));
         return {
           ...group,
           parts: parts.map((part) => {
             const ratios = part.images.map((image) => image.width / image.height);
-            const placed = justifyRows(part.running ? [ratio, ...ratios] : ratios, room, target);
+            const shown = part.running ? [ratio, ...ratios] : ratios;
+            const placed = layout === "runs" ? balancedRows(shown, room, target) : justifyRows(shown, room);
             return {
               ...part,
               height: placed.height,

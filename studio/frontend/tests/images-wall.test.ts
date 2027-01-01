@@ -10,6 +10,7 @@ import {
   WALL_GAP,
   groupImages,
   imagesView,
+  balancedRows,
   justifyRows,
   neighbourId,
   runStepLabel,
@@ -141,4 +142,21 @@ test("the wall draws thumbnails only and loads no full-size image", () => {
   assert.ok(page.includes('if (initialSelection && viewRef.current === "image") await ensureSrc(initialSelection);'));
   // The tile's menu does not wait for the pointer.
   assert.match(read("features/images/image-wall.tsx"), /<GalleryItemMenu\s*variant="overlay"\s*alwaysShown=\{true\}/);
+});
+
+test("no image of a request is left alone below the others", () => {
+  const rows = (ratios: number[], width: number) => {
+    const tops = balancedRows(ratios, width, Math.min(280, Math.max(160, width / 3))).boxes.map((box) => box.top);
+    return [...new Set(tops)].map((top) => tops.filter((one) => one === top).length);
+  };
+  for (const width of [560, 700, 900, 1100]) {
+    for (const ratio of [1, 1.5, 0.66]) {
+      for (const count of [2, 3, 4, 5, 6, 8]) {
+        const placed = rows(Array.from({ length: count }, () => ratio), width);
+        assert.equal(placed.reduce((sum, one) => sum + one, 0), count);
+        if (count === 4 || count === 8) assert.ok(placed.length === 1 || (placed.at(-1) ?? 0) > 1, `${count} of ${ratio} at ${width}: ${placed}`);
+      }
+    }
+  }
+  assert.deepEqual(rows([1, 1, 1, 1], 700), [4]);
 });

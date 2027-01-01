@@ -24,6 +24,7 @@ import type { GalleryImage } from "./api";
 import { shortModelName } from "./lib/image-runs";
 import { ratioName } from "./lib/image-shape";
 import { splitStyle } from "./lib/image-styles";
+import { typedPrompt } from "./lib/wordless";
 import { WORKFLOW_TABS, recipeWorkflowTab } from "./workflows";
 
 /** What a request's own buttons call. Read when one is pressed, like the tiles' actions. */
@@ -83,7 +84,8 @@ export function RunHead({
 }) {
   const t = useT();
   const first = images[0];
-  const { text, style } = splitStyle(first ? first.prompt : runningPrompt);
+  const { text: sent, style } = splitStyle(first ? first.prompt : runningPrompt);
+  const text = typedPrompt(sent);
   const workflow = recipeWorkflowTab(first?.workflow);
   const mode = WORKFLOW_TABS.find((tab) => tab.id === workflow && workflow !== "create");
   const facts = first

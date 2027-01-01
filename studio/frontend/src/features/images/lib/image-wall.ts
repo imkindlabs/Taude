@@ -113,6 +113,28 @@ export function justifyRows(
   return { boxes, height: top - gap };
 }
 
+// Tried one after the other until the last row is well filled.
+const OTHER_HEIGHTS = [1, 0.85, 0.72, 1.25, 1.5];
+const WELL_FILLED = 0.6;
+
+/** The same for the few images of one request: rather a little smaller or larger than one left alone below the others. */
+export function balancedRows(ratios: readonly number[], width: number, target: number): { boxes: WallBox[]; height: number } {
+  let best: { boxes: WallBox[]; height: number } | null = null;
+  let most = 0;
+  for (const factor of OTHER_HEIGHTS) {
+    const rows = justifyRows(ratios, width, target * factor);
+    const last = rows.boxes.at(-1);
+    if (!last || last.top === 0) return rows;
+    const filled = (last.left + last.width) / width;
+    if (filled >= WELL_FILLED) return rows;
+    if (filled > most) {
+      most = filled;
+      best = rows;
+    }
+  }
+  return best ?? justifyRows(ratios, width, target);
+}
+
 /** The image an arrow key leads to; null at either end. */
 export function neighbourId(images: readonly { id: string }[], id: string, step: 1 | -1): string | null {
   const at = images.findIndex((image) => image.id === id);

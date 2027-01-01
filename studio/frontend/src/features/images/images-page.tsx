@@ -378,6 +378,7 @@ import { EditImageMenuItem, ImageWall, type WallRun, type WallTileActions } from
 import { ImagePromptBox, PromptIdeas, ShapeChip, StyleChip } from "./image-prompt-box";
 import type { RunActions } from "./image-runs";
 import { type ImageStyleId, splitStyle, takesStyle, withStyle } from "./lib/image-styles";
+import { WORDLESS_PROMPTS, typedPrompt } from "./lib/wordless";
 import {
   ColorChoice,
   ControlRow,
@@ -963,12 +964,6 @@ const STARTER_MODEL = {
     ggufVariant: "Q4_K_M",
     ggufFilename: "flux-2-klein-4b-Q4_K_M.gguf",
   } satisfies ModelSelectorChangeMeta,
-};
-
-// What goes out when the box is empty, for the modes whose button already says what to do.
-const WORDLESS_PROMPTS: Partial<Record<WorkflowId, string>> = {
-  upscale: "sharp, highly detailed, crisp textures, clean edges",
-  extend: "the same scene continues beyond its edges, seamless, with matching light, colors and detail",
 };
 
 // One row: label, track, value. The Images sliders are Chat ParamSlider, so both pages share one
@@ -2799,7 +2794,7 @@ export function ImagesPage({
   const [runRatio, setRunRatio] = useState(1);
   if (busy !== "generating" && !Object.is(runRatio, width / height)) setRunRatio(width / height);
   const sentPrompt = withStyle(
-    prompt.trim() ? prompt : (WORDLESS_PROMPTS[workflow] ?? ""),
+    prompt.trim() ? prompt : ((WORDLESS_PROMPTS as Partial<Record<WorkflowId, string>>)[workflow] ?? ""),
     takesStyle(workflow) ? style : null,
   );
   const [runPrompt, setRunPrompt] = useState("");
@@ -8093,7 +8088,7 @@ export function ImagesPage({
             <MediaViewer
               open={true}
               onOpenChange={(open) => !open && setViewerId(null)}
-              title={viewerImage.prompt || t("library.viewer.untitledImage")}
+              title={typedPrompt(viewerImage.prompt) || t("library.viewer.untitledImage")}
               meta={`Generated · ${viewerImage.width} × ${viewerImage.height}`}
               media={true}
               noun="image"
