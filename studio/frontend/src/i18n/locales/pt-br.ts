@@ -1356,6 +1356,7 @@ export const ptBR = {
       recents: "Recentes",
       noChatsYet: "Nenhum chat ainda",
       noChats: "Nenhum chat",
+      noSessions: "Nenhuma sessão",
       allProjectsPinned: "Todos os projetos fixados",
       allProjectsFiled: "Todos os projetos estão fixados ou em seções",
       noProjects: "Nenhum projeto",

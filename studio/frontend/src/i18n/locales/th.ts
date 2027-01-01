@@ -1399,6 +1399,7 @@ export const th = {
       recents: "ล่าสุด",
       noChatsYet: "ยังไม่มีแชท",
       noChats: "ไม่มีแชท",
+      noSessions: "ไม่มีเซสชัน",
       allProjectsPinned: "ปักหมุดโปรเจกต์ทั้งหมดแล้ว",
       allProjectsFiled: "โปรเจกต์ทั้งหมดถูกปักหมุดหรืออยู่ในส่วนต่างๆ แล้ว",
       noProjects: "ไม่มีโปรเจกต์",

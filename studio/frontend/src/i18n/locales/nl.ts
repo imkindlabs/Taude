@@ -1462,6 +1462,7 @@ export const nl = {
       recents: "Recent",
       noChatsYet: "Nog geen chats",
       noChats: "Geen chats",
+      noSessions: "Geen sessies",
       allProjectsPinned: "Alle projecten vastgezet",
       allProjectsFiled: "Alle projecten zijn vastgezet of staan in secties",
       noProjects: "Geen projecten",

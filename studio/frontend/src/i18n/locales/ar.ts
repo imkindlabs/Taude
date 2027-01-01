@@ -1352,6 +1352,7 @@ export const ar = {
       recents: "العناصر الأخيرة",
       noChatsYet: "لا توجد محادثات بعد",
       noChats: "لا توجد محادثات",
+      noSessions: "لا توجد جلسات",
       allProjectsPinned: "كل المشاريع مثبتة",
       allProjectsFiled: "كل المشاريع مثبتة أو ضمن أقسام",
       noProjects: "لا توجد مشاريع",

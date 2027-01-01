@@ -1349,6 +1349,7 @@ export const zhCN = {
       recents: "最近",
       noChatsYet: "暂无对话",
       noChats: "无对话",
+      noSessions: "无会话",
       allProjectsPinned: "所有项目均已置顶",
       allProjectsFiled: "所有项目均已置顶或归入分区",
       noProjects: "暂无项目",

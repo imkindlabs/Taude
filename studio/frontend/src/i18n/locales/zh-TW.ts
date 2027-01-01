@@ -1395,6 +1395,7 @@ export const zhTW = {
       recents: "最近項目",
       noChatsYet: "還沒有聊天",
       noChats: "沒有聊天",
+      noSessions: "沒有工作階段",
       allProjectsPinned: "所有專案皆已釘選",
       allProjectsFiled: "所有專案皆已釘選或歸入區段",
       noProjects: "沒有專案",

@@ -1442,6 +1442,7 @@ export const fa = {
       recents: "اخیر",
       noChatsYet: "هنوز گفتگویی نیست",
       noChats: "گفتگویی نیست",
+      noSessions: "نشستی نیست",
       allProjectsPinned: "همهٔ پروژه‌ها سنجاق شده‌اند",
       allProjectsFiled: "همهٔ پروژه‌ها سنجاق شده‌اند یا در بخش‌ها هستند",
       noProjects: "پروژه‌ای نیست",

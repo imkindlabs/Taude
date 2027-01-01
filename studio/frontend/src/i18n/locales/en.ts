@@ -1358,6 +1358,7 @@ export const en = {
       recents: "Recents",
       noChatsYet: "No chats yet",
       noChats: "No chats",
+      noSessions: "No sessions",
       // Every project is pinned, so the section has no rows.
       allProjectsPinned: "All projects pinned",
       // Same, when some are filed in custom sections instead.

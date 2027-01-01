@@ -6664,7 +6664,10 @@ export function AppSidebar() {
         {...dnd.dropZoneProps({ section: order.section, folderId: project.id, blockEnd })}
       >
         <p className="flex min-h-[calc(30px*var(--ui-space-scale,1))] items-center pl-3 pr-4 text-ui-13 leading-ui-18 tracking-nav text-nav-fg-muted">
-          {renderChatListStatus(folderPages(project.id), t("shell.navigation.noChats"))}
+          {renderChatListStatus(
+            folderPages(project.id),
+            t(isCodeProject(project) ? "shell.navigation.noSessions" : "shell.navigation.noChats"),
+          )}
         </p>
       </SidebarMenuItem>
     )}

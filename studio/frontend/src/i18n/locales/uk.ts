@@ -1456,6 +1456,7 @@ export const uk = {
       recents: "Нещодавні",
       noChatsYet: "Поки що немає чатів",
       noChats: "Немає чатів",
+      noSessions: "Немає сеансів",
       allProjectsPinned: "Усі проєкти закріплено",
       allProjectsFiled: "Усі проєкти закріплено або розміщено в розділах",
       noProjects: "Немає проєктів",

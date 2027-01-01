@@ -1449,6 +1449,7 @@ export const vi = {
       recents: "Gần đây",
       noChatsYet: "Chưa có cuộc trò chuyện nào",
       noChats: "Không có cuộc trò chuyện",
+      noSessions: "Không có phiên nào",
       allProjectsPinned: "Tất cả dự án đã được ghim",
       allProjectsFiled: "Tất cả dự án đã được ghim hoặc nằm trong các mục",
       noProjects: "Không có dự án",

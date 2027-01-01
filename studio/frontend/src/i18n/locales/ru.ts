@@ -1356,6 +1356,7 @@ export const ru = {
       recents: "Недавние",
       noChatsYet: "Пока нет чатов",
       noChats: "Нет чатов",
+      noSessions: "Нет сеансов",
       allProjectsPinned: "Все проекты закреплены",
       allProjectsFiled: "Все проекты закреплены или находятся в разделах",
       noProjects: "Нет проектов",

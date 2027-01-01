@@ -1451,6 +1451,7 @@ export const cs = {
       recents: "Nedávné",
       noChatsYet: "Zatím žádné chaty",
       noChats: "Žádné chaty",
+      noSessions: "Žádné relace",
       allProjectsPinned: "Všechny projekty jsou připnuté",
       allProjectsFiled: "Všechny projekty jsou připnuté nebo v sekcích",
       noProjects: "Žádné projekty",

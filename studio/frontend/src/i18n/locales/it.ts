@@ -1096,6 +1096,7 @@ export const it = {
       recents: "Recenti",
       noChatsYet: "Ancora nessuna chat",
       noChats: "Nessuna chat",
+      noSessions: "Nessuna sessione",
       allProjectsPinned: "Tutti i progetti fissati",
       allProjectsFiled: "Tutti i progetti sono fissati o in sezioni",
       noProjects: "Nessun progetto",

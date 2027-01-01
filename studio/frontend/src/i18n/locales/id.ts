@@ -1450,6 +1450,7 @@ export const id = {
       recents: "Terbaru",
       noChatsYet: "Belum ada chat",
       noChats: "Tidak ada chat",
+      noSessions: "Tidak ada sesi",
       allProjectsPinned: "Semua proyek disematkan",
       allProjectsFiled: "Semua proyek disematkan atau berada di bagian",
       noProjects: "Tidak ada proyek",

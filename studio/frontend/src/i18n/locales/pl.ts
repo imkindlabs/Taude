@@ -1457,6 +1457,7 @@ export const pl = {
       recents: "Ostatnie",
       noChatsYet: "Nie ma jeszcze czatów",
       noChats: "Brak czatów",
+      noSessions: "Brak sesji",
       allProjectsPinned: "Wszystkie projekty są przypięte",
       allProjectsFiled: "Wszystkie projekty są przypięte lub w sekcjach",
       noProjects: "Brak projektów",

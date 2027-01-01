@@ -1356,6 +1356,7 @@ export const hi = {
       recents: "हाल के",
       noChatsYet: "अभी तक कोई चैट नहीं",
       noChats: "कोई चैट नहीं",
+      noSessions: "कोई सेशन नहीं",
       allProjectsPinned: "सभी प्रोजेक्ट पिन किए गए",
       allProjectsFiled: "सभी प्रोजेक्ट पिन किए गए हैं या सेक्शन में हैं",
       noProjects: "कोई प्रोजेक्ट नहीं",

@@ -1404,6 +1404,7 @@ export const sv = {
       recents: "Senaste",
       noChatsYet: "Inga chattar ännu",
       noChats: "Inga chattar",
+      noSessions: "Inga sessioner",
       allProjectsPinned: "Alla projekt är fästa",
       allProjectsFiled: "Alla projekt är fästa eller ligger i avsnitt",
       noProjects: "Inga projekt",

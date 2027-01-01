@@ -1358,6 +1358,7 @@ export const fr = {
       recents: "Discussions récentes",
       noChatsYet: "Aucune discussion pour le moment",
       noChats: "Aucune discussion",
+      noSessions: "Aucune session",
       allProjectsPinned: "Tous les projets sont epingles",
       allProjectsFiled: "Tous les projets sont épinglés ou dans des sections",
       noProjects: "Aucun projet",

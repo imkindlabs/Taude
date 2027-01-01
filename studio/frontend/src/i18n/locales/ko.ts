@@ -1351,6 +1351,7 @@ export const ko = {
       recents: "최근 항목",
       noChatsYet: "아직 채팅이 없습니다",
       noChats: "채팅 없음",
+      noSessions: "세션 없음",
       allProjectsPinned: "모든 프로젝트가 고정됨",
       allProjectsFiled: "모든 프로젝트가 고정되었거나 섹션에 있음",
       noProjects: "프로젝트 없음",

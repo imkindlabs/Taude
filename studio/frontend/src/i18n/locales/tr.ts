@@ -1444,6 +1444,7 @@ export const tr = {
       recents: "Son kullanılanlar",
       noChatsYet: "Henüz sohbet yok",
       noChats: "Sohbet yok",
+      noSessions: "Oturum yok",
       allProjectsPinned: "Tüm projeler sabitlendi",
       allProjectsFiled: "Tüm projeler sabitlendi veya bölümlere yerleştirildi",
       noProjects: "Proje yok",

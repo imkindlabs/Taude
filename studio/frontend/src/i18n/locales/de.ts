@@ -1358,6 +1358,7 @@ export const de = {
       recents: "Zuletzt verwendet",
       noChatsYet: "Noch keine Chats",
       noChats: "Keine Chats",
+      noSessions: "Keine Sitzungen",
       allProjectsPinned: "Alle Projekte angepinnt",
       allProjectsFiled: "Alle Projekte sind angeheftet oder in Abschnitten",
       noProjects: "Keine Projekte",

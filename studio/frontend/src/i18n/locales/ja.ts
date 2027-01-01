@@ -1353,6 +1353,7 @@ export const ja = {
       recents: "履歴",
       noChatsYet: "チャットがまだありません",
       noChats: "チャットなし",
+      noSessions: "セッションなし",
       allProjectsPinned: "すべてのプロジェクトをピン留め済み",
       allProjectsFiled: "すべてのプロジェクトがピン留め済みまたはセクション内にあります",
       noProjects: "プロジェクトはありません",

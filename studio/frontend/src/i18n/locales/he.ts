@@ -1385,6 +1385,7 @@ export const he = {
       recents: "אחרונים",
       noChatsYet: "אין עדיין צ'אטים",
       noChats: "אין צ'אטים",
+      noSessions: "אין סשנים",
       allProjectsPinned: "כל הפרויקטים מוצמדים",
       allProjectsFiled: "כל הפרויקטים מוצמדים או נמצאים במקטעים",
       noProjects: "אין פרויקטים",

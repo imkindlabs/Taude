@@ -6012,6 +6012,7 @@ html[data-chat-font] .aui-root {
 
 /* !important because Sonner injects its base rules at runtime. */
 [data-sonner-toast][data-styled='true'] {
+	font-family: var(--font-sans) !important;
 	padding: calc(16px * var(--ui-space-scale, 1)) calc(20px * var(--ui-space-scale, 1)) calc(18px * var(--ui-space-scale, 1)) !important;
 	align-items: start !important;
 	gap: calc(12px * var(--ui-space-scale, 1)) !important;

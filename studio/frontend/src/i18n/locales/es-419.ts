@@ -1456,6 +1456,7 @@ export const es419 = {
       recents: "Recientes",
       noChatsYet: "Aún no hay chats",
       noChats: "Sin chats",
+      noSessions: "Sin sesiones",
       allProjectsPinned: "Todos los proyectos están fijados",
       allProjectsFiled: "Todos los proyectos están fijados o en secciones",
       noProjects: "No hay proyectos",
