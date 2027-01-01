@@ -34,7 +34,7 @@ test("deep research and browser use are menu items, shown by default", () => {
 test("the default Tools order: search, skills, MCP, create image, research", () => {
   const { order } = usePlusMenuPrefsStore.getInitialState();
   assert.deepEqual(section(order, "heading:tools"), [
-    "webSearch", "tools", "skills", "mcp", "createImage", "deepResearch",
+    "webSearch", "tools", "skills", "mcp", "createImage", "deepResearch", "readAloud",
   ]);
   assert.deepEqual(section(order, "heading:add"), ["addFiles", "library", "projects"]);
   const saved = PLUS_MENU_ORDER.filter((id) => id !== "memory").reverse();
@@ -417,7 +417,10 @@ test("Memory sits in More, with Character and Assistant Chat above Compare chat;
   const moved = [...headedV1.slice(1, 4), headedV1[0], ...headedV1.slice(4)];
   // An arrangement of its own keeps it; entries added since slot in after their default predecessor.
   const exportAt = moved.indexOf("exportChat") + 1;
-  assert.deepEqual(normalizePlusMenuOrder(moved), [...moved.slice(0, exportAt), "connectedApps", "skillList", ...moved.slice(exportAt)]);
+  const researchAt = moved.indexOf("deepResearch") + 1;
+  assert.deepEqual(normalizePlusMenuOrder(moved), [
+    ...moved.slice(0, researchAt), "readAloud", ...moved.slice(researchAt, exportAt), "connectedApps", "skillList", ...moved.slice(exportAt),
+  ]);
 });
 
 test("+ menu search also matches each row's label in the UI language, in both composers", async () => {

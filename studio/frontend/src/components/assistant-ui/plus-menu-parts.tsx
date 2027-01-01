@@ -159,6 +159,7 @@ export const PLUS_ITEM_LABELS: Record<PlusMenuItemId, string> = {
   tools: "Create files",
   createImage: "Create image",
   deepResearch: "Deep research",
+  readAloud: "Read responses aloud",
   chatWithFiles: "Chat with files",
   browserUse: "Browser use",
   computerUse: "Computer use",
@@ -183,6 +184,7 @@ export const PLUS_ITEM_DESCRIPTIONS = {
   tools: "Word, Excel, PDF, web pages and more",
   createImage: "Visualize anything",
   deepResearch: "Get a detailed, cited report",
+  readAloud: "Listen while the response is written",
   chatWithFiles: "Ask questions about your docs",
   browserUse: "Control the in-app browser",
   computerUse: "Control your desktop",
@@ -224,6 +226,7 @@ const SEARCH_KEYWORDS: Record<string, string> = {
   tools: "tools code python run document word excel powerpoint pdf chart",
   createImage: "picture image generate draw art visualize mcp",
   deepResearch: "research report sources",
+  readAloud: "voice speak listen speech tts audio",
   chatWithFiles: "rag documents pdf knowledge",
   browserUse: "browser web agent click",
   computerUse: "desktop screen mouse agent",
@@ -255,7 +258,7 @@ export function matchesPlusQuery(
 
 // Rows shown under their Settings > Chat menu name, so a translated label is searchable too.
 const MENU_LABEL_KEYS = new Set([
-  "addFiles", "library", "webSearch", "tools", "deepResearch", "browserUse", "computerUse",
+  "addFiles", "library", "webSearch", "tools", "deepResearch", "readAloud", "browserUse", "computerUse",
   "chatWithFiles", "mcp", "skills", "memory", "enhancePrompt", "savedPrompts", "compareChat",
   "exportChat", "createImage",
 ]);

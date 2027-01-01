@@ -14,6 +14,7 @@ export type PlusMenuItemId =
   | "webSearch"
   | "tools"
   | "deepResearch"
+  | "readAloud"
   | "chatWithFiles"
   | "browserUse"
   | "computerUse"
@@ -76,6 +77,7 @@ export const PLUS_MENU_ORDER: PlusMenuEntry[] = [
   "mcp",
   "createImage",
   "deepResearch",
+  "readAloud",
   "heading:chat",
   "chatWithFiles",
   "browserUse",
@@ -108,6 +110,7 @@ const DEFAULT_PINS: Record<PlusMenuItemId, boolean> = {
   tools: true,
   createImage: true,
   deepResearch: true,
+  readAloud: true,
   chatWithFiles: true,
   browserUse: true,
   computerUse: true,
@@ -194,9 +197,12 @@ const V4_ORDER: PlusMenuEntry[] = [
   "connectedApps", "skillList",
 ];
 
+/** As these layouts knew it: what came later is filled in by normalizing, and is no change by the user. */
+const without = (order: PlusMenuEntry[], later: PlusMenuItemId): PlusMenuEntry[] => order.filter((id) => id !== later);
+
 export function migrateV4Order<T extends { order?: unknown }>(saved: T): T {
   if (!Array.isArray(saved.order)) return saved;
-  const order = normalizePlusMenuOrder(saved.order);
+  const order = without(normalizePlusMenuOrder(saved.order), "readAloud");
   if (order.length !== V4_ORDER.length || !order.every((id, i) => id === V4_ORDER[i])) return saved;
   return { ...saved, order: [...PLUS_MENU_ORDER] };
 }
@@ -213,7 +219,7 @@ const V5_ORDER: PlusMenuEntry[] = [
 export function migrateV5Look<T extends { order?: unknown; widthPercent?: unknown; showDescriptions?: unknown }>(
   saved: T,
 ): T {
-  const order = Array.isArray(saved.order) ? normalizePlusMenuOrder(saved.order) : null;
+  const order = Array.isArray(saved.order) ? without(normalizePlusMenuOrder(saved.order), "readAloud") : null;
   const untouched = order !== null && order.length === V5_ORDER.length && order.every((id, i) => id === V5_ORDER[i]);
   return {
     ...saved,

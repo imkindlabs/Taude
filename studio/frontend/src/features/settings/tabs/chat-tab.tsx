@@ -46,6 +46,7 @@ import {
   Scroll01Icon,
   Telescope02Icon,
 } from "@hugeicons/core-free-icons";
+import { ReadAloudIcon } from "@/lib/action-bar-icons";
 import { AssistantIcon, BookmarkIcon, FileSearchIcon } from "@/lib/hugeicons-derived";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
@@ -111,6 +112,17 @@ const PLUS_MENU_SETTINGS: {
     icon: (
       <HugeiconsIcon
         icon={Telescope02Icon}
+        strokeWidth={2}
+        className={PLUS_MENU_ICON_CLASS}
+      />
+    ),
+  },
+  {
+    id: "readAloud",
+    labelKey: "settings.chat.menu.readAloud",
+    icon: (
+      <HugeiconsIcon
+        icon={ReadAloudIcon}
         strokeWidth={2}
         className={PLUS_MENU_ICON_CLASS}
       />

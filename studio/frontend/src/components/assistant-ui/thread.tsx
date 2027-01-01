@@ -514,7 +514,11 @@ import {
   returnToDictation,
   setDictationComposer,
 } from "@/features/chat/utils/composer-dictation";
-import { registerStopReadingButton } from "@/features/chat/voice/active-speech";
+import { activeReading, subscribeActiveSpeech } from "@/features/chat/voice/active-speech";
+import { ReadAloudMenuItem } from "./read-aloud-menu-item";
+import { PauseIcon } from "@/lib/media-control-icons";
+import { PlayIcon } from "@/lib/play-icon";
+import { ReadingBar } from "./reading-bar";
 import {
   micSendsAudioToModel,
   pickAudioForModel,
@@ -605,7 +609,6 @@ import {
   Telescope02Icon,
   MessageMultiple02Icon,
   RotateCcwIcon,
-  VolumeMute02Icon,
   WorkflowCircle05Icon,
   Clock01Icon,
   MoreHorizontalIcon,
@@ -3619,6 +3622,7 @@ const ComposerAnimated: FC<{
       <SandboxNeededNotice />
       <StartingModelNotice />
       <StillRunningStrip key={threadId} threadId={threadId} />
+      <ReadingBar />
       <RewoundLine over="box" />
       <div className="relative z-10 w-full">
         <Composer
@@ -7717,6 +7721,7 @@ const ComposerToolsMenu: FC<{
       </DropdownMenuItem>
     ) : null,
     createImage: <CreateImageMenuItem />,
+    readAloud: <ReadAloudMenuItem />,
     browserUse: <BrowserAgentMenuItem />,
     computerUse: <ComputerUseMenuItem />,
     chatWithFiles: (
@@ -9538,39 +9543,24 @@ const useThreadResearchActive = (): boolean => {
   });
 };
 
-const MessageStopReading: FC = () => {
+const NEVER_CHANGES = () => () => {};
+
+/** In place of Read aloud while this message is the one that is read. Closing it is up to the player. */
+const MessagePauseReading: FC = () => {
   const t = useT();
-  const active = useChatActive();
-  const ref = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    if (!active || !ref.current) return;
-    let unregister: (() => void) | null = registerStopReadingButton();
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.at(-1)?.isIntersecting === true;
-      if (visible) {
-        unregister ??= registerStopReadingButton();
-      } else {
-        unregister?.();
-        unregister = null;
-      }
-    });
-    observer.observe(ref.current);
-    return () => {
-      observer.disconnect();
-      unregister?.();
-    };
-  }, [active]);
+  const session = useSyncExternalStore(subscribeActiveSpeech, activeReading);
+  const held = useSyncExternalStore(session?.subscribe ?? NEVER_CHANGES, () => session?.view().phase === "paused");
+  if (!session) return null;
+  const label = t(held ? "messageActions.resumeReading" : "messageActions.pauseReading");
   return (
-    <ActionBarPrimitive.StopSpeaking asChild={true}>
-      <TooltipIconButton
-        ref={ref}
-        tooltip={t("messageActions.stopReading")}
-        aria-label={t("messageActions.stopReading")}
-        className="text-switched-on!"
-      >
-        <HugeiconsIcon icon={VolumeMute02Icon} strokeWidth={1.75} className="size-icon" />
-      </TooltipIconButton>
-    </ActionBarPrimitive.StopSpeaking>
+    <TooltipIconButton
+      tooltip={label}
+      aria-label={label}
+      className="text-switched-on!"
+      onClick={() => (held ? session.resume() : session.pause())}
+    >
+      {held ? <PlayIcon strokeWidth={1.75} className="size-icon" /> : <HugeiconsIcon icon={PauseIcon} strokeWidth={1.75} className="size-icon" />}
+    </TooltipIconButton>
   );
 };
 
@@ -9934,9 +9924,8 @@ const AssistantActionBar: FC = () => {
           </ActionBarPrimitive.Speak>
         </MessagePrimitive.If>
       )}
-      {/* Not gated on ttsEnabled: disabling it mid-read must not remove the only stop control. */}
       <MessagePrimitive.If speaking={true}>
-        <MessageStopReading />
+        <MessagePauseReading />
       </MessagePrimitive.If>
       {!inSideChat && !inCharacterChat && <AskInSideChatButton />}
       {retryable && !researchRunId && !researchActive && (

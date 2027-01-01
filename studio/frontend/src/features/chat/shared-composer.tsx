@@ -2580,6 +2580,8 @@ export function SharedComposer({
   const plusMenuNodes: Partial<Record<PlusMenuItemId, ReactNode>> = {
     // Compare runs no research, so the item has nothing to offer here.
     deepResearch: null,
+    // Two answers at once, nothing single to read.
+    readAloud: null,
     // A compare pane is one model per side, never a character chat.
     characters: null,
     assistants: null,
