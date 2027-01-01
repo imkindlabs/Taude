@@ -407,7 +407,7 @@ private fun AboutPage(app: Hub) {
     }
     Group(title = "Third-party software") {
         app.phone.engineIs?.let { Line("llama.cpp", detail = "Runs the models on this phone, under the MIT licence. Version $it", icon = Icons.Chip, onClick = licence("llama")) }
-        if (app.phone.talker.able) Line("audio.cpp", detail = "Runs the natural voice, Supertonic from Supertone, on this phone. Under the Apache Licence 2.0", icon = Icons.Speaker, onClick = licence("apache"))
+        if (app.phone.talker.able) Line("audio.cpp", detail = "Runs the natural voice, Supertonic from Supertone, on this phone. Under the Apache Licence 2.0", icon = Icons.Speaker, onClick = licence("voice"))
         Line("Fonts", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
         Line("Icons", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
         Line("Cloud machine connection", detail = "JSch, under a BSD licence, and Bouncy Castle, under the MIT licence", icon = Icons.Server, onClick = licence("ssh"))
