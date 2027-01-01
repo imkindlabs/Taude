@@ -13799,6 +13799,8 @@ _NOT_PLAIN_TEXT = {
 _MADE_FROM_TEXT = {".docx": "Word", ".pdf": "PDF", ".xlsx": "Excel", ".pptx": "PowerPoint"}
 _MADE_FROM_TEXT_SECONDS = 90
 _MADE_FROM_TEXT_MARK = f"made by {brand.BRAND_NAME}".encode()
+# Files a model's program just made and was told to make again, and what they were like then.
+_TO_MAKE_AGAIN: "dict[str, tuple[int, int]]" = {}
 
 
 def _edit_file_as_format(name: str, text: str, workdir: str) -> "tuple[str | bytes, str]":
@@ -13841,15 +13843,17 @@ def _edit_file_as_format(name: str, text: str, workdir: str) -> "tuple[str | byt
 
 
 def _made_from_text_before(target: str) -> "bytes | None":
-    """The file's content, if this app made it out of a text and nothing has saved it since."""
+    """The file's content, if a model made it here and nothing has saved it since."""
     try:
-        if not S_ISREG(os.stat(target).st_mode) or os.path.getsize(target) > _EDIT_FILE_MAX_BYTES:
+        st = os.stat(target)
+        if not S_ISREG(st.st_mode) or st.st_size > _EDIT_FILE_MAX_BYTES:
             return None
         with open(target, "rb") as fh:
             data = fh.read()
     except OSError:
         return None
-    return data if data.endswith(_MADE_FROM_TEXT_MARK) else None
+    again = _TO_MAKE_AGAIN.get(os.path.realpath(target)) == (st.st_mtime_ns, st.st_size)
+    return data if again or data.endswith(_MADE_FROM_TEXT_MARK) else None
 
 
 def _edit_file_create_document(
@@ -14448,6 +14452,8 @@ PYTHON_TOOL = {
     "function": {
         "name": "python",
         "description": "Execute Python code in a sandbox and return stdout/stderr."
+        " Save a chart as .png. Do not write Word, PDF, Excel or PowerPoint files here: where there is "
+        "an edit_file tool, it makes them out of Markdown, with that chart in them."
         + _SANDBOX_PATHS_NOTE,
         "parameters": {
             "type": "object",
@@ -26737,16 +26743,32 @@ def _files_nothing_opens(workdir: str, names: "list[str]") -> str:
         kind = os.path.splitext(name)[1].lower()
         if kind not in _NOT_PLAIN_TEXT:
             continue
+        path = os.path.join(workdir, name)
         try:
-            with open(os.path.join(workdir, name), "rb") as fh:
+            with open(path, "rb") as fh:
+                st = os.fstat(fh.fileno())
                 head = fh.read(16)
+                # Matplotlib signs its files at the end.
+                fh.seek(max(0, st.st_size - 4096))
+                drawn = kind == ".pdf" and b"Matplotlib" in fh.read()
         except OSError:
             continue
-        if head and not head.startswith((*_BINARY_MAGIC, b"RIFF")):
+        fake = bool(head) and not head.startswith((*_BINARY_MAGIC, b"RIFF"))
+        if drawn:
+            lines += (
+                f"\nNote: '{name}' holds the drawing alone. If the user asked for text with it, save the "
+                f"drawing as a .png file and create '{name}' again with edit_file: Markdown with the text "
+                "and ![title](drawing.png). It takes the place of this one."
+            )
+        elif fake:
             how = f"Make it again with {_NOT_PLAIN_TEXT[kind]}."
             if kind in _MADE_FROM_TEXT:
-                how = f"Delete it, then create it with edit_file, which makes a real {kind} file of your Markdown."
+                how = f"Create '{name}' again with edit_file, which makes a real {kind} file of your Markdown."
             lines += f"\nNote: '{name}' is not a real {kind} file and will not open. {how}"
+        if kind in _MADE_FROM_TEXT and (drawn or fake):
+            while len(_TO_MAKE_AGAIN) >= 200:
+                _TO_MAKE_AGAIN.pop(next(iter(_TO_MAKE_AGAIN)), None)
+            _TO_MAKE_AGAIN[os.path.realpath(path)] = (st.st_mtime_ns, st.st_size)
     return lines
 
 

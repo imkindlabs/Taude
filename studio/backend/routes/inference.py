@@ -6609,9 +6609,11 @@ _MADE_FILES_TIP = (
     "Markdown as its text, and the app turns it into the real, finished file, with headings, lists, "
     "tables and pictures such as ![Sales](chart.png). Slides (.pptx) are Markdown too, each slide "
     "starting with a ## heading that is its title. For Excel (.xlsx) write CSV, the column names first, "
-    "with formulas such as =SUM(B2:B9). Use python for charts (matplotlib) and pictures (Pillow). Put a web page into one .html file that needs no other file. Choose a "
-    "short file name that says what is in it, and make the file look finished: a title, headings, "
-    "sensible widths. The app shows the file below your answer, ready to open and save, so do not repeat "
+    "with formulas such as =SUM(B2:B9). Use python for charts (matplotlib) and pictures (Pillow). A "
+    "document with a chart takes two calls: python saves the chart as a .png file, then edit_file creates "
+    "the document with the text and that picture. Put a web page into one .html file that needs no other "
+    "file. Choose a short file name that says what is in it, and make the file look finished: a title, "
+    "headings, sensible widths. The app shows the file below your answer, ready to open and save, so do not repeat "
     "what is in it and do not write its path or a link to it. Say in a sentence or two what you made and "
     "what the user may want to change. To change a file you made, edit that file; a document you create "
     "again under the same name. Questions, explanations and short snippets are answered in the chat, "
@@ -6622,8 +6624,8 @@ _MADE_FILES_COMPACT_TIP = (
     "real file in the working directory and do not paste it. Use edit_file for text, HTML, code and "
     "every document, never Python code: create .docx, .pdf and .pptx (one ## heading per slide) with "
     "Markdown and .xlsx with CSV, and the app turns them into real files. Use python for charts "
-    "(matplotlib). The app shows the file below your "
-    "answer, so just say in one sentence what you made. Answer questions in the chat, without a file."
+    "(matplotlib): save one as .png, then put it into a document as ![Sales](chart.png). The app shows the "
+    "file below your answer, so just say in one sentence what you made. Answer questions in the chat, without a file."
 )
 
 

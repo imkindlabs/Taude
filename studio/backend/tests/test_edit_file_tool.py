@@ -1081,6 +1081,18 @@ class TestFormatsThatAreNotText:
         assert "somebody changed it" in made("Third")
         assert Document(workdir / "a.docx").paragraphs[-1].text == "By hand"
 
+    def test_what_a_program_made_wrongly_is_replaced_but_only_as_it_was_then(self, workdir):
+        def made():
+            return _edit(path = "a.docx", old_string = "", new_string = "Hi")
+
+        (workdir / "a.docx").write_text("Dear landlord")
+        assert "was not made here" in made()
+        tools._files_nothing_opens(str(workdir), ["a.docx"])
+        (workdir / "a.docx").write_text("Dear landlord, changed by hand")
+        assert "was not made here" in made()
+        tools._files_nothing_opens(str(workdir), ["a.docx"])
+        assert made().startswith("Replaced a.docx")
+
     def test_what_went_wrong_is_said_and_nothing_is_left(self, workdir, monkeypatch):
         result = _edit(path = "a.docx", old_string = "", new_string = "![Sales](../outside.png)")
         assert result.startswith("Error: 'a.docx' was not created. '../outside.png' is not a picture in the working")
@@ -1104,7 +1116,9 @@ class TestFormatsThatAreNotText:
         with zipfile.ZipFile(tmp_path / "real.docx", "w") as made:
             made.writestr("word/document.xml", "<w/>")
         (tmp_path / "notes.txt").write_text("hello\n")
+        (tmp_path / "chart.pdf").write_bytes(b"%PDF-1.4\n" + b"x" * 9000 + b"/Creator (Matplotlib v3)\n%%EOF")
         result = tools._created_file_sentinels(str(tmp_path), {})
         note, listed = result.split("\n__FILES__:")
-        assert note.startswith("\nNote: 'fake.docx' is not a real .docx file and will not open. Delete it, then create it with edit_file")
-        assert {entry["name"] for entry in json.loads(listed)} == {"fake.docx", "real.docx", "notes.txt"}
+        assert "\nNote: 'fake.docx' is not a real .docx file and will not open. Create 'fake.docx' again with edit_file" in note
+        assert "\nNote: 'chart.pdf' holds the drawing alone" in note and note.count("Note:") == 2
+        assert {entry["name"] for entry in json.loads(listed)} == {"fake.docx", "real.docx", "notes.txt", "chart.pdf"}
