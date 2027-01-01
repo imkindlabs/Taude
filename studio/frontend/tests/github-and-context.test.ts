@@ -28,7 +28,7 @@ test("a GitHub call says what it does and to what", () => {
 test("a public repository is called public, and only when it will be", () => {
   const made = { action: "create_repository", repository: "shop" };
   assert.match(githubCallLabel({ ...made, private: false }), /public/);
-  assert.deepEqual(githubCallDetails({ ...made, private: false }), [{ label: "Who can see it", value: "Everyone" }]);
+  assert.deepEqual(githubCallDetails({ ...made, private: false }), [{ label: "Visibility", value: "Everyone" }]);
   for (const value of [true, undefined, "false", 0]) assert.match(githubCallLabel({ ...made, private: value }), /private/);
 });
 

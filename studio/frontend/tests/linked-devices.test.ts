@@ -15,10 +15,10 @@ test("a device's last visit reads like a sentence", () => {
     );
   const seen = (minutes: number, lastRoute: "wifi" | "away" = "wifi") =>
     seenText({ lastSeenAt: now - minutes * 60_000, lastRoute }, now, t, "en");
-  assert.equal(seenText({ lastSeenAt: null, lastRoute: null }, now, t, "en"), "Not used yet");
-  assert.equal(seen(0), "Here now, on this Wi-Fi");
-  assert.equal(seen(-3), "Here now, on this Wi-Fi");
-  assert.equal(seen(5, "away"), "5 min. ago, from away");
+  assert.equal(seenText({ lastSeenAt: null, lastRoute: null }, now, t, "en"), "Never connected");
+  assert.equal(seen(0), "Connected, on this Wi-Fi");
+  assert.equal(seen(-3), "Connected, on this Wi-Fi");
+  assert.equal(seen(5, "away"), "5 min. ago, remotely");
   assert.equal(seen(60), "1 hr. ago, on this Wi-Fi");
   assert.equal(seen(60 * 49), "2 days ago, on this Wi-Fi");
 });
