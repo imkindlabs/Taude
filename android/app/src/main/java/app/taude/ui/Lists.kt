@@ -151,7 +151,7 @@ fun ChatMenu(app: Hub, layer: Layer, place: Place, at: Anchor) {
         } else {
             talk.head?.project?.let { project ->
                 WindowRow("Changed files", { then { { ChangesSheet(app, it, project.id, project.name) } } }, Icons.Commit)
-                WindowRow("Files of the project", { then { { ProjectFilesSheet(app, it, project.id, project.name) } } }, Icons.Folder)
+                WindowRow("Project files", { then { { ProjectFilesSheet(app, it, project.id, project.name) } } }, Icons.Folder)
                 if (remote?.mayAll == true) WindowRow("Websites", { then { { SitesSheet(app, it, place.id) } } }, Icons.Globe)
                 val behind = talk.head.background
                 WindowRow("Background tasks", { then { { BehindSheet(app, it, place.id) } } }, Icons.Terminal, end = { if (behind > 0) Words("$behind", style = Type.small, color = look.blue) })

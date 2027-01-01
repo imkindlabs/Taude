@@ -211,7 +211,7 @@ private fun ChatsPage(app: Hub, settings: Settings) {
     val linked = remote != null
     Group(title = "Messages sent while the model answers") {
         Several(
-            "Send a message", listOf(false to "Queue", true to "Send directly"), settings.sendAtOnce,
+            "Default action", listOf(false to "Queue", true to "Send directly"), settings.sendAtOnce,
             (if (settings.sendAtOnce) "Interrupts the answer and sends your message." else "Holds your message until the answer finishes.") + " Hold Send to use the other option once.",
         ) { value -> app.set { it.copy(sendAtOnce = value) } }
     }

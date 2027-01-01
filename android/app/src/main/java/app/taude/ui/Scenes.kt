@@ -139,7 +139,7 @@ fun NeedsComputer(app: Hub, tab: String) {
             "Connect a computer", connect, "Use an API key" to { app.stage.open { AddKeySheet(app, it, pictures = true) } },
         ) { PictureScene() }
         Tabs.TASKS -> Explained("Scheduled tasks", "Run tasks daily, weekly or once at a set time. Your computer does the work and this phone shows the result.", "Connect a computer", connect) { DayScene() }
-        else -> Explained("The files of your projects", "Browse, search and share project files. They stay on your computer.", "Connect a computer", connect) { FilesScene() }
+        else -> Explained("Project files", "Browse, search and share project files. They stay on your computer.", "Connect a computer", connect) { FilesScene() }
     }
 }
 

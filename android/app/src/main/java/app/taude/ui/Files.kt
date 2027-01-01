@@ -263,7 +263,7 @@ fun Stamp(name: String, kind: FileKind) = Box(Modifier.size(40.dp).clip(SmallBox
 
 /** What one chat was given and has made. */
 @Composable
-fun ChatFilesSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Files of this chat") {
+fun ChatFilesSheet(app: Hub, layer: Layer, thread: String) = Sheet(layer, "Chat files") {
     BoxWithConstraints(Modifier.weight(1f, fill = false)) {
         val across = (maxWidth / 104.dp).toInt().coerceIn(3, 8)
         LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp)) { byDay(app, Filed.of(thread), across, whole = true, chat = false) { } }
