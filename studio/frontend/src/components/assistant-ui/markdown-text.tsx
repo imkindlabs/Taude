@@ -46,6 +46,7 @@ import {
   normalizeEscapedInlineMath,
 } from "@/lib/escaped-inline-math";
 import { preprocessLaTeX } from "@/lib/latex";
+import { separateTitles } from "@/lib/thought-titles";
 import { mathSafeRemendOptions } from "@/lib/math-safe-remend";
 import { withDataImageSupport } from "@/lib/markdown-data-images";
 import { downloadFile, isDownloadCancelled, urlToBlob } from "@/lib/native-files";
@@ -1765,7 +1766,8 @@ function MarkdownTextRenderer({
 const MarkdownTextImpl = () => {
   const allowSearchImages = useContext(SearchImagesEnabledContext);
   const aui = useAui();
-  const { text: partText, status } = useMessagePartTextSafe();
+  const { text: savedText, status, type } = useMessagePartTextSafe();
+  const partText = type === "reasoning" ? separateTitles(savedText) : savedText;
   const partIndex =
     aui.part.source === "message" && aui.part.query.type === "index"
       ? aui.part.query.index

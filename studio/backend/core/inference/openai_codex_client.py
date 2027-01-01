@@ -1038,6 +1038,7 @@ class OpenAICodexClient:
 
                     cancel_task = asyncio.create_task(_close_on_cancel())
                 event_name, tool_indexes = "", {}
+                thought_part: tuple | None = None
                 try:
                     async for line in aiter_sse_lines(response):
                         if cancel_event is not None and cancel_event.is_set():
@@ -1077,7 +1078,15 @@ class OpenAICodexClient:
                             "response.reasoning_text.delta",
                         ):
                             delta = event.get("delta")
-                            if isinstance(delta, str):
+                            if isinstance(delta, str) and delta:
+                                # Each part is a title of its own, and nothing in the stream stands between them.
+                                part = tuple(
+                                    event.get(key)
+                                    for key in ("output_index", "summary_index", "content_index")
+                                )
+                                if thought_part is not None and part != thought_part:
+                                    delta = f"\n\n{delta}"
+                                thought_part = part
                                 yield _chunk(completion_id, model, {"reasoning_content": delta})
                                 output_tokens += _estimated_tokens(delta)
                         elif kind == "response.output_item.added":
@@ -1088,7 +1097,7 @@ class OpenAICodexClient:
                                     item.get("name"),
                                 )
                                 if isinstance(call_id, str) and isinstance(name, str):
-                                    saw_tool_call = True
+                                    saw_tool_call, thought_part = True, None
                                     index = len(set(tool_indexes.values()))
                                     tool_indexes[call_id] = index
                                     if isinstance(item.get("id"), str):

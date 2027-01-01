@@ -30,6 +30,18 @@ def _cut(text: str, limit: int) -> tuple[str, bool]:
     return f"{text[:head]}\n…\n{text[-(limit - head):]}", True
 
 
+def separate_titles(text: str) -> str:
+    """Titles of thoughts that some services join without a break get a line each (thought-titles.ts)."""
+    if not text.startswith("**"):
+        return text
+    blocks = re.split(r"\n{2,}", re.sub(r"(?<=[^\s*])\*{4}(?=[^\s*])", "**\n\n**", text))
+    return "\n\n".join(
+        block
+        for at, block in enumerate(blocks)
+        if at == 0 or block != blocks[at - 1] or not re.fullmatch(r"\*\*[^*]+\*\*", block)
+    )
+
+
 def _args(part: dict) -> tuple[dict, bool]:
     args = part.get("args")
     if not isinstance(args, dict):
@@ -317,7 +329,7 @@ def _parts(message: dict, running: bool) -> list[dict]:
         if kind == "text" and str(part.get("text") or "").strip():
             out.append({"t": "text", "x": str(part["text"])[:TEXT_CHARS]})
         elif kind == "reasoning" and str(part.get("text") or "").strip():
-            out.append({"t": "think", "x": str(part["text"])[:TEXT_CHARS]})
+            out.append({"t": "think", "x": separate_titles(str(part["text"]).strip())[:TEXT_CHARS]})
         elif kind == "tool-call":
             out.append(_tool(part, running, message))
         elif kind == "image":
