@@ -8,11 +8,9 @@ import { activeReading, registerStopReadingButton, subscribeActiveSpeech } from 
 
 const ReadingPlayer = lazy(() => import("./reading-player"));
 
-/** Over the message box of the chat that is read. On other pages the player is in the corner. */
-export const ReadingBar: FC = () => {
+const Bar: FC<{ wanted: boolean; messageId?: string }> = ({ wanted, messageId }) => {
   const session = useSyncExternalStore(subscribeActiveSpeech, activeReading);
-  const messageId = useAuiState(({ thread }) => thread.speech?.messageId);
-  const shown = useChatActive() && session !== null && messageId !== undefined;
+  const shown = useChatActive() && session !== null && wanted;
   useEffect(() => (shown ? registerStopReadingButton() : undefined), [shown]);
   if (!shown) return null;
   return (
@@ -23,3 +21,12 @@ export const ReadingBar: FC = () => {
     </div>
   );
 };
+
+/** Over the message box of the chat that is read. On other pages the player is in the corner. */
+export const ReadingBar: FC = () => {
+  const messageId = useAuiState(({ thread }) => thread.speech?.messageId);
+  return <Bar wanted={messageId !== undefined} messageId={messageId} />;
+};
+
+/** Over the one message box of Compare, whichever side is read. */
+export const CompareReadingBar: FC = () => <Bar wanted={true} />;

@@ -22,6 +22,7 @@ import {
   committedMlxServerTuningState,
   committedServerTuningState,
 } from "./lib/server-tuning-fields";
+import { CompareReadingBar } from "@/components/assistant-ui/reading-bar";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import { useWindowFileDrop } from "@/hooks/use-window-file-drop";
 import { PlusAddSkillRow, PlusSkillRows, usePlusSkillMatches } from "@/components/assistant-ui/plus-menu-skills";
@@ -2875,6 +2876,7 @@ export function SharedComposer({
       <ToolCallsPausedNotice
         checkpoints={[model1?.id, model2?.id].filter((id): id is string => Boolean(id))}
       />
+      <CompareReadingBar />
 
       <PromptStorageDialog
         open={promptStorageOpen}
