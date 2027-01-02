@@ -211,6 +211,7 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
 
     class Host:
         address = "iroh://abc"
+        online = False
 
         def __init__(self, key, port):
             self.port = port
@@ -234,7 +235,7 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
         until(lambda: link.status()["tunnel"]["error"] == "server_starting")
         app.state.lan_access_loop = loop
         until(lambda: link.status()["tunnel"]["state"] == "on")
-        assert link.status()["tunnel"] == {"state": "on", "error": None, "fetching": False}
+        assert link.status()["tunnel"] == {"state": "on", "error": None, "fetching": False, "direct": False}
         assert link.addresses() == ["https://quiet-fox-0.trycloudflare.com"]
         assert link.told_to_device()["direct"] == "iroh://abc"
         link.start_tunnel(app)
@@ -242,6 +243,11 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
         assert cut == [{"listening": True}]
         port = program.runs()[0].split()[1].rsplit(":", 1)[1]
         assert hosts[0].port() == int(port)
+        hosts[0].online = True
+        with monkeypatch.context() as broken:
+            broken.setattr(tunnel.Keeper, "state", "off")
+            broken.setattr(link._tunnel, "error", "tunnel_lost")
+            assert link.status()["tunnel"] == {"state": "on", "error": None, "fetching": False, "direct": True}
         with pytest.raises(urllib.error.HTTPError) as refused:
             urllib.request.urlopen(f"http://127.0.0.1:{port}{gate.PATH}", data = b"", timeout = 5)
         assert refused.value.code == 404

@@ -480,7 +480,7 @@ export function LinkedDevicesTab(): ReactElement {
                       text={t(tunnelText(line.tunnel))}
                     />
                     {line.tunnel.state === "on" ? (
-                      <span>{t("computers.devices.awayAddress")}</span>
+                      <span>{t(line.tunnel.direct ? "computers.devices.awayDirect" : "computers.devices.awayAddress")}</span>
                     ) : null}
                   </>
                 )

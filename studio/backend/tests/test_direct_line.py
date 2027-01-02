@@ -93,6 +93,19 @@ def test_the_address_stays_the_same():
     assert len(direct.address_of(KEY)) == len("iroh://") + 64
 
 
+def test_its_key_is_made_once(tmp_path, monkeypatch):
+    from storage import credential_secrets
+
+    monkeypatch.setenv("UNSLOTH_STUDIO_HOME", str(tmp_path))
+    credential_secrets.reset_schema_state_for_tests()
+    try:
+        key = direct.own_key()
+        assert len(key) == 32 and direct.own_key() == key
+        assert direct.Host(key, lambda: 1).address == direct.address_of(key)
+    finally:
+        credential_secrets.reset_schema_state_for_tests()
+
+
 def test_what_is_asked_and_answered_arrives_whole(gate, near):
     host = _host(gate, near)
 
@@ -152,6 +165,34 @@ def test_it_calls_again_after_the_other_one_was_away(gate, near):
 
     try:
         asyncio.run(run())
+    finally:
+        host.stop()
+
+
+def test_whoever_looks_for_it_again_gets_a_new_line(gate, near, monkeypatch):
+    host = _host(gate, near)
+
+    async def run():
+        url = await direct.door(host.address)
+        door = direct._doors[host.address]
+        first = door._line
+        assert await direct.door(host.address) == url and door._line is first
+        monkeypatch.setattr(direct, "_NEW_SECONDS", -1.0)
+        assert await direct.door(host.address) == url and door._line is not first
+        await door.close()
+
+    try:
+        asyncio.run(run())
+    finally:
+        host.stop()
+
+
+def test_it_counts_as_open_only_at_a_relay(gate, near):
+    host = direct.Host(KEY, lambda: gate.server_address[1])
+    assert not host.online
+    host = _host(gate, near)
+    try:
+        assert not host.online
     finally:
         host.stop()
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import os
 import threading
 import time
 from typing import Any, Callable, Optional
@@ -24,10 +25,12 @@ logger = get_logger(__name__)
 
 SCHEME = "iroh://"
 KEY_KIND = "direct_line"
+_OWN = "own"
 _ALPN = b"taude/line/1"
 _PIECE = 65_536
 _LOOK_SECONDS = 12.0
 _IDLE_SECONDS = 90.0
+_NEW_SECONDS = 5.0
 _MOST_CALLERS = 64
 _MOST_STREAMS = 64
 _PAUSES = (3.0, 10.0, 30.0, 60.0)
@@ -41,12 +44,10 @@ def own_key() -> bytes:
     """This computer's key for the line, made once. Its public half is its address."""
     from storage import credential_secrets
 
-    if not (kept := credential_secrets.get_secret(KEY_KIND, "")):
-        import os
-
-        credential_secrets.insert_secret_if_absent(KEY_KIND, "", os.urandom(32).hex())
-        kept = credential_secrets.get_secret(KEY_KIND, "")
-    return bytes.fromhex(kept or "")
+    if not (kept := credential_secrets.get_secret(KEY_KIND, _OWN)):
+        # One that no longer opens is replaced: devices learn the new address the next time they are here.
+        credential_secrets.upsert_secret(KEY_KIND, _OWN, kept := os.urandom(32).hex())
+    return bytes.fromhex(kept)
 
 
 def address_of(key: bytes) -> str:
@@ -111,8 +112,15 @@ class Host:
         self._port = port
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._task: Optional[asyncio.Task] = None
+        self._end: Any = None
         self._stopped = False
         self._thread = threading.Thread(target = self._run, name = "direct-line", daemon = True)
+
+    @property
+    def online(self) -> bool:
+        """Whether it waits at a relay, where callers find it."""
+        end = self._end
+        return end is not None and any(relay.is_connected for relay in end.home_relay_status())
 
     def start(self) -> None:
         self._thread.start()
@@ -147,7 +155,7 @@ class Host:
             failed += 1
 
     async def _serve(self, port: int) -> None:
-        end = await _bind(secret_key = self._key, alpns = [_ALPN])
+        end = self._end = await _bind(secret_key = self._key, alpns = [_ALPN])
         callers: set[asyncio.Task] = set()
         try:
             while (caller := await end.accept_next()) is not None:
@@ -158,6 +166,7 @@ class Host:
                 callers.add(task)
                 task.add_done_callback(callers.discard)
         finally:
+            self._end = None
             for task in callers:
                 task.cancel()
             await asyncio.shield(end.close())
@@ -197,6 +206,7 @@ class Door:
         self._server: Optional[asyncio.Server] = None
         self._end: Any = None
         self._line: Any = None
+        self._since = 0.0
         self._calling = asyncio.Lock()
         self._open = 0
         self._left: Optional[asyncio.TimerHandle] = None
@@ -205,15 +215,17 @@ class Door:
         self._server = await asyncio.start_server(self._enter, "127.0.0.1", 0)
         self.url = f"http://127.0.0.1:{self._server.sockets[0].getsockname()[1]}"
 
-    async def call(self) -> Any:
-        """The line to it, made when there is none."""
+    async def call(self, *, again: bool = False) -> Any:
+        """The line to it, made when there is none. ``again`` makes a new one unless it was made just now."""
         async with self._calling:
-            if self._line is not None and self._line.close_reason() is None:
+            old = again and time.monotonic() - self._since > _NEW_SECONDS
+            if self._line is not None and self._line.close_reason() is None and not old:
                 return self._line
             self._line = None
             if self._end is None or self._end.is_closed():
                 self._end = await _bind()
             self._line = await self._look(self._end)
+            self._since = time.monotonic()
             self._rest()
             return self._line
 
@@ -282,5 +294,7 @@ async def door(address: str) -> str:
     if found is None:
         found = _doors[address] = Door(address)
         await found.start()
-    await found.call()
+    # Somebody asks where it is because the way they had stopped working, and a line that was cut without a word
+    # still looks open for half a minute.
+    await found.call(again = True)
     return found.url

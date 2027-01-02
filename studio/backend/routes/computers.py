@@ -273,7 +273,7 @@ def _read_link(body: LinkRequest) -> tuple[list[str], str]:
             has_port = re.search(r":\d+$", typed) is not None
             places = [f"http://{typed}"] if has_port else [f"http://{typed}:{port}" for port in own.PORTS]
         code = body.code
-    places = [place for place in places if urlsplit(place).scheme in ("http", "https") and urlsplit(place).hostname]
+    places = [place for place in places if urlsplit(place).scheme in ("http", "https", "iroh") and urlsplit(place).hostname]
     if not places:
         raise HTTPException(status_code = 400, detail = "bad_link")
     return places[:8], code

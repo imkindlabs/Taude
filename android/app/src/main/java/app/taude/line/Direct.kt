@@ -50,7 +50,9 @@ class Direct(
 
     override suspend fun door(computer: String): String? = withContext(Dispatchers.IO) {
         val door = synchronized(doors) { doors.getOrPut(computer) { Door(computer) } }
-        if (door.line() == null) null else door.url
+        // Somebody asks where the computer is because the way they had stopped working, and a line that was cut
+        // without a word still looks open for half a minute.
+        if (door.line(again = true) == null) null else door.url
     }
 
     /** The phone is in another network. Android tells this to apps and not to their native parts. */
@@ -68,6 +70,7 @@ class Direct(
         @Volatile
         private var end: Endpoint? = null
         private var line: Connection? = null
+        private var since = 0L
         private var rest: Job? = null
 
         init {
@@ -79,13 +82,14 @@ class Direct(
             }
         }
 
-        /** The line to the computer, made when there is none. */
-        suspend fun line(): Connection? = calling.withLock {
-            line?.takeIf { it.closeReason() == null }?.let { return@withLock it }
+        /** The line to the computer, made when there is none. [again] makes a new one unless it was made just now. */
+        suspend fun line(again: Boolean = false): Connection? = calling.withLock {
+            line?.takeIf { it.closeReason() == null && !(again && System.nanoTime() - since > NEW_NS) }?.let { return@withLock it }
             line = null
             try {
                 val from = end?.takeIf { !it.isClosed() } ?: bind().also { end = it }
                 line = withTimeoutOrNull(LOOK_MS) { look(from) }
+                since = System.nanoTime()
             } catch (gone: CancellationException) {
                 throw gone
             } catch (_: Exception) {
@@ -199,6 +203,7 @@ class Direct(
         private const val PIECE = 65_536
         private const val LOOK_MS = 12_000L
         private const val IDLE_MS = 90_000L
+        private const val NEW_NS = 5_000_000_000L
 
         /** One for the app. iroh is loaded when a computer is first called over it. */
         val shared by lazy { Direct(CoroutineScope(SupervisorJob() + Dispatchers.IO)) }

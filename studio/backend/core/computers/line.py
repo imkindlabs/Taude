@@ -169,6 +169,16 @@ async def ask(
     return Answer(int(told["s"]), told.get("h") or {}, pieces(), reply)
 
 
+async def _reached(address: str) -> str:
+    """Where to ask: the address itself, or the door here that a direct line has."""
+    if not address.startswith(direct.SCHEME):
+        return address
+    try:
+        return await direct.door(address)
+    except Exception as exc:  # noqa: BLE001 - whatever iroh says, nobody answered there
+        raise CutOff from exc
+
+
 def places_of(told: dict) -> list[str]:
     """Where a computer says that it can be reached, with its direct line if it has one."""
     places = [a for a in told.get("addresses") or [] if isinstance(a, str) and a.startswith(("http://", "https://"))]
@@ -197,11 +207,7 @@ class Computer:
     async def _try(self, address: str) -> str:
         """Say hello there: it proves the key, sets the clock and tells the addresses of today. The address that
         answered is another one for a direct line, which has a door here."""
-        if address.startswith(direct.SCHEME):
-            try:
-                address = await direct.door(address)
-            except Exception as exc:  # noqa: BLE001 - whatever iroh says, nobody answered there
-                raise CutOff from exc
+        address = await _reached(address)
         for _ in range(2):
             answer = await ask(
                 address, bytes.fromhex(self.id), self.key, "GET", "/api/linked/hello", clock = self.clock,
@@ -370,6 +376,10 @@ async def link(addresses: list[str], code: str, *, name: str, platform: str) -> 
     problem: Exception = Unreachable()
     for address in addresses:
         clock = 0
+        try:
+            address = await _reached(address)
+        except CutOff:
+            continue
         for _ in range(2):
             try:
                 answer = await ask(address, pairing_id, key, "POST", "/link", body = body(), clock = clock, timeout = 20)

@@ -215,8 +215,11 @@ def start_tunnel(app: Any) -> None:
             _tunnel = Keeper(lambda: _tunnel_port(app), PATH, _moved)
             _tunnel.start()
         if _host is None and direct.available():
-            _host = direct.Host(direct.own_key(), lambda: _tunnel_port(app))
-            _host.start()
+            try:
+                _host = direct.Host(direct.own_key(), lambda: _tunnel_port(app))
+                _host.start()
+            except Exception:  # noqa: BLE001 - the tunnel works without it
+                logger.warning("Linked devices: no direct line", exc_info = True)
 
 
 def _note_keys() -> list[bytes]:
@@ -343,10 +346,15 @@ def addresses() -> list[str]:
     return near + far
 
 
+def direct_address() -> list[str]:
+    """What this computer is called by over the direct line, if it has one. Older devices know no such address."""
+    with _lock:
+        return [_host.address] if _host is not None else []
+
+
 def told_to_device() -> dict:
     """What a device keeps besides its key. Sent again with every ``me``, as addresses change."""
-    with _lock:
-        line = {"direct": _host.address} if _host is not None else {}
+    line = {"direct": address for address in direct_address()}
     return {"computer": computer_name(), "addresses": addresses(), **line, "version": TAUDE_VERSION}
 
 
@@ -355,14 +363,17 @@ def status() -> dict:
     with _lock:
         wifi = "wifi" in _servers
         far = _tunnel
+        # One of the two ways is enough.
+        straight = _host is not None and _host.online
         return {
             "on": want["on"],
             "away": want["away"],
             "wifi": {"state": "on" if wifi else "off", "error": _error, "port": _port,
                      "addresses": list(_addresses)},
             "tunnel": {
-                "state": far.state if far else "off", "error": far.error if far else None,
-                "fetching": bool(far and far.fetching),
+                "state": "on" if straight else far.state if far else "off",
+                "error": far.error if far and not straight else None,
+                "fetching": bool(far and far.fetching and not straight), "direct": straight,
             },
             "computer": computer_name(),
             "clipboard": want["clipboard"] if clipboard.available() else None,

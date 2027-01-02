@@ -104,7 +104,7 @@ def new_code(
     made = pairing.begin(body.level, owner)
     return {
         "code": pairing.shown_code(made.code),
-        "link": pairing.link_text(made.code, places, link.computer_name()),
+        "link": pairing.link_text(made.code, [*places, *link.direct_address()], link.computer_name()),
         "addresses": places,
         "seconds": pairing.LIFETIME_SECONDS,
         "linkedBefore": link.linked_count(),

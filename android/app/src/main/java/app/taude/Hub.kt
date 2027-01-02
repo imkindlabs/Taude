@@ -408,7 +408,7 @@ class Hub(val app: Application) {
         val tries = if (code.addresses.isEmpty()) places.map { listOf(it) } else listOf(places)
         for (some in tries) {
             val answer = try {
-                Line(key, some).ask("POST", "/link", body.toByteArray())
+                Line(key, some).also { it.direct = code.direct }.ask("POST", "/link", body.toByteArray())
             } catch (gone: CancellationException) {
                 throw gone
             } catch (no: IOException) {

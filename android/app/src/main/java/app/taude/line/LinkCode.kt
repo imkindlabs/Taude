@@ -9,7 +9,7 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
 /** What the code on the computer's screen says: the secret, where the computer is and its name. */
-data class LinkCode(val code: String, val addresses: List<String> = emptyList(), val computer: String = "") {
+data class LinkCode(val code: String, val addresses: List<String> = emptyList(), val computer: String = "", val direct: String = "") {
     val whole get() = code.length == CODE_LENGTH
 
     companion object {
@@ -32,6 +32,7 @@ data class LinkCode(val code: String, val addresses: List<String> = emptyList(),
                 clean(fields["c"].orEmpty()),
                 fields["a"].orEmpty().split(",").filter(::isAddress),
                 fields["n"].orEmpty().take(60),
+                fields["a"].orEmpty().split(",").firstOrNull { it.startsWith(Direct.SCHEME) }.orEmpty(),
             )
             return code.takeIf { it.whole }
         }

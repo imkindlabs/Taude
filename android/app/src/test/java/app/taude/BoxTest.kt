@@ -79,6 +79,9 @@ class BoxTest {
         assertEquals("2345678923456789", read.code)
         assertEquals(listOf("http://192.168.1.4:8461", "https://a-b.trycloudflare.com"), read.addresses)
         assertEquals("Ada's desk", read.computer)
+        assertEquals("", read.direct)
+        val straight = LinkCode.read("taude://link?c=2345678923456789&a=http://192.168.1.4:8461,iroh://ab12&n=Desk")!!
+        assertEquals(listOf("http://192.168.1.4:8461") to "iroh://ab12", straight.addresses to straight.direct)
         assertNull(LinkCode.read("https://example.com"))
         assertNull(LinkCode.read("taude://link?c=2345"))
         assertEquals(emptyList<String>(), LinkCode.read("taude://link?c=2345678923456789&a=file:///etc,http://a/b,http://x@y")!!.addresses)

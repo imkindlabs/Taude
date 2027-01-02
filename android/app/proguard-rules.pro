@@ -13,6 +13,6 @@
 -dontwarn org.newsclub.**
 -dontwarn com.sun.jna.**
 # iroh is called through JNA, which finds classes, fields and methods by their names.
--keep class com.sun.jna.* { *; }
+-keep class com.sun.jna.** { *; }
 -keep class computer.iroh.** { *; }
 -dontwarn java.awt.**

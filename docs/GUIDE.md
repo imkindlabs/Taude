@@ -183,10 +183,13 @@ stays cool, and what you start on one goes on on the other. It also works withou
 - **An app lock**, if you want one: a PIN, a password, your fingerprint or the phone's own screen lock.
 - **Copy on one, paste on the other.** Send copied text to the computer or get it from there with one press. Nothing is
   copied by itself, and the switch for it is off until you turn it on.
-- **Access from anywhere** is a switch of its own. It uses a Cloudflare tunnel, which carries the encrypted messages and can't
-  read them. The tunnel gets a new address each time it starts, so while the switch is on, your computer leaves the address
-  in a small sealed note on public servers ([pkarr](https://pkarr.org)). Only your own devices can find and open it. We
-  haven't tested this part with a real tunnel yet.
+- **Access from anywhere** is a switch of its own. Your devices then connect to each other directly, over
+  [iroh](https://iroh.computer): they meet at a public relay server and switch to a line of their own when both networks
+  allow it. They find your computer by its key, so they find it again after a restart. Relays only see encrypted data.
+- **Where iroh isn't available** (Intel Macs, Windows on ARM and 32-bit phones) a Cloudflare tunnel carries the same
+  encrypted data. It gets a new address each time it starts, and your computer leaves that address in a small sealed note on
+  public servers ([pkarr](https://pkarr.org)) that only your own devices can find and open. We haven't tested this part with a
+  real tunnel yet.
 
 ## Something doesn't work
 

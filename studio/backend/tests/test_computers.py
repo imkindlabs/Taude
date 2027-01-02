@@ -460,3 +460,22 @@ def test_a_computer_is_reached_over_its_direct_line_too(study, monkeypatch):
 
     asyncio.run(go())
     assert line.places_of({"addresses": ["iroh://x", 5], "direct": "ftp://x"}) == []
+
+
+def test_a_link_from_another_network_leads_over_the_direct_line(study, monkeypatch):
+    async def go():
+        code = pairing.begin("all", "taude").code
+        text = pairing.link_text(code, ["http://127.0.0.1:1", "iroh://ab12"], "Study")
+        places, read = routes._read_link(routes.LinkRequest(link = text))
+        assert places == ["http://127.0.0.1:1", "iroh://ab12"]
+        asked = []
+
+        async def door(address):
+            asked.append(address)
+            return study
+
+        monkeypatch.setattr(line.direct, "door", door)
+        told = await line.link(places, read, name = "Desk", platform = "windows")
+        assert asked == ["iroh://ab12"] and told["computer"] == "Study"
+
+    asyncio.run(go())

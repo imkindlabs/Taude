@@ -25,7 +25,7 @@ export interface LineStatus {
   away: boolean;
   wifi: { state: "on" | "off"; error: string | null; port: number | null; addresses: string[] };
   /** With an error it is "starting": it is tried again by itself. "fetching" is the one download of its program. */
-  tunnel: { state: "on" | "starting" | "off"; error: string | null; fetching?: boolean };
+  tunnel: { state: "on" | "starting" | "off"; error: string | null; fetching?: boolean; direct?: boolean };
   computer: string;
   /** Whether copied text is shared. null on a computer without a clipboard. */
   clipboard: boolean | null;
