@@ -411,6 +411,7 @@ private fun AboutPage(app: Hub) {
         Line("Fonts", detail = "Geist and Fira Code, under the SIL Open Font Licence 1.1", icon = Icons.Text, onClick = licence("geist", "fira_code"))
         Line("Icons", detail = "Hugeicons, under the MIT licence", icon = Icons.Palette, onClick = licence("hugeicons"))
         Line("Cloud machine connection", detail = "JSch, under a BSD licence, and Bouncy Castle, under the MIT licence", icon = Icons.Server, onClick = licence("ssh"))
-        Line("Libraries", detail = "Kotlin, Jetpack Compose, OkHttp and ZXing, under the Apache Licence 2.0", icon = Icons.Box, onClick = licence("apache"))
+        Line("Direct connection", detail = "iroh from n0, under the MIT licence", icon = Icons.Link, onClick = licence("iroh"))
+        Line("Libraries", detail = "Kotlin, Jetpack Compose, OkHttp, ZXing and JNA, under the Apache Licence 2.0", icon = Icons.Box, onClick = licence("apache"))
     }
 }
