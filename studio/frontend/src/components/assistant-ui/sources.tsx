@@ -297,7 +297,7 @@ const SourcesGroupView = memo<{
   const hiddenCount = sources.length - (visibleCount ?? sources.length);
 
   return (
-    <div className="relative mt-2 mb-3">
+    <div className="relative -ms-2 mt-2 mb-3">
       {/* Off-screen measurement; the clipped absolute wrapper keeps pills out of scrollHeight. */}
       <div
         aria-hidden

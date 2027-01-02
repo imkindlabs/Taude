@@ -39,7 +39,7 @@ export const RewoundLine: FC<{ over?: "box" }> = ({ over }) => {
       className={
         over === "box"
           ? "flex flex-wrap items-center gap-x-2 px-3 pb-2 text-muted-foreground text-ui-13p5"
-          : "mx-auto flex w-full max-w-(--thread-content-max-width) flex-wrap items-center gap-x-2 pt-1 pb-4 text-muted-foreground text-ui-13p5"
+          : "mx-auto flex unsloth-thread-column flex-wrap items-center gap-x-2 pt-1 pb-4 text-muted-foreground text-ui-13p5"
       }
     >
       <span>{t("rewind.here")}</span>

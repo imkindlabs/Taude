@@ -8609,6 +8609,19 @@ html[data-glass="macos"] .aui-thread-viewport:not(.chat-full-view-dock *, .chara
   --thread-masked-header-offset: var(--thread-header-offset, -1.5rem);
 }
 /* Non-inheriting so per-frame dock writes restyle only the viewport, not every message. */
+/* The text of a chat starts where the plus in the message box stands, so the box is plainly the wider of
+   the two and not a few pixels off. */
+.unsloth-thread-column {
+  --inset: calc(1rem * var(--ui-space-scale, 1));
+  width: calc(100% - 2 * var(--inset));
+  max-width: calc(var(--thread-content-max-width) - 2 * var(--inset));
+}
+@media (width < 40rem) {
+  .unsloth-thread-column {
+    --inset: calc(0.5rem * var(--ui-space-scale, 1));
+  }
+}
+
 @property --thread-composer-clip {
 	syntax: "*";
 	inherits: false;

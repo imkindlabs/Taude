@@ -126,7 +126,7 @@ const DividerRule: FC<{
       data-compaction-kind={kind}
       data-compaction-pending={pending ? "true" : undefined}
       className={cn(
-        "mx-auto flex w-full max-w-(--thread-content-max-width) items-center gap-3 text-muted-foreground text-sm",
+        "mx-auto flex unsloth-thread-column items-center gap-3 text-muted-foreground text-sm",
         className,
       )}
     >

@@ -2535,7 +2535,7 @@ const ForkContinuationRule: FC = () => {
   return (
     <div
       data-slot="fork-continuation-rule"
-      className="mx-auto mt-6 mb-2 flex w-full max-w-(--thread-content-max-width) items-center gap-3 text-muted-foreground text-sm"
+      className="mx-auto mt-6 mb-2 flex unsloth-thread-column items-center gap-3 text-muted-foreground text-sm"
     >
       <span aria-hidden={true} className="h-px flex-1 bg-border" />
       {sourceThreadId ? (
@@ -9205,7 +9205,7 @@ const AssistantMessage: FC = () => {
   return (
     <ResearchMessageRunIdContext.Provider value={researchRunId}>
       <MessagePrimitive.Root
-      className="group/assistant-message aui-assistant-message-root relative mx-auto min-w-0 w-full max-w-(--thread-content-max-width) pt-0.5 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]"
+      className="group/assistant-message aui-assistant-message-root relative mx-auto min-w-0 unsloth-thread-column pt-0.5 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]"
       data-role="assistant"
       data-message-id={messageId}
       // The message is the tab stop that lets the action bar reveal fire; a tabIndex adds no DOM node,
@@ -10154,7 +10154,7 @@ const UserMessage: FC = () => {
   return (
     <MessagePrimitive.Root
       className={cn(
-        "aui-user-message-root mx-auto flex w-full max-w-(--thread-content-max-width) flex-col items-end gap-y-2 pt-6 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]",
+        "aui-user-message-root mx-auto flex unsloth-thread-column flex-col items-end gap-y-2 pt-6 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]",
         arriving && "fade-in slide-in-from-bottom-6 animate-in [animation-duration:300ms] [animation-timing-function:ease-out]",
         characterParts && "relative block min-w-0 pt-0.5",
       )}
@@ -10321,7 +10321,7 @@ const EditComposer: FC = () => {
     // Type matches UserMessage; a character chat keeps the persona frame while editing.
     <MessagePrimitive.Root
       className={cn(
-        "aui-edit-composer-wrapper mx-auto flex w-full max-w-(--thread-content-max-width) flex-col pt-6 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]",
+        "aui-edit-composer-wrapper mx-auto flex unsloth-thread-column flex-col pt-6 pb-4 text-ui-15p5 [font-weight:410] tracking-[0.01em] dark:tracking-[0.02em]",
         inCharacterChat && "pt-0.5",
       )}
     >

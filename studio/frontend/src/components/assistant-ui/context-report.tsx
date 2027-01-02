@@ -353,7 +353,7 @@ const ContextCard: FC<{
       beforeDetails={autoCompact}
       className={
         onDismiss &&
-        "mx-auto mb-4 w-full max-w-(--thread-content-max-width) rounded-xl border border-border/70 bg-muted/20 px-5 py-3"
+        "mx-auto mb-4 unsloth-thread-column rounded-xl border border-border/70 bg-muted/20 px-5 py-3"
       }
       data={
         view
