@@ -82,7 +82,24 @@ test("a step says in plain words what is coming before its first detail is writt
   assert.equal(says("edit_file", { path: "a/x.py" }), "Editing x.py…");
   assert.equal(says("terminal", {}), "Running a command…");
   assert.equal(says("view_image", {}), "Viewing an image…");
+  assert.equal(says("read_file", {}), "Reading a file…");
   assert.equal(says("terminal", {}, "done"), "Used terminal");
+});
+
+test("looking at the files says whether one was read, all were listed or a text was searched", () => {
+  const read = (args: object, result?: string) => tool("read_file", args, result);
+  const message = { id: "m", parts: [
+    read({ path: "." }, "Files in .:\nsrc/"),
+    read({ path: "src" }, "Files in src:\na.py (1 KB)"),
+    read({ path: "src/a.py" }, "src/a.py (1 lines):\nx"),
+    read({ path: ".", find: "total" }, "src/a.py:1: total"),
+    read({ path: "gone.py" }, "Error: there is no file 'gone.py'."),
+  ] };
+  const steps = activity.runActivity(message, 0, 4, false);
+  assert.deepEqual(steps.map((step) => activity.describeActivity(step, tr)), [
+    "Listed the files", "Listed the files", "Read a.py", "Searched the files for total", "Couldn't open gone.py",
+  ]);
+  assert.equal(activity.describeRun(steps.slice(0, 4), tr).text, "Listed 2 folders · Read a.py · Searched the files for total");
 });
 
 test("a step that finishes changes only the newest chunk of the list, so the other rows are not drawn again", () => {

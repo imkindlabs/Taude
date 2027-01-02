@@ -81,6 +81,7 @@ fun stepIcon(part: Part): ImageVector = when {
     part.name == "terminal" -> Icons.Terminal
     part.name == "python" -> Icons.Code
     part.name == "edit_file" -> Icons.Pencil
+    part.name == "read_file" -> Icons.File
     part.name == "web_search" || part.name == "fetch_url" -> Icons.Globe
     part.name == "view_image" || part.name == "generate_image" -> Icons.Images
     part.name == "read_skill" || part.name == "create_skill" -> Icons.Book

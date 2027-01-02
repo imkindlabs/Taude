@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useBrowserStore } from "@/features/browser";
 import { githubCallLabel } from "@/features/github/call-label";
 import { KIND_ICONS as FILE_ICONS } from "@/features/library";
+import { Folder01Icon } from "@/lib/folder-icons";
 import { type TranslationKey, useLocale, useT } from "@/i18n";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
 import {
@@ -38,6 +39,7 @@ import {
   InternetIcon,
   LibrariesIcon,
   Scroll01Icon,
+  Search01Icon,
   StopCircleIcon,
   Telescope02Icon,
   ViewIcon,
@@ -266,6 +268,9 @@ const KIND_ICONS: Partial<Record<ActivityKind, IconSvgElement>> = {
   video: FILE_ICONS.video,
   canvas: FILE_ICONS.web,
   look: ViewIcon,
+  file: FILE_ICONS.document,
+  find: Search01Icon,
+  list: Folder01Icon,
   docs: LibrariesIcon,
   research: Telescope02Icon,
   skill: Scroll01Icon,

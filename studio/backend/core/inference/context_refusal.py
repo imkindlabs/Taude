@@ -187,6 +187,7 @@ def describe_oversize(request_tokens: int, context_tokens: int) -> str:
 # A refused call skips the general floor, since its refusal enters a prompt that already does not fit; the final size check still bounds the receipt
 _TOOL_LEVERS = {
     "edit_file": "ask for a smaller file",
+    "read_file": "look for the text with find, or go on with from_line",
     "python": "run a shorter program",
     "terminal": "run a shorter command",
     "render_html": "render a smaller page",

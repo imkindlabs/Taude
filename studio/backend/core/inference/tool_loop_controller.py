@@ -936,6 +936,11 @@ def status_for_tool(tool_name: str, arguments: Mapping[str, Any]) -> str:
         return f"Running: {preview}" if preview else "Running command..."
     if tool_name == "view_image":
         return "Viewing image: " + str(arguments.get("path") or "")[:80]
+    if tool_name == "read_file":
+        find = str(arguments.get("find") or "").strip()
+        if find:
+            return f"Searching files: {find[:60]}"
+        return "Reading file: " + str(arguments.get("path") or ".")[:80]
     if tool_name in MEDIA_CHAT_TOOLS:
         kind = "image" if tool_name == "generate_image" else "video"
         return f"Generating {kind}: " + str(arguments.get("prompt") or "")[:60]
@@ -1191,7 +1196,7 @@ _MCP_TOOL_PREFIX = "mcp__"
 _IMAGE_SENTINEL_TOOLS = _SANDBOX_TOOLS | {"code_execution", "generate_image"}
 _SOURCE_MAP_TOOLS = frozenset({"search_knowledge_base", "search_conversation"})
 # background_task: the job may have written files since, so each check is new work.
-_WORKSPACE_TOOLS = _SANDBOX_TOOLS | {"edit_file", "view_image", "background_task"}
+_WORKSPACE_TOOLS = _SANDBOX_TOOLS | {"read_file", "edit_file", "view_image", "background_task"}
 
 
 def _reruns_after_new_work(tool_name: Any) -> bool:

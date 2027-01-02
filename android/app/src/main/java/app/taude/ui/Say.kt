@@ -170,6 +170,7 @@ fun stepDoing(tool: String): String = when (tool) {
     "python" -> "Running Python"
     "edit_file" -> "Editing"
     "view_image" -> "Viewing"
+    "read_file" -> "Reading"
     "web_search" -> "Searching for"
     "fetch_url" -> "Reading"
     "search_knowledge_base" -> "Searching your documents for"

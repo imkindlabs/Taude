@@ -183,6 +183,10 @@ fun stepWords(parts: List<Part>, thought: Double?): StepWords {
         if (ran > 0) add("ran ${some(ran, "a command", "commands")}")
         val changed = tools.filter { it.name == "edit_file" && it.state != "failed" && it.state != "stopped" }.mapNotNull { it.arg("path") }.distinct().size
         if (changed > 0) add("edited ${some(changed, "a file", "files")}")
+        val files = tools.filter { it.name == "read_file" && it.state != "failed" && it.state != "stopped" }
+        val read = files.filter { it.first("find") == null && !it.listsFiles() }.mapNotNull { it.arg("path") }.distinct().size
+        if (read > 0) add("read ${some(read, "a file", "files")}")
+        else if (files.isNotEmpty()) add("searched the files")
         val searched = tools.count { it.name == "web_search" }
         if (searched > 0) add(if (searched == 1) "searched the web" else "searched the web $searched times")
         val seen = tools.count { it.name == "view_image" && it.state != "failed" }
@@ -213,9 +217,11 @@ fun stepNoun(parts: List<Part>, state: String): String {
     return if (names.size == 1) "${if (one == "edit") "an" else "a"} $one" else "${names.size} ${if (one == "search") "searches" else "${one}s"}"
 }
 
-private val KNOWN = setOf("terminal", "python", "edit_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url", "github")
+private val KNOWN = setOf("terminal", "python", "edit_file", "read_file", "web_search", "view_image", "search_knowledge_base", "search_conversation", "read_skill", "fetch_url", "github")
 
 private fun Part.first(name: String) = arg(name)?.trim()?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim()
+
+private fun Part.listsFiles() = arg("path").orEmpty().let { it.isEmpty() || it == "." || it.endsWith("/") }
 
 /** One step as a line. It is told as going on, as over, or as something that never happened. */
 fun stepTitle(part: Part): String {
@@ -234,6 +240,11 @@ fun stepTitle(part: Part): String {
         "python" -> say("Running Python", "Ran Python", "Run Python")
         "edit_file" -> say("Editing $file", "Edited $file", "Edit $file")
         "view_image" -> say("Viewing $file", "Viewed $file", "View $file")
+        "read_file" -> when {
+            part.first("find") != null -> say("Searching the files", "Searched the files", "Search the files")
+            part.listsFiles() -> say("Listing the files", "Listed the files", "List the files")
+            else -> say("Reading $file", "Read $file", "Read $file")
+        }
         "web_search" -> say("Searching the web", "Searched the web", "Search the web")
         "fetch_url" -> say("Reading a page", "Read a page", "Read a page")
         "search_knowledge_base" -> say("Searching your documents", "Searched your documents", "Search your documents")
@@ -254,6 +265,7 @@ fun stepDetail(part: Part): String? = when (part.name) {
     "terminal" -> part.arg("command")?.trim()?.replace(Regex("\\s*\n\\s*"), " ")
     "python" -> part.first("code")
     "edit_file" -> part.arg("path")?.takeIf { '/' in it || '\\' in it }
+    "read_file" -> part.first("find") ?: part.arg("path")?.takeIf { '/' in it || '\\' in it }
     "github" -> part.first("title") ?: part.first("text") ?: part.first("query")
     else -> part.first("query") ?: part.first("url") ?: part.first("name")
 }?.takeIf { it.isNotBlank() }

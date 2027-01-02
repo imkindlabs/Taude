@@ -124,6 +124,7 @@ const TOOL_CALL_LABELS: Record<string, string> = {
   python: "Python",
   terminal: "Terminal",
   edit_file: "Edit",
+  read_file: "Read",
   image_generation: "Images",
   generate_image: "Images",
   generate_video: "Video",

@@ -7271,6 +7271,8 @@ _ALWAYS_SAFE_TOOLS = frozenset(
         "connect_app",
         "mcp_tool_search",
         "view_image",
+        # Opens regular files inside the folder somebody picked, never one that can hold keys.
+        "read_file",
         # Reads, waits for or stops only the python/terminal calls this chat already started.
         "background_task",
         # Gated in the chat tab instead, which knows what each ref on the live page is: submits,
@@ -12347,6 +12349,13 @@ def session_runs_in_user_folder(session_id: "str | None") -> bool:
         return False
 
 
+def commands_wait_for_the_sandbox() -> bool:
+    """Whether every command would be refused: the folder is locked and its sandbox is known not to work yet."""
+    return folder_lock_on() and all(
+        os_sandbox.cached_tool_isolation(tool) is False for tool in ("python", "terminal")
+    )
+
+
 def _get_project_workdir(session_id: str) -> str | None:
     # Host project paths are single-user only; managed accounts use their sandbox.
     if not is_owner_context():
@@ -17188,7 +17197,7 @@ def execute_tool(
                 host_access_approved = host_access_approved,
                 use_host_gh_config = arguments.get("use_host_gh_config") is True,
             )
-    if name in ("view_image", "edit_file") or name in MEDIA_CHAT_TOOLS:
+    if name in ("view_image", "read_file", "edit_file") or name in MEDIA_CHAT_TOOLS:
         from storage.studio_db import ProjectWorkspaceUnavailableError
         try:
             with _session_in_flight(session_id):
@@ -17201,6 +17210,10 @@ def execute_tool(
             return _fit_result_to_room(
                 view_image(arguments.get("path"), _get_workdir(session_id), cancel_event), name
             )
+    if name == "read_file":
+        from .read_file import read_file
+        with _session_in_flight(session_id):
+            return _fit_result_to_room(read_file(arguments, _get_workdir(session_id)), name)
     # Keep the workdir alive if the chat is deleted during an edit.
     if name == "edit_file":
         with _session_in_flight(session_id):

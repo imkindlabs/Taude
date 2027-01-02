@@ -13,8 +13,13 @@ import app.taude.text.Block
 import app.taude.ui.Aim
 import app.taude.ui.Bit
 import app.taude.ui.Bits
+import app.taude.ui.stepDetail
+import app.taude.ui.stepTitle
+import app.taude.ui.stepWords
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -108,5 +113,18 @@ class BitsTest {
         assertEquals("${seen}1?thumb=480", Picture("${seen}1").small)
         assertEquals("/s/plot.png", Picture("/s/plot.png").small)
         assertEquals(rows.size, rows.map { it.key }.toSet().size)
+    }
+
+    @Test
+    fun lookingAtFilesIsToldByWhatWasDone() {
+        fun step(path: String, find: String? = null, state: String = "done") = Part(
+            t = Part.TOOL, name = "read_file", state = state,
+            args = buildJsonObject { put("path", path); find?.let { put("find", it) } },
+        )
+        assertEquals("Listed the files", stepTitle(step(".")))
+        assertEquals("Reading prices.py", stepTitle(step("src/prices.py", state = "run")))
+        assertEquals("Searched the files" to "total", step(".", "total").let { stepTitle(it) to stepDetail(it) })
+        assertEquals("Read 2 files", stepWords(listOf(step("."), step("a.py"), step("b.py"), step("a.py")), null).text)
+        assertEquals("Searched the files", stepWords(listOf(step("."), step(".", "total")), null).text)
     }
 }

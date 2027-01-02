@@ -6650,13 +6650,20 @@ _CHAT_FOLDER_TIP = (
 )
 
 
+_COMMANDS_WAIT_TIP = (
+    "Commands are off on this computer until the user sets up the sandbox, so you cannot run tests or programs. "
+    "Read and edit the files, and if something should be run, say at the end that you have not run it and that "
+    "commands are turned on in Settings > Security on the computer."
+)
+
+
 def _project_folder_tip(tool_names, plan_only: bool = False, compact: bool = False) -> str:
     """The tool schemas say "sandbox" outside Full access, so models deny a chosen folder they can reach."""
-    readers = [name for name in ("terminal", "python") if name in tool_names]
+    readers = [name for name in ("read_file", "terminal", "python") if name in tool_names]
     if not readers:
         return ""
     # Named: told only "a tool call", small models list the folder and then web-search how to read a file.
-    reader = " or ".join(readers) + " tool"
+    reader = readers[0] + " tool" if readers[0] == "read_file" else " or ".join(readers) + " tool"
     web = "; web_search cannot see them" if "web_search" in tool_names else ""
     return (
         "This chat belongs to a project, and the current working directory is the folder the "
@@ -6674,9 +6681,10 @@ def _project_folder_tip(tool_names, plan_only: bool = False, compact: bool = Fal
             "Finish with a short plan of the exact changes you would make, for the user to approve."
             if plan_only
             else " " + _CHAT_FOLDER_TIP
-            if "terminal" not in tool_names
+            if "python" in tool_names and "terminal" not in tool_names
             else " " + (_PROJECT_WORK_COMPACT_TIP if compact else _PROJECT_WORK_TIP)
         )
+        + ("" if plan_only or {"terminal", "python"} & set(readers) else " " + _COMMANDS_WAIT_TIP)
     )
 
 
@@ -6686,7 +6694,7 @@ async def _tools_run_in_user_folder(payload, tools) -> "bool | Literal['plan']":
     names = {
         (tool.get("function") or {}).get("name") for tool in tools or () if isinstance(tool, dict)
     }
-    if not session_id or not names.intersection({"terminal", "python"}):
+    if not session_id or not names.intersection({"terminal", "python", "read_file"}):
         return False
     from core.inference.tools import session_runs_in_user_folder
 
@@ -7308,6 +7316,22 @@ def _answers_hello_with_a_card(payload, engine = None) -> bool:
     return size is not None and size < 4
 
 
+async def _tools_for_a_picked_folder(payload, tools: list[dict]) -> list[dict]:
+    """In somebody's folder its files can be read without a command. In Code the commands stay out of the list
+    while each would be refused: small models try them one after the other and then ask for the file's text."""
+    names = [tool["function"]["name"] for tool in tools]
+    if "edit_file" not in names or not await _tools_run_in_user_folder(payload, tools):
+        return tools
+    from core.inference.read_file import READ_FILE_TOOL
+    from core.inference.tools import commands_wait_for_the_sandbox
+
+    tools = [*tools]
+    tools.insert(names.index("edit_file"), READ_FILE_TOOL)
+    if "terminal" in names and await asyncio.to_thread(commands_wait_for_the_sandbox):
+        tools = [tool for tool in tools if tool["function"]["name"] not in ("python", "terminal")]
+    return tools
+
+
 async def _select_request_tools(
     payload: ChatCompletionRequest,
     *,
@@ -7443,6 +7467,7 @@ async def _select_request_tools(
         tools = await asyncio.to_thread(
             apply_terminal_profile_for_request, tools, getattr(payload, "sandbox_level", None)
         )
+    tools = await _tools_for_a_picked_folder(payload, tools)
     # After the python/terminal schema swaps; from the first turn so the prompt cache holds.
     if (
         tools_on

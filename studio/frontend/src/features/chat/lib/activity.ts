@@ -20,6 +20,9 @@ export type ActivityKind =
   | "video"
   | "canvas"
   | "look"
+  | "file"
+  | "find"
+  | "list"
   | "docs"
   | "research"
   | "skill"
@@ -252,6 +255,14 @@ export function describeCall(
       return { kind: "canvas", subject: clip(str(args, "title"), 60) };
     case "view_image":
       return { kind: "look", subject: baseName(str(args, "path")) };
+    case "read_file": {
+      const find = str(args, "find").trim();
+      if (find) return { kind: "find", subject: clip(find) };
+      const path = str(args, "path").trim();
+      const folder = path === "." || path.endsWith("/") || resultText(result).startsWith("Files in ");
+      const subject = path === "." ? "" : baseName(path.replace(/[\\/]+$/, ""));
+      return { kind: folder ? "list" : "file", subject };
+    }
     case "search_knowledge_base":
       return { kind: "docs", subject: clip(str(args, "query")) };
     case "deep_research":
@@ -450,6 +461,7 @@ const NEEDS_SUBJECT: ReadonlySet<ActivityKind> = new Set([
   "image",
   "video",
   "look",
+  "file",
   "docs",
   "research",
   "skill",
@@ -463,8 +475,11 @@ function failure(item: Line, tr: ActivityTranslate): string {
     case "read":
     case "browse":
     case "look":
+    case "file":
+    case "list":
       return tr("failed.open", { subject });
     case "search":
+    case "find":
     case "docs":
       return tr("failed.search", { subject });
     case "edit":

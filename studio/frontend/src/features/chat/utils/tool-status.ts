@@ -106,6 +106,9 @@ const IN_WORDS: readonly (readonly [prefix: string, named: string | null, unname
   ["Generating image", null, "starting.image"],
   ["Generating video", null, "starting.video"],
   ["Viewing image:", "look.running", "starting.look"],
+  ["Reading file: .", null, "list.running"],
+  ["Reading file:", "file.running", "starting.file"],
+  ["Searching files:", "find.running", "starting.file"],
 ];
 
 /** What runs now, in the person's language; as the server said it where there are no words for it. */
@@ -114,7 +117,7 @@ export function toolStatusInWords(status: string, tr: ActivityTranslate): string
   for (const [prefix, named, unnamed] of IN_WORDS) {
     if (!status.startsWith(prefix) && label !== prefix) continue;
     const subject = named ? status.slice(prefix.length).trim() : "";
-    return named && subject ? tr(named, { subject: named === "look.running" ? subject.split(/[\\/]/).pop() ?? subject : subject }) : tr(unnamed);
+    return named && subject ? tr(named, { subject: named === "look.running" || named === "file.running" ? subject.split(/[\\/]/).pop() ?? subject : subject }) : tr(unnamed);
   }
   return label;
 }

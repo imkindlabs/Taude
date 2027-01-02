@@ -65,7 +65,7 @@ import {
   describeComputerCall,
   plainComputerResult,
 } from "@/features/computer-use/summary";
-import { Edit03Icon, Alert02Icon, CancelCircleIcon, ComputerTerminal01Icon, Cursor02Icon, Image02Icon } from "@hugeicons/core-free-icons";
+import { Edit03Icon, Alert02Icon, CancelCircleIcon, ComputerTerminal01Icon, Cursor02Icon, FileEmpty02Icon, Image02Icon } from "@hugeicons/core-free-icons";
 import { LoaderIcon } from "lucide-react";
 import { InternetGlyph } from "@/lib/internet-icon";
 import { WrenchIcon } from "@/lib/wrench-icon";
@@ -197,8 +197,13 @@ function completeToolIcon(name: string): ElementType {
   if (name === COMPUTER_USE_TOOL) return ComputerGlyph;
   if (name === "edit_file") return EditGlyph;
   if (name === "view_image") return PictureGlyph;
+  if (name === "read_file") return FileGlyph;
   if (name === READ_TERMINAL_TOOL) return TerminalGlyph;
   return name.startsWith("browser_") ? InternetGlyph : WrenchGlyph;
+}
+
+function FileGlyph(props: { className?: string }) {
+  return <HugeiconsIcon icon={FileEmpty02Icon} strokeWidth={1.75} {...props} />;
 }
 
 function PictureGlyph(props: { className?: string }) {
