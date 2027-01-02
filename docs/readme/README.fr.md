@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Légère.** L’application utilise 500 à 600 Mo de mémoire. [Un test](../../scripts/ram_test.py) échoue si elle dépasse 1 Go. Votre modèle s’y ajoute.
 - **Limitée à un dossier.** Dans Code, les commandes s’exécutent dans un bac à sable qui ne peut pas modifier de fichiers hors du dossier ouvert. C’est activé par défaut.
 - **De vrais fichiers.** Demandez un document Word, un tableur, des diapositives, un PDF, un graphique ou une page web : le résultat s’ouvre à côté de la discussion.
-- **Votre téléphone en fait partie.** Approuvez une commande depuis le canapé, vérifiez les modifications ou faites tourner un petit modèle sur le téléphone lui-même, hors ligne.
+- **Votre téléphone en fait partie.** Approuvez une commande depuis le canapé, vérifiez les modifications ou faites tourner un petit modèle sur le téléphone lui-même, hors ligne. Hors de chez vous, il se connecte à votre ordinateur par internet, avec un chiffrement de bout en bout.
 - **N’importe quel modèle.** Téléchargez-en un depuis Hugging Face dans l’application, connectez llama.cpp, Ollama ou vLLM, ou utilisez une clé OpenAI, Anthropic, Google, Mistral, DeepSeek ou OpenRouter.
 - **Des images sur votre propre carte graphique.** Créez-les, modifiez une partie, étendez les bords ou agrandissez-les.
 - **Lecture à voix haute.** Une voix naturelle, générée sur votre appareil, lit les réponses pendant qu’elles s’écrivent encore.
@@ -124,7 +124,7 @@ Envie d’être le premier ? [Écrivez-nous](https://github.com/imkindlabs/Taude
 
 **Taude vous plaît ? Ajoutez une étoile.** C’est gratuit et cela aide d’autres personnes à le trouver.
 
-[Signalez un bug ou partagez une idée](https://github.com/imkindlabs/Taude/issues/new/choose), [corrigez une traduction](../../studio/frontend/src/i18n/locales) ou [compilez l’application vous-même](../BUILD.md). Les contributions sont les bienvenues. À venir : des connexions directes entre vos appareils sans tunnel, des outils de code plus puissants et Linux.
+[Signalez un bug ou partagez une idée](https://github.com/imkindlabs/Taude/issues/new/choose), [corrigez une traduction](../../studio/frontend/src/i18n/locales) ou [compilez l’application vous-même](../BUILD.md). Les contributions sont les bienvenues. À venir : des outils de code plus puissants et Linux.
 
 ## Licence et crédits
 

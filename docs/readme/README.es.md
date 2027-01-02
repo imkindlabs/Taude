@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Ligera.** La aplicación usa entre 500 y 600 MB de memoria. [Una prueba](../../scripts/ram_test.py) falla si supera 1 GB. Tu modelo va aparte.
 - **Limitada a una carpeta.** En Código, los comandos se ejecutan en un entorno aislado que no puede cambiar archivos fuera de la carpeta que abriste. Está activado de serie.
 - **Archivos de verdad.** Pide un documento de Word, una hoja de cálculo, diapositivas, un PDF, un gráfico o una página web y se abre junto al chat.
-- **Tu móvil forma parte de ella.** Aprueba un comando desde el sofá, revisa los cambios o ejecuta un modelo pequeño en el propio móvil, sin conexión.
+- **Tu móvil forma parte de ella.** Aprueba un comando desde el sofá, revisa los cambios o ejecuta un modelo pequeño en el propio móvil, sin conexión. Fuera de casa se conecta a tu ordenador por internet, con cifrado de extremo a extremo.
 - **Cualquier modelo.** Descarga uno de Hugging Face desde la aplicación, conecta llama.cpp, Ollama o vLLM, o usa una clave de OpenAI, Anthropic, Google, Mistral, DeepSeek u OpenRouter.
 - **Imágenes con tu propia tarjeta gráfica.** Créalas, cambia una parte, amplía los bordes o aumenta su tamaño.
 - **Te lee en voz alta.** Una voz natural generada en tu dispositivo lee las respuestas mientras todavía se escriben.
@@ -124,7 +124,7 @@ Taude es gratis y no tiene inversores. El patrocinio pagaría los certificados q
 
 **¿Te gusta Taude? Dale una estrella.** No cuesta nada y ayuda a que otros la encuentren.
 
-[Informa de un error o comparte una idea](https://github.com/imkindlabs/Taude/issues/new/choose), [corrige una traducción](../../studio/frontend/src/i18n/locales) o [compílala tú mismo](../BUILD.md). Los cambios son bienvenidos. Próximamente: conexiones directas entre tus dispositivos sin túnel, herramientas de programación más potentes y Linux.
+[Informa de un error o comparte una idea](https://github.com/imkindlabs/Taude/issues/new/choose), [corrige una traducción](../../studio/frontend/src/i18n/locales) o [compílala tú mismo](../BUILD.md). Los cambios son bienvenidos. Próximamente: herramientas de programación más potentes y Linux.
 
 ## Licencia y créditos
 

@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Schlank.** Die App braucht 500 bis 600 MB Arbeitsspeicher. [Ein Test](../../scripts/ram_test.py) schlägt fehl, sobald es mehr als 1 GB wird. Dein Modell kommt dazu.
 - **Auf einen Ordner beschränkt.** Unter Code laufen Befehle in einer Sandbox und können keine Dateien außerhalb des geöffneten Ordners ändern. Das ist von Anfang an eingeschaltet.
 - **Echte Dateien.** Lass dir ein Word-Dokument, eine Tabelle, Folien, ein PDF, ein Diagramm oder eine Webseite erstellen. Das Ergebnis öffnet sich neben dem Chat.
-- **Dein Handy gehört dazu.** Gib Befehle vom Sofa aus frei, sieh dir die Änderungen an oder nutze ein kleines Modell direkt auf dem Handy, auch offline.
+- **Dein Handy gehört dazu.** Gib Befehle vom Sofa aus frei, sieh dir die Änderungen an oder nutze ein kleines Modell direkt auf dem Handy, auch offline. Unterwegs verbindet es sich über das Internet mit deinem Computer, Ende-zu-Ende-verschlüsselt.
 - **Jedes Modell.** Lade eines in der App von Hugging Face herunter, verbinde llama.cpp, Ollama oder vLLM oder nutze einen Schlüssel von OpenAI, Anthropic, Google, Mistral, DeepSeek oder OpenRouter.
 - **Bilder auf der eigenen Grafikkarte.** Erstellen, Teile ändern, über den Rand hinaus erweitern oder vergrößern.
 - **Liest dir vor.** Eine natürliche Stimme, erzeugt auf deinem Gerät, liest Antworten vor, während sie noch geschrieben werden.
@@ -124,7 +124,7 @@ Möchtest du den Anfang machen? [Schreib uns](https://github.com/imkindlabs/Taud
 
 **Gefällt dir Taude? Dann gib dem Projekt einen Stern.** Das kostet nichts und hilft anderen, es zu finden.
 
-[Melde einen Fehler oder teile eine Idee](https://github.com/imkindlabs/Taude/issues/new/choose), [verbessere eine Übersetzung](../../studio/frontend/src/i18n/locales) oder [baue die App selbst](../BUILD.md). Änderungen sind willkommen. Als Nächstes kommen direkte Verbindungen zwischen deinen Geräten ohne Tunnel, stärkere Werkzeuge zum Programmieren und Linux.
+[Melde einen Fehler oder teile eine Idee](https://github.com/imkindlabs/Taude/issues/new/choose), [verbessere eine Übersetzung](../../studio/frontend/src/i18n/locales) oder [baue die App selbst](../BUILD.md). Änderungen sind willkommen. Als Nächstes kommen stärkere Werkzeuge zum Programmieren und Linux.
 
 ## Lizenz und Danksagung
 

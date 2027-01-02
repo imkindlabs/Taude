@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Leve.** O aplicativo usa de 500 a 600 MB de memória. [Um teste](../../scripts/ram_test.py) falha quando passa de 1 GB. O modelo é contado à parte.
 - **Restrito a uma pasta.** Em Código, os comandos rodam em uma sandbox que não pode alterar arquivos fora da pasta que você abriu. Já vem ativado.
 - **Arquivos de verdade.** Peça um documento do Word, uma planilha, slides, um PDF, um gráfico ou uma página web, e o resultado abre ao lado da conversa.
-- **O celular faz parte dele.** Aprove um comando do sofá, confira as alterações ou rode um modelo pequeno no próprio celular, offline.
+- **O celular faz parte dele.** Aprove um comando do sofá, confira as alterações ou rode um modelo pequeno no próprio celular, offline. Fora de casa, ele se conecta ao seu computador pela internet, com criptografia de ponta a ponta.
 - **Qualquer modelo.** Baixe um do Hugging Face dentro do aplicativo, conecte o llama.cpp, o Ollama ou o vLLM, ou use uma chave da OpenAI, Anthropic, Google, Mistral, DeepSeek ou OpenRouter.
 - **Imagens na sua própria placa de vídeo.** Crie, altere uma parte, estenda as bordas ou aumente o tamanho.
 - **Lê para você.** Uma voz natural, gerada no seu dispositivo, lê as respostas enquanto elas ainda estão sendo escritas.
@@ -124,7 +124,7 @@ Quer ser o primeiro? [Fale com a gente](https://github.com/imkindlabs/Taude/issu
 
 **Gostou do Taude? Deixe uma estrela.** Não custa nada e ajuda outras pessoas a encontrá-lo.
 
-[Relate um bug ou compartilhe uma ideia](https://github.com/imkindlabs/Taude/issues/new/choose), [corrija uma tradução](../../studio/frontend/src/i18n/locales) ou [compile você mesmo](../BUILD.md). Alterações são bem-vindas. Próximos passos: conexões diretas entre os seus dispositivos sem túnel, ferramentas de programação mais fortes e Linux.
+[Relate um bug ou compartilhe uma ideia](https://github.com/imkindlabs/Taude/issues/new/choose), [corrija uma tradução](../../studio/frontend/src/i18n/locales) ou [compile você mesmo](../BUILD.md). Alterações são bem-vindas. Próximos passos: ferramentas de programação mais fortes e Linux.
 
 ## Licença e créditos
 

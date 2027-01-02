@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Lekka.** Aplikacja potrzebuje od 500 do 600 MB pamięci. [Test](../../scripts/ram_test.py) kończy się błędem, gdy przekroczy 1 GB. Pamięć na model liczy się osobno.
 - **Ograniczona do jednego folderu.** W trybie Kod polecenia działają w piaskownicy i nie mogą zmieniać plików poza otwartym folderem. Jest to włączone domyślnie.
 - **Prawdziwe pliki.** Poproś o dokument Worda, arkusz, slajdy, PDF, wykres lub stronę internetową, a wynik otworzy się obok czatu.
-- **Telefon jest jej częścią.** Zatwierdź polecenie z kanapy, sprawdź zmiany albo uruchom mały model na samym telefonie, offline.
+- **Telefon jest jej częścią.** Zatwierdź polecenie z kanapy, sprawdź zmiany albo uruchom mały model na samym telefonie, offline. Poza domem łączy się z Twoim komputerem przez internet, z szyfrowaniem end-to-end.
 - **Dowolny model.** Pobierz go z Hugging Face w aplikacji, połącz llama.cpp, Ollama lub vLLM albo użyj klucza OpenAI, Anthropic, Google, Mistral, DeepSeek lub OpenRouter.
 - **Obrazy na własnej karcie graficznej.** Twórz je, zmieniaj fragmenty, rozszerzaj krawędzie lub powiększaj.
 - **Czyta na głos.** Naturalny głos, tworzony na Twoim urządzeniu, czyta odpowiedzi, gdy są jeszcze pisane.
@@ -124,7 +124,7 @@ Chcesz być pierwszym sponsorem? [Napisz do nas](https://github.com/imkindlabs/T
 
 **Podoba Ci się Taude? Daj jej gwiazdkę.** Nic to nie kosztuje, a pomaga innym ją znaleźć.
 
-[Zgłoś błąd lub podziel się pomysłem](https://github.com/imkindlabs/Taude/issues/new/choose), [popraw tłumaczenie](../../studio/frontend/src/i18n/locales) albo [zbuduj aplikację samodzielnie](../BUILD.md). Zmiany są mile widziane. W planach: bezpośrednie połączenia między urządzeniami bez tunelu, mocniejsze narzędzia do programowania i Linux.
+[Zgłoś błąd lub podziel się pomysłem](https://github.com/imkindlabs/Taude/issues/new/choose), [popraw tłumaczenie](../../studio/frontend/src/i18n/locales) albo [zbuduj aplikację samodzielnie](../BUILD.md). Zmiany są mile widziane. W planach: mocniejsze narzędzia do programowania i Linux.
 
 ## Licencja i podziękowania
 

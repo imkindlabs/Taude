@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Hafif.** Uygulama 500–600 MB bellek kullanır. 1 GB’ı aşarsa [bir test](../../scripts/ram_test.py) başarısız olur. Modelin belleği buna dahil değildir.
 - **Tek klasörle sınırlı.** Kod bölümünde komutlar, açtığın klasörün dışındaki dosyaları değiştiremeyen bir korumalı alanda çalışır. Varsayılan olarak açıktır.
 - **Gerçek dosyalar.** Word belgesi, tablo, sunum, PDF, grafik veya web sayfası iste; sonuç sohbetin yanında açılır.
-- **Telefonun da işin içinde.** Kanepeden bir komutu onayla, değişikliklere bak ya da küçük bir modeli doğrudan telefonda, çevrimdışı çalıştır.
+- **Telefonun da işin içinde.** Kanepeden bir komutu onayla, değişikliklere bak ya da küçük bir modeli doğrudan telefonda, çevrimdışı çalıştır. Ev dışındayken bilgisayarına internet üzerinden, uçtan uca şifreli olarak bağlanır.
 - **Dilediğin model.** Uygulamanın içinden Hugging Face’ten indir, llama.cpp, Ollama veya vLLM bağla ya da OpenAI, Anthropic, Google, Mistral, DeepSeek veya OpenRouter anahtarı kullan.
 - **Kendi ekran kartında görseller.** Oluştur, bir bölümünü değiştir, kenarlarını genişlet ya da büyüt.
 - **Sana okur.** Cihazında üretilen doğal bir ses, yanıtları daha yazılırken sesli okur.
@@ -124,7 +124,7 @@ Taude ücretsizdir ve yatırımcısı yoktur. Sponsorluk, yukarıdaki uyarılar�
 
 **Taude’yi sevdin mi? Bir yıldız ver.** Ücretsizdir ve başkalarının onu bulmasına yardımcı olur.
 
-[Hata bildir veya fikrini paylaş](https://github.com/imkindlabs/Taude/issues/new/choose), [bir çeviriyi düzelt](../../studio/frontend/src/i18n/locales) ya da [kendin derle](../BUILD.md). Değişikliklere açığız. Sırada tünelsiz doğrudan cihaz bağlantıları, daha güçlü kod araçları ve Linux var.
+[Hata bildir veya fikrini paylaş](https://github.com/imkindlabs/Taude/issues/new/choose), [bir çeviriyi düzelt](../../studio/frontend/src/i18n/locales) ya da [kendin derle](../BUILD.md). Değişikliklere açığız. Sırada daha güçlü kod araçları ve Linux var.
 
 ## Lisans ve teşekkür
 

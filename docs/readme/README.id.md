@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Ringan.** Aplikasi ini memerlukan memori 500 hingga 600 MB. [Sebuah pengujian](../../scripts/ram_test.py) gagal jika melebihi 1 GB. Memori untuk model dihitung terpisah.
 - **Terkunci pada satu folder.** Di Kode, perintah berjalan dalam sandbox yang tidak dapat mengubah file di luar folder yang Anda buka. Fitur ini aktif sejak awal.
 - **File sungguhan.** Minta dokumen Word, spreadsheet, slide, PDF, grafik, atau halaman web, dan hasilnya terbuka di samping chat.
-- **Ponsel Anda ikut serta.** Setujui perintah dari sofa, periksa perubahan, atau jalankan model kecil langsung di ponsel secara offline.
+- **Ponsel Anda ikut serta.** Setujui perintah dari sofa, periksa perubahan, atau jalankan model kecil langsung di ponsel secara offline. Saat Anda di luar rumah, ponsel terhubung ke komputer Anda lewat internet dengan enkripsi ujung ke ujung.
 - **Model apa pun.** Unduh dari Hugging Face di dalam aplikasi, hubungkan llama.cpp, Ollama, atau vLLM, atau gunakan kunci dari OpenAI, Anthropic, Google, Mistral, DeepSeek, atau OpenRouter.
 - **Gambar dengan kartu grafis Anda sendiri.** Buat gambar, ubah sebagian, perluas tepinya, atau perbesar.
 - **Membacakan untuk Anda.** Suara alami yang dibuat di perangkat Anda membacakan respons selagi masih ditulis.
@@ -124,7 +124,7 @@ Ingin menjadi yang pertama? [Hubungi kami](https://github.com/imkindlabs/Taude/i
 
 **Suka Taude? Beri bintang.** Gratis, dan membantu orang lain menemukannya.
 
-[Laporkan bug atau bagikan ide](https://github.com/imkindlabs/Taude/issues/new/choose), [perbaiki terjemahan](../../studio/frontend/src/i18n/locales), atau [bangun sendiri](../BUILD.md). Kontribusi Anda kami sambut. Berikutnya: koneksi langsung antarperangkat tanpa tunnel, alat pemrograman yang lebih kuat, dan Linux.
+[Laporkan bug atau bagikan ide](https://github.com/imkindlabs/Taude/issues/new/choose), [perbaiki terjemahan](../../studio/frontend/src/i18n/locales), atau [bangun sendiri](../BUILD.md). Kontribusi Anda kami sambut. Berikutnya: alat pemrograman yang lebih kuat dan Linux.
 
 ## Lisensi dan kredit
 

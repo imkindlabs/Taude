@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Leggera.** L’app usa da 500 a 600 MB di memoria. [Un test](../../scripts/ram_test.py) fallisce se supera 1 GB. Il modello si aggiunge a parte.
 - **Limitata a una cartella.** In Codice i comandi vengono eseguiti in una sandbox che non può modificare file fuori dalla cartella aperta. È attiva fin dall’inizio.
 - **File veri.** Chiedi un documento Word, un foglio di calcolo, diapositive, un PDF, un grafico o una pagina web e si apre accanto alla chat.
-- **Il telefono ne fa parte.** Approva un comando dal divano, controlla le modifiche o esegui un piccolo modello sul telefono stesso, offline.
+- **Il telefono ne fa parte.** Approva un comando dal divano, controlla le modifiche o esegui un piccolo modello sul telefono stesso, offline. Fuori casa si collega al tuo computer via internet, con crittografia end-to-end.
 - **Qualsiasi modello.** Scaricane uno da Hugging Face nell’app, collega llama.cpp, Ollama o vLLM, oppure usa una chiave di OpenAI, Anthropic, Google, Mistral, DeepSeek o OpenRouter.
 - **Immagini con la tua scheda grafica.** Creale, cambiane una parte, estendi i bordi o ingrandiscile.
 - **Legge per te.** Una voce naturale, generata sul tuo dispositivo, legge le risposte mentre vengono ancora scritte.
@@ -124,7 +124,7 @@ Vuoi essere il primo? [Scrivici](https://github.com/imkindlabs/Taude/issues/new?
 
 **Ti piace Taude? Metti una stella.** Non costa nulla e aiuta altri a trovarlo.
 
-[Segnala un bug o condividi un’idea](https://github.com/imkindlabs/Taude/issues/new/choose), [correggi una traduzione](../../studio/frontend/src/i18n/locales) o [compilalo da te](../BUILD.md). Le modifiche sono benvenute. In arrivo: connessioni dirette tra i tuoi dispositivi senza tunnel, strumenti di programmazione più potenti e Linux.
+[Segnala un bug o condividi un’idea](https://github.com/imkindlabs/Taude/issues/new/choose), [correggi una traduzione](../../studio/frontend/src/i18n/locales) o [compilalo da te](../BUILD.md). Le modifiche sono benvenute. In arrivo: strumenti di programmazione più potenti e Linux.
 
 ## Licenza e riconoscimenti
 

@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Nhẹ.** Ứng dụng cần 500 đến 600 MB bộ nhớ. [Một bài kiểm thử](../../scripts/ram_test.py) sẽ báo lỗi nếu vượt quá 1 GB. Bộ nhớ cho mô hình được tính riêng.
 - **Giới hạn trong một thư mục.** Trong phần Mã, lệnh chạy trong sandbox và không thể thay đổi tệp bên ngoài thư mục bạn đã mở. Tính năng này được bật sẵn.
 - **Tệp thật.** Hãy yêu cầu tài liệu Word, bảng tính, bản trình chiếu, PDF, biểu đồ hoặc trang web, kết quả sẽ mở ngay cạnh cuộc trò chuyện.
-- **Điện thoại cũng tham gia.** Duyệt lệnh ngay từ ghế sofa, xem các thay đổi hoặc chạy một mô hình nhỏ trên chính điện thoại, không cần mạng.
+- **Điện thoại cũng tham gia.** Duyệt lệnh ngay từ ghế sofa, xem các thay đổi hoặc chạy một mô hình nhỏ trên chính điện thoại, không cần mạng. Khi bạn ra ngoài, điện thoại kết nối với máy tính của bạn qua internet, được mã hóa đầu cuối.
 - **Mô hình nào cũng được.** Tải từ Hugging Face ngay trong ứng dụng, kết nối llama.cpp, Ollama hoặc vLLM, hoặc dùng khóa của OpenAI, Anthropic, Google, Mistral, DeepSeek hay OpenRouter.
 - **Tạo ảnh bằng card đồ họa của bạn.** Tạo ảnh, sửa một phần, mở rộng viền hoặc phóng to.
 - **Đọc cho bạn nghe.** Giọng nói tự nhiên được tạo trên thiết bị của bạn đọc câu trả lời ngay khi đang được viết.
@@ -124,7 +124,7 @@ Bạn muốn là nhà tài trợ đầu tiên? [Viết cho chúng tôi](https://
 
 **Bạn thích Taude? Hãy tặng một ngôi sao.** Việc này miễn phí và giúp người khác tìm thấy ứng dụng.
 
-[Báo lỗi hoặc chia sẻ ý tưởng](https://github.com/imkindlabs/Taude/issues/new/choose), [sửa bản dịch](../../studio/frontend/src/i18n/locales) hoặc [tự dựng ứng dụng](../BUILD.md). Chúng tôi hoan nghênh mọi đóng góp. Sắp tới: kết nối trực tiếp giữa các thiết bị mà không cần đường hầm, công cụ viết mã mạnh hơn và Linux.
+[Báo lỗi hoặc chia sẻ ý tưởng](https://github.com/imkindlabs/Taude/issues/new/choose), [sửa bản dịch](../../studio/frontend/src/i18n/locales) hoặc [tự dựng ứng dụng](../BUILD.md). Chúng tôi hoan nghênh mọi đóng góp. Sắp tới: công cụ viết mã mạnh hơn và Linux.
 
 ## Giấy phép và ghi công
 

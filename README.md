@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **Light.** The app needs 500 to 600 MB of memory. [A test](scripts/ram_test.py) fails when it passes 1 GB. Your model comes on top.
 - **Locked to one folder.** In Code, commands run in a sandbox that can't change files outside the folder you opened. It is on by default.
 - **Real files.** Ask for a Word document, a spreadsheet, slides, a PDF, a chart or a web page, and it opens beside the chat.
-- **Your phone is part of it.** Approve a command from the sofa, check the changes, or run a small model on the phone itself, offline.
+- **Your phone is part of it.** Approve a command from the sofa, check the changes, or run a small model on the phone itself, offline. Away from home, it connects to your computer over the internet, end-to-end encrypted.
 - **Any model.** Download one from Hugging Face inside the app, connect llama.cpp, Ollama or vLLM, or use a key from OpenAI, Anthropic, Google, Mistral, DeepSeek or OpenRouter.
 - **Images on your own graphics card.** Create them, change a part, extend the edges or make them larger.
 - **Reads to you.** A natural voice made on your device reads responses aloud while they are still being written.
@@ -124,7 +124,7 @@ Would you like to be the first? [Write to us](https://github.com/imkindlabs/Taud
 
 **Do you like Taude? Give it a star.** It costs nothing and helps others find it.
 
-[Report a bug or share an idea](https://github.com/imkindlabs/Taude/issues/new/choose), [correct a translation](studio/frontend/src/i18n/locales), or [build it yourself](docs/BUILD.md). Changes are welcome. Next up: direct connections between your devices without a tunnel, stronger coding tools, and Linux.
+[Report a bug or share an idea](https://github.com/imkindlabs/Taude/issues/new/choose), [correct a translation](studio/frontend/src/i18n/locales), or [build it yourself](docs/BUILD.md). Changes are welcome. Next up: stronger coding tools and Linux.
 
 ## Licence and credits
 

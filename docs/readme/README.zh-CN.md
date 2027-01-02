@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/imkindlabs/Taude/main/scripts/insta
 - **轻量。** 应用本身占用 500 到 600 MB 内存。一旦超过 1 GB，[测试](../../scripts/ram_test.py)就会失败。模型占用的内存另算。
 - **只在一个文件夹里工作。** 在代码模式中，命令在沙盒里运行，无法修改你打开的文件夹以外的文件。默认开启。
 - **生成真正的文件。** 让它做 Word 文档、表格、幻灯片、PDF、图表或网页，成品会直接在聊天旁边打开。
-- **手机也是它的一部分。** 坐在沙发上批准命令、查看改动，或者直接在手机上离线运行小模型。
+- **手机也是它的一部分。** 坐在沙发上批准命令、查看改动，或者直接在手机上离线运行小模型。外出时，手机会通过互联网连接你的电脑，全程端到端加密。
 - **任何模型都行。** 在应用里从 Hugging Face 下载，连接 llama.cpp、Ollama 或 vLLM，或者使用 OpenAI、Anthropic、Google、Mistral、DeepSeek、OpenRouter 的密钥。
 - **用自己的显卡生成图像。** 可以生成、局部修改、扩展边缘，也可以放大。
 - **读给你听。** 自然的语音直接在你的设备上生成，回复还没写完就开始朗读。
@@ -124,7 +124,7 @@ Taude 是免费的，背后没有投资人。赞助将用于购买证书（让�
 
 **喜欢 Taude？点一颗星吧。** 不花一分钱，还能让更多人发现它。
 
-你可以[报告问题或提出想法](https://github.com/imkindlabs/Taude/issues/new/choose)、[修正翻译](../../studio/frontend/src/i18n/locales)，或者[自己构建](../BUILD.md)。欢迎提交改动。接下来的计划：设备之间无需隧道的直接连接、更强的编程工具，以及 Linux 版。
+你可以[报告问题或提出想法](https://github.com/imkindlabs/Taude/issues/new/choose)、[修正翻译](../../studio/frontend/src/i18n/locales)，或者[自己构建](../BUILD.md)。欢迎提交改动。接下来的计划：更强的编程工具和 Linux 版。
 
 ## 许可证与致谢
 
