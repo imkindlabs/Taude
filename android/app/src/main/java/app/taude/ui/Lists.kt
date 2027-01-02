@@ -649,7 +649,7 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
         // Chats and code live apart, as on the desktop.
         if (linked) TwoWay("Chats", "Code", code, { code = it }, Modifier.padding(horizontal = 6.dp))
         val besides = Modifier.padding(start = 6.dp, end = 6.dp, top = if (linked) 10.dp else 0.dp, bottom = 4.dp)
-        if (!NewerCard(app, besides)) NewsCard(app, besides) { open(Place(Tabs.MODELS)) }
+        NewsCard(app, besides) { open(Place(Tabs.MODELS)) }
         val rows = home.threads.filter { it.code == code }
         val pinned = rows.filter { it.pinned }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 12.dp)) {
@@ -673,7 +673,11 @@ fun SideMenu(home: Home, places: Places, onClose: () -> Unit) {
         // Under the thumb, and no larger than what they are: the list above is what the menu is for.
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             val ground = if (look.dark) look.knob else look.raised
-            IconButton(Icons.Settings, "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = ground, size = 42.dp, iconSize = 21.dp)
+            Box {
+                val newer = newerUnseen(app)
+                IconButton(Icons.Settings, if (newer) "Settings, update available" else "Settings", { open(Place(now.tab, Place.SETTINGS)) }, fill = ground, size = 42.dp, iconSize = 21.dp)
+                if (newer) NewerDot(Modifier.align(Alignment.TopEnd).padding(1.dp))
+            }
             IconButton(Icons.Search, "Search", { onClose(); openSearch(app) }, fill = ground, size = 42.dp, iconSize = 20.dp)
             if (app.guard.lock.collectAsStateWithLifecycle().value != null) IconButton(Icons.Lock, "Lock Taude", { onClose(); app.guard.shut() }, fill = ground, size = 42.dp, iconSize = 20.dp)
             Spacer(Modifier.weight(1f))

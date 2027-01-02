@@ -78,7 +78,7 @@ data class Settings(
     val news: String? = null,
     /** Whether the app asks GitHub for newer versions by itself. */
     val updates: Boolean = true,
-    /** The newer version whose card was closed. */
+    /** The newer version its owner has seen on the page about the app. */
     val later: String? = null,
 )
 

@@ -107,7 +107,8 @@ fun SettingsPage(app: Hub, page: String) {
                         Line(PAGES.getValue("tell"), detail = "Completed responses and approvals", icon = Icons.Bell, onClick = { open("tell") })
                         Line(PAGES.getValue("safe"), detail = "App lock and stored data", icon = Icons.Finger, onClick = { open("safe") })
                     }
-                    Group { Line(PAGES.getValue("about"), icon = Icons.Info, onClick = { open("about") }) }
+                    val newer = newerUnseen(app)
+                    Group { Line(PAGES.getValue("about"), detail = if (newer) "Update available" else null, icon = Icons.Info, onClick = { open("about") }, end = if (newer) ({ NewerDot() }) else null) }
                 }
             }
             Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars).height(8.dp))
