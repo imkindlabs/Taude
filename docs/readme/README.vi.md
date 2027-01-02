@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Trò chuyện và viết mã với AI ngay trên máy tính của bạn. Và cả trên điện thoại.</h3>
+<h3 align="center">Trò chuyện và viết mã với AI mở, không kiểm duyệt ngay trên máy tính của bạn. Và cả trên điện thoại.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Bản ghi thực tế: Qwen3.5 4B trên laptop có card đồ họa 8 GB. 22 giây viết trang web đã được tua nhanh.</p>
 
 **Taude** là ứng dụng miễn phí, mã nguồn mở dành cho các mô hình AI. Ứng dụng chạy các mô hình mở như Qwen và Gemma trên chính phần cứng của bạn, không cần tài khoản và không qua máy chủ trung gian. Bạn cũng có thể thêm khóa API để dùng bất kỳ mô hình lớn nào. Trò chuyện và Mã dùng chung một ứng dụng và một mô hình đang chạy, và điện thoại của bạn cũng tham gia.
+
+Mọi thứ bắt đầu từ một vấn đề đơn giản: một mô hình lớn không kiểm duyệt chiếm gần hết bộ nhớ của máy tính xách tay, còn các ứng dụng để dùng nó lại đòi nốt phần còn lại. Vì vậy bản thân Taude luôn dưới 1 GB, có những tính năng bạn đã quen từ các ứng dụng AI lớn và đi kèm một ứng dụng đầy đủ cho điện thoại. Chạy mô hình nào là do bạn quyết định. Taude không thêm bộ lọc nào của riêng mình.
 
 ## Tải xuống
 

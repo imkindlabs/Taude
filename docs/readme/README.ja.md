@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">自分のパソコンで、AI とチャットもコーディングも。スマートフォンでも。</h3>
+<h3 align="center">自分のパソコンで、オープンで検閲のない AI とチャットもコーディングも。スマートフォンでも。</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">実際の録画です。8 GB のグラフィックカードを積んだノートパソコンで Qwen3.5 4B を動かしています。ページ作成にかかった 22 秒は早送りしています。</p>
 
 **Taude** は、AI モデルを使うための無料のオープンソースアプリです。Qwen や Gemma などのオープンモデルを、アカウントなし、サーバーを介さずに自分のマシンで動かせます。API キーを追加すれば、大規模なモデルも使えます。チャットとコードは 1 つのアプリにまとまり、実行中の同じモデルを共有します。スマートフォンからも使えます。
+
+きっかけは単純な問題でした。検閲のない大きなモデルがノートパソコンのメモリをほぼ使い切り、それを使うためのアプリが残りまで必要としたのです。そこで Taude 本体は 1 GB 未満に抑え、大手の AI アプリでおなじみの機能を備え、スマートフォン向けの本格的なアプリも用意しました。どのモデルを動かすかは自分で決められます。Taude が独自のフィルターを加えることはありません。
 
 ## ダウンロード
 

@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">在自己的电脑上用 AI 聊天、写代码，手机也可以。</h3>
+<h3 align="center">在自己的电脑上用开放、无审查的 AI 聊天、写代码，手机也可以。</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">真实录屏：Qwen3.5 4B 运行在一台 8 GB 显存的笔记本上。生成网页用了 22 秒，这一段已加速。</p>
 
 **Taude** 是一款免费的开源 AI 应用。它在你自己的硬件上运行 Qwen、Gemma 等开放模型，不需要账号，中间也没有服务器。你也可以填入 API 密钥，使用任何大型模型。聊天和代码在同一个应用里，共用一个正在运行的模型，手机也能一起用。
+
+起因很简单：一个大型无审查模型几乎占满了笔记本电脑的内存，而用来运行它的应用还想要剩下的那一点。所以 Taude 自身的内存占用不到 1 GB，具备你在各大 AI 应用里熟悉的功能，还有一款完整的手机应用。运行哪个模型由你决定，Taude 不会额外添加任何过滤。
 
 ## 下载
 

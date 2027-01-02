@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Mengobrol dan menulis kode dengan AI di komputer Anda sendiri. Juga di ponsel Anda.</h3>
+<h3 align="center">Mengobrol dan menulis kode dengan AI terbuka dan tanpa sensor di komputer Anda sendiri. Juga di ponsel Anda.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Rekaman asli: Qwen3.5 4B di laptop dengan kartu grafis 8 GB. Waktu 22 detik untuk menulis halaman ini dipercepat.</p>
 
 **Taude** adalah aplikasi gratis dan sumber terbuka untuk model AI. Aplikasi ini menjalankan model terbuka seperti Qwen dan Gemma di perangkat keras Anda sendiri, tanpa akun dan tanpa server perantara. Atau tambahkan kunci API dan gunakan model besar apa pun. Chat dan Kode berbagi satu aplikasi dan satu model yang sedang berjalan, dan ponsel Anda ikut terhubung.
+
+Semuanya berawal dari masalah sederhana: sebuah model besar tanpa sensor memenuhi hampir seluruh memori laptop, dan aplikasi untuk memakainya meminta sisanya. Karena itu Taude sendiri tetap di bawah 1 GB, membawa fitur yang Anda kenal dari aplikasi AI besar, dan hadir dengan aplikasi lengkap untuk ponsel Anda. Anda yang menentukan model mana yang dijalankan. Taude tidak menambahkan filter apa pun.
 
 ## Unduh
 

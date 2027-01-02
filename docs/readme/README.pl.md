@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Czatuj i programuj z AI na własnym komputerze. I na telefonie.</h3>
+<h3 align="center">Czatuj i programuj z otwartą AI bez cenzury na własnym komputerze. I na telefonie.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Prawdziwe nagranie: Qwen3.5 4B na laptopie z kartą graficzną 8 GB. 22 sekund, w których powstawała strona, jest przyspieszone.</p>
 
 **Taude** to darmowa aplikacja open source do modeli AI. Uruchamia otwarte modele, takie jak Qwen i Gemma, na Twoim własnym sprzęcie, bez konta i bez serwera pośrodku. Możesz też dodać klucz API i korzystać z dowolnego dużego modelu. Czat i Kod to jedna aplikacja i jeden działający model, a telefon też bierze w tym udział.
+
+Zaczęło się od prostego problemu: duży model bez cenzury zajmował prawie całą pamięć laptopa, a aplikacje do jego obsługi chciały resztę. Dlatego sam Taude zajmuje mniej niż 1 GB, ma funkcje znane z dużych aplikacji AI i pełną aplikację na telefon. To Ty decydujesz, którego modelu używasz. Taude nie dodaje żadnego własnego filtra.
 
 ## Pobierz
 

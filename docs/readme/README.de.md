@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Chatten und Programmieren mit KI auf dem eigenen Rechner. Und auf dem Handy.</h3>
+<h3 align="center">Chatten und Programmieren mit offener, unzensierter KI auf dem eigenen Rechner. Und auf dem Handy.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Echte Aufnahme: Qwen3.5 4B auf einem Laptop mit 8-GB-Grafikkarte. Die 22 Sekunden, in denen die Seite entstand, laufen im Zeitraffer.</p>
 
 **Taude** ist eine kostenlose Open-Source-App für KI-Modelle. Offene Modelle wie Qwen und Gemma laufen auf deiner eigenen Hardware, ohne Konto und ohne Server dazwischen. Oder du hinterlegst einen API-Schlüssel und nutzt ein beliebiges großes Modell. Chat und Code teilen sich eine App und ein laufendes Modell, und dein Handy ist mit dabei.
+
+Am Anfang stand ein einfaches Problem: Ein großes unzensiertes Modell füllte fast den ganzen Arbeitsspeicher eines Laptops, und die Apps dafür wollten den Rest. Deshalb bleibt Taude selbst unter 1 GB, bringt die Funktionen mit, die du aus den großen KI-Apps kennst, und hat eine vollwertige App fürs Handy. Welches Modell läuft, entscheidest du. Taude fügt keinen eigenen Filter hinzu.
 
 ## Herunterladen
 

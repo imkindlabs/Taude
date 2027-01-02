@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Chatta e programma con l’IA sul tuo computer. E sul tuo telefono.</h3>
+<h3 align="center">Chatta e programma con l’IA aperta e senza censure sul tuo computer. E sul tuo telefono.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Registrazione reale: Qwen3.5 4B su un portatile con una scheda grafica da 8 GB. I 22 secondi serviti a scrivere la pagina sono velocizzati.</p>
 
 **Taude** è un’app gratuita e open source per i modelli di IA. Esegue modelli aperti come Qwen e Gemma sul tuo hardware, senza account e senza server di mezzo. Oppure aggiungi una chiave API e usa qualsiasi modello di grandi dimensioni. Chat e Codice condividono un’unica app e un unico modello in esecuzione, e anche il telefono ne fa parte.
+
+Tutto è nato da un problema semplice: un grande modello senza censure occupava quasi tutta la memoria di un portatile, e le app per usarlo volevano il resto. Per questo Taude resta sotto 1 GB, offre le funzioni che conosci dalle grandi app di IA e ha un’app completa per il telefono. Quale modello usare lo decidi tu. Taude non aggiunge alcun filtro.
 
 ## Scarica
 

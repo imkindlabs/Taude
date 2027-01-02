@@ -2,7 +2,7 @@
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="../images/banner.webp" width="100%" alt="Taude"></a>
 </p>
 
-<h3 align="center">Kendi bilgisayarında yapay zekâyla sohbet et ve kod yaz. Telefonunda da.</h3>
+<h3 align="center">Kendi bilgisayarında açık ve sansürsüz yapay zekâyla sohbet et ve kod yaz. Telefonunda da.</h3>
 
 <p align="center">
   <a href="https://github.com/imkindlabs/Taude/releases/latest"><img src="https://img.shields.io/github/v/release/imkindlabs/Taude?style=flat-square&color=CC4B45&label=release" alt="Release"></a>
@@ -35,6 +35,8 @@
 <p align="center">Gerçek kayıt: 8 GB ekran kartlı bir dizüstü bilgisayarda Qwen3.5 4B. Sayfanın yazıldığı 22 saniye hızlandırıldı.</p>
 
 **Taude**, yapay zekâ modelleri için ücretsiz ve açık kaynaklı bir uygulamadır. Qwen ve Gemma gibi açık modelleri kendi donanımında, hesap açmadan ve araya sunucu girmeden çalıştırır. Dilersen bir API anahtarı ekleyip istediğin büyük modeli de kullanabilirsin. Sohbet ve Kod aynı uygulamayı ve çalışan aynı modeli paylaşır; telefonun da buna katılır.
+
+Her şey basit bir sorunla başladı: Büyük, sansürsüz bir model dizüstü bilgisayarın belleğinin neredeyse tamamını dolduruyordu, onu kullanmaya yarayan uygulamalar da kalanını istiyordu. Bu yüzden Taude'nin kendisi 1 GB'ın altında kalır, büyük yapay zekâ uygulamalarından bildiğin özellikleri sunar ve telefonun için tam bir uygulamayla gelir. Hangi modeli çalıştıracağına sen karar verirsin. Taude kendi filtresini eklemez.
 
 ## İndir
 
