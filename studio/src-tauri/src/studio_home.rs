@@ -171,18 +171,23 @@ pub(crate) fn validate_picked_folder(picked: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// `~/.taude/studio`: the app's own folder, so whatever is in there is its own, also after a broken setup.
+pub(crate) fn is_usual_root(root: &Path) -> bool {
+    dirs::home_dir().is_some_and(|home| same_path(root, &default_root_for_home(&home)))
+}
+
 /// A root that already holds files must be an Unsloth install: uninstall.ps1 removes an owned
 /// root whole, so installing into someone else's folder would take their files with it.
 pub(crate) fn validate_root(root: &Path) -> Result<(), String> {
     let Ok(entries) = fs::read_dir(root) else {
         return Ok(());
     };
-    // The window writes its own log there from its first start on, before anything is installed.
-    let own_log = |name: &str| name == "logs" || name == "tauri.log" || name == "tauri.log.1";
+    // The window writes its own log and lock there from its first start on, before anything is installed.
+    let own = |name: &str| ["logs", "tauri.log", "tauri.log.1", ".studio-runtime.lock"].contains(&name);
     let mut others = entries.filter(|entry| {
         !entry
             .as_ref()
-            .is_ok_and(|entry| own_log(&entry.file_name().to_string_lossy()))
+            .is_ok_and(|entry| own(&entry.file_name().to_string_lossy()))
     });
     if others.next().is_none()
         || root.join(".unsloth-studio-owned").is_file()
@@ -476,12 +481,20 @@ mod tests {
         assert!(validate_root(&root).is_ok());
         fs::write(root.join("tauri.log"), b"started").unwrap();
         fs::create_dir(root.join("logs")).unwrap();
+        fs::write(root.join(".studio-runtime.lock"), b"").unwrap();
         assert!(validate_root(&root).is_ok());
         fs::write(root.join("notes.txt"), b"mine").unwrap();
         assert!(validate_root(&root).is_err());
         fs::write(root.join(".unsloth-studio-owned"), b"").unwrap();
         assert!(validate_root(&root).is_ok());
         fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn only_the_folder_in_the_home_is_the_usual_one() {
+        let home = dirs::home_dir().unwrap();
+        assert!(is_usual_root(&default_root_for_home(&home)));
+        assert!(!is_usual_root(&home.join("Documents").join("Taude").join("studio")));
     }
 
     #[test]
