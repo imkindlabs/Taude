@@ -30,13 +30,8 @@ const PERIOD_MS: Partial<Record<NotificationFrequency, number>> = {
   monthly: 30 * DAY_MS,
 };
 
-// whisper.cpp and audio.cpp only matter to speech and Audio users, so they ask less often.
-const DEFAULT_FREQUENCY: Partial<
-  Record<NotificationChannel, NotificationFrequency>
-> = {
-  whisper: "biweekly",
-  audio: "biweekly",
-};
+// Nobody is asked to update who did not wish to be. Settings shows what is new.
+const DEFAULT_FREQUENCY: NotificationFrequency = "off";
 // setTimeout overflows past 2^31 - 1 ms.
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
@@ -71,12 +66,10 @@ export function getNotificationFrequency(
   try {
     const stored = localStorage.getItem(frequencyKey(channel));
     if (isFrequency(stored)) return stored;
-    const legacy = LEGACY_SWITCH_KEYS[channel];
-    if (legacy && localStorage.getItem(legacy) === "false") return "off";
   } catch {
     // storage unavailable
   }
-  return DEFAULT_FREQUENCY[channel] ?? "always";
+  return DEFAULT_FREQUENCY;
 }
 
 export function setNotificationFrequency(

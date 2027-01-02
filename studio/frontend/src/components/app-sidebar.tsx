@@ -420,6 +420,7 @@ import {
   useSidebarDrag,
 } from "@/features/chat/hooks/use-sidebar-drag";
 import { ShutdownDialog } from "@/components/shutdown-dialog";
+import { UpdateDot, useUnseenUpdate } from "@/components/update-dot";
 import { useActiveChatMenuStore } from "@/features/chat/stores/active-chat-menu-store";
 import {
   chatFolderSessionId,
@@ -1419,6 +1420,7 @@ export function AppSidebar() {
   const [usesNativeMacTitlebar] = useState(shouldUseNativeMacWindowTitlebar);
   // From the shortcuts store, not the default, so a rebound action never shows a dead chord.
   const settingsShortcutLabel = useShortcutLabel("openSettings");
+  const unseenUpdate = useUnseenUpdate();
   const keyboardShortcutsLabel = useShortcutLabel("openKeyboardShortcuts");
   const isOwner = useIsAccountOwner();
   const { pathname, search, href } = useRouterState({
@@ -7514,9 +7516,10 @@ export function AppSidebar() {
             label={t("shell.navigation.settings")}
             active={false}
             onClick={() => {
-              useSettingsDialogStore.getState().openDialog();
+              useSettingsDialogStore.getState().openDialog(unseenUpdate ? "general" : undefined);
               closeMobileIfOpen();
             }}
+            overlay={unseenUpdate && <UpdateDot className="absolute left-[calc(50%+6px*var(--ui-space-scale,1))] top-1" />}
           />
           <SidebarMenuItem>
             <NonModalDropdownMenu
@@ -7699,7 +7702,8 @@ export function AppSidebar() {
             <button
               type="button"
               aria-label={t("shell.navigation.settings")}
-              onClick={() => useSettingsDialogStore.getState().openDialog()}
+              aria-description={unseenUpdate ? t("settings.about.update.desktopAvailable", { version: unseenUpdate }) : undefined}
+              onClick={() => useSettingsDialogStore.getState().openDialog(unseenUpdate ? "general" : undefined)}
               className="absolute right-0 top-1/2 flex size-[calc(32px*var(--ui-space-scale,1))] -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.1*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
             >
               <HugeiconsIcon
@@ -7707,6 +7711,7 @@ export function AppSidebar() {
                 strokeWidth={1.5}
                 className="!size-[calc(17px*var(--ui-space-scale,1))]"
               />
+              {unseenUpdate && <UpdateDot className="absolute right-[calc(5px*var(--ui-space-scale,1))] top-[calc(5px*var(--ui-space-scale,1))]" />}
             </button>
           </SidebarMenuItem>
         </SidebarMenu>

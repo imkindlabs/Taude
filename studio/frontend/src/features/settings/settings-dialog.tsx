@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { useFullInstallUpgrade } from "@/hooks/use-full-install-upgrade";
 import { useScrollFades } from "@/hooks/use-scroll-fades";
 import { ListScrollbar } from "@/components/assistant-ui/composer-model-picker/list-scrollbar";
+import { UpdateDot, useUnseenUpdate } from "@/components/update-dot";
 import { useUiSpaceScale } from "@/hooks/use-ui-space-scale";
 import { scheduleIdleTask } from "@/lib/schedule-idle-task";
 import {
@@ -929,6 +930,7 @@ export function SettingsDialog() {
     return () => window.cancelAnimationFrame(frame);
   }, [open, activeTab, listShown, focusTabButton]);
 
+  const unseenUpdate = useUnseenUpdate();
   const renderNavTab = (tab: TabDef) => {
     const active = activeTab === tab.id;
     return (
@@ -980,6 +982,7 @@ export function SettingsDialog() {
         <span className="relative z-10 min-w-0 truncate">
           {tabName(tab, t)}
         </span>
+        {tab.id === "general" && unseenUpdate && <UpdateDot className="relative z-10" />}
         {stacked && (
           <HugeiconsIcon
             icon={ChevronRightStandardIcon}

@@ -2,9 +2,10 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { markUpdateSeen } from "@/components/update-dot";
 import { useTauriUpdateController } from "@/hooks/tauri-update-context";
 import { useT } from "@/i18n";
-import type { ReactElement } from "react";
+import { type ReactElement, useEffect } from "react";
 import { SettingsRow } from "./settings-row";
 
 function formatDesktopVersion(version: string): string {
@@ -14,6 +15,10 @@ function formatDesktopVersion(version: string): string {
 export function DesktopUpdateControl(): ReactElement | null {
   const t = useT();
   const update = useTauriUpdateController();
+  const offered = update?.info?.version;
+  useEffect(() => {
+    if (offered) markUpdateSeen(offered);
+  }, [offered]);
   if (!update) return null;
 
   const checking = update.status === "checking";
@@ -71,6 +76,13 @@ export function DesktopUpdateControl(): ReactElement | null {
       label={label}
       description={<span aria-live="polite">{description}</span>}
     >
+      {available && update.releasePageUrl && (
+        <Button asChild={true} size="sm" variant="ghost">
+          <a href={update.releasePageUrl} target="_blank" rel="noopener noreferrer">
+            {t("settings.about.whatsNew")}
+          </a>
+        </Button>
+      )}
       <Button
         size="sm"
         variant={available ? "dark" : "outline"}
