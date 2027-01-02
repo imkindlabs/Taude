@@ -584,8 +584,10 @@ export interface ConnectionVoice {
 export async function fetchConnectionVoices(
   providerId: string,
   model = "",
+  language = "",
 ): Promise<ConnectionVoice[]> {
-  const query = model ? `?model=${encodeURIComponent(model)}` : "";
+  const asked = new URLSearchParams({ ...(model ? { model } : {}), ...(language ? { language } : {}) });
+  const query = asked.size ? `?${asked}` : "";
   const response = await authFetch(
     `/api/providers/${encodeURIComponent(providerId)}/voices${query}`,
   );

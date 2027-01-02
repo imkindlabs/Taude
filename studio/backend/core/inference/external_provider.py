@@ -42,7 +42,7 @@ from core.inference.sse_control_frames import (
     PEER_UI_FRAME_TYPES,
     UI_EVENTS_HEADER,
 )
-from core.inference import last_turn
+from core.inference import fish_audio, last_turn
 from core.inference.http_stream import aiter_sse_lines
 from core.inference.providers import is_server_builtin_call
 from utils.current_date_prompt_settings import date_as_own_turns, leading_date_turn
@@ -7994,6 +7994,19 @@ class ExternalProviderClient:
         instructions: Optional[str] = None,
     ) -> tuple[bytes, str]:
         """Synthesize speech on a saved provider. Returns (audio_bytes, media_type)."""
+        if fish_audio.is_fish_audio(self.provider_type, self.base_url):
+            return await fish_audio.speak(
+                _client(),
+                self.base_url,
+                self._auth_headers(),
+                self._timeout,
+                text = text,
+                model = model,
+                voice = voice,
+                response_format = response_format,
+                speed = speed,
+                instructions = instructions,
+            )
         if uses_openai_realtime_speech(self.provider_type, self.base_url, model):
             return await create_openai_realtime_speech(
                 text, voice, speed, instructions, self._auth_headers(), self._timeout.read
@@ -8065,7 +8078,15 @@ class ExternalProviderClient:
         self,
         model: Optional[str] = None,
         require_clone: bool = False,
+        language: Optional[str] = None,
     ) -> list[dict[str, str]]:
+        if fish_audio.is_fish_audio(self.provider_type, self.base_url):
+            try:
+                return await fish_audio.list_voices(
+                    _client(), self.base_url, self._auth_headers(), self._timeout, language
+                )
+            except (httpx.HTTPError, ValueError):
+                return []
         voices: list[dict[str, str]] = []
         saved_voices = not require_clone
         if model:
@@ -8247,6 +8268,10 @@ class ExternalProviderClient:
             return await list_models(self.api_key)
         if self.provider_type == "openrouter":
             return await self._list_openrouter_models()
+        if fish_audio.is_fish_audio(self.provider_type, self.base_url):
+            return await fish_audio.list_models(
+                _client(), self.base_url, self._auth_headers(), self._timeout
+            )
         if self.provider_type == "cohere" and (urlparse(self.base_url).hostname or "").lower() in (
             "api.cohere.ai",
             "api.cohere.com",

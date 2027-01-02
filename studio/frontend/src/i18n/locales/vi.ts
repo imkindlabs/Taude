@@ -2993,15 +2993,15 @@ export const vi = {
         naturalStays: "Tải một lần. Lưu trên máy tính này.",
         engineSystem: "Giọng nói hệ thống",
         engineStudio: "Mô hình Unsloth",
-        engineCustom: "Endpoint tùy chỉnh",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Một máy chủ TTS tương thích OpenAI trong Nhà cung cấp mô hình (ví dụ: Kokoro)",
+          "Fish Audio, OpenAI hoặc máy chủ của riêng bạn như Kokoro",
         connectionLabel: "Nhà cung cấp",
-        connectionDescription: "Thêm máy chủ tương thích OpenAI trong thẻ Nhà cung cấp mô hình",
         connectionPlaceholder: "Chọn một nhà cung cấp",
         customModelLabel: "Mô hình",
         customVoiceDescription:
           "Tên giọng nói mà endpoint yêu cầu; mặc định là alloy",
+        voiceById: "Nhập ID giọng nói…",
         modelLabel: "Mô hình TTS",
         modelDescription:
           "Chưa nạp mô hình nào. Hãy nạp một mô hình trong Âm thanh › Chuyển văn bản thành giọng nói.",

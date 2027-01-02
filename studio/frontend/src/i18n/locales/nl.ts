@@ -3011,15 +3011,15 @@ export const nl = {
         naturalStays: "Eén download. Blijft op deze computer.",
         engineSystem: "Systeemstemmen",
         engineStudio: "Unsloth-model",
-        engineCustom: "Aangepast eindpunt",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Een OpenAI-compatibele TTS-server uit Modelaanbieders (bijv. Kokoro)",
+          "Fish Audio, OpenAI of een eigen server zoals Kokoro",
         connectionLabel: "Aanbieder",
-        connectionDescription: "Voeg een OpenAI-compatibele server toe op het tabblad Modelaanbieders",
         connectionPlaceholder: "Selecteer een aanbieder",
         customModelLabel: "Model",
         customVoiceDescription:
           "Stemnaam die het eindpunt verwacht; standaard alloy",
+        voiceById: "Stem-ID invoeren…",
         modelLabel: "TTS-model",
         modelDescription:
           "Geen geladen. Laad er een in Audio › Tekst naar spraak.",

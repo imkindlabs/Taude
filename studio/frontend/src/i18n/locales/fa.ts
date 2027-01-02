@@ -2976,15 +2976,15 @@ export const fa = {
         naturalStays: "یک بار دانلود می‌شود و در همین رایانه می‌ماند.",
         engineSystem: "صداهای سیستم",
         engineStudio: "مدل Unsloth",
-        engineCustom: "نقطهٔ پایانی سفارشی",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "یک سرور TTS سازگار با OpenAI از بخش «ارائه‌دهندگان مدل» (مثلاً Kokoro)",
+          "Fish Audio، OpenAI یا سرور خودتان مانند Kokoro",
         connectionLabel: "ارائه‌دهنده",
-        connectionDescription: "یک سرور سازگار با OpenAI را در زبانهٔ ارائه‌دهندگان مدل اضافه کنید",
         connectionPlaceholder: "یک ارائه‌دهنده انتخاب کنید",
         customModelLabel: "مدل",
         customVoiceDescription:
           "نام صدایی که نقطهٔ پایانی انتظار دارد؛ پیش‌فرض alloy است",
+        voiceById: "وارد کردن شناسهٔ صدا…",
         modelLabel: "مدل TTS",
         modelDescription:
           "هیچ مدلی بارگذاری نشده است. یکی را در صدا › تبدیل متن به گفتار بارگذاری کنید.",

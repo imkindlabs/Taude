@@ -3002,15 +3002,15 @@ export const uk = {
         naturalStays: "Завантажується один раз і лишається на цьому комп’ютері.",
         engineSystem: "Системні голоси",
         engineStudio: "Модель Unsloth",
-        engineCustom: "Власна кінцева точка",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "OpenAI-сумісний сервер TTS із розділу «Постачальники моделей» (наприклад, Kokoro)",
+          "Fish Audio, OpenAI або власний сервер, наприклад Kokoro",
         connectionLabel: "Постачальник",
-        connectionDescription: "Додайте OpenAI-сумісний сервер на вкладці «Постачальники моделей»",
         connectionPlaceholder: "Виберіть постачальника",
         customModelLabel: "Модель",
         customVoiceDescription:
           "Назва голосу, яку очікує кінцева точка; за замовчуванням alloy",
+        voiceById: "Ввести ID голосу…",
         modelLabel: "Модель TTS",
         modelDescription:
           "Нічого не завантажено. Завантажте модель у розділі Аудіо › Текст у мовлення.",

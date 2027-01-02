@@ -325,6 +325,7 @@ async def models(_device: dict = Depends(_this_device)) -> dict:
 def _connection_models() -> list[dict]:
     from urllib.parse import quote
 
+    from core.inference.providers import only_speaks
     from routes.inference import _CONNECTION_MODEL_PREFIX
     from storage import providers_db
 
@@ -345,7 +346,7 @@ def _connection_models() -> list[dict]:
             "usual": efforts.connection_usual(provider["provider_type"], name, provider),
         }
         for provider in providers_db.list_providers()
-        if provider["is_enabled"]
+        if provider["is_enabled"] and not only_speaks(provider["provider_type"])
         for name in provider.get("models") or []
         if isinstance(name, str)
     ]

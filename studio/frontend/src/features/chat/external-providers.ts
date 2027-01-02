@@ -144,6 +144,22 @@ export function isDecisionConnection(
   );
 }
 
+const SPEECH_PROVIDER_TYPES = new Set(["fish_audio"]);
+
+/** Turns text into speech and does nothing else. */
+export function onlySpeaks(
+  provider: Pick<ExternalProviderConfig, "providerType">,
+): boolean {
+  return SPEECH_PROVIDER_TYPES.has(provider.providerType);
+}
+
+/** Listed wherever somebody picks a model to chat with. */
+export function answersChats(
+  provider: Pick<ExternalProviderConfig, "providerType" | "decisionsOnly">,
+): boolean {
+  return !isDecisionConnection(provider) && !onlySpeaks(provider);
+}
+
 /** Speech, transcription and image pickers: Claude Agent answers chat only. */
 export function servesMediaRequests(
   provider: Pick<ExternalProviderConfig, "providerType" | "decisionsOnly">,

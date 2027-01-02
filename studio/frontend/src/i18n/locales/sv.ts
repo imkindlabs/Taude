@@ -2928,15 +2928,15 @@ export const sv = {
         naturalStays: "En nedladdning. Den stannar på den här datorn.",
         engineSystem: "Systemröster",
         engineStudio: "Unsloth-modell",
-        engineCustom: "Anpassad slutpunkt",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "En OpenAI-kompatibel TTS-server från Modelleverantörer (t.ex. Kokoro)",
+          "Fish Audio, OpenAI eller en egen server, till exempel Kokoro",
         connectionLabel: "Leverantör",
-        connectionDescription: "Lägg till en OpenAI-kompatibel server på fliken Modelleverantörer",
         connectionPlaceholder: "Välj en leverantör",
         customModelLabel: "Modell",
         customVoiceDescription:
           "Röstnamnet som slutpunkten förväntar sig; alloy är standard",
+        voiceById: "Ange ett röst-ID…",
         modelLabel: "TTS-modell",
         modelDescription: "Ingen inläst. Läs in en i Ljud › Text till tal.",
         modelLoaded: "{model} är inläst",

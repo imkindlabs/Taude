@@ -2994,15 +2994,15 @@ export const cs = {
         naturalStays: "Stáhne se jednou a zůstane v tomto počítači.",
         engineSystem: "Systémové hlasy",
         engineStudio: "Model Unsloth",
-        engineCustom: "Vlastní koncový bod",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Server TTS kompatibilní s OpenAI ze sekce Poskytovatelé modelů (např. Kokoro)",
+          "Fish Audio, OpenAI nebo vlastní server, například Kokoro",
         connectionLabel: "Poskytovatel",
-        connectionDescription: "Server kompatibilní s OpenAI přidejte na kartě Poskytovatelé modelů",
         connectionPlaceholder: "Vyberte poskytovatele",
         customModelLabel: "Model",
         customVoiceDescription:
           "Název hlasu, který koncový bod očekává; výchozí je alloy",
+        voiceById: "Zadat ID hlasu…",
         modelLabel: "Model TTS",
         modelDescription:
           "Žádný není načten. Načtěte ho v části Zvuk › Převod textu na řeč.",

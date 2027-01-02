@@ -179,6 +179,7 @@ def test_only_saved_chat_models_and_distinct_connections(client, upstream):
         "claude_agent",
         "opencode_go",
         "typesafe",
+        "fish_audio",
         "lemonade",
     ]:
         providers_db.create_provider(kind, kind, "Excluded", upstream[0], ["model"])

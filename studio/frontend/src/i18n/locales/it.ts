@@ -2576,15 +2576,15 @@ export const it = {
         naturalStays: "Un solo download. Resta su questo computer.",
         engineSystem: "Voci di sistema",
         engineStudio: "Modello di Unsloth",
-        engineCustom: "Endpoint personalizzato",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Un server TTS compatibile con OpenAI da Fornitori di modelli (ad es. Kokoro)",
+          "Fish Audio, OpenAI o un tuo server come Kokoro",
         connectionLabel: "Fornitore",
-        connectionDescription: "Aggiungi un server compatibile con OpenAI nella scheda Fornitori di modelli",
         connectionPlaceholder: "Seleziona un fornitore",
         customModelLabel: "Modello",
         customVoiceDescription:
           "Nome della voce atteso dall'endpoint; il valore predefinito è alloy",
+        voiceById: "Inserisci un ID voce…",
         modelLabel: "Modello TTS",
         modelDescription: "Nessuno caricato. Caricane uno in Audio › Sintesi vocale.",
         modelLoaded: "{model} è caricato",

@@ -392,8 +392,8 @@ test("the custom TTS selection is dropped when its connection disappears", () =>
     /if \(ttsProviderId && !hasSelectedTtsConnection\) \{\s*setTtsProviderId\(""\);/,
   );
   assert.match(
-    voiceTab,
-    /value=\{hasSelectedTtsConnection \? ttsProviderId : ""\}/,
+    readSrc("features/settings/tabs/connection-voice.tsx"),
+    /connections\.find\(\(one\) => one\.id === providerId\);[\s\S]*value=\{connection\?\.id \?\? ""\}/,
   );
 });
 

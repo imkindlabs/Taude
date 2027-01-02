@@ -2819,15 +2819,15 @@ export const ar = {
         naturalStays: "تنزيل واحد يبقى على هذا الكمبيوتر.",
         engineSystem: "أصوات النظام",
         engineStudio: "نموذج Unsloth",
-        engineCustom: "نقطة نهاية مخصصة",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "خادم TTS متوافق مع OpenAI من قسم «مزودو النماذج» (مثل Kokoro)",
+          "Fish Audio أو OpenAI أو خادم خاص بك مثل Kokoro",
         connectionLabel: "المزوّد",
-        connectionDescription: "أضف خادمًا متوافقًا مع OpenAI من علامة تبويب مزودو النماذج",
         connectionPlaceholder: "اختر مزوّدًا",
         customModelLabel: "النموذج",
         customVoiceDescription:
           "اسم الصوت الذي تتوقعه نقطة النهاية؛ القيمة الافتراضية alloy",
+        voiceById: "إدخال معرّف الصوت…",
         modelLabel: "نموذج TTS",
         modelDescription: "لا يوجد نموذج محمّل. حمّل واحدًا في الصوت › تحويل النص إلى كلام.",
         modelLoaded: "{model} محمّل",

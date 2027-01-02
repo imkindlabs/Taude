@@ -2827,15 +2827,15 @@ export const hi = {
         naturalStays: "एक बार का डाउनलोड। इसी कंप्यूटर पर रहती है।",
         engineSystem: "सिस्टम की आवाज़ें",
         engineStudio: "Unsloth मॉडल",
-        engineCustom: "कस्टम एंडपॉइंट",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "मॉडल प्रदाता में से एक OpenAI-संगत TTS सर्वर (जैसे Kokoro)",
+          "Fish Audio, OpenAI या Kokoro जैसा आपका अपना सर्वर",
         connectionLabel: "प्रदाता",
-        connectionDescription: "मॉडल प्रदाता टैब में OpenAI-संगत सर्वर जोड़ें",
         connectionPlaceholder: "प्रदाता चुनें",
         customModelLabel: "मॉडल",
         customVoiceDescription:
           "एंडपॉइंट द्वारा अपेक्षित वॉइस नाम; डिफ़ॉल्ट alloy है",
+        voiceById: "वॉइस ID दर्ज करें…",
         modelLabel: "TTS मॉडल",
         modelDescription: "कोई लोड नहीं है। ऑडियो › टेक्स्ट-टू-स्पीच में एक लोड करें।",
         modelLoaded: "{model} लोड है",

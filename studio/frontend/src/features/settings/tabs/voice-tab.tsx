@@ -28,6 +28,7 @@ import {
   StudioSpeechSynthesisAdapter,
   curateSystemVoices,
   fetchSttStatus,
+  onlySpeaks,
   servesMediaRequests,
   loadSttModel,
   syncKeepModelsLoaded,
@@ -83,6 +84,7 @@ import { listOpenAIAudioModels } from "../api/openai-models";
 import { DictationDictionaryView } from "../components/dictation-dictionary-view";
 import { RecentDictationsView } from "../components/recent-dictations-view";
 import { SettingsRow } from "../components/settings-row";
+import { ConnectionVoiceRows } from "./connection-voice";
 import { SettingsSection } from "../components/settings-section";
 import {
   isTrackingSttDownload,
@@ -111,7 +113,7 @@ import {
   useVoiceSettingsStore,
 } from "../stores/voice-settings-store";
 import { NaturalVoiceRows } from "./natural-voice";
-import { VoicePicker, VoicePlay } from "@/components/voice-picker";
+import { VoicePicker } from "@/components/voice-picker";
 import { useVoicePreview, voiceSaying } from "@/features/chat/voice/voice-preview";
 
 const STT_RUNTIME_NAMES = new Set(["whisper.cpp", "llama.cpp"]);
@@ -548,14 +550,6 @@ export function VoiceTab() {
   const savedVoicesListed = useAudioVoicesStore((s) => s.loaded && !s.error);
   const ttsProviderId = useVoiceSettingsStore((s) => s.ttsProviderId);
   const setTtsProviderId = useVoiceSettingsStore((s) => s.setTtsProviderId);
-  const ttsProviderModel = useVoiceSettingsStore((s) => s.ttsProviderModel);
-  const setTtsProviderModel = useVoiceSettingsStore(
-    (s) => s.setTtsProviderModel,
-  );
-  const ttsProviderVoice = useVoiceSettingsStore((s) => s.ttsProviderVoice);
-  const setTtsProviderVoice = useVoiceSettingsStore(
-    (s) => s.setTtsProviderVoice,
-  );
   const connections = useExternalProvidersStore((s) => s.providers);
   const ttsConnections = useMemo(
     () =>
@@ -571,7 +565,7 @@ export function VoiceTab() {
   const setTtsPitch = useVoiceSettingsStore((s) => s.setTtsPitch);
   const ttsVolume = useVoiceSettingsStore((s) => s.ttsVolume);
   const setTtsVolume = useVoiceSettingsStore((s) => s.setTtsVolume);
-  const sttConnections = ttsConnections;
+  const sttConnections = ttsConnections.filter((connection) => !onlySpeaks(connection));
   const connectionsEnabled = useExternalProvidersStore(
     (s) => s.connectionsEnabled,
   );
@@ -1718,72 +1712,7 @@ export function VoiceTab() {
             {effectiveTtsEngine === "natural" ? (
               <NaturalVoiceRows preview={preview} />
             ) : effectiveTtsEngine === "custom" ? (
-              <>
-                <SettingsRow
-                  label={t("settings.voice.readAloud.connectionLabel")}
-                  description={t(
-                    "settings.voice.readAloud.connectionDescription",
-                  )}
-                >
-                  <Select
-                    value={hasSelectedTtsConnection ? ttsProviderId : ""}
-                    onValueChange={setTtsProviderId}
-                    disabled={ttsConnections.length === 0}
-                  >
-                    <SelectTrigger
-                      aria-label={t("settings.voice.readAloud.connectionLabel")}
-                      className="min-w-56 max-w-72"
-                      size="sm"
-                    >
-                      <SelectValue
-                        placeholder={t(
-                          "settings.voice.readAloud.connectionPlaceholder",
-                        )}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ttsConnections.map((connection) => (
-                        <SelectItem key={connection.id} value={connection.id}>
-                          {connection.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </SettingsRow>
-                <SettingsRow
-                  label={t("settings.voice.readAloud.customModelLabel")}
-                >
-                  <Input
-                    value={ttsProviderModel}
-                    onChange={(e) => setTtsProviderModel(e.target.value)}
-                    placeholder="kokoro"
-                    className="h-8 w-56 max-w-72"
-                    aria-label={t("settings.voice.readAloud.customModelLabel")}
-                  />
-                </SettingsRow>
-                <SettingsRow
-                  label={t("settings.voice.readAloud.voiceLabel")}
-                  description={t(
-                    "settings.voice.readAloud.customVoiceDescription",
-                  )}
-                >
-                  <div className="flex items-center gap-1">
-                    <VoicePlay
-                      id="custom"
-                      name={ttsProviderVoice || "alloy"}
-                      start={voiceSaying(sample, { engine: "custom" })}
-                      preview={preview}
-                    />
-                    <Input
-                      value={ttsProviderVoice}
-                      onChange={(e) => setTtsProviderVoice(e.target.value)}
-                      placeholder="alloy"
-                      className="h-8 w-56 max-w-72"
-                      aria-label={t("settings.voice.readAloud.voiceLabel")}
-                    />
-                  </div>
-                </SettingsRow>
-              </>
+              <ConnectionVoiceRows connections={ttsConnections} sample={sample} preview={preview} />
             ) : effectiveTtsEngine === "studio" ? (
               <>
                 <SettingsRow

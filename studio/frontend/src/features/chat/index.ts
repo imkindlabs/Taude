@@ -443,6 +443,8 @@ export {
   customProviderDisplayName,
   isCustomProviderType,
   isDecisionConnection,
+  answersChats,
+  onlySpeaks,
   isExternalModelId,
   parseExternalModelId,
   servesMediaRequests,

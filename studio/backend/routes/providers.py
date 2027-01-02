@@ -2115,6 +2115,7 @@ async def list_openai_speech_models(
 async def list_connection_voices(
     provider_id: str,
     model: Optional[str] = Query(None, max_length = 1000),
+    language: Optional[str] = Query(None, max_length = 20),
     via_api_key: bool = Depends(authenticated_via_api_key),
 ):
     require_ui_session(via_api_key)
@@ -2151,7 +2152,7 @@ async def list_connection_voices(
         timeout = _PROVIDER_CONNECTIVITY_TIMEOUT_SECONDS,
     )
     try:
-        voices = await client.list_voices(model, require_clone = shared)
+        voices = await client.list_voices(model, require_clone = shared, language = language)
     finally:
         await client.close()
     if await asyncio.to_thread(providers_db.get_provider, provider_id) != config:

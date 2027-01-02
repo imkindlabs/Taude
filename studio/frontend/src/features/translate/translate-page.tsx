@@ -66,7 +66,7 @@ import {
 } from "@/features/chat/api/chat-api";
 import {
   buildExternalModelId,
-  isDecisionConnection,
+  answersChats,
   isExternalModelId,
   parseExternalModelId,
 } from "@/features/chat/external-providers";
@@ -733,7 +733,7 @@ function OtherModelPicker({
     () =>
       connectionsEnabled
         ? providers
-            .filter((provider) => !isDecisionConnection(provider))
+            .filter((provider) => answersChats(provider))
             .flatMap((provider) =>
               provider.models.map((model) => ({
                 id: buildExternalModelId(provider.id, model),

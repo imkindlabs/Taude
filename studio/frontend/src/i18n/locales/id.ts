@@ -2986,15 +2986,15 @@ export const id = {
         naturalStays: "Sekali unduh. Tersimpan di komputer ini.",
         engineSystem: "Suara sistem",
         engineStudio: "Model Unsloth",
-        engineCustom: "Endpoint kustom",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Server TTS yang kompatibel dengan OpenAI dari Penyedia model (mis. Kokoro)",
+          "Fish Audio, OpenAI, atau server Anda sendiri seperti Kokoro",
         connectionLabel: "Penyedia",
-        connectionDescription: "Tambahkan server yang kompatibel dengan OpenAI di tab Penyedia model",
         connectionPlaceholder: "Pilih penyedia",
         customModelLabel: "Model",
         customVoiceDescription:
           "Nama suara yang diharapkan endpoint; default-nya alloy",
+        voiceById: "Masukkan ID suara…",
         modelLabel: "Model TTS",
         modelDescription:
           "Belum ada yang dimuat. Muat model di Audio › Teks ke Ucapan.",

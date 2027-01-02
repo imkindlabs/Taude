@@ -67,7 +67,7 @@ import {
   useProviderIconsStore,
 } from "./stores/provider-icons-store";
 import { useIsAccountOwner, useLoginMode } from "@/features/auth";
-import { useSettingsDialogStore } from "@/features/settings";
+import { useSettingsDialogStore, useVoiceSettingsStore } from "@/features/settings";
 import { useT } from "@/i18n";
 import { ApiProviderLogo } from "./api-provider-logo";
 import { ConnectionGallery, buildConnectionGallery } from "./connection-gallery";
@@ -138,6 +138,8 @@ import {
   isOpenCodeProviderType,
   OPENCODE_PLANS,
   isDecisionConnection,
+  answersChats,
+  onlySpeaks,
   LEGACY_CUSTOM_PROVIDER_TYPE,
   REMOTE_UNSLOTH_PROVIDER_TYPE,
   newConnectionRequestType,
@@ -569,13 +571,14 @@ export function ChatProvidersSettings({
     providerType,
     decisionsOnly: apiType === "systemone",
   });
+  const chats = !decisionsOnly && answersChats({ providerType });
   // a connection being created has no stored type yet, so only the UI type can decide
   const supportsMaxOutputTokens = supportsProviderMaxOutputTokens(
     providerType,
     editingProviderId ? editingBackendProviderType : null,
-  ) && !decisionsOnly;
+  ) && chats;
   const supportsAutoCompactTokens =
-    Boolean(providerType) && providerType !== "github_copilot" && !decisionsOnly;
+    Boolean(providerType) && providerType !== "github_copilot" && chats;
   const supportsFirstTokenWait =
     supportsAutoCompactTokens &&
     providerType !== "openai_codex" &&
@@ -625,7 +628,7 @@ export function ChatProvidersSettings({
   // capability, with no extra opt-in. Say so where the connection is created: tool results
   // also travel back to the provider as the next turn's input.
   const runsStudioToolsLocally =
-    !decisionsOnly &&
+    chats &&
     providerModelSupportsStudioTools(
       toExternalBackendProviderType(providerType),
       null,
@@ -1679,7 +1682,21 @@ export function ChatProvidersSettings({
                   }),
               },
             }
-          : undefined,
+          : onlySpeaks(provider)
+            ? {
+                action: {
+                  label: "Use it to read aloud",
+                  onClick: () => {
+                    const voice = useVoiceSettingsStore.getState();
+                    voice.setTtsEngine("custom");
+                    voice.setTtsProviderId(provider.id);
+                    voice.setTtsProviderModel(provider.models[0] ?? "");
+                    voice.setTtsProviderVoice("");
+                    useSettingsDialogStore.getState().openDialog("voice", { entry: { label: t("settings.voice.readAloud.engineLabel") } });
+                  },
+                },
+              }
+            : undefined,
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";

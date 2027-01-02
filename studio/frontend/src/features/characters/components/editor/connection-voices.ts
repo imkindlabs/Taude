@@ -9,6 +9,7 @@ import {
   isDirectOpenAISpeechProvider,
 } from "@/features/audio/speak-connection-models";
 import { type ExternalProviderConfig, isDecisionConnection, useExternalProvidersStore } from "@/features/chat";
+import { useLocale } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 
 export function useSpeechConnections(): ExternalProviderConfig[] {
@@ -56,6 +57,7 @@ export function useConnectionVoices(providerId: string, model: string): Connecti
     const c = s.providers.find((p) => p.id === providerId);
     return c ? `${c.updatedAt}\n${c.baseUrl}\n${c.hasApiKey}` : "";
   });
-  const key = enabled && providerId ? `${providerId}\n${model}\n${revision}` : "";
-  return useKeyed(key, () => fetchConnectionVoices(providerId, model).catch(() => [])) ?? [];
+  const locale = useLocale();
+  const key = enabled && providerId ? `${providerId}\n${model}\n${locale}\n${revision}` : "";
+  return useKeyed(key, () => fetchConnectionVoices(providerId, model, locale).catch(() => [])) ?? [];
 }

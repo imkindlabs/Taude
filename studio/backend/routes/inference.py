@@ -4314,6 +4314,7 @@ from core.inference.providers import (
     provider_heals_text_tool_calls,
     HOSTED_TOOL_NAMES,
     answers_decisions_only,
+    only_speaks,
     speaks_messages,
     claude_agent_enabled,
     get_base_url,
@@ -29720,9 +29721,13 @@ async def _external_tts_speech(body: AudioSpeechRequest, request: Request) -> Re
     disconnect_watcher = asyncio.create_task(
         _await_disconnect_then_cancel_task(request, speech_task)
     )
+    from core.inference import fish_audio
+
     try:
         audio_bytes, media_type = await speech_task
     except httpx.HTTPStatusError as exc:
+        if fish_audio.is_fish_audio(config["provider_type"], base_url):
+            raise HTTPException(status_code = 502, detail = fish_audio.problem(exc.response))
         raise HTTPException(
             status_code = 502,
             detail = (
@@ -35454,6 +35459,11 @@ async def _proxy_to_external_provider(
             detail = "Either provider_id or provider_type is required for external provider routing.",
         )
     _refuse_decision_connection(provider_type, api_type)
+    if only_speaks(provider_type):
+        raise HTTPException(
+            status_code = 400,
+            detail = "This connection turns text into speech and can't chat. Choose another model.",
+        )
     if size_memory and provider_type not in _SERVED_WINDOW_PROVIDERS:
         apply_to_request(payload, payload.context_window)
         size_memory = False

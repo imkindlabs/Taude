@@ -13,7 +13,7 @@ import re
 from fastapi import HTTPException
 
 from auth import storage
-from core.inference.providers import answers_decisions_only, get_provider_info
+from core.inference.providers import answers_decisions_only, get_provider_info, only_speaks
 from storage import providers_db
 from utils.account_context import current_account
 
@@ -44,6 +44,7 @@ def _eligible(row: dict) -> bool:
         and info.get("auth_kind", "api_key") == "api_key"
         and kind not in ("claude_agent", "opencode_go")
         and not answers_decisions_only(kind, row.get("api_type"))
+        and not only_speaks(kind)
         and not providers_db.base_url_carries_credential(row.get("base_url"))
     )
 

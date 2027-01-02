@@ -2828,15 +2828,15 @@ export const ru = {
         naturalStays: "Загружается один раз и остаётся на этом компьютере.",
         engineSystem: "Системные голоса",
         engineStudio: "Модель Unsloth",
-        engineCustom: "Пользовательский эндпоинт",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "OpenAI-совместимый TTS-сервер из раздела «Поставщики моделей» (например, Kokoro)",
+          "Fish Audio, OpenAI или собственный сервер, например Kokoro",
         connectionLabel: "Поставщик",
-        connectionDescription: "Добавьте OpenAI-совместимый сервер на вкладке «Поставщики моделей»",
         connectionPlaceholder: "Выберите поставщика",
         customModelLabel: "Модель",
         customVoiceDescription:
           "Имя голоса, которое ожидает эндпоинт; по умолчанию alloy",
+        voiceById: "Ввести ID голоса…",
         modelLabel: "Модель TTS",
         modelDescription: "Ничего не загружено. Загрузите модель в Аудио › Синтез речи.",
         modelLoaded: "{model} загружена",

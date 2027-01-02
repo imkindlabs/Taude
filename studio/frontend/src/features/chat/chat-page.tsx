@@ -258,7 +258,7 @@ import { firstLine } from "./lib/first-line";
 import { groupRows, sortRows } from "./lib/sidebar-list";
 import {
   buildExternalModelId,
-  isDecisionConnection,
+  answersChats,
   isExternalModelId,
   parseExternalModelId,
 
@@ -5261,7 +5261,7 @@ export function ChatPage({
   const externalModels = useMemo<ExternalModelOption[]>(
     () =>
       externalProvidersForChat
-        .filter((provider) => !isDecisionConnection(provider))
+        .filter((provider) => answersChats(provider))
         .sort(
           (a, b) =>
             getExternalProviderDropdownRank(a.providerType) -

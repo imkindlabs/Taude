@@ -13,6 +13,7 @@ from contextvars import ContextVar
 from typing import Any
 from urllib.parse import quote, urlsplit, urlunsplit
 
+from core.inference.fish_audio import MODELS as FISH_AUDIO_MODELS
 from utils import brand
 
 PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
@@ -576,6 +577,17 @@ PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
         "hidden": True,
         "managed": True,
     },
+    "fish_audio": {
+        "display_name": "Fish Audio",
+        "api_key_url": "https://fish.audio/app/api-keys",
+        "base_url": "https://api.fish.audio",
+        "default_models": list(FISH_AUDIO_MODELS),
+        "supports_streaming": False,
+        "auth_header": "Authorization",
+        "auth_prefix": "Bearer ",
+        "notes": "Text to speech. Used for reading aloud, never by chat.",
+        "speech_only": True,
+    },
     "typesafe": {
         "display_name": "TypeSafe",
         "base_url": "https://api.typesafe.ai/v1",
@@ -649,6 +661,12 @@ def answers_decisions_only(provider_type: str | None, api_type: str | None = Non
     return bool(info and info.get("decisions_only")) or (
         provider_type == "custom" and api_type == "systemone"
     )
+
+
+def only_speaks(provider_type: str | None) -> bool:
+    """A connection that turns text into speech and does nothing else."""
+    info = PROVIDER_REGISTRY.get(provider_type) if isinstance(provider_type, str) else None
+    return bool(info and info.get("speech_only"))
 
 
 def speaks_messages(provider_type: str | None, api_type: str | None = None) -> bool:

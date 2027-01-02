@@ -9,7 +9,7 @@ import {
 import {
   buildExternalModelId,
   chatLocalModelOptions,
-  isDecisionConnection,
+  answersChats,
   connectionModelLabel,
   useClaudeAgentModelNames,
   useChatRuntimeStore,
@@ -126,7 +126,7 @@ export function TaskModelPicker({
   const externalModels = useMemo<ExternalModelOption[]>(
     () =>
       (connectionsEnabled ? providers : [])
-        .filter((provider) => !isDecisionConnection(provider))
+        .filter((provider) => answersChats(provider))
         .flatMap((provider) =>
           provider.models.map((model) => ({
             id: buildExternalModelId(provider.id, model),

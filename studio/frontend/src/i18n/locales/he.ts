@@ -2875,15 +2875,15 @@ export const he = {
         naturalStays: "הורדה אחת. נשאר במחשב הזה.",
         engineSystem: "קולות מערכת",
         engineStudio: "מודל Unsloth",
-        engineCustom: "נקודת קצה מותאמת אישית",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "שרת TTS תואם OpenAI מהמקטע ״ספקי מודלים״ (למשל Kokoro)",
+          "Fish Audio, OpenAI או שרת משלכם כמו Kokoro",
         connectionLabel: "ספק",
-        connectionDescription: "הוסף שרת תואם OpenAI בלשונית ספקי מודלים",
         connectionPlaceholder: "בחר ספק",
         customModelLabel: "מודל",
         customVoiceDescription:
           "שם הקול שנקודת הקצה מצפה לו; ברירת מחדל היא alloy",
+        voiceById: "הזנת מזהה קול…",
         modelLabel: "מודל TTS",
         modelDescription: "לא נטען מודל. טען מודל באודיו › טקסט לדיבור.",
         modelLoaded: "{model} נטען",

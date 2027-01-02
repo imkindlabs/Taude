@@ -3008,15 +3008,15 @@ export const pl = {
         naturalStays: "Pobiera się raz i zostaje na tym komputerze.",
         engineSystem: "Głosy systemowe",
         engineStudio: "Model Unsloth",
-        engineCustom: "Niestandardowy punkt końcowy",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Serwer TTS zgodny z OpenAI z sekcji Dostawcy modeli (np. Kokoro)",
+          "Fish Audio, OpenAI lub własny serwer, np. Kokoro",
         connectionLabel: "Dostawca",
-        connectionDescription: "Dodaj serwer zgodny z OpenAI na karcie Dostawcy modeli",
         connectionPlaceholder: "Wybierz dostawcę",
         customModelLabel: "Model",
         customVoiceDescription:
           "Nazwa głosu oczekiwana przez punkt końcowy; domyślnie alloy",
+        voiceById: "Wpisz ID głosu…",
         modelLabel: "Model TTS",
         modelDescription:
           "Nie wczytano żadnego. Wczytaj model w Audio › Zamiana tekstu na mowę.",

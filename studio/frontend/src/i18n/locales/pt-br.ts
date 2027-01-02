@@ -2831,15 +2831,15 @@ export const ptBR = {
         naturalStays: "Um único download. Fica neste computador.",
         engineSystem: "Vozes do sistema",
         engineStudio: "Modelo do Unsloth",
-        engineCustom: "Endpoint personalizado",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Um servidor TTS compatível com OpenAI de Provedores de modelos (ex.: Kokoro)",
+          "Fish Audio, OpenAI ou um servidor próprio, como o Kokoro",
         connectionLabel: "Provedor",
-        connectionDescription: "Adicione um servidor compatível com OpenAI na aba Provedores de modelos",
         connectionPlaceholder: "Selecione um provedor",
         customModelLabel: "Modelo",
         customVoiceDescription:
           "Nome da voz esperado pelo endpoint; o padrão é alloy",
+        voiceById: "Digitar um ID de voz…",
         modelLabel: "Modelo de TTS",
         modelDescription: "Nenhum carregado. Carregue um em Áudio › Conversão de texto em fala.",
         modelLoaded: "{model} está carregado",

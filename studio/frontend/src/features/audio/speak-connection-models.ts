@@ -53,6 +53,10 @@ export function connectionSpeechModels(
       (!connection.sharedByOwner || connection.models.includes(model.id)),
     );
   }
+  // Its free models speak at one speed only.
+  if (connection.providerType === "fish_audio") {
+    return connection.models.map((id) => ({ id, max_speed: id.endsWith("-free") ? 1 : 2 }));
+  }
   // Azure and other OpenAI-typed endpoints name models by deployment.
   return connection.providerType === "openai" ||
     SELF_HOSTED_TYPES.has(connection.providerType)

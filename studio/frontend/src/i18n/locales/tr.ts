@@ -2983,15 +2983,15 @@ export const tr = {
         naturalStays: "Tek indirme. Bu bilgisayarda kalır.",
         engineSystem: "Sistem sesleri",
         engineStudio: "Unsloth modeli",
-        engineCustom: "Özel uç nokta",
+        engineCustom: "API (OpenAI, Fish Audio…)",
         engineCustomDescription:
-          "Model sağlayıcıları bölümündeki OpenAI uyumlu bir TTS sunucusu (ör. Kokoro)",
+          "Fish Audio, OpenAI veya Kokoro gibi kendi sunucunuz",
         connectionLabel: "Sağlayıcı",
-        connectionDescription: "Model sağlayıcıları sekmesinde OpenAI uyumlu bir sunucu ekleyin",
         connectionPlaceholder: "Bir sağlayıcı seçin",
         customModelLabel: "Model",
         customVoiceDescription:
           "Uç noktanın beklediği ses adı; varsayılan olarak alloy",
+        voiceById: "Ses kimliği girin…",
         modelLabel: "TTS modeli",
         modelDescription:
           "Yüklü model yok. Ses › Metinden Konuşmaya bölümünde bir model yükleyin.",
