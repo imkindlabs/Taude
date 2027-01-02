@@ -117,7 +117,7 @@ test("restart disclosure waits for acceptance and completion dismisses its one k
       options: {
         id: startToastId(key),
         description:
-          "The partial can't be resumed, so Xet is starting over. The bar may stay at 0% and jump to done.",
+          "The earlier part can't be resumed, so it is starting over. The bar may stay at 0% and jump to done.",
         duration: 8000,
         classNames: { description: "!text-muted-foreground" },
       },
