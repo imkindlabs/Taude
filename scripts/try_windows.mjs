@@ -91,6 +91,7 @@ async function first(places, minutes, each = () => {}) {
   throw new Error(`None of ${Object.keys(places)} came in ${minutes} minutes. On the screen: ${(await text()).slice(0, 600)}`);
 }
 
+const python = join(homedir(), ".taude", "studio", "unsloth_studio", "Scripts", "python.exe");
 const version = () => spawnSync("powershell", ["-NoProfile", "-Command", "(Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object DisplayName -eq 'Taude').DisplayVersion"], { encoding: "utf8" }).stdout.trim();
 
 async function update() {
@@ -113,6 +114,13 @@ async function update() {
   await first({ chat }, 15, () => picture("starting-again"));
   await wait(8000);
   await picture("updated");
+  const has = spawnSync(python, ["-c", "from studio.backend.utils.taude_version import TAUDE_VERSION as v; print(v)"], { encoding: "utf8" }).stdout.trim();
+  say("its server is", has);
+  if (has !== newer) throw new Error(`The app is ${newer}, but its server is still ${has}`);
+  // The sidebar is closed in a window this narrow.
+  await page.keyboard.press("Control+b");
+  await wait(1000);
+  await picture("sidebar");
   await chat.first().click();
   const box = page.locator("textarea").first();
   await first({ box }, 2);
@@ -178,7 +186,6 @@ try {
   say("the answer:", before.replace(/\s+/g, " ").slice(0, 300));
   if (!/[a-z]{3}/i.test(before)) throw new Error("There is no answer");
   if (newer) await update();
-  const python = join(homedir(), ".taude", "studio", "unsloth_studio", "Scripts", "python.exe");
   const line = spawnSync(python, [join(dirname(fileURLToPath(import.meta.url)), "try_direct.py")], { encoding: "utf8", timeout: 180_000 });
   say(line.stdout?.trim());
   if (line.status !== 0) throw new Error(line.stderr?.slice(-2000) || "The direct line check failed");
