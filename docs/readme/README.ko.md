@@ -120,7 +120,7 @@ Taude는 무료이고 투자자도 없습니다. 후원금은 위의 경고를 �
 </tr>
 </table>
 
-첫 번째 후원자가 되어 주시겠어요? [연락 주세요](https://github.com/imkindlabs/Taude/issues/new?title=Sponsor&body=This%20page%20is%20public.%20Please%20leave%20only%20an%20email%20address%20or%20a%20link%20where%20we%20can%20reach%20you%2C%20and%20no%20prices%20or%20other%20details.%20We%20will%20write%20to%20you%20there.%0A%0AReach%20me%20at%3A%20).
+첫 번째 후원자가 되어 주시겠어요? [연락 주세요: sponsors@imkindlabs.com](mailto:sponsors@imkindlabs.com).
 
 ## 참여하기
 

@@ -120,7 +120,7 @@ Taude gratis dan tidak memiliki investor. Dana sponsor akan dipakai untuk sertif
 </tr>
 </table>
 
-Ingin menjadi yang pertama? [Hubungi kami](https://github.com/imkindlabs/Taude/issues/new?title=Sponsor&body=This%20page%20is%20public.%20Please%20leave%20only%20an%20email%20address%20or%20a%20link%20where%20we%20can%20reach%20you%2C%20and%20no%20prices%20or%20other%20details.%20We%20will%20write%20to%20you%20there.%0A%0AReach%20me%20at%3A%20).
+Ingin menjadi yang pertama? [Hubungi kami: sponsors@imkindlabs.com](mailto:sponsors@imkindlabs.com).
 
 ## Ikut serta
 
