@@ -438,7 +438,7 @@ private fun Composer(app: Hub, place: Place, talk: Talk, ask: Ask?) {
     }
     val hint = when {
         !mayWrite -> "View-only access"
-        ears.on -> if (ears.warming) "Listening. Text appears after a moment" else "Listening"
+        ears.on -> if (!ears.hears) "Starting" else if (ears.warming) "Listening. Text appears after a moment" else "Listening"
         ask != null -> "Or describe what to do instead"
         working -> if (settings.sendAtOnce) "Send directly" else "Queue a message"
         open -> "Reply"

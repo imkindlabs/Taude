@@ -59,6 +59,10 @@ class Ears(private val app: Hub, private val context: Context) {
     var on by mutableStateOf(false)
         private set
 
+    /** The microphone is open. Before that nothing that is said arrives, so nobody should think that it does. */
+    var hears by mutableStateOf(false)
+        private set
+
     /** Words heard so far. They stay in sight until the last of them are written down. */
     var heard by mutableStateOf("")
         private set
@@ -88,6 +92,7 @@ class Ears(private val app: Hub, private val context: Context) {
         heard = ""
         earlier = ""
         loud.clear()
+        hears = false
         on = true
         if (byPhone) listenHere() else record()
     }
@@ -177,7 +182,7 @@ class Ears(private val app: Hub, private val context: Context) {
         recording = app.scope.launch(Dispatchers.IO) {
             val free = listenIn(context) { raw, volume ->
                 sound.write(raw, 0, raw.size)
-                withContext(Dispatchers.Main) { level(loudness(volume)) }
+                withContext(Dispatchers.Main) { hears = true; level(loudness(volume)) }
                 sound.size() < RATE * 2 * MOST_SECONDS
             }
             if (!free) withContext(Dispatchers.Main) { on = false; app.stage.say("The microphone is in use.") }
@@ -218,7 +223,9 @@ class Ears(private val app: Hub, private val context: Context) {
             }
 
             override fun onRmsChanged(rms: Float) = level((rms + 2f) / 12f)
-            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onReadyForSpeech(params: Bundle?) {
+                hears = true
+            }
             override fun onBeginningOfSpeech() {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
