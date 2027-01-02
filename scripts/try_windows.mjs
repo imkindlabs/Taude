@@ -114,7 +114,7 @@ async function update() {
   await first({ chat }, 15, () => picture("starting-again"));
   await wait(8000);
   await picture("updated");
-  const has = spawnSync(python, ["-c", "from studio.backend.utils.taude_version import TAUDE_VERSION as v; print(v)"], { encoding: "utf8" }).stdout.trim();
+  const has = spawnSync(python, ["-c", "from studio.backend.utils.taude_version import TAUDE_VERSION as v; print(v)"], { encoding: "utf8", cwd: homedir() }).stdout.trim();
   say("its server is", has);
   if (has !== newer) throw new Error(`The app is ${newer}, but its server is still ${has}`);
   // The sidebar is closed in a window this narrow.
