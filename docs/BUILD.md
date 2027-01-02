@@ -1,6 +1,6 @@
 # Build Taude yourself
 
-You only need this to change Taude or to try what isn't released yet. To use it, [download it](../README.md#install).
+You only need this to change Taude or to try what isn't released yet. To use it, [download it](../README.md#download).
 
 ## The desktop app
 
