@@ -74,10 +74,19 @@ class Line(
     private val noteServers: List<String> = Note.SERVERS,
     /** Goes instead of all addresses. */
     private val road: Road? = null,
+    private val doors: Doors = Doors { Direct.shared.door(it) },
 ) {
     /** Where the computer leaves notes for this phone while it can be reached from anywhere, see [Note]. */
     @Volatile
     var note = ""
+
+    /** What the computer is called by over the [Direct] line, or nothing. */
+    @Volatile
+    var direct = ""
+
+    /** The address on this phone that the direct line came out at. */
+    @Volatile
+    private var door: String? = null
 
     @Volatile
     private var notedAt = 0L
@@ -86,7 +95,7 @@ class Line(
     var addresses: List<String> = addresses
         set(value) {
             field = value
-            if (best !in value) best = null
+            if (best !in value && best != door) best = null
         }
 
     @Volatile
@@ -256,7 +265,7 @@ class Line(
 
     private suspend fun find(): String? {
         if (road != null) return road.open(::opens).also { best = it }
-        first(addresses)?.let { return it }
+        first(if (direct.isEmpty()) addresses else addresses + direct)?.let { return it }
         // Nobody there. It may have restarted, and then only its last note knows where it is.
         val moved = noted().filter { it !in addresses }
         val place = first(moved) ?: return null
@@ -288,9 +297,11 @@ class Line(
         val found = Channel<String?>(Channel.UNLIMITED)
         val looks = places.mapIndexed { i, place ->
             launch(Dispatchers.IO) {
-                // The tunnel gets a late start, so at home the home address wins.
-                if (place.startsWith("https:") && places.size > 1) delay(400)
-                found.send(place.takeIf { opens(it) })
+                // At home the home address wins, and elsewhere the direct line before the tunnel.
+                val away = place.startsWith(Direct.SCHEME)
+                if (places.size > 1) delay(if (away) 300 else if (!place.startsWith("https:")) 0 else if (direct.isEmpty()) 400 else 3_000)
+                val at = if (away) doors.door(place)?.also { door = it } else place
+                found.send(at?.takeIf { opens(it) })
             }
         }
         var answer: String? = null

@@ -70,7 +70,7 @@ class Remote(
     /** How to get to a machine that only has SSH. */
     val way: Way? = computer.berth?.let { berth -> if (signer == null || cloud == null) null else Way(id, berth, signer, cloud) { now -> change { it.copy(berth = now) } } }
 
-    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses, road = way).also { it.note = computer.note }
+    val line = Line(DeviceKey(id.hexBytes(), Base64.getUrlDecoder().decode(computer.key)), computer.addresses, road = way).also { it.note = computer.note; it.direct = computer.direct }
 
     private val shownHome = MutableStateFlow(files.get<Home>("home-$id") ?: Home())
     override val home = shownHome.asStateFlow()
@@ -267,6 +267,7 @@ class Remote(
         val next = saved.updateAndGetChanged(to) ?: return
         line.addresses = next.addresses
         line.note = next.note
+        line.direct = next.direct
         onChanged(next)
     }
 
@@ -279,6 +280,7 @@ class Remote(
                 addresses = if (it.berth != null) emptyList() else me.addresses.ifEmpty { it.addresses },
                 level = me.device.level,
                 note = me.note,
+                direct = me.direct,
                 seenAt = System.currentTimeMillis(),
             )
         }

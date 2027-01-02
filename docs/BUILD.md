@@ -60,7 +60,7 @@ Intel processors.
 
 ## The phone app
 
-You need a [JDK 17](https://adoptium.net/temurin/releases/?version=17) and the
+You need a [JDK 21](https://adoptium.net/temurin/releases/?version=21) and the
 [Android SDK](https://developer.android.com/studio), with `JAVA_HOME` and `ANDROID_HOME` pointing to them. Then, in the
 `android` folder:
 

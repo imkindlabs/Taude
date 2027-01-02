@@ -319,6 +319,7 @@ data class Me(
     val computer: String = "",
     val addresses: List<String> = emptyList(),
     val note: String = "",
+    val direct: String = "",
     /** Of the Taude there. One from before it was told says nothing. */
     val version: String = "",
     val model: Running? = null,

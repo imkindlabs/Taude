@@ -65,6 +65,10 @@ android {
     // The engine is a program of its own. Android only lets those run that it unpacked itself.
     packaging.jniLibs.useLegacyPackaging = true
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*,versions/**}"
+    // iroh brings its programs for computers along, which only the tests use.
+    packaging.resources.excludes += listOf("/win32-*/**", "/linux-*/**", "/darwin-*/**")
+    // 32-bit phones are old and few, and they keep the tunnel: this would be 5 MB in everybody's download.
+    packaging.jniLibs.excludes += "lib/armeabi-v7a/libiroh_ffi.so"
 }
 
 dependencies {
@@ -86,6 +90,8 @@ dependencies {
     implementation(libs.zxing)
     implementation(libs.biometric)
     implementation(libs.jsch)
+    // The direct line to a computer from anywhere.
+    implementation(libs.iroh.android)
     // The newer kinds of keys, which Android does not know by itself.
     implementation(libs.bouncy)
     debugImplementation(libs.compose.tooling)
@@ -94,6 +100,7 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.okhttp.mockserver)
     testImplementation(libs.sshd)
+    testImplementation(libs.jna)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.androidx.junit)

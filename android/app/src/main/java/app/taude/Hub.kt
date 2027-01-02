@@ -54,6 +54,7 @@ import app.taude.line.Box
 import app.taude.ui.CloudSheet
 import app.taude.ui.forgetSites
 import app.taude.line.DeviceKey
+import app.taude.line.Direct
 import app.taude.line.Line
 import app.taude.line.LinkCode
 import app.taude.line.NotLinked
@@ -316,7 +317,10 @@ class Hub(val app: Application) {
         val net = app.getSystemService(ConnectivityManager::class.java)
         runCatching {
             net.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) = nudge()
+                override fun onAvailable(network: Network) {
+                    if (savedComputers.value.any { it.direct.isNotEmpty() }) Direct.shared.moved()
+                    nudge()
+                }
             })
         }
     }
@@ -493,7 +497,7 @@ class Hub(val app: Application) {
             word("id"), word("key"), word("computer").ifBlank { name.ifBlank { "Computer" } },
             // The one that answered comes first: a computer in several networks can't know which of them this phone is in.
             (places.takeIf { it.size == 1 }.orEmpty() + ((told["addresses"] as? JsonArray)?.map { it.jsonPrimitive.content }?.ifEmpty { null } ?: places)).distinct(),
-            word("level").ifEmpty { if (berth != null) "full" else "chat" }, System.currentTimeMillis(), berth = berth,
+            word("level").ifEmpty { if (berth != null) "full" else "chat" }, System.currentTimeMillis(), direct = word("direct"), berth = berth,
         )
         // Linked again: the old entry for the same computer would only stand there as a dead twin.
         val before = savedComputers.value.filter { it.id != computer.id && it.name == computer.name && it.addresses.any(computer.addresses::contains) || berth != null && it.id != computer.id && it.berth?.spot == berth.spot }

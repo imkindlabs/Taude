@@ -122,6 +122,8 @@ data class Computer(
     val seenAt: Long = 0,
     /** Where it leaves notes for this phone, see [app.taude.line.Note]. Empty while it can't be reached from anywhere. */
     val note: String = "",
+    /** What it is called by over the [app.taude.line.Direct] line. Empty while it can't be reached from anywhere. */
+    val direct: String = "",
     /** For a cloud machine, which has no address but a sign-in over SSH. */
     val berth: Berth? = null,
 )
