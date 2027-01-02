@@ -6625,10 +6625,22 @@ _MADE_FILES_COMPACT_TIP = (
 )
 
 
+# Measured with everyday questions: Qwen3.5 2B used a tool for 20 in 100 of them without this, and for
+# 3 with it. 4B went from 4 to none. Requests for files and charts came out the same.
+_PLAIN_TALK_TIP = (
+    "Answer questions, advice, translations, short texts and small talk yourself in the chat, without a "
+    "tool. When the user asks for a file, document, web page or chart{web}, you can do that with your "
+    "tools, so do it with a tool call. "
+)
+
+
 def _made_files_tip(tool_names, compact: bool = False) -> str:
     if "terminal" in tool_names or not {"edit_file", "python"} <= tool_names:
         return ""
-    return _MADE_FILES_COMPACT_TIP if compact else _MADE_FILES_TIP
+    if not compact:
+        return _MADE_FILES_TIP
+    web = ", or to search the web" if "web_search" in tool_names else ""
+    return _PLAIN_TALK_TIP.format(web = web) + _MADE_FILES_COMPACT_TIP
 
 
 # The same folder picked in Chat holds somebody's papers and pictures more often than a program.
@@ -7286,6 +7298,16 @@ def _with_create_image_note(tools: list[dict], server_id: str) -> list[dict]:
     return out
 
 
+def _answers_hello_with_a_card(payload, engine = None) -> bool:
+    """Models under 4B use the question card and background tasks for plain talk ("hi" got a quiz)."""
+    name = str(getattr(engine, "model_identifier", None) or getattr(payload, "model", None) or "")
+    # The size of the whole model counts: a 35B with 3B active parts uses both well.
+    if re.search(r"(?:^|[-_/])a\d+\.?\d*b(?:$|[-_/])", name, re.IGNORECASE):
+        return False
+    size = _extract_model_size_b(name)
+    return size is not None and size < 4
+
+
 async def _select_request_tools(
     payload: ChatCompletionRequest,
     *,
@@ -7426,6 +7448,7 @@ async def _select_request_tools(
         tools_on
         and getattr(payload, "background_tool_calls", None)
         and getattr(payload, "thread_id", None)
+        and not _answers_hello_with_a_card(payload, engine)
     ):
         from core.inference.tool_tasks import with_background_tools
         tools = with_background_tools(tools)
@@ -7472,6 +7495,7 @@ async def _select_request_tools(
         and "ask_user" in payload.enabled_tools
         and (tools_on or getattr(payload, "deep_research_armed", None))
         and _ask_user_streak(payload.messages) < _ASK_USER_STREAK_LIMIT
+        and not _answers_hello_with_a_card(payload, engine)
     ):
         from core.inference.tools import ASK_USER_TOOL
         from state.tool_policy import get_tool_policy

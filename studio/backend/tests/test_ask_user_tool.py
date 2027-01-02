@@ -171,12 +171,39 @@ def _offered(
     from routes.inference import _select_request_tools
 
     payload = ChatCompletionRequest(
-        model = "local-model", messages = [{"role": "user", "content": "hi"}], **fields
+        **{"model": "local-model", "messages": [{"role": "user", "content": "hi"}], **fields}
     )
     tools = asyncio.run(
         _select_request_tools(payload, tools_on = tools_on, mcp_allowed = False, ui_events = ui_events)
     )
     return "ask_user" in [tool["function"]["name"] for tool in tools]
+
+
+@pytest.mark.parametrize(
+    ("model", "offered"),
+    [
+        ("unsloth/Qwen3.5-2B-GGUF", False),
+        ("SmolLM2-135M-Instruct", False),
+        ("unsloth/gemma-4-E2B-it-GGUF", False),
+        ("Qwen3.5-4B", True),
+        # Three billion active parts, but a large model.
+        ("unsloth/Qwen3.6-35B-A3B-GGUF", True),
+        ("gpt-5.5", True),
+    ],
+)
+def test_models_under_4b_answer_hello_without_a_question_card(model, offered):
+    """Qwen3.5 2B answered "Say hello in five words" with a multiple-choice question."""
+    assert _offered(enabled_tools = ["web_search", "ask_user"], model = model) is offered
+
+
+def test_small_models_are_told_to_answer_plain_questions_themselves():
+    from routes.inference import _made_files_tip
+
+    tools = {"edit_file", "python", "web_search"}
+    assert "small talk yourself" in _made_files_tip(tools, compact = True)
+    assert "search the web" in _made_files_tip(tools, compact = True)
+    assert "search the web" not in _made_files_tip(tools - {"web_search"}, compact = True)
+    assert "small talk yourself" not in _made_files_tip(tools)
 
 
 def test_offered_when_the_studio_chat_names_it():
