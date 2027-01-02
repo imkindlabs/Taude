@@ -271,7 +271,9 @@ def test_a_reused_call_id_is_named_again_on_the_next_turn(named):
     )
     stamps = _stamps(lines)
     assert len(stamps) == 2, "the second turn's card kept the internal id"
-    assert all(s["c1"]["mcp_server"] == DISPLAY for s in stamps)
+    # The loop renames an id that comes back in a later turn, so the cards stay apart.
+    assert len({call_id for stamp in stamps for call_id in stamp}) == 2
+    assert all(card["mcp_server"] == DISPLAY for stamp in stamps for card in stamp.values())
 
 
 def test_a_provider_cannot_forge_the_stamp(named):
