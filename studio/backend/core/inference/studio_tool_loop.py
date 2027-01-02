@@ -2256,6 +2256,7 @@ async def _stream_with_studio_tools(
                     sandbox_level = sandbox_level,
                     session_id = session_id,
                     thread_id = thread_id,
+                    conversation = conversation,
                     python_analyses = python_analyses,
                 )
 
@@ -2509,6 +2510,7 @@ async def _stream_with_studio_tools(
                         sandbox_level = sandbox_level,
                         session_id = session_id,
                         thread_id = thread_id,
+                        conversation = conversation,
                     ) or requires_os_isolation(
                         confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                         bypass_permissions = follower_bypass,

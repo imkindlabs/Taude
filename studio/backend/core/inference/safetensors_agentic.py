@@ -1604,6 +1604,7 @@ def run_safetensors_tool_loop(
                     sandbox_level = sandbox_level,
                     session_id = session_id,
                     thread_id = thread_id,
+                    conversation = conversation,
                 ) or requires_os_isolation(
                     confirm_tool_calls = live_permissions.confirms(confirm_tool_calls),
                     bypass_permissions = _bypass,
@@ -1719,6 +1720,7 @@ def run_safetensors_tool_loop(
                     sandbox_level = sandbox_level,
                     session_id = session_id,
                     thread_id = thread_id,
+                    conversation = conversation,
                     python_analyses = _analyses,
                 )
 

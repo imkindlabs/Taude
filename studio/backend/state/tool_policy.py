@@ -170,6 +170,7 @@ def needs_tool_confirmation(
     session_id: Optional[str] = None,
     thread_id: Optional[str] = None,
     python_analyses = None,
+    conversation = None,
 ) -> bool:
     if is_high_risk is None or never_needs is None:
         from core.inference import tools
@@ -200,6 +201,9 @@ def needs_tool_confirmation(
             is_high_risk, name, arguments, sandbox_level, python_analyses
         )
     if permission_mode == "auto":
+        from core.inference.known_pages import opens_known_page
+        if opens_known_page(name, arguments, conversation):
+            return False
         return _classify(is_high_risk, name, arguments, sandbox_level, python_analyses)
     return True
 
