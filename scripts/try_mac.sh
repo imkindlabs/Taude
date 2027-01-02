@@ -19,17 +19,32 @@ open /Applications/Taude.app || exit 1
 sleep 12; picture 1-first-start
 pgrep -x taude > /dev/null || { say "PROBLEM: the app is not running"; ls -t ~/Library/Logs/DiagnosticReports | head; exit 1; }
 
-# The button is in the middle of the window, 137 points above its lower edge.
-osascript <<'A' || { say "PROBLEM: could not press the button"; exit 1; }
+# A script can't press a button inside a web page, so the mouse does it: the button is in the middle of the window, 137
+# points above its lower edge.
+place=$(osascript <<'A'
 tell application "System Events" to tell process "taude"
   set frontmost to true
   delay 1
   set {leftEdge, topEdge} to position of window 1
   set {wide, high} to size of window 1
-  click at {leftEdge + (wide div 2), topEdge + high - 137}
+  return ((leftEdge + wide div 2) as text) & " " & ((topEdge + high - 137) as text)
 end tell
 A
-sleep 5; picture 2-pressed
+) || { say "PROBLEM: no window"; exit 1; }
+say "the button is at $place"
+cat > /tmp/press.swift <<'S'
+import CoreGraphics
+import Foundation
+let at = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
+for kind in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+  CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: at, mouseButton: .left)!.post(tap: .cghidEventTap)
+  usleep(200_000)
+}
+S
+swift /tmp/press.swift $place
+sleep 8; picture 2-pressed
+for second in $(seq 1 60); do [ -d ~/.taude/studio ] && break; sleep 1; done
+[ -d ~/.taude/studio ] || { say "PROBLEM: Get Started did nothing"; picture 2-nothing; exit 1; }
 
 port=""
 for round in $(seq 1 120); do
@@ -39,6 +54,8 @@ for round in $(seq 1 120); do
   done
   [ -n "$port" ] && break
   [ $((round % 6)) = 0 ] && picture "3-installing-$round"
+  pgrep -f install.sh > /dev/null && idle=0 || idle=$((${idle:-0} + 1))
+  [ "$idle" -lt 9 ] || { picture 3-stopped; break; }
 done
 [ -n "$port" ] || { say "PROBLEM: the server never came"; find ~/.taude -name '*.log' -exec tail -40 {} \; 2>/dev/null; exit 1; }
 say "the server answers on $port: $(head -c 300 "$pictures/health.json")"
