@@ -105,7 +105,13 @@ try {
   await first({ models }, 2);
   await picture("models");
   say("taking", (await models.innerText()).replace(/\s+/g, " "));
-  await models.click();
+  // A question takes no answer in its first moment, so that a double click can't answer two.
+  for (let at = 0; at < 10 && (await models.isVisible().catch(() => false)); at += 1) {
+    await wait(1000);
+    await models.click({ timeout: 3000 }).catch(() => {});
+    await wait(1000);
+  }
+  if (await page.locator("[data-onboarding]").count()) throw new Error("The welcome does not close");
 
   const box = page.locator("textarea").first();
   await first({ box }, 2);
