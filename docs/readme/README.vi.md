@@ -120,7 +120,7 @@ Taude miễn phí và không có nhà đầu tư. Tiền tài trợ sẽ dùng c
 </tr>
 </table>
 
-Bạn muốn là nhà tài trợ đầu tiên? [Viết cho chúng tôi](https://github.com/imkindlabs/Taude/issues/new?title=Sponsor).
+Bạn muốn là nhà tài trợ đầu tiên? [Viết cho chúng tôi](https://github.com/imkindlabs/Taude/issues/new?title=Sponsor&body=This%20page%20is%20public.%20Please%20leave%20only%20an%20email%20address%20or%20a%20link%20where%20we%20can%20reach%20you%2C%20and%20no%20prices%20or%20other%20details.%20We%20will%20write%20to%20you%20there.%0A%0AReach%20me%20at%3A%20).
 
 ## Tham gia
 
