@@ -15,7 +15,7 @@ import subprocess
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONT, TAURI = ROOT / "studio/frontend", ROOT / "studio/src-tauri"
@@ -296,10 +296,42 @@ def phone() -> None:
     drawing("face", 288, 192, 5.6, face, under)
 
 
+def banner(wide: int, high: int, letters: int, block: int) -> Image.Image:
+    """The name across a light and a dark half, with the good bat on one side and the evil one on the other."""
+    left, right = "#F4F1EC", NIGHT
+    picture, half = Image.new("RGB", (wide, high), left), Image.new("L", (wide, high))
+    dark, light = name(letters, BLACK), name(letters, "#FFF9F3")
+    at = ((wide - dark.width) // 2, (high - letters) // 2)
+    # In steps above and below the name. Across it the edge is straight and runs through the open middle of the u.
+    step, draw, middle = high // 24, ImageDraw.Draw(half), at[0] + round(16.6 * letters / 11)
+    draw.rectangle((middle, at[1], wide, at[1] + letters - 1), fill = 255)
+    for row in range(24):
+        draw.rectangle((middle + (row + 1) * step, at[1] - (row + 1) * step, wide, at[1] - row * step - 1), fill = 255)
+        draw.rectangle((middle - (row + 1) * step, at[1] + letters + row * step, wide, at[1] + letters + (row + 1) * step - 1), fill = 255)
+    picture.paste(right, (0, 0), half)
+    for word, shown in ((dark, half.point(lambda value: 255 - value)), (light, half)):
+        layer = Image.new("RGBA", picture.size)
+        layer.paste(word, at)
+        alpha = ImageChops.multiply(layer.getchannel("A"), shown)
+        picture.paste(layer.convert("RGB"), (0, 0), alpha)
+    good, evil = bat([("fly", 0.1, False, False), ("fly", 0.1, True, True)])
+    between = (wide - dark.width) // 2
+    top = high // 2 - 43 * block
+    paint(picture, good, between // 2 - 48 * block, top, block)
+    paint(picture, evil, wide - between // 2 - 48 * block, top, block)
+    return picture
+
+
+def readme() -> None:
+    save(banner(2560, 720, 260, 9), ROOT / "docs/images/banner.webp", lossless = True)
+    save(banner(1280, 640, 150, 5), ROOT / "docs/images/social.png", optimize = True)
+
+
 if __name__ == "__main__":
     bats()
     browser()
     window()
     svg()
     phone()
+    readme()
     print("drawn")
