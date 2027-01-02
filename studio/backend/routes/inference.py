@@ -6630,8 +6630,16 @@ _MADE_FILES_COMPACT_TIP = (
 # 3 with it. 4B went from 4 to none. Requests for files and charts came out the same.
 _PLAIN_TALK_TIP = (
     "Answer questions, advice, translations, short texts and small talk yourself in the chat, without a "
-    "tool. When the user asks for a file, document, web page or chart{web}, you can do that with your "
+    "tool. When the user asks for a file, document, web page or chart, you can do that with your "
     "tools, so do it with a tool call. "
+)
+# Asked who won the last world cup or what a console costs, 4B looked it up in 50 of 100 cases and made the
+# rest up, 2B in 10. With this it is 90 and 65, and small talk still gets no tool.
+_PLAIN_TALK_WEB_TIP = (
+    "What you know is old. Call web_search first for everything that changes: news, weather, prices, who "
+    "won, who is in office, what is newest or already out. Answer everything else yourself in the chat, "
+    "without a tool: explanations, history, advice, translations, short texts and small talk. When the "
+    "user asks for a file, document, web page or chart, make it right away with that tool. "
 )
 
 
@@ -6640,8 +6648,8 @@ def _made_files_tip(tool_names, compact: bool = False) -> str:
         return ""
     if not compact:
         return _MADE_FILES_TIP
-    web = ", or to search the web" if "web_search" in tool_names else ""
-    return _PLAIN_TALK_TIP.format(web = web) + _MADE_FILES_COMPACT_TIP
+    talk = _PLAIN_TALK_WEB_TIP if "web_search" in tool_names else _PLAIN_TALK_TIP
+    return talk + _MADE_FILES_COMPACT_TIP
 
 
 # The same folder picked in Chat holds somebody's papers and pictures more often than a program.

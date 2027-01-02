@@ -200,10 +200,11 @@ def test_small_models_are_told_to_answer_plain_questions_themselves():
     from routes.inference import _made_files_tip
 
     tools = {"edit_file", "python", "web_search"}
-    assert "small talk yourself" in _made_files_tip(tools, compact = True)
-    assert "search the web" in _made_files_tip(tools, compact = True)
-    assert "search the web" not in _made_files_tip(tools - {"web_search"}, compact = True)
-    assert "small talk yourself" not in _made_files_tip(tools)
+    assert "yourself in the chat" in _made_files_tip(tools, compact = True)
+    assert "web_search first for everything that changes" in _made_files_tip(tools, compact = True)
+    assert "web_search" not in _made_files_tip(tools - {"web_search"}, compact = True)
+    assert "yourself in the chat" in _made_files_tip(tools - {"web_search"}, compact = True)
+    assert "yourself in the chat" not in _made_files_tip(tools)
 
 
 def test_offered_when_the_studio_chat_names_it():
