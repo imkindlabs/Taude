@@ -83,17 +83,45 @@ function forgetRearmedLevels(
   return level;
 }
 
-// Per browser session, not per mount: reopening Settings must not re-warn.
-let sessionState: LowDiskState = INITIAL_LOW_DISK_STATE;
+/** Kept across restarts: a disk that stays nearly full is said once, not at every start. */
+const NOTICED_KEY = "unsloth_low_disk_noticed";
+
+function readNoticed(): LowDiskState {
+  try {
+    const level = localStorage.getItem(NOTICED_KEY) as DiskPressure;
+    return BY_RANK.includes(level) ? { notified: level } : INITIAL_LOW_DISK_STATE;
+  } catch {
+    return INITIAL_LOW_DISK_STATE;
+  }
+}
+
+function keepNoticed(state: LowDiskState): void {
+  try {
+    localStorage.setItem(NOTICED_KEY, state.notified);
+  } catch {
+    // Without storage it holds until the window closes.
+  }
+}
+
+// Not per mount: reopening Settings must not re-warn.
+let sessionState: LowDiskState | null = null;
 
 export function observeDiskPressure(
   disk: DiskReading,
 ): Exclude<DiskPressure, "ok"> | null {
-  const decision = nextLowDiskNotice(sessionState, disk);
+  const before = sessionState ?? readNoticed();
+  const decision = nextLowDiskNotice(before, disk);
   sessionState = decision.state;
+  if (decision.state !== before) keepNoticed(decision.state);
   return decision.notify;
+}
+
+/** What a new start of the app does. */
+export function forgetLowDiskSession(): void {
+  sessionState = null;
 }
 
 export function resetLowDiskNotices(): void {
   sessionState = INITIAL_LOW_DISK_STATE;
+  keepNoticed(sessionState);
 }

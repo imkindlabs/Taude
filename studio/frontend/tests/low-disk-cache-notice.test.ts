@@ -14,6 +14,7 @@ import {
   type LowDiskState,
   REARM_MARGIN_GB,
   diskPressure,
+  forgetLowDiskSession,
   nextLowDiskNotice,
   observeDiskPressure,
   resetLowDiskNotices,
@@ -118,6 +119,36 @@ test("the session state is shared across mounts, not reset by them", () => {
   assert.equal(observeDiskPressure(disk(2)), "critical");
   resetLowDiskNotices();
   assert.equal(observeDiskPressure(disk(10)), "low");
+});
+
+test("a disk that stays nearly full is not mentioned again at the next start", () => {
+  const before = globalThis.localStorage;
+  const kept = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+    },
+  });
+  try {
+    resetLowDiskNotices();
+    assert.equal(observeDiskPressure(disk(14)), "low");
+    forgetLowDiskSession();
+    assert.equal(observeDiskPressure(disk(12)), null);
+    forgetLowDiskSession();
+    assert.equal(observeDiskPressure(disk(4)), "critical");
+    forgetLowDiskSession();
+    assert.equal(observeDiskPressure(disk(100)), null);
+    forgetLowDiskSession();
+    assert.equal(observeDiskPressure(disk(14)), "low");
+  } finally {
+    resetLowDiskNotices();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: before,
+    });
+  }
 });
 
 test("the notice fetches its own readings rather than waiting to be told", () => {
