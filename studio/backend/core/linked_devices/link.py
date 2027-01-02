@@ -2,7 +2,7 @@
 # Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
 """Whether devices can reach this computer, and how: over the same Wi-Fi, and, when the owner turns it
-on, from anywhere through a tunnel. Both lead to the gate and to nothing else."""
+on, from anywhere over a direct line and through a tunnel. All lead to the gate and to nothing else."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import sys
 import threading
 from typing import Any, Optional
 
-from core.linked_devices import clipboard
+from core.linked_devices import clipboard, direct
 from core.linked_devices.gate import PATH, DeviceGate, cut
 from core.linked_devices.note import Notes
 from core.linked_devices.tunnel import Keeper, NoTunnel
@@ -36,6 +36,7 @@ _wanted: list[str] = []
 _error: Optional[str] = None
 _tunnel: Optional[Keeper] = None
 _notes: Optional[Notes] = None
+_host: Optional[direct.Host] = None
 _linked: list[dict] = []
 _watching: Optional[threading.Event] = None
 
@@ -206,13 +207,16 @@ def stop() -> None:
 
 def start_tunnel(app: Any) -> None:
     """Asking twice is fine. It opens on its own thread, and the first time it fetches the tunnel program."""
-    global _tunnel, _notes
+    global _tunnel, _notes, _host
 
     with _lock:
         if _tunnel is None:
             _notes = Notes(_note_keys, _from_anywhere)
             _tunnel = Keeper(lambda: _tunnel_port(app), PATH, _moved)
             _tunnel.start()
+        if _host is None and direct.available():
+            _host = direct.Host(direct.own_key(), lambda: _tunnel_port(app))
+            _host.start()
 
 
 def _note_keys() -> list[bytes]:
@@ -232,7 +236,7 @@ def _from_anywhere() -> list[str]:
 
 
 def _tunnel_port(app: Any) -> int:
-    """The gate on this computer's loopback that the tunnel leads to."""
+    """The gate on this computer's loopback that the tunnel and the direct line lead to."""
     from lan_access import _bind_listener
 
     with _lock:
@@ -258,14 +262,17 @@ def _moved(url: Optional[str]) -> None:
 
 
 def stop_tunnel() -> None:
-    global _tunnel, _notes
+    global _tunnel, _notes, _host
 
     with _lock:
         tunnel, _tunnel = _tunnel, None
         notes, _notes = _notes, None
+        host, _host = _host, None
     if notes is not None:
         notes.stop()
-    # Not under the lock: its thread may be waiting for that to open the gate.
+    # Not under the lock: their threads may be waiting for that to open the gate.
+    if host is not None:
+        host.stop()
     if tunnel is not None:
         tunnel.stop()
     with _lock:
@@ -338,7 +345,9 @@ def addresses() -> list[str]:
 
 def told_to_device() -> dict:
     """What a device keeps besides its key. Sent again with every ``me``, as addresses change."""
-    return {"computer": computer_name(), "addresses": addresses(), "version": TAUDE_VERSION}
+    with _lock:
+        line = {"direct": _host.address} if _host is not None else {}
+    return {"computer": computer_name(), "addresses": addresses(), **line, "version": TAUDE_VERSION}
 
 
 def status() -> dict:

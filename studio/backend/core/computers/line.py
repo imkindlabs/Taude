@@ -15,7 +15,7 @@ from typing import AsyncIterator, Optional
 
 import httpx
 
-from core.linked_devices import box, note, pairing
+from core.linked_devices import box, direct, note, pairing
 from core.linked_devices.gate import PATH
 from loggers import get_logger
 from storage import computers_db
@@ -169,6 +169,13 @@ async def ask(
     return Answer(int(told["s"]), told.get("h") or {}, pieces(), reply)
 
 
+def places_of(told: dict) -> list[str]:
+    """Where a computer says that it can be reached, with its direct line if it has one."""
+    places = [a for a in told.get("addresses") or [] if isinstance(a, str) and a.startswith(("http://", "https://"))]
+    line = told.get("direct")
+    return [*places, line] if isinstance(line, str) and line.startswith(direct.SCHEME) else places
+
+
 class Computer:
     """One linked computer and the way to it."""
 
@@ -187,8 +194,14 @@ class Computer:
         self._noted_at = -_NOTE_AGAIN_SECONDS
         self._finding: Optional[asyncio.Task] = None
 
-    async def _try(self, address: str) -> None:
-        """Say hello there: it proves the key, sets the clock and tells the addresses of today."""
+    async def _try(self, address: str) -> str:
+        """Say hello there: it proves the key, sets the clock and tells the addresses of today. The address that
+        answered is another one for a direct line, which has a door here."""
+        if address.startswith(direct.SCHEME):
+            try:
+                address = await direct.door(address)
+            except Exception as exc:  # noqa: BLE001 - whatever iroh says, nobody answered there
+                raise CutOff from exc
         for _ in range(2):
             answer = await ask(
                 address, bytes.fromhex(self.id), self.key, "GET", "/api/linked/hello", clock = self.clock,
@@ -204,9 +217,10 @@ class Computer:
         self.good = address
         self._told_at = time.monotonic()
         await asyncio.to_thread(self._remember, told)
+        return address
 
     def _remember(self, told: dict) -> None:
-        places = [a for a in told.get("addresses") or [] if isinstance(a, str) and a.startswith(("http://", "https://"))]
+        places = places_of(told)
         # An address that is gone today can be back tomorrow, at home or at work.
         known = list(dict.fromkeys([*places, *self.addresses]))[:12] if not self.ssh else self.addresses
         changed = known if known != self.addresses else None
@@ -251,15 +265,15 @@ class Computer:
         """The address that answers first, and whether somebody there did not know this computer."""
         refused = False
         # All at once: an address of another network takes seconds to say nothing.
-        waiting = {asyncio.ensure_future(self._try(address)): address for address in order}
+        waiting = {asyncio.ensure_future(self._try(address)) for address in order}
         try:
             while waiting:
                 done, _ = await asyncio.wait(waiting, return_when = asyncio.FIRST_COMPLETED)
                 for task in done:
-                    address = waiting.pop(task)
+                    waiting.discard(task)
                     problem = task.exception()
                     if problem is None:
-                        return address, refused
+                        return task.result(), refused
                     refused = refused or isinstance(problem, NotLinked)
         finally:
             for task in waiting:

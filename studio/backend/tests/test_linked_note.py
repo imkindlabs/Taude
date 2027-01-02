@@ -221,6 +221,7 @@ def test_another_computer_follows_the_note(shelves, monkeypatch):
         tried.append(address)
         if address != FAR:
             raise line.CutOff
+        return address
 
     monkeypatch.setattr(computer, "_try", attempt)
 

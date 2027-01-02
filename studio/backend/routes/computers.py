@@ -302,7 +302,7 @@ def keep(told: dict, places: list[str], ssh: Optional[dict] = None) -> dict:
     import base64
 
     key = base64.urlsafe_b64decode(told["key"] + "=" * (-len(told["key"]) % 4))
-    known = [*places, *(a for a in told.get("addresses") or [] if isinstance(a, str))]
+    known = [*places, *line.places_of(told)]
     return computers_db.add(
         device_id = str(told["id"]), key = key, name = str(told.get("computer") or "Computer")[:60],
         platform = str(told.get("platform") or "")[:40], addresses = list(dict.fromkeys(known))[:12], ssh = ssh,

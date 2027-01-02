@@ -207,6 +207,24 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
 
     cut = []
     monkeypatch.setattr(link, "cut", lambda *_a, **how: cut.append(how))
+    hosts = []
+
+    class Host:
+        address = "iroh://abc"
+
+        def __init__(self, key, port):
+            self.port = port
+            assert key == b"own key"
+
+        def start(self):
+            hosts.append(self)
+
+        def stop(self):
+            hosts.remove(self)
+
+    monkeypatch.setattr(link.direct, "available", lambda: True)
+    monkeypatch.setattr(link.direct, "own_key", lambda: b"own key")
+    monkeypatch.setattr(link.direct, "Host", Host)
     loop = asyncio.new_event_loop()
     turning = threading.Thread(target = loop.run_forever, daemon = True)
     turning.start()
@@ -218,8 +236,12 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
         until(lambda: link.status()["tunnel"]["state"] == "on")
         assert link.status()["tunnel"] == {"state": "on", "error": None, "fetching": False}
         assert link.addresses() == ["https://quiet-fox-0.trycloudflare.com"]
+        assert link.told_to_device()["direct"] == "iroh://abc"
+        link.start_tunnel(app)
+        assert len(hosts) == 1
         assert cut == [{"listening": True}]
         port = program.runs()[0].split()[1].rsplit(":", 1)[1]
+        assert hosts[0].port() == int(port)
         with pytest.raises(urllib.error.HTTPError) as refused:
             urllib.request.urlopen(f"http://127.0.0.1:{port}{gate.PATH}", data = b"", timeout = 5)
         assert refused.value.code == 404
@@ -230,7 +252,8 @@ def test_the_switch_opens_the_gate_and_closes_it(program, monkeypatch):
         link.stop_tunnel()
         kept._thread.join(10)
         assert link.status()["tunnel"]["state"] == "off" and "tunnel" not in link._servers
-        assert link.addresses() == []
+        assert link.addresses() == [] and hosts == []
+        assert "direct" not in link.told_to_device()
     finally:
         link.stop_tunnel()
         time.sleep(0.3)

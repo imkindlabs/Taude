@@ -384,7 +384,8 @@ def test_a_phone_hears_who_is_there_and_gets_what_the_person_chose(two, study):
             phone.settimeout(5)
             phone.sendto(b'{"bleep": 1, "kind": "phone"}', ("127.0.0.1", module.CALL_PORT))
             told = json.loads(await asyncio.to_thread(phone.recv, 4096))
-        assert (told["bleep"], told["name"], told["platform"]) == (1, "Study", "linux")
+        # Both listen on this port here, and the system hands the call to either.
+        assert (told["bleep"], told["name"].strip(), told["platform"]) in ((1, "Study", "linux"), (1, "Desk", "windows"))
         await asyncio.sleep(0.3)
         assert [one["name"] for one in there.state()["found"]] == ["Desk"]
 
@@ -431,3 +432,31 @@ def test_the_window_that_nobody_looks_at_shuts(two, monkeypatch):
     here._closed = shut.set
     here._seen_at = time.monotonic() - module._LEFT_SECONDS - 1
     assert shut.wait(5) and not here.is_open()
+
+
+def test_a_computer_is_reached_over_its_direct_line_too(study, monkeypatch):
+    async def go():
+        computer = await _linked(study)
+        asked = []
+
+        async def door(address):
+            asked.append(address)
+            return study
+
+        monkeypatch.setattr(line.direct, "door", door)
+        await asyncio.to_thread(computer._remember, {"addresses": ["http://10.0.0.9:1"], "direct": "iroh://abc"})
+        assert computer.addresses[:2] == ["http://10.0.0.9:1", "iroh://abc"]
+        computer.addresses, computer.good = ["iroh://abc"], None
+        assert (await computer.call("GET", "/api/x")).status == 201
+        assert asked == ["iroh://abc"] and computer.good == study
+
+        async def closed(_address):
+            raise TimeoutError
+
+        monkeypatch.setattr(line.direct, "door", closed)
+        computer.good = None
+        with pytest.raises(line.Unreachable):
+            await computer.call("GET", "/api/x")
+
+    asyncio.run(go())
+    assert line.places_of({"addresses": ["iroh://x", 5], "direct": "ftp://x"}) == []
