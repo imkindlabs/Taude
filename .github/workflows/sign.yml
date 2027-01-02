@@ -1,0 +1,50 @@
+# Signs the draft release with the keys from the encrypted secrets of the environment "signing". Only the main branch can
+# use them, and a run waits for approval. It publishes nothing: the draft stays a draft.
+#   gh workflow run sign.yml                  tries both keys on test files
+#   gh workflow run sign.yml -f what=draft    signs the files of the draft
+name: Sign the release
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to sign
+        type: choice
+        options: [test, draft]
+        default: test
+
+permissions: { contents: read }
+
+concurrency: { group: sign }
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: signing
+    permissions: { contents: write }
+    steps:
+      # Fixed versions: everything that runs here runs beside the keys.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet --only-binary :all: cryptography==51.0.1
+      - name: Sign
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_KEY: ${{ secrets.TAUDE_UPDATE_KEY }}
+          PHONE_KEY: ${{ secrets.TAUDE_PHONE_KEY }}
+          PHONE_PASSWORD: ${{ secrets.TAUDE_PHONE_PASSWORD }}
+          WHAT: ${{ inputs.what }}
+        run: |
+          umask 077
+          keys="$RUNNER_TEMP/keys"
+          trap 'rm -rf "$keys"' EXIT
+          mkdir "$keys"
+          printf %s "$UPDATE_KEY" > "$keys/taude-updates.key"
+          printf %s "$PHONE_KEY" | base64 -d > "$keys/taude-phone.jks"
+          printf 'keyAlias=taude\nstorePassword=%s\nkeyPassword=%s\n' "$PHONE_PASSWORD" "$PHONE_PASSWORD" > "$keys/taude-phone.properties"
+          unset UPDATE_KEY PHONE_KEY PHONE_PASSWORD
+          if [ "$WHAT" = test ]; then extra=--test; else extra=; fi
+          "$RUNNER_TEMP/python/bin/python" scripts/release.py "$keys" $extra

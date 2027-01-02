@@ -1,5 +1,5 @@
 # Builds Taude for Windows, Mac and Android and puts the files into a draft release. Nothing is signed or published
-# here: the signing keys never leave the computer of whoever publishes, see scripts/release.py.
+# here: that is a step of its own, see scripts/release.py and sign.yml.
 name: Release files
 
 on:

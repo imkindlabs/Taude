@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-"""Signs the files of a draft release and publishes it. The keys stay on this computer.
+"""Signs the files of a draft release and publishes it.
 
     gh workflow run release.yml            builds the files and puts them into a draft, about an hour
     python scripts/release.py KEYS         signs them and shows what would be published
     python scripts/release.py KEYS --publish
+    python scripts/release.py KEYS --test  signs a copy of the published phone app and a small file, puts nothing out
+
+The same runs on GitHub, with the keys from its encrypted secrets: .github/workflows/sign.yml
 
 KEYS is a folder with taude-updates.key, taude-phone.jks and taude-phone.properties. Installed copies take an update
 only when it is signed with the same keys, so a lost key means that everybody has to install Taude by hand again.
@@ -38,9 +41,14 @@ def run(*command: str, env: "dict[str, str] | None" = None) -> str:
     return done.stdout
 
 
+def build_tools() -> Path:
+    found = (Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir()
+    return max(found, key=lambda one: [int(part) for part in re.findall(r"\d+", one.name)])
+
+
 def sign_phone(folder: Path, keys: Path) -> None:
     told = dict(line.split("=", 1) for line in (keys / "taude-phone.properties").read_text().split())
-    tools = max((Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir(), key=lambda one: [int(part) for part in re.findall(r"\d+", one.name)])
+    tools = build_tools()
     java = str(Path(os.environ["JAVA_HOME"]) / "bin" / "java")
     signer = str(tools / "lib" / "apksigner.jar")
     aligned = folder / "aligned.apk"
@@ -50,8 +58,7 @@ def sign_phone(folder: Path, keys: Path) -> None:
         "--ks-pass", "env:TAUDE_STORE", "--key-pass", "env:TAUDE_KEY", "--v1-signing-enabled", "false", "--out", str(folder / PHONE), str(aligned),
         env={"TAUDE_STORE": told["storePassword"], "TAUDE_KEY": told["keyPassword"]},
     )
-    seen = run(java, "-jar", signer, "verify", "--print-certs", str(folder / PHONE))
-    print("phone:", next(line for line in seen.splitlines() if "SHA-256" in line))
+    print("phone:", phone_certificate(folder / PHONE))
     for extra in (aligned, folder / UNSIGNED, folder / f"{PHONE}.idsig"):
         extra.unlink(missing_ok=True)
 
@@ -73,8 +80,32 @@ def sign_update(file: Path, keys: Path) -> str:
     return signature
 
 
+def phone_certificate(file: Path) -> str:
+    """Who signed the phone app. Android takes an update only when this stays the same."""
+    signer = str(build_tools() / "lib" / "apksigner.jar")
+    seen = run(str(Path(os.environ["JAVA_HOME"]) / "bin" / "java"), "-jar", signer, "verify", "--print-certs", str(file))
+    return next(line for line in seen.splitlines() if "SHA-256" in line)
+
+
+def test(keys: Path) -> None:
+    with tempfile.TemporaryDirectory() as made:
+        folder = Path(made)
+        run("gh", "release", "download", "--repo", REPOSITORY, "--pattern", PHONE, "--dir", made)
+        published = phone_certificate(folder / PHONE)
+        (folder / PHONE).rename(folder / UNSIGNED)
+        sign_phone(folder, keys)
+        if phone_certificate(folder / PHONE) != published:
+            raise SystemExit("This is not the key of the published phone app.")
+        small = folder / "test.bin"
+        small.write_bytes(os.urandom(4096))
+        sign_update(small, keys)
+    print("Both keys work: the phone app and the updates are signed as in the published version. Nothing was put out.")
+
+
 def main() -> None:
     keys = Path(sys.argv[1]).resolve()
+    if "--test" in sys.argv:
+        return test(keys)
     version = re.search(r'TAUDE_VERSION = "(.+?)"', (ROOT / "studio/backend/utils/taude_version.py").read_text())[1]
     tag = f"v{version}"
     draft = json.loads(run("gh", "release", "view", tag, "--repo", REPOSITORY, "--json", "isDraft,body,assets"))

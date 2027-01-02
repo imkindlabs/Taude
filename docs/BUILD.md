@@ -102,8 +102,9 @@ python server/pack.py
    [Cargo.toml](../studio/src-tauri/Cargo.toml), and write what is new into `docs/releases/VERSION.md`.
 2. Start [Release files](../.github/workflows/release.yml) on GitHub. It builds everything for Windows, Mac and Android,
    installs the results on clean machines and puts the files into a draft.
-3. Run `python scripts/release.py KEYS --publish`. It signs the files with keys that never leave your computer, and publishes
-   them. Installed copies offer the new version within a day.
+3. Run `python scripts/release.py KEYS --publish`. It signs the files with the keys in the folder `KEYS` and publishes them.
+   Without those keys at hand, start [Sign the release](../.github/workflows/sign.yml) on GitHub: it signs the draft with the
+   keys from the encrypted secrets of the environment `signing`, and you publish the draft yourself.
 
 For your own version, use your own keys and put the public half and your address into
 [tauri.conf.json](../studio/src-tauri/tauri.conf.json).
