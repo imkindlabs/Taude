@@ -142,7 +142,9 @@ if [ "$TAURI_MODE" = true ]; then
             || _tauri_override_abs="$_tauri_override"
         _tauri_legacy_root=$(_tauri_canonical_root "$HOME/.unsloth/studio") \
             || _tauri_legacy_root="$HOME/.unsloth/studio"
-        if [ "$_tauri_override_abs" != "$_tauri_legacy_root" ]; then
+        # Same rule as install.ps1: the folder the desktop itself chose is fine, an inherited one is not.
+        if [ "$_tauri_override_abs" != "$_tauri_legacy_root" ] \
+           && { [ "$_tauri_override_var" != "UNSLOTH_STUDIO_HOME" ] || [ "${UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME:-}" != 1 ]; }; then
             echo "ERROR: $_tauri_override_var is not supported with --tauri." >&2
             echo "       The desktop app still uses the legacy ~/.unsloth/studio root." >&2
             echo "       Run install.sh without --tauri for custom-root shell installs," >&2
@@ -1073,7 +1075,9 @@ _claim_studio_root() {
     _claim_marker="$STUDIO_HOME/.unsloth-studio-owned"
     # Leave a valid marker alone: a kill between unlink and write would lose the proof.
     _claim_sentinel "$_claim_marker" && return 0
+    # The desktop app checked the folder it chose, and its own lock file and log are already in it.
     if [ "$_STUDIO_HOME_REDIRECT" = "env" ] \
+       && ! { [ "$TAURI_MODE" = true ] && [ "${UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME:-}" = 1 ]; } \
        && ! _claim_sentinel "$VENV_DIR/.unsloth-studio-owned" "$VENV_DIR" \
        && ! _claim_sentinel "$STUDIO_HOME/share/studio.conf" "$STUDIO_HOME/share"; then
         if [ -d "$STUDIO_HOME" ]; then

@@ -195,6 +195,44 @@ def test_desktop_guard_uses_selected_root(tmp_path, env, master, studio, alias, 
     assert not any(tmp_path.iterdir())
 
 
+@POSIX
+@pytest.mark.parametrize(
+    "variable, flag, accepted",
+    [
+        ("UNSLOTH_STUDIO_HOME", "1", True),
+        ("UNSLOTH_STUDIO_HOME", "0", False),
+        ("UNSLOTH_STUDIO_HOME", "", False),
+        ("STUDIO_HOME", "1", False),
+    ],
+)
+def test_the_folder_the_desktop_chose_is_accepted(tmp_path, env, variable, flag, accepted):
+    env[variable] = str(tmp_path / ".taude" / "studio")
+    env["UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME"] = flag
+    script = (
+        _part("install.sh", "#!/bin/sh", "\n_is_verbose() {")
+        + "\necho accepted\n}\n_unsloth_main --tauri"
+    )
+    result = _run(script, env, tmp_path, expected_exit = 0 if accepted else 1)
+    assert ("accepted" in result.stdout) == accepted
+
+
+@POSIX
+@pytest.mark.parametrize("flag, claimed", [("1", True), ("", False)])
+def test_the_chosen_folder_is_claimed_although_the_app_wrote_into_it(tmp_path, env, flag, claimed):
+    root = tmp_path / ".taude" / "studio"
+    root.mkdir(parents = True)
+    (root / ".studio-runtime.lock").write_text("")
+    env["UNSLOTH_DESKTOP_CHOSEN_STUDIO_HOME"] = flag
+    script = (
+        f'set -eu\nTAURI_MODE=true\n_STUDIO_HOME_REDIRECT=env\nSTUDIO_HOME="{root}"\n'
+        'VENV_DIR="$STUDIO_HOME/unsloth_studio"\n'
+        + _part("install.sh", "_claim_sentinel() {", "\n_claim_studio_root\n")
+        + "\n_claim_studio_root\n"
+    )
+    _run(script, env, tmp_path)
+    assert (root / ".unsloth-studio-owned").is_file() == claimed
+
+
 @WINDOWS
 @pytest.mark.parametrize("handoff", [None, "UNSLOTH_STUDIO_STAGE_ROOT", "UNSLOTH_SETUP_PYTHON"])
 def test_setup_reuses_python_without_system_python(tmp_path, env, handoff):
