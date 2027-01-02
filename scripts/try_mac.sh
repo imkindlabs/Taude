@@ -62,3 +62,13 @@ say "the server answers on $port: $(head -c 300 "$pictures/health.json")"
 sleep 25; picture 4-open
 ps -axo rss,comm | sort -rn | head -12 | awk '{ printf "%6d MB  %s\n", $1 / 1024, $2 }'
 du -sh ~/.taude
+
+# The engine that came with the setup answers with a model of one megabyte.
+engine=$(find ~/.taude -name llama-server -type f -perm -u+x | head -1)
+[ -n "$engine" ] || { say "PROBLEM: no engine"; exit 1; }
+curl -fsSL -o /tmp/tiny.gguf https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf || exit 1
+"$engine" -m /tmp/tiny.gguf --port 9911 > "$pictures/engine.log" 2>&1 &
+for second in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:9911/health > /dev/null 2>&1 && break; sleep 1; done
+answer=$(curl -fsS -m 60 http://127.0.0.1:9911/completion -d '{"prompt":"Once upon a time","n_predict":16}') || { say "PROBLEM: the engine does not answer"; tail -20 "$pictures/engine.log"; exit 1; }
+say "the engine answers: $(printf '%s' "$answer" | head -c 160)"
+kill %1

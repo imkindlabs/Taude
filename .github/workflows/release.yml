@@ -31,7 +31,7 @@ jobs:
         with: { name: windows, path: Taude-Windows.exe, compression-level: 0, if-no-files-found: error }
 
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 120
     defaults:
       run: { working-directory: /Users/Shared }
@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15-intel]
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
