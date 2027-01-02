@@ -27,8 +27,17 @@ const program = join(folder, "taude.exe");
 if (!existsSync(program)) throw new Error(`${program} is not there`);
 say("installed:", readdirSync(folder).join(", "));
 
-const app = spawn(program, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" }, stdio: "ignore" });
+// The machine runs this as its administrator, where a window only takes such wishes from a policy.
+const wish = "--remote-debugging-port=9222";
+spawnSync("reg", ["add", "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments", "/v", "taude.exe", "/t", "REG_SZ", "/d", wish, "/f"], { stdio: "inherit" });
+const app = spawn(program, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: wish }, stdio: "ignore" });
 app.on("exit", (code) => say("the app ended with", code));
+
+/** The whole screen, for when the window itself can't be asked. */
+function screen(name) {
+  const path = join(pictures, `${name}.png`);
+  spawnSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height; [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($s.Location, [System.Drawing.Point]::Empty, $s.Size); $b.Save('${path}')`], { stdio: "inherit" });
+}
 
 async function connect() {
   for (let at = 0; at < 60; at += 1) {
@@ -38,6 +47,8 @@ async function connect() {
       await wait(1000);
     }
   }
+  screen("no-answer");
+  spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'taude|msedgewebview2' } | ForEach-Object { $_.Name + ' ' + $_.CommandLine }"], { stdio: "inherit" });
   throw new Error("The window does not answer");
 }
 const browser = await connect();
