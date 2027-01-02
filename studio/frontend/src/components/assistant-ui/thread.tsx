@@ -697,6 +697,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useShallow } from "zustand/shallow";
+import { unreadHistories } from "@/features/chat/utils/unread-histories";
 import { extractTaggedText, updateThreadMessage } from "@/features/chat/utils/update-thread-message";
 import { useComposerPillFit } from "@/hooks/use-composer-pill-fit";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -4752,9 +4753,10 @@ const Composer: FC<{
   const pendingFollowUpBehaviorRef = useRef<ComposerFollowUpBehavior>("queue");
   const waitToastRef = useRef<string | number | null>(null);
   // This chat's settings have not arrived; a send now would use installation defaults.
-  const threadScopedSettingsPending = useChatRuntimeStore(
-    (s) => s.threadScopedSettingsPending,
-  );
+  const settingsPending = useChatRuntimeStore((s) => s.threadScopedSettingsPending);
+  // Nor have its messages: a send now would begin a second conversation beside them.
+  const historyPending = useAuiState(({ thread }) => thread.isLoading);
+  const threadScopedSettingsPending = settingsPending || historyPending;
 
   const handleIndexingChange = useCallback((active: boolean) => {
     indexingActiveRef.current = active;
@@ -5611,6 +5613,10 @@ const Composer: FC<{
 
   // alsoGuard: prior composer text, so a late write of what the user typed is refused too.
   const sendReservedComposer = useCallback((...alsoGuard: string[]) => {
+    if (referenceThreadId && unreadHistories.has(referenceThreadId)) {
+      toast.error(translate("chatComposer.toast.loadChatFailed"), { id: `load-chat-${referenceThreadId}` });
+      return;
+    }
     const assistantRuntime =
       aui.threads().__internal_getAssistantRuntime?.();
     let reservationToken: symbol | null = null;

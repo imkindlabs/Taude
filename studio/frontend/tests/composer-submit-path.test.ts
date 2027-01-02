@@ -441,6 +441,23 @@ for (const hold of ["parked", "dictation"]) {
   });
 }
 
+test("nothing is sent into a chat whose messages could not be loaded", () => {
+  const calls: string[] = [];
+  const send = createCallback(reservedSendCallback, {
+    unreadHistories: new Set(["chat"]),
+    referenceThreadId: "chat",
+    toast: { error: (text: string) => calls.push(text) },
+    translate: enText,
+  });
+  send();
+  assert.deepEqual(calls, ["Could not load this chat"]);
+});
+
+test("a message sent while the chat's messages load is held, as one sent before its settings", () => {
+  assert.match(source.text, /const historyPending = useAuiState\(\(\{ thread \}\) => thread\.isLoading\);/);
+  assert.match(source.text, /const threadScopedSettingsPending = settingsPending \|\| historyPending;/);
+});
+
 test("main cancels an audio upload only after a normal send reservation succeeds", () => {
   const run = (reservationToken: symbol | null) => {
     const calls: string[] = [];
@@ -452,6 +469,7 @@ test("main cancels an audio upload only after a normal send reservation succeeds
           send: () => calls.push("send"),
         }),
       },
+      unreadHistories: new Set<string>(),
       reservePreStreamRun: () => reservationToken,
       formRef: { current: null },
       submittedChoice: { current: null },
@@ -511,6 +529,8 @@ test("a message whose file fails while sending comes back, above what was typed 
           send: () => (draft = { text: "", attachments: [] }),
         }),
       },
+      unreadHistories: new Set<string>(),
+      referenceThreadId: "chat",
       reservePreStreamRun: (_ids: string[], options: { failed: () => void }) => {
         failed = options.failed;
         return Symbol("reservation");

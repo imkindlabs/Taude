@@ -346,6 +346,7 @@ import {
 } from "./utils/run-checkpoint-scheduler";
 import { isAssistantLocalThreadId } from "./utils/thread-ids";
 import { sanitizeThreadScopedSettings } from "./utils/thread-scoped-settings";
+import { unreadHistories } from "./utils/unread-histories";
 import { VideoAttachmentAdapter } from "./video-attachment-adapter";
 
 const pendingHistoryAppendByMessageId = new Map<string, Promise<void>>();
@@ -2961,8 +2962,10 @@ function useStudioRuntimeAdapters(
           msgs = snapshot.messages;
           activeGenerationRuns = snapshot.activeRuns;
           activeGenerationRunsLoaded = snapshot.activeRunsLoaded;
+          unreadHistories.delete(remoteId);
         } catch (error) {
           if (!isExpectedBackgroundChatStorageError(error)) {
+            unreadHistories.add(remoteId);
             toast.error(translate("chatComposer.toast.loadChatFailed"), {
               id: `load-chat-${remoteId}`,
               description: error instanceof Error ? error.message : undefined,
