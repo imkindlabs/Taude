@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   type ComputerMemory,
   type ListedModel,
+  fileFit,
   firstModels,
   modelFamily,
   plainModelName,
@@ -44,6 +45,15 @@ test("a smaller card gets smaller models, a computer without one only quick ones
     "Qwen3.5 0.8B",
   ]);
   assert.deepEqual(names({ gpuGb: 0, gpuCount: 0, ramGb: 2, shared: false }), []);
+});
+
+test("without a graphics card the RAM decides which file is taken", () => {
+  const plain: ComputerMemory = { gpuGb: 0, gpuCount: 0, ramGb: 12, shared: false };
+  assert.equal(fileFit(3e9, plain), "ram");
+  assert.equal(fileFit(30e9, plain), "oom");
+  assert.equal(fileFit(3e9, card(8)), "fits");
+  // A card takes only what it holds itself: what spills over answers slowly.
+  assert.equal(fileFit(20e9, card(8)), "oom");
 });
 
 test("memory shared with the system is never filled up", () => {

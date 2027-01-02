@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Taude contributors. See /studio/LICENSE.AGPL-3.0
 
-import { classifyGgufFit, requiredGgufMemoryGb } from "../../../lib/gguf-fit.ts";
+import { classifyGgufFit, type GgufFitClass, requiredGgufMemoryGb } from "../../../lib/gguf-fit.ts";
 
 /** What a listing on Hugging Face says about a model. */
 export type ListedModel = {
@@ -39,6 +39,11 @@ export function runsWell(params: number, memory: ComputerMemory): boolean {
   }
   const gpuGb = memory.shared ? memory.gpuGb * SHARED_PART : memory.gpuGb;
   return classifyGgufFit(bytes, { gpuGb, gpuCount: memory.gpuCount }) === "fits";
+}
+
+/** How a file of this size runs here. Without a graphics card the RAM has to hold it. */
+export function fileFit(bytes: number, { gpuGb, gpuCount, ramGb }: ComputerMemory): GgufFitClass {
+  return classifyGgufFit(bytes, gpuGb > 0 ? { gpuGb, gpuCount } : { gpuGb, systemRamGb: ramGb });
 }
 
 const EDITION = /[-_](?:gguf|it|instruct|qat|mtp|thinking|\d{4})(?=[-_]|$)/gi;

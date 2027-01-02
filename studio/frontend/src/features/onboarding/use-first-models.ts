@@ -8,8 +8,8 @@ import { hfApiToken, useHfTokenStore, useHubModelSearch } from "@/features/hub";
 import type { ModelSelectorChangeMeta } from "@/features/model-picker";
 import { recommendedQuantForDevice } from "@/features/model-picker/components/model-selector/model-catalog";
 import { useInferenceGpuInfo } from "@/hooks/use-gpu-info";
-import { classifyGgufFit, ggufVariantFitSizeBytes } from "@/lib/gguf-fit";
-import { type ComputerMemory, FIRST_MODELS, firstModels, plainModelName } from "./lib/first-models";
+import { ggufVariantFitSizeBytes } from "@/lib/gguf-fit";
+import { type ComputerMemory, FIRST_MODELS, fileFit, firstModels, plainModelName } from "./lib/first-models";
 
 export type FirstModel = {
   id: string;
@@ -52,7 +52,7 @@ export function useFirstModels(): FirstModel[] | undefined {
   useEffect(() => {
     if (searching) return;
     const controller = new AbortController();
-    const fitOf = (bytes: number) => classifyGgufFit(bytes, memory);
+    const fitOf = (bytes: number) => fileFit(bytes, memory);
     void Promise.allSettled(
       picked.map(async ({ id, pipelineTag }): Promise<FirstModel> => {
         const listed = await listGgufVariants(id, token, { signal: controller.signal });
