@@ -31,9 +31,14 @@ export function lettersIn(words: Iterable<Text>): Letters {
   return letters;
 }
 
-/** Where `sentence` stands, looked for from `from` on. Numbers may have been said as words, so its ends are enough. */
+/** Where `sentence` stands, looked for from `from` on. Some of it may have been said as words, so its ends are enough. */
 export function placeOf(letters: Letters, sentence: string, from: number): { start: number; end: number } | null {
-  const said = lettersIn([{ data: sentence } as Text]).text;
+  const words = sentence
+    // "cart dot js" is written cart.js.
+    .replace(/ dot (?=[a-z]{2,5}\b)/g, ".")
+    .split(/\s+/)
+    .map((word) => lettersIn([{ data: word } as Text]).text);
+  const said = words.join("");
   if (!said) return null;
   const find = (part: string, after: number) => letters.text.indexOf(part, after);
   for (const after of from > 0 ? [from, 0] : [0]) {
@@ -41,8 +46,12 @@ export function placeOf(letters: Letters, sentence: string, from: number): { sta
     if (whole >= 0) return { start: whole, end: whole + said.length };
   }
   if (said.length < ENOUGH * 2) return null;
-  const start = Math.max(find(said.slice(0, ENOUGH), from), from > 0 ? -1 : find(said.slice(0, ENOUGH), 0));
-  const end = start < 0 ? -1 : find(said.slice(-ENOUGH), start);
+  // What is said otherwise may stand right at an end: then the mark begins or ends a few words further in.
+  const some = Math.ceil(words.length / 3);
+  let start = -1;
+  for (let skip = 0; start < 0 && skip < some; skip++) start = find(words.slice(skip).join("").slice(0, ENOUGH), from);
+  let end = -1;
+  for (let skip = 0; start >= 0 && end < 0 && skip < some; skip++) end = find(words.slice(0, words.length - skip).join("").slice(-ENOUGH), start);
   return end < 0 || end - start > said.length * 2 ? null : { start, end: end + ENOUGH };
 }
 

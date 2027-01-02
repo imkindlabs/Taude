@@ -376,7 +376,9 @@ fun placeOf(shown: String, said: String): IntRange? {
     }
     val places = ArrayList<Int>()
     val all = letters(shown, places)
-    val find = letters(said, null)
+    // "cart dot js" is written cart.js.
+    val words = said.replace(Regex(" dot (?=[a-z]{2,5}\\b)"), ".").split(' ').map { letters(it, null) }
+    val find = words.joinToString("")
     if (find.isEmpty()) return null
     var start = all.indexOf(find)
     var end = start + find.length
@@ -384,8 +386,10 @@ fun placeOf(shown: String, said: String): IntRange? {
     if (start >= 0 && find.length < TELLING && (shown.getOrNull(places[start] - 1)?.isLetterOrDigit() == true || shown.getOrNull(places[end - 1] + 1)?.isLetterOrDigit() == true)) return null
     if (start < 0) {
         if (find.length < TELLING * 2) return null
-        start = all.indexOf(find.take(TELLING))
-        val last = if (start < 0) -1 else all.indexOf(find.takeLast(TELLING), start)
+        // What is said otherwise may stand right at an end: then the mark begins or ends a few words further in.
+        val some = (words.size + 2) / 3
+        start = (0 until some).firstNotNullOfOrNull { skip -> all.indexOf(words.drop(skip).joinToString("").take(TELLING)).takeIf { it >= 0 } } ?: -1
+        val last = if (start < 0) -1 else (0 until some).firstNotNullOfOrNull { skip -> all.indexOf(words.dropLast(skip).joinToString("").takeLast(TELLING), start).takeIf { it >= 0 } } ?: -1
         if (last < 0 || last - start > find.length * 2) return null
         end = last + TELLING
     }

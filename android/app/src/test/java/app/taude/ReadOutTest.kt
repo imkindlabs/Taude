@@ -197,6 +197,11 @@ class ReadOutTest {
         // Its ends are enough when a sign in the middle was said as a word.
         val much = "The price went from 10 € to 12 € within a single week this year."
         assertEquals(much, placeOf(much, "The price went from 10 euros to 12 euros within a single week this year.")?.let { much.substring(it.first, it.last + 1) })
+        val files = "The shop has a cart now. cart.js adds up price times amount for every line. 5 ms later the page shows the total."
+        fun at(said: String) = placeOf(files, said)?.let { files.substring(it.first, it.last + 1) }
+        assertEquals("cart.js adds up price times amount for every line.", at("cart dot js adds up price times amount for every line."))
+        // Said otherwise at its beginning: the mark begins after that.
+        assertEquals("later the page shows the total.", at("5 milliseconds later the page shows the total."))
         assertNull(placeOf("Yesterday it rained.", "Yes."))
         assertNull(placeOf(shown, "Something else entirely stands here and is long enough."))
         assertFalse(placeOf(shown, "") != null)

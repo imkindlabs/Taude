@@ -31,4 +31,13 @@ test("a sentence is found in the message whatever stands between its letters", (
   assert.equal(spoken, null, "the beginning has to be on the page");
   assert.ok(placeOf(page, "The lamp comes first. It costs five dollars to fill the lamp up again each morning.", 0));
   assert.equal(placeOf(page, "Nothing of this is there.", 0), null);
+
+  const files = lettersIn([{ data: "The shop has a cart now. cart.js adds up price times amount for every line. 5 ms later the page shows the total." } as Text]);
+  const at = (said: string) => {
+    const place = placeOf(files, said, 0);
+    return place && files.text.slice(place.start, place.end);
+  };
+  assert.equal(at("cart dot js adds up price times amount for every line."), "cartjsaddsuppricetimesamountforeveryline");
+  // Said otherwise at its beginning: the mark begins after that.
+  assert.equal(at("5 milliseconds later the page shows the total."), "laterthepageshowsthetotal");
 });
