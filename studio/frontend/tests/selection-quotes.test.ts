@@ -144,6 +144,16 @@ test("a quoted formula is drawn, and money is not a formula", () => {
   }
 });
 
+test("a quoted response is shown without its marks, and code that only looks like them stays", () => {
+  const shown = (text: string) => passagePieces(text).map((piece) => piece.text).join("");
+  assert.equal(
+    shown("## Two things\n**The lamp has to be checked first**, see [the log](https://example.com) and `lamp.py`."),
+    "Two things\nThe lamp has to be checked first, see the log and lamp.py.",
+  );
+  assert.equal(shown("```python\nprint(1)\n```\nDone."), "print(1)\nDone.");
+  for (const code of ["2 ** 3 ** 4", "f(a**b, c**d)", "#1 and #2", "list[0](x y)"]) assert.equal(shown(code), code);
+});
+
 test("closing the box never throws away what is still being said", () => {
   const layer = readSrc("components/assistant-ui/selection-quote-layer.tsx");
   assert.match(layer, /if \(listeningRef\.current\) \{\s*return;/);

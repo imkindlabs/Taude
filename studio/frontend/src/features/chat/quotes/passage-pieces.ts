@@ -8,7 +8,22 @@ const DOLLARS = /\$\$([^$]+)\$\$|\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g;
 // One letter, or something only a formula has.
 const FORMULA = /^[A-Za-z]$|[\\^_={}]/;
 
-export function passagePieces(text: string): PassagePiece[] {
+// A whole response is quoted as it was written. Marks count only around words, so "2 ** 3 ** 4" and "a**b" stay.
+const marked = (mark: string) => new RegExp(`(?<![\\p{L}\\p{N}])${mark}(?=\\S)(.+?)(?<=\\S)${mark}(?![\\p{L}\\p{N}])`, "gu");
+const BOLD = marked("\\*\\*");
+const CODE = marked("`");
+
+function withoutMarks(text: string): string {
+  return text
+    .replace(/^```.*\n?/gm, "")
+    .replace(/^#{1,6} +(?=\S)/gm, "")
+    .replace(/!?\[([^\]\n]+)\]\([^)\s]+\)/g, "$1")
+    .replace(BOLD, "$1")
+    .replace(CODE, "$1");
+}
+
+export function passagePieces(quoted: string): PassagePiece[] {
+  const text = withoutMarks(quoted);
   const pieces: PassagePiece[] = [];
   let from = 0;
   for (const match of text.matchAll(DOLLARS)) {

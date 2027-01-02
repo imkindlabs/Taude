@@ -60,7 +60,7 @@ const QuoteRow: FC<{ threadKey: string; quote: SelectionQuote; number: number | 
             className="flex min-h-[calc(32px*var(--ui-space-scale,1))] min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm focus-visible:underline focus-visible:outline-none"
           >
             <span className={cn("truncate text-muted-foreground", quote.comment && "max-w-[50%] shrink-0")}>
-              “<Passage text={quote.text.replace(/\s+/g, " ")} />”
+              “<Passage text={quote.text} />”
             </span>
             {quote.comment ? <span className="min-w-0 truncate text-foreground">{quote.comment}</span> : null}
           </button>
