@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-No computador, abra o arquivo e clique em **Começar**. O Taude baixa o que precisa, o que leva alguns minutos. Depois, ele avisa sobre novas versões e as instala quando você clica em **Atualizar**.
+No computador, abra o arquivo e clique em **Começar**. O Taude baixa o que precisa, o que leva alguns minutos. As atualizações nunca interrompem você: um pequeno ponto na engrenagem mostra que há uma nova versão, e você a instala nas configurações quando quiser.
 
 <details>
 <summary><strong>O Windows, o macOS ou o Android mostra um aviso?</strong></summary>

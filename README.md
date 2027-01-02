@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-On a computer, open the file and click **Get Started**. Taude then downloads what it needs, which takes a few minutes. Later it tells you about new versions and installs them when you press **Update**.
+On a computer, open the file and click **Get Started**. Taude then downloads what it needs, which takes a few minutes. Updates never interrupt you: a small dot on the gear shows that there is a new version, and you install it in the settings whenever you like.
 
 <details>
 <summary><strong>Windows, macOS or Android shows a warning?</strong></summary>

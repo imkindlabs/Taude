@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Sul computer, apri il file e fai clic su **Inizia**. Taude scarica ciò che gli serve: ci vogliono alcuni minuti. In seguito ti avvisa delle nuove versioni e le installa quando premi **Aggiorna**.
+Sul computer, apri il file e fai clic su **Inizia**. Taude scarica ciò che gli serve: ci vogliono alcuni minuti. Gli aggiornamenti non ti interrompono mai: un puntino sull’ingranaggio indica che c’è una nuova versione, e la installi nelle impostazioni quando vuoi.
 
 <details>
 <summary><strong>Windows, macOS o Android mostra un avviso?</strong></summary>

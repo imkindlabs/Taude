@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Öffne die Datei auf dem Computer und klicke auf **Los geht’s**. Taude lädt dann alles Nötige herunter, das dauert ein paar Minuten. Später meldet die App neue Versionen und installiert sie, wenn du auf **Aktualisieren** klickst.
+Öffne die Datei auf dem Computer und klicke auf **Los geht’s**. Taude lädt dann alles Nötige herunter, das dauert ein paar Minuten. Updates unterbrechen dich nie: Ein kleiner Punkt am Zahnrad zeigt eine neue Version an, und du installierst sie in den Einstellungen, wann du willst.
 
 <details>
 <summary><strong>Windows, macOS oder Android zeigt eine Warnung?</strong></summary>

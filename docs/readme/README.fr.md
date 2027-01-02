@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Sur l’ordinateur, ouvrez le fichier et cliquez sur **Commencer**. Taude télécharge alors ce qu’il lui faut, ce qui prend quelques minutes. Par la suite, l’application vous signale les nouvelles versions et les installe quand vous cliquez sur **Mettre à jour**.
+Sur l’ordinateur, ouvrez le fichier et cliquez sur **Commencer**. Taude télécharge alors ce qu’il lui faut, ce qui prend quelques minutes. Les mises à jour ne vous interrompent jamais : un petit point sur l’engrenage signale une nouvelle version, que vous installez dans les paramètres quand vous le souhaitez.
 
 <details>
 <summary><strong>Windows, macOS ou Android affiche un avertissement ?</strong></summary>

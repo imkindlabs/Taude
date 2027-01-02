@@ -54,10 +54,12 @@ With an API key or a model on another computer, an old laptop is enough.
 
 ## Updates
 
-Taude looks for a newer version once in a while and tells you. Press **Update**, and it installs itself and starts again.
-Your chats, settings and models stay where they are. The phone app does the same.
+Taude never interrupts you with an update. When there is a newer version, a small dot appears on the gear. Open
+**Settings**, and **Update now** installs it and starts Taude again. On the phone it is under **Settings > About Taude**.
+Your chats, settings and models stay where they are.
 
-Nothing is installed without your press. You can look by hand too: **Settings**, then **About**.
+Nothing is installed without your press. **Check for updates** looks at once, in the same place. If you prefer a reminder on
+the computer, switch one on under **Settings > General > Notifications**.
 
 To remove Taude, uninstall it like any other app. Your chats stay in the `.taude` folder in your user folder until you delete
 that too.

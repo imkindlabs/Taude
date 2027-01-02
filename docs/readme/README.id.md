@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Di komputer, buka file tersebut lalu klik **Mulai**. Taude kemudian mengunduh yang diperlukan, dan ini memakan waktu beberapa menit. Setelah itu, Taude memberi tahu Anda tentang versi baru dan memasangnya saat Anda menekan **Perbarui**.
+Di komputer, buka file tersebut lalu klik **Mulai**. Taude kemudian mengunduh yang diperlukan, dan ini memakan waktu beberapa menit. Pembaruan tidak pernah mengganggu Anda: titik kecil pada ikon roda gigi menandakan ada versi baru, dan Anda memasangnya di pengaturan kapan pun Anda mau.
 
 <details>
 <summary><strong>Windows, macOS, atau Android menampilkan peringatan?</strong></summary>

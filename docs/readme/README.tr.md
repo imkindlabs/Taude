@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Bilgisayarda dosyayı aç ve **Başlayın** düğmesine tıkla. Taude gerekenleri indirir, bu birkaç dakika sürer. Sonrasında yeni sürümleri haber verir ve **Güncelle** düğmesine bastığında yükler.
+Bilgisayarda dosyayı aç ve **Başlayın** düğmesine tıkla. Taude gerekenleri indirir, bu birkaç dakika sürer. Güncellemeler seni hiç bölmez: dişli simgesindeki küçük nokta yeni bir sürüm olduğunu gösterir, onu ayarlardan istediğin zaman yüklersin.
 
 <details>
 <summary><strong>Windows, macOS veya Android uyarı mı gösteriyor?</strong></summary>

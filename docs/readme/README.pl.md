@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Na komputerze otwórz plik i kliknij **Rozpocznij**. Taude pobierze wszystko, czego potrzebuje, co zajmie kilka minut. Później aplikacja powiadomi Cię o nowych wersjach i zainstaluje je, gdy klikniesz **Aktualizuj**.
+Na komputerze otwórz plik i kliknij **Rozpocznij**. Taude pobierze wszystko, czego potrzebuje, co zajmie kilka minut. Aktualizacje nigdy Ci nie przeszkadzają: mała kropka przy kole zębatym oznacza nową wersję, a zainstalujesz ją w ustawieniach, kiedy zechcesz.
 
 <details>
 <summary><strong>Windows, macOS lub Android pokazuje ostrzeżenie?</strong></summary>

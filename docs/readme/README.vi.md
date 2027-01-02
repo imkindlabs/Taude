@@ -46,7 +46,7 @@
 </tr>
 </table>
 
-Trên máy tính, mở tệp rồi nhấp vào **Bắt đầu**. Taude sẽ tải những thành phần cần thiết, mất vài phút. Về sau, ứng dụng sẽ báo khi có phiên bản mới và cài đặt khi bạn nhấn **Cập nhật**.
+Trên máy tính, mở tệp rồi nhấp vào **Bắt đầu**. Taude sẽ tải những thành phần cần thiết, mất vài phút. Bản cập nhật không bao giờ làm gián đoạn bạn: một chấm nhỏ trên biểu tượng bánh răng cho biết có phiên bản mới, và bạn cài đặt trong phần cài đặt bất cứ khi nào muốn.
 
 <details>
 <summary><strong>Windows, macOS hoặc Android hiện cảnh báo?</strong></summary>
