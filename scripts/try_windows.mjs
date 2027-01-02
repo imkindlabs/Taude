@@ -130,8 +130,8 @@ async function update() {
   const has = spawnSync(python, ["-c", "from studio.backend.utils.taude_version import TAUDE_VERSION as v; print(v)"], { encoding: "utf8", cwd: homedir() }).stdout.trim();
   say("its server is", has);
   if (has !== newer) throw new Error(`The app is ${newer}, but its server is still ${has}`);
-  // The sidebar is closed in a window this narrow.
-  await page.keyboard.press("Control+b");
+  // The sidebar comes back the way it was left, and a closed one can't be clicked.
+  if (await chat.first().evaluate((line) => Boolean(line.closest("[inert]")))) await page.keyboard.press("Control+b");
   await wait(1000);
   await picture("sidebar");
   await chat.first().click();
