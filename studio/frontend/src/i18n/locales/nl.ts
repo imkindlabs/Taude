@@ -2883,7 +2883,7 @@ export const nl = {
         sttReady: "Geladen op {device}",
         sttLoaded: "Geladen",
         sttUnavailable:
-          "Niet geïnstalleerd op deze server. Voer `unsloth studio update` uit om lokaal dicteren in te schakelen.",
+          "Niet geïnstalleerd op deze server. Open Instellingen > Over > Engines om lokaal dicteren in te schakelen.",
         sttRetry: "Opnieuw proberen",
         sttDownloadChecking: "Downloadstatus controleren…",
         sttNotDownloaded: "Niet gedownload",

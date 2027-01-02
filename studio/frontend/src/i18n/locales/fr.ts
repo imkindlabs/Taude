@@ -2711,7 +2711,7 @@ export const fr = {
         sttReady: "Chargé sur {device}",
         sttLoaded: "Chargé",
         sttUnavailable:
-          "Non installé sur ce serveur. Exécutez `unsloth studio update` pour activer la dictée locale.",
+          "Non installé sur ce serveur. Ouvrez Paramètres > À propos > Moteurs pour activer la dictée locale.",
         sttRetry: "Réessayer",
         sttDownloadChecking: "Vérification de l'état du téléchargement…",
         sttNotDownloaded: "Non téléchargé",

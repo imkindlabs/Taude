@@ -2694,7 +2694,7 @@ export const ar = {
         sttReady: "مُحمَّل على {device}",
         sttLoaded: "مُحمَّل",
         sttUnavailable:
-          "غير مثبّت على هذا الخادم. نفّذ `unsloth studio update` لتفعيل الإملاء المحلي.",
+          "غير مثبّت على هذا الخادم. افتح الإعدادات > حول > المحركات لتفعيل الإملاء المحلي.",
         sttRetry: "إعادة المحاولة",
         sttDownloadChecking: "جارٍ التحقق من حالة التنزيل…",
         sttNotDownloaded: "لم يُنزَّل",

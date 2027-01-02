@@ -2877,7 +2877,7 @@ export const es419 = {
         sttReady: "Cargado en {device}",
         sttLoaded: "Cargado",
         sttUnavailable:
-          "No está instalado en este servidor. Ejecuta `unsloth studio update` para activar el dictado local.",
+          "No está instalado en este servidor. Abre Configuración > Acerca de > Motores para activar el dictado local.",
         sttRetry: "Reintentar",
         sttDownloadChecking: "Comprobando el estado de la descarga…",
         sttNotDownloaded: "Sin descargar",

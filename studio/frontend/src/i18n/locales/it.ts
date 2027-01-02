@@ -2448,7 +2448,7 @@ export const it = {
         sttReady: "Caricato su {device}",
         sttLoaded: "Caricato",
         sttUnavailable:
-          "Non installato su questo server. Esegui `unsloth studio update` per abilitare la dettatura locale.",
+          "Non installato su questo server. Apri Impostazioni > Informazioni > Motori per abilitare la dettatura locale.",
         sttRetry: "Riprova",
         sttDownloadChecking: "Verifica dello stato del download…",
         sttNotDownloaded: "Non scaricato",

@@ -2685,7 +2685,7 @@ export const ja = {
         sttReady: "{device} に読み込み済み",
         sttLoaded: "読み込み済み",
         sttUnavailable:
-          "このサーバーにはインストールされていません。ローカルの音声入力を有効にするには `unsloth studio update` を実行してください。",
+          "このサーバーにはインストールされていません。ローカルの音声入力を有効にするには 設定 > 情報 > エンジン を開いてください。",
         sttRetry: "再試行",
         sttDownloadChecking: "ダウンロード状況を確認中…",
         sttNotDownloaded: "未ダウンロード",

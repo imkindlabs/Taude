@@ -2879,7 +2879,7 @@ export const pl = {
         sttReady: "Wczytano na: {device}",
         sttLoaded: "Wczytany",
         sttUnavailable:
-          "Nie zainstalowano na tym serwerze. Uruchom `unsloth studio update`, aby włączyć dyktowanie lokalne.",
+          "Nie zainstalowano na tym serwerze. Otwórz Ustawienia > Informacje > Silniki, aby włączyć dyktowanie lokalne.",
         sttRetry: "Ponów",
         sttDownloadChecking: "Sprawdzanie stanu pobierania…",
         sttNotDownloaded: "Niepobrany",

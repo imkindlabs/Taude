@@ -41,6 +41,10 @@ PRODUCT = re.compile(
 SAVED_FILE = re.compile(r"(?<=[\"'])unsloth(?=-(?:logs|token-usage|preview)-\{)")
 # Read by the window, the installers or an existing database, which know them by these exact words.
 KEEP = ("Unsloth UI Backend", "Unsloth Studio chat tools", "Unsloth BNB_ROCM_VERSION")
+# A command that only upstream's own install has. The app does the same on a page, so its messages name that.
+COMMAND = re.compile(r"(?:\b([Rr])un |(?<=pdate )(with) )?([`'])unsloth studio (?:update|setup)\3")
+ENGINES = "Settings > About > Engines"
+IN_APP = re.compile(r"(?:^|/)studio/backend/")
 LEGAL = re.compile(r"Copyright|SPDX|All rights reserved")
 # Training stays upstream's, and is turned off here. The importer reads chats from upstream's own app.
 SKIP = re.compile(
@@ -55,12 +59,14 @@ def brand_name(root: Path = ROOT) -> str:
     return re.search(r'BRAND_NAME = "([^"]+)"', text)[1]
 
 
-def rename_text(text: str, name: str) -> str:
+def rename_text(text: str, name: str, in_app: bool = False) -> str:
     """The new name in every sentence of ``text``. Works line by line, so nothing moves to another line."""
 
     def rename_line(line: str) -> str:
         if "nsloth" not in line or LEGAL.search(line):
             return line
+        if in_app:
+            line = COMMAND.sub(lambda match: {"R": "Open ", "r": "open "}.get(match[1], "in " if match[2] else "") + ENGINES, line)
         if "User-Agent" in line:
             line = re.sub(r"(?i)\bunsloth-?studio(?=[\"/-])", name.lower(), line)
         line = SAVED_FILE.sub(name.lower(), line)
@@ -76,7 +82,7 @@ def rename_text(text: str, name: str) -> str:
     return "\n".join(rename_line(line) for line in text.split("\n"))
 
 
-def rename_python(source: str, name: str) -> str:
+def rename_python(source: str, name: str, in_app: bool = False) -> str:
     """Like ``rename_text``, leaving comments alone. The result has to compile."""
     if "nsloth" not in source:
         return source
@@ -87,7 +93,7 @@ def rename_python(source: str, name: str) -> str:
             comments[token.start[0] - 1] = token.start[1]
     for index, line in enumerate(lines):
         end = comments.get(index, len(line))
-        lines[index] = rename_text(line[:end], name) + line[end:]
+        lines[index] = rename_text(line[:end], name, in_app) + line[end:]
     result = "\n".join(lines)
     if result != source:
         compile(result, "renamed", "exec", dont_inherit = True)
@@ -96,7 +102,8 @@ def rename_python(source: str, name: str) -> str:
 
 def rename_file(path: Path, name: str) -> bool:
     text = path.read_bytes().decode("utf-8")
-    result = rename_python(text, name) if path.suffix == ".py" else rename_text(text, name)
+    rename = rename_python if path.suffix == ".py" else rename_text
+    result = rename(text, name, IN_APP.search(path.as_posix()) is not None)
     if result == text:
         return False
     path.write_bytes(result.encode("utf-8"))

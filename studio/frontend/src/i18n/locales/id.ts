@@ -2859,7 +2859,7 @@ export const id = {
         sttReady: "Dimuat di {device}",
         sttLoaded: "Dimuat",
         sttUnavailable:
-          "Tidak terinstal di server ini. Jalankan `unsloth studio update` untuk mengaktifkan dikte lokal.",
+          "Tidak terinstal di server ini. Buka Pengaturan > Tentang > Engine untuk mengaktifkan dikte lokal.",
         sttRetry: "Coba lagi",
         sttDownloadChecking: "Memeriksa status unduhan…",
         sttNotDownloaded: "Belum diunduh",

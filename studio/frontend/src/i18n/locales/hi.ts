@@ -2700,7 +2700,7 @@ export const hi = {
         sttReady: "{device} पर लोड है",
         sttLoaded: "लोड है",
         sttUnavailable:
-          "इस सर्वर पर इंस्टॉल नहीं है। लोकल डिक्टेशन चालू करने के लिए `unsloth studio update` चलाएँ।",
+          "इस सर्वर पर इंस्टॉल नहीं है। लोकल डिक्टेशन चालू करने के लिए सेटिंग्स > परिचय > इंजन खोलें।",
         sttRetry: "फिर कोशिश करें",
         sttDownloadChecking: "डाउनलोड स्थिति जाँची जा रही है…",
         sttNotDownloaded: "डाउनलोड नहीं हुआ",

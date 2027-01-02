@@ -306,8 +306,8 @@ def ensure_engine_available() -> str:
     binary = find_whisper_server_binary()
     if binary is None:
         raise SttEngineUnavailableError(
-            "The local transcription runtime is not installed. Run "
-            "`unsloth studio update` to install it."
+            "The local transcription runtime is not installed. "
+            "Run `unsloth studio update` to install it."
         )
     if not slim_runtime_intact(binary):
         raise SttEngineUnavailableError(

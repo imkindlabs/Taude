@@ -2710,7 +2710,7 @@ export const de = {
         sttReady: "Auf {device} geladen",
         sttLoaded: "Geladen",
         sttUnavailable:
-          "Auf diesem Server nicht installiert. Führen Sie `unsloth studio update` aus, um das lokale Diktat zu aktivieren.",
+          "Auf diesem Server nicht installiert. Öffnen Sie Einstellungen > Info > Engines, um das lokale Diktat zu aktivieren.",
         sttRetry: "Erneut versuchen",
         sttDownloadChecking: "Download-Status wird geprüft…",
         sttNotDownloaded: "Nicht heruntergeladen",

@@ -2683,7 +2683,7 @@ export const ko = {
         sttReady: "{device}에 로드됨",
         sttLoaded: "로드됨",
         sttUnavailable:
-          "이 서버에 설치되어 있지 않습니다. 로컬 받아쓰기를 사용하려면 `unsloth studio update`를 실행하세요.",
+          "이 서버에 설치되어 있지 않습니다. 로컬 받아쓰기를 사용하려면 설정 > 정보 > 엔진 메뉴를 여세요.",
         sttRetry: "다시 시도",
         sttDownloadChecking: "다운로드 상태를 확인하는 중…",
         sttNotDownloaded: "다운로드되지 않음",

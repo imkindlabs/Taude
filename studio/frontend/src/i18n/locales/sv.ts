@@ -2800,7 +2800,7 @@ export const sv = {
         sttReady: "Inläst på {device}",
         sttLoaded: "Inläst",
         sttUnavailable:
-          "Inte installerad på denna server. Kör `unsloth studio update` för att aktivera lokal diktering.",
+          "Inte installerad på denna server. Öppna Inställningar > Om > Motorer för att aktivera lokal diktering.",
         sttRetry: "Försök igen",
         sttDownloadChecking: "Kontrollerar hämtningsstatus …",
         sttNotDownloaded: "Inte hämtad",

@@ -10592,8 +10592,8 @@ def _spec_start_failure(output: str) -> tuple[str, str]:
     # Only an unknown arch or tokenizer proves the binary is outdated; a context that could not be created is usually memory.
     if "unknown model architecture" in lo or _UNKNOWN_TOKENIZER_RE.search(output):
         return (
-            "the prebuilt may predate it; retrying without speculative decoding -- run "
-            "`unsloth studio update` for this drafter",
+            "the prebuilt may predate it; retrying without speculative decoding -- "
+            "run `unsloth studio update` for this drafter",
             "binary_outdated",
         )
     if any(
@@ -39176,8 +39176,8 @@ class LlamaCppBackend:
             if LlamaCppBackend._is_unsloth_managed_binary(binary):
                 return (
                     f"llama-server could not start: {lib} is part of the Unsloth optimized llama.cpp "
-                    "runtime and is missing from the install. Run "
-                    "`unsloth studio update` to reinstall it, then load the model "
+                    "runtime and is missing from the install. "
+                    "Run `unsloth studio update` to reinstall it, then load the model "
                     "again."
                 )
             return (
@@ -39807,7 +39807,7 @@ class LlamaCppBackend:
             build = LlamaCppBackend._installed_release_tag(binary)
             installed = f"llama.cpp ({_short(build)})" if build else "llama.cpp"
             remedy = (
-                "Update Unsloth optimized llama.cpp in Settings > About > Engines, or run `unsloth studio update`."
+                "Update Unsloth optimized llama.cpp in Settings > About > Engines."
                 if LlamaCppBackend._is_unsloth_managed_binary(binary)
                 else "Update or rebuild that custom llama.cpp, or switch back to the bundled runtime."
             )
@@ -60257,8 +60257,8 @@ class LlamaCppBackend:
                                 )
                                 return False
                             _raise_terminal_load_failure(
-                                "The prior Vulkan CPU fallback could not be reconstructed; run "
-                                "`unsloth studio update` to repair the Unsloth optimized llama.cpp runtime."
+                                "The prior Vulkan CPU fallback could not be reconstructed; "
+                                "run `unsloth studio update` to repair the Unsloth optimized llama.cpp runtime."
                             )
                         cmd, _spawn_cwd, _replay_pageable_note = prepared
                         # The override is new since the replay's argv was built, so it is appended to the recorded notice.

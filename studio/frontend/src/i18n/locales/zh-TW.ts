@@ -2755,7 +2755,7 @@ export const zhTW = {
         sttReady: "已載入至 {device}",
         sttLoaded: "已載入",
         sttUnavailable:
-          "此伺服器尚未安裝。執行 `unsloth studio update` 以啟用本機聽寫。",
+          "此伺服器尚未安裝。開啟 設定 > 關於 > 引擎 以啟用本機聽寫。",
         sttRetry: "重試",
         sttDownloadChecking: "正在檢查下載狀態…",
         sttNotDownloaded: "尚未下載",

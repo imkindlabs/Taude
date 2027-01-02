@@ -49,20 +49,29 @@ brand = _load("brand", "studio/backend/utils/brand.py")
         ("f'attachment; filename=\"unsloth-preview-{editor}.zip\"'", "f'attachment; filename=\"taude-preview-{editor}.zip\"'"),
         ('get("x-unsloth-preview-instance")', 'get("x-unsloth-preview-instance")'),
         ('x = "Unsloth"  # Unsloth says so', 'x = "Taude"  # Unsloth says so'),
+        ('"Run `unsloth studio update` to install it."', '"Open Settings > About > Engines to install it."'),
+        ('"Try this, or run \'unsloth studio setup\'."', '"Try this, or open Settings > About > Engines."'),
+        ('"Update with `unsloth studio update`."', '"Update in Settings > About > Engines."'),
         ("# Copyright 2026-present the Unsloth AI Inc. team.", "# Copyright 2026-present the Unsloth AI Inc. team."),
     ],
 )
 def test_only_the_product_name_changes(before, after):
-    assert rename.rename_python(before, "Taude") == after
+    assert rename.rename_python(before, "Taude", in_app = True) == after
+
+
+def test_a_command_stays_where_there_is_a_terminal():
+    assert rename.rename_python('"Run `unsloth studio update`."', "Taude") == '"Run `unsloth studio update`."'
 
 
 def test_every_renamed_file_still_compiles_and_keeps_its_code():
-    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost|-logs-\{|-token-usage-\{|-preview-\{)|taude)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?)+")
+    word = re.compile(r"(?:(?i:unsloth-?studio|unsloth(?=@localhost|-logs-\{|-token-usage-\{|-preview-\{)|taude)|Unsloth(?: (?:Studio|Desktop)\b|\+Studio)?|🦥 ?|(?:\b[Rr]un |(?<=pdate )with )?[`']unsloth studio (?:update|setup)[`']|(?:\b[Oo]pen |(?<=pdate )in )?Settings > About > Engines)+")
     changed = 0
     for path in rename.server_files(ROOT):
         source = path.read_text(encoding = "utf-8")
         # rename_python compiles whatever it changes.
-        result = (rename.rename_python if path.suffix == ".py" else rename.rename_text)(source, "Taude")
+        result = (rename.rename_python if path.suffix == ".py" else rename.rename_text)(
+            source, "Taude", rename.IN_APP.search(path.as_posix()) is not None
+        )
         if result != source:
             changed += 1
             strip = lambda text: re.sub(r"(?i)\b(a)n? \0", "\\1 \0", word.sub("\0", text))  # noqa: E731

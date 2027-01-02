@@ -112,7 +112,7 @@ def _cache(root: Path, repo_id: str, path: str, blob: str) -> None:
 
 MESSAGE = (
     "Canary-180M-Flash-GGUF needs a newer audio runtime before its files can be downloaded. "
-    "Update the audio runtime from the update banner, or run `unsloth studio update`."
+    "Run `unsloth studio update` to update it."
 )
 
 

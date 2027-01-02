@@ -2752,7 +2752,7 @@ export const he = {
         sttReady: "נטען על {device}",
         sttLoaded: "נטען",
         sttUnavailable:
-          "אינו מותקן בשרת זה. הרץ `unsloth studio update` כדי להפעיל הכתבה מקומית.",
+          "אינו מותקן בשרת זה. פתח את הגדרות > אודות > מנועים כדי להפעיל הכתבה מקומית.",
         sttRetry: "נסה שוב",
         sttDownloadChecking: "בודק סטטוס הורדה…",
         sttNotDownloaded: "לא הורד",

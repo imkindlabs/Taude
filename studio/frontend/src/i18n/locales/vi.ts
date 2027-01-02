@@ -2865,7 +2865,7 @@ export const vi = {
         sttReady: "Đã nạp trên {device}",
         sttLoaded: "Đã nạp",
         sttUnavailable:
-          "Chưa được cài đặt trên máy chủ này. Chạy `unsloth studio update` để bật đọc chính tả cục bộ.",
+          "Chưa được cài đặt trên máy chủ này. Mở Cài đặt > Giới thiệu > Công cụ chạy để bật đọc chính tả cục bộ.",
         sttRetry: "Thử lại",
         sttDownloadChecking: "Đang kiểm tra trạng thái tải xuống…",
         sttNotDownloaded: "Chưa tải xuống",

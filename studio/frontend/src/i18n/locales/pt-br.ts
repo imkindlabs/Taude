@@ -2703,7 +2703,7 @@ export const ptBR = {
         sttReady: "Carregado em {device}",
         sttLoaded: "Carregado",
         sttUnavailable:
-          "Não instalado neste servidor. Execute `unsloth studio update` para habilitar o ditado local.",
+          "Não instalado neste servidor. Abra Configurações > Sobre > Motores para habilitar o ditado local.",
         sttRetry: "Tentar novamente",
         sttDownloadChecking: "Verificando o status do download…",
         sttNotDownloaded: "Não baixado",

@@ -57,10 +57,10 @@ _STUDIO_CODES = frozenset(
     {"runtime_missing", "family_unknown_to_runtime", "espeak_missing", "cufft_unsupported"}
 )
 
-_UPDATE = "Update it from the update banner in Unsloth Studio, or run `unsloth studio update`."
+_UPDATE = "Run `unsloth studio update` to update it."
 _MESSAGES = {
-    "runtime_missing": "The audio runtime isn't installed. Install it from the update banner in "
-    "Unsloth Studio, or run `unsloth studio update`.",
+    "runtime_missing": "The audio runtime isn't installed. "
+    "Run `unsloth studio update` to install it.",
     "family_unknown_to_runtime": "{name} needs a newer audio runtime than the one installed. "
     + _UPDATE,
     "espeak_missing": "{name} needs an audio runtime built with eSpeak-ng. " + _UPDATE,

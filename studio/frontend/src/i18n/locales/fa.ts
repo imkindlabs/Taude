@@ -2847,7 +2847,7 @@ export const fa = {
         sttReady: "بارگذاری‌شده روی {device}",
         sttLoaded: "بارگذاری شده",
         sttUnavailable:
-          "روی این سرور نصب نشده است. برای فعال کردن دیکتهٔ محلی، `unsloth studio update` را اجرا کنید.",
+          "روی این سرور نصب نشده است. برای فعال کردن دیکتهٔ محلی، تنظیمات > درباره > موتورها را باز کنید.",
         sttRetry: "تلاش دوباره",
         sttDownloadChecking: "در حال بررسی وضعیت دانلود…",
         sttNotDownloaded: "دانلود نشده",

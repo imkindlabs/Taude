@@ -2678,7 +2678,7 @@ export const zhCN = {
         sttReady: "已加载到 {device}",
         sttLoaded: "已加载",
         sttUnavailable:
-          "此服务器上未安装。请运行 `unsloth studio update` 以启用本地语音输入。",
+          "此服务器上未安装。请打开 设置 > 关于 > 引擎 以启用本地语音输入。",
         sttRetry: "重试",
         sttDownloadChecking: "正在检查下载状态…",
         sttNotDownloaded: "未下载",

@@ -2705,7 +2705,7 @@ export const en = {
         sttReady: "Loaded on {device}",
         sttLoaded: "Loaded",
         sttUnavailable:
-          "Not installed on this server. Run `unsloth studio update` to enable local dictation.",
+          "Not installed on this server. Open Settings > About > Engines to enable local dictation.",
         sttRetry: "Retry",
         sttDownloadChecking: "Checking download status…",
         sttNotDownloaded: "Not downloaded",

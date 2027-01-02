@@ -2865,7 +2865,7 @@ export const cs = {
         sttReady: "Načteno na: {device}",
         sttLoaded: "Načteno",
         sttUnavailable:
-          "Na tomto serveru není nainstalováno. Pokud chcete zapnout místní diktování, spusťte `unsloth studio update`.",
+          "Na tomto serveru není nainstalováno. Pokud chcete zapnout místní diktování, otevřete Nastavení > O aplikaci > Moduly.",
         sttRetry: "Zkusit znovu",
         sttDownloadChecking: "Kontrola stavu stahování…",
         sttNotDownloaded: "Nestaženo",

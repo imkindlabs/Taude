@@ -2855,7 +2855,7 @@ export const tr = {
         sttReady: "Yüklendiği yer: {device}",
         sttLoaded: "Yüklendi",
         sttUnavailable:
-          "Bu sunucuda yüklü değil. Yerel dikteyi etkinleştirmek için `unsloth studio update` komutunu çalıştırın.",
+          "Bu sunucuda yüklü değil. Yerel dikteyi etkinleştirmek için Ayarlar > Hakkında > Motorlar bölümünü açın.",
         sttRetry: "Yeniden dene",
         sttDownloadChecking: "İndirme durumu denetleniyor…",
         sttNotDownloaded: "İndirilmedi",

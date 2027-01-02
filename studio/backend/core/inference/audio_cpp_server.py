@@ -244,7 +244,7 @@ def stale_runtime_download_problem(
         return None
     return (
         f"{model.display_name} needs a newer audio runtime before its files can be downloaded. "
-        "Update the audio runtime from the update banner, or run `unsloth studio update`."
+        "Run `unsloth studio update` to update it."
     )
 
 
@@ -260,7 +260,7 @@ def model_runtime_problem(model: AudioCppModel, binary: Optional[str] = None) ->
     if model.needs_espeak and not binary_has_espeak(binary):
         return (
             f"{model.display_name} needs an audio runtime built with eSpeak-ng, and the installed one "
-            "has none. Run `unsloth studio update` to install the Unsloth audio runtime."
+            "has none. Run `unsloth studio update` to install one that has it."
         )
     problem = stale_runtime_download_problem(model, binary)
     if problem:
