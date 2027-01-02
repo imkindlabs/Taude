@@ -15,7 +15,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import {
   AiEditingIcon,
   FileEmpty02Icon,
-  FilterMailIcon,
   FlimSlateIcon,
   GridViewIcon,
   ImageIcon,
@@ -26,6 +25,7 @@ import {
   Search01Icon,
   Upload01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { FolderClosedIcon } from "@/lib/folder-icons";
 import { type TranslationKey, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -154,7 +154,7 @@ function FilterMenu({
             data-active={filtersActive(filters)}
             className={ROUND_BUTTON}
           >
-            <HugeiconsIcon icon={FilterMailIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
+            <HugeiconsIcon icon={ListFilterIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
           </button>
         </DropdownMenuTrigger>
       </ToolbarTip>

@@ -216,7 +216,6 @@ import {
   CloudIcon,
   DashboardCircleIcon,
   Download01Icon,
-  FilterMailIcon,
   Flag01Icon,
   FlashIcon,
   InformationCircleIcon,
@@ -226,6 +225,7 @@ import {
   Settings01Icon,
   StarIcon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
@@ -6677,7 +6677,7 @@ export function ComposerModelPicker({
                       className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
                     >
                       <HugeiconsIcon
-                        icon={FilterMailIcon}
+                        icon={ListFilterIcon}
                         strokeWidth={1.75}
                         // Lifts the glyph's ink 0.5px to centre.
                         className="size-4 -translate-y-[0.5px]"
@@ -6786,7 +6786,7 @@ export function ComposerModelPicker({
                       className="relative grid size-[calc(24px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent max-md:size-8"
                     >
                       <HugeiconsIcon
-                        icon={FilterMailIcon}
+                        icon={ListFilterIcon}
                         strokeWidth={1.75}
                         className="size-4 -translate-y-[0.5px]"
                       />

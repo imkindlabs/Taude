@@ -2761,14 +2761,14 @@ html[data-chat-font] .aui-root {
 	}
 	/* They sit in the label's flex row and never wait for a hover: one sorts the list, one adds to it. */
 	.sidebar-header-action {
-		@apply inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors duration-150;
-		color: inherit;
+		@apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors duration-150;
+		/* As clear as the names in the list, not as quiet as the heading they stand beside. */
+		color: var(--nav-fg);
 	}
 	.sidebar-header-action:hover,
 	.sidebar-header-action:focus-visible,
 	.sidebar-header-action[data-state="open"] {
 		background-color: var(--nav-surface-hover);
-		color: var(--nav-fg);
 	}
 	.sidebar-header-action[data-leaves-out] {
 		color: var(--switched-on);

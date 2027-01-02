@@ -6,7 +6,6 @@ import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   Dish01Icon,
   Edit03Icon,
-  FilterMailIcon,
   LanguageSquareIcon,
   MoreHorizontalIcon,
   News01Icon,
@@ -14,6 +13,7 @@ import {
   Search01Icon,
   Clock01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { PauseIcon } from "@/lib/media-control-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -547,7 +547,7 @@ export function TasksPage() {
                     title={t("scheduledTasks.filter")}
                     className={cn(ROW_BUTTON, shown.length < STATUSES.length && "text-foreground")}
                   >
-                    <HugeiconsIcon icon={FilterMailIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
+                    <HugeiconsIcon icon={ListFilterIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent

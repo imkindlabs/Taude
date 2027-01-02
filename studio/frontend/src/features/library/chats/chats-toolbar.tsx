@@ -14,13 +14,13 @@ import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { StarPointedIcon } from "@/lib/hugeicons-derived";
 import { cn } from "@/lib/utils";
 import {
-  FilterMailIcon,
   LayerIcon,
   LayoutTwoColumnIcon,
   PencilEdit02Icon,
   PinIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { FolderAddIcon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
@@ -138,7 +138,7 @@ function FilterMenu({
             data-active={chatFiltersActive(filters)}
             className={ROUND_BUTTON}
           >
-            <HugeiconsIcon icon={FilterMailIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
+            <HugeiconsIcon icon={ListFilterIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
           </button>
         </DropdownMenuTrigger>
       </ToolbarTip>

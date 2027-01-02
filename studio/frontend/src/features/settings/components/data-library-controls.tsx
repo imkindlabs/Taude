@@ -6,9 +6,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useT, type TranslationKey } from "@/i18n";
 import { useLibraryProjectLabels } from "./use-library-project-labels";
 import {
-  FilterMailIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,7 @@ export function LibraryToolbar({
             className="h-10 gap-2 rounded-md"
             aria-label={t("settings.data.library.filterSort")}
           >
-            <HugeiconsIcon icon={FilterMailIcon} className="size-4 shrink-0 -translate-y-[0.5px]" />
+            <HugeiconsIcon icon={ListFilterIcon} className="size-4 shrink-0 -translate-y-[0.5px]" />
             {projects
               ? t(TYPE_LABELS[filters.type])
               : filters.sort === "default"

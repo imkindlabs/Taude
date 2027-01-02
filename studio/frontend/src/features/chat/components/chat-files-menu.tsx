@@ -72,12 +72,12 @@ import { useAui, useAuiState } from "@assistant-ui/react";
 import {
   Cancel01Icon,
   Download01Icon,
-  FilterMailIcon,
   LayoutAlignRightIcon,
   ListIcon,
   MoreHorizontalIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import {
@@ -489,7 +489,7 @@ function ViewMenu({
               )}
             >
               <HugeiconsIcon
-                icon={FilterMailIcon}
+                icon={ListFilterIcon}
                 strokeWidth={1.75}
                 className="size-4"
               />

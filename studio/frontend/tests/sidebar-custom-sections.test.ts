@@ -624,7 +624,7 @@ test("a section's header starts a chat that is filed there on its first send", (
     APP_SIDEBAR.indexOf("function renderProjectsSection("),
   );
   assert.match(section, /onClick=\{\(\) => openNewChatInSection\(section\.id\)\}/);
-  assert.match(section, /icon=\{PlusSignIcon\}/);
+  assert.match(section, /icon=\{ListAddIcon\}/);
   assert.match(
     APP_SIDEBAR,
     /navigate\(\{ to: "\/chat", search: \{ new: nonce \} \}\)\.then\(\(\) =>\n\s*setPendingNewChatSection\(\{ sectionId, nonce \}\),/,

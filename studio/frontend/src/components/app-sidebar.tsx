@@ -171,7 +171,6 @@ import {
   ViewOffSlashIcon,
   ZapIcon,
   PanelLeftIcon,
-  FilterMailIcon,
   LayerIcon,
   ActivityIcon,
   ApiIcon,
@@ -180,6 +179,7 @@ import {
   AiTranslateIcon,
   MaskTheater02Icon,
 } from "@hugeicons/core-free-icons";
+import { ListAddIcon, ListFilterIcon } from "@/lib/list-header-icons";
 import { FolderExportIcon } from "@/lib/folder-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { AiSpeechIcon, ChipIcon, FilterHorizontalCircleIcon, MessageCircleIcon, PinSolidIcon, Settings01Icon, TestTubeOutlineIcon, StarPointedIcon, TrashIcon, withNoticeDot, AssistantIcon } from "@/lib/hugeicons-derived";
@@ -5197,7 +5197,7 @@ export function AppSidebar() {
             className="sidebar-header-action"
           >
             {/* The sign for grouping and sorting is the one the library and the hub have. */}
-            <HugeiconsIcon icon={options.kind === "section" ? MoreHorizontalCenteredIcon : FilterMailIcon} strokeWidth={1.75} className="size-icon" />
+            <HugeiconsIcon icon={options.kind === "section" ? MoreHorizontalCenteredIcon : ListFilterIcon} strokeWidth={2} className="size-[calc(18px*var(--ui-space-scale,1))]" />
           </button>
         )}
       >
@@ -5446,7 +5446,7 @@ export function AppSidebar() {
               onClick={() => openNewChatInSection(section.id)}
               className="sidebar-header-action"
             >
-              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
+              <HugeiconsIcon icon={ListAddIcon} strokeWidth={2} className="size-[calc(18px*var(--ui-space-scale,1))]" />
             </button>
           </SidebarGroupLabel>
           <CollapsibleContent>
@@ -5582,7 +5582,7 @@ export function AppSidebar() {
               }}
               className="sidebar-header-action"
             >
-              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
+              <HugeiconsIcon icon={ListAddIcon} strokeWidth={2} className="size-[calc(18px*var(--ui-space-scale,1))]" />
             </button>
           </SidebarGroupLabel>
           <CollapsibleContent>
@@ -7166,7 +7166,7 @@ export function AppSidebar() {
                   onClick={() => openNewChat(null)}
                   className="sidebar-header-action"
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
+                  <HugeiconsIcon icon={ListAddIcon} strokeWidth={2} className="size-[calc(18px*var(--ui-space-scale,1))]" />
                 </button>
               </SidebarGroupLabel>
               <CollapsibleContent>

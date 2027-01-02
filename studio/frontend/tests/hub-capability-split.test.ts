@@ -79,7 +79,7 @@ test("every capability starts ticked, and the last tick can't be removed", () =>
   const popover = readSrc("features/hub/catalog/model-search-filters.tsx");
   assert.match(popover, /capabilities\.length === 0 \|\| capabilities\.includes\(key\)/);
   assert.match(popover, /locked=\{next\.length === 0\}/);
-  assert.match(popover, /icon=\{FilterMailIcon\}/);
+  assert.match(popover, /icon=\{ListFilterIcon\}/);
 });
 
 test("the first pick from the default keeps just that capability", () => {

@@ -23,7 +23,6 @@ import {
   ChartLineData01Icon,
   CubeIcon,
   File01Icon,
-  FilterMailIcon,
   FlimSlateIcon,
   ImageIcon,
   InformationCircleIcon,
@@ -34,6 +33,7 @@ import {
   UndoIcon,
   ViewIcon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import type { HubCapabilityFilter } from "../lib/model-capabilities";
@@ -659,7 +659,7 @@ export function ModelSearchFiltersControl({
           <PopoverTrigger asChild={true}>
             <button type="button" className={className} aria-label="Filters">
               <HugeiconsIcon
-                icon={FilterMailIcon}
+                icon={ListFilterIcon}
                 strokeWidth={1.75}
                 // Lifts the glyph's ink 0.5px to centre.
                 className="size-5 -translate-y-[0.5px]"

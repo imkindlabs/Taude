@@ -27,12 +27,12 @@ import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   Cancel01Icon,
   Edit03Icon,
-  FilterMailIcon,
   InternetIcon,
   LinkSquare02Icon,
   MoreHorizontalIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
+import { ListFilterIcon } from "@/lib/list-header-icons";
 import { Folder01Icon } from "@/lib/folder-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -433,7 +433,7 @@ function SearchWithFilter({
                   range !== "all" && "text-foreground",
                 )}
               >
-                <HugeiconsIcon icon={FilterMailIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
+                <HugeiconsIcon icon={ListFilterIcon} strokeWidth={1.75} className="size-5 -translate-y-[0.5px]" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
