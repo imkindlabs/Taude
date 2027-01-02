@@ -1,0 +1,33 @@
+# Installs an older release on a clean Windows machine and lets it update itself to the newest one, as people's copies do.
+#   gh workflow run update.yml -f from=v0.1.0
+name: Try the update
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: The release to start from, such as v0.1.0
+        required: true
+
+permissions: { contents: read }
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: ${{ inputs.from }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Install the older one, then take the update
+        shell: bash
+        run: |
+          gh release download "$FROM" --pattern Taude-Windows.exe
+          npm install --no-save --no-audit --no-fund playwright-core
+          node scripts/try_windows.mjs Taude-Windows.exe pictures "$(gh release view --json tagName -q .tagName)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures-update, path: pictures }

@@ -6,6 +6,9 @@
 // one that .github/workflows/release.yml starts.
 //
 //   npm install --no-save playwright-core && node scripts/try_windows.mjs Taude-Windows.exe pictures
+//
+// With a version behind it, such as 0.1.1, it then waits for the offer of that update, takes it and looks whether the
+// app comes back as that version with the chat still in it. See .github/workflows/update.yml.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
@@ -13,7 +16,8 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 
-const [setup, pictures] = process.argv.slice(2).map((path) => resolve(path));
+const [setup, pictures] = process.argv.slice(2, 4).map((path) => resolve(path));
+const newer = process.argv[4]?.replace(/^v/, "");
 mkdirSync(pictures, { recursive: true });
 const began = Date.now();
 const say = (...words) => console.log(`[${Math.round((Date.now() - began) / 1000)} s]`, ...words);
@@ -51,13 +55,17 @@ async function connect() {
   spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'taude|msedgewebview2' } | ForEach-Object { $_.Name + ' ' + $_.CommandLine }"], { stdio: "inherit" });
   throw new Error("The window does not answer");
 }
-const browser = await connect();
 let page;
-for (let at = 0; at < 60 && !page; at += 1) {
-  page = browser.contexts().flatMap((context) => context.pages()).find((one) => /^(http:\/\/tauri\.localhost|tauri:)/.test(one.url()));
-  if (!page) await wait(500);
+async function find() {
+  const browser = await connect();
+  page = undefined;
+  for (let at = 0; at < 60 && !page; at += 1) {
+    page = browser.contexts().flatMap((context) => context.pages()).find((one) => /^(http:\/\/tauri\.localhost|tauri:)/.test(one.url()));
+    if (!page) await wait(500);
+  }
+  page.on("pageerror", (error) => say("PAGE ERROR", String(error).slice(0, 300)));
 }
-page.on("pageerror", (error) => say("PAGE ERROR", String(error).slice(0, 300)));
+await find();
 
 let count = 0;
 async function picture(name) {
@@ -80,6 +88,41 @@ async function first(places, minutes, each = () => {}) {
     if (round % 45 === 0) await each();
   }
   throw new Error(`None of ${Object.keys(places)} came in ${minutes} minutes. On the screen: ${(await text()).slice(0, 600)}`);
+}
+
+const version = () => spawnSync("powershell", ["-NoProfile", "-Command", "(Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object DisplayName -eq 'Taude').DisplayVersion"], { encoding: "utf8" }).stdout.trim();
+
+async function update() {
+  say("this is", version());
+  const offer = page.getByTestId("tauri-update-banner");
+  await first({ offer }, 5);
+  await picture("offer");
+  say("offered:", (await offer.innerText()).replace(/\s+/g, " "));
+  await offer.getByRole("button", { name: /update/i }).last().click();
+  for (let at = 0; at < 120 && version() !== newer; at += 1) {
+    if (at % 4 === 0) screen(`updating-${String(at).padStart(3, "0")}`);
+    await wait(5000);
+  }
+  if (version() !== newer) throw new Error(`It is still ${version()}`);
+  say("installed:", version());
+  // The old window is gone; the installer starts the new one.
+  await wait(15_000);
+  await find();
+  const chat = page.getByText("Say hello in five words", { exact: false });
+  await first({ chat }, 15, () => picture("starting-again"));
+  await wait(8000);
+  await picture("updated");
+  await chat.first().click();
+  const box = page.locator("textarea").first();
+  await first({ box }, 2);
+  await box.fill("And now goodbye in three words.");
+  await page.keyboard.press("Enter");
+  const answers = page.locator('[data-role="assistant"]');
+  for (let at = 0; at < 60 && !((await answers.count()) > 1 && /tok\/s/.test(await answers.last().innerText().catch(() => ""))); at += 1) await wait(5000);
+  await picture("answered-after");
+  if ((await answers.count()) < 2) throw new Error("No answer after the update");
+  say("the answer:", (await answers.last().innerText()).replace(/\s+/g, " ").slice(0, 300));
+  if (await offer.isVisible().catch(() => false)) throw new Error("The update is offered again");
 }
 
 try {
@@ -133,6 +176,7 @@ try {
   await picture("answered");
   say("the answer:", before.replace(/\s+/g, " ").slice(0, 300));
   if (!/[a-z]{3}/i.test(before)) throw new Error("There is no answer");
+  if (newer) await update();
   say("done");
 } catch (error) {
   await picture("problem");
