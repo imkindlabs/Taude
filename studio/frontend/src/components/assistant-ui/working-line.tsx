@@ -15,6 +15,8 @@ import {
 import { ApprovalMark } from "@/features/chat/components/approval-mark";
 import { StepSign, TaskSteps } from "@/features/chat/components/task-list";
 import { type TaskItem, messageGoal, messageTaskList, taskProgress } from "@/features/chat/lib/task-list";
+import { useModelWait } from "@/features/chat/stores/model-wait";
+import { presentedProgress, useDownloadManagerStore } from "@/features/hub/download-manager";
 import { useLocale, useT } from "@/i18n";
 import "@/i18n/en/surfaces";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -96,9 +98,23 @@ const GeneratingStatus: FC<{ step: string | null; waits: boolean }> = ({ step, w
   const starting = useChatRuntimeStore(
     (s) => s.liveGenerationByThreadId[threadKey]?.starting === true,
   );
+  const wait = useModelWait(({ wait }) => (wait && (wait.threadId ?? threadKey) === threadKey ? wait : null));
+  const download = useDownloadManagerStore((s) => (wait?.jobKey ? s.jobs[wait.jobKey] : undefined));
   const showDetails = useChatPreferencesStore((s) => s.showGenerationDetails);
   const locale = useLocale();
   const t = useT();
+  if (wait) {
+    return (
+      <Label slot="model-wait">
+        {download
+          ? t("generationStats.downloadingModel", {
+              model: wait.model,
+              percent: Math.floor(presentedProgress(download).fraction * 100),
+            })
+          : t("generationStats.loadingModel", { model: wait.model })}
+      </Label>
+    );
+  }
   if (compacting) {
     return <Label slot="compacting-progress">{t("generationStats.compactingContext")}</Label>;
   }

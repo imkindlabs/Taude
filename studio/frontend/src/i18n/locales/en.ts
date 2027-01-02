@@ -8161,6 +8161,8 @@ export const en = {
     words: "Thinking|Analyzing|Reasoning|Considering|Evaluating|Working through it|Connecting the dots|Synthesizing|Deliberating|Refining|Structuring|Reviewing",
     working: "Working...",
     startingClaude: "Starting Claude...",
+    downloadingModel: "Downloading {model} {percent}%",
+    loadingModel: "Loading {model}",
     processingPrompt: "Processing prompt {percent}%",
     compactingContext: "Compacting context...",
     // {eta}: a short duration such as "12s" or "2m 10s".
@@ -8652,7 +8654,7 @@ export const en = {
       waitingForImages: "Waiting for dropped images",
       waitingForAudio: "Waiting for dropped audio",
       waitingForVideo: "Waiting for dropped video",
-      waitingForSettings: "Loading this chat's settings",
+      waitingForSettings: "Loading this chat",
       waitingForIndexing: "Waiting for documents to finish indexing",
       sendsWhenReady: "Your message will send automatically once it is ready.",
       nothingToCompact: "Nothing to compact yet",

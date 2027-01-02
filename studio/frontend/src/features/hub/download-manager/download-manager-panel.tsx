@@ -308,9 +308,10 @@ export function DownloadManagerPanel({
   useEngines(enabled, true);
   useTrainingDownloads(enabled);
   useHubDownloadQueue();
-  // These pages show their own download, and their prompt box stands where the open panel would.
+  const inChat = useRouterState({ select: ({ location }) => location.pathname === "/chat" && "thread" in location.search });
+  // These show a download themselves, and their message box stands where the open panel would.
   const [folded, setCollapsed] = useState<boolean | null>(null);
-  const collapsed = folded ?? (pathname === "/images" || pathname === "/video");
+  const collapsed = folded ?? (inChat || pathname === "/images" || pathname === "/video");
 
   useEffect(() => {
     if (!enabled) return;

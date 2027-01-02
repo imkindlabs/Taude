@@ -49,6 +49,7 @@ for (const busy of [false, true]) {
       },
       isExternalModelId: () => false,
       autoLoadSmallestModel: () => loading,
+      endModelWait: () => undefined,
       queuedResolvedModelFromStore: () => null,
     };
     const load = new Function(...Object.keys(deps), js)(...Object.values(deps)) as (

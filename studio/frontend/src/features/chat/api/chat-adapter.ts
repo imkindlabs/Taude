@@ -46,6 +46,7 @@ import { authFetch, getAuthSessionEpoch, getAuthToken, refreshSession } from "@/
 import { translate } from "@/i18n";
 import { applyRememberedToolApproval } from "../tool-approval";
 import { isNpuModelId } from "@/features/npu";
+import { endModelWait, showModelWait } from "../stores/model-wait";
 import { withSandboxAttachmentPaths } from "../sandbox-attachments";
 import { prepareHfTokenForUse } from "@/features/hf-auth";
 import { DOWNLOAD_KIND } from "@/features/hub/download-manager/constants";
@@ -162,7 +163,7 @@ import {
   type SearchImagesToolResult,
 } from "../search-images/search-images";
 import { parseParamCountB } from "@/lib/model-size";
-import { createLoadingToastIcon, toast } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 import { notifyPromptQueueRunFailed } from "../utils/prompt-queue-boundary";
 import { systemPromptClock } from "../utils/system-prompt-clock";
 import {
@@ -3343,6 +3344,8 @@ function queuedResolvedModelFromStore(
 }
 
 type AutoLoadOptions = {
+  /** The chat whose message waits for the model. */
+  threadId?: string;
   skipAdoptServerModel?: boolean;
   preserveVisibleSettings?: boolean;
   captureResolvedRuntime?: (runtime: QueuedResolvedModelRuntime) => void;
@@ -3727,7 +3730,7 @@ function formatDownloadBytes(bytes: number): string {
 async function ensureDefaultModelDownloaded(
   hfToken: string | null,
   abortSignal: AbortSignal | undefined,
-  setToast: (title: string, description: string, cancel?: () => void) => void,
+  explain: (title: string, description: string, cancel: () => void) => void,
 ): Promise<"ready" | "cancelled" | "failed"> {
   const variantKey = DEFAULT_CHAT_MODEL_VARIANT.toLowerCase();
   let expectedBytes = 0;
@@ -3782,13 +3785,10 @@ async function ensureDefaultModelDownloaded(
     cancelRequested = true;
     issueCancel();
   };
-  const totalLabel = formatDownloadBytes(expectedBytes);
-  const description =
-    `No model is downloaded yet, so Unsloth is getting ${DEFAULT_CHAT_MODEL_LABEL}. ` +
-    `You can cancel it or choose another one in the Model hub.`;
-  setToast(
-    `Getting ${DEFAULT_CHAT_MODEL_LABEL} ready`,
-    description,
+  const size = formatDownloadBytes(expectedBytes);
+  explain(
+    `Downloading ${DEFAULT_CHAT_MODEL_LABEL}${size ? ` (${size})` : ""}`,
+    "There's no model on this computer yet. You can cancel the download and choose another one in the Model hub.",
     cancelDownload,
   );
 
@@ -3823,17 +3823,7 @@ async function ensureDefaultModelDownloaded(
         // Cancelled during the preflights: stop it as soon as it exists, once, not on every store tick.
         if (cancelRequested) {
           if (!cancelEverIssued) issueCancel();
-          return;
         }
-        if (job.state === "cancelling") return;
-        const done = formatDownloadBytes(job.downloadedBytes);
-        const total = formatDownloadBytes(job.expectedBytes) || totalLabel;
-        if (!done || !total) return;
-        setToast(
-          `Getting ${DEFAULT_CHAT_MODEL_LABEL} ready (${done} of ${total})`,
-          description,
-          cancelDownload,
-        );
       }),
     );
     // Stopping the send stops the wait, not the transfer.
@@ -4070,33 +4060,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
   const trustRemoteCode = store.params.trustRemoteCode ?? false;
   const specSettings = resolveSpeculativeSettingsForLoad();
   const lastLoaded = await readLastLocalModelLoad(options?.abortSignal);
-  let autoLoadToastDismissed = false;
-  const toastId = toast.message("Loading a model…", {
-    description: lastLoaded
-      ? "Loading last used model."
-      : "Auto-selecting the smallest downloaded model.",
-    duration: Number.POSITIVE_INFINITY,
-    closeButton: true,
-    icon: createLoadingToastIcon(),
-    onDismiss: () => {
-      autoLoadToastDismissed = true;
-    },
-  });
-  const updateAutoLoadToast = (
-    message: string,
-    description: string,
-    onCancel?: () => void,
-  ): void => {
-    if (autoLoadToastDismissed) return;
-    toast.message(message, {
-      id: toastId,
-      description,
-      duration: Number.POSITIVE_INFINITY,
-      action: onCancel
-        ? { label: "Cancel", onClick: () => onCancel() }
-        : undefined,
-    });
-  };
+  const toastId = "chat-auto-load";
   // An auto-load that lost GPU acceleration must not read as a plain success.
   const showAutoLoadSuccess = (
     message: string,
@@ -4116,18 +4080,9 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       ),
       missedNote ?? null,
     );
-    const options = {
-      description: notice.description,
-      duration: 5000,
-      icon: undefined,
-    };
-    const showToast = notice.degraded ? toast.warning : toast.success;
-    const title = notice.title;
-    if (autoLoadToastDismissed) {
-      showToast(title, options);
-      return;
-    }
-    showToast(title, { ...options, id: toastId });
+    toast.dismiss(toastId);
+    // The answer begins and the message box names the model; only a load that went worse is news.
+    if (notice.degraded) toast.warning(notice.title, { description: notice.description, duration: 5000 });
   };
   let blockedByTrustRemoteCode = false;
   let hadNonTrustFailure = false;
@@ -4697,10 +4652,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
           options?.abortSignal?.throwIfAborted();
           if (!candidate) break;
           candidateResolvedFor.add(sourceKey);
-          updateAutoLoadToast(
-            isRemembered ? "Loading last used model…" : "Loading a model…",
-            failureLabelFor(candidate),
-          );
+          showModelWait(options?.threadId, candidate.id);
           const isRememberedCandidate =
             isRemembered &&
             sameVariant(candidate.ggufVariant, lastLoaded?.ggufVariant ?? null);
@@ -4781,12 +4733,8 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
     // Somebody already chose a model: this one waits for it instead of getting another.
     const onItsWay = chatModelDownload([...allGgufRepos, ...allModelRepos]);
     if (onItsWay) {
-      updateAutoLoadToast(
-        translate("chatPage.toast.downloadingModel"),
-        translate("chatPage.toast.downloadingModelDescription"),
-      );
+      showModelWait(options?.threadId, onItsWay.repoId, onItsWay.key);
       const outcome = await waitForDownload(onItsWay, options?.abortSignal);
-      toast.dismiss(toastId);
       if (outcome === "ready") return autoLoadSmallestModel({ ...options, skipAdoptServerModel: true });
       return { loaded: false, blockedByTrustRemoteCode, loadFailureReported: outcome === "failed" };
     }
@@ -4829,10 +4777,23 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
         toast.dismiss(toastId);
         return { loaded: false, blockedByTrustRemoteCode };
       }
+      showModelWait(
+        options?.threadId,
+        DEFAULT_CHAT_MODEL_REPO,
+        jobKeyOf(DOWNLOAD_KIND.MODEL, DEFAULT_CHAT_MODEL_REPO, DEFAULT_CHAT_MODEL_VARIANT),
+      );
       const download = await ensureDefaultModelDownloaded(
         hfToken,
         options?.abortSignal,
-        updateAutoLoadToast,
+        (title, description, cancel) => {
+          toast.message(title, {
+            id: toastId,
+            description,
+            duration: 12_000,
+            closeButton: true,
+            action: { label: translate("common.cancel"), onClick: cancel },
+          });
+        },
       );
       options?.abortSignal?.throwIfAborted();
       if (download !== "ready") {
@@ -4851,10 +4812,8 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
           loadFailureReported: download === "cancelled",
         };
       }
-      updateAutoLoadToast(
-        `Loading ${DEFAULT_CHAT_MODEL_LABEL}…`,
-        `${DEFAULT_CHAT_MODEL_REPO} (${DEFAULT_CHAT_MODEL_VARIANT})`,
-      );
+      toast.dismiss(toastId);
+      showModelWait(options?.threadId, DEFAULT_CHAT_MODEL_REPO);
       loadAttempts += 1;
       options?.abortSignal?.throwIfAborted();
       const loadResp = await loadModel({ ...request, alongside: true });
@@ -4955,7 +4914,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
   }
 }
 
-async function resolveQueuedEmptyLocalModel(abortSignal: AbortSignal): Promise<{
+async function resolveQueuedEmptyLocalModel(abortSignal: AbortSignal, threadId?: string): Promise<{
   loaded: boolean;
   blockedByTrustRemoteCode: boolean;
   loadFailureReported?: boolean;
@@ -5034,6 +4993,7 @@ async function resolveQueuedEmptyLocalModel(abortSignal: AbortSignal): Promise<{
       let modelRuntime: QueuedResolvedModelRuntime | null = null;
       try {
         result = await autoLoadSmallestModel({
+          threadId,
           skipAdoptServerModel: true,
           preserveVisibleSettings: true,
           captureResolvedRuntime: (runtime) => {
@@ -5068,7 +5028,7 @@ async function resolveQueuedEmptyLocalModel(abortSignal: AbortSignal): Promise<{
       };
     }
 
-    const result = await autoLoadSmallestModel({ abortSignal });
+    const result = await autoLoadSmallestModel({ abortSignal, threadId });
     return {
       ...result,
       modelRuntime: result.loaded
@@ -5076,6 +5036,7 @@ async function resolveQueuedEmptyLocalModel(abortSignal: AbortSignal): Promise<{
         : null,
     };
   } finally {
+    endModelWait();
     useChatRuntimeStore.getState().endModelLoading(lifecycleLease);
   }
 }
@@ -5370,7 +5331,7 @@ export function createOpenAIStreamAdapter(
             ReturnType<typeof resolveQueuedEmptyLocalModel>
           >;
           try {
-            resolution = await resolveQueuedEmptyLocalModel(transitionSignal);
+            resolution = await resolveQueuedEmptyLocalModel(transitionSignal, resolvedThreadId);
           } catch (error) {
             throw error;
           }
@@ -5648,7 +5609,7 @@ export function createOpenAIStreamAdapter(
           ReturnType<typeof resolveQueuedEmptyLocalModel>
         >;
         try {
-          resolution = await resolveQueuedEmptyLocalModel(abortSignal);
+          resolution = await resolveQueuedEmptyLocalModel(abortSignal, resolvedThreadId);
         } catch (error) {
           clearSelectedImageEditReference();
           throw error;
