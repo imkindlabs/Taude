@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
 import app.taude.cloud.Join
 import app.taude.data.Here
@@ -93,10 +94,16 @@ class Notes(private val hub: Hub) {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun press(what: String, id: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
+    private fun press(what: String, id: String, code: Int, open: Int = PendingIntent.FLAG_IMMUTABLE): PendingIntent = PendingIntent.getBroadcast(
         app, code, Intent(app, Pressed::class.java).setAction(what).putExtra(Pressed.ID, id),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        PendingIntent.FLAG_UPDATE_CURRENT or open,
     )
+
+    /** Android puts what was written into the intent, so this one may be changed. */
+    private fun reply(row: Row) = NotificationCompat.Action.Builder(
+        null, "Reply", press(Pressed.REPLY, row.id, row.id.hashCode(), if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0),
+    ).addRemoteInput(RemoteInput.Builder(Pressed.WORDS).setLabel("Reply").build())
+        .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false).setAuthenticationRequired(true).build()
 
     private fun base(channel: String, row: Row) = NotificationCompat.Builder(app, channel).setSmallIcon(R.drawable.sign).setColor(app.getColor(R.color.logo))
         .setContentTitle(row.title).setContentIntent(open(row)).setAutoCancel(true)
@@ -140,7 +147,13 @@ class Notes(private val hub: Hub) {
     /** Whoever locks the app does not want its chats read from the notifications either. */
     private val shut get() = hub.guard.lock.value != null
 
-    private fun done(row: Row) {
+    /** The response stays in sight with the reply under it, until the next one takes its place. */
+    fun replied(id: String, words: String, problem: String? = null) {
+        val row = hub.home.value.threads.firstOrNull { it.id == id } ?: return manager.cancel(id, DONE_ID)
+        done(row, words, problem)
+    }
+
+    private fun done(row: Row, said: String? = null, problem: String? = null) {
         if (shut) {
             val note = base(DONE, row).setContentTitle(if (row.state == Row.FAILED) "Response failed" else "Response ready")
             runCatching { manager.notify(row.id, DONE_ID, note.build()) }
@@ -150,6 +163,8 @@ class Notes(private val hub: Hub) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (row.state == Row.FAILED) "Response failed" else row.line.trim()))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(hidden(DONE, if (row.state == Row.FAILED) "Response failed" else "Response ready"))
+        if (hub.sourceOf(row.id)?.mayWrite == true) note.addAction(reply(row))
+        if (said != null) note.setRemoteInputHistory(listOfNotNull(problem, said).toTypedArray()).setSilent(problem == null)
         runCatching { manager.notify(row.id, DONE_ID, note.build()) }
     }
 
@@ -282,7 +297,9 @@ class Watcher : Service() {
         hub.listening.value = true
         work?.cancel()
         // What is asked for from this phone itself.
-        val mine = combine(hub.here.running, hub.album.making, hub.joining.now) { runs, pictures, join -> runs.isNotEmpty() || pictures.any { it.problem == null } || join is Join.Working }
+        val mine = combine(hub.here.running, hub.album.making, hub.joining.now, hub.outgoing) { runs, pictures, join, out ->
+            runs.isNotEmpty() || pictures.any { it.problem == null } || join is Join.Working || out.any { it.problem == null && !it.waiting }
+        }
         work = hub.scope.launch {
             launch {
                 val loads = if (Build.VERSION.SDK_INT < 34) hub.phone.shelf.paces else flowOf(null)
@@ -343,6 +360,7 @@ class Pressed : BroadcastReceiver() {
         hub.scope.launch {
             try {
                 when (intent.action) {
+                    REPLY -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(WORDS)?.trim()?.toString()?.ifEmpty { null }?.let { words -> hub.scope.launch { hub.reply(id, words) } }
                     STOP -> hub.home.value.threads.firstOrNull { it.run == id }?.let { hub.sourceOf(it.id)?.stop(it.id, id) }
                     PAUSE -> hub.phone.shelf.pause(id)
                     ALLOW, DENY -> {
@@ -360,6 +378,8 @@ class Pressed : BroadcastReceiver() {
 
     companion object {
         const val ID = "id"
+        const val WORDS = "words"
+        const val REPLY = "app.taude.REPLY"
         const val STOP = "app.taude.STOP"
         const val PAUSE = "app.taude.PAUSE"
         const val ALLOW = "app.taude.ALLOW"

@@ -21,6 +21,9 @@ from state import run_subscribers
 
 HOME_ROWS = 300
 SNIPPET_CHARS = 160
+# A notification has room for more, and it is always one of the newest chats that gets one.
+GLANCE_CHARS = 400
+GLANCE_ROWS = 8
 PAGE_MESSAGES = 60
 _HOME_EVERY_SECONDS = 1.5
 _THREAD_EVERY_SECONDS = 0.8
@@ -136,9 +139,9 @@ def _asks(run_id: str) -> bool:
 
 
 @lru_cache(maxsize = 512)
-def _words_of_run(run_id: str) -> str:
+def _words_of_run(run_id: str, long: bool) -> str:
     """Of a finished reply that only its run holds: no window was open to save it with the chat."""
-    return _plain(json.dumps(fold_run(run_id).content()))
+    return _plain(json.dumps(fold_run(run_id).content()), long)
 
 
 def _last_words(thread_ids: list[str], going: set[str]) -> dict[str, dict]:
@@ -148,6 +151,7 @@ def _last_words(thread_ids: list[str], going: set[str]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     if not thread_ids:
         return out
+    newest = set(thread_ids[:GLANCE_ROWS])
     conn = studio_db.get_connection()
     try:
         for start in range(0, len(thread_ids), 400):
@@ -159,11 +163,12 @@ def _last_words(thread_ids: list[str], going: set[str]) -> dict[str, dict]:
                 ids,
             ).fetchall()
             for row in rows:
-                text = _plain(row["content_json"])
+                long = row["thread_id"] in newest
+                text = _plain(row["content_json"], long)
                 run_id = None if text else is_unsaved({"metadata": json.loads(row["metadata_json"] or "{}")})
                 out[row["thread_id"]] = {
                     "role": row["role"],
-                    "text": _words_of_run(run_id) if run_id and run_id not in going else text,
+                    "text": _words_of_run(run_id, long) if run_id and run_id not in going else text,
                     "failed": '"generationStatus": "failed"' in (row["metadata_json"] or ""),
                     "stopped": '"incomplete": {"reason": "cancelled"}' in (row["metadata_json"] or ""),
                 }
@@ -189,19 +194,29 @@ def without_marks(text: str) -> str:
     return " ".join(text.split())
 
 
-def _plain(content_json: Optional[str]) -> str:
+def glance(text: str) -> str:
+    """What a notification shows of a response: its beginning and the question at its end, which is what gets a reply."""
+    words = without_marks(text[: 8 * GLANCE_CHARS])
+    if len(words) <= GLANCE_CHARS and len(text) <= 8 * GLANCE_CHARS:
+        return words
+    last = re.split(r"(?<=[.!?])\s+", without_marks(text[-GLANCE_CHARS:]))[-1]
+    end = f" … {last}" if last.endswith(("?", "？", "؟")) and len(last) <= GLANCE_CHARS // 2 else "…"
+    return words[: GLANCE_CHARS - len(end)].rpartition(" ")[0].rstrip(" ,;:.") + end
+
+
+def _plain(content_json: Optional[str], long: bool = False) -> str:
     try:
         content = json.loads(content_json or "[]")
     except ValueError:
         return ""
-    if isinstance(content, str):
-        return without_marks(content[: 8 * SNIPPET_CHARS])[:SNIPPET_CHARS]
-    texts = [
+    texts = [content] if isinstance(content, str) else [
         str(part.get("text") or "")
         for part in content
         if isinstance(part, dict) and part.get("type") == "text"
     ]
     last = next((t.strip() for t in reversed(texts) if t.strip()), "")
+    if long:
+        return glance(last)
     return without_marks(last[: 8 * SNIPPET_CHARS])[:SNIPPET_CHARS]
 
 

@@ -258,7 +258,7 @@ class Here(
         chat.talk.update { it.copy(messages = it.messages.map { one -> if (one.id == done.id) done else one }, run = null) }
         keep(chat)
         val well = problem == null && halted == null
-        row(chat) { it.copy(state = if (problem != null) Row.FAILED else Row.IDLE, run = null, stopped = halted != null, line = Markdown.plain(done.said.ifBlank { it.line }).take(160)) }
+        row(chat) { it.copy(state = if (problem != null) Row.FAILED else Row.IDLE, run = null, stopped = halted != null, line = Markdown.glance(done.said.ifBlank { it.line })) }
         if (halted == NEXT || well) goOn(chat) else if (chat.queue.isNotEmpty()) queue(chat, chat.queue, held = true)
     }
 
@@ -629,7 +629,7 @@ class Here(
         made.talk.value = Talk(head, own)
         synchronized(this) { chats[made.id] = made }
         keep(made)
-        row(made) { it.copy(line = Markdown.plain(own.lastOrNull { one -> !one.mine }?.said.orEmpty()).take(160)) }
+        row(made) { it.copy(line = Markdown.glance(own.lastOrNull { one -> !one.mine }?.said.orEmpty())) }
         return Forked(made.id, head.title)
     }
 

@@ -38,6 +38,17 @@ object Markdown {
     fun plain(text: String, most: Int = 600): String =
         text.take(most).lines().filter { it.isNotBlank() && !it.trimStart().startsWith("```") }.joinToString(" ") { inline(it.replace(STARTS, "")).text.trim() }
 
+    private val SENTENCES = Regex("(?<=[.!?])\\s+")
+
+    /** What a notification shows of a response: its beginning and the question at its end, which is what gets a reply. */
+    fun glance(text: String, room: Int = 400): String {
+        val words = plain(text, 8 * room)
+        if (words.length <= room && text.length <= 8 * room) return words
+        val last = plain(text.takeLast(room)).split(SENTENCES).last()
+        val end = if (last.length <= room / 2 && last.lastOrNull() in setOf('?', '？', '؟')) " … $last" else "…"
+        return words.take(room - end.length).substringBeforeLast(' ').trimEnd(' ', ',', ';', ':', '.') + end
+    }
+
     fun read(text: String, writing: Boolean = false): List<Block> = Reader(text.replace("\r\n", "\n").split("\n"), writing).blocks()
 
     private val HEAD = Regex("^ {0,3}(#{1,6})(?:\\s+(.*?))?(?:\\s+#+)?\\s*$")

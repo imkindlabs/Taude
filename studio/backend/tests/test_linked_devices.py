@@ -1467,6 +1467,17 @@ def test_the_list_shows_the_last_words_of_an_answer_no_window_had_open():
     assert line() == "The total is right now."
 
 
+def test_a_notification_shows_the_beginning_and_the_question_at_the_end():
+    from core.linked_devices.overview import GLANCE_CHARS, glance
+
+    assert glance("**Done.** The total is right.") == "Done. The total is right."
+    long = "The Moon pulls the water.\n\n" * 300
+    assert glance(long).endswith("…")
+    asked = glance(long + "All set. Want me to look up the times?")
+    assert asked.startswith("The Moon pulls the water.") and asked.endswith(" … Want me to look up the times?")
+    assert len(asked) <= GLANCE_CHARS
+
+
 def test_a_device_gets_in_where_nobody_ever_set_a_password(tmp_path, monkeypatch):
     """The app signs its own window in, so its owner may never have seen a password page."""
     from fastapi import Depends, FastAPI

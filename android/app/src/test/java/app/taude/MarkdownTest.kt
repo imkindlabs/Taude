@@ -117,4 +117,14 @@ class MarkdownTest {
         val answer = "## Fixed\n\nI changed `range(1, n)` in **cart.py**:\n\n```python\nx = 1\n```\n- one\n2. two"
         assertEquals("Fixed I changed range(1, n) in cart.py: x = 1 one two", Markdown.plain(answer))
     }
+
+    @Test
+    fun aNotificationShowsTheBeginningAndTheQuestionAtTheEnd() {
+        assertEquals("Done. The total is right.", Markdown.glance("**Done.** The total is right."))
+        val long = "The Moon pulls the water.\n\n".repeat(300)
+        assertTrue(Markdown.glance(long).endsWith("…"))
+        val asked = Markdown.glance(long + "All set. Want me to look up the times?")
+        assertTrue(asked, asked.startsWith("The Moon pulls the water.") && asked.endsWith(" … Want me to look up the times?"))
+        assertTrue(asked.length <= 400)
+    }
 }

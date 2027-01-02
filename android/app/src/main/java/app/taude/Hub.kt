@@ -689,7 +689,7 @@ class Hub(val app: Application) {
     val halfChanged = HashMap<String, String>()
 
     /** Sends what was in an open chat's box, although the box already holds something else. */
-    fun sendDraft(thread: String, draft: Draft) {
+    fun sendDraft(thread: String, draft: Draft): String {
         val out = Outgoing(
             onward(Turn(freshId(), freshId(), draft.text.trim(), thread, quotes = draft.quotes, wait = true, model = picks.value[thread], private = Place.isPrivate(thread))),
             thread, draft, System.currentTimeMillis(),
@@ -697,6 +697,17 @@ class Hub(val app: Application) {
         Speaker.stop()
         sending.update { it + out }
         scope.launch { deliver(out) }
+        return out.turn.messageId
+    }
+
+    /** A reply written into the notification, while the app is out of sight. */
+    suspend fun reply(thread: String, words: String) {
+        val id = sendDraft(thread, Draft(words))
+        notes.replied(thread, words)
+        // Somebody has to stay for the response to it.
+        leaving()
+        val left = sending.map { all -> all.firstOrNull { it.turn.messageId == id } }.first { it == null || it.sent || it.waiting || it.problem != null }
+        if (left != null && !left.sent) notes.replied(thread, words, left.problem ?: "Not sent yet. It's sent when your computer can be reached.")
     }
 
     /** A message taken back from the computer, as a draft again. */
@@ -939,7 +950,7 @@ class Hub(val app: Application) {
     fun leaving() {
         val source = remote.value
         if (source != null) scope.launch(Dispatchers.IO) { runCatching { source.keepHome() } }
-        val busy = source != null && (source.home.value.threads.any { it.run != null } || sending.value.any { it.problem == null && !it.waiting })
+        val busy = source?.home?.value?.threads.orEmpty().any { it.run != null } || sending.value.any { it.problem == null && !it.waiting }
         val set = settings.value
         if ((busy && (set.tellAsk || set.tellDone)) || source != null && set.stayConnected || here.running.value.isNotEmpty() || album.busy || joining.now.value is Join.Working || Build.VERSION.SDK_INT < 34 && phone.loads()) runCatching { app.startForegroundService(Intent(app, Watcher::class.java)) }
     }
