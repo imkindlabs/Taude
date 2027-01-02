@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  dictationKey,
   dictationProducedText,
   dictationSendBlocked,
   shouldSubmitDictation,
@@ -39,7 +40,6 @@ test("a whitespace-only transcript does not count as text", () => {
 const base = {
   originComposer: "item-1",
   currentComposer: "item-1",
-  producedTranscript: true,
   baseText: "",
   text: "hello there",
 };
@@ -67,7 +67,6 @@ test("silence in the original composer sends nothing", () => {
   assert.equal(
     shouldSubmitDictation({
       ...base,
-      producedTranscript: false,
       baseText: "draft",
       text: "draft",
     }),
@@ -75,14 +74,10 @@ test("silence in the original composer sends nothing", () => {
   );
 });
 
-test("a menu insertion with no transcript sends nothing", () => {
+test("text written by hand while recording sends, also when nothing was said", () => {
   assert.equal(
-    shouldSubmitDictation({
-      ...base,
-      producedTranscript: false,
-      text: "an inserted saved prompt",
-    }),
-    false,
+    shouldSubmitDictation({ ...base, baseText: "draft", text: "draft and more" }),
+    true,
   );
 });
 
@@ -143,4 +138,45 @@ test("an attachment completing mid-transcription blocks a queued send", () => {
     }),
     true,
   );
+});
+
+const enter = {
+  key: "Enter",
+  shiftKey: false,
+  ctrlKey: false,
+  metaKey: false,
+  altKey: false,
+  isComposing: false,
+  keyCode: 13,
+  repeat: false,
+};
+
+test("Enter ends the recording, and a second one sends it", () => {
+  assert.equal(dictationKey(enter, "recording"), "stop");
+  assert.equal(dictationKey(enter, "transcribing"), "send");
+});
+
+test("Shift+Enter ends the recording and sends it at once", () => {
+  const event = { ...enter, shiftKey: true };
+  assert.equal(dictationKey(event, "recording"), "send");
+  assert.equal(dictationKey(event, "transcribing"), "send");
+});
+
+test("an Enter that is held down counts once", () => {
+  assert.equal(dictationKey({ ...enter, repeat: true }, "recording"), "ignore");
+  assert.equal(dictationKey({ ...enter, repeat: true }, "transcribing"), "ignore");
+});
+
+test("other keys, other chords and an input method's Enter stay with the message box", () => {
+  for (const event of [
+    { ...enter, key: "a", keyCode: 65 },
+    { ...enter, ctrlKey: true },
+    { ...enter, isComposing: true },
+    { ...enter, keyCode: 229 },
+  ]) {
+    assert.equal(dictationKey(event, "recording"), null);
+  }
+  for (const phase of ["paused", "failed", "ended"] as const) {
+    assert.equal(dictationKey(enter, phase), null);
+  }
 });

@@ -8273,6 +8273,7 @@ export const hi = {
     stopDictation: "बोलकर लिखना बंद करें",
     cancelTranscription: "ट्रांसक्रिप्शन रद्द करें",
     discardRecording: "रिकॉर्डिंग हटाएं",
+    recordingDiscarded: "रिकॉर्डिंग हटाई गई",
     stopGenerating: "जनरेशन रोकें",
     stopPromptQueue: "संदेश कतार रोकें",
     stopQueue: "कतार रोकें {current}/{total}",

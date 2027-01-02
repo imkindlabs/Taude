@@ -96,6 +96,18 @@ export function appendTranscript(text: string, transcript: string): string {
   return `${text}${text.endsWith(" ") ? "" : " "}${transcript}`;
 }
 
+/** Takes back what a discarded recording wrote. Words somebody changed since stay. */
+export function withoutTranscript(text: string, spoken: readonly string[]): string {
+  let rest = text;
+  for (const words of [...spoken].reverse()) {
+    const at = rest.lastIndexOf(words);
+    if (at < 0) continue;
+    const before = rest.slice(0, at);
+    rest = (before.endsWith(" ") ? before.slice(0, -1) : before) + rest.slice(at + words.length);
+  }
+  return rest;
+}
+
 function deliver(
   composerId: string,
   draftKey: string,

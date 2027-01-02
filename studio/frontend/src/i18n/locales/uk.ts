@@ -8702,6 +8702,7 @@ export const uk = {
     stopDictation: "Зупинити диктування",
     cancelTranscription: "Скасувати транскрибування",
     discardRecording: "Відхилити запис",
+    recordingDiscarded: "Запис відхилено",
     stopGenerating: "Зупинити генерування",
     stopPromptQueue: "Зупинити чергу запитів",
     stopQueue: "Зупинити чергу {current}/{total}",

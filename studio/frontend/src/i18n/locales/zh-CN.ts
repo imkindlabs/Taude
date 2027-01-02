@@ -8141,6 +8141,7 @@ export const zhCN = {
     stopDictation: "停止听写",
     cancelTranscription: "取消转录",
     discardRecording: "放弃录音",
+    recordingDiscarded: "已放弃录音",
     stopGenerating: "停止生成",
     stopPromptQueue: "停止消息队列",
     stopQueue: "停止队列 {current}/{total}",

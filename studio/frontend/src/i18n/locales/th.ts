@@ -8376,6 +8376,7 @@ export const th = {
     stopDictation: "หยุดป้อนตามคำบอก",
     cancelTranscription: "ยกเลิกการถอดเสียง",
     discardRecording: "ทิ้งการบันทึก",
+    recordingDiscarded: "ทิ้งการบันทึกแล้ว",
     stopGenerating: "หยุดการสร้าง",
     stopPromptQueue: "หยุดคิวพรอมต์",
     stopQueue: "หยุดคิว {current}/{total}",

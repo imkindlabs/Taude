@@ -8654,6 +8654,7 @@ export const tr = {
     stopDictation: "Dikteyi durdur",
     cancelTranscription: "Metne dönüştürmeyi iptal et",
     discardRecording: "Kaydı sil",
+    recordingDiscarded: "Kayıt silindi",
     stopGenerating: "Üretmeyi durdur",
     stopPromptQueue: "İstem sırasını durdur",
     stopQueue: "Sırayı durdur {current}/{total}",

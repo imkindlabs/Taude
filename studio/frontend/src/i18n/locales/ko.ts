@@ -8231,6 +8231,7 @@ export const ko = {
     stopDictation: "받아쓰기 중지",
     cancelTranscription: "전사 취소",
     discardRecording: "녹음 삭제",
+    recordingDiscarded: "녹음을 삭제했습니다",
     stopGenerating: "생성 중지",
     stopPromptQueue: "메시지 대기열 중지",
     stopQueue: "대기열 중지 {current}/{total}",

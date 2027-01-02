@@ -8312,6 +8312,7 @@ export const zhTW = {
     stopDictation: "停止聽寫",
     cancelTranscription: "取消轉錄",
     discardRecording: "捨棄錄音",
+    recordingDiscarded: "已捨棄錄音",
     stopGenerating: "停止生成",
     stopPromptQueue: "停止提示詞佇列",
     stopQueue: "停止佇列 {current}/{total}",

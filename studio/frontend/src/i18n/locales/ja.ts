@@ -8193,6 +8193,7 @@ export const ja = {
     stopDictation: "音声入力を停止",
     cancelTranscription: "文字起こしをキャンセル",
     discardRecording: "録音を破棄",
+    recordingDiscarded: "録音を破棄しました",
     stopGenerating: "生成を停止",
     stopPromptQueue: "メッセージキューを停止",
     stopQueue: "キューを停止 {current}/{total}",

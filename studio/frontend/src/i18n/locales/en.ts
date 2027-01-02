@@ -8554,6 +8554,7 @@ export const en = {
     stopDictation: "Stop dictation",
     cancelTranscription: "Cancel transcription",
     discardRecording: "Discard recording",
+    recordingDiscarded: "Recording discarded",
     stopGenerating: "Stop generating",
     stopPromptQueue: "Stop prompt queue",
     stopQueue: "Stop queue {current}/{total}",

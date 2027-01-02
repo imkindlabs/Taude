@@ -8334,6 +8334,7 @@ export const it = {
     stopDictation: "Interrompi dettatura",
     cancelTranscription: "Annulla trascrizione",
     discardRecording: "Elimina registrazione",
+    recordingDiscarded: "Registrazione eliminata",
     stopGenerating: "Interrompi generazione",
     stopPromptQueue: "Interrompi la coda dei messaggi",
     stopQueue: "Interrompi la coda {current}/{total}",

@@ -17,6 +17,7 @@ const {
   recordingMark,
   returnToDictation,
   setDictationComposer,
+  withoutTranscript,
 } = await import("../src/features/chat/utils/composer-dictation.ts");
 
 type Say = (result: { transcript: string; isFinal: boolean }) => void;
@@ -112,4 +113,17 @@ test("time away does not count as recorded", () => {
   progress.start();
   assert.equal(now - (progress.get().startedAt ?? 0), 2000);
   progress.setPhase("ended");
+});
+
+test("discarding takes back what was dictated and nothing else", () => {
+  const spoken = ["Hello there.", "How are you?"];
+  assert.equal(withoutTranscript("Hello there. How are you?", spoken), "");
+  assert.equal(withoutTranscript("Draft: Hello there. How are you?", spoken), "Draft:");
+  assert.equal(
+    withoutTranscript("Hello there. typed by hand How are you?", spoken),
+    " typed by hand",
+  );
+  // Corrected since, so it is the person's own text now.
+  assert.equal(withoutTranscript("Hello, there. How are you?", spoken), "Hello, there.");
+  assert.equal(withoutTranscript("Draft", []), "Draft");
 });

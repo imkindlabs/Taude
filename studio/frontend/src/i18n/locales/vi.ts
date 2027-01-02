@@ -8655,6 +8655,7 @@ export const vi = {
     stopDictation: "Dừng đọc chính tả",
     cancelTranscription: "Hủy chép lời",
     discardRecording: "Hủy bản ghi",
+    recordingDiscarded: "Đã hủy bản ghi",
     stopGenerating: "Dừng tạo",
     stopPromptQueue: "Dừng hàng đợi lời nhắc",
     stopQueue: "Dừng hàng đợi {current}/{total}",

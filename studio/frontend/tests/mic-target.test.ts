@@ -129,7 +129,7 @@ test("a held stop-and-send drops the clip once it is removed from the composer",
   assert.equal(clipStillAttached(clip, [{ file: other }, {}]), false);
   assert.equal(clipStillAttached(clip, []), false);
   assert.equal(clipStillAttached(null, [{ file: clip }]), false);
-  const base = { originComposer: "a", currentComposer: "a", producedTranscript: false, baseText: "", text: "hi" };
+  const base = { originComposer: "a", currentComposer: "a", recordedClip: true, baseText: "", text: "hi" };
   assert.equal(shouldSubmitDictation({ ...base, producedClip: clipStillAttached(clip, []) }), false);
   const thread = readSrc("components/assistant-ui/thread.tsx");
   assert.match(
@@ -142,7 +142,6 @@ test("stop-and-send submits an attached clip with no new text", () => {
   const base = {
     originComposer: "a",
     currentComposer: "a",
-    producedTranscript: false,
     baseText: "",
     text: "",
   };

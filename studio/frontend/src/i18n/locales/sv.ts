@@ -8499,6 +8499,7 @@ export const sv = {
     stopDictation: "Stoppa dikteringen",
     cancelTranscription: "Avbryt transkribering",
     discardRecording: "Släng inspelningen",
+    recordingDiscarded: "Inspelningen har slängts",
     stopGenerating: "Stoppa genereringen",
     stopPromptQueue: "Stoppa uppmaningskön",
     stopQueue: "Stoppa kön {current}/{total}",

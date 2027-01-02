@@ -8354,6 +8354,7 @@ export const fr = {
     stopDictation: "Arrêter la dictée",
     cancelTranscription: "Annuler la transcription",
     discardRecording: "Supprimer l’enregistrement",
+    recordingDiscarded: "Enregistrement supprimé",
     stopGenerating: "Arrêter la génération",
     stopPromptQueue: "Arrêter la file d'attente des messages",
     stopQueue: "Arrêter la file {current}/{total}",

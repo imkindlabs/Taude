@@ -86,3 +86,13 @@ def test_the_vocabulary_header_reaches_only_qwen(client, transcriptions, engine)
     assert response.status_code == 200, response.text
     expected = "Vocabulary: Unsloth, 日本." if engine == "mtmd" else None
     assert transcriptions[0].get("prompt") == expected
+
+
+def test_live_words_are_not_listed_as_requests(client, transcriptions, monkeypatch):
+    listed = []
+    monkeypatch.setattr(ri.api_monitor, "start", lambda **kwargs: listed.append(kwargs) or "row")
+    params = {"engine": "gguf", "model": "small"}
+    assert client.post("/raw", params = {**params, "live": "true"}, content = b"a").status_code == 200
+    assert listed == []
+    assert client.post("/raw", params = params, content = b"a").status_code == 200
+    assert len(listed) == 1

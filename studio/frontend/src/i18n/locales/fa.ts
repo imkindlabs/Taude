@@ -8628,6 +8628,7 @@ export const fa = {
     stopDictation: "توقف دیکته",
     cancelTranscription: "لغو رونویسی",
     discardRecording: "دور انداختن ضبط",
+    recordingDiscarded: "ضبط دور انداخته شد",
     stopGenerating: "توقف تولید",
     stopPromptQueue: "توقف صف پرامپت",
     stopQueue: "توقف صف {current}/{total}",

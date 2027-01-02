@@ -157,14 +157,13 @@ export function listenForAudioClip(
         toast.info(`Recording stopped at the ${MAX_AUDIO_SIZE_LABEL} audio limit.`);
         void session.stop();
       }, Math.max(0, active.secondsWithin(maxBytes) - active.recordedSeconds) * 1000);
-      stopLevelMeter = startDictationLevelMeter(stream);
+      stopLevelMeter = startDictationLevelMeter(stream, undefined, progress.start);
       onMicrophoneLost(stream, () => {
         if (ended || recorder === null) return;
         toast.warning(translate("settings.voice.dictation.micDisconnected"));
         void session.stop();
       });
       session.status = { type: "running" };
-      progress.start();
       events.speechStarted();
     } catch (error) {
       // Cancelled already: the outcome flags now belong to the next session.

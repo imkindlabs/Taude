@@ -8658,6 +8658,7 @@ export const id = {
     stopDictation: "Hentikan dikte",
     cancelTranscription: "Batalkan transkripsi",
     discardRecording: "Buang rekaman",
+    recordingDiscarded: "Rekaman dibuang",
     stopGenerating: "Hentikan pembuatan",
     stopPromptQueue: "Hentikan antrean prompt",
     stopQueue: "Hentikan antrean {current}/{total}",

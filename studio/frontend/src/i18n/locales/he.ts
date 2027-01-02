@@ -8345,6 +8345,7 @@ export const he = {
     stopDictation: "עצור הכתבה",
     cancelTranscription: "ביטול תמלול",
     discardRecording: "מחיקת ההקלטה",
+    recordingDiscarded: "ההקלטה נמחקה",
     stopGenerating: "עצור יצירה",
     stopPromptQueue: "עצור את תור ההנחיות",
     stopQueue: "עצור את התור {current}/{total}",

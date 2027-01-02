@@ -8678,6 +8678,7 @@ export const cs = {
     stopDictation: "Zastavit diktování",
     cancelTranscription: "Zrušit přepis",
     discardRecording: "Zahodit nahrávku",
+    recordingDiscarded: "Nahrávka zahozena",
     stopGenerating: "Zastavit generování",
     stopPromptQueue: "Zastavit frontu promptů",
     stopQueue: "Zastavit frontu {current}/{total}",

@@ -8712,6 +8712,7 @@ export const pl = {
     stopDictation: "Zatrzymaj dyktowanie",
     cancelTranscription: "Anuluj transkrypcję",
     discardRecording: "Odrzuć nagranie",
+    recordingDiscarded: "Nagranie odrzucone",
     stopGenerating: "Zatrzymaj generowanie",
     stopPromptQueue: "Zatrzymaj kolejkę promptów",
     stopQueue: "Zatrzymaj kolejkę {current}/{total}",

@@ -3,21 +3,18 @@
 
 import { Spinner } from "@/components/ui/spinner";
 import { subscribeDictationLevel } from "@/features/chat";
-import type { DictationProgressState } from "@/features/chat/adapters/dictation-progress";
+import { dictationStarting } from "@/features/chat/adapters/dictation-progress";
 import type { StudioDictationSession } from "@/features/chat/adapters/studio-web-speech-dictation-adapter";
+import { dictationKey } from "@/features/chat/utils/dictation-send";
 import { useT } from "@/i18n";
 import "@/i18n/en/surfaces";
+import { COMPOSER_SURFACE } from "@/lib/surface-registry";
 import { useAui, useAuiState } from "@assistant-ui/react";
 import { ArrowUpIcon } from "lucide-react";
-import {
-  type FC,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { type FC, useEffect, useRef, useState } from "react";
+import { SendKeys } from "./send-keys";
 import { TooltipIconButton } from "./tooltip-icon-button";
+import { useDictationProgress } from "./use-dictation-progress";
 import { Button } from "@/components/ui/button";
 import { StopIcon } from "@/lib/media-control-icons";
 import { cn } from "@/lib/utils";
@@ -52,45 +49,30 @@ function formatElapsed(ms: number): string {
 const BAR_BUTTON =
   "size-7 rounded-[7px] bg-accent text-foreground hover:bg-accent/70 dark:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.16*var(--contrast-wash-gain,1)))]";
 
-const NOT_STARTED: DictationProgressState = {
-  phase: "recording",
-  startedAt: null,
-  stoppedAt: null,
-};
-
-function useDictationProgress(
-  session: StudioDictationSession | undefined,
-): DictationProgressState {
-  const progress = session?.progress;
-  return useSyncExternalStore(
-    useCallback(
-      (listener) => progress?.subscribe(listener) ?? (() => {}),
-      [progress],
-    ),
-    () => progress?.get() ?? NOT_STARTED,
-  );
-}
-
 export const ChatDictationBar: FC<{
   // Not local state: the bar remounts when the user returns to the chat.
   session?: StudioDictationSession;
   chatActive: boolean;
   onSend?: () => void;
+  onDiscard?: () => void;
   sendDisabled?: boolean;
-}> = ({ session, chatActive, onSend, sendDisabled }) => {
+}> = ({ session, chatActive, onSend, onDiscard, sendDisabled }) => {
   const t = useT();
   const aui = useAui();
   const isDictating = useAuiState((s) => s.composer.dictation != null);
-  const { phase, startedAt, stoppedAt } = useDictationProgress(session);
+  const progress = useDictationProgress(session);
+  const { phase, startedAt, stoppedAt } = progress;
+  const starting = dictationStarting(progress);
   const [sending, setSending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const elapsed =
     startedAt === null ? 0 : Math.max(0, (stoppedAt ?? now) - startedAt);
   const recordingRef = useRef(true);
-  recordingRef.current = phase === "recording";
+  recordingRef.current = phase === "recording" && !starting;
   // Extra slot: newest sample lands here; the last visible bar slides toward it.
   const barsRef = useRef<number[]>(new Array(BAR_COUNT + 1).fill(0));
   const rowRef = useRef<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLFieldSetElement | null>(null);
 
   useEffect(() => {
     if (!isDictating) {
@@ -188,25 +170,6 @@ export const ChatDictationBar: FC<{
     };
   }, [isDictating]);
 
-  useEffect(() => {
-    if (!isDictating || !chatActive) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      // defaultPrevented: an open dialog or menu already claimed this Escape.
-      if (event.key !== "Escape" || event.defaultPrevented) {
-        return;
-      }
-      session?.cancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isDictating, chatActive, session]);
-
-  if (!isDictating) {
-    return null;
-  }
-
   const stop = () => aui.composer().stopDictation();
   const send = () => {
     if (sendDisabled) return;
@@ -217,6 +180,55 @@ export const ChatDictationBar: FC<{
     setSending(true);
     onSend();
   };
+  const discard = onDiscard ?? (() => session?.cancel());
+  const keysRef = useRef({ stop, send, discard, phase });
+  useEffect(() => {
+    keysRef.current = { stop, send, discard, phase };
+  });
+
+  useEffect(() => {
+    if (!isDictating || !chatActive) {
+      return;
+    }
+    const onEscape = (event: KeyboardEvent) => {
+      // defaultPrevented: an open dialog or menu already claimed this Escape.
+      if (event.key !== "Escape" || event.defaultPrevented) {
+        return;
+      }
+      keysRef.current.discard();
+    };
+    // Before the message box, where Enter sends, Shift+Enter starts a new line and Escape stops a response.
+    const onBoxKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const box = target?.closest(COMPOSER_SURFACE);
+      if (!box && target !== document.body) return;
+      if (box && !barRef.current?.parentElement?.contains(box)) return;
+      // Its open list of skills takes the key.
+      if (box?.getAttribute("aria-expanded") === "true") return;
+      if (box && event.key === "Escape" && !event.isComposing) {
+        event.preventDefault();
+        event.stopPropagation();
+        keysRef.current.discard();
+        return;
+      }
+      const action = dictationKey(event, keysRef.current.phase);
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (action !== "ignore") keysRef.current[action]();
+    };
+    window.addEventListener("keydown", onEscape);
+    window.addEventListener("keydown", onBoxKey, true);
+    return () => {
+      window.removeEventListener("keydown", onEscape);
+      window.removeEventListener("keydown", onBoxKey, true);
+    };
+  }, [isDictating, chatActive]);
+
+  if (!isDictating) {
+    return null;
+  }
+
   const failed = phase === "failed";
   const transcribing = phase === "transcribing";
   const discardLabel = transcribing
@@ -225,6 +237,7 @@ export const ChatDictationBar: FC<{
 
   return (
     <fieldset
+      ref={barRef}
       className="unsloth-dictation-bar order-2 m-0 flex min-w-0 flex-1 items-center gap-0 border-0 p-0"
       style={failed ? { minWidth: 0 } : undefined}
       aria-label={t("settings.voice.dictation.sectionTitle")}
@@ -237,7 +250,7 @@ export const ChatDictationBar: FC<{
         tooltip={discardLabel}
         aria-label={discardLabel}
         variant="ghost"
-        onClick={() => session?.cancel()}
+        onClick={discard}
         className={cn("unsloth-dictation-discard shrink-0", BAR_BUTTON)}
       >
         <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} className="size-icon" />
@@ -273,12 +286,12 @@ export const ChatDictationBar: FC<{
           <span
             aria-hidden="true"
             className={
-              phase === "recording"
+              phase === "recording" && !starting
                 ? "size-1.5 animate-pulse rounded-full bg-destructive"
                 : "size-1.5 rounded-full bg-muted-foreground/50"
             }
           />
-          {formatElapsed(elapsed)}
+          {starting ? t("chatExtras.startFile.starting") : formatElapsed(elapsed)}
         </span>
       )}
       <div
@@ -304,6 +317,7 @@ export const ChatDictationBar: FC<{
             <TooltipIconButton
               type="button"
               tooltip={t("chatComposer.stopDictation")}
+              tooltipContent={<SendKeys ways={[{ label: t("chatComposer.stopDictation"), keys: "Enter" }]} />}
               aria-label={t("chatComposer.stopDictation")}
               variant="ghost"
               onClick={stop}
@@ -319,6 +333,7 @@ export const ChatDictationBar: FC<{
             <TooltipIconButton
               type="button"
               tooltip={t("promptQueue.sendLabel")}
+              tooltipContent={<SendKeys ways={[{ label: t("promptQueue.sendLabel"), keys: "Shift+Enter" }]} />}
               aria-label={t("promptQueue.sendLabel")}
               variant="default"
               onClick={send}

@@ -17,7 +17,7 @@ const CUSTOM_ENGINE_BEFORE_TAURI =
   /savedEngine === "custom"\s*\? "custom"\s*:\s*isTauri/;
 const EXTERNAL_PROVIDER_FORM_FIELD = /form\.set\("provider_id", providerId\)/;
 const EXTERNAL_PRELOAD_GUARD =
-  /if \(!usesExternalEndpoint && sessionEngine\) \{[\s\S]*loadSttModel/;
+  /!usesExternalEndpoint && sessionEngine\s*\? loadSttModel/;
 const CONNECTIONS_ENABLED_SEND_GUARD =
   /if \(!providersState\.connectionsEnabled\) \{[\s\S]*form\.set\("provider_id", providerId\)/;
 const LEGACY_KEY_FALLBACK =

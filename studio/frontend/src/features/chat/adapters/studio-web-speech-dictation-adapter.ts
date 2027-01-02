@@ -192,6 +192,8 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
 
     let stream: MediaStream | null = null;
     let finalTranscript = "";
+    // Final, but not in the message yet.
+    let unsaid = "";
     let ended = false;
     let started = false;
     let stopping = false;
@@ -268,10 +270,21 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
       if (!interim) return false;
       const corrected = applyDictationDictionary(interim).trim();
       if (!corrected) return false;
-      finalTranscript = finalTranscript
-        ? `${finalTranscript} ${corrected}`
-        : corrected;
+      settle(corrected);
       return true;
+    };
+
+    const joined = (first: string, then: string) => (first ? `${first} ${then}` : then);
+    const settle = (text: string) => {
+      finalTranscript = joined(finalTranscript, text);
+      unsaid = joined(unsaid, text);
+    };
+    const say = () => {
+      const text = unsaid;
+      unsaid = "";
+      if (!text) return;
+      outcome.transcript = true;
+      events.spoke(text);
     };
 
     function scheduleStopFallback(): void {
@@ -304,8 +317,7 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
         toast.info(translate("settings.voice.dictation.noSpeech"));
       }
       if (transcript) {
-        outcome.transcript = true;
-        events.spoke(transcript);
+        say();
         recordRecentDictation(transcript, sessionChatId);
       }
       finalTranscript = "";
@@ -340,16 +352,14 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
           const corrected = applyDictationDictionary(transcript);
           // Join with a space since some browsers omit leading whitespace.
           const trimmed = corrected.trim();
-          if (trimmed) {
-            finalTranscript = finalTranscript
-              ? `${finalTranscript} ${trimmed}`
-              : trimmed;
-          }
+          if (trimmed) settle(trimmed);
         } else {
           interimParts.set(i, transcript);
         }
       }
       const interim = currentInterimTranscript();
+      say();
+      progress.setWords(interim);
       if (interim) {
         scheduleStopFallback();
       }
@@ -362,6 +372,8 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
       }
       if ((paused || restarting) && !stopping) {
         promoteInterim();
+        say();
+        progress.setWords("");
         if (restarting) void begin();
         restarting = false;
         return;
@@ -438,7 +450,7 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
           toast.warning(translate("settings.voice.dictation.micDisconnected"));
           void session.stop();
         });
-        stopLevelMeter = startDictationLevelMeter(stream);
+        stopLevelMeter = startDictationLevelMeter(stream, undefined, progress.start);
         try {
           recognition.start(audioTrack);
         } catch (error) {
@@ -451,10 +463,10 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
           stopStream(stream);
           stream = null;
           recognition.start();
+          progress.start();
         }
         started = true;
         listening = true;
-        progress.start();
       } catch (error) {
         if (!wanted()) return;
         const description = describeMediaError(error);

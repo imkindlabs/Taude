@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 
 import * as outcome from "../src/features/chat/adapters/dictation-outcome.ts";
 import * as progress from "../src/features/chat/adapters/dictation-progress.ts";
@@ -15,13 +15,14 @@ type ToastOptions = {
   onDismiss?: () => void;
 };
 const toasts: { message: string; options?: ToastOptions }[] = [];
-const uploads: { size: number; vocabulary: string | undefined }[] = [];
+const uploads: { size: number; vocabulary: string | undefined; live: boolean }[] = [];
 let transcribe: (n: number) => Response = () => reply("hello");
 let load = () => new Response("{}");
 let onFrame: (rms: number, now: number) => void;
 let openMicrophone: () => Promise<unknown>;
 let unplug: () => void;
 let released = 0;
+let soundArrives = true;
 
 const reply = (text: string) => new Response(JSON.stringify({ text }));
 const refuse = (detail: string) =>
@@ -69,6 +70,7 @@ const stubs: Record<string, unknown> = {
       uploads.push({
         size: (body as Blob).size,
         vocabulary: headers["X-Unsloth-Vocabulary"],
+        live: url.includes("live=true"),
       });
       return transcribe(uploads.length);
     },
@@ -91,8 +93,9 @@ const stubs: Record<string, unknown> = {
   "@/i18n": { translate: (key: string) => key.split(".").at(-1) },
   sonner: { toast: { error: show, info: show, warning: show, dismiss() {} } },
   "./dictation-level": {
-    startDictationLevelMeter: (_stream: unknown, frame: typeof onFrame) => {
+    startDictationLevelMeter: (_stream: unknown, frame: typeof onFrame, onSound: () => void) => {
       onFrame = frame;
+      if (soundArrives) onSound();
       return () => {};
     },
   },
@@ -141,6 +144,7 @@ test.beforeEach(() => {
   toasts.length = 0;
   uploads.length = 0;
   released = 0;
+  soundArrives = true;
   transcribe = () => reply("hello");
   load = () => new Response("{}");
   openMicrophone = microphone;
@@ -225,12 +229,113 @@ test("a pause releases the microphone, and resuming adds to what was said", asyn
   await flush();
   assert.equal(released, 1);
   assert.equal(progress.dictationRecording(), false);
-  assert.deepEqual(spoken, []);
+  // It can be read and corrected during the pause.
+  assert.deepEqual(spoken, ["before"]);
   session.resume();
   await flush();
   assert.equal(progress.dictationRecording(), true);
   await session.stop();
-  assert.deepEqual(spoken, ["before after"]);
+  assert.deepEqual(spoken, ["before", "after"]);
+});
+
+test("the recording says it is starting until sound really arrives", async () => {
+  soundArrives = false;
+  const { session } = await record();
+  assert.equal(session.status.type, "running");
+  assert.equal(progress.dictationStarting(session.progress.get()), true);
+  session.progress.start();
+  assert.equal(progress.dictationStarting(session.progress.get()), false);
+  session.cancel();
+});
+
+/** Lets the next look at the open recording happen. */
+const hearAgain = async () => {
+  mock.timers.tick(5_000);
+  await flush();
+};
+
+test("words show while somebody is still speaking, and join the message at a pause", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    transcribe = (n) => reply(["one", "one two", "One, two."][n - 1] ?? "three");
+    const { session, spoken } = await record();
+    const now = performance.now();
+    onFrame(0.2, now);
+    await hearAgain();
+    assert.equal(session.progress.get().words, "one");
+    // Nothing new was said, so the model is left alone.
+    await hearAgain();
+    assert.equal(uploads.length, 1);
+    onFrame(0.2, performance.now() + 1);
+    await hearAgain();
+    assert.equal(session.progress.get().words, "one two");
+    assert.deepEqual(spoken, []);
+    assert.deepEqual(uploads.map((upload) => upload.live), [true, true]);
+    onFrame(0.2, now + 9_000);
+    onFrame(0, now + 9_100);
+    onFrame(0, now + 9_900);
+    await flush();
+    assert.deepEqual(spoken, ["One, two."]);
+    assert.equal(uploads[2].live, false);
+    assert.equal(session.progress.get().words, "");
+    onFrame(0.2, performance.now() + 1);
+    await session.stop();
+    assert.deepEqual(spoken, ["One, two.", "three"]);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("live words that are complete already are not transcribed a second time", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  let clock = 1_000;
+  const time = mock.method(performance, "now", () => clock);
+  try {
+    const sound = (rms: number, step = 500) => {
+      clock += step;
+      onFrame(rms, clock);
+    };
+    for (const [since, requests] of [
+      [() => sound(0.001), 1],
+      // Somebody mumbled.
+      [() => sound(0.004), 2],
+      // The window was hidden, so nobody knows what was said.
+      [() => sound(0.001, 1_400), 2],
+      [() => (clock += 30_000), 2],
+    ] as const) {
+      uploads.length = 0;
+      const { session, spoken } = await record();
+      sound(0.2);
+      // The last word is a second old when it is heard.
+      sound(0.001);
+      sound(0.001);
+      await hearAgain();
+      assert.equal(uploads.length, 1);
+      since();
+      await session.stop();
+      assert.equal(uploads.length, requests);
+      assert.deepEqual(spoken, ["hello"]);
+    }
+  } finally {
+    time.mock.restore();
+    mock.timers.reset();
+  }
+});
+
+test("a live look that fails costs nothing of the recording", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    transcribe = (n) => (n === 1 ? refuse("busy") : reply("hello"));
+    const { session, spoken } = await record();
+    onFrame(0.2, performance.now());
+    await hearAgain();
+    assert.equal(session.progress.get().phase, "recording");
+    assert.deepEqual(toasts, []);
+    await session.stop();
+    assert.deepEqual(spoken, ["hello"]);
+  } finally {
+    mock.timers.reset();
+  }
 });
 
 test("a microphone granted after the user left is let go", async () => {

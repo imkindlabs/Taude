@@ -8260,6 +8260,7 @@ export const ar = {
     stopDictation: "إيقاف الإملاء",
     cancelTranscription: "إلغاء التفريغ النصي",
     discardRecording: "تجاهل التسجيل",
+    recordingDiscarded: "تم تجاهل التسجيل",
     stopGenerating: "إيقاف التوليد",
     stopPromptQueue: "إيقاف طابور الرسائل",
     stopQueue: "إيقاف الطابور {current}/{total}",

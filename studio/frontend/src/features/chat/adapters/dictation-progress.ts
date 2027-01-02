@@ -14,6 +14,13 @@ export interface DictationProgressState {
   phase: DictationPhase;
   startedAt: number | null;
   stoppedAt: number | null;
+  /** Heard already, but still changing: it is not in the message yet. */
+  words: string;
+}
+
+/** The microphone is asked for, but nothing comes from it yet. What is said now is lost. */
+export function dictationStarting(state: DictationProgressState): boolean {
+  return state.phase === "recording" && (state.startedAt === null || state.stoppedAt !== null);
 }
 
 export interface DictationProgress {
@@ -22,6 +29,7 @@ export interface DictationProgress {
   start: () => void;
   resume: () => void;
   setPhase: (phase: Exclude<DictationPhase, "recording">) => void;
+  setWords: (words: string) => void;
 }
 
 const recording = new Set<DictationProgress>();
@@ -73,6 +81,7 @@ export function createDictationProgress(
     phase: "recording",
     startedAt: null,
     stoppedAt: null,
+    words: "",
   };
   const listeners = new Set<() => void>();
   const update = (next: Partial<DictationProgressState>) => {
@@ -98,6 +107,9 @@ export function createDictationProgress(
       if (state.phase === "ended" || state.phase === phase) return;
       recording.delete(progress);
       update({ phase, stoppedAt: state.stoppedAt ?? now() });
+    },
+    setWords: (words) => {
+      if (state.words !== words) update({ words });
     },
   };
   recording.add(progress);

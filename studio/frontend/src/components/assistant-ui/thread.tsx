@@ -175,6 +175,7 @@ import { PythonToolUI } from "@/components/assistant-ui/tool-ui-python";
 import { TerminalToolUI } from "@/components/assistant-ui/tool-ui-terminal";
 import { WebSearchToolUI } from "@/components/assistant-ui/tool-ui-web-search";
 import { ChatDictationBar } from "@/components/assistant-ui/chat-dictation-bar";
+import { DictationWords } from "@/components/assistant-ui/dictation-words";
 import {
   ChatAudioUploadMount,
   composerSubmitIntent,
@@ -469,7 +470,6 @@ import {
   type PromptQueueStopEventDetail,
   dictationFailed,
   dictationProducedClip,
-  dictationProducedTranscript,
   type PromptQueueUIEntry,
   type PromptQueueUIItem,
   type PromptQueueUIItemStatus,
@@ -512,6 +512,7 @@ import {
   dictationFor,
   leaveDictation,
   returnToDictation,
+  withoutTranscript,
   setDictationComposer,
 } from "@/features/chat/utils/composer-dictation";
 import { activeReading, subscribeActiveSpeech } from "@/features/chat/voice/active-speech";
@@ -3971,7 +3972,7 @@ const Composer: FC<{
       window.requestAnimationFrame(() => scrollThreadToBottom("instant"));
     }
   }, [isWritingExpanded, threadEmpty, detachFromBottom, scrollThreadToBottom]);
-  useExpandedComposerFill(editorRef, isWritingExpanded && !isDictating);
+  useExpandedComposerFill(editorRef, isWritingExpanded);
   // Cache line metrics so getComputedStyle runs once, not per keystroke.
   const lineMetricsRef = useRef<{ lineHeight: number; padding: number } | null>(
     null,
@@ -4281,7 +4282,7 @@ const Composer: FC<{
   const nextMessage = useNextMessage({
     threadId: referenceThreadId,
     working: threadIsRunning,
-    empty: !hasSendableContent && composerText.length === 0 && !overlay && !disabled,
+    empty: !hasSendableContent && composerText.length === 0 && !overlay && !disabled && !isDictating,
   });
   if (wrapLength !== null && composerText.length === 0) setWrapLength(null);
   // It goes back to one line only once it is shorter than what did not fit, so it cannot flip to and fro.
@@ -5945,6 +5946,10 @@ const Composer: FC<{
           threadListItemRemoteId ?? NEW_CHAT_KEY,
         );
       }
+      // So the next Enter ends it, and typing goes on. A phone would open its keyboard.
+      if (!window.matchMedia("(pointer: coarse)").matches) {
+        inputRef.current?.focus({ preventScroll: true });
+      }
     } catch {
       notifyStudioDictationUnavailable();
     }
@@ -6006,6 +6011,52 @@ const Composer: FC<{
       toast.info(translate("settings.voice.dictation.pausedAway"));
     };
   }, [chatActive, composerIdentity]);
+  // What this recording wrote so far, and the caret of somebody who corrects the text meanwhile.
+  const spokenRef = useRef<string[]>([]);
+  const caretRef = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    if (!isDictating) return;
+    spokenRef.current = [];
+    return dictationFor(composerIdentity)?.onSpeech(({ transcript }) => {
+      spokenRef.current.push(transcript);
+      const input = inputRef.current;
+      caretRef.current =
+        input && input.selectionEnd < input.value.length
+          ? [input.selectionStart, input.selectionEnd]
+          : null;
+    });
+  }, [isDictating, composerIdentity]);
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!isDictating || !input) return;
+    const caret = caretRef.current;
+    caretRef.current = null;
+    if (caret) input.setSelectionRange(...caret);
+    else if (input.selectionEnd === composerText.length) input.scrollTop = input.scrollHeight;
+  }, [composerText, isDictating]);
+  const discardDictation = useCallback(() => {
+    const session = dictationFor(composerIdentity);
+    if (!session) return;
+    const state = session.progress?.get();
+    session.cancel();
+    // Of a recording that could not be transcribed, the part that was stays.
+    if (state?.phase === "failed") return;
+    const composer = aui.composer();
+    const spoken = spokenRef.current;
+    const lost = [...spoken, state?.words ?? ""].filter(Boolean).join(" ");
+    composer.setText(withoutTranscript(composer.getState().text, spoken));
+    if (!lost) return;
+    toast(translate("chatComposer.recordingDiscarded"), {
+      action: {
+        label: translate("rewind.undo"),
+        onClick: () => {
+          if (stillOnScreen(composerIdentity)) {
+            composer.setText(appendTranscript(composer.getState().text, lost));
+          }
+        },
+      },
+    });
+  }, [aui, composerIdentity, stillOnScreen]);
   const sendAfterDictation = useCallback(() => {
     sendAfterDictationRef.current = true;
     dictationComposerRef.current = composerIdentity;
@@ -6028,12 +6079,12 @@ const Composer: FC<{
     hasPendingAudio,
   });
   const claimsShortcut = useChatShortcutClaims(formRef);
-  // Both chords live here: the recording bar replaces the controls below, so one registered there
+  // Both chords live here: the recording bar replaces the buttons below, so one registered there
   // could start dictation and never stop it.
   useShortcut(
     "startDictation",
     () => {
-      // Stop first and ungated: the gate's selector is gone while recording.
+      // Stop first and ungated, so a recording stays stoppable behind a dialog.
       if (isDictating) {
         aui.composer().stopDictation();
         return;
@@ -6068,8 +6119,9 @@ const Composer: FC<{
   // handleSubmit reads the intent ref, so request the opposite when the preference differs.
   const submitWithFollowUp = useCallback(
     (behavior: ComposerFollowUpBehavior) => {
-      // No dictation branch: the bar replaces the composer, so the foreground gate no-ops it.
       if (!isSurfaceInForeground(COMPOSER_INPUT_SELECTOR)) return;
+      // The form would send without the words still to come.
+      if (sendAfterDictationRef.current || aui.composer().getState().dictation) return;
       submitIntentRef.current = followUpSubmitIntent(
         useChatPreferencesStore.getState().followUpBehavior,
         behavior,
@@ -6134,7 +6186,7 @@ const Composer: FC<{
       shouldSubmitDictation({
         originComposer: dictationComposerRef.current,
         currentComposer: composerIdentity,
-        producedTranscript: dictationProducedTranscript(),
+        recordedClip: dictationProducedClip() !== null,
         producedClip: clipStillAttached(
           dictationProducedClip(),
           aui.composer().getState().attachments,
@@ -6759,12 +6811,12 @@ const Composer: FC<{
 
   const composerContent = (
     <>
-      {!isDictating && !overlay ? <CharacterSpeakerBar /> : null}
-      {!isDictating ? attachments : null}
-      {!isDictating ? <ComposerDraftPreview text={composerText} /> : null}
+      {overlay ? null : <CharacterSpeakerBar />}
+      {attachments}
+      <ComposerDraftPreview text={composerText} />
       <div
         className="unsloth-composer-line"
-        data-expanded={!isDictating ? "true" : "false"}
+        data-expanded="true"
         // While the text fits, the buttons share its line. Pills still open the second row (index.css).
         data-slim={slim ? "true" : undefined}
         data-dictating={isDictating ? "true" : undefined}
@@ -6774,19 +6826,10 @@ const Composer: FC<{
           className="unsloth-composer-left"
           data-pill-compact={pillCompact}
         >
-          {!isDictating ? toolsMenu : null}
-          {!isDictating ? pills : null}
+          {toolsMenu}
+          {/* The bar needs their place. */}
+          {isDictating ? null : pills}
         </div>
-        {isDictating ? (
-          <ChatDictationBar
-            session={dictationFor(composerIdentity)}
-            chatActive={chatActive}
-            onSend={sendAfterDictation}
-            // Every state handleSubmit would reject after transcription; text comes from the transcript.
-            sendDisabled={dictationBlocked}
-          />
-        ) : (
-          <>
             <div
               ref={editorRef}
               className="unsloth-composer-editor"
@@ -6809,7 +6852,7 @@ const Composer: FC<{
                 submitMode="none"
                 aria-describedby={nextMessage.text ? `${inputId}-guess` : undefined}
                 placeholder={
-                  nextMessage.text
+                  nextMessage.text || isDictating
                     ? " "
                     : overlay
                     ? t("chatComposer.imageEditPlaceholder")
@@ -6877,8 +6920,20 @@ const Composer: FC<{
                 </TooltipIconButton>
               )}
             </div>
-            {rightControls}
+        {isDictating ? (
+          <>
+            <DictationWords session={dictationFor(composerIdentity)} empty={composerText.length === 0} />
+            <ChatDictationBar
+              session={dictationFor(composerIdentity)}
+              chatActive={chatActive}
+              onSend={sendAfterDictation}
+              onDiscard={discardDictation}
+              // Every state handleSubmit would reject after transcription; text comes from the transcript.
+              sendDisabled={dictationBlocked}
+            />
           </>
+        ) : (
+          rightControls
         )}
       </div>
       {researchWebsiteAccessDialog}
@@ -6914,18 +6969,15 @@ const Composer: FC<{
       {...{ [FIND_SKIP_ATTRIBUTE]: "" }}
       className="aui-composer-root relative flex w-full flex-col"
       data-writing-expanded={
-        isWritingExpanded && !isDictating ? "true" : undefined
+        isWritingExpanded ? "true" : undefined
       }
       aria-disabled={disabled}
       onSubmit={handleSubmit}
     >
-      {!isDictating ? toolStatus : null}
+      {toolStatus}
       <PromptQueueStack queueThreadIds={promptQueueThreadIds} />
-      {/* Chat with files card. Stays mounted while dictating to keep indexing state. */}
-      <div className={isDictating ? "hidden" : "contents"}>
-        {documentsBar}
-      </div>
-      {youtubeOfferUrl && !isDictating && !disabled ? (
+      {documentsBar}
+      {youtubeOfferUrl && !disabled ? (
         // Keyed by URL so a second paste remounts and aborts the stale request.
         <YoutubeTranscriptPrompt
           key={youtubeOfferUrl}

@@ -66,6 +66,22 @@ const MAX_SEGMENT_MS = 28_000;
 const SILENCE_CUT_MS = 280;
 // Raw RMS (0..1) above which a frame counts as speech (well above the room floor after noise suppression).
 const VOICE_RMS = 0.015;
+// A local model costs nothing per request, so what was said goes into the message at every real pause.
+const MIN_LOCAL_SEGMENT_MS = 8_000;
+const LOCAL_SILENCE_CUT_MS = 700;
+const LONG_SILENCE_CUT_MS = 2_500;
+// Live words: the open stretch is heard again and again, less often the longer one hearing takes.
+const LIVE_RMS = 0.006;
+// Below this there is nothing at all, not even somebody mumbling. Only then is a look skipped for good.
+const QUIET_RMS = 0.003;
+const LIVE_REST_MS = 600;
+const LIVE_LONGEST_REST_MS = 5_000;
+// Words that come this late are no longer live; the computer is left to its other work.
+const LIVE_TOO_SLOW_MS = 6_000;
+// Live words are final once nobody has spoken for this long before they were heard.
+const LIVE_SETTLED_MS = 400;
+// A hidden window and a sleeping audio clock report no levels. What was said meanwhile was not seen.
+const BLIND_MS = 1_000;
 
 // Prefer Opus; the backend decodes any of these with PyAV.
 const PREFERRED_MIME_TYPES = [
@@ -145,6 +161,8 @@ export async function transcribeAudioBlob(
     providerId?: string;
     vocabulary?: readonly string[];
     signal?: AbortSignal;
+    /** Heard again in a moment with more to it, so it is not listed as a request of its own. */
+    live?: boolean;
     /** Asks for segment timings; called only when the engine reports them. */
     onSegments?: (segments: TranscriptSegment[]) => void;
   } = {},
@@ -232,6 +250,7 @@ export async function transcribeAudioBlob(
     params.set("context_length", String(context.context_length));
   }
   if (options.onSegments) params.set("timestamps", "true");
+  if (options.live) params.set("live", "true");
   const response = await authFetch(
     `/api/inference/audio/transcribe/raw?${params.toString()}`,
     {
@@ -630,9 +649,25 @@ export class StudioModelDictationAdapter implements DictationAdapter {
       chunks: Blob[];
       startedAt: number;
       voiced: boolean;
+      /** When somebody last spoke in it, when there was any sound at all, and when it was last heard
+       *  for the live words. */
+      spokeAt: number;
+      soundAt: number;
+      /** When its level was last known. */
+      seenAt: number;
+      heardAt: number;
+      settled: boolean;
       recorder: SegmentRecorder;
     };
     const results: string[] = [];
+    // The live words of each segment, until its result is there.
+    const heard: string[] = [];
+    // Segments before this one are in the message already.
+    let written = 0;
+    let live = !usesExternalEndpoint;
+    let liveMisses = 0;
+    let listening = false;
+    let liveRequest: AbortController | undefined;
     const queue: { index: number; blob: Blob }[] = [];
     let failedSegments: { index: number; blob: Blob }[] = [];
     let retryToast: string | number | undefined;
@@ -676,6 +711,78 @@ export class StudioModelDictationAdapter implements DictationAdapter {
       if (stage === "preload") void session.stop();
     };
 
+    const showWords = () => {
+      const open: string[] = [];
+      for (let index = written; index < segCounter; index += 1)
+        open.push(results[index] ?? heard[index] ?? "");
+      progress.setWords(applyDictationDictionary(open.filter(Boolean).join(" ")));
+    };
+
+    /** Puts what is settled into the message, in the order it was said. */
+    const write = (all = false) => {
+      for (; written < segCounter; written += 1) {
+        const text = results[written];
+        if (text === undefined && !all) break;
+        const corrected = text ? applyDictationDictionary(text.trim()) : "";
+        if (!corrected) continue;
+        outcome.transcript = true;
+        events.spoke(corrected);
+      }
+      showWords();
+    };
+
+    const sessionOptions = {
+      model: sessionModel,
+      language: sessionLanguage,
+      engine: sessionEngine,
+      ggufVariant: sessionVariant,
+      providerId: sessionProviderId,
+      vocabulary: sessionVocabulary,
+    };
+
+    const listenLive = (rest = LIVE_REST_MS) => {
+      if (!live || listening) return;
+      listening = true;
+      setTimeout(() => void hearSoFar(), rest);
+    };
+
+    const hearSoFar = async () => {
+      const seg = currentSeg;
+      listening = false;
+      // The next segment starts it again.
+      if (!seg || finalizing || ended) return;
+      // Models make up words for silence, and the final results go first.
+      if (worker || seg.spokeAt <= seg.heardAt) return listenLive();
+      const began = performance.now();
+      seg.heardAt = began;
+      seg.settled = false;
+      const request = new AbortController();
+      liveRequest = request;
+      listening = true;
+      try {
+        const text = await transcribeAudioBlob(
+          seg.recorder.soFar?.() ??
+            new Blob(seg.chunks, { type: seg.recorder.mimeType || "audio/webm" }),
+          { ...sessionOptions, signal: request.signal, live: true },
+        );
+        if (ended || request.signal.aborted) return;
+        // The first one waits for the model to load.
+        if (heard.length > 0 && performance.now() - began > LIVE_TOO_SLOW_MS) live = false;
+        liveMisses = 0;
+        heard[seg.index] = text;
+        seg.settled = seg.soundAt < began - LIVE_SETTLED_MS;
+        showWords();
+      } catch {
+        // The final result says what is wrong.
+        if (!request.signal.aborted) liveMisses += 1;
+        if (liveMisses > 2) live = false;
+      } finally {
+        listening = false;
+        const took = performance.now() - began;
+        listenLive(Math.min(LIVE_LONGEST_REST_MS, Math.max(LIVE_REST_MS, took * 1.5)));
+      }
+    };
+
     const buildTranscript = () =>
       results
         .filter((part) => part?.trim())
@@ -697,17 +804,16 @@ export class StudioModelDictationAdapter implements DictationAdapter {
         }
       }
       session.status = { type: "ended", reason };
+      liveRequest?.abort();
+      if (reason !== "cancelled" && transcript) write(true);
       progress.setPhase("ended");
       failedSegments = [];
       if (retryToast !== undefined) toast.dismiss(retryToast);
       stopStream(stream);
       stream = null;
       const corrected = transcript ? applyDictationDictionary(transcript) : "";
-      if (reason !== "cancelled" && corrected) {
-        outcome.transcript = true;
-        events.spoke(corrected);
+      if (reason !== "cancelled" && corrected)
         recordRecentDictation(corrected, sessionChatId);
-      }
       events.finish(corrected);
     };
 
@@ -762,18 +868,17 @@ export class StudioModelDictationAdapter implements DictationAdapter {
         return;
       }
       worker = true;
+      liveRequest?.abort();
       void (async () => {
         try {
           const text = await transcribeAudioBlob(item.blob, {
-            model: sessionModel,
-            language: sessionLanguage,
-            engine: sessionEngine,
-            ggufVariant: sessionVariant,
-            providerId: sessionProviderId,
-            vocabulary: sessionVocabulary,
+            ...sessionOptions,
             signal: abortController.signal,
           });
-          if (!cancelled) results[item.index] = text;
+          if (!cancelled) {
+            results[item.index] = text;
+            write();
+          }
         } catch (error) {
           if (!cancelled && !abortController.signal.aborted) {
             failedSegments.push(item);
@@ -787,13 +892,20 @@ export class StudioModelDictationAdapter implements DictationAdapter {
       })();
     };
 
-    // Never discard audio on RMS: a quiet mic can stay below VOICE_RMS for real speech.
-    const enqueueSegment = (index: number, blob: Blob) => {
-      if (blob.size > 0) {
+    // Never discard audio on RMS alone: a quiet mic can stay below QUIET_RMS for real speech. Once words
+    // were heard, a stretch nobody spoke in is silence, and models make up words for that.
+    const enqueueSegment = (seg: Segment, blob: Blob) => {
+      const { index } = seg;
+      const seen = seg.seenAt > 0 && performance.now() - seg.seenAt < BLIND_MS;
+      const silent = seen && seg.soundAt === 0 && results.some(Boolean);
+      // Nothing was said since the live words, so nobody has to wait for them again.
+      const known = seen && seg.settled && seg.soundAt < seg.heardAt;
+      if (blob.size > 0 && !silent && !known) {
         queue.push({ index, blob });
         processQueue();
       } else {
-        results[index] = "";
+        results[index] = (known && heard[index]) || "";
+        write();
         maybeComplete();
       }
     };
@@ -805,6 +917,11 @@ export class StudioModelDictationAdapter implements DictationAdapter {
         chunks: [],
         startedAt: performance.now(),
         voiced: false,
+        spokeAt: 0,
+        soundAt: 0,
+        seenAt: 0,
+        heardAt: 0,
+        settled: false,
         recorder: createAudioRecorder(stream, mimeType),
       };
       currentSeg = seg;
@@ -821,11 +938,12 @@ export class StudioModelDictationAdapter implements DictationAdapter {
         const blob = new Blob(seg.chunks, {
           type: seg.recorder.mimeType || "audio/webm",
         });
-        enqueueSegment(seg.index, blob);
+        enqueueSegment(seg, blob);
       });
       pendingRecorders += 1;
       try {
         seg.recorder.start(SEGMENT_TIMESLICE_MS);
+        listenLive();
       } catch (error) {
         pendingRecorders = Math.max(0, pendingRecorders - 1);
         if (currentSeg === seg) currentSeg = null;
@@ -869,10 +987,16 @@ export class StudioModelDictationAdapter implements DictationAdapter {
       } else if (lastFrameAt) {
         silenceMs += now - lastFrameAt;
       }
+      if (rawRms > LIVE_RMS) seg.spokeAt = now;
+      if (rawRms > QUIET_RMS || now - (seg.seenAt || seg.startedAt) > BLIND_MS) seg.soundAt = now;
+      if (rawRms > 0) seg.seenAt = now;
       lastFrameAt = now;
       const duration = now - seg.startedAt;
-      const pauseBreak =
-        seg.voiced && duration > MIN_SEGMENT_MS && silenceMs > SILENCE_CUT_MS;
+      const paused = usesExternalEndpoint
+        ? duration > MIN_SEGMENT_MS && silenceMs > SILENCE_CUT_MS
+        : silenceMs > LONG_SILENCE_CUT_MS ||
+          (duration > MIN_LOCAL_SEGMENT_MS && silenceMs > LOCAL_SILENCE_CUT_MS);
+      const pauseBreak = seg.voiced && paused;
       if (!cutting && (pauseBreak || duration > MAX_SEGMENT_MS)) {
         cutSegment();
       }
@@ -947,6 +1071,20 @@ export class StudioModelDictationAdapter implements DictationAdapter {
     const begin = async () => {
       opening += 1;
       const attempt = opening;
+      // It loads while the microphone opens. The backend never downloads here.
+      const loaded =
+        !usesExternalEndpoint && sessionEngine
+          ? loadSttModel(
+              sessionModel,
+              sessionEngine,
+              undefined,
+              undefined,
+              sessionVariant,
+            ).then(
+              () => undefined,
+              (error: unknown) => error ?? new Error(),
+            )
+          : undefined;
       try {
         const opened = await openDictationMicrophone(
           () => !ended && !finalizing && attempt === opening,
@@ -958,24 +1096,18 @@ export class StudioModelDictationAdapter implements DictationAdapter {
           toast.warning(translate("settings.voice.dictation.micDisconnected"));
           void session.stop();
         });
-        if (!usesExternalEndpoint && sessionEngine) {
-          // The backend never downloads here.
-          void loadSttModel(
-            sessionModel,
-            sessionEngine,
-            undefined,
-            undefined,
-            sessionVariant,
-          ).catch((error: unknown) =>
-            reportTranscriptionError(error, "preload"),
-          );
-        }
-        stopLevelMeter = startDictationLevelMeter(stream, (rawRms, now) => {
-          onAudioFrame(rawRms, now);
+        void loaded?.then((error) => {
+          if (error !== undefined) reportTranscriptionError(error, "preload");
         });
+        stopLevelMeter = startDictationLevelMeter(
+          stream,
+          (rawRms, now) => {
+            onAudioFrame(rawRms, now);
+          },
+          progress.start,
+        );
         startSegment();
         session.status = { type: "running" };
-        progress.start();
         events.speechStarted();
       } catch (error) {
         if (ended || attempt !== opening) return;

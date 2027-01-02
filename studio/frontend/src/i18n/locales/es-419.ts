@@ -8752,6 +8752,7 @@ export const es419 = {
     stopDictation: "Detener el dictado",
     cancelTranscription: "Cancelar transcripción",
     discardRecording: "Descartar grabación",
+    recordingDiscarded: "Grabación descartada",
     stopGenerating: "Detener generación",
     stopPromptQueue: "Detener la cola de mensajes",
     stopQueue: "Detener la cola {current}/{total}",

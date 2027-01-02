@@ -564,7 +564,7 @@ test("the composer's right controls keep their element across keystrokes", () =>
     text,
     /rightControlHandlersRef\.current = \{ handleSubmit, startDictation \};/,
   );
-  assert.match(text, /\{rightControls\}/);
+  assert.match(text, /\) : \(\s*rightControls\s*\)\}/);
 });
 
 test("main, edit and comparison composers use the setting and expose settings access", () => {

@@ -8716,6 +8716,7 @@ export const nl = {
     stopDictation: "Dicteren stoppen",
     cancelTranscription: "Transcriptie annuleren",
     discardRecording: "Opname verwijderen",
+    recordingDiscarded: "Opname verwijderd",
     stopGenerating: "Genereren stoppen",
     stopPromptQueue: "Promptwachtrij stoppen",
     stopQueue: "Wachtrij stoppen {current}/{total}",

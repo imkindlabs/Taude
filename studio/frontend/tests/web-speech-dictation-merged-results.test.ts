@@ -147,7 +147,7 @@ test("a split interim merged into one final result is not repeated on stop", asy
 });
 
 test("a merge after an earlier final utterance keeps both utterances once", async () => {
-  const { spoken } = await dictate([
+  const { spoken, recent } = await dictate([
     [0, [["hello there", true]]],
     [
       1,
@@ -166,7 +166,9 @@ test("a merge after an earlier final utterance keeps both utterances once", asyn
     ],
   ]);
 
-  assert.deepEqual(spoken, ["hello there book a table for four"]);
+  // Each goes into the message when it is final.
+  assert.deepEqual(spoken, ["hello there", "book a table for four"]);
+  assert.deepEqual(recent, ["hello there book a table for four"]);
 });
 
 test("interim text still left at stop is kept once", async () => {

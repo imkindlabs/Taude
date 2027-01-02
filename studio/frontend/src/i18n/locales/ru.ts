@@ -8291,6 +8291,7 @@ export const ru = {
     stopDictation: "Остановить диктовку",
     cancelTranscription: "Отменить расшифровку",
     discardRecording: "Удалить запись",
+    recordingDiscarded: "Запись удалена",
     stopGenerating: "Остановить генерацию",
     stopPromptQueue: "Остановить очередь сообщений",
     stopQueue: "Остановить очередь {current}/{total}",

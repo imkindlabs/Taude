@@ -12,6 +12,8 @@ export interface SegmentRecorder {
   readonly mimeType: string;
   start(timesliceMs?: number): void;
   stop(): void;
+  /** What is recorded so far, from a recorder that hands over nothing before it stops. */
+  soFar?(): Blob | undefined;
   addEventListener(
     type: "dataavailable",
     listener: (event: RecordedDataEvent) => void,
@@ -221,9 +223,7 @@ export class PcmRecorder implements SegmentRecorder {
     });
   }
 
-  stop(): void {
-    if (this.recordingState === "inactive") return;
-    this.recordingState = "inactive";
+  soFar(): Blob {
     const fit = Math.floor((this.maxBytes - WAV_HEADER_BYTES) / BYTES_PER_SAMPLE);
     const samples = new Float32Array(Math.max(0, Math.min(this.frames, fit)));
     let offset = 0;
@@ -233,17 +233,21 @@ export class PcmRecorder implements SegmentRecorder {
       samples.set(part, offset);
       offset += part.length;
     }
+    // A tap shorter than one callback yields nothing, which callers read as silence.
+    return samples.length === 0
+      ? new Blob([])
+      : new Blob([encodeWav(samples, this.sampleRate)], {
+          type: this.mimeType,
+        });
+  }
+
+  stop(): void {
+    if (this.recordingState === "inactive") return;
+    this.recordingState = "inactive";
+    const event = { data: this.soFar() };
     this.chunks.length = 0;
     this.frames = 0;
     this.teardown();
-    // A tap shorter than one callback yields nothing, which callers read as silence.
-    const data =
-      samples.length === 0
-        ? new Blob([])
-        : new Blob([encodeWav(samples, this.sampleRate)], {
-            type: this.mimeType,
-          });
-    const event = { data };
     for (const listener of this.dataListeners) listener(event);
     const stopEvent = new Event("stop");
     const listeners = this.stopListeners.slice();
@@ -339,6 +343,10 @@ class StartFallbackRecorder implements SegmentRecorder {
 
   stop(): void {
     this.recorder.stop();
+  }
+
+  soFar(): Blob | undefined {
+    return this.recorder.soFar?.();
   }
 }
 

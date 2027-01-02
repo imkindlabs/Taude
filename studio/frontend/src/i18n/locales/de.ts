@@ -8342,6 +8342,7 @@ export const de = {
     stopDictation: "Diktat beenden",
     cancelTranscription: "Transkription abbrechen",
     discardRecording: "Aufnahme verwerfen",
+    recordingDiscarded: "Aufnahme verworfen",
     stopGenerating: "Generierung stoppen",
     stopPromptQueue: "Warteschlange stoppen",
     stopQueue: "Warteschlange stoppen {current}/{total}",

@@ -3795,9 +3795,21 @@ html[data-chat-font] .aui-root {
 		@apply flex min-h-[calc(32px*var(--ui-space-scale,1))] w-full flex-wrap items-center gap-0.5 px-0.5;
 	}
 
-	/* Active tool pills must not force the two-row layout while recording. */
-	.unsloth-composer-line[data-dictating="true"] {
-		@apply flex-nowrap;
+	/* The words being said, in the text's own type but lighter, right below it. */
+	.unsloth-dictation-words {
+		@apply m-0 whitespace-pre-wrap break-words text-ui-15 font-[450] leading-6 text-muted-foreground;
+		order: 1;
+		flex-basis: 100%;
+		width: 100%;
+		min-width: 0;
+		padding-inline: calc(6px * var(--ui-space-scale, 1)) calc(2.625rem * var(--ui-space-scale, 1));
+	}
+
+	/* Nothing is typed yet: they stand on the empty line itself. */
+	.unsloth-dictation-words[data-over] {
+		margin-top: calc(-32px * var(--ui-space-scale, 1));
+		padding-block: calc(4px * var(--ui-space-scale, 1));
+		pointer-events: none;
 	}
 
 	.unsloth-composer-left {
@@ -3826,7 +3838,7 @@ html[data-chat-font] .aui-root {
 		row-gap: 0;
 	}
 
-	.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper) {
+	.unsloth-composer-line[data-expanded="true"] :is(.unsloth-composer-left, .aui-composer-action-wrapper, .unsloth-dictation-bar) {
 		margin-top: calc(0.25rem * var(--ui-space-scale, 1));
 	}
 

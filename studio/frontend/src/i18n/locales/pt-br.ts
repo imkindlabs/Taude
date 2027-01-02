@@ -8294,6 +8294,7 @@ export const ptBR = {
     stopDictation: "Parar ditado",
     cancelTranscription: "Cancelar transcrição",
     discardRecording: "Descartar gravação",
+    recordingDiscarded: "Gravação descartada",
     stopGenerating: "Parar geração",
     stopPromptQueue: "Parar fila de mensagens",
     stopQueue: "Parar fila {current}/{total}",

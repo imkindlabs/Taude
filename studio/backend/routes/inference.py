@@ -31373,6 +31373,7 @@ async def transcribe_audio_raw(
     vocabulary: Annotated[
         Optional[str], Header(alias = STT_VOCABULARY_HEADER, max_length = 4096)
     ] = None,
+    live: bool = False,
 ):
     """Transcribe a raw audio body without base64 or JSON conversion overhead; ``timestamps``
     adds whisper.cpp's segments (audio.cpp models that always time their text return them anyway)."""
@@ -31409,6 +31410,9 @@ async def transcribe_audio_raw(
             headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
     _requested = (model or "").strip()
+    if live:
+        # Live words hear the same recording again every second; only its result is a request to list.
+        request.state.skip_api_monitor = True
     async with _monitored_media_request(
         request,
         model = public_model_id(_requested) or _requested,
