@@ -31,8 +31,8 @@
   <strong>Tiếng Việt</strong>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Bản ghi thực tế: Qwen3.5 4B trên laptop có card đồ họa 8 GB. 25 giây viết trang web đã được tua nhanh.">
-<p align="center">Bản ghi thực tế: Qwen3.5 4B trên laptop có card đồ họa 8 GB. 25 giây viết trang web đã được tua nhanh.</p>
+<img src="../images/demo.webp" width="100%" alt="Bản ghi thực tế: Qwen3.5 4B trên laptop có card đồ họa 8 GB. 22 giây viết trang web đã được tua nhanh.">
+<p align="center">Bản ghi thực tế: Qwen3.5 4B trên laptop có card đồ họa 8 GB. 22 giây viết trang web đã được tua nhanh.</p>
 
 **Taude** là ứng dụng miễn phí, mã nguồn mở dành cho các mô hình AI. Ứng dụng chạy các mô hình mở như Qwen và Gemma trên chính phần cứng của bạn, không cần tài khoản và không qua máy chủ trung gian. Bạn cũng có thể thêm khóa API để dùng bất kỳ mô hình lớn nào. Trò chuyện và Mã dùng chung một ứng dụng và một mô hình đang chạy, và điện thoại của bạn cũng tham gia.
 

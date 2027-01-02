@@ -31,8 +31,8 @@
   <a href="docs/readme/README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="docs/images/demo.webp" width="100%" alt="A real recording: Qwen3.5 4B on a laptop with an 8 GB graphics card. The 25 seconds it took to write the page are sped up.">
-<p align="center">A real recording: Qwen3.5 4B on a laptop with an 8 GB graphics card. The 25 seconds it took to write the page are sped up.</p>
+<img src="docs/images/demo.webp" width="100%" alt="A real recording: Qwen3.5 4B on a laptop with an 8 GB graphics card. The 22 seconds it took to write the page are sped up.">
+<p align="center">A real recording: Qwen3.5 4B on a laptop with an 8 GB graphics card. The 22 seconds it took to write the page are sped up.</p>
 
 **Taude** is a free, open source app for AI models. It runs open models such as Qwen and Gemma on your own hardware, with no account and no server in between. Or add an API key and use any large model. Chat and Code share one app and one running model, and your phone joins in.
 

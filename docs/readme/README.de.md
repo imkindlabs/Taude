@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Echte Aufnahme: Qwen3.5 4B auf einem Laptop mit 8-GB-Grafikkarte. Die 25 Sekunden, in denen die Seite entstand, laufen im Zeitraffer.">
-<p align="center">Echte Aufnahme: Qwen3.5 4B auf einem Laptop mit 8-GB-Grafikkarte. Die 25 Sekunden, in denen die Seite entstand, laufen im Zeitraffer.</p>
+<img src="../images/demo.webp" width="100%" alt="Echte Aufnahme: Qwen3.5 4B auf einem Laptop mit 8-GB-Grafikkarte. Die 22 Sekunden, in denen die Seite entstand, laufen im Zeitraffer.">
+<p align="center">Echte Aufnahme: Qwen3.5 4B auf einem Laptop mit 8-GB-Grafikkarte. Die 22 Sekunden, in denen die Seite entstand, laufen im Zeitraffer.</p>
 
 **Taude** ist eine kostenlose Open-Source-App für KI-Modelle. Offene Modelle wie Qwen und Gemma laufen auf deiner eigenen Hardware, ohne Konto und ohne Server dazwischen. Oder du hinterlegst einen API-Schlüssel und nutzt ein beliebiges großes Modell. Chat und Code teilen sich eine App und ein laufendes Modell, und dein Handy ist mit dabei.
 

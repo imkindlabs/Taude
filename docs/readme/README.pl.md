@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Prawdziwe nagranie: Qwen3.5 4B na laptopie z kartą graficzną 8 GB. 25 sekund, w których powstawała strona, jest przyspieszone.">
-<p align="center">Prawdziwe nagranie: Qwen3.5 4B na laptopie z kartą graficzną 8 GB. 25 sekund, w których powstawała strona, jest przyspieszone.</p>
+<img src="../images/demo.webp" width="100%" alt="Prawdziwe nagranie: Qwen3.5 4B na laptopie z kartą graficzną 8 GB. 22 sekund, w których powstawała strona, jest przyspieszone.">
+<p align="center">Prawdziwe nagranie: Qwen3.5 4B na laptopie z kartą graficzną 8 GB. 22 sekund, w których powstawała strona, jest przyspieszone.</p>
 
 **Taude** to darmowa aplikacja open source do modeli AI. Uruchamia otwarte modele, takie jak Qwen i Gemma, na Twoim własnym sprzęcie, bez konta i bez serwera pośrodku. Możesz też dodać klucz API i korzystać z dowolnego dużego modelu. Czat i Kod to jedna aplikacja i jeden działający model, a telefon też bierze w tym udział.
 

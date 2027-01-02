@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Rekaman asli: Qwen3.5 4B di laptop dengan kartu grafis 8 GB. Waktu 25 detik untuk menulis halaman ini dipercepat.">
-<p align="center">Rekaman asli: Qwen3.5 4B di laptop dengan kartu grafis 8 GB. Waktu 25 detik untuk menulis halaman ini dipercepat.</p>
+<img src="../images/demo.webp" width="100%" alt="Rekaman asli: Qwen3.5 4B di laptop dengan kartu grafis 8 GB. Waktu 22 detik untuk menulis halaman ini dipercepat.">
+<p align="center">Rekaman asli: Qwen3.5 4B di laptop dengan kartu grafis 8 GB. Waktu 22 detik untuk menulis halaman ini dipercepat.</p>
 
 **Taude** adalah aplikasi gratis dan sumber terbuka untuk model AI. Aplikasi ini menjalankan model terbuka seperti Qwen dan Gemma di perangkat keras Anda sendiri, tanpa akun dan tanpa server perantara. Atau tambahkan kunci API dan gunakan model besar apa pun. Chat dan Kode berbagi satu aplikasi dan satu model yang sedang berjalan, dan ponsel Anda ikut terhubung.
 

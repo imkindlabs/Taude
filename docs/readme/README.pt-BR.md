@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Gravação real: Qwen3.5 4B em um notebook com placa de vídeo de 8 GB. Os 25 segundos que ele levou para escrever a página estão acelerados.">
-<p align="center">Gravação real: Qwen3.5 4B em um notebook com placa de vídeo de 8 GB. Os 25 segundos que ele levou para escrever a página estão acelerados.</p>
+<img src="../images/demo.webp" width="100%" alt="Gravação real: Qwen3.5 4B em um notebook com placa de vídeo de 8 GB. Os 22 segundos que ele levou para escrever a página estão acelerados.">
+<p align="center">Gravação real: Qwen3.5 4B em um notebook com placa de vídeo de 8 GB. Os 22 segundos que ele levou para escrever a página estão acelerados.</p>
 
 **Taude** é um aplicativo gratuito e de código aberto para modelos de IA. Ele roda modelos abertos como Qwen e Gemma no seu próprio hardware, sem conta e sem servidor no meio do caminho. Ou adicione uma chave de API e use qualquer modelo grande. Chat e Código compartilham um só aplicativo e um só modelo em execução, e o seu celular também participa.
 

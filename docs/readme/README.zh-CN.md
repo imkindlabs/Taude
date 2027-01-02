@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="真实录屏：Qwen3.5 4B 运行在一台 8 GB 显存的笔记本上。生成网页用了 25 秒，这一段已加速。">
-<p align="center">真实录屏：Qwen3.5 4B 运行在一台 8 GB 显存的笔记本上。生成网页用了 25 秒，这一段已加速。</p>
+<img src="../images/demo.webp" width="100%" alt="真实录屏：Qwen3.5 4B 运行在一台 8 GB 显存的笔记本上。生成网页用了 22 秒，这一段已加速。">
+<p align="center">真实录屏：Qwen3.5 4B 运行在一台 8 GB 显存的笔记本上。生成网页用了 22 秒，这一段已加速。</p>
 
 **Taude** 是一款免费的开源 AI 应用。它在你自己的硬件上运行 Qwen、Gemma 等开放模型，不需要账号，中间也没有服务器。你也可以填入 API 密钥，使用任何大型模型。聊天和代码在同一个应用里，共用一个正在运行的模型，手机也能一起用。
 

@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Registrazione reale: Qwen3.5 4B su un portatile con una scheda grafica da 8 GB. I 25 secondi serviti a scrivere la pagina sono velocizzati.">
-<p align="center">Registrazione reale: Qwen3.5 4B su un portatile con una scheda grafica da 8 GB. I 25 secondi serviti a scrivere la pagina sono velocizzati.</p>
+<img src="../images/demo.webp" width="100%" alt="Registrazione reale: Qwen3.5 4B su un portatile con una scheda grafica da 8 GB. I 22 secondi serviti a scrivere la pagina sono velocizzati.">
+<p align="center">Registrazione reale: Qwen3.5 4B su un portatile con una scheda grafica da 8 GB. I 22 secondi serviti a scrivere la pagina sono velocizzati.</p>
 
 **Taude** è un’app gratuita e open source per i modelli di IA. Esegue modelli aperti come Qwen e Gemma sul tuo hardware, senza account e senza server di mezzo. Oppure aggiungi una chiave API e usa qualsiasi modello di grandi dimensioni. Chat e Codice condividono un’unica app e un unico modello in esecuzione, e anche il telefono ne fa parte.
 

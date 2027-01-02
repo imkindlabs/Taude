@@ -31,8 +31,8 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<img src="../images/demo.webp" width="100%" alt="Gerçek kayıt: 8 GB ekran kartlı bir dizüstü bilgisayarda Qwen3.5 4B. Sayfanın yazıldığı 25 saniye hızlandırıldı.">
-<p align="center">Gerçek kayıt: 8 GB ekran kartlı bir dizüstü bilgisayarda Qwen3.5 4B. Sayfanın yazıldığı 25 saniye hızlandırıldı.</p>
+<img src="../images/demo.webp" width="100%" alt="Gerçek kayıt: 8 GB ekran kartlı bir dizüstü bilgisayarda Qwen3.5 4B. Sayfanın yazıldığı 22 saniye hızlandırıldı.">
+<p align="center">Gerçek kayıt: 8 GB ekran kartlı bir dizüstü bilgisayarda Qwen3.5 4B. Sayfanın yazıldığı 22 saniye hızlandırıldı.</p>
 
 **Taude**, yapay zekâ modelleri için ücretsiz ve açık kaynaklı bir uygulamadır. Qwen ve Gemma gibi açık modelleri kendi donanımında, hesap açmadan ve araya sunucu girmeden çalıştırır. Dilersen bir API anahtarı ekleyip istediğin büyük modeli de kullanabilirsin. Sohbet ve Kod aynı uygulamayı ve çalışan aynı modeli paylaşır; telefonun da buna katılır.
 

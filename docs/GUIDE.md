@@ -97,7 +97,10 @@ that too.
 - **Images on your own card.** Describe one, or change a photo: replace a part, extend it past its edges, or make it larger.
   Nothing is uploaded. The first model is one press away, and about 5 GB.
 - **Read aloud.** A natural voice made on your own device reads a response, or every response while it's still being written.
-  Pause, skip, change the speed, and see which sentence it is at.
+  Pause, skip, change the speed, and see which sentence it is at. Or use [a voice from a provider](#a-voice-from-a-provider).
+- **Talk instead of typing.** Press the microphone. With a speech model on your computer, the words appear while you speak,
+  and you can go on reading, typing and adding pictures. **Enter** ends the dictation and a second Enter sends it, **Shift +
+  Enter** does both at once, and **Esc** discards it.
 - **Web search you control.** Tavily, Exa, Brave, your own SearXNG, or free search without a key.
 - **Follow the work.** For a longer task the model keeps a to-do list in its answer and ticks it off. **Activity** on the right
   shows the current step, what ran before it and every changed file, and opens any step you pick.
@@ -128,14 +131,25 @@ asks you to pick it again.
 
 **An API key.** Open **Settings**, then **Model providers**, and add yours.
 
+### A voice from a provider
+
+Responses can also be read by OpenAI, by your own server, such as Kokoro, or by Fish Audio, whose model `s3-pro-free`
+costs nothing within its limits. For Fish Audio:
+
+1. Open **Settings**, then **Model providers**, and choose **Fish Audio**.
+2. Press **Get an API key**, sign in or create a free account there, and paste the key into Taude.
+3. Press **Add provider**, then **Use it to read aloud**, and pick a voice.
+
+What is read aloud is then sent to that provider. The natural voice stays on your device.
+
 ## The folder lock
 
 A model that can run commands can also delete the wrong thing. In Code, Taude keeps commands inside the folder you opened:
 
 - It is on from the start. Only you can turn it off, in **Settings** under **Security**.
 - On Windows it uses Microsoft's MXC sandbox. Taude offers to set it up the first time you open a folder.
-- If the sandbox is missing or not working, commands stay off, so the model can't read or test your code either. Taude
-  never quietly runs them without it.
+- If the sandbox is missing or not working, commands stay off. The model can still read and edit the files in the folder, but
+  it can't run or test them. Taude never quietly runs commands without the sandbox.
 
 We tested the lock against a real sandbox. From inside it, a model couldn't read or change files outside the folder, reach
 saved passwords, or leave a program running. Those [tests](../studio/backend/tests/test_folder_lock_live.py) come with the
