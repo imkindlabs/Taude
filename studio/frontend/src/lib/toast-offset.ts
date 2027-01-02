@@ -143,17 +143,21 @@ function applyComposerClearance(): void {
   cornerInsets.style.setProperty(COMPOSER_CLEARANCE_VAR, lift > 0 ? `${lift}px` : "");
 }
 
+/** As wide as the widest card in the rail, for a page whose send button must never end up under one. */
+export const CORNER_CARD_COLUMN = 392;
+
 /** Lifts the corner rail above `composer` while it reaches into the rail's column (#14146); compare panes each register. */
 export function watchComposerClearance(
   composer: HTMLElement,
   uiSpaceScale = 1,
+  column = CORNER_RAIL_COLUMN,
 ): () => void {
   const key = {};
   const apply = () => {
     const rect = composer.getBoundingClientRect();
     const intrudes =
       rect.height > 0 &&
-      window.innerWidth - rect.right < CORNER_RAIL_COLUMN * uiSpaceScale;
+      window.innerWidth - rect.right < column * uiSpaceScale;
     // The rail already keeps a 16px gutter; this leaves 8px between it and the composer.
     const lift = intrudes ? Math.round(window.innerHeight - rect.top - 8) : 0;
     if (lift > 0) composerClearances.set(key, lift);

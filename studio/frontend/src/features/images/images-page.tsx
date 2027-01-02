@@ -42,6 +42,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { FolderAddIcon } from "@/lib/folder-icons";
 import { ReloadIcon } from "@/lib/reload-icon";
+import { useUiSpaceScale } from "@/hooks/use-ui-space-scale";
+import { CORNER_CARD_COLUMN, watchComposerClearance } from "@/lib/toast-offset";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Shuffle } from "lucide-react";
 import { FilterHorizontalCircleIcon, MessageCircleIcon, TestTubeOutlineIcon, TrashIcon } from "@/lib/hugeicons-derived";
@@ -4543,6 +4545,13 @@ export function ImagesPage({
   );
   const sourceFileRef = useRef<HTMLInputElement>(null);
   const promptBoxRef = useRef<HTMLTextAreaElement>(null);
+  const uiSpaceScale = useUiSpaceScale();
+  // Downloads and the player stand above the box, never on its send button.
+  const promptColumnRef = useCallback(
+    (column: HTMLDivElement | null) =>
+      column ? watchComposerClearance(column, uiSpaceScale, CORNER_CARD_COLUMN) : undefined,
+    [uiSpaceScale],
+  );
   // Set by the user's own send, so the wall goes to the new tile then and never on its own.
   const showRun = useRef(false);
   const [improveOpen, setImproveOpen] = useState(false);
@@ -8196,7 +8205,7 @@ export function ImagesPage({
                 data-tour={settingsOpen ? undefined : "images-settings"}
                 className="shrink-0 px-[calc(20px*var(--ui-space-scale,1))] pt-[calc(8px*var(--ui-space-scale,1))] pb-[calc(16px*var(--ui-space-scale,1))]"
               >
-                <div className="mx-auto flex w-full max-w-[calc(720px*var(--ui-space-scale,1))] flex-col gap-[calc(8px*var(--ui-space-scale,1))]">
+                <div ref={promptColumnRef} className="mx-auto flex w-full max-w-[calc(720px*var(--ui-space-scale,1))] flex-col gap-[calc(8px*var(--ui-space-scale,1))]">
                   <div className="hover-scrollbar flex max-h-[40dvh] flex-col gap-2 overflow-y-auto empty:hidden">
                     {notices}
                     {jsonNoteBox}
