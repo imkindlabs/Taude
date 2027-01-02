@@ -126,7 +126,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           version=$(sed -n 's/^TAUDE_VERSION = "\(.*\)"$/\1/p' studio/backend/utils/taude_version.py)
-          rm -rf files/pictures-*
           gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false && { echo "v$version is out already. Raise the version first."; exit 1; }
           gh release delete "v$version" --yes 2>/dev/null || true
-          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Taude $version" --notes-file "docs/releases/$version.md" files/*
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Taude $version" --notes-file "docs/releases/$version.md" files/Taude-*
