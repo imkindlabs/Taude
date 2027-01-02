@@ -117,6 +117,9 @@ class VisitTest {
             assertTrue(read.read() > 0)
             doorway.close()
             runCatching { while (read.read() >= 0) Unit }
+            // The system lets go of the address a moment after it was closed.
+            val open = { runCatching { Socket("127.0.0.1", port).use { } }.isSuccess }
+            for (attempt in 1..50) if (open()) Thread.sleep(100) else break
             assertThrows(IOException::class.java) { Socket("127.0.0.1", port).use { } }
         }
     }
