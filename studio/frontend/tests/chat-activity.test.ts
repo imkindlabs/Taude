@@ -33,6 +33,8 @@ test("each call reads as a verb and an object, and a failure in plain words; boo
     ["python", {}, "Error: unsafe code detected (os.system). Rewrite it.", "Couldn't run Python"],
     ["terminal", { command: "sudo ls" }, "Blocked command(s) for safety: sudo", "Couldn't run sudo ls"],
     ["terminal", { command: "python shot.py" }, "Not run: commands only run inside the sandbox that keeps them in this folder.", "Couldn't run python shot.py"],
+    ["edit_file", { path: "src/cart.py", edits: [] }, "Not run: Plan only is on, so nothing may be changed.", "Couldn't edit cart.py"],
+    ["terminal", { command: "npm test" }, "Not run: Plan only is on, so nothing may be changed.", "Couldn't run npm test"],
     ["terminal", { command: "sleep 99" }, "tick\nExecution timed out after 60 seconds.", "sleep 99 failed with an error"],
     ["mcp__files__read", {}, "ok", "Used files · read"],
     ["browser_navigate", { url: "localhost:3000" }, "r", "Couldn't open localhost", true],

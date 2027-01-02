@@ -151,6 +151,8 @@ function resultText(result: unknown): string {
 function applied(part: PartLike): boolean {
   if (part.result === undefined || part.isError === true) return false;
   const text = resultText(part.result).trimStart();
+  // Refused, denied or left out, a call gets an answer as well: only a receipt says that the file changed.
+  if (part.toolName === "edit_file") return /^(Edited|Created) /.test(text);
   return !/^(Error|Blocked:|Failed)/.test(text);
 }
 

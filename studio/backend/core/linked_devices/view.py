@@ -219,6 +219,8 @@ def _tool(part: dict, running: bool, message: dict) -> dict:
                 view["paths"] = part["sandboxPaths"]
     elif part.get("result") is None:
         view["state"] = "run" if running else "stopped"
+    elif _HELD_BACK.match(text or ""):
+        view["state"] = "skipped"
     else:
         view["state"] = "failed" if part.get("isError") is True or _failed(view["name"], text or "") else "done"
     return view
@@ -231,6 +233,8 @@ _RUN_FAILED = re.compile(
     r"\A(?:Exit code -?\d+:|Not run: commands only|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))"
     r"|(?:\A|\n)Execution timed out after \d+ seconds\.\s*\Z"
 )
+# Plan only was on, or the call was one too many: it never ran, and its answer says why.
+_HELD_BACK = re.compile(r"\s*(?:Not run: Plan only is on|\w+ did not (?:run|execute|show) this\b)")
 _FAILED = ("Error:", "Search failed", "Execution error:", "Blocked:", "Failed to fetch", "Failed to resolve", "No query provided")
 
 

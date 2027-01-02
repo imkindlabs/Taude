@@ -26,6 +26,9 @@ test("only edits that succeeded in this folder count", () => {
   const change = (path: string) => edit(path, "a", "b");
   const files = editsIn([
     call(change("a.py"), "Error: 'a.py' does not exist."),
+    call(change("plan.py"), "Not run: Plan only is on, so nothing may be changed."),
+    call(change("twice.py"), "Unsloth did not run this call because an identical one had already completed."),
+    call(change("denied.py"), "The user denied this tool call."),
     { ...call(change("c.py")), result: undefined },
     call(change("d.py"), undefined, { isError: true }),
     call(change("old.py"), res("Edited ./old.py (1 replacement)", { sessionId: "thread-1" })),

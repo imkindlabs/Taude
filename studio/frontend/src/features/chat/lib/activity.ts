@@ -87,8 +87,10 @@ const ERROR_PREFIXES = [
 // A run that worked returns what it printed, "Error: 0.02" included, so only the app's own wordings count.
 const RUN_FAILED = /^Exit code -?\d+:|(?:^|\n)Execution timed out after \d+ seconds\.\s*$/;
 const NEVER_RAN =
-  /^(?:Not run: commands only|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))/;
+  /^(?:Not run: (?:commands only|Plan only)|Execution error:|Blocked command\(s\) for safety:|Error: (?:unsafe code detected|the (?:code|command)\b))/;
 const RUN_TOOLS = new Set(["python", "code_execution", "terminal"]);
+/** In Plan only nothing may change, so a call that would have is answered with this and never runs. */
+const PLAN_ONLY = "Not run: Plan only is on";
 /** The server's own words for a call it left out: one too many, the same one again, a tool that is off. */
 const LEFT_OUT = /^\w+ did not (?:run|execute|show) this\b/;
 
@@ -105,7 +107,7 @@ function failed(part: PartLike): boolean {
   if (part.isError === true) return true;
   const text = resultText(part.result).trimStart();
   if (RUN_TOOLS.has(part.toolName as string)) return RUN_FAILED.test(text) || NEVER_RAN.test(text);
-  return ERROR_PREFIXES.some((prefix) => text.startsWith(prefix));
+  return text.startsWith(PLAN_ONLY) || ERROR_PREFIXES.some((prefix) => text.startsWith(prefix));
 }
 
 const leftOut = (result: unknown): boolean => LEFT_OUT.test(resultText(result).trimStart());

@@ -1402,6 +1402,10 @@ def test_only_a_person_denies_a_step(outcome, state):
         ("python", "Error: 0.02 after 10 rounds, exit code 3 seen twice", "done"),
         ("web_search", "Search failed: no connection", "failed"),
         ("web_search", "How to read exit code 1 in bash", "done"),
+        # These never ran, whatever their tool.
+        ("edit_file", "Not run: Plan only is on, so nothing may be changed.", "skipped"),
+        ("edit_file", {"text": "Not run: Plan only is on, so nothing may be changed."}, "skipped"),
+        ("terminal", "Unsloth did not run this call because an identical one had already completed.", "skipped"),
     ],
 )
 def test_a_failed_step_is_the_same_one_as_on_the_desktop(tool, result, state):
