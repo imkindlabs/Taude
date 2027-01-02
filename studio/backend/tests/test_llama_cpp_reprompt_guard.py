@@ -1126,3 +1126,23 @@ def test_a_deeper_delimiter_line_is_the_quoted_block_s_content():
     ):
         assert not _has_answer_artifact(quoted)
         assert _would_reprompt(quoted)
+
+
+def test_an_answer_below_its_own_lead_in_is_not_nudged():
+    from core.inference.tool_call_parser import is_short_intent_without_action
+
+    for answered in (
+        "Hello! Since you asked for five words, I'll provide that right away:\n\n**\"Hello there today\"**",
+        "Let me explain it briefly:\n\nA cache keeps what was read before.",
+        "I will give you the short version:\n- It is free.\n- It runs on your computer.",
+    ):
+        assert not is_short_intent_without_action(answered), answered
+    for unfinished in (
+        "I'll provide that right away:",
+        "I'll give you the weather. Let me search for it.",
+        "I'll give you the files:\n```bash\nls\n```",
+        "I'll provide the forecast:\n{\"name\": \"web_search\"}",
+        "I'll explain it:\nFirst, I'll search for the docs.",
+        "I'll list the files:\n\nfolder",
+    ):
+        assert is_short_intent_without_action(unfinished), unfinished

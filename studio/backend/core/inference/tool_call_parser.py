@@ -269,12 +269,19 @@ _STANDING_PROMISE = re.compile(
     + r"[^.!?\n]*"
 )
 
+# "I'll provide that right away:" with the thing itself below it is a finished answer. Code below it
+# may be the call the model wrote out instead of making, so that one is still nudged.
+_DELIVERED = re.compile(
+    r"(?i)\b(?:i['’]ll|i\s+will|let\s+me)\s+(?:(?:just|simply|gladly|happily)\s+)?"
+    r"(?:provide|give|say|tell|answer|respond|reply|explain|share)\b[^.!?:\n]*:[ \t*_]*\r?\n\s*(?!```|[{<\[])(?=\S)"
+)
+
 
 def is_short_intent_without_action(text: str, *, shown: bool = True) -> bool:
     stripped = text.strip()
     if not 0 < len(stripped) < REPROMPT_MAX_CHARS:
         return False
-    stripped = _STANDING_PROMISE.sub("", stripped).strip()
+    stripped = _DELIVERED.sub("", _STANDING_PROMISE.sub("", stripped)).strip()
     if INTENT_SIGNAL.search(stripped) is None:
         return False
     # A nudge would answer a shown request as yes, even with "(yes/no)" after it (#21660); reasoning-only is still nudged.
