@@ -96,11 +96,24 @@ const version = () => spawnSync("powershell", ["-NoProfile", "-Command", "(Get-I
 
 async function update() {
   say("this is", version());
+  // Up to 0.1.1 a card asked. Since then a dot on the gear leads to the first page of Settings. The sidebar is closed in
+  // a window this narrow.
   const offer = page.getByTestId("tauri-update-banner");
-  await first({ offer }, 5);
-  await picture("offer");
-  say("offered:", (await offer.innerText()).replace(/\s+/g, " "));
-  await offer.getByRole("button", { name: /update/i }).last().click();
+  const dot = page.locator('[data-testid="update-dot"]:visible');
+  await page.keyboard.press("Control+b");
+  const how = await first({ offer, dot }, 5);
+  await picture(how);
+  if (how === "offer") {
+    say("offered:", (await offer.innerText()).replace(/\s+/g, " "));
+    await offer.getByRole("button", { name: /update/i }).last().click();
+  } else {
+    await page.getByRole("button", { name: "Settings", exact: true }).last().click();
+    const now = page.getByRole("button", { name: "Update now", exact: true });
+    await first({ now }, 1);
+    await picture("settings");
+    if (await dot.count()) throw new Error("The dot stays after its owner has looked");
+    await now.click();
+  }
   for (let at = 0; at < 120 && version() !== newer; at += 1) {
     if (at % 4 === 0) screen(`updating-${String(at).padStart(3, "0")}`);
     await wait(5000);
