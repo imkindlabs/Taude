@@ -707,7 +707,7 @@ class Hub(val app: Application) {
         // Somebody has to stay for the response to it.
         leaving()
         val left = sending.map { all -> all.firstOrNull { it.turn.messageId == id } }.first { it == null || it.sent || it.waiting || it.problem != null }
-        if (left != null && !left.sent) notes.replied(thread, words, left.problem ?: "Not sent yet. It's sent when your computer can be reached.")
+        if (left != null && !left.sent) notes.replied(thread, words, left.problem ?: "Not sent yet. Waiting for your computer")
     }
 
     /** A message taken back from the computer, as a draft again. */

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-TAUDE_VERSION = "0.1.0"
+TAUDE_VERSION = "0.1.1"
 
 
 def _parts(version: object) -> tuple[int, ...]:

@@ -178,6 +178,8 @@ stays cool, and what you start on one goes on on the other. It also works withou
   after one 193 MB download. It works offline, in 31 languages, and also with the screen off.
 - **Your pictures and files.** Look through what is on the computer, open PDFs, tables, code, sound and video, save them to
   the phone, or ask a model about them. Start pictures on the computer's graphics card and watch them appear.
+- **Answer from the notification.** When a response is ready, press **Reply** and write. The app stays closed, and the next
+  response comes the same way. Approvals can be allowed or denied there too.
 - **An app lock**, if you want one: a PIN, a password, your fingerprint or the phone's own screen lock.
 - **Copy on one, paste on the other.** Send copied text to the computer or get it from there with one press. Nothing is
   copied by itself, and the switch for it is off until you turn it on.
