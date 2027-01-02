@@ -72,3 +72,5 @@ for second in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:9911/health > /dev
 answer=$(curl -fsS -m 60 http://127.0.0.1:9911/completion -d '{"prompt":"Once upon a time","n_predict":16}') || { say "PROBLEM: the engine does not answer"; tail -20 "$pictures/engine.log"; exit 1; }
 say "the engine answers: $(printf '%s' "$answer" | head -c 160)"
 kill %1
+
+~/.taude/studio/unsloth_studio/bin/python "$(dirname "$0")/try_direct.py" || { say "PROBLEM: the direct line"; exit 1; }

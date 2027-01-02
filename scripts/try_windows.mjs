@@ -13,7 +13,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
 const [setup, pictures] = process.argv.slice(2, 4).map((path) => resolve(path));
@@ -177,6 +178,10 @@ try {
   say("the answer:", before.replace(/\s+/g, " ").slice(0, 300));
   if (!/[a-z]{3}/i.test(before)) throw new Error("There is no answer");
   if (newer) await update();
+  const python = join(homedir(), ".taude", "studio", "unsloth_studio", "Scripts", "python.exe");
+  const line = spawnSync(python, [join(dirname(fileURLToPath(import.meta.url)), "try_direct.py")], { encoding: "utf8", timeout: 180_000 });
+  say(line.stdout?.trim());
+  if (line.status !== 0) throw new Error(line.stderr?.slice(-2000) || "The direct line check failed");
   say("done");
 } catch (error) {
   await picture("problem");
@@ -185,7 +190,7 @@ try {
 } finally {
   const logs = join(homedir(), ".taude", "studio", "logs");
   if (process.exitCode && existsSync(logs)) {
-    for (const name of readdirSync(logs)) say(name, "\n", readFileSync(join(logs, name), "utf8").slice(-4000));
+    for (const one of readdirSync(logs, { withFileTypes: true })) if (one.isFile()) say(one.name, "\n", readFileSync(join(logs, one.name), "utf8").slice(-4000));
   }
   spawnSync("powershell", ["-NoProfile", "-Command", "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 12 Name,@{n='MB';e={[int]($_.WorkingSet64/1MB)}} | Format-Table -AutoSize; '{0:N0} MB in the .taude folder' -f ((Get-ChildItem -Recurse -Force $HOME\\.taude -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum/1MB)"], { stdio: "inherit" });
   app.kill();
