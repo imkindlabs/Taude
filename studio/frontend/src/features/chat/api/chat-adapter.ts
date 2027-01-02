@@ -51,6 +51,7 @@ import { prepareHfTokenForUse } from "@/features/hf-auth";
 import { DOWNLOAD_KIND } from "@/features/hub/download-manager/constants";
 import {
   downloadManager,
+  type ManagedDownload,
   jobKeyOf,
   selectActiveJob,
   subscribeJobListeners,
@@ -3783,9 +3784,8 @@ async function ensureDefaultModelDownloaded(
   };
   const totalLabel = formatDownloadBytes(expectedBytes);
   const description =
-    `Unsloth couldn’t find an existing model. Unsloth is now getting ` +
-    `${DEFAULT_CHAT_MODEL_LABEL} ready for use. You can stop the download or ` +
-    `manage models later in the 'Model hub'`;
+    `No model is downloaded yet, so Unsloth is getting ${DEFAULT_CHAT_MODEL_LABEL}. ` +
+    `You can cancel it or choose another one in the Model hub.`;
   setToast(
     `Getting ${DEFAULT_CHAT_MODEL_LABEL} ready`,
     description,
@@ -3859,6 +3859,42 @@ async function ensureDefaultModelDownloaded(
       },
       () => finish("failed"),
     );
+  });
+}
+
+/** A model on its way that can chat once it is here. `cached` tells what the started ones are. */
+function chatModelDownload(cached: readonly Parameters<typeof isChattableCachedRepo>[0][]): ManagedDownload | undefined {
+  return Object.values(useDownloadManagerStore.getState().jobs).find((job) => {
+    if (job.kind !== DOWNLOAD_KIND.MODEL || job.checkpoint === false) return false;
+    if (!selectActiveJob(useDownloadManagerStore.getState(), job.kind, job.repoId, job.variant)) return false;
+    if (job.state === "cancelling") return false;
+    const row = cached.find((repo) => repo.repo_id?.toLowerCase() === job.repoId.toLowerCase());
+    return !row || isChattableCachedRepo({ ...row, partial: false });
+  });
+}
+
+function waitForDownload(job: ManagedDownload, abortSignal?: AbortSignal): Promise<"ready" | "cancelled" | "failed"> {
+  return new Promise((resolve, reject) => {
+    const same = (variant: string | null) => (variant ?? "").toLowerCase() === (job.variant ?? "").toLowerCase();
+    const finish = (outcome: "ready" | "cancelled" | "failed") => {
+      leave();
+      resolve(outcome);
+    };
+    const onAbort = () => {
+      leave();
+      reject(abortSignal?.reason);
+    };
+    const unsubscribe = subscribeJobListeners(job.kind, job.repoId, {
+      onComplete: (variant) => same(variant) && finish("ready"),
+      onCancelled: (variant) => same(variant) && finish("cancelled"),
+      onError: (variant) => same(variant) && finish("failed"),
+    });
+    function leave() {
+      unsubscribe();
+      abortSignal?.removeEventListener("abort", onAbort);
+    }
+    abortSignal?.addEventListener("abort", onAbort, { once: true });
+    if (abortSignal?.aborted) onAbort();
   });
 }
 
@@ -4740,6 +4776,19 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
     if (inventoryIncomplete) {
       toast.dismiss(toastId);
       return { loaded: false, blockedByTrustRemoteCode: false };
+    }
+
+    // Somebody already chose a model: this one waits for it instead of getting another.
+    const onItsWay = chatModelDownload([...allGgufRepos, ...allModelRepos]);
+    if (onItsWay) {
+      updateAutoLoadToast(
+        translate("chatPage.toast.downloadingModel"),
+        translate("chatPage.toast.downloadingModelDescription"),
+      );
+      const outcome = await waitForDownload(onItsWay, options?.abortSignal);
+      toast.dismiss(toastId);
+      if (outcome === "ready") return autoLoadSmallestModel({ ...options, skipAdoptServerModel: true });
+      return { loaded: false, blockedByTrustRemoteCode, loadFailureReported: outcome === "failed" };
     }
 
     // Fetch the default as a managed download job and hand it to /api/inference/load only once the bytes are here.
